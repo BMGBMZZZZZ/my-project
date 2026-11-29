@@ -1,0 +1,45 @@
+{
+  "reference_format": 1,
+  "case": "mv_oberrhein",
+  "source": "pandapower.networks.mv_oberrhein()",
+  "pandapower_version": "3.5.6",
+  "pandapower_format_version": "3.3.0",
+  "sn_mva": 1.0,
+  "f_hz": 50.0,
+  "runpp_options": {
+    "algorithm": "nr",
+    "calculate_voltage_angles": true,
+    "init": "dc",
+    "max_iteration": 30,
+    "tolerance_mva": 1e-10,
+    "trafo_model": "t",
+    "trafo_loading": "current",
+    "enforce_p_lims": false,
+    "enforce_q_lims": false,
+    "check_connectivity": true,
+    "voltage_depend_loads": true,
+    "consider_line_temperature": false,
+    "distributed_slack": false,
+    "tdpf": false,
+    "numba": false,
+    "lightsim2grid": false
+  },
+  "elements": {
+    "bus": 179,
+    "ext_grid": 2,
+    "line": 181,
+    "load": 147,
+    "sgen": 153,
+    "switch": 322,
+    "trafo": 2
+  },
+  "kernel": {
+    "n_bus": 185,
+    "n_ref": 2,
+    "n_pv": 0,
+    "n_pq": 183,
+    "ybus_nnz": 551,
+    "iterations": 4,
+    "mismatch_inf_pu": 1.8651392349990125e-11
+  }
+}

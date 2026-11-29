@@ -1,0 +1,6 @@
+# Pinned so the reference is reproducible. Bump deliberately, regenerate the
+# reference in the same commit and say so in the commit message.
+pandapower==3.5.6
+numpy==2.4.6
+scipy==1.18.1
+pandas==2.3.3
