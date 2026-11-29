@@ -159,8 +159,10 @@ fn bench() -> Result<(), String> {
     ])
     .capture()?;
     let path = results.join("faer-sparse-lu.md");
-    fs::write(&path, report).map_err(|err| err.to_string())?;
+    fs::write(&path, &report).map_err(|err| err.to_string())?;
     eprintln!("wrote {}", path.display());
+    // Also into the log: on CI the log is readable where the artifact may not be.
+    println!("{report}");
     cargo(&[
         "bench",
         "--features",
