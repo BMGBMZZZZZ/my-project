@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>perunit wasm smoke test</title>
+<pre id="out">running…</pre>
+<script type="module">
+  import { instantiate, markdown, runAll } from "./harness.mjs";
+
+  const out = document.getElementById("out");
+  try {
+    const bytes = await (await fetch("./perunit_wasm_smoke.wasm")).arrayBuffer();
+    const { instance } = await instantiate(bytes);
+    const index = await (await fetch("./reference/index.json")).json();
+    const loadKernel = async (name) => (await fetch(`./reference/${name}/kernel.json`)).json();
+    const rows = await runAll(instance, index.cases, loadKernel, () => performance.now());
+    out.textContent = markdown(rows);
+    window.result = { ok: rows.every((row) => row.ok), rows, markdown: markdown(rows), bytes: bytes.byteLength };
+  } catch (err) {
+    out.textContent = String(err);
+    window.result = { ok: false, error: String(err) };
+  }
+</script>
