@@ -1,0 +1,151 @@
+# perunit（标幺）
+
+**用 Rust 编写、可直接读取 pandapower 网络的电力系统稳态计算引擎。**
+先把潮流（power flow）做对；接下来是批量计算、能自我解释的失败诊断，以及梯度。
+
+[English](README.md) | 简体中文
+
+> **状态：pre-alpha，五个里程碑中的 M0。** 牛顿-拉夫逊（Newton-Raphson）内核已可用，
+> 每次提交都与 pandapower 对拍。端到端读取 pandapower 网络是下一个里程碑。
+> 目前尚未发布到 crates.io 或 PyPI。
+
+<!-- 首屏预留位，等有真实内容再填：
+     演示动图（M1：对 pandapower 网络执行 `pu.runpp(net)`），
+     基准图（M3：可复现的性能基准）。 -->
+
+## 目标形态
+
+```python
+import pandapower.networks as pn
+import perunit as pu
+
+net = pn.case118()
+pu.runpp(net)        # 像 pandapower.runpp 一样填充 net.res_bus、net.res_line ……
+```
+
+*这是 M1 的目标，现在还不能用。*
+
+## 现在能用的部分
+
+求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
+注入功率和节点类型。
+
+```python
+import numpy as np
+import pandapower as pp
+import pandapower.networks as pn
+import perunit as pu
+
+net = pn.case118()
+pp.runpp(net)                              # 由 pandapower 形成 Ybus 和 Sbus
+k = net._ppc["internal"]
+
+vm = np.abs(k["V"])                        # 平衡节点和 PV 节点取电压设定值，
+vm[k["pq"]] = 1.0                          # 其余节点取 1.0 p.u.，
+v0 = vm * np.exp(1j * np.angle(k["V"][k["ref"][0]]))   # 相角统一取平衡节点相角
+
+res = pu.newton_pf(k["Ybus"], k["Sbus"], v0, k["ref"], k["pv"], k["pq"])
+print(res.converged, res.iterations, abs(res.v - k["V"]).max())   # True 4 2.0e-10
+```
+
+Rust 侧，对仓库内的 pandapower 参考算例求解：
+
+```text
+$ cargo run --release --example kernel -- case118
+case118: 118 buses, 181 unknowns
+  structure analysis      104.3 us
+  Newton solve            316.4 us  (3 steps)
+  mismatch per step   2.6e0 -> 1.3e-1 -> 3.3e-4 -> 5.8e-9 p.u.
+  against pandapower  |dVm| <= 1.4e-10 p.u., |dVa| <= 2.4e-8 deg
+  (reference: pandapower solved to 1e-10 p.u. in 4 steps; this run stops at 1e-8)
+```
+
+### 目前的对比数据
+
+同一输入（即 pandapower 交给自身内核的参数）下的单次内核调用，单位毫秒，单线程：
+
+| 算例 | 节点数 | pandapower 3.5.6（numba） | lightsim2grid 1.3.1（KLU） | perunit（纯 Rust） |
+|---|---:|---:|---:|---:|
+| case30 | 30 | 2.585 | 0.114 | 0.082 |
+| case118 | 118 | 3.392 | 0.335 | 0.355 |
+| case300 | 300 | 6.709 | 0.924 | 1.655 |
+| case1354pegase | 1 354 | 25.378 | 4.106 | 8.903 |
+
+请注意这组数据的边界。它比的是内核，不是 `runpp` 全流程；是单次调用，不是批量计算——
+批量场景下 lightsim2grid 有专门复用计算结果的类，而 perunit 目前什么都没有。
+并且从几百个节点起，perunit 的默认构建比 lightsim2grid **慢**，差距来自线性求解器：
+纯 Rust 的 faer 对 KLU。可选的 KLU 后端可以补上这个差距，代价是需要 C 工具链并引入
+LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告](docs/reports/M0.md)。
+
+## 为什么做这个
+
+C++ 和 Rust 的快速潮流内核都已经有了，"更快"本身不是这个项目存在的理由。它承诺的是：
+
+- **把 pandapower 兼容性当作被测试的契约。** 每个结果都在三个层面（导纳矩阵、求解器、
+  结果表）与 pandapower 的参考结果对拍；阈值是 1e-6 p.u. 和 1e-4°，内核目前在 5e-10。
+  见 [ADR-0003](docs/adr/0003-conformance-strategy.md)。
+- **默认构建为纯 Rust、宽松许可证。** 不依赖系统库，并且能在浏览器里运行
+  （内核是一个 gzip 后 38 kB、零导入的 WebAssembly 模块）。
+  见 [ADR-0002](docs/adr/0002-linear-solver.md)。
+- **由编译器强制的分层。** 求解器只处理数值，连元件类型的名字都引用不到。
+  见 [ADR-0001](docs/adr/0001-layered-architecture.md)。
+- **在一两个开源工具薄弱的方向上做深。** 候选方向正在做原型；目前领先的两个是
+  "解释潮流为什么不收敛"的诊断，以及穿透完整 pandapower 元件模型的梯度。
+  见[路线图](docs/ROADMAP.md#exploration-line)。
+
+它现在**不是** pandapower、lightsim2grid、Power Grid Model 或 RustPower 的替代品，
+实际工作请继续使用它们。
+
+## 从源码试用
+
+```bash
+git clone https://github.com/BMGBMZZZZZ/perunit && cd perunit
+cargo xtask check                                   # 格式、lint、测试、文档、wasm 构建
+cargo run --release --example kernel -- case300     # 求解一个参考算例
+```
+
+Python（需要装有 `maturin` 的虚拟环境）：
+
+```bash
+cd python && maturin develop --release
+```
+
+需要 Rust 1.88 及以上；仓库固定了开发所用的工具链版本。
+
+## 目录结构
+
+```
+crates/        每层一个 crate：model、io、compile、numeric（层间契约）、solve、batch、control
+python/        Python 包（pyo3 + maturin）
+validation/    pandapower 参考结果的生成脚本与数据
+benches/       criterion 基准，以及与其他工具的对比
+experiments/   限时原型，每个都有书面结论
+docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
+```
+
+架构说明：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（图表可在 GitHub 上直接渲染），
+以及[可视化白板](https://claude.ai/artifact/LWUps1FaETSyG2tqoqXkb2)（可能需要登录）。
+
+## 路线图
+
+| | 里程碑 | 状态 |
+|---|---|---|
+| M0 | 地基：仓库、CI、对拍与基准框架 | 已完成（[报告](docs/reports/M0.md)） |
+| M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 下一步 |
+| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | |
+| M3 | 批量引擎：时序、N-1、多场景 | |
+| M4 | 签名特性 | |
+| M5 | 发布：PyPI、文档站、教程 | |
+
+详见 [docs/ROADMAP.md](docs/ROADMAP.md)。
+
+## 参与贡献
+
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。`cargo xtask check` 必须通过。
+
+## 许可证
+
+以 [Apache License 2.0](LICENSE-APACHE) 或 [MIT 许可证](LICENSE-MIT) 双许可发布，任选其一。
+贡献按相同条款接受。
+
+可选的 `klu` 特性会静态链接 SuiteSparse 的 KLU（LGPL-2.1-or-later），默认关闭。
