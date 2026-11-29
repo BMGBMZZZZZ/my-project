@@ -104,8 +104,14 @@ fn run_step(step: &str) -> Result<(), String> {
         .run(),
         "wasm-run" => {
             run_step("wasm")?;
+            // Tell the runner where cargo put the module: the target
+            // directory is not always `target/` in the workspace root.
+            let target_dir = env::var_os("CARGO_TARGET_DIR")
+                .map_or_else(|| root().join("target"), PathBuf::from);
+            let module = target_dir.join("wasm32-unknown-unknown/release/perunit_wasm_smoke.wasm");
             Task::new("node")
                 .arg("experiments/wasm-smoke/run.mjs")
+                .arg(&module.to_string_lossy())
                 .run()
         }
         "klu" => {
