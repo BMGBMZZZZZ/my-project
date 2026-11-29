@@ -1,0 +1,29 @@
+# cargo-deny configuration: `cargo deny check`.
+#
+# The point of this file is rule 4 of the project brief: the default build is
+# pure Rust under permissive licences. Anything copyleft has to be an opt-in
+# feature and has to be called out in an ADR.
+#
+# Blind spot: `klu_sys` declares Apache-2.0 for its bindings but vendors and
+# statically links KLU, which is LGPL-2.1-or-later. Licence metadata cannot see
+# that; docs/adr/0002-linear-solver.md is where it is recorded.
+
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
