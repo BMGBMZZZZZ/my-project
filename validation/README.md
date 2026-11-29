@@ -27,8 +27,9 @@ the reference unnoticed.
 
 ## Files per case
 
-**`net.json`** is the network as `pandapower.to_json` writes it, before the
-power flow runs.
+**`net.json`** is the network as `pandapower.to_json` writes it, as pure input:
+result tables are cleared first, because some of pandapower's loaders run a
+power flow of their own before they return a network.
 
 **`kernel.json`** is the numeric problem at the boundary of pandapower's
 Newton kernel, captured by wrapping the kernel call:
@@ -62,6 +63,11 @@ together. The loaders (`crates/perunit-testkit`, `python/tests`) pick it up
 from `index.json`; every conformance test then runs on it.
 
 ## Things the reference taught us
+
+- `pandapower.networks.mv_oberrhein()` runs a power flow before it returns. An
+  input file saved straight from it carries result tables whose last digits
+  depend on the environment (with or without numba), so the same script wrote
+  a different `net.json` on another machine. The first CI run caught this.
 
 - `tolerance_mva` is compared with the per-unit mismatch, not divided by the
   base power.

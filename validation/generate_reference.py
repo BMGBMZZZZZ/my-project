@@ -47,6 +47,7 @@ import numpy as np
 import pandapower as pp
 import pandapower.networks as pn
 import pandapower.pf.run_newton_raphson_pf as nr_module
+from pandapower.toolbox import clear_result_tables
 import pandas as pd
 import scipy
 import scipy.sparse as sp
@@ -162,6 +163,11 @@ def _table(frame: pd.DataFrame) -> dict[str, Any]:
 def build_reference(name: str) -> dict[str, Any]:
     """Run one case and return ``{"net.json": str, "kernel.json": dict, ...}``."""
     net = CASES[name]()
+    # Some loaders run a power flow of their own before they return the network
+    # (mv_oberrhein does). Results do not belong in an input file, and their
+    # last digits depend on the environment, for instance on whether numba is
+    # installed, which would make net.json differ from machine to machine.
+    clear_result_tables(net)
     net_json = pp.to_json(net)
 
     zip_columns = [c for c in net.load.columns if c.startswith("const_")]
@@ -300,8 +306,38 @@ def _max_table_drift(new: dict[str, Any], old: dict[str, Any]) -> tuple[float, l
     return worst, problems
 
 
+def _net_json_difference(old: str, new: str) -> str:
+    """Names the top-level entries in which two pandapower JSON documents differ."""
+    try:
+        a, b = json.loads(old)["_object"], json.loads(new)["_object"]
+    except (ValueError, KeyError, TypeError):
+        return "the files are not comparable as pandapower JSON"
+    keys = sorted(key for key in set(a) | set(b) if a.get(key) != b.get(key))
+    shown = ", ".join(keys[:12]) + (", ..." if len(keys) > 12 else "")
+    return f"differs in: {shown}" if keys else "differs only in formatting"
+
+
+def _complex_drift(old: dict[str, Any], new: dict[str, Any]) -> tuple[float, float]:
+    """Largest absolute difference of two {"re": [...], "im": [...]} arrays, and their scale."""
+    drift = scale = 0.0
+    for part in ("re", "im"):
+        a, b = np.array(old[part], dtype=float), np.array(new[part], dtype=float)
+        if a.shape != b.shape:
+            return math.inf, 1.0
+        if a.size:
+            drift = max(drift, float(np.abs(a - b).max()))
+            scale = max(scale, float(np.abs(a).max()))
+    return drift, scale
+
+
 def check_reference(out_dir: Path, name: str, ref: dict[str, Any]) -> list[str]:
-    """Compare a freshly generated reference with the committed one."""
+    """Compare a freshly generated reference with the committed one.
+
+    Reports everything that differs, not just the first thing: the structure of
+    the numeric problem exactly, its numbers and the result tables within
+    ``CHECK_ATOL`` (relative to the largest magnitude for quantities above 1).
+    ``meta.json`` is informational and not compared.
+    """
     case_dir = out_dir / name
     problems: list[str] = []
     try:
@@ -312,20 +348,23 @@ def check_reference(out_dir: Path, name: str, ref: dict[str, Any]) -> list[str]:
         return [f"missing file: {err.filename}"]
 
     if old_net != ref["net.json"]:
-        problems.append("net.json differs (pandapower version or network definition changed?)")
+        problems.append(f"net.json {_net_json_difference(old_net, ref['net.json'])}")
 
     new_kernel = ref["kernel.json"]
-    for key in ("n_bus", "ref", "pv", "pq", "bus_index", "bus_lookup"):
+    structure_matches = True
+    for key in ("n_bus", "ref", "pv", "pq", "bus_index", "bus_lookup", "iterations"):
         if old_kernel[key] != new_kernel[key]:
             problems.append(f"kernel.json: {key} differs")
-    if not problems:
-        for key in ("v", "v0", "sbus"):
-            for part in ("re", "im"):
-                drift = float(
-                    np.abs(np.array(old_kernel[key][part]) - np.array(new_kernel[key][part])).max()
-                )
-                if drift > CHECK_ATOL:
-                    problems.append(f"kernel.json: {key}.{part} drifted by {drift:.3e}")
+            structure_matches = structure_matches and key == "iterations"
+    for key in ("indptr", "indices"):
+        if old_kernel["ybus"][key] != new_kernel["ybus"][key]:
+            problems.append(f"kernel.json: ybus.{key} differs")
+            structure_matches = False
+    if structure_matches:
+        for key in ("ybus", "sbus", "v0", "v"):
+            drift, scale = _complex_drift(old_kernel[key], new_kernel[key])
+            if drift > CHECK_ATOL * max(1.0, scale):
+                problems.append(f"kernel.json: {key} drifted by {drift:.3e} (largest magnitude {scale:.3e})")
 
     drift, table_problems = _max_table_drift(ref["results.json"]["tables"], old_results["tables"])
     problems.extend(table_problems)
