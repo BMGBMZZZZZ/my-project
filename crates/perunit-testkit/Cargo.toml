@@ -1,0 +1,20 @@
+[package]
+name = "perunit-testkit"
+description = "Test support for perunit: pandapower reference data and comparison helpers."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+perunit-numeric = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

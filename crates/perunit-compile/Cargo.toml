@@ -1,0 +1,18 @@
+[package]
+name = "perunit-compile"
+description = "Turns perunit component tables into flat numeric problems (compile layer)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+perunit-model = { workspace = true }
+perunit-numeric = { workspace = true }
+
+[lints]
+workspace = true

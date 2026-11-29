@@ -1,0 +1,23 @@
+[package]
+name = "perunit-wasm-smoke"
+description = "Feasibility experiment: the perunit solver kernel compiled to WebAssembly."
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+# Nothing to test natively; the experiment is run through run.mjs.
+test = false
+doctest = false
+bench = false
+
+[dependencies]
+perunit = { path = "../.." }
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "perunit-control"
+description = "Controllers of perunit: tap changers, reactive limits (controller layer)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+perunit-model = { workspace = true }
+perunit-numeric = { workspace = true }
+perunit-compile = { workspace = true }
+perunit-solve = { workspace = true }
+
+[lints]
+workspace = true

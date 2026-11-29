@@ -1,0 +1,17 @@
+[package]
+name = "perunit-numeric"
+description = "Flat numeric structures that form the contract between perunit's compile layer and its solvers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+num-complex = { workspace = true }
+
+[lints]
+workspace = true
