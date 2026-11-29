@@ -1,0 +1,104 @@
+# Roadmap
+
+Status as of **2026-11-29**: M0 is complete and awaits the project lead's
+review. M1 has not started.
+
+Acceptance criteria are fixed; how to meet them is not. This file is updated
+at the end of every working session.
+
+## Main line
+
+| | Milestone | Acceptance | Status |
+|---|---|---|---|
+| M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
+| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | next |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
+| M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
+| M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
+| M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
+
+### M0: what exists
+
+- [x] Cargo workspace, one crate per layer ([ADR-0001](adr/0001-layered-architecture.md)); `cargo xtask check`
+- [x] CI workflow: format, lints, tests on Linux, macOS and Windows, docs, wasm build, KLU feature, Python wheel, reference drift, licences, MSRV, benchmark artifact. Written and every step run by hand on Linux; **the workflow itself has not run yet**, because there is no repository
+- [x] pandapower reference for seven networks and its generator ([ADR-0003](adr/0003-conformance-strategy.md))
+- [x] Solve layer: Newton-Raphson kernel, `SparseLu` trait, faer backend, optional KLU backend ([ADR-0002](adr/0002-linear-solver.md)); agrees with pandapower on all seven networks
+- [x] Feasibility: faer sparse LU performance ([experiment](../experiments/faer-sparse-lu/README.md)); kernel on wasm32 in Node and Chromium ([experiment](../experiments/wasm-smoke/README.md))
+- [x] Python package skeleton with a kernel-level entry point; kernel comparison against pandapower and lightsim2grid
+- [ ] Repository on GitHub and a first green CI run (needs the project lead: see the M0 report)
+
+### M1: plan
+
+Goal: `perunit.runpp(net)` gives the same `res_*` tables as pandapower on the
+six transmission reference cases (case9 to case1354pegase).
+
+| # | Work package | Layer | Done when |
+|---|---|---|---|
+| 1 | ADR-0004: data layout of the model layer (struct-of-arrays tables that mirror pandapower's, or an entity-component store) | model | accepted |
+| 2 | pandapower JSON reader: format 3.x, tables as JSON-in-JSON with a dtype map; unknown tables and columns tolerated, unsupported non-empty element tables reported by name | API | all seven `net.json` files load; a table we cannot model is an error that names it |
+| 3 | Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt | model | round trip of the columns we use |
+| 4 | Element models in per-unit, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
+| 5 | Start vector that carries transformer phase shifts (DC solution, as pandapower's `init="dc"`) | compile, solve | same start vector as `kernel.json` |
+| 6 | Result tables: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |
+| 7 | `perunit.runpp(net)`: read a live pandapower network, write `net.res_*` | API | the three-line quick start in the README runs; pytest compares with `pandapower.runpp` live |
+| 8 | Numeric contract v1 ([ADR-0001](adr/0001-layered-architecture.md)): what the M1 element set needs, frozen | contract | ADR |
+| 9 | `docs/reports/M1.md` | | written |
+
+Not in M1: switches and auxiliary buses (so `mv_oberrhein` stays a
+kernel-level case until M2), three-winding transformers, reactive limits,
+voltage-dependent loads, anything asymmetric.
+
+Risks known today:
+
+- The transformer model is where pandapower compatibility is usually lost: T
+  versus pi equivalent, on which side the tap acts, `tap_changer_type`,
+  `vkr_percent` and `pfe_kw` conventions. Work package 4 isolates it with the
+  compile-level comparison before any solve is involved.
+- pandapower's JSON is not specified anywhere but in its code and changes with
+  format versions. The reader pins the versions it accepts and says so.
+
+### Carried over from M0
+
+- A refactorization path for the pure-Rust LU backend (ADR-0002, decision 4): M3.
+- Jacobian assembly is not optimised (about 0.1 ms per iteration on 1 354
+  buses, a tenth of the faer factorization, half of a KLU refactorization): M3.
+- Wheels for all platforms through `maturin-action`; today CI builds one Linux
+  wheel: M5.
+- KLU feature on Windows is untested and suspect (ADR-0002).
+- Packaging for crates.io: the facade is the workspace's root package, so what goes into its crate file has to be listed explicitly: M5.
+- No demo recording or benchmark chart in the README yet; both need M1.
+
+## Exploration line
+
+Runs alongside the main line.
+
+- **Prototype sprints (M0 to M2):** at most one week per direction, in
+  `experiments/`, each ending in a written conclusion.
+- **Decision point (end of M2):** one or two signature features are chosen on
+  the evidence from the prototypes, recorded as an ADR, and built in M4.
+- **Everything else stays** in `experiments/` with its conclusion. A negative
+  result is a result.
+
+Each direction is judged on four questions: whose problem does it solve, what
+already exists, can it be shown, can it be built now.
+
+| # | Direction | Layer | Status | Where existing work stands (survey of 2026-11-29, see the M0 report for sources and caveats) |
+|---|---|---|---|---|
+| 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
+| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **recommended first prototype** | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
+| 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
+| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **recommended second prototype** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
+| 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
+| 6 | Controls inside Newton: reactive limits and regulation in the iteration, not around it | controller | idea | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
+
+Open to additions: an agent-facing interface (MCP), GPU batches, three-phase
+unbalanced networks, hybrid AC/DC.
+
+## Decisions waiting for the project lead
+
+1. Repository name. `perunit` is a working name, free on crates.io and PyPI on
+   2026-11-29. Renaming is a mechanical search-and-replace now and gets more
+   expensive with every published artifact.
+2. Public or private repository, and when to go public.
+3. Which one or two directions to prototype first (recommendation above).
+4. Language of `docs/`: English today; a Chinese mirror is possible.

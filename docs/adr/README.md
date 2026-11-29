@@ -1,0 +1,18 @@
+# Architecture decision records
+
+One file per decision that is expensive to reverse. Each record states the
+context, the options that were on the table, the decision, the evidence behind
+it and what follows from it. Records are never rewritten after acceptance;
+a later decision supersedes an earlier one and says so.
+
+| No. | Title | Status |
+|---|---|---|
+| [0001](0001-layered-architecture.md) | Layered architecture and crate boundaries | Accepted |
+| [0002](0002-linear-solver.md) | Linear solver: pure-Rust default, KLU optional | Accepted |
+| [0003](0003-conformance-strategy.md) | Conformance against pandapower at three levels | Accepted |
+
+To add one: copy [`0000-template.md`](0000-template.md), take the next number,
+open a pull request. Decisions that change one of the fixed rules of the
+project brief (layer boundaries, correctness before speed, pandapower
+compatibility, pure-Rust default build, licence hygiene, no overclaiming) need
+the project lead's sign-off before they are marked Accepted.
