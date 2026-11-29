@@ -1,7 +1,8 @@
 # Roadmap
 
-Status as of **2026-11-29**: M0 is complete and awaits the project lead's
-review. M1 has not started.
+Status as of **2026-11-29**: M0 is complete on the `m0-foundation` branch and
+awaits the project lead's review and merge. M1 has not started. The first
+prototype of the exploration line, explainable diagnostics, is next.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -20,12 +21,13 @@ at the end of every working session.
 ### M0: what exists
 
 - [x] Cargo workspace, one crate per layer ([ADR-0001](adr/0001-layered-architecture.md)); `cargo xtask check`
-- [x] CI workflow: format, lints, tests on Linux, macOS and Windows, docs, wasm build, KLU feature, Python wheel, reference drift, licences, MSRV, benchmark artifact. Written and every step run by hand on Linux; **the workflow itself has not run yet**, because there is no repository
+- [x] CI workflow: format, lints, tests on Linux, macOS and Windows, docs, wasm build, KLU feature, Python wheel, reference drift, licences, MSRV, benchmark artifact. Every step run by hand on Linux; for the runs on GitHub see the M0 report
 - [x] pandapower reference for seven networks and its generator ([ADR-0003](adr/0003-conformance-strategy.md))
 - [x] Solve layer: Newton-Raphson kernel, `SparseLu` trait, faer backend, optional KLU backend ([ADR-0002](adr/0002-linear-solver.md)); agrees with pandapower on all seven networks
 - [x] Feasibility: faer sparse LU performance ([experiment](../experiments/faer-sparse-lu/README.md)); kernel on wasm32 in Node and Chromium ([experiment](../experiments/wasm-smoke/README.md))
 - [x] Python package skeleton with a kernel-level entry point; kernel comparison against pandapower and lightsim2grid
-- [ ] Pushed to `BMGBMZZZZZ/my-project` and a first green CI run (needs the project lead: see the M0 report)
+- [x] Pushed to `BMGBMZZZZZ/my-project`, branch `m0-foundation`
+- [ ] A first green CI run (see the M0 report)
 
 ### M1: plan
 
@@ -85,21 +87,30 @@ already exists, can it be shown, can it be built now.
 | # | Direction | Layer | Status | Where existing work stands (survey of 2026-11-29, see the M0 report for sources and caveats) |
 |---|---|---|---|---|
 | 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
-| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **recommended first prototype** | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
+| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **first prototype, approved 2026-11-29** | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
-| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **recommended second prototype** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
+| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **second prototype, after M1; approved 2026-11-29** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
-| 6 | Controls inside Newton: reactive limits and regulation in the iteration, not around it | controller | idea | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
+| 6 | Controls inside Newton: reactive limits and regulation (taps, inverter Volt-VAR) in the iteration, not around it | controller | **approved for a prototype 2026-11-29**; needs reactive limits and tap changers to exist first (M2) | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
 
 Open to additions: an agent-facing interface (MCP), GPU batches, three-phase
 unbalanced networks, hybrid AC/DC.
 
-## Decisions waiting for the project lead
+## Decisions
+
+Taken by the project lead on 2026-11-29:
+
+- M0 goes to the `m0-foundation` branch; `main` is merged by the project lead.
+- Licence: `MIT OR Apache-2.0`, as in the project brief.
+- Prototype order: direction 2 first, direction 4 after M1; direction 6 is
+  approved as a further prototype.
+
+Still open:
 
 1. Project name. `perunit` is a working name, free on crates.io and PyPI on
    2026-11-29; the GitHub repository is called `my-project`. Renaming either
    is mechanical now and gets more expensive with every published artifact.
-2. Licence files: the repository started with `LICENSE` (MIT only); the brief
-   says `MIT OR Apache-2.0`. See the M0 report.
-3. Which one or two directions to prototype first (recommendation above).
-4. Language of `docs/`: English today; a Chinese mirror is possible.
+2. Language of `docs/`: English today; a Chinese mirror is possible.
+3. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
+   carrying over the name from the repository's initial `LICENSE`. Reword as
+   you see fit.
