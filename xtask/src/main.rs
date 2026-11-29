@@ -175,8 +175,15 @@ fn bench() -> Result<(), String> {
     .run()
 }
 
+/// The workspace root.
+///
+/// Asked from cargo at run time (`cargo run` sets `CARGO_MANIFEST_DIR` for the
+/// program it starts). The path known at compile time is only the fallback: it
+/// goes stale when a checkout is moved or copied together with its `target/`.
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
+    let manifest_dir = env::var_os("CARGO_MANIFEST_DIR")
+        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")), PathBuf::from);
+    manifest_dir
         .parent()
         .expect("xtask lives in the workspace root")
         .to_path_buf()

@@ -105,11 +105,25 @@ const REFERENCE_FORMAT: u32 = 1;
 ///
 /// `PERUNIT_REFERENCE_DIR` overrides the default, which is
 /// `validation/reference` in this repository.
+///
+/// The repository is located at run time: cargo tells every test, bench and
+/// example it starts where the package being run lives, and the reference
+/// directory is searched upwards from there. The location known at compile
+/// time is only the fallback, because it goes stale when a checkout is moved
+/// or copied together with its `target/`.
 pub fn reference_dir() -> PathBuf {
-    match std::env::var_os("PERUNIT_REFERENCE_DIR") {
-        Some(dir) => PathBuf::from(dir),
-        None => Path::new(env!("CARGO_MANIFEST_DIR")).join("../../validation/reference"),
+    if let Some(dir) = std::env::var_os("PERUNIT_REFERENCE_DIR") {
+        return PathBuf::from(dir);
     }
+    let compiled_in = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../validation/reference");
+    let Some(running_from) = std::env::var_os("CARGO_MANIFEST_DIR") else {
+        return compiled_in;
+    };
+    Path::new(&running_from)
+        .ancestors()
+        .map(|dir| dir.join("validation/reference"))
+        .find(|candidate| candidate.join("index.json").is_file())
+        .unwrap_or(compiled_in)
 }
 
 fn read_json<T: for<'de> Deserialize<'de>>(path: &Path) -> T {
