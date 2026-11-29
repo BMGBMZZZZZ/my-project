@@ -25,7 +25,7 @@ at the end of every working session.
 - [x] Solve layer: Newton-Raphson kernel, `SparseLu` trait, faer backend, optional KLU backend ([ADR-0002](adr/0002-linear-solver.md)); agrees with pandapower on all seven networks
 - [x] Feasibility: faer sparse LU performance ([experiment](../experiments/faer-sparse-lu/README.md)); kernel on wasm32 in Node and Chromium ([experiment](../experiments/wasm-smoke/README.md))
 - [x] Python package skeleton with a kernel-level entry point; kernel comparison against pandapower and lightsim2grid
-- [ ] Repository on GitHub and a first green CI run (needs the project lead: see the M0 report)
+- [ ] Pushed to `BMGBMZZZZZ/my-project` and a first green CI run (needs the project lead: see the M0 report)
 
 ### M1: plan
 
@@ -96,9 +96,10 @@ unbalanced networks, hybrid AC/DC.
 
 ## Decisions waiting for the project lead
 
-1. Repository name. `perunit` is a working name, free on crates.io and PyPI on
-   2026-11-29. Renaming is a mechanical search-and-replace now and gets more
-   expensive with every published artifact.
-2. Public or private repository, and when to go public.
+1. Project name. `perunit` is a working name, free on crates.io and PyPI on
+   2026-11-29; the GitHub repository is called `my-project`. Renaming either
+   is mechanical now and gets more expensive with every published artifact.
+2. Licence files: the repository started with `LICENSE` (MIT only); the brief
+   says `MIT OR Apache-2.0`. See the M0 report.
 3. Which one or two directions to prototype first (recommendation above).
 4. Language of `docs/`: English today; a Chinese mirror is possible.

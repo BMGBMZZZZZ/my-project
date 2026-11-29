@@ -99,7 +99,7 @@ C++ 和 Rust 的快速潮流内核都已经有了，"更快"本身不是这个�
 ## 从源码试用
 
 ```bash
-git clone https://github.com/BMGBMZZZZZ/perunit && cd perunit
+git clone https://github.com/BMGBMZZZZZ/my-project perunit && cd perunit
 cargo xtask check                                   # 格式、lint、测试、文档、wasm 构建
 cargo run --release --example kernel -- case300     # 求解一个参考算例
 ```

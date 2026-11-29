@@ -1,6 +1,6 @@
 # perunit (Python)
 
-Python bindings of [perunit](https://github.com/BMGBMZZZZZ/perunit), a
+Python bindings of [perunit](https://github.com/BMGBMZZZZZ/my-project), a
 power-system steady-state engine written in Rust.
 
 **Status: pre-alpha.** Today the package exposes the Newton-Raphson kernel at

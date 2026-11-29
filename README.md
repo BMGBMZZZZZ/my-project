@@ -110,7 +110,7 @@ Model or RustPower. Use those.
 ## Try it from source
 
 ```bash
-git clone https://github.com/BMGBMZZZZZ/perunit && cd perunit
+git clone https://github.com/BMGBMZZZZZ/my-project perunit && cd perunit
 cargo xtask check                                   # format, lints, tests, docs, wasm build
 cargo run --release --example kernel -- case300     # solve a reference case
 ```

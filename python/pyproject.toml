@@ -23,7 +23,7 @@ classifiers = [
 test = ["pytest>=8", "scipy>=1.11"]
 
 [project.urls]
-Repository = "https://github.com/BMGBMZZZZZ/perunit"
+Repository = "https://github.com/BMGBMZZZZZ/my-project"
 
 [tool.maturin]
 module-name = "perunit._native"
