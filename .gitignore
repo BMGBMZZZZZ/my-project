@@ -1,0 +1,16 @@
+/target/
+**/target/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/python/perunit/*.so
+/python/perunit/*.pyd
+/dist/
+.pytest_cache/
+.ruff_cache/
+/benches/results/*
+!/benches/results/.gitkeep
+.DS_Store
+.idea/
+.vscode/
