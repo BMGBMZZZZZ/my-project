@@ -27,7 +27,7 @@ at the end of every working session.
 - [x] Feasibility: faer sparse LU performance ([experiment](../experiments/faer-sparse-lu/README.md)); kernel on wasm32 in Node and Chromium ([experiment](../experiments/wasm-smoke/README.md))
 - [x] Python package skeleton with a kernel-level entry point; kernel comparison against pandapower and lightsim2grid
 - [x] Pushed to `BMGBMZZZZZ/my-project`, branch `m0-foundation`
-- [ ] A first green CI run (see the M0 report)
+- [x] CI green on GitHub: all nine jobs, on the second run (see the M0 report)
 
 ### M1: plan
 
