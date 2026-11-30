@@ -1,7 +1,9 @@
 """What the solver can tell about a power flow that fails.
 
-Three questions, in order: how far is the network from having a solution, where
-does it give way, and is there one element without which it solves?
+Three questions, in order: up to what share of the specified injections is a
+solution found, where does the voltage give way, and is there one element
+without which the power flow converges? The answers are observations. None of
+them proves a cause, and the texts say what was observed.
 """
 
 from __future__ import annotations
@@ -11,8 +13,8 @@ from typing import Any
 
 import numpy as np
 
-from .model import Diagnostic, Edit, Fix, Location
-from .network import (BuildFailure, Problem, apparent_power, bus_label, elements_between, in_service,
+from .model import NETWORK, Diagnostic, Edit, Fix, Location
+from .network import (BuildFailure, Problem, apparent_power, as_runpp, bus_label, elements_between, in_service,
                       kernel_problem, plausible, solve, unloaded_start)
 
 #: A drop of voltage magnitude across one branch worth naming, p.u.
@@ -88,16 +90,24 @@ def _bus_of_row(problem: Problem, row: int) -> int | None:
     return buses[0] if buses else None
 
 
-def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -> tuple[list[Diagnostic], dict[str, Any]]:
-    """Diagnostics for a problem on which the Newton iteration failed."""
+def _at_bus(net: Any, problem: Problem, row: int) -> dict[str, Any]:
+    bus = _bus_of_row(problem, row)
+    if bus is None:
+        return {"location": Location(NETWORK)}
+    return {"location": Location("bus", bus), "context": bus_label(net, bus)}
+
+
+def explain_failure(net: Any, problem: Problem, options: dict[str, Any], steps_needed: int | None = None,
+                    ) -> tuple[list[Diagnostic], dict[str, Any]]:
+    """Diagnostics for a problem on which the Newton iteration failed under the caller's settings."""
     found: list[Diagnostic] = []
-    limit = loadability(problem, unloaded_start(net, problem, **runpp_options))
+    limit = loadability(problem, unloaded_start(net, problem, **options))
     if limit["factor"] is None:
         diagnostic = Diagnostic(
             "PU0403", "error", "Newton finds no acceptable state even with every load and generator removed",
-            Location("bus"), evidence=["with all injections set to zero: " + limit["detail"]],
-            cause="the trouble is in the network itself, not in the loads (impedances, capacitances, voltage "
-                  "setpoints, phase shifts), or the network is too ill-conditioned for an undamped Newton iteration",
+            Location(NETWORK), evidence=["with load, sgen, gen and storage scaled to zero: " + limit["detail"]],
+            cause="the trouble is not in those injections: impedances, capacitances, voltage setpoints, phase shifts or "
+                  "another kind of injection; or the network is too ill-conditioned for an undamped Newton iteration",
             confidence=0.6,
         )
         branch = steepest_branch(net, problem, limit["v"]) if "v" in limit else None
@@ -110,21 +120,23 @@ def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -
     v_limit = limit["trail"][-1][1]
     if factor >= 1.0:
         vm = np.abs(v_limit)
+        limit_steps = int(options["max_iteration"])
         found.append(Diagnostic(
-            "PU0404", "warning", "a solution exists, but Newton does not reach it from the given start",
-            Location("bus"),
+            "PU0404", "warning", f"a solution exists, but Newton does not reach it within {limit_steps} steps from the given start",
+            Location(NETWORK),
             evidence=["raising all injections gradually from the no-load state arrives at a solution with voltages "
-                      f"from {vm.min():.3f} to {vm.max():.3f} p.u.; the direct attempt from the start vector does not"],
-            cause="a start vector far from the solution",
+                      f"from {vm.min():.3f} to {vm.max():.3f} p.u."]
+            + ([f"from the given start the kernel needs {steps_needed} steps; the limit is {limit_steps}"] if steps_needed else
+               ["from the given start the kernel does not converge within 60 steps either"]),
+            cause="the iteration limit is too low for this case" if steps_needed else "a start vector far from the solution",
             confidence=0.7,
         ))
         return found, {"loadability": 1.0}
 
     weak = weakest_rows(limit["trail"])
     focus = weak[0][0] if weak else int(np.argmin(np.abs(v_limit)))
-    focus_bus = _bus_of_row(problem, focus)
     share = f"{factor:.0%}" if factor >= 0.1 else f"{factor:.2%}"
-    evidence = [f"with all injections scaled together, starting from no load, the network solves up to {share} of what is specified"]
+    evidence = [f"with all injections scaled together, starting from no load, a solution is found up to {share} of what is specified"]
     if weak:
         named = []
         for row, voltage, _ in weak[:3]:
@@ -133,23 +145,15 @@ def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -
         evidence.append("at that point the voltage gives way first at " + ", ".join(named))
     limit_found = Diagnostic(
         "PU0401", "error", f"no power flow solution was found beyond {share} of the specified injections",
-        Location("bus", focus_bus), context=bus_label(net, focus_bus) if focus_bus is not None else None,
-        evidence=evidence, confidence=0.55,
+        evidence=evidence, confidence=0.55, **_at_bus(net, problem, focus),
     )
     branch = steepest_branch(net, problem, v_limit)
     if branch:
         limit_found.evidence.append(_describe(branch))
         limit_found.related = [Location(table, index) for table, index in branch[0][:3]]
     if factor < 0.02:
-        # Three orders of magnitude too much everywhere is a unit, not a load.
-        everything = []
-        for table in ("load", "sgen"):
-            for index, row in in_service(net[table]).iterrows():
-                everything.append(Edit(table, int(index), "p_mw", float(row.p_mw) / 1000.0))
-                if row.q_mvar != 0:
-                    everything.append(Edit(table, int(index), "q_mvar", float(row.q_mvar) / 1000.0))
-        if everything:
-            limit_found.fixes.append(Fix("divide p_mw and q_mvar of every load and static generator by 1000", everything))
+        limit_found.evidence.append("a gap of two or three orders of magnitude is typical of a unit slip, in the injections "
+                                    "or in an impedance; which one, this observation does not say")
     found.append(limit_found)
 
     # Is there one element without which it solves? Try the largest injections,
@@ -170,10 +174,10 @@ def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -
     for _, table, index in sorted(candidates, reverse=True)[:6]:
         trial = copy.deepcopy(net)
         trial[table].at[index, "in_service"] = False
-        rebuilt = kernel_problem(trial, **runpp_options)
+        rebuilt = kernel_problem(trial, **options)
         if isinstance(rebuilt, BuildFailure):
             continue
-        solution = solve(rebuilt)
+        solution = solve(rebuilt, **as_runpp(options))
         if not plausible(rebuilt, solution):
             continue
         row = net[table].loc[index]
@@ -181,23 +185,22 @@ def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -
         peers = apparent_power(in_service(net[table]).drop(index))
         peers = peers[peers > 0]
         ratio = size / float(peers.median()) if len(peers) >= 5 else None
-        slip = bool(ratio and 100 <= ratio <= 20000)
         vm = np.abs(solution.v)
-        outcome = f"power flow converges in {solution.iterations} steps, voltages {vm.min():.3f} to {vm.max():.3f} p.u."
         diagnostic = Diagnostic(
             "PU0402", "error", f"without {table}[{index}] the power flow converges",
             Location(table, index, "p_mw"), value=float(row.p_mw), unit="MW", context=bus_label(net, int(row.bus)),
-            evidence=[f"it is {size:.4g} MVA" + (f", {ratio:.0f} times the median of its peers" if ratio else "")],
-            cause="kilowatts entered as megawatts" if slip else "more than this part of the network can carry",
-            fixes=[Fix(f"to confirm, take {table}[{index}] out of service",
-                       [Edit(table, index, "in_service", False)], verified=True, effect=outcome)],
+            evidence=[f"with this one element out of service: power flow converges in {solution.iterations} steps, "
+                      f"voltages {vm.min():.3f} to {vm.max():.3f} p.u.",
+                      f"it is {size:.4g} MVA" + (f", {ratio:.0f} times the median of its peers" if ratio else "")],
+            cause="more than this part of the network can carry as specified; whether the value or the network is wrong, "
+                  "this experiment does not say",
             confidence=0.9,
         )
-        if slip:
+        if ratio and 300 <= ratio <= 20000:
             edits = [Edit(table, index, "p_mw", float(row.p_mw) / 1000.0)]
             if "q_mvar" in net[table].columns and row.get("q_mvar", 0) != 0:
                 edits.append(Edit(table, index, "q_mvar", float(row.q_mvar) / 1000.0))
-            diagnostic.fixes.insert(0, Fix("divide by 1000", edits))
+            diagnostic.fixes.append(Fix("divide by 1000, if the value was meant in kW", edits))
         found.append(diagnostic)
         break
     return found, {"loadability": factor}
@@ -210,16 +213,16 @@ def implausible_results(net: Any, problem: Problem, v: np.ndarray) -> list[Diagn
     if off.size == 0:
         return []
     worst = int(off[np.argmax(np.abs(vm[off] - 1.0))])
-    bus = _bus_of_row(problem, worst)
     buses = [b for row in off for b in problem.buses_of_row.get(int(row), [])]
+    place = _at_bus(net, problem, worst)
     diagnostic = Diagnostic(
         "PU0501", "error", f"the power flow converges, but {off.size} node(s) are outside 0.8 to 1.2 p.u.",
-        Location("bus", bus), value=float(vm[worst]), unit="p.u.",
-        context=bus_label(net, bus) if bus is not None else None,
-        related=[Location("bus", b) for b in buses[:5] if b != bus],
+        value=float(vm[worst]), unit="p.u.",
+        related=[Location("bus", b) for b in buses[:5] if b != place["location"].index],
         evidence=[f"voltages range from {vm.min():.3f} to {vm.max():.3f} p.u.",
-                  "a converged result is not a correct one: such voltages usually point at wrong data, not at an operating state"],
-        confidence=0.6,
+                  "a converged result is not a correct one: voltages like these are no operating state and, "
+                  "more often than not, the sign of wrong data"],
+        confidence=0.6, **place,
     )
     branch = steepest_branch(net, problem, v)
     if branch:

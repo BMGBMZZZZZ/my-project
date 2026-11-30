@@ -115,3 +115,67 @@ def test_an_equivalent_with_negative_resistances_is_one_note():
     report = diagnose(pn.case145())
     assert not [d for d in report.diagnostics if d.code == "PU0202"]
     assert sum(d.code == "PU0204" and d.location.column == "r_ohm_per_km" for d in report.diagnostics) == 1
+
+
+# ---------------------------------------------------------------- found by the independent review
+def test_every_scenario_report_is_strict_json():
+    for name, make in scenarios.SCENARIOS.items():
+        net, _ = make()
+        json.loads(diagnose(net).to_json())
+
+
+def test_a_fix_that_changes_nothing_is_not_verified():
+    # A line so loaded that Newton needs more steps than runpp allows. Its
+    # rating does not enter the power flow, so restoring it cannot be a fix.
+    import pandapower as pp
+    net = pp.create_empty_network()
+    a, b = pp.create_bus(net, 110.0), pp.create_bus(net, 110.0)
+    pp.create_ext_grid(net, a)
+    pp.create_line(net, a, b, 100.0, "243-AL1/39-ST1A 110.0")
+    pp.create_load(net, b, 168.5063, -0.6 * 168.5063)
+    net.line.loc[0, "max_i_ka"] = 0.5
+    report = diagnose(net)
+    assert not any(fix.verified for d in report.diagnostics for fix in d.fixes if d.code == "PU0213")
+    assert any(d.code == "PU0404" and d.severity != "note" for d in report.diagnostics)
+
+
+def test_bringing_back_one_of_two_external_grids_is_not_a_verified_fix():
+    net = pn.mv_oberrhein()
+    net.ext_grid["in_service"] = False
+    first = diagnose(net).sorted()[0]
+    assert first.code == "PU0101"
+    verified = [fix for fix in first.fixes if fix.verified]
+    assert [len(fix.edits) for fix in verified] == [2]
+
+
+def test_voltage_dependent_loads_withhold_the_solver_evidence():
+    net = pn.create_dickert_lv_network(feeders_range="long", linetype="C&OHL", customer="multiple", case="bad")
+    net.load["const_z_p_percent"] = 100.0
+    net.load["const_z_q_percent"] = 100.0
+    codes = [d.code for d in diagnose(net).diagnostics]
+    assert "PU0405" in codes and "PU0501" not in codes
+
+
+def test_large_customers_and_long_lines_are_notes():
+    import pandapower as pp
+    net = pn.mv_oberrhein(scenario="generation")
+    pp.create_sgen(net, int(net.trafo.lv_bus.iloc[0]), p_mw=20.0)
+    assert [d.code for d in diagnose(net).diagnostics if d.severity != "note"] == []
+
+
+def test_other_solver_paths_are_not_reported_as_failures():
+    for options in ({"algorithm": "fdbx"}, {"lightsim2grid": True}, {"max_iteration": "auto"}):
+        report = diagnose(pn.case118(), **options)
+        assert [d.code for d in report.diagnostics if d.severity != "note"] == [], options
+
+
+def test_ten_and_a_half_kilovolts_on_a_ten_kilovolt_busbar_is_one_level():
+    from pudiag.checks import _close
+    assert _close(10.5, 10.0, 0.06) and _close(10.0, 10.5, 0.06) and not _close(20.0, 10.0, 0.06)
+
+
+def test_a_transformer_rated_in_kva_is_blamed_not_its_load():
+    import faults
+    net, info = faults.make("cigre_mv_der", "trafo_sn_kva", 200)
+    first = diagnose(net).sorted()[0]
+    assert (first.code, first.location.table, first.location.index) == ("PU0242", "trafo", info["location"][0][1])

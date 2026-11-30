@@ -10,9 +10,14 @@ in place and returns
   accept    diagnostic codes that count as the right answer where no element
             is to blame (a network overloaded as a whole)
 
-or None where the class does not apply to the network. The classes were
-written down before the evaluation was run; several are expected to be missed
-(a load 30 times too large that the network can carry looks like a load).
+or None where the class does not apply to the network.
+
+What is random is the element a fault hits. Its size is fixed per class, and
+chosen large (x1000, /1000, a setpoint of 1.3 p.u., a shift of 30 degrees or
+more): the classes measure whether a gross slip is found, not where detection
+stops. ``SWEEPS`` varies the size for four classes to show that. Five classes
+(all loads, all capacitances, no external grid, flat start) do not depend on
+the draw at all. Several classes are expected to be missed.
 """
 
 from __future__ import annotations
@@ -259,12 +264,14 @@ def island(net, rng):
             if section & supplied_from or not section & load_buses:
                 continue
             switches = net.switch.index[(net.switch.et == "l") & (net.switch.element == line) & net.switch.closed.astype(bool)]
+            near = [("bus", int(bus)) for bus in section]
             if len(switches) and rng.random() < 0.5:
                 s = int(switches[0])
                 net.switch.loc[s, "closed"] = False
-                return dict(fault=f"switch {s} opened: {len(section)} buses cut off", location=[("switch", s, "closed")])
+                return dict(fault=f"switch {s} opened: {len(section)} buses cut off", location=[("switch", s, "closed")], near=near)
             net.line.loc[line, "in_service"] = False
-            return dict(fault=f"line {line} out of service: {len(section)} buses cut off", location=[("line", line, "in_service")])
+            return dict(fault=f"line {line} out of service: {len(section)} buses cut off", location=[("line", line, "in_service")],
+                        near=near)
     return None
 
 
@@ -335,6 +342,49 @@ CLASSES = {f.__name__: f for f in [
     trafo_swapped, trafo_shift, trafo_sn_kva, trafo_vkr_gt_vk, trafo_vk_pu, tap_beyond_range, tap_side_flipped,
     island, no_ext_grid, vm_in_kv, vm_far, two_setpoints, bus_vn_wrong, switch_across_levels, flat_start,
 ]}
+
+
+# ---------------------------------------------------------------- the same faults at other sizes
+def _sized_load(net, rng, factor):
+    rows = _live(net.load)
+    i = _pick(rng, rows.index[rows.p_mw > 0])
+    net.load.loc[i, ["p_mw", "q_mvar"]] *= factor
+    return dict(fault=f"load {i}: p_mw and q_mvar x{factor:g}", location=[("load", i, "p_mw")])
+
+
+def _sized_length(net, rng, factor):
+    i = _pick(rng, _live(net.line).index)
+    net.line.loc[i, "length_km"] *= factor
+    return dict(fault=f"line {i}: length_km x{factor:g}", location=[("line", i, "length_km")])
+
+
+def _sized_setpoint(net, rng, value):
+    table, i = _controller(net, rng)
+    net[table].loc[i, "vm_pu"] = value
+    return dict(fault=f"{table} {i}: vm_pu = {value:g}", location=[(table, i, "vm_pu")])
+
+
+def _sized_shift(net, rng, degrees):
+    i = _pick(rng, _live(net.trafo).index)
+    net.trafo.loc[i, "shift_degree"] = (float(net.trafo.shift_degree.at[i]) + degrees) % 360.0
+    return dict(fault=f"trafo {i}: shift_degree + {degrees:g}", location=[("trafo", i, "shift_degree")])
+
+
+SWEEPS = {
+    "load x": (_sized_load, [2, 5, 10, 30, 100, 300, 1000]),
+    "line length x": (_sized_length, [2, 5, 10, 30, 100, 300, 1000]),
+    "setpoint, p.u.": (_sized_setpoint, [1.08, 1.12, 1.16, 1.19, 1.22, 1.3, 1.5]),
+    "transformer shift +, degrees": (_sized_shift, [5, 10, 15, 30, 150]),
+}
+
+
+def make_sized(network: str, sweep: str, size: float, draw: int) -> tuple[Any, dict[str, Any]]:
+    """One fault of a sweep; the element depends on the draw only, so every size hits the same element."""
+    net = NETWORKS[network]()
+    rng = np.random.default_rng(zlib.crc32(f"{network}/{sweep}/{draw}".encode()))
+    info = SWEEPS[sweep][0](net, rng, size)
+    info.update(options={}, accept=[])
+    return net, info
 
 
 def make(network: str, klass: str, draw: int) -> tuple[Any, dict[str, Any] | None]:

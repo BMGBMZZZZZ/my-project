@@ -11,7 +11,11 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
+#: error: the data cannot be right, or a second signal confirms the finding.
+#: warning: unusual enough to be looked at. note: true, but weak as evidence.
 SEVERITIES = ("error", "warning", "note")
+#: Where a finding has no table cell to point at.
+NETWORK = "network"
 SCHEMA = "pudiag/0"
 
 
@@ -28,7 +32,7 @@ class Location:
         return text if self.column is None else f"{text}.{self.column}"
 
     def to_dict(self) -> dict[str, Any]:
-        return {"table": self.table, "index": self.index, "column": self.column}
+        return {"table": self.table, "index": None if self.index is None else int(self.index), "column": self.column}
 
 
 @dataclass(frozen=True)
@@ -44,7 +48,7 @@ class Edit:
         return f'net.{self.table}.at[{self.index}, "{self.column}"] = {self.value!r}'
 
     def to_dict(self) -> dict[str, Any]:
-        return {"table": self.table, "index": self.index, "column": self.column, "value": _plain(self.value)}
+        return {"table": self.table, "index": int(self.index), "column": self.column, "value": _plain(self.value)}
 
 
 @dataclass
@@ -159,7 +163,7 @@ class Report:
         }
 
     def to_json(self, **kwargs: Any) -> str:
-        return json.dumps(self.to_dict(), **kwargs)
+        return json.dumps(_plain(self.to_dict()), allow_nan=False, **kwargs)
 
     def to_text(self) -> str:
         parts = [d.to_text() for d in self.sorted()]
@@ -183,8 +187,8 @@ def _plain(value: Any) -> Any:
         return [_plain(v) for v in value]
     if hasattr(value, "item") and callable(value.item) and getattr(value, "shape", None) == ():
         value = value.item()
-    if isinstance(value, float) and value != value:  # NaN
-        return None
+    if isinstance(value, float) and (value != value or value in (float("inf"), float("-inf"))):
+        return None  # JSON has neither NaN nor infinity
     if isinstance(value, (str, int, float, bool)) or value is None:
         return value
     return str(value)

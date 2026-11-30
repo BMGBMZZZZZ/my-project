@@ -3,7 +3,12 @@
 perunit has no importer for pandapower networks yet, so pandapower itself
 builds the numeric problem here: :func:`kernel_problem` runs ``runpp`` up to
 the doorstep of pandapower's Newton kernel and takes what it was about to hand
-over. Everything else in this module reads the user's tables.
+over. That is a constant-power problem; what pandapower adds inside its
+iteration (voltage-dependent loads, SVC and other FACTS, reactive limits, a
+distributed slack) is not in it, and :func:`uncovered` says when that matters.
+
+Not safe for concurrent calls: the kernel of pandapower is replaced, process
+wide, while the problem is taken.
 """
 
 from __future__ import annotations
@@ -21,16 +26,26 @@ import scipy.sparse as sp
 
 import perunit
 
-#: How pandapower is asked to build the problem unless the caller says otherwise.
+#: What runpp does unless the caller says otherwise, as far as it matters here.
 RUNPP_DEFAULTS: dict[str, Any] = {
     "algorithm": "nr",
     "calculate_voltage_angles": True,
     "init": "dc",
     "tolerance_mva": 1e-8,
     "max_iteration": 10,
-    "numba": False,
-    "lightsim2grid": False,
 }
+#: The capture needs pandapower's own Newton; the solution does not depend on these.
+CAPTURE: dict[str, Any] = {"algorithm": "nr", "numba": False, "lightsim2grid": False}
+
+
+def settings(runpp_options: dict[str, Any]) -> dict[str, Any]:
+    """The caller's runpp options with pandapower's defaults filled in."""
+    options = {**RUNPP_DEFAULTS, **runpp_options}
+    if options["max_iteration"] == "auto":
+        options["max_iteration"] = RUNPP_DEFAULTS["max_iteration"]
+    if options["init"] == "auto":
+        options["init"] = RUNPP_DEFAULTS["init"]
+    return options
 
 
 class _Captured(Exception):
@@ -53,6 +68,8 @@ class Problem:
     #: row -> pandapower bus indices (several if fused by closed switches;
     #: none for auxiliary rows such as the open end of a switched line).
     buses_of_row: dict[int, list[int]]
+    #: In-service buses that are not part of the problem: without supply.
+    unsupplied: int = 0
 
     @property
     def n(self) -> int:
@@ -76,10 +93,50 @@ class Solution:
     error: str | None = None
 
 
+@dataclass
+class Outcome:
+    """What the caller's own ``runpp`` does with the network."""
+
+    converged: bool
+    error: str | None
+    vm: Any = None
+
+
+def pandapower_outcome(net: Any, **runpp_options: Any) -> Outcome:
+    """Runs ``runpp`` on a copy, exactly as the caller would."""
+    trial = copy.deepcopy(net)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            pp.runpp(trial, **runpp_options)
+    except Exception as err:  # noqa: BLE001 - whatever pandapower raises is the finding
+        return Outcome(False, f"{type(err).__name__}: {' '.join(str(err).split()) or type(err).__name__}")
+    return Outcome(True, None, trial.res_bus.vm_pu.copy())
+
+
+def uncovered(net: Any, options: dict[str, Any]) -> list[str]:
+    """What pandapower models inside its Newton iteration for this network and
+    these options, and the captured problem therefore lacks."""
+    reasons = []
+    if options.get("voltage_depend_loads", True):
+        loads = in_service(net.load)
+        columns = [c for c in loads.columns if c.startswith("const_")]
+        if columns and float(np.nansum(np.abs(loads[columns].to_numpy(dtype=float)))) > 0:
+            reasons.append("voltage-dependent loads")
+    for table, name in (("svc", "static var compensators"), ("tcsc", "series compensators (TCSC)"), ("ssc", "SSC"), ("vsc", "VSC")):
+        if table in net and len(net[table]) and len(in_service(net[table])):
+            reasons.append(name)
+    if options.get("enforce_q_lims"):
+        reasons.append("reactive power limits (enforce_q_lims)")
+    if options.get("distributed_slack"):
+        reasons.append("a distributed slack")
+    return reasons
+
+
 def kernel_problem(net: Any, **runpp_options: Any) -> Problem | BuildFailure:
     """Builds the numeric problem of ``net`` with pandapower. Mutates ``net``
     the way ``runpp`` does, so pass a copy."""
-    options = {**RUNPP_DEFAULTS, **runpp_options}
+    options = {**settings(runpp_options), **CAPTURE}
     captured: dict[str, Any] = {}
     original = nr_module.newtonpf
 
@@ -97,30 +154,30 @@ def kernel_problem(net: Any, **runpp_options: Any) -> Problem | BuildFailure:
 
     nr_module.newtonpf = tap
     try:
-        with warnings.catch_warnings(), np.errstate(all="raise"):
+        with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             pp.runpp(net, **options)
     except _Captured:
         pass
     except Exception as err:  # noqa: BLE001 - whatever pandapower raises is the finding
-        return BuildFailure(type(err).__name__, str(err).strip() or type(err).__name__)
+        return BuildFailure(type(err).__name__, " ".join(str(err).split()) or type(err).__name__)
     finally:
         nr_module.newtonpf = original
     if not captured:
-        return BuildFailure(
-            "Bypassed", "pandapower returned without entering its solver: no PV or PQ bus was left"
-        )
+        return BuildFailure("Bypassed", "pandapower returned without a Newton solve: no bus was left to solve for")
 
     n = captured["ybus"].shape[0]
     lookup = np.asarray(net._pd2ppc_lookups["bus"])
     row_of_bus: dict[int, int] = {}
     buses_of_row: dict[int, list[int]] = {}
     for bus in net.bus.index:
-        row = int(lookup[bus]) if bus < len(lookup) else -1
+        row = int(lookup[bus]) if 0 <= bus < len(lookup) else -1
         if 0 <= row < n:
             row_of_bus[int(bus)] = row
             buses_of_row.setdefault(row, []).append(int(bus))
-    return Problem(row_of_bus=row_of_bus, buses_of_row=buses_of_row, **captured)
+    live = net.bus.index[net.bus.in_service.fillna(False).astype(bool)]
+    return Problem(row_of_bus=row_of_bus, buses_of_row=buses_of_row,
+                   unsupplied=int(sum(int(bus) not in row_of_bus for bus in live)), **captured)
 
 
 def solve(
@@ -145,6 +202,11 @@ def solve(
     except (ValueError, perunit.SolverError) as err:
         return Solution(None, False, 0, float("nan"), str(err))
     return Solution(result.v, result.converged, result.iterations, result.mismatch_pu)
+
+
+def as_runpp(options: dict[str, Any]) -> dict[str, Any]:
+    """Solver settings that make :func:`solve` stop where the caller's runpp would."""
+    return {"tolerance_pu": float(options["tolerance_mva"]), "max_iterations": int(options["max_iteration"])}
 
 
 def plausible(problem: Problem, solution: Solution, low: float = 0.8, high: float = 1.2) -> bool:
@@ -182,28 +244,34 @@ class Trial:
     ok: bool
     effect: str
     losses_mw: float | None = None
+    unsupplied: int | None = None
 
 
-def try_edits(net: Any, edits: list[Any], must_supply: int | None = None, **runpp_options: Any) -> Trial:
+def try_edits(net: Any, edits: list[Any], options: dict[str, Any], must_supply: int | None = None,
+              at_most_unsupplied: int | None = None) -> Trial:
     """Applies edits to a copy of ``net`` and reports whether the power flow
-    then converges to plausible voltages. With ``must_supply``, that bus also
-    has to be part of the solved network afterwards."""
+    then converges to plausible voltages under the caller's own settings. With
+    ``must_supply``, that bus has to be part of the solved network afterwards;
+    with ``at_most_unsupplied``, no more buses than that may be left out."""
     trial = copy.deepcopy(net)
     for edit in edits:
         trial[edit.table].at[edit.index, edit.column] = edit.value
-    problem = kernel_problem(trial, **runpp_options)
+    problem = kernel_problem(trial, **options)
     if isinstance(problem, BuildFailure):
         return Trial(False, f"pandapower still fails: {problem.kind}: {problem.message}")
     if must_supply is not None and must_supply not in problem.row_of_bus:
-        return Trial(False, f"bus {must_supply} is still not supplied")
-    solution = solve(problem)
+        return Trial(False, f"bus {must_supply} is still not supplied", unsupplied=problem.unsupplied)
+    solution = solve(problem, **as_runpp(options))
     if not solution.converged:
-        return Trial(False, "the power flow still does not converge")
+        return Trial(False, "the power flow still does not converge", unsupplied=problem.unsupplied)
     vm = np.abs(solution.v)
     effect = f"power flow converges in {solution.iterations} steps, voltages {vm.min():.3f} to {vm.max():.3f} p.u."
     if must_supply is not None:
         effect = f"bus {must_supply} is supplied again; " + effect
-    return Trial(plausible(problem, solution), effect, losses_mw(problem, solution.v))
+    ok = plausible(problem, solution)
+    if ok and at_most_unsupplied is not None and problem.unsupplied > at_most_unsupplied:
+        ok, effect = False, effect + f"; but {problem.unsupplied} buses are left without supply"
+    return Trial(ok, effect, losses_mw(problem, solution.v), problem.unsupplied)
 
 
 def elements_between(net: Any, problem: Problem) -> dict[frozenset, list[tuple[str, int]]]:
@@ -218,10 +286,11 @@ def elements_between(net: Any, problem: Problem) -> dict[frozenset, list[tuple[s
     return pairs
 
 
-def graph(net: Any):
+def graph(net: Any, dclines: bool = True):
     """The network as pandapower's topology module sees it: in-service
-    elements, open switches respected."""
-    return top.create_nxgraph(net, respect_switches=True)
+    elements, open switches respected. A DC line joins two buses for supply
+    but not for voltage angles; ``dclines=False`` leaves them out."""
+    return top.create_nxgraph(net, respect_switches=True, include_dclines=dclines)
 
 
 def bus_label(net: Any, bus: int) -> str:
@@ -232,7 +301,9 @@ def bus_label(net: Any, bus: int) -> str:
 
 
 def in_service(table: Any) -> Any:
-    return table[table.in_service.astype(bool)] if "in_service" in table.columns else table
+    if "in_service" not in table.columns:
+        return table
+    return table[table.in_service.fillna(False).astype(bool)]
 
 
 def apparent_power(table: Any) -> Any:
