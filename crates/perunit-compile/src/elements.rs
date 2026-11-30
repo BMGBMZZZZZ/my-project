@@ -39,6 +39,7 @@ pub(crate) struct Rows<'a> {
     pub net: &'a Network,
     pub position_of_bus: &'a HashMap<i64, usize>,
     pub provenance: &'a mut Provenance,
+    pub no_load_current: crate::NoLoadCurrent,
 }
 
 impl Rows<'_> {
@@ -263,9 +264,13 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
     // pandapower 3.5.6 does not apply the sign of i0_percent: a negative
     // value, which its MATPOWER converter writes for a branch with line
     // charging, gives the same inductive branch as a positive one. perunit
-    // follows pandapower (see docs/reports/M1.md).
-    let _ = i0;
-    let ym = Complex64::new(g, -b) * parallel / (vn_lv / vn_lv_rated).powi(2);
+    // follows pandapower by default; `NoLoadCurrent::Signed` reads a negative
+    // value as the capacitance it was written for (see docs/reports/M1.md).
+    let susceptance = match rows.no_load_current {
+        crate::NoLoadCurrent::Magnitude => -b,
+        crate::NoLoadCurrent::Signed => -b * sign(i0),
+    };
+    let ym = Complex64::new(g, susceptance) * parallel / (vn_lv / vn_lv_rated).powi(2);
 
     // T equivalent (half the series impedance on each side of the magnetising
     // branch) as a pi section, by a star-delta transformation.

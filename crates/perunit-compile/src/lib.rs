@@ -125,8 +125,34 @@ impl Compiled {
     }
 }
 
-/// Compiles a network into a power-flow problem.
+/// How the sign of a transformer's `i0_percent` is read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum NoLoadCurrent {
+    /// As pandapower does: the sign is not applied, the magnetising branch is
+    /// inductive whatever the sign. The default, so that results can be
+    /// compared with pandapower's.
+    #[default]
+    Magnitude,
+    /// A negative value is a capacitance. Networks converted from MATPOWER by
+    /// older versions of pandapower carry the line charging of a branch
+    /// between two voltage levels this way.
+    Signed,
+}
+
+/// Choices in how a network is read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CompileOptions {
+    /// How the sign of `i0_percent` is read.
+    pub no_load_current: NoLoadCurrent,
+}
+
+/// Compiles a network into a power-flow problem, reading it as pandapower does.
 pub fn compile(net: &Network) -> Result<Compiled, CompileError> {
+    compile_with(net, &CompileOptions::default())
+}
+
+/// Compiles a network into a power-flow problem.
+pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled, CompileError> {
     net.validate().map_err(CompileError::Invalid)?;
     if !(net.sn_mva.is_finite() && net.sn_mva > 0.0 && net.f_hz.is_finite() && net.f_hz > 0.0) {
         return Err(CompileError::BadBase {
@@ -157,6 +183,7 @@ pub fn compile(net: &Network) -> Result<Compiled, CompileError> {
         net,
         position_of_bus: &position_of_bus,
         provenance: &mut provenance,
+        no_load_current: options.no_load_current,
     };
     let mut rows = rows;
 
@@ -422,6 +449,19 @@ mod tests {
         // pandapower does not apply the sign of the no-load current.
         net.trafos.i0_percent = vec![-0.4];
         assert_eq!(compile(&net).unwrap().branches[1], trafo);
+
+        // Read with its sign, a negative no-load current is a capacitance.
+        let signed = CompileOptions {
+            no_load_current: NoLoadCurrent::Signed,
+        };
+        let capacitive = compile_with(&net, &signed).unwrap().branches[1].clone();
+        let zc = Complex64::new(g, (y * y - g * g).sqrt()).inv();
+        let sum = half * half + half * zc * 2.0;
+        assert!(
+            close(capacitive.y[3], zc / sum + half / sum) && capacitive.y[3].im > trafo.y[3].im
+        );
+        net.trafos.i0_percent = vec![0.4];
+        assert_eq!(compile_with(&net, &signed).unwrap().branches[1], trafo);
     }
 
     #[test]

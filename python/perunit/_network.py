@@ -14,7 +14,7 @@ class PowerFlowNotConverged(SolverError):
     """The Newton iteration did not reach the tolerance within the iteration limit."""
 
 
-def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iteration: int = 10) -> None:
+def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iteration: int = 10, negative_i0: str = "pandapower") -> None:
     """Run an AC power flow on a pandapower network.
 
     Reads the element tables of ``net``, solves, and writes pandapower's
@@ -39,6 +39,13 @@ def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iterat
         is below this. pandapower applies the number in the same way.
     max_iteration
         Largest number of Newton steps.
+    negative_i0
+        How a negative ``trafo.i0_percent`` is read. ``"pandapower"`` (the
+        default): as pandapower does, the sign is not applied and the
+        magnetising branch is inductive. ``"capacitive"``: as a capacitance,
+        which is what older MATPOWER conversions meant by it (``case118``,
+        ``case145`` and ``case300`` of pandapower's library carry such
+        values). With the default, results can be compared with pandapower's.
 
     Raises
     ------
@@ -52,6 +59,8 @@ def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iterat
     """
     import pandas as pd
 
+    if negative_i0 not in ("pandapower", "capacitive"):
+        raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
     unsupported = []
     for name in _native.NOT_MODELLED:
         table = net[name] if name in net else None
@@ -63,7 +72,7 @@ def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iterat
         raise NetworkError("the network has elements that perunit does not model yet: " + ", ".join(unsupported))
 
     try:
-        out = _native.run_network(_tables(net), float(net["f_hz"]), float(net["sn_mva"]), init, float(tolerance_mva), int(max_iteration))
+        out = _native.run_network(_tables(net), float(net["f_hz"]), float(net["sn_mva"]), init, float(tolerance_mva), int(max_iteration), negative_i0 == "capacitive")
     except Exception:
         net["converged"] = False
         raise

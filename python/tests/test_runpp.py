@@ -82,3 +82,21 @@ def test_no_convergence_is_an_exception_and_a_flag():
 def test_options_are_checked():
     with pytest.raises(ValueError, match="init has to be"):
         perunit.runpp(pn.case9(), init="results")
+
+
+def test_a_negative_no_load_current_can_be_read_as_a_capacitance():
+    # case118 of pandapower's library has four transformers with a negative
+    # i0_percent: line charging, written by an old MATPOWER conversion.
+    net, physical = pn.case118(), pn.case118()
+    assert (net.trafo.i0_percent < 0).sum() == 4
+    perunit.runpp(net)
+    perunit.runpp(physical, negative_i0="capacitive")
+    difference = (physical.res_bus.vm_pu - net.res_bus.vm_pu).abs().max()
+    assert 0.005 < difference < 0.03
+    # without such transformers the option changes nothing
+    a, b = pn.case30(), pn.case30()
+    perunit.runpp(a)
+    perunit.runpp(b, negative_i0="capacitive")
+    assert a.res_bus.equals(b.res_bus)
+    with pytest.raises(ValueError, match="negative_i0 has to be"):
+        perunit.runpp(pn.case9(), negative_i0="physical")

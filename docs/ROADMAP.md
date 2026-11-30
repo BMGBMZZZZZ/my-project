@@ -146,22 +146,22 @@ Taken by the project lead on 2026-11-29:
 - Prototype order: direction 2 first, direction 4 after M1; direction 6 is
   approved as a further prototype.
 
+Taken by the project lead on 2026-11-30:
+
+- The sign of `i0_percent`: perunit reads it as pandapower does by default
+  (the sign is not applied) and offers the capacitive reading as an option
+  ([M1 report](reports/M1.md)).
+- The table of pandapower's library networks against the MATPOWER originals
+  is not passed on to pandapower's maintainers for now.
+- Order of work: an independent review of the M1 code, then the prototype of
+  direction 4.
+
 Still open:
 
-1. pandapower does not apply the sign of `i0_percent`; perunit reproduces
-   that, since agreement with pandapower is M1's acceptance
-   ([M1 report](reports/M1.md)). Should perunit also offer the physical
-   reading (a negative no-load current is a capacitance) as an option, and
-   which is the default once the engine stands on its own?
-2. Whether to tell pandapower's maintainers which library networks the open
-   issues e2nIEE/pandapower#3185 (tap side) and #3110 (sign of `i0_percent`)
-   affect and by how much (the table in
-   `experiments/diagnostics/results/upstream_cases.md`). Nothing has been
-   posted anywhere; this is the project lead's call.
-3. Project name. `perunit` is a working name, free on crates.io and PyPI on
+1. Project name. `perunit` is a working name, free on crates.io and PyPI on
    2026-11-29; the GitHub repository is called `my-project`. Renaming either
    is mechanical now and gets more expensive with every published artifact.
-4. Language of `docs/`: English today; a Chinese mirror is possible.
-5. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
+2. Language of `docs/`: English today; a Chinese mirror is possible.
+3. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
    carrying over the name from the repository's initial `LICENSE`. Reword as
    you see fit.

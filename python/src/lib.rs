@@ -8,7 +8,7 @@ use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
-use perunit::compile::{CompileError, compile, results};
+use perunit::compile::{CompileError, CompileOptions, NoLoadCurrent, compile_with, results};
 use perunit::model::{
     Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Line, Load, Network, Sgen, Shunt, Table, Trafo,
 };
@@ -274,10 +274,11 @@ impl From<NewtonError> for RunError {
     }
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations)
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0)
 ///
 /// Low-level entry point; use `perunit.runpp`.
 #[pyfunction]
+#[allow(clippy::too_many_arguments)]
 fn run_network<'py>(
     py: Python<'py>,
     tables: &Bound<'py, PyDict>,
@@ -286,6 +287,7 @@ fn run_network<'py>(
     init: &str,
     tolerance_pu: f64,
     max_iterations: usize,
+    signed_i0: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let dc_start = match init {
         "dc" => true,
@@ -309,6 +311,13 @@ fn run_network<'py>(
         ext_grids: table_from(tables)?,
         shunts: table_from(tables)?,
     };
+    let compile_options = CompileOptions {
+        no_load_current: if signed_i0 {
+            NoLoadCurrent::Signed
+        } else {
+            NoLoadCurrent::Magnitude
+        },
+    };
     let options = NewtonOptions {
         tolerance_pu,
         max_iterations,
@@ -316,7 +325,7 @@ fn run_network<'py>(
 
     // Nothing below touches Python objects, so other Python threads may run.
     let outcome = py.detach(|| {
-        let mut compiled = compile(&net)?;
+        let mut compiled = compile_with(&net, &compile_options)?;
         if dc_start {
             let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
             compiled.set_start_angles(&angles);
