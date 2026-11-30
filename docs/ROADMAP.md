@@ -2,7 +2,8 @@
 
 Status as of **2026-11-30**: M0 is complete on the `m0-foundation` branch and
 awaits the project lead's review and merge. M1 has not started. The first
-prototype of the exploration line, explainable diagnostics, is next.
+prototype of the exploration line, explainable diagnostics, is written up on
+the `exp-diagnostics` branch (which builds on `m0-foundation`).
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -45,6 +46,7 @@ six transmission reference cases (case9 to case1354pegase).
 | 7 | `perunit.runpp(net)`: read a live pandapower network, write `net.res_*` | API | the three-line quick start in the README runs; pytest compares with `pandapower.runpp` live |
 | 8 | Numeric contract v1 ([ADR-0001](adr/0001-layered-architecture.md)): what the M1 element set needs, frozen | contract | ADR |
 | 9 | `docs/reports/M1.md` | | written |
+| 10 | Provenance in the compile output: for every row and branch entry of the numeric problem the user elements behind it, and for everything left out, what and why (asked for by the [diagnostics prototype](../experiments/diagnostics/README.md#what-it-means-for-the-engine)) | compile, contract | the result tables of package 6 are written through it; a test names the elements behind a given row |
 
 Not in M1: switches and auxiliary buses (so `mv_oberrhein` stays a
 kernel-level case until M2), three-winding transformers, reactive limits,
@@ -58,6 +60,17 @@ Risks known today:
   compile-level comparison before any solve is involved.
 - pandapower's JSON is not specified anywhere but in its code and changes with
   format versions. The reader pins the versions it accepts and says so.
+- pandapower's library copies of MATPOWER cases are not a reference for a
+  MATPOWER reader: of 24 compared with the originals, 7 have their tap
+  changers at the other bus and 4 more differ for a reason not identified
+  ([table](../experiments/diagnostics/results/upstream_cases.md)). The
+  conformance reference of M0 is unaffected, since it compares on pandapower's
+  own data. A MATPOWER reader is checked against MATPOWER's model;
+  `experiments/diagnostics/upstream_cases.py` has an independent
+  implementation of it.
+- The kernel has no step control. `case11_iwamoto` cannot be solved by it, and
+  a failed iteration cannot be told from a missing solution. A damped Newton
+  variant belongs in M2 at the latest.
 
 ### Carried over from M0
 
@@ -95,7 +108,7 @@ already exists, can it be shown, can it be built now.
 | # | Direction | Layer | Status | Where existing work stands (survey of 2026-11-29, see the M0 report for sources and caveats) |
 |---|---|---|---|---|
 | 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
-| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **first prototype, approved 2026-11-29** | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
+| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **prototype done 2026-11-30**: [write-up](../experiments/diagnostics/README.md). First finding names the faulty element in 85 % of 523 injected faults (`pandapower.diagnostic`: 50 %, among a median of 7 elements); silent on faults that leave a normal-looking result in 4 of 10 cases; 11 of 47 healthy networks raise something: 7 rightly (4 defective library copies, 3 published snapshots with buses at 0.56 p.u.), 2 falsely, 2 undecided. A candidate for M4; asks for provenance in the compile layer from M1 on | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
 | 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **second prototype, after M1; approved 2026-11-29** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
@@ -115,6 +128,10 @@ Taken by the project lead on 2026-11-29:
 
 Still open:
 
+0. Whether to tell pandapower's maintainers which library networks the open
+   issue e2nIEE/pandapower#3185 affects and by how much (the table in
+   `experiments/diagnostics/results/upstream_cases.md`). Nothing has been
+   posted anywhere; this is the project lead's call.
 1. Project name. `perunit` is a working name, free on crates.io and PyPI on
    2026-11-29; the GitHub repository is called `my-project`. Renaming either
    is mechanical now and gets more expensive with every published artifact.
