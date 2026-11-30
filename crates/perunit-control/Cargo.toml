@@ -16,5 +16,9 @@ perunit-numeric = { workspace = true }
 perunit-compile = { workspace = true }
 perunit-solve = { workspace = true }
 
+[dev-dependencies]
+# the tests need a linear solver; the pure-Rust one
+perunit-solve = { workspace = true, features = ["faer"] }
+
 [lints]
 workspace = true

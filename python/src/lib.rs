@@ -11,6 +11,7 @@ use pyo3::types::{PyDict, PyList};
 use perunit::compile::{
     CompileError, CompileOptions, LoadShares, NoLoadCurrent, RESULT_TABLES, compile_with, results,
 };
+use perunit::control::solve_with_reactive_limits;
 use perunit::model::{
     Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
     Sgen, Shunt, Storage, Switch, Table, Trafo, Trafo3w, Ward, Xward,
@@ -299,7 +300,7 @@ impl From<NewtonError> for RunError {
     }
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus)
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, enforce_q_lims)
 ///
 /// Low-level entry point; use `perunit.runpp`.
 #[pyfunction]
@@ -314,6 +315,7 @@ fn run_network<'py>(
     max_iterations: usize,
     signed_i0: bool,
     shares_per_bus: bool,
+    enforce_q_lims: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let dc_start = match init {
         "dc" => true,
@@ -356,6 +358,7 @@ fn run_network<'py>(
         } else {
             LoadShares::PerLoad
         },
+        enforce_q_limits: enforce_q_lims,
     };
     let options = NewtonOptions {
         tolerance_pu,
@@ -369,11 +372,18 @@ fn run_network<'py>(
             let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
             compiled.set_start_angles(&angles);
         }
-        let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
-        let report = solver.solve(&compiled.problem, &options)?;
+        // Without limits every row is free, and this is one plain solve.
+        let limits = if enforce_q_lims {
+            compiled.reactive_limits(&net)
+        } else {
+            vec![None; compiled.problem.n_bus()]
+        };
+        let solved = solve_with_reactive_limits::<DefaultLu>(&compiled.problem, &limits, &options)?;
+        let mut report = solved.report;
+        report.iterations = solved.iterations;
         let tables = report
             .converged
-            .then(|| results(&net, &compiled, solver.voltages()));
+            .then(|| results(&net, &compiled, &solved.voltages));
         Ok::<_, RunError>((report, tables))
     });
     let (report, tables) = match outcome {

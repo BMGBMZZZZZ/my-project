@@ -25,6 +25,7 @@ def runpp(
     max_iteration: int | str = 10,
     negative_i0: str = "pandapower",
     voltage_dependent_loads: str = "per_load",
+    enforce_q_lims: bool = False,
 ) -> None:
     """Run an AC power flow on a pandapower network.
 
@@ -37,7 +38,7 @@ def runpp(
     What is covered: buses, switches, lines, two- and three-winding
     transformers with ratio tap changers, impedances, loads with shares of
     constant power, current and impedance, storages, motors, DC lines,
-    static generators, generators without enforced reactive limits, external
+    static generators, generators with or without reactive limits, external
     grids, shunts, wards and extended wards. Buses that
     no line or transformer joins to an external grid or a slack generator
     take no part, as in pandapower: their voltage is NaN. Anything else that
@@ -85,6 +86,16 @@ def runpp(
         results with pandapower's. The two agree where a load is alone at
         its bus and no generator is.
 
+    enforce_q_lims
+        Whether reactive limits (``min_q_mvar``, ``max_q_mvar``) are kept.
+        Generators and the ends of DC lines: a bus whose machines would have
+        to exceed their limits together gives up its voltage setpoint, and
+        they feed in the limit. Static generators: their reactive power is
+        held within their limits. External grids and slack generators are
+        not limited: something has to balance the network. Capability
+        curves (``net.q_capability_characteristic``) are not modelled and
+        are refused.
+
     Raises
     ------
     NetworkError
@@ -121,7 +132,7 @@ def runpp(
         raise ValueError(f"max_iteration has to be between 1 and 1000000, not {max_iteration}")
 
     try:
-        _refuse_what_is_not_modelled(net)
+        _refuse_what_is_not_modelled(net, bool(enforce_q_lims))
         out = _native.run_network(
             _tables(net),
             _base(net, "f_hz"),
@@ -131,6 +142,7 @@ def runpp(
             max_iteration,
             negative_i0 == "capacitive",
             voltage_dependent_loads == "pandapower",
+            bool(enforce_q_lims),
         )
         if not out["converged"]:
             raise PowerFlowNotConverged(
@@ -163,7 +175,7 @@ def _base(net: Any, name: str) -> float:
     return float(value)
 
 
-def _refuse_what_is_not_modelled(net: Any) -> None:
+def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None:
     import pandas as pd
 
     if not _has(net, "bus"):
@@ -177,6 +189,12 @@ def _refuse_what_is_not_modelled(net: Any) -> None:
                 unsupported.append(f"{name} ({rows} {'row' if rows == 1 else 'rows'})")
     if unsupported:
         raise NetworkError("the network has elements that perunit does not model yet: " + ", ".join(unsupported))
+    curves = net["q_capability_characteristic"] if "q_capability_characteristic" in net else None
+    if enforce_q_lims and isinstance(curves, pd.DataFrame) and len(curves):
+        raise NetworkError(
+            "net.q_capability_characteristic holds capability curves, from which pandapower takes reactive "
+            "limits when they are enforced; perunit does not model them yet"
+        )
     stored = net["user_pf_options"] if "user_pf_options" in net else None
     if stored:
         raise NetworkError(

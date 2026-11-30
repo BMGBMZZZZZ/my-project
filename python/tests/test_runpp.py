@@ -34,13 +34,13 @@ def feeder(shift=True):
     return net
 
 
-def assert_same_results(net, *, tolerance=1e-6, context=""):
+def assert_same_results(net, *, tolerance=1e-6, context="", **options):
     """Runs both on copies of ``net`` and compares every table perunit writes:
     columns and their order, row labels, dtypes, where NaN stands, values."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
-    pp.runpp(theirs)
+    pp.runpp(theirs, **options)
     # in pandapower's reading of voltage-dependent loads, which is not perunit's default
-    perunit.runpp(ours, voltage_dependent_loads="pandapower")
+    perunit.runpp(ours, voltage_dependent_loads="pandapower", **options)
     assert ours.converged is True
     compared = 0
     for table in TABLES:
@@ -601,3 +601,66 @@ def test_voltage_dependent_loads_can_follow_their_own_shares():
     assert np.allclose(a.res_bus.vm_pu, b.res_bus.vm_pu, rtol=0, atol=1e-12)
     with pytest.raises(ValueError, match="voltage_dependent_loads has to be"):
         perunit.runpp(feeder(), voltage_dependent_loads="physical")
+
+
+def test_reactive_limits_as_in_pandapower():
+    def limited(name, change, shift=False):
+        net = feeder(shift)
+        change(net)
+        return assert_same_results(net, context=name, enforce_q_lims=True)[0]
+
+    ours = limited("above its upper limit", lambda n: pp.create_gen(n, 4, 0.3, 1.03, min_q_mvar=-0.1, max_q_mvar=0.2))
+    assert ours.res_gen.q_mvar[0] == pytest.approx(0.2) and ours.res_gen.vm_pu[0] < 1.03
+    ours = limited("below its lower limit", lambda n: pp.create_gen(n, 4, 0.3, 0.99, min_q_mvar=-0.1, max_q_mvar=0.2))
+    assert ours.res_gen.q_mvar[0] == pytest.approx(-0.1) and ours.res_gen.vm_pu[0] > 0.99
+    ours = limited("within its limits", lambda n: pp.create_gen(n, 4, 0.3, 1.02, min_q_mvar=-5, max_q_mvar=5))
+    assert ours.res_gen.vm_pu[0] == pytest.approx(1.02)
+    variants = {
+        "two generators at one bus": lambda n: (
+            pp.create_gen(n, 4, 0.3, 1.03, min_q_mvar=-0.1, max_q_mvar=0.2),
+            pp.create_gen(n, 4, 0.1, 1.03, min_q_mvar=-0.1, max_q_mvar=0.4),
+        ),
+        "two generators, one without limits": lambda n: (
+            pp.create_gen(n, 4, 0.3, 1.03, min_q_mvar=-0.1, max_q_mvar=0.2),
+            pp.create_gen(n, 4, 0.1, 1.03),
+        ),
+        "an upper limit only": lambda n: pp.create_gen(n, 4, 0.3, 1.03, max_q_mvar=0.2),
+        "generators at two buses": lambda n: (
+            pp.create_gen(n, 4, 0.3, 1.03, min_q_mvar=-0.1, max_q_mvar=0.2),
+            pp.create_gen(n, 3, 0.2, 1.03, min_q_mvar=-0.1, max_q_mvar=0.3),
+        ),
+        "a generator at the bus of the external grid": lambda n: pp.create_gen(n, 0, 0.3, 1.02, min_q_mvar=-0.01, max_q_mvar=0.01),
+        "generators and external grids at one bus": lambda n: (
+            pp.create_gen(n, 0, 0.3, 1.02, min_q_mvar=-0.01, max_q_mvar=0.01),
+            pp.create_gen(n, 0, 0.1, 1.02, min_q_mvar=-5, max_q_mvar=5),
+            pp.create_ext_grid(n, 0, 1.02),
+        ),
+        "a slack generator is not limited": lambda n: (
+            pp.create_gen(n, 4, 0.5, 1.02, slack=True, min_q_mvar=-0.01, max_q_mvar=0.01),
+            n.ext_grid.__setitem__("in_service", False),
+        ),
+        "the end of a DC line": lambda n: pp.create_dcline(
+            n, 1, 4, 0.4, 1.5, 0.02, 1.01, 1.03, min_q_to_mvar=-0.1, max_q_to_mvar=0.1, min_q_from_mvar=-50, max_q_from_mvar=50
+        ),
+        "static generators are held within their limits": lambda n: (
+            n.sgen.__setitem__("q_mvar", 0.4),
+            n.sgen.__setitem__("min_q_mvar", -0.1),
+            n.sgen.__setitem__("max_q_mvar", 0.1),
+            pp.create_sgen(n, 4, 0.2, -0.5, min_q_mvar=-0.2, scaling=1.5),
+            pp.create_sgen(n, 4, 0.2, 0.3),
+        ),
+    }
+    for name, change in variants.items():
+        limited(name, change)
+    # networks of the library in which generators reach their limits
+    for name, at_a_limit in (("case39", 1), ("case118", 6), ("case24_ieee_rts", 6), ("GBreducednetwork", 38)):
+        ours = assert_same_results(getattr(pn, name)(), context=name, enforce_q_lims=True)[0]
+        gen = ours.gen
+        reached = (ours.res_gen.q_mvar >= gen.max_q_mvar - 1e-6) | (ours.res_gen.q_mvar <= gen.min_q_mvar + 1e-6)
+        assert reached.sum() == at_a_limit, name
+
+    # without the option the limits are not looked at
+    net = feeder(False)
+    pp.create_gen(net, 4, 0.3, 1.03, min_q_mvar=-0.1, max_q_mvar=0.2)
+    perunit.runpp(net)
+    assert net.res_gen.q_mvar[0] > 0.2 and net.res_gen.vm_pu[0] == pytest.approx(1.03)

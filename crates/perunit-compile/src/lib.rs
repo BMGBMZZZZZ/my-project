@@ -13,8 +13,8 @@
 //! storages, motors, generators, external grids, DC lines, shunts, wards and
 //! extended wards. Buses joined by closed switches are one row; an open
 //! switch leaves an end of a branch open; what no branch joins to a
-//! reference bus takes no part, as in pandapower. Not yet: enforced reactive
-//! limits, tap changers that shift the angle or sit at a star point,
+//! reference bus takes no part, as in pandapower. Reactive limits are
+//! enforced by the controller layer. Not yet: tap changers that shift the angle or sit at a star point,
 //! characteristic tables, switches with an impedance, FACTS devices. What is
 //! not covered and would change the result is an error that names the
 //! element, never a silent omission.
@@ -112,6 +112,8 @@ pub struct Compiled {
     /// voltage: everything of constant power there at rated voltage, and the
     /// admittance its constant-impedance share became, per unit.
     pub(crate) rated_demand: Vec<Option<(Complex64, Complex64)>>,
+    /// Whether the problem was compiled with reactive limits enforced.
+    pub(crate) enforce_q_limits: bool,
 }
 
 impl Compiled {
@@ -148,6 +150,57 @@ impl Compiled {
             p,
             reference,
         })
+    }
+
+    /// For every row, the lowest and the highest reactive power, per unit,
+    /// that its generators and the ends of DC lines there can feed in
+    /// together (`min_q_mvar`, `max_q_mvar`), or `None` for a row without
+    /// such machines or without a limit on either side. A machine without a
+    /// limit on one side leaves that side of its row open. `net` has to be
+    /// the network this was compiled from.
+    pub fn reactive_limits(&self, net: &Network) -> Vec<Option<(f64, f64)>> {
+        let n = self.problem.n_bus();
+        let mut limits: Vec<Option<(f64, f64)>> = vec![None; n];
+        let mut add = |bus: i64, in_service: bool, low: f64, high: f64| {
+            let Some(row) = self.provenance.row_of_bus(bus).filter(|_| in_service) else {
+                return;
+            };
+            let open = |value: f64, side: f64| {
+                if value.is_finite() {
+                    value / net.sn_mva
+                } else {
+                    side
+                }
+            };
+            let (lowest, highest) = limits[row].get_or_insert((0.0, 0.0));
+            *lowest += open(low, f64::NEG_INFINITY);
+            *highest += open(high, f64::INFINITY);
+        };
+        for i in 0..net.gens.len() {
+            let t = &net.gens;
+            add(t.bus[i], t.in_service[i], t.min_q_mvar[i], t.max_q_mvar[i]);
+        }
+        for i in 0..net.dclines.len() {
+            let t = &net.dclines;
+            add(
+                t.from_bus[i],
+                t.in_service[i],
+                t.min_q_from_mvar[i],
+                t.max_q_from_mvar[i],
+            );
+            add(
+                t.to_bus[i],
+                t.in_service[i],
+                t.min_q_to_mvar[i],
+                t.max_q_to_mvar[i],
+            );
+        }
+        for limit in &mut limits {
+            if limit.is_some_and(|(low, high)| low.is_infinite() && high.is_infinite()) {
+                *limit = None;
+            }
+        }
+        limits
     }
 
     /// Replaces the angles of the start vector, keeping its magnitudes.
@@ -203,6 +256,13 @@ pub struct CompileOptions {
     pub no_load_current: NoLoadCurrent,
     /// To what the voltage-dependent shares of loads apply.
     pub load_shares: LoadShares,
+    /// Whether reactive limits are enforced. For the compile layer that
+    /// means: the reactive power of a static generator is held within its
+    /// `min_q_mvar` and `max_q_mvar`, and where generators share a reference
+    /// bus with external grids, they are written within their limits.
+    /// Holding voltage-controlled buses within limits is the controller
+    /// layer's part (`perunit_control::solve_with_reactive_limits`).
+    pub enforce_q_limits: bool,
 }
 
 /// Compiles a network into a power-flow problem, reading it as pandapower does.
@@ -252,6 +312,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         shares_at_row: vec![None; n],
         no_load_current: options.no_load_current,
         load_shares: options.load_shares,
+        enforce_q_limits: options.enforce_q_limits,
     };
 
     // Branches.
@@ -379,6 +440,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         xward_sources,
         unsupplied: topology.unsupplied,
         rated_demand,
+        enforce_q_limits: options.enforce_q_limits,
     })
 }
 

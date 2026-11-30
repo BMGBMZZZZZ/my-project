@@ -320,7 +320,10 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     }
     let mut sgens = ResultTable::new("res_sgen", &net.sgens.index);
     for i in 0..net.sgens.len() {
-        let s = Complex64::new(net.sgens.p_mw[i], net.sgens.q_mvar[i]) * net.sgens.scaling[i];
+        let element = ElementRef::new(Kind::Sgen, net.sgens.index[i]);
+        let q =
+            crate::elements::sgen_q(net, i, compiled.enforce_q_limits, element).unwrap_or(f64::NAN);
+        let s = Complex64::new(net.sgens.p_mw[i], q) * net.sgens.scaling[i];
         match row_of(net.sgens.bus[i]).filter(|_| net.sgens.in_service[i]) {
             Some(_) => {
                 *taken.entry(net.sgens.bus[i]).or_default() -= s;
@@ -501,6 +504,9 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         };
         let is_reference = compiled.problem.bus_types[row] == BusType::Ref;
         share(at_row, fed_in, is_reference, in_all == 1);
+        if is_reference && compiled.enforce_q_limits {
+            within_limits(at_row);
+        }
     }
     let mut gens = ResultTable::new("res_gen", &net.gens.index);
     // pandapower writes zeros for a generator that does not take part.
@@ -865,6 +871,23 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         loads,
         sgens,
         shunts,
+    }
+}
+
+/// At a reference bus with reactive limits enforced: generators that do not
+/// balance the network are held within their limits, and the external grids
+/// and slack generators there take what they cannot.
+fn within_limits(machines: &mut [Machine]) {
+    let mut rest = 0.0;
+    for machine in machines.iter_mut().filter(|m| !m.reference) {
+        let (low, high) = machine.q_range;
+        let held = machine.s.im.clamp(low, high);
+        rest += machine.s.im - held;
+        machine.s.im = held;
+    }
+    let balancing = machines.iter().filter(|m| m.reference).count() as f64;
+    for machine in machines.iter_mut().filter(|m| m.reference) {
+        machine.s.im += rest / balancing;
     }
 }
 

@@ -46,6 +46,7 @@ pub(crate) struct Rows<'a> {
     pub unsupplied: &'a std::collections::HashSet<i64>,
     pub no_load_current: crate::NoLoadCurrent,
     pub load_shares: crate::LoadShares,
+    pub enforce_q_limits: bool,
     /// With [`LoadShares::PerBus`](crate::LoadShares::PerBus): for every row
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
@@ -435,7 +436,7 @@ pub(crate) fn injections(
         let scaling = finite(sgens.scaling[i], element, "scaling")?;
         let s = Complex64::new(
             finite(sgens.p_mw[i], element, "p_mw")?,
-            finite(sgens.q_mvar[i], element, "q_mvar")?,
+            sgen_q(net, i, rows.enforce_q_limits, element)?,
         );
         s_sched[row] += s * (scaling / net.sn_mva);
     }
@@ -462,6 +463,28 @@ pub(crate) fn injections(
         s_sched[row] -= motor_power(net, i, element)? / net.sn_mva;
     }
     Ok(())
+}
+
+/// The reactive power of a static generator in Mvar, before scaling: within
+/// its limits if limits are enforced.
+pub(crate) fn sgen_q(
+    net: &Network,
+    i: usize,
+    enforce_q_limits: bool,
+    element: ElementRef,
+) -> Result<f64, CompileError> {
+    let t = &net.sgens;
+    let mut q = finite(t.q_mvar[i], element, "q_mvar")?;
+    if enforce_q_limits {
+        // a limit that is not given does not bind
+        if t.min_q_mvar[i].is_finite() {
+            q = q.max(t.min_q_mvar[i]);
+        }
+        if t.max_q_mvar[i].is_finite() {
+            q = q.min(t.max_q_mvar[i]);
+        }
+    }
+    Ok(q)
 }
 
 /// What a motor takes in MVA: its mechanical power over its efficiency, at

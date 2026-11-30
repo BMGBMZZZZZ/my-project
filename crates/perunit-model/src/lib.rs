@@ -290,6 +290,10 @@ table! {
         p_mw: Float = Fill::Required,
         /// Reactive power in Mvar.
         q_mvar: Float = Fill::Required,
+        /// Lower reactive power limit in Mvar; NaN if not given.
+        min_q_mvar: Float = Fill::Float(f64::NAN),
+        /// Upper reactive power limit in Mvar; NaN if not given.
+        max_q_mvar: Float = Fill::Float(f64::NAN),
         /// Factor applied to both powers.
         scaling: Float = Fill::Float(1.0),
         /// Whether the generator is in service.
