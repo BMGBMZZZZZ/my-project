@@ -5,7 +5,10 @@ model (written out here from the formulas of the MATPOWER manual) and perunit's
 Newton kernel; solve pandapower's library network of the same name with
 pandapower; compare the voltages. Then, in a copy of pandapower's network, put
 every tap changer at the bus that is the from-bus of its branch in the
-MATPOWER file, and compare again.
+MATPOWER file, and compare again. Then replace every negative `i0_percent`,
+which pandapower's converter writes for the line charging of a branch between
+two voltage levels and its power flow treats as inductive, by capacitive
+shunts of half the charging at either end, and compare a third time.
 
 Usage:  python upstream_cases.py DIRECTORY_WITH_M_FILES > results/upstream_cases.md
 
@@ -126,23 +129,41 @@ def at_the_from_bus(net, case: dict) -> tuple[object, int, int]:
     return fixed, off_nominal, moved
 
 
+def charging_as_shunts(net) -> tuple[object, int]:
+    """A copy of ``net`` in which every transformer with a negative no-load
+    current has none, and capacitive shunts of half that charging at either
+    end instead. Returns it with the number of transformers changed."""
+    changed_net = copy.deepcopy(net)
+    changed = 0
+    for i, t in net.trafo.iterrows():
+        if t.i0_percent < 0:
+            charging = -(t.i0_percent / 100.0) * t.sn_mva
+            for bus, rated in ((t.hv_bus, t.vn_hv_kv), (t.lv_bus, t.vn_lv_kv)):
+                pp.create_shunt(changed_net, int(bus), q_mvar=-charging / 2.0, p_mw=0.0, vn_kv=float(rated))
+            changed_net.trafo.at[i, "i0_percent"] = 0.0
+            changed += 1
+    return changed_net, changed
+
+
 def compare(path: Path) -> str:
     name = path.stem
     function = getattr(pn, PANDAPOWER_NAME.get(name, name), None)
     if function is None:
-        return f"| {name} | not in pandapower's library | | | | | | |"
+        return f"| {name} | not in pandapower's library | | | | | | | |"
     if re.search(r"mpc\.branch\(:", path.read_text()):
-        return f"| {name} | skipped: the file converts units in code, which is not executed here | | | | | |"
+        return f"| {name} | skipped: the file converts units in code, which is not executed here | | | | | | | |"
     case = solve_matpower(path)
     if not case["converged"]:
-        return f"| {name} | {len(case['numbers'])} | did not converge here | | | | | |"
+        return f"| {name} | {len(case['numbers'])} | did not converge here | | | | | | |"
     vm = np.abs(case["v"])
     net = function()
     if len(net.bus) != len(case["all_numbers"]):
-        return f"| {name} | {len(case['numbers'])} | {vm.min():.3f} to {vm.max():.3f} | | bus count differs: {len(net.bus)} | | | |"
+        return f"| {name} | {len(case['numbers'])} | {vm.min():.3f} to {vm.max():.3f} | | bus count differs: {len(net.bus)} | | | | |"
     shipped = pandapower_voltages(copy.deepcopy(net))
     taps_net, off_nominal, moved = at_the_from_bus(net, case)
     taps = pandapower_voltages(taps_net)
+    charging_net, negative = charging_as_shunts(taps_net)
+    charging = pandapower_voltages(charging_net) if negative else taps
 
     def against(values: np.ndarray | None, detail: bool = True) -> str:
         if values is None:
@@ -156,7 +177,7 @@ def compare(path: Path) -> str:
     outside = int(((vm < 0.8) | (vm > 1.2)).sum())
     return (f"| {name} | {len(case['numbers'])} | {vm.min():.3f} to {vm.max():.3f}, {outside} outside | "
             f"{np.abs(vm - case['stored_vm']).max():.0e} | {against(shipped)} | {moved} of {off_nominal} | "
-            f"{against(taps, False)} |")
+            f"{against(taps, False)} | {negative} of {len(net.trafo)} | {against(charging, False)} |")
 
 
 if __name__ == "__main__":
@@ -165,10 +186,11 @@ if __name__ == "__main__":
           "a difference is the largest difference in voltage magnitude over all buses, against the MATPOWER solution of the second column.\n")
     print("| case | buses | MATPOWER file solved with MATPOWER's branch model and perunit's kernel | its difference from the voltages stored in the file | "
           "pandapower's library network as shipped; difference | off-nominal tap changers not at MATPOWER's from-bus | "
-          "difference after moving them there |")
-    print("|---|---:|---|---:|---|---:|---:|")
+          "difference after moving them there | transformers with a negative i0_percent | "
+          "difference after also modelling those as line charging |")
+    print("|---|---:|---|---:|---|---:|---:|---:|---:|")
     for path in files:
         try:
             print(compare(path), flush=True)
         except Exception as err:  # noqa: BLE001
-            print(f"| {path.stem} | failed here: {type(err).__name__}: {str(err)[:80]} | | | | | | |", flush=True)
+            print(f"| {path.stem} | failed here: {type(err).__name__}: {str(err)[:80]} | | | | | | | |", flush=True)

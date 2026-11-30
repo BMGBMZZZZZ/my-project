@@ -5,7 +5,10 @@ awaits the project lead's review and merge. The first prototype of the
 exploration line, explainable diagnostics, is written up on the
 `exp-diagnostics` branch (which builds on `m0-foundation`). M1 has started on
 the `m1-power-flow` branch (which builds on `exp-diagnostics`): the model
-tables and the pandapower JSON reader exist, the compile layer is next.
+tables, the pandapower JSON reader and the compile layer exist, and what is
+compiled from the six transmission cases equals what pandapower hands to its
+own solver. Result tables and `perunit.runpp` are next
+([report so far](reports/M1.md)).
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -15,7 +18,7 @@ at the end of every working session.
 | | Milestone | Acceptance | Status |
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
-| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **in progress**: packages 1 to 3 of 10 |
+| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **in progress**: packages 1 to 5 and 10 of 10 ([report so far](reports/M1.md)) |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
@@ -42,13 +45,13 @@ six transmission reference cases (case9 to case1354pegase).
 | 1 | ~~ADR-0004: data layout of the model layer~~ **done**: struct-of-arrays tables that mirror pandapower's ([ADR-0004](adr/0004-model-data-layout.md)) | model | accepted |
 | 2 | ~~pandapower JSON reader~~ **done**: format 3.x; unknown tables and columns tolerated and listed, element tables that are not modelled reported by name with their rows in service | API | all seven `net.json` files load with the row counts pandapower recorded; `LoadReport::check_supported` is an error that names `switch (322 rows)` for `mv_oberrhein` |
 | 3 | ~~Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt~~ **done** | model | the columns are checked against pandapower's values on three networks here; the full check of every value that is used is the compile-level conformance of package 4. A round trip through a writer is not part of M1 (see ADR-0004) |
-| 4 | Element models in per-unit, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
-| 5 | Start vector that carries transformer phase shifts (DC solution, as pandapower's `init="dc"`) | compile, solve | same start vector as `kernel.json` |
+| 4 | ~~Element models in per-unit~~ **done**, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
+| 5 | ~~Start vector that carries transformer phase shifts~~ **done**: `DcProblem` in the contract, `solve_dc` in the solve layer | compile, solve | same start vector as `kernel.json`, to 1e-10 |
 | 6 | Result tables: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |
 | 7 | `perunit.runpp(net)`: read a live pandapower network, write `net.res_*` | API | the three-line quick start in the README runs; pytest compares with `pandapower.runpp` live |
 | 8 | Numeric contract v1 ([ADR-0001](adr/0001-layered-architecture.md)): what the M1 element set needs, frozen | contract | ADR |
 | 9 | `docs/reports/M1.md` | | written |
-| 10 | Provenance in the compile output: for every row and branch entry of the numeric problem the user elements behind it, and for everything left out, what and why (asked for by the [diagnostics prototype](../experiments/diagnostics/README.md#what-it-means-for-the-engine)) | compile, contract | the result tables of package 6 are written through it; a test names the elements behind a given row |
+| 10 | ~~Provenance in the compile output~~ **done for M1's elements**: for every row and branch entry of the numeric problem the user elements behind it, and for everything left out, what and why (asked for by the [diagnostics prototype](../experiments/diagnostics/README.md#what-it-means-for-the-engine)) | compile, contract | the result tables of package 6 are written through it; a test names the elements behind a given row |
 
 Not in M1: switches and auxiliary buses (so `mv_oberrhein` stays a
 kernel-level case until M2), three-winding transformers, reactive limits,
@@ -64,8 +67,11 @@ Risks known today:
   format versions. The reader pins the versions it accepts and says so.
 - pandapower's library copies of MATPOWER cases are not a reference for a
   MATPOWER reader: of 24 compared with the originals, 7 have their tap
-  changers at the other bus and 4 more differ for a reason not identified
-  ([table](../experiments/diagnostics/results/upstream_cases.md)). The
+  changers at the other bus, and in 3 the line charging of branches between
+  voltage levels acts as an inductance because the sign of `i0_percent` is
+  not applied; 2 more differ for a reason not identified
+  ([table](../experiments/diagnostics/results/upstream_cases.md)). Both
+  causes are known upstream (e2nIEE/pandapower#3185, #3110). The
   conformance reference of M0 is unaffected, since it compares on pandapower's
   own data. A MATPOWER reader is checked against MATPOWER's model;
   `experiments/diagnostics/upstream_cases.py` has an independent
@@ -135,14 +141,20 @@ Taken by the project lead on 2026-11-29:
 
 Still open:
 
-0. Whether to tell pandapower's maintainers which library networks the open
-   issue e2nIEE/pandapower#3185 affects and by how much (the table in
+1. pandapower does not apply the sign of `i0_percent`; perunit reproduces
+   that, since agreement with pandapower is M1's acceptance
+   ([M1 report](reports/M1.md)). Should perunit also offer the physical
+   reading (a negative no-load current is a capacitance) as an option, and
+   which is the default once the engine stands on its own?
+2. Whether to tell pandapower's maintainers which library networks the open
+   issues e2nIEE/pandapower#3185 (tap side) and #3110 (sign of `i0_percent`)
+   affect and by how much (the table in
    `experiments/diagnostics/results/upstream_cases.md`). Nothing has been
    posted anywhere; this is the project lead's call.
-1. Project name. `perunit` is a working name, free on crates.io and PyPI on
+3. Project name. `perunit` is a working name, free on crates.io and PyPI on
    2026-11-29; the GitHub repository is called `my-project`. Renaming either
    is mechanical now and gets more expensive with every published artifact.
-2. Language of `docs/`: English today; a Chinese mirror is possible.
-3. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
+4. Language of `docs/`: English today; a Chinese mirror is possible.
+5. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
    carrying over the name from the repository's initial `LICENSE`. Reword as
    you see fit.

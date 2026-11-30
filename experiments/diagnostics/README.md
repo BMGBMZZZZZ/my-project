@@ -389,25 +389,36 @@ is skipped because its file converts units in code. Largest difference in
 voltage magnitude between pandapower's copy, solved by pandapower, and the
 original:
 
-| | cases | difference as shipped | after moving the tap changers to MATPOWER's from-bus |
-|---|---|---|---|
-| agree | `case4gs`, `case5`, `case6ww`, `case14`, `case30`, `case_ieee30`, `case39`, `case89pegase`, `case1354pegase`, `case2869pegase` | below 1e-9 | |
-| tap changers at the other bus | `case57`, `case24_ieee_rts`, `case9241pegase` | 0.22, 0.039, 0.054 | below 1e-10 |
-| | `case1888rte`, `case2848rte`, `case3120sp` | 0.46, 0.27, 0.26 | about 1e-4 |
-| | `case300` | 0.11 | 0.021 |
-| differ for another reason, not identified here | `case9`, `case118`, `case145`, `case_illinois200` | 0.040, 0.014, 0.013, 0.028 | unchanged |
-| agree to within 1e-3 | `case6470rte`, `case6495rte`, `case6515rte` | 8e-4 | unchanged |
+| | cases | difference as shipped | after moving the tap changers to MATPOWER's from-bus | after also modelling negative `i0_percent` as line charging |
+|---|---|---|---|---|
+| agree | `case4gs`, `case5`, `case6ww`, `case14`, `case30`, `case_ieee30`, `case39`, `case89pegase`, `case1354pegase`, `case2869pegase` | below 1e-9 | | |
+| tap changers at the other bus | `case57`, `case24_ieee_rts`, `case9241pegase` | 0.22, 0.039, 0.054 | below 1e-10 | |
+| | `case1888rte`, `case2848rte`, `case3120sp` | 0.46, 0.27, 0.26 | about 1e-4 | 4e-5, 5e-5, 3e-6 |
+| both | `case300` | 0.11 | 0.021 | 4e-5 |
+| sign of `i0_percent` | `case118`, `case145` | 0.014, 0.013 | unchanged | below 1e-10 |
+| differ for a reason not identified here | `case9`, `case_illinois200` | 0.040, 0.028 | unchanged | unchanged |
+| agree to within 1e-3 | `case6470rte`, `case6495rte`, `case6515rte` | 8e-4 | unchanged | about 1e-4 |
 
-This matches an issue that is open upstream, e2nIEE/pandapower#3185 ("from_ppc
-/ from_mpc apply the tap ratio and phase shift to the wrong winding when the
-ppc FROM bus is the LV bus"), with open pull requests #3186 and #3295 (as of
-2026-11-30; titles read through the search API, not the discussions). It is
-not a discovery of this project. What is added here is the list of library
-networks it affects, by how much, and that a diagnostic which treats
-"converged to 0.72 p.u." as an error surfaces four of the seven without anyone
-looking for them. The other three (`case24_ieee_rts`, `case300`,
-`case9241pegase`) stay within 0.8 to 1.2 p.u., where that check has nothing
-to see.
+Two causes, both known upstream:
+
+- **The side of the tap changer.** e2nIEE/pandapower#3185 ("from_ppc /
+  from_mpc apply the tap ratio and phase shift to the wrong winding when the
+  ppc FROM bus is the LV bus") is open, with open pull requests #3186 and
+  #3295.
+- **The sign of `i0_percent`** (found while building the compile layer in M1,
+  see the [M1 report](../../docs/reports/M1.md)). pandapower's MATPOWER
+  converter writes a negative no-load current for the line charging of a
+  branch that joins two voltage levels, and pandapower's power flow does not
+  apply the sign: the charging acts as an inductance. e2nIEE/pandapower#3110
+  ("`case118()` / `case300()` reference networks still ship transformers with
+  a sign-invalid `i0_percent`") is open.
+
+(Both as of 2026-11-30; titles read through the search API, not the
+discussions.) Neither is a discovery of this project. What is added here is
+the list of library networks each one affects, by how much, and that a
+diagnostic which treats "converged to 0.72 p.u." as an error surfaces four of
+the seven tap cases without anyone looking for them. The other deviations
+stay within 0.8 to 1.2 p.u., where that check has nothing to see.
 
 Two consequences for this project:
 
