@@ -297,6 +297,11 @@ list, without running a study per parameter.
 
 ## For the project lead
 
+Decided on 2026-11-30: way A. See
+[ADR-0006](../../docs/adr/0006-generic-element-models.md); lines,
+transformers and shunts are written that way on the branch
+`m2-generic-elements`.
+
 - **To decide now or at the start of M2**: whether new element models are
   written generically over the number type (way A above). It is the one
   piece of this direction that gets more expensive by waiting.

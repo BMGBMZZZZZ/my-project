@@ -5,12 +5,15 @@
 //! a transformer); the ratio between rated and nominal voltages sits at the
 //! from-side as an off-nominal tap.
 
-use std::collections::HashMap;
-use std::f64::consts::PI;
-
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{BusType, Complex64};
+use std::collections::HashMap;
 
+use crate::models::{
+    self, LineParameters, LineSetting, ShuntParameters, ShuntSetting, TapSide, TrafoParameters,
+    TrafoSetting,
+};
+use crate::scalar::Cx;
 use crate::{CompileError, Dropped, Provenance};
 
 /// A line or a transformer as a two-port between two rows of the problem.
@@ -92,17 +95,6 @@ fn finite(value: f64, element: ElementRef, column: &'static str) -> Result<f64, 
     }
 }
 
-/// The sign of a number, with 0 for 0 (not `f64::signum`, which gives 1).
-fn sign(value: f64) -> f64 {
-    if value > 0.0 {
-        1.0
-    } else if value < 0.0 {
-        -1.0
-    } else {
-        0.0
-    }
-}
-
 /// A line as a pi section.
 pub(crate) fn line(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, CompileError> {
     let lines = &rows.net.lines;
@@ -125,7 +117,6 @@ pub(crate) fn line(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Comp
             return Ok(None);
         }
     };
-    let length = finite(lines.length_km[i], element, "length_km")?;
     let parallel = lines.parallel[i];
     if parallel < 1 {
         return Err(CompileError::BadValue {
@@ -134,25 +125,28 @@ pub(crate) fn line(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Comp
             problem: "has to be at least 1",
         });
     }
-    let parallel = parallel as f64;
-    let base_z = vn_from * vn_from / rows.net.sn_mva;
-    let z = Complex64::new(
-        finite(lines.r_ohm_per_km[i], element, "r_ohm_per_km")? * length,
-        finite(lines.x_ohm_per_km[i], element, "x_ohm_per_km")? * length,
-    ) / parallel
-        / base_z;
-    if z == Complex64::ZERO {
+    let parameters = LineParameters {
+        length_km: finite(lines.length_km[i], element, "length_km")?,
+        r_ohm_per_km: finite(lines.r_ohm_per_km[i], element, "r_ohm_per_km")?,
+        x_ohm_per_km: finite(lines.x_ohm_per_km[i], element, "x_ohm_per_km")?,
+        c_nf_per_km: finite(lines.c_nf_per_km[i], element, "c_nf_per_km")?,
+        g_us_per_km: finite(lines.g_us_per_km[i], element, "g_us_per_km")?,
+    };
+    let setting = LineSetting {
+        vn_from_kv: vn_from,
+        parallel: parallel as f64,
+        sn_mva: rows.net.sn_mva,
+        f_hz: rows.net.f_hz,
+    };
+    let (y, z) = models::line(&parameters, &setting);
+    if z.value() == Complex64::ZERO {
         return Err(CompileError::ZeroImpedance { element });
     }
-    let ys = z.inv();
-    let b = 2.0 * PI * rows.net.f_hz * finite(lines.c_nf_per_km[i], element, "c_nf_per_km")? * 1e-9;
-    let g = finite(lines.g_us_per_km[i], element, "g_us_per_km")? * 1e-6;
-    let half = Complex64::new(g, b) * (length * parallel * base_z / 2.0);
     Ok(Some(Branch {
         element,
         from,
         to,
-        y: [ys + half, -ys, -ys, ys + half],
+        y: y.map(Cx::value),
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
@@ -213,15 +207,14 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
         });
     }
 
-    // A ratio tap changer moves the rated voltage of the winding it sits on.
     // pandapower applies a tap changer only if `tap_changer_type` names one:
     // a transformer with a tap position and no type is at its rated ratio.
-    let (mut vn_hv, mut vn_lv) = (vn_hv_rated, vn_lv_rated);
     let steps = if t.tap_pos[i].is_finite() && t.tap_neutral[i].is_finite() {
         t.tap_pos[i] - t.tap_neutral[i]
     } else {
         0.0
     };
+    let mut tap = None;
     match t.tap_changer_type[i].as_deref() {
         None => {}
         Some("Ratio") => {
@@ -231,16 +224,15 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
                     what: "a tap changer that shifts the angle (tap_step_degree)",
                 });
             }
-            let percent = if t.tap_step_percent[i].is_finite() {
-                t.tap_step_percent[i]
-            } else {
-                0.0
-            };
-            let factor = 1.0 + steps * percent / 100.0;
+            // Also at the neutral position: the ratio is the rated one, its
+            // derivative with respect to the tap position is not zero.
+            let acts = t.tap_pos[i].is_finite()
+                && t.tap_neutral[i].is_finite()
+                && t.tap_step_percent[i].is_finite();
             match t.tap_side[i].as_deref() {
-                Some("hv") => vn_hv *= factor,
-                Some("lv") => vn_lv *= factor,
-                None => {}
+                Some("hv") if acts => tap = Some((TapSide::Hv, t.tap_neutral[i])),
+                Some("lv") if acts => tap = Some((TapSide::Lv, t.tap_neutral[i])),
+                Some("hv" | "lv") | None => {}
                 Some(_) => {
                     return Err(CompileError::BadValue {
                         element,
@@ -258,86 +250,68 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
             });
         }
     }
-    let ratio = (vn_hv / vn_lv) * (vn_lv_bus / vn_hv_bus);
-    if !(ratio.is_finite() && ratio > 0.0) {
-        return Err(CompileError::BadValue {
-            element,
-            column: "tap_pos",
-            problem: "moves the winding voltage to zero or below",
-        });
-    }
-
-    // Short-circuit impedance, on the network base and the base of the low-voltage bus.
-    let k = (vn_lv / vn_lv_bus).powi(2) * rows.net.sn_mva / sn;
-    let z_abs = finite(t.vk_percent[i], element, "vk_percent")? / 100.0 * k;
-    let r = finite(t.vkr_percent[i], element, "vkr_percent")? / 100.0 * k;
-    if r.abs() > z_abs.abs() {
+    let vk = finite(t.vk_percent[i], element, "vk_percent")?;
+    let vkr = finite(t.vkr_percent[i], element, "vkr_percent")?;
+    if vkr.abs() > vk.abs() {
         return Err(CompileError::BadValue {
             element,
             column: "vkr_percent",
             problem: "exceeds vk_percent: the resistive part of an impedance cannot exceed the impedance",
         });
     }
-    let z = Complex64::new(r, (z_abs * z_abs - r * r).sqrt() * sign(z_abs)) / parallel;
-    if z == Complex64::ZERO {
+    let parameters = TrafoParameters {
+        sn_mva: sn,
+        vn_hv_kv: vn_hv_rated,
+        vn_lv_kv: vn_lv_rated,
+        vk_percent: vk,
+        vkr_percent: vkr,
+        pfe_kw: finite(t.pfe_kw[i], element, "pfe_kw")?,
+        i0_percent: finite(t.i0_percent[i], element, "i0_percent")?,
+        shift_degree: finite(t.shift_degree[i], element, "shift_degree")?,
+        tap_pos: if tap.is_some() { t.tap_pos[i] } else { 0.0 },
+        tap_step_percent: if tap.is_some() {
+            t.tap_step_percent[i]
+        } else {
+            0.0
+        },
+        leakage_resistance_ratio_hv: finite(
+            t.leakage_resistance_ratio_hv[i],
+            element,
+            "leakage_resistance_ratio_hv",
+        )?,
+        leakage_reactance_ratio_hv: finite(
+            t.leakage_reactance_ratio_hv[i],
+            element,
+            "leakage_reactance_ratio_hv",
+        )?,
+    };
+    let setting = TrafoSetting {
+        vn_hv_bus_kv: vn_hv_bus,
+        vn_lv_bus_kv: vn_lv_bus,
+        parallel,
+        sn_mva: rows.net.sn_mva,
+        tap,
+        no_load_current: rows.no_load_current,
+    };
+    let model = models::trafo(&parameters, &setting);
+    if !(model.ratio.is_finite() && model.ratio > 0.0) {
+        return Err(CompileError::BadValue {
+            element,
+            column: "tap_pos",
+            problem: "moves the winding voltage to zero or below",
+        });
+    }
+    if model.z.value() == Complex64::ZERO {
         return Err(CompileError::ZeroImpedance { element });
     }
-    // The shares of the short-circuit impedance on the high-voltage side of
-    // the magnetising branch; half of each unless the data says otherwise.
-    let share_r = finite(
-        t.leakage_resistance_ratio_hv[i],
-        element,
-        "leakage_resistance_ratio_hv",
-    )?;
-    let share_x = finite(
-        t.leakage_reactance_ratio_hv[i],
-        element,
-        "leakage_reactance_ratio_hv",
-    )?;
-
-    // Magnetising branch from the no-load losses and the no-load current.
-    let base_r = vn_lv_bus * vn_lv_bus / rows.net.sn_mva;
-    let pfe = finite(t.pfe_kw[i], element, "pfe_kw")? * 1e-3;
-    let i0 = finite(t.i0_percent[i], element, "i0_percent")?;
-    let g = pfe / (vn_lv_rated * vn_lv_rated) * base_r;
-    let b = ((i0 / 100.0 * sn).powi(2) - pfe * pfe).max(0.0).sqrt() * base_r
-        / (vn_lv_rated * vn_lv_rated);
-    // pandapower 3.5.6 does not apply the sign of i0_percent: a negative
-    // value, which its MATPOWER converter writes for a branch with line
-    // charging, gives the same inductive branch as a positive one. perunit
-    // follows pandapower by default; `NoLoadCurrent::Signed` reads a negative
-    // value as the capacitance it was written for (see docs/reports/M1.md).
-    let susceptance = match rows.no_load_current {
-        crate::NoLoadCurrent::Magnitude => -b,
-        crate::NoLoadCurrent::Signed => -b * sign(i0),
-    };
-    let ym = Complex64::new(g, susceptance) * parallel / (vn_lv / vn_lv_rated).powi(2);
-
-    // T equivalent (the series impedance on both sides of the magnetising
-    // branch) as a pi section, by a star-delta transformation.
-    let (ys, y_from, y_to) = if ym == Complex64::ZERO {
-        (z.inv(), Complex64::ZERO, Complex64::ZERO)
-    } else {
-        let za = Complex64::new(z.re * share_r, z.im * share_x);
-        let (zb, zc) = (z - za, ym.inv());
-        let sum = za * zb + za * zc + zb * zc;
-        (zc / sum, zb / sum, za / sum)
-    };
-    let shift = finite(t.shift_degree[i], element, "shift_degree")?.to_radians();
-    let tap = Complex64::from_polar(ratio, shift);
     Ok(Some(Branch {
         element,
         from,
         to,
-        y: [
-            (ys + y_from) / (ratio * ratio),
-            -ys / tap.conj(),
-            -ys / tap,
-            ys + y_to,
-        ],
-        x: ys.inv().im,
-        ratio,
-        shift,
+        y: model.y.map(Cx::value),
+        x: model.z_pi.im,
+        ratio: model.ratio,
+        shift: parameters.shift_degree.to_radians(),
     }))
 }
 
@@ -376,12 +350,18 @@ pub(crate) fn shunt(
             what: "a characteristic table for its steps (step_dependency_table)",
         });
     }
-    let step = finite(shunts.step[i], element, "step")?;
-    let scale = step * (vn_bus / vn).powi(2) / rows.net.sn_mva;
-    let p = finite(shunts.p_mw[i], element, "p_mw")?;
-    let q = finite(shunts.q_mvar[i], element, "q_mvar")?;
+    let parameters = ShuntParameters {
+        p_mw: finite(shunts.p_mw[i], element, "p_mw")?,
+        q_mvar: finite(shunts.q_mvar[i], element, "q_mvar")?,
+        step: finite(shunts.step[i], element, "step")?,
+    };
+    let setting = ShuntSetting {
+        vn_bus_kv: vn_bus,
+        vn_kv: vn,
+        sn_mva: rows.net.sn_mva,
+    };
     rows.provenance.at_row[row].push(element);
-    Ok(Some((row, Complex64::new(p, -q) * scale)))
+    Ok(Some((row, models::shunt(&parameters, &setting).value())))
 }
 
 /// Adds loads and static generators to the scheduled injections.

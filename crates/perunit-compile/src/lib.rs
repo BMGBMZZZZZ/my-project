@@ -25,7 +25,9 @@
 
 mod elements;
 mod error;
+pub mod models;
 mod results;
+pub mod scalar;
 
 pub use elements::Branch;
 pub use error::CompileError;

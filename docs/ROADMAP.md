@@ -10,8 +10,9 @@ has been through an independent review; its findings are fixed on
 of direction 4 (differentiable power flow) is done on a fourth branch,
 `exp-differentiable`, on top of `m1-power-flow`
 ([write-up](../experiments/differentiable/README.md)). Both exploration
-prototypes are written up; their decision is due at the end of M2, with one
-question of direction 4 better answered before M2 starts (below).
+prototypes are written up; their decision is due at the end of M2. The one
+question of direction 4 that could not wait is decided (ADR-0006) and
+carried out on a fifth branch, `m2-generic-elements`.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -167,6 +168,11 @@ Taken by the project lead on 2026-11-30:
   is not passed on to pandapower's maintainers for now.
 - Order of work: an independent review of the M1 code (done), then the
   prototype of direction 4 (done).
+- Element models are written once, over any number type, so that they can
+  be differentiated without a second implementation
+  ([ADR-0006](adr/0006-generic-element-models.md)). Applied to the models
+  of M1 on the branch `m2-generic-elements`; the rule for every model M2
+  adds.
 
 Still open:
 
@@ -177,10 +183,3 @@ Still open:
 3. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
    carrying over the name from the repository's initial `LICENSE`. Reword as
    you see fit.
-
-4. From the prototype of direction 4: whether element models are written
-   generically over the number type from M2 on, so that they can be
-   differentiated without a second implementation
-   ([reasons](../experiments/differentiable/README.md#what-it-means-for-the-engine)).
-   Cheap with the eight models of M1, expensive after M2 has added more.
-   Not started: it changes how the compile layer is written.
