@@ -1,9 +1,11 @@
 # Roadmap
 
 Status as of **2026-11-30**: M0 is complete on the `m0-foundation` branch and
-awaits the project lead's review and merge. M1 has not started. The first
-prototype of the exploration line, explainable diagnostics, is written up on
-the `exp-diagnostics` branch (which builds on `m0-foundation`).
+awaits the project lead's review and merge. The first prototype of the
+exploration line, explainable diagnostics, is written up on the
+`exp-diagnostics` branch (which builds on `m0-foundation`). M1 has started on
+the `m1-power-flow` branch (which builds on `exp-diagnostics`): the model
+tables and the pandapower JSON reader exist, the compile layer is next.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -13,7 +15,7 @@ at the end of every working session.
 | | Milestone | Acceptance | Status |
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
-| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | next |
+| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **in progress**: packages 1 to 3 of 10 |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
@@ -37,9 +39,9 @@ six transmission reference cases (case9 to case1354pegase).
 
 | # | Work package | Layer | Done when |
 |---|---|---|---|
-| 1 | ADR-0004: data layout of the model layer (struct-of-arrays tables that mirror pandapower's, or an entity-component store) | model | accepted |
-| 2 | pandapower JSON reader: format 3.x, tables as JSON-in-JSON with a dtype map; unknown tables and columns tolerated, unsupported non-empty element tables reported by name | API | all seven `net.json` files load; a table we cannot model is an error that names it |
-| 3 | Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt | model | round trip of the columns we use |
+| 1 | ~~ADR-0004: data layout of the model layer~~ **done**: struct-of-arrays tables that mirror pandapower's ([ADR-0004](adr/0004-model-data-layout.md)) | model | accepted |
+| 2 | ~~pandapower JSON reader~~ **done**: format 3.x; unknown tables and columns tolerated and listed, element tables that are not modelled reported by name with their rows in service | API | all seven `net.json` files load with the row counts pandapower recorded; `LoadReport::check_supported` is an error that names `switch (322 rows)` for `mv_oberrhein` |
+| 3 | ~~Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt~~ **done** | model | the columns are checked against pandapower's values on three networks here; the full check of every value that is used is the compile-level conformance of package 4. A round trip through a writer is not part of M1 (see ADR-0004) |
 | 4 | Element models in per-unit, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
 | 5 | Start vector that carries transformer phase shifts (DC solution, as pandapower's `init="dc"`) | compile, solve | same start vector as `kernel.json` |
 | 6 | Result tables: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |

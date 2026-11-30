@@ -10,6 +10,7 @@ a later decision supersedes an earlier one and says so.
 | [0001](0001-layered-architecture.md) | Layered architecture and crate boundaries | Accepted |
 | [0002](0002-linear-solver.md) | Linear solver: pure-Rust default, KLU optional | Accepted |
 | [0003](0003-conformance-strategy.md) | Conformance against pandapower at three levels | Accepted |
+| [0004](0004-model-data-layout.md) | Data layout of the model layer: struct-of-arrays tables that mirror pandapower's | Accepted |
 
 To add one: copy [`0000-template.md`](0000-template.md), take the next number,
 open a pull request. Decisions that change one of the fixed rules of the
