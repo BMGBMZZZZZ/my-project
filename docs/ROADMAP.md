@@ -24,7 +24,7 @@ at the end of every working session.
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **under way**: 55 of 57 library networks equal pandapower, 1 refused for an element still to come |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **under way**: 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -103,8 +103,8 @@ refused except on purpose.
 | 2 | Islands: what no branch joins to a reference takes no part, as in pandapower (no voltage, no power), instead of an error | **done** |
 | 3 | `mv_oberrhein` at all three conformance levels; the library sweep as a script | **done**: 3e-11 end to end |
 | 4 | Three-winding transformers, impedances, wards and extended wards | **done**: `example_multivoltage` equals pandapower to 7e-9 and is a reference case of the reader and end-to-end levels; a three-winding transformer keeps the sides whose buses are in service, as in pandapower. Refused by name: a tap changer at the star point, a switch at a three-winding transformer |
-| 5 | Storage, motors, DC lines; voltage-dependent loads | next |
-| 6 | Reactive limits (`enforce_q_lims`); tap changers that shift the angle; characteristic tables | amends ADR-0005 where the contract grows |
+| 5 | Storage, motors, DC lines; voltage-dependent loads | **done**. The numeric contract gained the constant-current injection ([ADR-0005, amendment](adr/0005-numeric-contract-v1.md#amendments)). pandapower applies the shares of loads per bus, to everything of constant power there; perunit does the same by default and offers `voltage_dependent_loads="per_load"` |
+| 6 | Reactive limits (`enforce_q_lims`); tap changers that shift the angle; characteristic tables | next; amends ADR-0005 where the contract grows |
 | 7 | Switches with an impedance (`z_ohm`) | |
 | 8 | Fast-decoupled and DC power flow as algorithms of `runpp` | |
 | 9 | A damped Newton step (`case11_iwamoto`, which pandapower does not solve either) and a continuation in the load level | |
@@ -114,23 +114,41 @@ refused except on purpose.
 The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
 `pandapower.networks` that returns a balanced network, with the variants
 listed in the script; the seven largest MATPOWER cases are left out for
-time): **55 equal** to 1e-6 in every column of thirteen result tables
-(largest difference 8e-8), **1 refused** (CIGRE MV with storage), **1 that
-pandapower itself does not solve** (`case11_iwamoto`), none different.
+time): **56 equal** to 1e-6 in every column of sixteen result tables
+(largest difference 8e-8), **1 that pandapower itself does not solve**
+(`case11_iwamoto`), none refused, none different. The library has few of
+the rarer elements, so each of them is also compared on networks built for
+the purpose (`python/tests/test_runpp.py`).
 
 What the first three packages changed in behaviour: a network with
 unsupplied buses was an error in M1 and is solved now, those buses holding
 NaN; `res_bus` adds up the results of the elements at each bus, so that
 buses joined by a switch each show their own.
 
+Behaviour of pandapower found in M2 and reproduced by default, so that
+results stay comparable:
+
+- **Voltage-dependent loads act per bus.** The shares of the loads at a bus
+  are averaged without regard to their size, and the average applies to
+  everything of constant power at the bus: a static generator, a storage or
+  a motor next to such a load follows the voltage with it. The powers
+  pandapower then writes for generators and external grids are those for
+  the demand at rated voltage, so its tables do not add up where such loads
+  sit at a generator's bus. perunit reproduces both and offers
+  `voltage_dependent_loads="per_load"`, where each load follows its own
+  shares, nothing else does, and the tables add up. Not reported upstream.
+- **`res_bus` leaves out the ends of DC lines.**
+- **A three-winding transformer with one bus out of service keeps its other
+  two sides.**
+
 ### Carried over from M1
 
 - ~~Switches, bus fusion, more than one island, `mv_oberrhein` end to end.~~
   Done in M2, packages 1 to 3.
-- Voltage-dependent loads, enforced reactive limits, three-winding
-  transformers, phase-shifting tap changers, characteristic tables for tap
-  positions and shunt steps, a second tap changer, `net.user_pf_options`:
-  all refused by name today.
+- Enforced reactive limits, phase-shifting tap changers, characteristic
+  tables for tap positions and shunt steps, a second tap changer,
+  `net.user_pf_options`: refused by name today (M2, package 6).
+  Voltage-dependent loads and three-winding transformers: done in M2.
 - A damped Newton step and a continuation in the load level in the solve
   layer.
 - A MATPOWER reader, checked against MATPOWER's model.

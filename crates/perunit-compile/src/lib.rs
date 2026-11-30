@@ -8,15 +8,16 @@
 //! it ([`Provenance`], [`Branch`]).
 //!
 //! What is covered today: buses, switches, lines, two- and three-winding
-//! transformers with ratio tap changers and phase shift, impedances,
-//! constant-power loads, static generators, generators, external grids,
-//! shunts, wards and extended wards. Buses joined by closed switches are one
-//! row; an open switch leaves an end of a branch open; what no branch joins
-//! to a reference bus takes no part, as in pandapower. Not yet: storage,
-//! voltage-dependent loads, enforced reactive limits, tap changers that
-//! shift the angle or sit at a star point, characteristic tables, switches
-//! with an impedance. What is not covered and would change the result is an
-//! error that names the element, never a silent omission.
+//! transformers with ratio tap changers and phase shift, impedances, loads
+//! with shares of constant power, current and impedance, static generators,
+//! storages, motors, generators, external grids, DC lines, shunts, wards and
+//! extended wards. Buses joined by closed switches are one row; an open
+//! switch leaves an end of a branch open; what no branch joins to a
+//! reference bus takes no part, as in pandapower. Not yet: enforced reactive
+//! limits, tap changers that shift the angle or sit at a star point,
+//! characteristic tables, switches with an impedance, FACTS devices. What is
+//! not covered and would change the result is an error that names the
+//! element, never a silent omission.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The
@@ -107,6 +108,10 @@ pub struct Compiled {
     pub(crate) xward_sources: Vec<Option<usize>>,
     /// Buses in service that are not supplied.
     pub(crate) unsupplied: std::collections::HashSet<i64>,
+    /// With [`LoadShares::PerBus`], for every row whose loads follow the
+    /// voltage: everything of constant power there at rated voltage, and the
+    /// admittance its constant-impedance share became, per unit.
+    pub(crate) rated_demand: Vec<Option<(Complex64, Complex64)>>,
 }
 
 impl Compiled {
@@ -172,11 +177,29 @@ pub enum NoLoadCurrent {
     Signed,
 }
 
+/// To what the shares of a load that follow the voltage (`const_i_*_percent`,
+/// `const_z_*_percent`) apply.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum LoadShares {
+    /// As pandapower does: per bus. The shares of the loads at a bus are
+    /// averaged, each load counting the same whatever its size, and the
+    /// average applies to everything of constant power at that bus: loads,
+    /// static generators, storages, motors and the constant power of wards.
+    /// The same as [`LoadShares::PerLoad`] where a load is alone at its bus.
+    /// The default, so that results can be compared with pandapower's.
+    #[default]
+    PerBus,
+    /// Each load follows the voltage by its own shares, and nothing else does.
+    PerLoad,
+}
+
 /// Choices in how a network is read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct CompileOptions {
     /// How the sign of `i0_percent` is read.
     pub no_load_current: NoLoadCurrent,
+    /// To what the voltage-dependent shares of loads apply.
+    pub load_shares: LoadShares,
 }
 
 /// Compiles a network into a power-flow problem, reading it as pandapower does.
@@ -223,7 +246,9 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         position_of_bus: &position_of_bus,
         provenance: &mut provenance,
         unsupplied: &topology.unsupplied,
+        shares_at_row: vec![None; n],
         no_load_current: options.no_load_current,
+        load_shares: options.load_shares,
     };
 
     // Branches.
@@ -290,11 +315,31 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         }
     }
     let mut s_sched = vec![Complex64::ZERO; n];
-    elements::injections(&mut rows, &mut s_sched)?;
+    let mut i_sched = vec![Complex64::ZERO; n];
+    let mut load_admittances = Vec::new();
+    elements::injections(&mut rows, &mut s_sched, &mut i_sched, &mut load_admittances)?;
+    triplets.extend(load_admittances.into_iter().map(|(row, y)| (row, row, y)));
     for (row, y, s) in elements::wards(&mut rows)? {
         triplets.push((row, row, y));
         shunt_conductance[row] += y.re;
         s_sched[row] -= s;
+    }
+    // pandapower's rule: the average shares of the loads at a row apply to
+    // everything of constant power there, which is what `s_sched` holds
+    // before the generators are added.
+    let mut rated_demand = vec![None; n];
+    for (row, shares) in rows.shares_at_row.iter().enumerate() {
+        let Some((sum, count)) = shares else { continue };
+        let [c_p, c_q, z_p, z_q] = sum.map(|share| share / *count as f64);
+        if [c_p, c_q, z_p, z_q] == [0.0; 4] {
+            continue;
+        }
+        let demand = -s_sched[row];
+        rated_demand[row] = Some((demand, Complex64::new(demand.re * z_p, -demand.im * z_q)));
+        s_sched[row] =
+            -Complex64::new(demand.re * (1.0 - c_p - z_p), demand.im * (1.0 - c_q - z_q));
+        i_sched[row] -= Complex64::new(demand.re * c_p, demand.im * c_q);
+        triplets.push((row, row, Complex64::new(demand.re * z_p, -demand.im * z_q)));
     }
     let (mut bus_types, mut v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
     for (row, vm) in sources {
@@ -311,6 +356,12 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         bus_types,
         s_sched,
         v_start,
+        // empty where no load follows the voltage
+        i_sched: if i_sched.iter().all(|&s| s == Complex64::ZERO) {
+            Vec::new()
+        } else {
+            i_sched
+        },
     };
     problem.validate().map_err(CompileError::Problem)?;
     Ok(Compiled {
@@ -324,6 +375,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         trafo3w_parts,
         xward_sources,
         unsupplied: topology.unsupplied,
+        rated_demand,
     })
 }
 
@@ -506,6 +558,7 @@ mod tests {
         // Read with its sign, a negative no-load current is a capacitance.
         let signed = CompileOptions {
             no_load_current: NoLoadCurrent::Signed,
+            ..CompileOptions::default()
         };
         let capacitive = compile_with(&net, &signed).unwrap().branches[1].clone();
         let zc = Complex64::new(g, (y * y - g * g).sqrt()).inv();
@@ -904,10 +957,6 @@ mod tests {
         check(
             &|net| net.trafos.vkr_percent = vec![13.0],
             "trafo[0].vkr_percent exceeds vk_percent: the resistive part of an impedance cannot exceed the impedance",
-        );
-        check(
-            &|net| net.loads.const_z_p_percent = vec![40.0],
-            "load[3] uses a voltage-dependent share (const_z, const_i), which perunit does not model yet",
         );
         check(
             &|net| net.ext_grids.in_service = vec![false],

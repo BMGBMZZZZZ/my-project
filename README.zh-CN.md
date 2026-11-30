@@ -6,9 +6,10 @@
 [English](README.md) | 简体中文
 
 > **状态：pre-alpha，五个里程碑中的 M0、M1 已完成，M2 进行中。** `perunit.runpp(net)` 已能对 pandapower
-> 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、双绕组与三绕组变压器、阻抗元件、负荷、
-> 静态发电机（sgen）、发电机、外部电网、并联元件和 ward 等值；每次提交都与 pandapower 对拍，
-> pandapower 网络库中试过的 57 个网络有 55 个结果一致。储能、电压相关负荷和无功限值是下一步。目前尚未发布到 crates.io 或 PyPI。
+> 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、双绕组与三绕组变压器、阻抗元件、电压相关负荷、
+> 静态发电机（sgen）、储能、电动机、发电机、外部电网、直流线路、并联元件和 ward 等值；每次提交都与
+> pandapower 对拍，pandapower 网络库中试过的 57 个网络有 56 个结果一致，剩下一个 pandapower 自己也不收敛。
+> 无功限值、快速解耦与直流潮流是下一步。目前尚未发布到 crates.io 或 PyPI。
 
 <!-- 首屏预留位，等有真实内容再填：
      演示动图（对 pandapower 网络执行 `pu.runpp(net)`：M1 起已可录制），
@@ -27,7 +28,7 @@ pu.runpp(net)        # 像 pandapower.runpp 一样填充 net.res_bus、net.res_l
 在 9 到 1 354 节点的六个标准算例上，所有结果表的每一列都与 pandapower 一致，
 最大偏差 3e-9（见 [M1 报告](docs/reports/M1.md)）。尚未建模的内容不会被悄悄忽略，
 而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
-storage (2 rows)`、`load[3].p_mw has no usable value`、
+svc (1 row)`、`load[3].p_mw has no usable value`、
 `line[5] has no series reactance, which a DC start divides by`。
 
 再往下一层是求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
@@ -136,7 +137,7 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 |---|---|---|
 | M0 | 地基：仓库、CI、对拍与基准框架 | 已完成（[报告](docs/reports/M0.md)） |
 | M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 已完成（[报告](docs/reports/M1.md)） |
-| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 进行中：开关、电气岛、三绕组变压器、阻抗元件、ward 等值已完成（[进度](docs/ROADMAP.md#m2-plan-and-state)） |
+| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 进行中：pandapower 网络库用到的元件已全部建模（[进度](docs/ROADMAP.md#m2-plan-and-state)） |
 | M3 | 批量引擎：时序、N-1、多场景 | |
 | M4 | 签名特性 | |
 | M5 | 发布：PyPI、文档站、教程 | |

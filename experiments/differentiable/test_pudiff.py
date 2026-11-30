@@ -139,8 +139,17 @@ def test_no_convergence_is_an_error_not_a_gradient():
 def test_what_is_not_modelled_is_refused():
     import perunit
 
-    with pytest.raises(perunit.NetworkError, match="trafo3w"):
-        pudiff.from_pandapower(pn.example_multivoltage())
-    # perunit models switches since M2; the prototype's own model does not
-    with pytest.raises(NotImplementedError, match="switches"):
+    # what perunit refuses
+    net = campus()
+    pp.create_svc(net, 2, 1.0, -10.0, 1.0, 90.0)
+    with pytest.raises(perunit.NetworkError, match="svc"):
+        pudiff.from_pandapower(net)
+    # what perunit models since M2 and the prototype's own model does not
+    with pytest.raises(NotImplementedError, match="switch"):
         pudiff.from_pandapower(pn.mv_oberrhein())
+    with pytest.raises(NotImplementedError, match="trafo3w, impedance, xward"):
+        pudiff.from_pandapower(pn.example_multivoltage())
+    net = campus()
+    net.load["const_z_p_percent"] = 50.0
+    with pytest.raises(NotImplementedError, match="voltage-dependent loads"):
+        pudiff.from_pandapower(net)

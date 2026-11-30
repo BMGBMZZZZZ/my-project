@@ -66,11 +66,17 @@ pub enum Kind {
     Ward,
     /// An extended ward equivalent (`net.xward`).
     Xward,
+    /// A storage (`net.storage`).
+    Storage,
+    /// A motor (`net.motor`).
+    Motor,
+    /// A DC line (`net.dcline`).
+    Dcline,
 }
 
 impl Kind {
     /// Every kind, in the order pandapower lists its tables.
-    pub const ALL: [Kind; 13] = [
+    pub const ALL: [Kind; 16] = [
         Kind::Bus,
         Kind::Load,
         Kind::Sgen,
@@ -84,6 +90,9 @@ impl Kind {
         Kind::Impedance,
         Kind::Ward,
         Kind::Xward,
+        Kind::Storage,
+        Kind::Motor,
+        Kind::Dcline,
     ];
 
     /// The name of the pandapower table.
@@ -102,6 +111,9 @@ impl Kind {
             Kind::Impedance => "impedance",
             Kind::Ward => "ward",
             Kind::Xward => "xward",
+            Kind::Storage => "storage",
+            Kind::Motor => "motor",
+            Kind::Dcline => "dcline",
         }
     }
 }
@@ -521,6 +533,80 @@ table! {
     }
 }
 
+table! {
+    /// Storages (`net.storage`): charging counts as positive, like a load.
+    Storage, "storage", {
+        /// Name, if the storage has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus.
+        bus: Int = Fill::Required,
+        /// Active power in MW; positive while charging.
+        p_mw: Float = Fill::Required,
+        /// Reactive power in Mvar.
+        q_mvar: Float = Fill::Float(0.0),
+        /// Factor applied to both powers.
+        scaling: Float = Fill::Float(1.0),
+        /// Whether the storage is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
+table! {
+    /// Motors (`net.motor`): in a power flow, a load given by its mechanical
+    /// power, efficiency and power factor.
+    Motor, "motor", {
+        /// Name, if the motor has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus.
+        bus: Int = Fill::Required,
+        /// Rated mechanical power in MW.
+        pn_mech_mw: Float = Fill::Required,
+        /// Power factor at the operating point.
+        cos_phi: Float = Fill::Required,
+        /// Efficiency at the operating point in percent.
+        efficiency_percent: Float = Fill::Float(100.0),
+        /// Loading in percent of the rated mechanical power.
+        loading_percent: Float = Fill::Float(100.0),
+        /// Factor applied to the power.
+        scaling: Float = Fill::Float(1.0),
+        /// Whether the motor is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
+table! {
+    /// DC lines (`net.dcline`): a transfer of active power between two
+    /// buses, each of which holds its voltage.
+    Dcline, "dcline", {
+        /// Name, if the DC line has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus the power is taken from.
+        from_bus: Int = Fill::Required,
+        /// Row label of the bus the power is fed into.
+        to_bus: Int = Fill::Required,
+        /// Active power taken at the from-side in MW; negative for the other direction.
+        p_mw: Float = Fill::Required,
+        /// Losses in percent of the transferred power.
+        loss_percent: Float = Fill::Required,
+        /// Losses in MW that do not depend on the power.
+        loss_mw: Float = Fill::Required,
+        /// Voltage setpoint at the from-side in per unit.
+        vm_from_pu: Float = Fill::Required,
+        /// Voltage setpoint at the to-side in per unit.
+        vm_to_pu: Float = Fill::Required,
+        /// Lower reactive power limit at the from-side in Mvar; NaN if not given.
+        min_q_from_mvar: Float = Fill::Float(f64::NAN),
+        /// Upper reactive power limit at the from-side in Mvar; NaN if not given.
+        max_q_from_mvar: Float = Fill::Float(f64::NAN),
+        /// Lower reactive power limit at the to-side in Mvar; NaN if not given.
+        min_q_to_mvar: Float = Fill::Float(f64::NAN),
+        /// Upper reactive power limit at the to-side in Mvar; NaN if not given.
+        max_q_to_mvar: Float = Fill::Float(f64::NAN),
+        /// Whether the DC line is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
 /// A network: its component tables and the two numbers that belong to it as
 /// a whole.
 #[derive(Debug, Clone, PartialEq)]
@@ -557,6 +643,12 @@ pub struct Network {
     pub wards: Ward,
     /// Extended ward equivalents.
     pub xwards: Xward,
+    /// Storages.
+    pub storages: Storage,
+    /// Motors.
+    pub motors: Motor,
+    /// DC lines.
+    pub dclines: Dcline,
 }
 
 impl Default for Network {
@@ -579,6 +671,9 @@ impl Default for Network {
             impedances: Impedance::default(),
             wards: Ward::default(),
             xwards: Xward::default(),
+            storages: Storage::default(),
+            motors: Motor::default(),
+            dclines: Dcline::default(),
         }
     }
 }
@@ -600,7 +695,10 @@ impl Network {
         self.trafo3ws.validate()?;
         self.impedances.validate()?;
         self.wards.validate()?;
-        self.xwards.validate()
+        self.xwards.validate()?;
+        self.storages.validate()?;
+        self.motors.validate()?;
+        self.dclines.validate()
     }
 
     /// Number of rows of the table of `kind`.
@@ -619,6 +717,9 @@ impl Network {
             Kind::Impedance => self.impedances.len(),
             Kind::Ward => self.wards.len(),
             Kind::Xward => self.xwards.len(),
+            Kind::Storage => self.storages.len(),
+            Kind::Motor => self.motors.len(),
+            Kind::Dcline => self.dclines.len(),
         }
     }
 
@@ -674,6 +775,9 @@ mod tests {
             Impedance::NAME,
             Ward::NAME,
             Xward::NAME,
+            Storage::NAME,
+            Motor::NAME,
+            Dcline::NAME,
         ];
         let kinds: Vec<_> = Kind::ALL.iter().map(|k| k.table_name()).collect();
         assert_eq!(kinds, names);

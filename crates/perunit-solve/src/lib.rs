@@ -28,6 +28,7 @@
 //!     bus_types: vec![BusType::Ref, BusType::Pq],
 //!     s_sched: vec![Complex64::ZERO, Complex64::new(-0.5, -0.2)],
 //!     v_start: vec![Complex64::ONE; 2],
+//!     i_sched: Vec::new(),
 //! };
 //!
 //! let mut solver: NewtonSolver = NewtonSolver::new(&problem)?;

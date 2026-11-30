@@ -132,6 +132,7 @@ pub unsafe extern "C" fn pu_newton(
         bus_types,
         s_sched: complex(s_re, s_im),
         v_start: complex(v_re, v_im),
+        i_sched: Vec::new(),
     };
 
     let options = NewtonOptions {

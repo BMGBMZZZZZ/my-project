@@ -167,8 +167,16 @@ def from_pandapower(net, *, tolerance_pu: float = 1e-10, start: str = "base", wa
     base = solved.res_bus.vm_pu.to_numpy() * np.exp(1j * np.deg2rad(solved.res_bus.va_degree.to_numpy()))
     if not net.bus.in_service.all():
         raise NotImplementedError("buses out of service are not handled by this prototype")
-    if len(net.switch):
-        raise NotImplementedError("switches are not handled by this prototype")
+    # perunit models more than this prototype does (since M2): what the
+    # prototype's own element models lack is refused here, not left out.
+    beyond = [name for name in ("switch", "trafo3w", "impedance", "ward", "xward", "storage", "motor", "dcline")
+              if name in net and len(net[name])]
+    shares = [c for c in ("const_z_p_percent", "const_z_q_percent", "const_i_p_percent", "const_i_q_percent")
+              if c in net.load.columns and (net.load[c].fillna(0.0) != 0.0).any()]
+    if beyond or shares:
+        raise NotImplementedError(
+            "not handled by this prototype: " + ", ".join(beyond + (["voltage-dependent loads"] if shares else []))
+        )
     bus_index = net.bus.index.to_numpy()
     row = {int(label): position for position, label in enumerate(bus_index)}
     rows_of = lambda labels: np.array([row[int(label)] for label in labels], dtype=np.int64)  # noqa: E731

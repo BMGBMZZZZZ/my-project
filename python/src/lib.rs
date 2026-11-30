@@ -9,11 +9,11 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 use perunit::compile::{
-    CompileError, CompileOptions, NoLoadCurrent, RESULT_TABLES, compile_with, results,
+    CompileError, CompileOptions, LoadShares, NoLoadCurrent, RESULT_TABLES, compile_with, results,
 };
 use perunit::model::{
-    Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Impedance, Line, Load, Network, Sgen, Shunt,
-    Switch, Table, Trafo, Trafo3w, Ward, Xward,
+    Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
+    Sgen, Shunt, Storage, Switch, Table, Trafo, Trafo3w, Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
 use perunit::solve::dc::{DcError, solve_dc};
@@ -111,6 +111,7 @@ fn build_problem(args: KernelArgs<'_>) -> PyResult<PfProblem> {
         bus_types,
         s_sched: sbus.to_vec(),
         v_start: v0.to_vec(),
+        i_sched: Vec::new(),
     })
 }
 
@@ -254,6 +255,9 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     schema.set_item(Impedance::NAME, columns_of::<Impedance>(py)?)?;
     schema.set_item(Ward::NAME, columns_of::<Ward>(py)?)?;
     schema.set_item(Xward::NAME, columns_of::<Xward>(py)?)?;
+    schema.set_item(Storage::NAME, columns_of::<Storage>(py)?)?;
+    schema.set_item(Motor::NAME, columns_of::<Motor>(py)?)?;
+    schema.set_item(Dcline::NAME, columns_of::<Dcline>(py)?)?;
     Ok(schema)
 }
 
@@ -295,7 +299,7 @@ impl From<NewtonError> for RunError {
     }
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0)
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_load)
 ///
 /// Low-level entry point; use `perunit.runpp`.
 #[pyfunction]
@@ -309,6 +313,7 @@ fn run_network<'py>(
     tolerance_pu: f64,
     max_iterations: usize,
     signed_i0: bool,
+    shares_per_load: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let dc_start = match init {
         "dc" => true,
@@ -336,12 +341,20 @@ fn run_network<'py>(
         impedances: table_from(tables)?,
         wards: table_from(tables)?,
         xwards: table_from(tables)?,
+        storages: table_from(tables)?,
+        motors: table_from(tables)?,
+        dclines: table_from(tables)?,
     };
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {
             NoLoadCurrent::Signed
         } else {
             NoLoadCurrent::Magnitude
+        },
+        load_shares: if shares_per_load {
+            LoadShares::PerLoad
+        } else {
+            LoadShares::PerBus
         },
     };
     let options = NewtonOptions {

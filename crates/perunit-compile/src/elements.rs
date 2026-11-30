@@ -45,6 +45,11 @@ pub(crate) struct Rows<'a> {
     pub provenance: &'a mut Provenance,
     pub unsupplied: &'a std::collections::HashSet<i64>,
     pub no_load_current: crate::NoLoadCurrent,
+    pub load_shares: crate::LoadShares,
+    /// With [`LoadShares::PerBus`](crate::LoadShares::PerBus): for every row
+    /// with loads, the sum of their shares (constant current of P and of Q,
+    /// constant impedance of P and of Q) and their number.
+    pub shares_at_row: Vec<Option<([f64; 4], usize)>>,
 }
 
 impl Rows<'_> {
@@ -358,10 +363,15 @@ pub(crate) fn shunt(
     Ok(Some((row, models::shunt(&parameters, &setting).value())))
 }
 
-/// Adds loads and static generators to the scheduled injections.
+/// Adds loads, static generators, storages and motors to the scheduled
+/// injections: the constant power to `s_sched`, the constant-current share
+/// of loads to `i_sched`, their constant-impedance share, as an admittance
+/// at its row, to `to_earth`.
 pub(crate) fn injections(
     rows: &mut Rows<'_>,
     s_sched: &mut [Complex64],
+    i_sched: &mut [Complex64],
+    to_earth: &mut Vec<(usize, Complex64)>,
 ) -> Result<(), CompileError> {
     let net = rows.net;
     for i in 0..net.loads.len() {
@@ -371,25 +381,49 @@ pub(crate) fn injections(
         let Some(row) = active(rows, element, loads.in_service[i], row, loads.bus[i]) else {
             continue;
         };
-        for (share, column) in [
-            (loads.const_z_p_percent[i], "const_z_p_percent"),
-            (loads.const_z_q_percent[i], "const_z_q_percent"),
-            (loads.const_i_p_percent[i], "const_i_p_percent"),
-            (loads.const_i_q_percent[i], "const_i_q_percent"),
-        ] {
-            if finite(share, element, column)? != 0.0 {
-                return Err(CompileError::Unsupported {
-                    element,
-                    what: "a voltage-dependent share (const_z, const_i)",
-                });
+        // The shares of the load that follow the voltage: a constant
+        // current grows with its magnitude, a constant impedance with its
+        // square. The rest is constant power.
+        let share = |value: f64, column: &'static str| Ok(finite(value, element, column)? / 100.0);
+        let z = (
+            share(loads.const_z_p_percent[i], "const_z_p_percent")?,
+            share(loads.const_z_q_percent[i], "const_z_q_percent")?,
+        );
+        let c = (
+            share(loads.const_i_p_percent[i], "const_i_p_percent")?,
+            share(loads.const_i_q_percent[i], "const_i_q_percent")?,
+        );
+        let scale = finite(loads.scaling[i], element, "scaling")? / net.sn_mva;
+        let p = finite(loads.p_mw[i], element, "p_mw")? * scale;
+        let q = finite(loads.q_mvar[i], element, "q_mvar")? * scale;
+        if c.0 + z.0 > 1.0 || c.1 + z.1 > 1.0 {
+            return Err(CompileError::BadValue {
+                element,
+                column: "const_z_p_percent",
+                problem: "and the constant-current share add up to more than 100 percent",
+            });
+        }
+        match rows.load_shares {
+            crate::LoadShares::PerLoad => {
+                s_sched[row] -= Complex64::new(p * (1.0 - z.0 - c.0), q * (1.0 - z.1 - c.1));
+                if c != (0.0, 0.0) {
+                    i_sched[row] -= Complex64::new(p * c.0, q * c.1);
+                }
+                if z != (0.0, 0.0) {
+                    to_earth.push((row, Complex64::new(p * z.0, -q * z.1)));
+                }
+            }
+            // The whole load counts as constant power here; the shares are
+            // applied per row once everything at the row is known.
+            crate::LoadShares::PerBus => {
+                s_sched[row] -= Complex64::new(p, q);
+                let (sum, count) = rows.shares_at_row[row].get_or_insert(([0.0; 4], 0));
+                for (total, share) in sum.iter_mut().zip([c.0, c.1, z.0, z.1]) {
+                    *total += share;
+                }
+                *count += 1;
             }
         }
-        let scaling = finite(loads.scaling[i], element, "scaling")?;
-        let s = Complex64::new(
-            finite(loads.p_mw[i], element, "p_mw")?,
-            finite(loads.q_mvar[i], element, "q_mvar")?,
-        );
-        s_sched[row] -= s * (scaling / net.sn_mva);
     }
     for i in 0..net.sgens.len() {
         let sgens = &net.sgens;
@@ -405,7 +439,78 @@ pub(crate) fn injections(
         );
         s_sched[row] += s * (scaling / net.sn_mva);
     }
+    for i in 0..net.storages.len() {
+        let t = &net.storages;
+        let element = ElementRef::new(Kind::Storage, t.index[i]);
+        let (_, row) = rows.bus(element, "bus", t.bus[i])?;
+        let Some(row) = active(rows, element, t.in_service[i], row, t.bus[i]) else {
+            continue;
+        };
+        let s = Complex64::new(
+            finite(t.p_mw[i], element, "p_mw")?,
+            finite(t.q_mvar[i], element, "q_mvar")?,
+        ) * finite(t.scaling[i], element, "scaling")?;
+        s_sched[row] -= s / net.sn_mva;
+    }
+    for i in 0..net.motors.len() {
+        let element = ElementRef::new(Kind::Motor, net.motors.index[i]);
+        let (_, row) = rows.bus(element, "bus", net.motors.bus[i])?;
+        let in_service = net.motors.in_service[i];
+        let Some(row) = active(rows, element, in_service, row, net.motors.bus[i]) else {
+            continue;
+        };
+        s_sched[row] -= motor_power(net, i, element)? / net.sn_mva;
+    }
     Ok(())
+}
+
+/// What a motor takes in MVA: its mechanical power over its efficiency, at
+/// its power factor.
+pub(crate) fn motor_power(
+    net: &Network,
+    i: usize,
+    element: ElementRef,
+) -> Result<Complex64, CompileError> {
+    let t = &net.motors;
+    let efficiency = finite(t.efficiency_percent[i], element, "efficiency_percent")?;
+    let cos_phi = finite(t.cos_phi[i], element, "cos_phi")?;
+    if efficiency <= 0.0 {
+        return Err(CompileError::BadValue {
+            element,
+            column: "efficiency_percent",
+            problem: "has to be positive",
+        });
+    }
+    if !(cos_phi > 0.0 && cos_phi <= 1.0) {
+        return Err(CompileError::BadValue {
+            element,
+            column: "cos_phi",
+            problem: "has to be above 0 and at most 1",
+        });
+    }
+    let p = finite(t.pn_mech_mw[i], element, "pn_mech_mw")? / efficiency
+        * finite(t.loading_percent[i], element, "loading_percent")?
+        * finite(t.scaling[i], element, "scaling")?;
+    let apparent = p / cos_phi;
+    Ok(Complex64::new(p, (apparent * apparent - p * p).sqrt()))
+}
+
+/// What the two ends of a DC line feed in, in MW: at the from-side and at
+/// the to-side. The receiving end gets the power less the losses.
+pub(crate) fn dcline_powers(
+    net: &Network,
+    i: usize,
+    element: ElementRef,
+) -> Result<[f64; 2], CompileError> {
+    let t = &net.dclines;
+    let p = finite(t.p_mw[i], element, "p_mw")?;
+    let delivered = p.abs() * (1.0 - finite(t.loss_percent[i], element, "loss_percent")? / 100.0)
+        - finite(t.loss_mw[i], element, "loss_mw")?;
+    Ok(if p > 0.0 {
+        [-p.abs(), delivered]
+    } else {
+        [delivered, -p.abs()]
+    })
 }
 
 /// The row of an element that takes part, recorded; `None`, with the reason
@@ -533,6 +638,24 @@ pub(crate) fn setpoints(
             &mut bus_types,
             &mut v_start,
         )?;
+    }
+    // A DC line holds the voltage at both of its ends, like two generators.
+    for i in 0..net.dclines.len() {
+        let t = &net.dclines;
+        let element = ElementRef::new(Kind::Dcline, t.index[i]);
+        let powers = dcline_powers(net, i, element)?;
+        let ends = [
+            ("from_bus", t.from_bus[i], t.vm_from_pu[i]),
+            ("to_bus", t.to_bus[i], t.vm_to_pu[i]),
+        ];
+        for (side, (column, bus, vm)) in ends.into_iter().enumerate() {
+            let (_, row) = rows.bus(element, column, bus)?;
+            let Some(row) = active(rows, element, t.in_service[i], row, bus) else {
+                continue;
+            };
+            s_sched[row] += Complex64::new(powers[side] / net.sn_mva, 0.0);
+            control(rows, row, element, vm, None, &mut bus_types, &mut v_start)?;
+        }
     }
     Ok((bus_types, v_start))
 }

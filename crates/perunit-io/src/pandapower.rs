@@ -16,8 +16,8 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use perunit_model::{
-    Bus, Column, ColumnKind, ColumnSpec, ExtGrid, Fill, Gen, Impedance, Line, Load, Network, Sgen,
-    Shunt, Switch, Table, TableError, Trafo, Trafo3w, Ward, Xward,
+    Bus, Column, ColumnKind, ColumnSpec, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
+    Network, Sgen, Shunt, Storage, Switch, Table, TableError, Trafo, Trafo3w, Ward, Xward,
 };
 use serde_json::{Map, Value};
 
@@ -27,9 +27,6 @@ pub const FORMAT_MAJOR: u64 = 3;
 /// Element tables that pandapower's power flow reads and perunit does not
 /// model yet. Rows in one of them change the result, so they are reported.
 pub const NOT_MODELLED: &[&str] = &[
-    "dcline",
-    "storage",
-    "motor",
     "asymmetric_load",
     "asymmetric_sgen",
     "svc",
@@ -323,6 +320,9 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         impedances: table::<Impedance>(tables, &mut report)?,
         wards: table::<Ward>(tables, &mut report)?,
         xwards: table::<Xward>(tables, &mut report)?,
+        storages: table::<Storage>(tables, &mut report)?,
+        motors: table::<Motor>(tables, &mut report)?,
+        dclines: table::<Dcline>(tables, &mut report)?,
     };
 
     let modelled = [
@@ -339,6 +339,9 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         Impedance::NAME,
         Ward::NAME,
         Xward::NAME,
+        Storage::NAME,
+        Motor::NAME,
+        Dcline::NAME,
     ];
     for (name, value) in tables {
         if modelled.contains(&name.as_str())
@@ -869,14 +872,14 @@ mod tests {
         let costs = frame_of(&["element"], json!([0]), json!([[0]]));
         let results = frame_of(&["vm_pu"], json!([0]), json!([[1.0]]));
         let (_, report) = read_str(&file(json!({
-            "bus": two_buses(), "motor": wards, "storage": storage, "mystery": mystery, "poly_cost": costs, "res_bus": results,
+            "bus": two_buses(), "svc": wards, "tcsc": storage, "mystery": mystery, "poly_cost": costs, "res_bus": results,
             "std_types": {"line": {}}, "converged": true,
         })))
         .unwrap();
         assert_eq!(
             report.unsupported,
             [TableRows {
-                table: "motor".to_owned(),
+                table: "svc".to_owned(),
                 rows: 2
             }]
         );
@@ -890,7 +893,7 @@ mod tests {
         let error = report.check_supported().unwrap_err();
         assert_eq!(
             error.to_string(),
-            "the network has elements that perunit does not model yet: motor (2 rows)"
+            "the network has elements that perunit does not model yet: svc (2 rows)"
         );
 
         let (_, report) = read_str(&file(json!({"bus": two_buses()}))).unwrap();

@@ -13,7 +13,7 @@ use crate::{Branch, Compiled};
 
 /// The result tables perunit writes, in pandapower's order: the name of the
 /// table, the element table whose rows it has, and its columns.
-pub const RESULT_TABLES: [(&str, &str, &[&str]); 13] = [
+pub const RESULT_TABLES: [(&str, &str, &[&str]); 16] = [
     ("res_bus", "bus", &["vm_pu", "va_degree", "p_mw", "q_mvar"]),
     (
         "res_line",
@@ -112,6 +112,23 @@ pub const RESULT_TABLES: [(&str, &str, &[&str]); 13] = [
         ],
     ),
     ("res_ward", "ward", &["p_mw", "q_mvar", "vm_pu"]),
+    ("res_storage", "storage", &["p_mw", "q_mvar"]),
+    ("res_motor", "motor", &["p_mw", "q_mvar"]),
+    (
+        "res_dcline",
+        "dcline",
+        &[
+            "p_from_mw",
+            "q_from_mvar",
+            "p_to_mw",
+            "q_to_mvar",
+            "pl_mw",
+            "vm_from_pu",
+            "va_from_degree",
+            "vm_to_pu",
+            "va_to_degree",
+        ],
+    ),
     (
         "res_xward",
         "xward",
@@ -216,11 +233,17 @@ pub struct Results {
     pub wards: ResultTable,
     /// `res_xward`: what every extended ward takes from its bus, and its voltage source.
     pub xwards: ResultTable,
+    /// `res_storage`: what every storage takes.
+    pub storages: ResultTable,
+    /// `res_motor`: what every motor takes.
+    pub motors: ResultTable,
+    /// `res_dcline`: what every DC line takes at one end and delivers at the other.
+    pub dclines: ResultTable,
 }
 
 impl Results {
     /// All tables, in pandapower's order.
-    pub fn tables(&self) -> [&ResultTable; 13] {
+    pub fn tables(&self) -> [&ResultTable; 16] {
         [
             &self.buses,
             &self.lines,
@@ -235,6 +258,9 @@ impl Results {
             &self.impedances,
             &self.wards,
             &self.xwards,
+            &self.storages,
+            &self.motors,
+            &self.dclines,
         ]
     }
 }
@@ -270,14 +296,23 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     // joined by a switch each show their own.
     let mut taken: HashMap<i64, Complex64> = HashMap::new();
     // Loads, static generators and shunts: given, or given at 1 p.u.
-    let mut consumed = vec![Complex64::ZERO; n]; // loads less static generators
     let mut loads = ResultTable::new("res_load", &net.loads.index);
     for i in 0..net.loads.len() {
-        let s = Complex64::new(net.loads.p_mw[i], net.loads.q_mvar[i]) * net.loads.scaling[i];
-        match row_of(net.loads.bus[i]).filter(|_| net.loads.in_service[i]) {
+        let t = &net.loads;
+        match row_of(t.bus[i]).filter(|_| t.in_service[i]) {
             Some(row) => {
-                consumed[row] += s;
-                *taken.entry(net.loads.bus[i]).or_default() += s;
+                // constant power, constant current, constant impedance
+                let (vm, vm2) = (v[row].norm(), v[row].norm_sqr());
+                let part = |rated: f64, i_percent: f64, z_percent: f64| {
+                    let (c, z) = (i_percent / 100.0, z_percent / 100.0);
+                    let rated = rated * t.scaling[i];
+                    (rated * (1.0 - c - z + c * vm), rated * z * vm2)
+                };
+                let p = part(t.p_mw[i], t.const_i_p_percent[i], t.const_z_p_percent[i]);
+                let q = part(t.q_mvar[i], t.const_i_q_percent[i], t.const_z_q_percent[i]);
+                // the constant-impedance share is in the admittance matrix
+                let s = Complex64::new(p.0 + p.1, q.0 + q.1);
+                *taken.entry(t.bus[i]).or_default() += s;
                 loads.set(i, &[s.re, s.im]);
             }
             None => loads.set(i, &[0.0, 0.0]),
@@ -287,8 +322,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     for i in 0..net.sgens.len() {
         let s = Complex64::new(net.sgens.p_mw[i], net.sgens.q_mvar[i]) * net.sgens.scaling[i];
         match row_of(net.sgens.bus[i]).filter(|_| net.sgens.in_service[i]) {
-            Some(row) => {
-                consumed[row] -= s;
+            Some(_) => {
                 *taken.entry(net.sgens.bus[i]).or_default() -= s;
                 sgens.set(i, &[s.re, s.im]);
             }
@@ -316,6 +350,34 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         shunts.set(i, &[s.re, s.im, v[row].norm()]);
     }
 
+    // Storages and motors: loads by another name.
+    let mut storages = ResultTable::new("res_storage", &net.storages.index);
+    for i in 0..net.storages.len() {
+        let t = &net.storages;
+        let s = Complex64::new(t.p_mw[i], t.q_mvar[i]) * t.scaling[i];
+        match row_of(t.bus[i]).filter(|_| t.in_service[i]) {
+            Some(_) => {
+                *taken.entry(t.bus[i]).or_default() += s;
+                storages.set(i, &[s.re, s.im]);
+            }
+            None => storages.set(i, &[0.0, 0.0]),
+        }
+    }
+    let mut motors = ResultTable::new("res_motor", &net.motors.index);
+    for i in 0..net.motors.len() {
+        let t = &net.motors;
+        let element = ElementRef::new(Kind::Motor, t.index[i]);
+        match row_of(t.bus[i]).filter(|_| t.in_service[i]) {
+            Some(_) => {
+                let s = crate::elements::motor_power(net, i, element)
+                    .expect("a motor that was compiled");
+                *taken.entry(t.bus[i]).or_default() += s;
+                motors.set(i, &[s.re, s.im]);
+            }
+            None => motors.set(i, &[0.0, 0.0]),
+        }
+    }
+
     // Wards and extended wards: a constant power and a constant impedance.
     // The table of the extended wards is written further down, with the
     // flow to their voltage sources.
@@ -335,16 +397,9 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         };
         let (constant, to_earth) =
             ward_power(t.ps_mw[i], t.qs_mvar[i], t.pz_mw[i], t.qz_mvar[i], row);
-        consumed[row] += constant;
         let s = constant + to_earth;
         *taken.entry(t.bus[i]).or_default() += s;
         wards.set(i, &[s.re, s.im, v[row].norm()]);
-    }
-    for i in 0..net.xwards.len() {
-        let t = &net.xwards;
-        if let Some(row) = row_of(t.bus[i]).filter(|_| t.in_service[i]) {
-            consumed[row] += Complex64::new(t.ps_mw[i], t.qs_mvar[i]);
-        }
     }
 
     // External grids and generators: what they feed in together at a row is
@@ -388,12 +443,62 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             });
         }
     }
+    // The two ends of a DC line count as generators.
+    for i in 0..net.dclines.len() {
+        let t = &net.dclines;
+        let element = ElementRef::new(Kind::Dcline, t.index[i]);
+        let ends = [
+            (t.from_bus[i], t.min_q_from_mvar[i], t.max_q_from_mvar[i]),
+            (t.to_bus[i], t.min_q_to_mvar[i], t.max_q_to_mvar[i]),
+        ];
+        for (side, (bus, low, high)) in ends.into_iter().enumerate() {
+            if let Some(row) = row_of(bus).filter(|_| t.in_service[i]) {
+                let powers = crate::elements::dcline_powers(net, i, element)
+                    .expect("a DC line that was compiled");
+                let limit = |value: f64, default: f64, margin: f64| {
+                    if value.is_finite() {
+                        value + margin
+                    } else {
+                        default
+                    }
+                };
+                machines[row].push(Machine {
+                    table: Kind::Dcline,
+                    position: 2 * i + side,
+                    reference: false,
+                    p_set: powers[side],
+                    slack_weight: 0.0,
+                    q_range: (
+                        limit(low, -Q_LIMIT_DEFAULT, -Q_LIMIT_MARGIN),
+                        limit(high, Q_LIMIT_DEFAULT, Q_LIMIT_MARGIN),
+                    ),
+                    s: Complex64::ZERO,
+                });
+            }
+        }
+    }
     let in_all: usize = machines.iter().map(Vec::len).sum();
     for (row, at_row) in machines.iter_mut().enumerate() {
         if at_row.is_empty() {
             continue;
         }
-        let fed_in = injected[row] + consumed[row];
+        // What the network takes at the row, less what is scheduled there
+        // by everything that is not a machine. The schedule of the problem
+        // holds the machines' active power too, so that is taken out again.
+        let mut scheduled = compiled.problem.s_sched[row];
+        if let Some(&per_volt) = compiled.problem.i_sched.get(row) {
+            scheduled += per_volt * v[row].norm();
+        }
+        let held: f64 = at_row.iter().map(|machine| machine.p_set).sum();
+        let fed_in = match compiled.rated_demand[row] {
+            // pandapower shares out the demand at rated voltage, not what
+            // the loads take at the voltage that was found: its machines'
+            // results do not follow the voltage with its loads.
+            Some((rated, to_earth)) => {
+                injected[row] + (rated - to_earth.conj() * v[row].norm_sqr()) * sn
+            }
+            None => injected[row] - scheduled * sn + held,
+        };
         let is_reference = compiled.problem.bus_types[row] == BusType::Ref;
         share(at_row, fed_in, is_reference, in_all == 1);
     }
@@ -409,15 +514,25 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             ext_grids.set(i, &[0.0; 2]);
         }
     }
+    // What a DC line takes from its from-bus and from its to-bus, in MVA.
+    let mut dc_ends = vec![[None::<(Complex64, Complex64)>; 2]; net.dclines.len()];
     for (row, at_row) in machines.iter().enumerate() {
         for machine in at_row {
-            let bus = if machine.table == Kind::ExtGrid {
-                net.ext_grids.bus[machine.position]
-            } else {
-                net.gens.bus[machine.position]
+            let bus = match machine.table {
+                Kind::ExtGrid => net.ext_grids.bus[machine.position],
+                Kind::Dcline if machine.position % 2 == 0 => {
+                    net.dclines.from_bus[machine.position / 2]
+                }
+                Kind::Dcline => net.dclines.to_bus[machine.position / 2],
+                _ => net.gens.bus[machine.position],
             };
-            *taken.entry(bus).or_default() -= machine.s;
-            if machine.table == Kind::ExtGrid {
+            // pandapower's res_bus leaves the ends of DC lines out
+            if machine.table != Kind::Dcline {
+                *taken.entry(bus).or_default() -= machine.s;
+            }
+            if machine.table == Kind::Dcline {
+                dc_ends[machine.position / 2][machine.position % 2] = Some((-machine.s, v[row]));
+            } else if machine.table == Kind::ExtGrid {
                 ext_grids.set(machine.position, &[machine.s.re, machine.s.im]);
             } else {
                 gens.set(
@@ -431,6 +546,21 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
                 );
             }
         }
+    }
+
+    let mut dclines = ResultTable::new("res_dcline", &net.dclines.index);
+    for (i, ends) in dc_ends.iter().enumerate() {
+        let power = |end: Option<(Complex64, Complex64)>| end.map_or(Complex64::ZERO, |end| end.0);
+        let (from, to) = (power(ends[0]), power(ends[1]));
+        let mut row = vec![from.re, from.im, to.re, to.im, from.re + to.re];
+        for end in ends {
+            row.extend(match end {
+                Some((_, voltage)) => [voltage.norm(), voltage.arg().to_degrees()],
+                // an end that takes no part: zeros, as pandapower writes them
+                None => [0.0; 2],
+            });
+        }
+        dclines.set(i, &row);
     }
 
     // Branches. One that is not part of the problem carries nothing; what
@@ -719,6 +849,9 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         }
     }
     Results {
+        storages,
+        motors,
+        dclines,
         trafo3ws,
         impedances,
         wards,

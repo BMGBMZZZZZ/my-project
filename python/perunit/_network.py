@@ -24,6 +24,7 @@ def runpp(
     tolerance_mva: float = 1e-8,
     max_iteration: int | str = 10,
     negative_i0: str = "pandapower",
+    voltage_dependent_loads: str = "pandapower",
 ) -> None:
     """Run an AC power flow on a pandapower network.
 
@@ -34,7 +35,8 @@ def runpp(
     no result of an earlier run is left standing.
 
     What is covered: buses, switches, lines, two- and three-winding
-    transformers with ratio tap changers, impedances, constant-power loads,
+    transformers with ratio tap changers, impedances, loads with shares of
+    constant power, current and impedance, storages, motors, DC lines,
     static generators, generators without enforced reactive limits, external
     grids, shunts, wards and extended wards. Buses that
     no line or transformer joins to an external grid or a slack generator
@@ -69,6 +71,17 @@ def runpp(
         ``case145`` and ``case300`` of pandapower's library carry such
         values). With the default, results can be compared with pandapower's.
 
+    voltage_dependent_loads
+        To what the shares of a load that follow the voltage
+        (``const_i_p_percent``, ``const_z_p_percent`` and those of Q) apply.
+        ``"pandapower"`` (the default): as pandapower does, per bus. The
+        shares of the loads at a bus are averaged, each load counting the
+        same whatever its size, and the average applies to everything of
+        constant power at that bus: static generators, storages, motors and
+        the constant power of wards follow the voltage with the loads.
+        ``"per_load"``: each load follows the voltage by its own shares and
+        nothing else does. The two agree where a load is alone at its bus.
+
     Raises
     ------
     NetworkError
@@ -89,6 +102,8 @@ def runpp(
         raise ValueError(f'init has to be "dc", "flat" or "auto", not {init!r}')
     if negative_i0 not in ("pandapower", "capacitive"):
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
+    if voltage_dependent_loads not in ("pandapower", "per_load"):
+        raise ValueError(f'voltage_dependent_loads has to be "pandapower" or "per_load", not {voltage_dependent_loads!r}')
     if isinstance(tolerance_mva, bool) or not isinstance(tolerance_mva, numbers.Real):
         raise TypeError(f"tolerance_mva has to be a number, not {tolerance_mva!r}")
     if not (math.isfinite(tolerance_mva) and tolerance_mva > 0):
@@ -105,7 +120,14 @@ def runpp(
     try:
         _refuse_what_is_not_modelled(net)
         out = _native.run_network(
-            _tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), init, float(tolerance_mva), max_iteration, negative_i0 == "capacitive"
+            _tables(net),
+            _base(net, "f_hz"),
+            _base(net, "sn_mva"),
+            init,
+            float(tolerance_mva),
+            max_iteration,
+            negative_i0 == "capacitive",
+            voltage_dependent_loads == "per_load",
         )
         if not out["converged"]:
             raise PowerFlowNotConverged(
