@@ -19,10 +19,11 @@ use perunit::model::{
     Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
+use perunit::solve::continuation::solve_by_continuation;
 use perunit::solve::dc::{DcError, solve_dc};
 use perunit::solve::decoupled::solve_decoupled;
 use perunit::solve::linear::DefaultLu;
-use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonSolver};
+use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
 
 pyo3::create_exception!(
     _native,
@@ -405,22 +406,24 @@ fn run_network<'py>(
     enforce_q_lims: bool,
     algorithm: &str,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let dc_start = match init {
-        "dc" => true,
-        "flat" => false,
+    let (dc_start, by_continuation) = match init {
+        "dc" => (true, false),
+        "flat" => (false, false),
+        "continuation" => (true, true),
         other => {
             return Err(PyValueError::new_err(format!(
-                "init has to be \"dc\" or \"flat\", not {other:?}"
+                "init has to be \"dc\", \"flat\" or \"continuation\", not {other:?}"
             )));
         }
     };
+    let damped = algorithm == "nr_damped";
     let decoupling = match algorithm {
-        "nr" => None,
+        "nr" | "nr_damped" => None,
         "fdxb" => Some(Decoupling::Xb),
         "fdbx" => Some(Decoupling::Bx),
         other => {
             return Err(PyValueError::new_err(format!(
-                "algorithm has to be \"nr\", \"fdxb\" or \"fdbx\", not {other:?}"
+                "algorithm has to be \"nr\", \"nr_damped\", \"fdxb\" or \"fdbx\", not {other:?}"
             )));
         }
     };
@@ -447,7 +450,9 @@ fn run_network<'py>(
     let outcome = py.detach(|| {
         let mut compiled = compile_with(&net, &compile_options)?;
         if dc_start {
-            let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+            // a continuation starts from the network without injections
+            let level = if by_continuation { 0.0 } else { 1.0 };
+            let angles = solve_dc::<DefaultLu>(&compiled.dc_problem_at(level)?)?;
             compiled.set_start_angles(&angles);
         }
         // Without limits every row is free, and this is one plain solve.
@@ -456,7 +461,37 @@ fn run_network<'py>(
         } else {
             vec![None; compiled.problem.n_bus()]
         };
+        let mut level = 1.0;
         let (voltages, report) = match decoupling {
+            None if by_continuation => {
+                let reached = solve_by_continuation::<DefaultLu>(&compiled.problem, &options)?;
+                level = reached.level;
+                if level.is_nan() {
+                    // The network without injections is not always the
+                    // easier one (large shunts, say). Then the direct way,
+                    // with step control, from the usual start.
+                    let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+                    compiled.set_start_angles(&angles);
+                    let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+                    let report = solver.solve_damped(&compiled.problem, &options)?;
+                    if report.converged {
+                        level = 1.0;
+                    }
+                    (solver.voltages().to_vec(), report)
+                } else {
+                    let report = NewtonReport {
+                        converged: reached.reached(),
+                        iterations: reached.iterations,
+                        mismatch_pu: reached.mismatch_pu,
+                    };
+                    (reached.voltages, report)
+                }
+            }
+            None if damped => {
+                let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+                let report = solver.solve_damped(&compiled.problem, &options)?;
+                (solver.voltages().to_vec(), report)
+            }
             Some(variant) => {
                 let matrices = compiled.decoupled_matrices(variant);
                 let solved = solve_decoupled::<DefaultLu>(&compiled.problem, &matrices, &options)?;
@@ -473,9 +508,9 @@ fn run_network<'py>(
         let tables = report
             .converged
             .then(|| results(&net, &compiled, &voltages));
-        Ok::<_, RunError>((report, tables))
+        Ok::<_, RunError>((report, tables, level))
     });
-    let (report, tables) = match outcome {
+    let (report, tables, level) = match outcome {
         Ok(done) => done,
         Err(RunError::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
         Err(RunError::Newton(
@@ -495,6 +530,7 @@ fn run_network<'py>(
     out.set_item("converged", report.converged)?;
     out.set_item("iterations", report.iterations)?;
     out.set_item("mismatch_pu", report.mismatch_pu)?;
+    out.set_item("level", level)?;
     let written = tables_to_python(py, tables.as_ref())?;
     out.set_item("tables", written)?;
     Ok(out)

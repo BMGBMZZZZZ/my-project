@@ -57,7 +57,12 @@ def runpp(
         A ``pandapowerNet``. Only its tables are read; no pandapower code runs.
     init
         ``"dc"``: start from a DC power flow. ``"flat"``: start from the
-        setpoints and the reference angle. ``"auto"``, pandapower's default,
+        setpoints and the reference angle. ``"continuation"``: raise all
+        injections from nothing to their full value, each level starting
+        from the solution of the one before; slower, and it arrives where a
+        direct solve does not. If it does not arrive, the error says up to
+        what share of the injections a solution was found; that is where
+        this path ends, not a proof that no solution lies beyond it. ``"auto"``, pandapower's default,
         is taken as ``"dc"``, which is what pandapower makes of it when it
         calculates voltage angles.
     tolerance_mva
@@ -89,7 +94,10 @@ def runpp(
         its bus and no generator is.
 
     algorithm
-        ``"nr"``: Newton's method. ``"fdxb"`` and ``"fdbx"``: the
+        ``"nr"``: Newton's method. ``"nr_damped"``: the same with step
+        control: a step that does not bring the mismatch down is halved
+        until it does, which helps from a poor start or near the limit of
+        the network and changes nothing where ``"nr"`` converges. ``"fdxb"`` and ``"fdbx"``: the
         fast-decoupled method in its two variants, which factorizes two
         constant matrices once and takes more, cheaper steps; ``"fdxb"`` is
         the usual one, ``"fdbx"`` suits networks with much resistance. All
@@ -121,8 +129,8 @@ def runpp(
 
     if init == "auto":
         init = "dc"
-    if init not in ("dc", "flat"):
-        raise ValueError(f'init has to be "dc", "flat" or "auto", not {init!r}')
+    if init not in ("dc", "flat", "continuation"):
+        raise ValueError(f'init has to be "dc", "flat", "continuation" or "auto", not {init!r}')
     if negative_i0 not in ("pandapower", "capacitive"):
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
     if voltage_dependent_loads not in ("pandapower", "per_load"):
@@ -131,12 +139,14 @@ def runpp(
         raise TypeError(f"tolerance_mva has to be a number, not {tolerance_mva!r}")
     if not (math.isfinite(tolerance_mva) and tolerance_mva > 0):
         raise ValueError(f"tolerance_mva has to be a positive number, not {tolerance_mva!r}")
-    if algorithm not in ("nr", "fdxb", "fdbx"):
-        raise ValueError(f'algorithm has to be "nr", "fdxb" or "fdbx", not {algorithm!r}')
+    if algorithm not in ("nr", "nr_damped", "fdxb", "fdbx"):
+        raise ValueError(f'algorithm has to be "nr", "nr_damped", "fdxb" or "fdbx", not {algorithm!r}')
     if algorithm != "nr" and enforce_q_lims:
         raise ValueError('reactive limits are enforced with algorithm="nr" only')
+    if init == "continuation" and (enforce_q_lims or algorithm.startswith("fd")):
+        raise ValueError('init="continuation" goes with Newton\'s method and without reactive limits')
     if isinstance(max_iteration, str) and max_iteration == "auto":
-        max_iteration = 10 if algorithm == "nr" else 30
+        max_iteration = 30 if algorithm.startswith("fd") else 10
     try:
         max_iteration = operator.index(max_iteration)
     except TypeError:
@@ -158,10 +168,20 @@ def runpp(
             bool(enforce_q_lims),
             algorithm,
         )
+        if not out["converged"] and init == "continuation":
+            level = out["level"]
+            raise PowerFlowNotConverged(
+                "the power flow has no solution that a continuation in the load level reaches: "
+                + (
+                    "it is not solved even without any injections"
+                    if level != level
+                    else f"it is solved up to {100 * level:.1f} % of the scheduled injections and not beyond"
+                )
+            )
         if not out["converged"]:
             raise PowerFlowNotConverged(
                 f"the power flow did not converge within {max_iteration} "
-                f"{'Newton steps' if algorithm == 'nr' else 'fast-decoupled iterations'}; "
+                f"{'fast-decoupled iterations' if algorithm.startswith('fd') else 'Newton steps'}; "
                 f"largest mismatch {out['mismatch_pu']:.3g} p.u."
             )
     except Exception:

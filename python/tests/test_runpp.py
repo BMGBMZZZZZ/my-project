@@ -865,3 +865,39 @@ def test_the_fast_decoupled_power_flow_gives_the_same_results():
         perunit.runpp(net, algorithm="fdxb", enforce_q_lims=True)
     with pytest.raises(perunit.PowerFlowNotConverged, match="within 2 fast-decoupled iterations"):
         perunit.runpp(net, algorithm="fdxb", max_iteration=2)
+
+
+def test_step_control_and_a_continuation_in_the_load_level():
+    # where Newton's method converges, both give its result
+    newton = pn.case118()
+    perunit.runpp(newton)
+    for options in ({"algorithm": "nr_damped"}, {"init": "continuation"}):
+        net = pn.case118()
+        perunit.runpp(net, **options)
+        assert np.abs(net.res_bus.vm_pu - newton.res_bus.vm_pu).max() < 1e-8, options
+
+    # from a flat start Newton's method does not find the solution of this
+    # network; the continuation arrives at the one a DC start leads to
+    reference = pn.case1888rte()
+    perunit.runpp(reference)
+    flat = pn.case1888rte()
+    with pytest.raises(perunit.PowerFlowNotConverged):
+        perunit.runpp(flat, init="flat", max_iteration=30)
+    perunit.runpp(flat, init="continuation", max_iteration=30)
+    assert np.abs(flat.res_bus.vm_pu - reference.res_bus.vm_pu).max() < 1e-6
+
+    # a network loaded beyond what it can carry: how far it has a solution
+    net = pn.case57()
+    net.load["scaling"] = 3.0
+    with pytest.raises(perunit.PowerFlowNotConverged, match=r"solved up to 4\d\.\d % of the scheduled injections"):
+        perunit.runpp(net, init="continuation", max_iteration=30)
+    assert net.converged is False and net.res_bus.isna().all().all()
+
+    # pandapower's own hard case: neither of its Newton variants solves it,
+    # and the continuation says it is just beyond what the network can carry
+    net = pn.case11_iwamoto()
+    with pytest.raises(perunit.PowerFlowNotConverged, match=r"solved up to 99\.\d % of the scheduled injections"):
+        perunit.runpp(net, init="continuation", max_iteration=30)
+
+    with pytest.raises(ValueError, match='init="continuation" goes with'):
+        perunit.runpp(pn.case9(), init="continuation", enforce_q_lims=True)

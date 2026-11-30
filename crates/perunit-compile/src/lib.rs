@@ -124,13 +124,21 @@ impl Compiled {
     /// `init="dc"`: angles from branch reactances, off-nominal ratios and
     /// phase shifts, magnitudes left at the setpoints.
     pub fn dc_problem(&self) -> Result<DcProblem, CompileError> {
+        self.dc_problem_at(1.0)
+    }
+
+    /// The DC power flow with all scheduled injections at `level`: 1 for the
+    /// problem as it is, 0 for the network without injections, whose angles
+    /// are those of its phase shifts alone. The start of a continuation in
+    /// the load level.
+    pub fn dc_problem_at(&self, level: f64) -> Result<DcProblem, CompileError> {
         let n = self.problem.n_bus();
         let mut triplets = Vec::with_capacity(4 * self.branches.len());
         let mut p: Vec<f64> = (0..n)
             .map(|row| {
                 // loads at rated voltage: their constant-current share too
                 let per_volt = self.problem.i_sched.get(row).map_or(0.0, |s| s.re);
-                self.problem.s_sched[row].re + per_volt - self.shunt_conductance[row]
+                level * (self.problem.s_sched[row].re + per_volt) - self.shunt_conductance[row]
             })
             .collect();
         for branch in &self.branches {

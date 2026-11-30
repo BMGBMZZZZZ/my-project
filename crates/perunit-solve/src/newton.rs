@@ -459,6 +459,79 @@ impl<L: SparseLu> NewtonSolver<L> {
         }
     }
 
+    /// Like [`Self::solve`], with step control: a Newton step that does not
+    /// bring the mismatch down is halved until it does.
+    ///
+    /// Where the plain iteration converges this takes the same steps. Where
+    /// a full step overshoots (a start far from the solution, a network near
+    /// its limit) it goes on where the plain iteration diverges or wanders.
+    /// It cannot find a solution that does not exist: if no fraction of a
+    /// step down to 1/1024 brings the mismatch down, it stops, and the
+    /// report says not converged with fewer steps than the limit.
+    pub fn solve_damped(
+        &mut self,
+        problem: &PfProblem,
+        options: &NewtonOptions,
+    ) -> Result<NewtonReport, NewtonError> {
+        let s = &mut self.inner;
+        s.check_structure(problem)?;
+        check_connectivity(problem, &mut s.parent, &mut s.has_ref)?;
+        s.linearization = Linearization::Stale;
+        s.set_voltages(&problem.v_start);
+        s.history.clear();
+        let mut mismatch = s.evaluate(problem);
+        s.history.push(mismatch);
+        let mut iterations = 0;
+        loop {
+            if !mismatch.is_finite() {
+                return Err(NewtonError::Diverged {
+                    iteration: iterations,
+                });
+            }
+            let converged = mismatch < options.tolerance_pu;
+            if converged || iterations >= options.max_iterations {
+                return Ok(NewtonReport {
+                    converged,
+                    iterations,
+                    mismatch_pu: mismatch,
+                });
+            }
+            let before = s.merit();
+            let (va, vm) = (s.va.clone(), s.vm.clone());
+            s.newton_step(problem)
+                .map_err(|source| NewtonError::Linear {
+                    iteration: iterations,
+                    source,
+                })?;
+            iterations += 1;
+            mismatch = s.evaluate(problem);
+            let mut scale = 1.0;
+            // "not lower", which a NaN is too
+            while s.merit().partial_cmp(&before) != Some(std::cmp::Ordering::Less) {
+                scale *= 0.5;
+                if scale < 1.0 / 1024.0 {
+                    // No way down along this step: back to where it started.
+                    s.va.copy_from_slice(&va);
+                    s.vm.copy_from_slice(&vm);
+                    s.apply_step(0.0);
+                    mismatch = s.evaluate(problem);
+                    s.history.push(mismatch);
+                    return Ok(NewtonReport {
+                        converged: false,
+                        iterations,
+                        mismatch_pu: mismatch,
+                    });
+                }
+                s.va.copy_from_slice(&va);
+                s.vm.copy_from_slice(&vm);
+                s.apply_step(scale);
+                mismatch = s.evaluate(problem);
+            }
+            // the factors belong to the voltages before the step
+            s.history.push(mismatch);
+        }
+    }
+
     /// Evaluates the power-flow Jacobian of `problem` at the voltages `v`
     /// and returns it. The solver's state is left at `v`; the linear solver's
     /// factorization is not updated (see [`Self::linearize`] for that).
@@ -740,15 +813,20 @@ impl<L: SparseLu> Inner<L> {
             *dx = -f;
         }
         lu.solve_in_place(&mut self.step)?;
+        self.apply_step(1.0);
+        Ok(())
+    }
 
+    /// Moves the voltages by `scale` times the step last computed.
+    fn apply_step(&mut self, scale: f64) {
         for bus in 0..self.v.len() {
             let (theta, vm) = (self.theta_idx[bus], self.vm_idx[bus]);
             if theta == NONE {
                 continue;
             }
-            self.va[bus] += self.step[theta];
+            self.va[bus] += scale * self.step[theta];
             if vm != NONE {
-                self.vm[bus] += self.step[self.n_theta + vm];
+                self.vm[bus] += scale * self.step[self.n_theta + vm];
                 // A step that overshoots through zero would leave a negative
                 // magnitude. The same phasor has a positive magnitude and the
                 // opposite angle; keep that representation.
@@ -760,7 +838,11 @@ impl<L: SparseLu> Inner<L> {
             let (sin, cos) = self.va[bus].sin_cos();
             self.v[bus] = Complex64::new(self.vm[bus] * cos, self.vm[bus] * sin);
         }
-        Ok(())
+    }
+
+    /// Sum of the squares of the mismatch at the current voltages.
+    fn merit(&self) -> f64 {
+        self.mismatch.iter().map(|f| f * f).sum()
     }
 }
 

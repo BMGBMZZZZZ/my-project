@@ -51,6 +51,7 @@ compile_error!(
      use the default `faer` backend"
 );
 
+pub mod continuation;
 pub mod dc;
 pub mod decoupled;
 pub mod linear;

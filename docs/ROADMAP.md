@@ -81,9 +81,10 @@ Risks known today:
   own data. A MATPOWER reader is checked against MATPOWER's model;
   `experiments/diagnostics/upstream_cases.py` has an independent
   implementation of it.
-- The kernel has no step control. `case11_iwamoto` cannot be solved by it, and
-  a failed iteration cannot be told from a missing solution. A damped Newton
-  variant belongs in M2 at the latest.
+- ~~The kernel has no step control.~~ Since M2 it has, and a continuation
+  in the load level that tells a failed iteration from a missing solution
+  as far as a path can; `case11_iwamoto` stays unsolved, at 99.8 % of its
+  injections.
 - Whatever a diagnosis is to cover has to be in the numeric contract. The
   diagnostics prototype had to withhold its solver evidence wherever
   pandapower models something inside its iteration (voltage-dependent loads,
@@ -108,8 +109,8 @@ refused except on purpose.
 | 6b | Tap changers that shift the angle; a second tap changer; characteristic tables | **done**: `"Ratio"` and `"Symmetrical"` add a voltage per step at the angle `tap_step_degree`, `"Ideal"` turns the angle only; `tap2_*`; `trafo_characteristic_table` for two- and three-winding transformers, `shunt_characteristic_table`. The models stay generic over the number type (ADR-0006). A position without a row in its table is an error that names the element; pandapower then computes with a ratio of 1 and a shift of 1 degree, or stops. Still refused: a tap changer at a star point |
 | 7 | Switches with an impedance (`z_ohm`) | **done**: a closed bus-bus switch with an impedance is a branch, twice as much resistance as reactance, as in pandapower; `res_switch` carries its flows |
 | 8 | Fast-decoupled and DC power flow | **done**. `perunit.rundcpp(net)`: all 57 library networks equal `pandapower.rundcpp` (`library_sweep.py --dc`). `runpp(algorithm="fdxb" or "fdbx")`: a solver in the solve layer steered by two constant matrices the compile layer builds (`DecoupledMatrices` joins the numeric contract); it reaches Newton's result on the reference cases in 9 to 19 iterations, and does not converge on two small networks on which pandapower's does not either. Reactive limits are enforced with Newton's method only |
-| 9 | A damped Newton step (`case11_iwamoto`, which pandapower does not solve either) and a continuation in the load level | next |
-| 10 | A MATPOWER reader, checked against MATPOWER's model | |
+| 9 | A damped Newton step and a continuation in the load level | **done**, with a sober result. `NewtonSolver::solve_damped` halves a step that does not bring the mismatch down; `solve_by_continuation` raises all injections from nothing, each level from the solution before. In Python: `algorithm="nr_damped"`, `init="continuation"`. **The damped iteration solved nothing that the plain one did not** in 48 trials (12 networks, loads scaled, flat starts); it stops where the plain one wanders, which is its use. **The continuation** found the solution of case1888rte from a flat start, where both iterations fail, and for a network without a solution it says how far one was found (`solved up to 46.0 % of the scheduled injections`). `case11_iwamoto` is not solved: the continuation reaches 99.8 % of its injections, which suggests the case has no solution at full load; pandapower's `nr` and `iwamoto_nr` do not solve it either. The level is where this path ends, not a proof that nothing lies beyond |
+| 10 | A MATPOWER reader, checked against MATPOWER's model | next |
 | 11 | `docs/reports/M2.md`; decision on the signature features | |
 
 The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
