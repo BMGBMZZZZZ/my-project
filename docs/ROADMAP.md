@@ -107,8 +107,8 @@ refused except on purpose.
 | 6a | Reactive limits (`enforce_q_lims`) | **done**, in the controller layer (`perunit_control::solve_with_reactive_limits`): a voltage-controlled row whose machines would exceed their limits gives up its voltage; the numeric contract did not have to grow. As in pandapower, static generators are held within their limits too, and a row does not take its voltage back. With limits enforced, 54 of 57 library networks equal pandapower (`library_sweep.py --enforce-q-lims`); the other three are ones pandapower does not solve then. Not modelled, refused: capability curves |
 | 6b | Tap changers that shift the angle; a second tap changer; characteristic tables | **done**: `"Ratio"` and `"Symmetrical"` add a voltage per step at the angle `tap_step_degree`, `"Ideal"` turns the angle only; `tap2_*`; `trafo_characteristic_table` for two- and three-winding transformers, `shunt_characteristic_table`. The models stay generic over the number type (ADR-0006). A position without a row in its table is an error that names the element; pandapower then computes with a ratio of 1 and a shift of 1 degree, or stops. Still refused: a tap changer at a star point |
 | 7 | Switches with an impedance (`z_ohm`) | **done**: a closed bus-bus switch with an impedance is a branch, twice as much resistance as reactance, as in pandapower; `res_switch` carries its flows |
-| 8 | Fast-decoupled and DC power flow as algorithms of `runpp` | next |
-| 9 | A damped Newton step (`case11_iwamoto`, which pandapower does not solve either) and a continuation in the load level | |
+| 8 | Fast-decoupled and DC power flow | **done**. `perunit.rundcpp(net)`: all 57 library networks equal `pandapower.rundcpp` (`library_sweep.py --dc`). `runpp(algorithm="fdxb" or "fdbx")`: a solver in the solve layer steered by two constant matrices the compile layer builds (`DecoupledMatrices` joins the numeric contract); it reaches Newton's result on the reference cases in 9 to 19 iterations, and does not converge on two small networks on which pandapower's does not either. Reactive limits are enforced with Newton's method only |
+| 9 | A damped Newton step (`case11_iwamoto`, which pandapower does not solve either) and a continuation in the load level | next |
 | 10 | A MATPOWER reader, checked against MATPOWER's model | |
 | 11 | `docs/reports/M2.md`; decision on the signature features | |
 
@@ -142,6 +142,15 @@ for the first the default is the physical reading:
   `voltage_dependent_loads="pandapower"` reproduces pandapower and is what
   the conformance tests use. Not reported upstream.
 - **`res_bus` leaves out the ends of DC lines.**
+- **A DC run leaves the reactive power of an earlier AC run in the result
+  tables.** perunit writes NaN there; this is the one place where its DC
+  tables differ from pandapower's, and only on a network that carries old
+  results.
+- **Where a slack generator shares a bus with external grids**, the split
+  of the active power between them in an AC run depends on the start, as
+  with different slack weights (M1 report): pandapower adds the losses, by
+  weight, to an equal split of the DC result. perunit splits by weight. In a
+  DC run both split equally. The sum is the same.
 - **A three-winding transformer with one bus out of service keeps its other
   two sides.**
 

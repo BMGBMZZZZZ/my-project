@@ -14,8 +14,8 @@ English | [简体中文](README.zh-CN.md)
 > shunts and ward equivalents. It is checked against pandapower on every
 > commit; 56 of the 57 networks of pandapower's library that were tried give
 > pandapower's results, and the last is one pandapower does not solve
-> either. Reactive limits of generators can be enforced. Fast-decoupled and
-> DC power flow come next. Nothing
+> either. Reactive limits of generators can be enforced; `perunit.rundcpp`
+> runs a DC power flow; the fast-decoupled method is an option. Nothing
 > is published on crates.io or PyPI yet.
 
 <!-- First-screen slots, to be filled when there is something true to show:

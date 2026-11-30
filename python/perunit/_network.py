@@ -22,10 +22,11 @@ def runpp(
     *,
     init: str = "dc",
     tolerance_mva: float = 1e-8,
-    max_iteration: int | str = 10,
+    max_iteration: int | str = "auto",
     negative_i0: str = "pandapower",
     voltage_dependent_loads: str = "per_load",
     enforce_q_lims: bool = False,
+    algorithm: str = "nr",
 ) -> None:
     """Run an AC power flow on a pandapower network.
 
@@ -63,7 +64,8 @@ def runpp(
         Stop when the largest power mismatch, in per-unit of ``net.sn_mva``,
         is below this. pandapower applies the number in the same way.
     max_iteration
-        Largest number of Newton steps; pandapower's ``"auto"`` is 10 here.
+        Largest number of steps; ``"auto"`` is 10 for Newton's method and
+        30 for the fast-decoupled one, as in pandapower.
     negative_i0
         How a negative ``trafo.i0_percent`` is read. ``"pandapower"`` (the
         default): as pandapower does, the sign is not applied and the
@@ -86,6 +88,13 @@ def runpp(
         results with pandapower's. The two agree where a load is alone at
         its bus and no generator is.
 
+    algorithm
+        ``"nr"``: Newton's method. ``"fdxb"`` and ``"fdbx"``: the
+        fast-decoupled method in its two variants, which factorizes two
+        constant matrices once and takes more, cheaper steps; ``"fdxb"`` is
+        the usual one, ``"fdbx"`` suits networks with much resistance. All
+        three stop at the same mismatch and give the same result within the
+        tolerance.
     enforce_q_lims
         Whether reactive limits (``min_q_mvar``, ``max_q_mvar``) are kept.
         Generators and the ends of DC lines: a bus whose machines would have
@@ -122,8 +131,12 @@ def runpp(
         raise TypeError(f"tolerance_mva has to be a number, not {tolerance_mva!r}")
     if not (math.isfinite(tolerance_mva) and tolerance_mva > 0):
         raise ValueError(f"tolerance_mva has to be a positive number, not {tolerance_mva!r}")
-    if max_iteration == "auto":
-        max_iteration = 10
+    if algorithm not in ("nr", "fdxb", "fdbx"):
+        raise ValueError(f'algorithm has to be "nr", "fdxb" or "fdbx", not {algorithm!r}')
+    if algorithm != "nr" and enforce_q_lims:
+        raise ValueError('reactive limits are enforced with algorithm="nr" only')
+    if isinstance(max_iteration, str) and max_iteration == "auto":
+        max_iteration = 10 if algorithm == "nr" else 30
     try:
         max_iteration = operator.index(max_iteration)
     except TypeError:
@@ -143,16 +156,52 @@ def runpp(
             negative_i0 == "capacitive",
             voltage_dependent_loads == "pandapower",
             bool(enforce_q_lims),
+            algorithm,
         )
         if not out["converged"]:
             raise PowerFlowNotConverged(
-                f"the power flow did not converge within {max_iteration} Newton steps; "
+                f"the power flow did not converge within {max_iteration} "
+                f"{'Newton steps' if algorithm == 'nr' else 'fast-decoupled iterations'}; "
                 f"largest mismatch {out['mismatch_pu']:.3g} p.u."
             )
     except Exception:
         _forget_results(net)
         raise
     for name, table in out["tables"].items():
+        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
+    _blank_results_of_other_tables(net)
+    net["converged"] = True
+
+
+def rundcpp(net: Any) -> None:
+    """Run a DC power flow on a pandapower network.
+
+    The linear approximation of the power flow: voltage angles from active
+    power and branch reactances, in one solve. Writes pandapower's result
+    tables the way ``pandapower.rundcpp`` does: voltage magnitudes are the
+    setpoints where there are any and 1 p.u. elsewhere, reactive power is NaN
+    for what sits at a bus and zero for branches, branches have no losses,
+    and loads, shunts and wards count with what they take at rated voltage.
+
+    What is covered and what is refused is as for :func:`runpp`.
+
+    Raises
+    ------
+    NetworkError
+        The network cannot be turned into a power-flow problem.
+    SolverError
+        A part of the network has no path of finite reactance to a
+        reference bus.
+    """
+    import pandas as pd
+
+    try:
+        _refuse_what_is_not_modelled(net)
+        tables = _native.run_dc(_tables(net), _base(net, "f_hz"), _base(net, "sn_mva"))
+    except Exception:
+        _forget_results(net)
+        raise
+    for name, table in tables.items():
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
     _blank_results_of_other_tables(net)
     net["converged"] = True

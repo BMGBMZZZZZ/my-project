@@ -26,6 +26,7 @@
 //! angle); [`Compiled::dc_problem`] hands the solve layer what it needs to
 //! compute the start pandapower calls `init="dc"`.
 
+mod dc_results;
 mod elements;
 mod error;
 pub mod models;
@@ -33,6 +34,7 @@ mod results;
 pub mod scalar;
 mod topology;
 
+pub use dc_results::dc_results;
 pub use elements::Branch;
 pub use error::CompileError;
 pub use results::{RESULT_TABLES, ResultTable, Results, results};
@@ -40,7 +42,7 @@ pub use results::{RESULT_TABLES, ResultTable, Results, results};
 use std::collections::HashMap;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
-use perunit_numeric::{BusType, Complex64, CscMatrix, DcProblem, PfProblem};
+use perunit_numeric::{BusType, Complex64, CscMatrix, DcProblem, DecoupledMatrices, PfProblem};
 
 /// Why an element of the network is not part of the numeric problem.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,7 +127,11 @@ impl Compiled {
         let n = self.problem.n_bus();
         let mut triplets = Vec::with_capacity(4 * self.branches.len());
         let mut p: Vec<f64> = (0..n)
-            .map(|row| self.problem.s_sched[row].re - self.shunt_conductance[row])
+            .map(|row| {
+                // loads at rated voltage: their constant-current share too
+                let per_volt = self.problem.i_sched.get(row).map_or(0.0, |s| s.re);
+                self.problem.s_sched[row].re + per_volt - self.shunt_conductance[row]
+            })
             .collect();
         for branch in &self.branches {
             if branch.x == 0.0 {
@@ -204,6 +210,74 @@ impl Compiled {
         limits
     }
 
+    /// The two matrices of a fast-decoupled power flow.
+    ///
+    /// Every branch is taken apart again into its series impedance, the
+    /// admittances to earth at its ends, its ratio and its phase shift, and
+    /// put together twice with parts left out, as the variant says.
+    pub fn decoupled_matrices(&self, variant: Decoupling) -> DecoupledMatrices {
+        let n = self.problem.n_bus();
+        let ybus = &self.problem.ybus;
+        // What is at every bus besides the branches: shunts, the constant
+        // impedance of loads and wards.
+        let mut at_bus: Vec<Complex64> = (0..n)
+            .map(|row| {
+                ybus.position(row, row)
+                    .map_or(Complex64::ZERO, |p| ybus.values()[p])
+            })
+            .collect();
+        for branch in &self.branches {
+            at_bus[branch.from] -= branch.y[0];
+            at_bus[branch.to] -= branch.y[3];
+        }
+        let mut b_p: Vec<(usize, usize, f64)> = Vec::with_capacity(4 * self.branches.len() + n);
+        let mut b_q: Vec<(usize, usize, f64)> = Vec::with_capacity(4 * self.branches.len() + n);
+        // a diagonal entry for every bus, so that a bus without branches does not vanish
+        for row in 0..n {
+            b_p.push((row, row, 0.0));
+            b_q.push((row, row, -at_bus[row].im));
+        }
+        for branch in &self.branches {
+            let (f, t) = (branch.from, branch.to);
+            let tap = Complex64::from_polar(branch.ratio, branch.shift);
+            let series = -branch.y[1] * tap.conj();
+            let (earth_from, earth_to) = (
+                branch.y[0] * branch.ratio * branch.ratio - series,
+                branch.y[3] - series,
+            );
+            let reactance_only = if branch.x != 0.0 {
+                Complex64::new(0.0, -1.0 / branch.x)
+            } else {
+                series
+            };
+            // For the angles: no admittances to earth, no ratios; the
+            // resistance is left out in the XB variant.
+            let for_angles = match variant {
+                Decoupling::Xb => reactance_only,
+                Decoupling::Bx => series,
+            };
+            let b = -for_angles.im;
+            b_p.extend([(f, f, b), (t, t, b), (f, t, -b), (t, f, -b)]);
+            // For the magnitudes: no phase shifts; the resistance is left
+            // out in the BX variant.
+            let for_magnitudes = match variant {
+                Decoupling::Xb => series,
+                Decoupling::Bx => reactance_only,
+            };
+            let ratio = branch.ratio;
+            b_q.extend([
+                (f, f, -((for_magnitudes + earth_from) / (ratio * ratio)).im),
+                (t, t, -(for_magnitudes + earth_to).im),
+                (f, t, (for_magnitudes / ratio).im),
+                (t, f, (for_magnitudes / ratio).im),
+            ]);
+        }
+        DecoupledMatrices {
+            b_p: CscMatrix::from_triplets(n, n, &b_p),
+            b_q: CscMatrix::from_triplets(n, n, &b_q),
+        }
+    }
+
     /// Replaces the angles of the start vector, keeping its magnitudes.
     ///
     /// # Panics
@@ -215,6 +289,18 @@ impl Compiled {
             *v = Complex64::from_polar(v.norm(), angle);
         }
     }
+}
+
+/// The variants of the fast-decoupled power flow: which of its two matrices
+/// leaves the branch resistances out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Decoupling {
+    /// Resistances are left out of the matrix for the angles (pandapower's
+    /// `"fdxb"`): the usual choice for transmission networks.
+    Xb,
+    /// Resistances are left out of the matrix for the magnitudes
+    /// (`"fdbx"`): better where resistance is large against reactance.
+    Bx,
 }
 
 /// How the sign of a transformer's `i0_percent` is read.
@@ -388,7 +474,10 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     let mut i_sched = vec![Complex64::ZERO; n];
     let mut load_admittances = Vec::new();
     elements::injections(&mut rows, &mut s_sched, &mut i_sched, &mut load_admittances)?;
-    triplets.extend(load_admittances.into_iter().map(|(row, y)| (row, row, y)));
+    for (row, y) in load_admittances {
+        triplets.push((row, row, y));
+        shunt_conductance[row] += y.re;
+    }
     for (row, y, s) in elements::wards(&mut rows)? {
         triplets.push((row, row, y));
         shunt_conductance[row] += y.re;
@@ -410,6 +499,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
             -Complex64::new(demand.re * (1.0 - c_p - z_p), demand.im * (1.0 - c_q - z_q));
         i_sched[row] -= Complex64::new(demand.re * c_p, demand.im * c_q);
         triplets.push((row, row, Complex64::new(demand.re * z_p, -demand.im * z_q)));
+        shunt_conductance[row] += demand.re * z_p;
     }
     let (mut bus_types, mut v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
     for (row, vm) in sources {

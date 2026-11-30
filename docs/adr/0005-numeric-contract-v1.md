@@ -82,6 +82,13 @@ Jacobian; a test compares the Jacobian with finite differences with and
 without it. How the shares of several loads at a bus combine is not the
 contract's subject but the compile layer's (`LoadShares`).
 
+**2026-11-30, M2: the fast-decoupled power flow.** A new type,
+`DecoupledMatrices { b_p, b_q }`: the two constant matrices of the method.
+They are not part of `PfProblem`: they steer an iteration and do not change
+what is solved. The compile layer builds them, because which resistances,
+shunts, ratios and phase shifts each leaves out is knowledge about branches,
+which the solve layer does not have.
+
 ## Evidence
 
 - Everything M1 computes passes through these four types and nothing else:

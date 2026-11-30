@@ -157,7 +157,7 @@ pub struct ResultTable {
 }
 
 impl ResultTable {
-    fn new(name: &'static str, index: &[i64]) -> Self {
+    pub(crate) fn new(name: &'static str, index: &[i64]) -> Self {
         let columns = RESULT_TABLES
             .iter()
             .find(|(table, _, _)| *table == name)
@@ -173,7 +173,7 @@ impl ResultTable {
         }
     }
 
-    fn set(&mut self, row: usize, values: &[f64]) {
+    pub(crate) fn set(&mut self, row: usize, values: &[f64]) {
         debug_assert_eq!(values.len(), self.columns.len());
         for ((_, column), &value) in self.columns.iter_mut().zip(values) {
             column[row] = value;

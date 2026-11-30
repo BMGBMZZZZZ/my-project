@@ -52,5 +52,6 @@ compile_error!(
 );
 
 pub mod dc;
+pub mod decoupled;
 pub mod linear;
 pub mod newton;

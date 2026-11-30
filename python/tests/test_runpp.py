@@ -760,3 +760,108 @@ def test_switches_with_an_impedance_as_in_pandapower():
         change(net)
         ours = assert_same_results(net, context=name)[0]
     assert ours.res_switch.p_from_mw[0] > 0.9  # the switch carries the load
+
+
+def assert_same_dc_results(net, *, context=""):
+    """As assert_same_results, for the DC power flow. pandapower's DC run
+    leaves the reactive power of an earlier AC run in its tables, so its
+    copy starts without results."""
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    pp.toolbox.clear_result_tables(theirs)
+    pp.rundcpp(theirs)
+    perunit.rundcpp(ours)
+    assert ours.converged is True
+    for table in TABLES:
+        a, b = ours[table], theirs[table]
+        where = f"{context} {table}".strip()
+        assert list(a.columns) == list(b.columns) and list(a.index) == list(b.index), where
+        for column in b.columns:
+            x, y = a[column].to_numpy(dtype=float), b[column].to_numpy(dtype=float)
+            assert np.array_equal(np.isnan(x), np.isnan(y)), f"{where}.{column}: {x} against {y}"
+            difference = np.nanmax(np.abs(x - y) / np.maximum(np.abs(y), 1.0)) if np.isfinite(y).any() else 0.0
+            assert difference < 1e-8, f"{where}.{column} differs by {difference:.2e}"
+    return ours
+
+
+def test_the_dc_power_flow_as_in_pandapower():
+    cable = "NA2XS2Y 1x240 RM/25 12/20 kV"
+    variants = {
+        "plain": (True, lambda n: None),
+        "generator, shunt, ward and extended ward at one bus": (False, lambda n: (
+            pp.create_gen(n, 4, 0.3, 1.03), pp.create_shunt(n, 4, 0.5, p_mw=0.2),
+            pp.create_ward(n, 4, 0.1, 0.05, 0.2, 0.1), pp.create_xward(n, 4, 0.1, 0.05, 0.2, 0.1, 0.5, 2.0, 1.02),
+        )),
+        "tap changer, vector group, voltage-dependent load": (True, lambda n: (
+            n.trafo.__setitem__("tap_pos", 2), n.trafo.__setitem__("shift_degree", 30.0),
+            n.load.__setitem__("const_z_p_percent", 50.0), n.load.__setitem__("const_i_p_percent", 20.0),
+        )),
+        "elements out of service": (True, lambda n: (
+            pp.create_line(n, 2, 4, 3.0, cable, in_service=False), pp.create_load(n, 4, 1, in_service=False),
+            pp.create_sgen(n, 4, 1, in_service=False), pp.create_shunt(n, 4, 1, p_mw=0.1, in_service=False),
+            pp.create_gen(n, 4, 0.1, 1.0, in_service=False), pp.create_ext_grid(n, 4, in_service=False),
+        )),
+        "a bus out of service": (True, lambda n: (
+            n.bus.loc.__setitem__((4, "in_service"), False), pp.create_shunt(n, 4, 1.0, p_mw=0.1), pp.create_gen(n, 4, 0.1, 1.0),
+        )),
+        "a bus without supply": (True, lambda n: (
+            n.line.loc.__setitem__((2, "in_service"), False), pp.create_shunt(n, 4, 1.0, p_mw=0.1),
+            pp.create_gen(n, 4, 0.1, 1.0), pp.create_ward(n, 4, 0.1, 0.05, 0.2, 0.1),
+        )),
+        "switches": (True, lambda n: (
+            pp.create_switch(n, 3, 2, "l", closed=False), pp.create_switch(n, 2, 1, "l", in_ka=0.2), pp.create_switch(n, 1, 0, "t", in_ka=0.5),
+        )),
+        "a switch with an impedance": (True, lambda n: (
+            pp.create_bus(n, 20.0), pp.create_load(n, 5, 0.3, 0.1), pp.create_switch(n, 4, 5, "b", z_ohm=0.5, in_ka=0.1),
+        )),
+        "three-winding transformer": (True, lambda n: (
+            pp.create_bus(n, 10.0), pp.create_load(n, 5, 2.0, 0.5), pp.create_transformer3w(n, 1, 2, 5, "63/25/38 MVA 110/20/10 kV"),
+        )),
+        "impedance": (True, lambda n: pp.create_impedance(n, 2, 4, 0.02, 0.1, 40.0, rtf_pu=0.03, xtf_pu=0.12)),
+        "storage and motors": (True, lambda n: (
+            pp.create_storage(n, 4, 0.3, 1.0), pp.create_motor(n, 4, 0.4, 0.85, efficiency_percent=92.0),
+            pp.create_motor(n, 3, 0.4, 0.85, in_service=False),
+        )),
+        "DC line": (False, lambda n: pp.create_dcline(n, 1, 4, 0.4, 1.5, 0.02, 1.01, 1.0)),
+        "a slack generator and two external grids at one bus": (False, lambda n: (
+            pp.create_gen(n, 0, 0.3, 1.02, slack=True), pp.create_ext_grid(n, 0, 1.02),
+        )),
+        "two reference buses": (False, lambda n: pp.create_ext_grid(n, 4, 1.0, va_degree=-1.0)),
+    }
+    for name, (shift, change) in variants.items():
+        net = feeder(shift)
+        change(net)
+        assert_same_dc_results(net, context=name)
+    for name in ("case9", "case118", "case145", "mv_oberrhein", "example_multivoltage", "create_cigre_network_mv"):
+        ours = assert_same_dc_results(getattr(pn, name)(), context=name)
+    assert ours.res_bus.q_mvar.isna().all() and (ours.res_line.pl_mw == 0).all()
+
+    net = feeder()
+    pp.create_svc(net, 4, 1.0, -10.0, 1.0, 90.0)
+    pp.runpp(net)
+    with pytest.raises(perunit.NetworkError, match=r"svc \(1 row\)"):
+        perunit.rundcpp(net)
+    assert net.converged is False and net.res_bus.isna().all().all()
+
+
+def test_the_fast_decoupled_power_flow_gives_the_same_results():
+    for name in ("case9", "case118", "mv_oberrhein", "GBreducednetwork"):
+        newton = getattr(pn, name)()
+        perunit.runpp(newton, tolerance_mva=1e-10)
+        for algorithm in ("fdxb", "fdbx"):
+            net = getattr(pn, name)()
+            perunit.runpp(net, algorithm=algorithm, tolerance_mva=1e-10, max_iteration=200)
+            for table in TABLES:
+                a, b = net[table].to_numpy(dtype=float), newton[table].to_numpy(dtype=float)
+                assert np.array_equal(np.isnan(a), np.isnan(b)), (name, algorithm, table)
+                both = np.isfinite(a) & np.isfinite(b)
+                assert np.all(np.abs(a[both] - b[both]) <= 1e-6 * np.maximum(1.0, np.abs(b[both]))), (name, algorithm, table)
+    # and pandapower's fast-decoupled power flow, at its defaults
+    assert_same_results(pn.case118(), context="case118, fdxb", algorithm="fdxb", tolerance=1e-5)
+
+    net = pn.case9()
+    with pytest.raises(ValueError, match="algorithm has to be"):
+        perunit.runpp(net, algorithm="gs")
+    with pytest.raises(ValueError, match="reactive limits are enforced with"):
+        perunit.runpp(net, algorithm="fdxb", enforce_q_lims=True)
+    with pytest.raises(perunit.PowerFlowNotConverged, match="within 2 fast-decoupled iterations"):
+        perunit.runpp(net, algorithm="fdxb", max_iteration=2)

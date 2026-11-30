@@ -4,6 +4,7 @@ pandapower.runpp: equal, refused (and for what), or different.
     python benches/python/library_sweep.py            # table on stdout
     python benches/python/library_sweep.py --json out.json
     python benches/python/library_sweep.py --enforce-q-lims   # with reactive limits enforced in both
+    python benches/python/library_sweep.py --dc               # the DC power flow of both
 
 The regression suite of M2: the milestone is done when no network is in the
 "different" or "failed" column and what is refused is refused on purpose.
@@ -36,6 +37,7 @@ ARGUMENTS = {
     "ieee_european_lv_asymmetric": [],  # asymmetric: not a balanced power flow
 }
 OPTIONS = {"enforce_q_lims": True} if "--enforce-q-lims" in sys.argv else {}
+DC = "--dc" in sys.argv
 SKIP = re.compile(r"^(_|from_|to_|get_|add_|random_|cigre_|nw_|select_)|unbalanced|asymmetric|^case(6470|6495|6515|9241|3120|2848|2869)")
 
 
@@ -56,11 +58,19 @@ def networks():
 def compare(net):
     theirs = copy.deepcopy(net)
     try:
-        pp.runpp(theirs, **OPTIONS)
+        if DC:
+            # pandapower's DC run leaves the reactive power of an earlier AC run standing
+            pp.toolbox.clear_result_tables(theirs)
+            pp.rundcpp(theirs)
+        else:
+            pp.runpp(theirs, **OPTIONS)
     except Exception as error:
         return "pandapower fails", type(error).__name__
     try:
-        perunit.runpp(net, voltage_dependent_loads="pandapower", **OPTIONS)  # pandapower's reading, for the comparison
+        if DC:
+            perunit.rundcpp(net)
+        else:
+            perunit.runpp(net, voltage_dependent_loads="pandapower", **OPTIONS)  # pandapower's reading, for the comparison
     except perunit.NetworkError as error:
         return "refused", re.sub(r"^the network has elements that perunit does not model yet: ", "", str(error))[:90]
     except Exception as error:
