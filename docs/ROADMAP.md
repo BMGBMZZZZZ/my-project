@@ -6,8 +6,12 @@ Three branches, each building on the one before: `m0-foundation`,
 `exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
 holds only the repository's initial commit. M2 has not started. The M1 code
 has been through an independent review; its findings are fixed on
-`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). Next: the
-prototype of direction 4.
+`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). The prototype
+of direction 4 (differentiable power flow) is done on a fourth branch,
+`exp-differentiable`, on top of `m1-power-flow`
+([write-up](../experiments/differentiable/README.md)). Both exploration
+prototypes are written up; their decision is due at the end of M2, with one
+question of direction 4 better answered before M2 starts (below).
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -138,7 +142,7 @@ already exists, can it be shown, can it be built now.
 | 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
 | 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **prototype done 2026-11-30**: [write-up](../experiments/diagnostics/README.md). On 424 distinct injected faults the first finding names the changed row in 74 % (`pandapower.diagnostic`, scored the same way: 50 %); 93 % against 50 % where `runpp` raises or returns implausible results, 39 % against 51 % where the result looks normal. No message of 248 exceptions raised by `runpp` contains the element. Two earlier runs gave 85 %; an unseen test set and an independent review corrected the rules and the scoring. A candidate for M4, with the claim narrowed to failures that show; asks for provenance in the compile layer from M1 on | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X", and is good at values that are invalid on their own; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
-| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **second prototype, after M1; approved 2026-11-29** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
+| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **prototype done 2026-11-30**: [write-up](../experiments/differentiable/README.md). Gradients with respect to 29 columns of pandapower's tables by one transposed solve; 1 475 of 1 508 comparisons with a reliable finite difference of `pandapower.runpp` agree to 1e-4; 22 ms for all 17 199 parameters of a 1 354-bus network; three uses checked against pandapower. Limits: nothing discrete, no batch, no GPU. The solve layer has what it needs; the compile layer would need element models written generically over the number type | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
 | 6 | Controls inside Newton: reactive limits and regulation (taps, inverter Volt-VAR) in the iteration, not around it | controller | **approved for a prototype 2026-11-29**; needs reactive limits and tap changers to exist first (M2) | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
 
@@ -162,7 +166,7 @@ Taken by the project lead on 2026-11-30:
 - The table of pandapower's library networks against the MATPOWER originals
   is not passed on to pandapower's maintainers for now.
 - Order of work: an independent review of the M1 code (done), then the
-  prototype of direction 4 (next).
+  prototype of direction 4 (done).
 
 Still open:
 
@@ -173,3 +177,10 @@ Still open:
 3. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
    carrying over the name from the repository's initial `LICENSE`. Reword as
    you see fit.
+
+4. From the prototype of direction 4: whether element models are written
+   generically over the number type from M2 on, so that they can be
+   differentiated without a second implementation
+   ([reasons](../experiments/differentiable/README.md#what-it-means-for-the-engine)).
+   Cheap with the eight models of M1, expensive after M2 has added more.
+   Not started: it changes how the compile layer is written.
