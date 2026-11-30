@@ -56,11 +56,13 @@ pub enum Kind {
     ExtGrid,
     /// A shunt (`net.shunt`).
     Shunt,
+    /// A switch (`net.switch`).
+    Switch,
 }
 
 impl Kind {
     /// Every kind, in the order pandapower lists its tables.
-    pub const ALL: [Kind; 8] = [
+    pub const ALL: [Kind; 9] = [
         Kind::Bus,
         Kind::Load,
         Kind::Sgen,
@@ -69,6 +71,7 @@ impl Kind {
         Kind::ExtGrid,
         Kind::Line,
         Kind::Trafo,
+        Kind::Switch,
     ];
 
     /// The name of the pandapower table.
@@ -82,6 +85,7 @@ impl Kind {
             Kind::Gen => "gen",
             Kind::ExtGrid => "ext_grid",
             Kind::Shunt => "shunt",
+            Kind::Switch => "switch",
         }
     }
 }
@@ -331,6 +335,29 @@ table! {
     }
 }
 
+table! {
+    /// Switches (`net.switch`): between two buses, or between a bus and one
+    /// end of a line or a transformer.
+    Switch, "switch", {
+        /// Name, if the switch has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus the switch is at.
+        bus: Int = Fill::Required,
+        /// Row label of what is behind the switch: a bus, a line or a
+        /// transformer, as `et` says.
+        element: Int = Fill::Required,
+        /// What `element` refers to: `"b"` a bus, `"l"` a line, `"t"` a
+        /// two-winding transformer, `"t3"` a three-winding transformer.
+        et: Text = Fill::NoText,
+        /// Whether the switch is closed.
+        closed: Bool = Fill::Bool(true),
+        /// Resistance of the closed switch in ohm; 0 for an ideal switch.
+        z_ohm: Float = Fill::Float(0.0),
+        /// Rated current in kA; NaN if not given.
+        in_ka: Float = Fill::Float(f64::NAN),
+    }
+}
+
 /// A network: its component tables and the two numbers that belong to it as
 /// a whole.
 #[derive(Debug, Clone, PartialEq)]
@@ -357,6 +384,8 @@ pub struct Network {
     pub ext_grids: ExtGrid,
     /// Shunts.
     pub shunts: Shunt,
+    /// Switches.
+    pub switches: Switch,
 }
 
 impl Default for Network {
@@ -374,6 +403,7 @@ impl Default for Network {
             gens: Gen::default(),
             ext_grids: ExtGrid::default(),
             shunts: Shunt::default(),
+            switches: Switch::default(),
         }
     }
 }
@@ -390,7 +420,8 @@ impl Network {
         self.sgens.validate()?;
         self.gens.validate()?;
         self.ext_grids.validate()?;
-        self.shunts.validate()
+        self.shunts.validate()?;
+        self.switches.validate()
     }
 
     /// Number of rows of the table of `kind`.
@@ -404,6 +435,7 @@ impl Network {
             Kind::Gen => self.gens.len(),
             Kind::ExtGrid => self.ext_grids.len(),
             Kind::Shunt => self.shunts.len(),
+            Kind::Switch => self.switches.len(),
         }
     }
 
@@ -454,6 +486,7 @@ mod tests {
             ExtGrid::NAME,
             Line::NAME,
             Trafo::NAME,
+            Switch::NAME,
         ];
         let kinds: Vec<_> = Kind::ALL.iter().map(|k| k.table_name()).collect();
         assert_eq!(kinds, names);

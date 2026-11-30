@@ -249,7 +249,8 @@ list, without running a study per parameter.
   transformers, voltage-dependent loads. All networks here are transmission
   test cases, case33bw and one synthetic supply. No real distribution
   network was run.
-- **Buses out of service** are not handled by the prototype's model.
+- **Buses out of service and switches** are not handled by the prototype's
+  model (the engine models switches since M2; the prototype refuses them).
 - **No batch and no GPU.** One network, one operating point per call. The
   learning papers above are about thousands of solves in parallel.
 - **Second derivatives** were not tried.

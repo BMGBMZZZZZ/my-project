@@ -7,15 +7,16 @@
 //! every row and branch of the numeric problem to the elements that produced
 //! it ([`Provenance`], [`Branch`]).
 //!
-//! What is covered today (M1): buses, lines, two-winding transformers with
-//! ratio tap changers and phase shift, constant-power loads, static
-//! generators, generators, external grids, shunts, in one connected network.
-//! Not yet: switches and bus fusion, more than one island, three-winding
-//! transformers, voltage-dependent loads, enforced reactive limits, tap
-//! changers that shift the angle, characteristic tables. What is not covered
+//! What is covered today: buses, switches, lines, two-winding transformers
+//! with ratio tap changers and phase shift, constant-power loads, static
+//! generators, generators, external grids, shunts. Buses joined by closed
+//! switches are one row; an open switch leaves an end of a branch open; what
+//! no branch joins to a reference bus takes no part, as in pandapower. Not
+//! yet: three-winding transformers, impedances, wards, voltage-dependent
+//! loads, enforced reactive limits, tap changers that shift the angle,
+//! characteristic tables, switches with an impedance. What is not covered
 //! and would change the result is an error that names the element, never a
-//! silent omission. A line between a bus in service and one out of service
-//! stays, open at that end, as in pandapower.
+//! silent omission.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The
@@ -28,6 +29,7 @@ mod error;
 pub mod models;
 mod results;
 pub mod scalar;
+mod topology;
 
 pub use elements::Branch;
 pub use error::CompileError;
@@ -45,6 +47,11 @@ pub enum Dropped {
     OutOfService,
     /// A bus the element is connected to is out of service.
     BusOutOfService,
+    /// Switches at both ends of the line or transformer are open.
+    Open,
+    /// No line or transformer in service joins the element to a reference
+    /// bus: an external grid or a slack generator.
+    Unsupplied,
 }
 
 /// The way back from the numeric problem to the network.
@@ -85,6 +92,11 @@ pub struct Compiled {
     pub provenance: Provenance,
     /// Conductance to earth of the shunt elements at every row, per-unit.
     shunt_conductance: Vec<f64>,
+    /// The ends of every line and transformer, by table position.
+    pub(crate) line_ends: Vec<topology::Ends>,
+    pub(crate) trafo_ends: Vec<topology::Ends>,
+    /// Buses in service that are not supplied.
+    pub(crate) unsupplied: std::collections::HashSet<i64>,
 }
 
 impl Compiled {
@@ -172,46 +184,50 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         });
     }
 
-    // Rows: the buses in service, in table order.
-    let mut provenance = Provenance::default();
+    // Rows: buses in service that are supplied, joined where closed
+    // switches join them; then the open ends of branches.
+    let topology = topology::topology(net)?;
+    let mut provenance = Provenance {
+        bus_of_row: topology.bus_of_row.clone(),
+        row_of_bus: topology.row_of_bus.clone(),
+        open_ends: topology.open_ends,
+        ..Provenance::default()
+    };
     let mut position_of_bus = HashMap::with_capacity(net.buses.len());
     for (position, &bus) in net.buses.index.iter().enumerate() {
         position_of_bus.insert(bus, position);
-        if net.buses.in_service[position] {
-            provenance
-                .row_of_bus
-                .insert(bus, provenance.bus_of_row.len());
-            provenance.bus_of_row.push(bus);
-        } else {
-            provenance
-                .dropped
-                .push((ElementRef::new(Kind::Bus, bus), Dropped::OutOfService));
+        let element = ElementRef::new(Kind::Bus, bus);
+        if !net.buses.in_service[position] {
+            provenance.dropped.push((element, Dropped::OutOfService));
+        } else if topology.unsupplied.contains(&bus) {
+            provenance.dropped.push((element, Dropped::Unsupplied));
         }
     }
     let n = provenance.bus_of_row.len();
+    if n == 0 {
+        return Err(CompileError::NoReference);
+    }
     provenance.at_row = vec![Vec::new(); n];
-    let rows = elements::Rows {
+    let mut rows = elements::Rows {
         net,
         position_of_bus: &position_of_bus,
         provenance: &mut provenance,
+        unsupplied: &topology.unsupplied,
         no_load_current: options.no_load_current,
     };
-    let mut rows = rows;
 
     // Branches.
     let mut branches = Vec::with_capacity(net.lines.len() + net.trafos.len());
     for i in 0..net.lines.len() {
-        if let Some(branch) = elements::line(&mut rows, i)? {
+        if let Some(branch) = elements::line(&mut rows, i, &topology.lines[i])? {
             branches.push(branch);
         }
     }
     for i in 0..net.trafos.len() {
-        if let Some(branch) = elements::trafo(&mut rows, i)? {
+        if let Some(branch) = elements::trafo(&mut rows, i, &topology.trafos[i])? {
             branches.push(branch);
         }
     }
-    // Lines with an open end added rows.
-    let n = rows.provenance.bus_of_row.len();
     let mut triplets = Vec::with_capacity(4 * branches.len() + n);
     for branch in &branches {
         let (f, t) = (branch.from, branch.to);
@@ -238,19 +254,6 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     if !bus_types.contains(&BusType::Ref) {
         return Err(CompileError::NoReference);
     }
-    // One island with a reference: everything else is M2.
-    let unsupplied = unreached(n, &branches, &bus_types);
-    if !unsupplied.is_empty() {
-        let buses: Vec<i64> = unsupplied
-            .iter()
-            .map(|&row| provenance.bus_of_row[row])
-            .collect();
-        return Err(CompileError::Unsupplied {
-            count: buses.len(),
-            first: buses.into_iter().take(5).collect(),
-        });
-    }
-
     let problem = PfProblem {
         base_mva: net.sn_mva,
         ybus: CscMatrix::from_triplets(n, n, &triplets),
@@ -264,27 +267,10 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         branches,
         provenance,
         shunt_conductance,
+        line_ends: topology.lines,
+        trafo_ends: topology.trafos,
+        unsupplied: topology.unsupplied,
     })
-}
-
-/// Rows that no chain of branches joins to a reference bus.
-fn unreached(n: usize, branches: &[Branch], bus_types: &[BusType]) -> Vec<usize> {
-    let mut neighbours = vec![Vec::new(); n];
-    for branch in branches {
-        neighbours[branch.from].push(branch.to);
-        neighbours[branch.to].push(branch.from);
-    }
-    let mut reached: Vec<bool> = bus_types.iter().map(|&kind| kind == BusType::Ref).collect();
-    let mut queue: Vec<usize> = (0..n).filter(|&row| reached[row]).collect();
-    while let Some(row) = queue.pop() {
-        for &next in &neighbours[row] {
-            if !reached[next] {
-                reached[next] = true;
-                queue.push(next);
-            }
-        }
-    }
-    (0..n).filter(|&row| !reached[row]).collect()
 }
 
 #[cfg(test)]
@@ -726,6 +712,118 @@ mod tests {
         );
     }
 
+    fn switches(rows: &[(i64, i64, &str, bool)]) -> perunit_model::Switch {
+        let mut table = filled(perunit_model::Switch {
+            index: (0..rows.len() as i64).collect(),
+            bus: rows.iter().map(|r| r.0).collect(),
+            element: rows.iter().map(|r| r.1).collect(),
+            ..perunit_model::Switch::default()
+        });
+        table.et = rows.iter().map(|r| Some(r.2.to_owned())).collect();
+        table.closed = rows.iter().map(|r| r.3).collect();
+        table
+    }
+
+    #[test]
+    fn buses_joined_by_a_closed_switch_are_one_row() {
+        let mut net = feeder();
+        net.buses.index.extend([5, 6]);
+        net.buses.vn_kv.extend([20.0, 20.0]);
+        net.buses.name.extend([None, None]);
+        net.buses.in_service.extend([true, true]);
+        net.loads = filled(Load {
+            index: vec![3, 4, 5],
+            bus: vec![2, 5, 6],
+            p_mw: vec![4.0, 2.0, 1.0],
+            q_mvar: vec![1.0, 0.5, 0.0],
+            ..Load::default()
+        });
+        // bus 5 is joined to bus 2; the switch to bus 6 is open
+        net.switches = switches(&[(2, 5, "b", true), (2, 6, "b", false)]);
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.problem.n_bus(), 3);
+        assert_eq!(compiled.provenance.row_of_bus(5), Some(2));
+        assert_eq!(compiled.provenance.row_of_bus(6), None);
+        assert!(close(
+            compiled.problem.s_sched[2],
+            Complex64::new(-0.06, -0.015)
+        ));
+        assert!(
+            compiled
+                .provenance
+                .dropped
+                .contains(&(ElementRef::new(Kind::Bus, 6), Dropped::Unsupplied))
+        );
+        assert!(
+            compiled
+                .provenance
+                .dropped
+                .contains(&(ElementRef::new(Kind::Load, 5), Dropped::Unsupplied))
+        );
+
+        // Each bus shows what its own elements take; the bus without supply
+        // has no voltage and takes nothing.
+        let v = [
+            Complex64::from_polar(1.02, 0.17),
+            Complex64::from_polar(1.0, 0.1),
+            Complex64::from_polar(0.98, 0.05),
+        ];
+        let tables = results(&net, &compiled, &v);
+        let (vm, p) = (
+            tables.buses.column("vm_pu").unwrap(),
+            tables.buses.column("p_mw").unwrap(),
+        );
+        assert!(vm[2] == vm[3] && (vm[2] - 0.98).abs() < 1e-15);
+        assert_eq!((p[2], p[3], p[4]), (4.0, 2.0, 0.0));
+        assert!(vm[4].is_nan());
+        assert_eq!(tables.loads.column("p_mw").unwrap(), [4.0, 2.0, 0.0]);
+    }
+
+    #[test]
+    fn an_open_switch_leaves_an_end_of_a_branch_open() {
+        let mut net = feeder();
+        net.lines.c_nf_per_km = vec![300.0];
+        net.loads.in_service = vec![false];
+        // open at the transformer's low-voltage side: it stays magnetised
+        // from the grid, and what is behind it is without supply
+        net.trafos.pfe_kw = vec![25.0];
+        net.trafos.i0_percent = vec![0.4];
+        net.switches = switches(&[(1, 0, "t", false)]);
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.problem.n_bus(), 2);
+        assert_eq!(compiled.provenance.open_ends, 1);
+        assert_eq!(compiled.provenance.bus_of_row, [0, 1]);
+        assert_eq!(compiled.provenance.row_of_bus(1), None);
+        assert_eq!(compiled.branches.len(), 1);
+        assert!(
+            compiled
+                .provenance
+                .dropped
+                .contains(&(ElementRef::new(Kind::Line, 7), Dropped::Unsupplied))
+        );
+
+        // open at both ends: out
+        net.switches = switches(&[(1, 0, "t", false), (0, 0, "t", false)]);
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.problem.n_bus(), 1);
+        assert!(
+            compiled
+                .provenance
+                .dropped
+                .contains(&(ElementRef::new(Kind::Trafo, 0), Dropped::Open))
+        );
+        let mut net = feeder();
+        net.switches = switches(&[(1, 7, "l", false), (2, 7, "l", false)]);
+        let compiled = compile(&net).unwrap();
+        assert!(
+            compiled
+                .provenance
+                .dropped
+                .contains(&(ElementRef::new(Kind::Line, 7), Dropped::Open))
+        );
+        assert_eq!(compiled.problem.n_bus(), 2);
+    }
+
     #[test]
     fn errors_name_the_element() {
         let check = |change: &dyn Fn(&mut Network), message: &str| {
@@ -760,10 +858,6 @@ mod tests {
         check(
             &|net| net.ext_grids.in_service = vec![false],
             "the network has no reference: no external grid and no slack generator is in service",
-        );
-        check(
-            &|net| net.lines.in_service = vec![false],
-            "1 bus(es) are not joined to a reference bus by lines or transformers in service (bus 2); perunit does not solve more than one island yet",
         );
         check(
             &|net| net.buses.vn_kv[1] = 0.0,
@@ -811,6 +905,21 @@ mod tests {
                 });
             },
             "bus 0 has two voltage angles: ext_grid[0] asks for 10 degrees, ext_grid[3] for 0 degrees",
+        );
+        check(
+            &|net| {
+                net.switches = switches(&[(1, 2, "b", true)]);
+                net.switches.z_ohm = vec![0.5];
+            },
+            "switch[0] uses a resistance (z_ohm), which perunit does not model yet",
+        );
+        check(
+            &|net| net.switches = switches(&[(0, 1, "b", true)]),
+            "switch[0].element joins two buses of different nominal voltage",
+        );
+        check(
+            &|net| net.switches = switches(&[(0, 9, "b", true)]),
+            "switch[0].element refers to bus 9, which does not exist",
         );
         check(
             &|net| {

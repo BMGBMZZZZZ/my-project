@@ -14,6 +14,7 @@ use crate::models::{
     TrafoSetting,
 };
 use crate::scalar::Cx;
+use crate::topology::Ends;
 use crate::{CompileError, Dropped, Provenance};
 
 /// A line or a transformer as a two-port between two rows of the problem.
@@ -42,6 +43,7 @@ pub(crate) struct Rows<'a> {
     pub net: &'a Network,
     pub position_of_bus: &'a HashMap<i64, usize>,
     pub provenance: &'a mut Provenance,
+    pub unsupplied: &'a std::collections::HashSet<i64>,
     pub no_load_current: crate::NoLoadCurrent,
 }
 
@@ -73,13 +75,13 @@ impl Rows<'_> {
         Ok((vn_kv, self.provenance.row_of_bus(bus)))
     }
 
-    /// A new row for the open end of a line at a bus that is out of service.
-    fn open_end(&mut self, bus: i64) -> usize {
-        let row = self.provenance.bus_of_row.len();
-        self.provenance.bus_of_row.push(bus);
-        self.provenance.at_row.push(Vec::new());
-        self.provenance.open_ends += 1;
-        row
+    /// Why a bus has no row.
+    fn without_row(&self, bus: i64) -> Dropped {
+        if self.unsupplied.contains(&bus) {
+            Dropped::Unsupplied
+        } else {
+            Dropped::BusOutOfService
+        }
     }
 
     fn drop(&mut self, element: ElementRef, why: Dropped) {
@@ -96,26 +98,17 @@ fn finite(value: f64, element: ElementRef, column: &'static str) -> Result<f64, 
 }
 
 /// A line as a pi section.
-pub(crate) fn line(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, CompileError> {
+pub(crate) fn line(
+    rows: &mut Rows<'_>,
+    i: usize,
+    ends: &Ends,
+) -> Result<Option<Branch>, CompileError> {
     let lines = &rows.net.lines;
     let element = ElementRef::new(Kind::Line, lines.index[i]);
-    let (vn_from, from) = rows.bus(element, "from_bus", lines.from_bus[i])?;
-    let (_, to) = rows.bus(element, "to_bus", lines.to_bus[i])?;
-    if !lines.in_service[i] {
-        rows.drop(element, Dropped::OutOfService);
+    let (vn_from, _) = rows.bus(element, "from_bus", lines.from_bus[i])?;
+    let ([Some(from), Some(to)], true) = (ends.rows, ends.kept) else {
+        rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
         return Ok(None);
-    }
-    // A line between a bus in service and one out of service stays, as
-    // pandapower keeps it: energised from one side, open at the other. The
-    // open end gets a row of its own.
-    let (from, to) = match (from, to) {
-        (Some(from), Some(to)) => (from, to),
-        (Some(from), None) => (from, rows.open_end(lines.to_bus[i])),
-        (None, Some(to)) => (rows.open_end(lines.from_bus[i]), to),
-        (None, None) => {
-            rows.drop(element, Dropped::BusOutOfService);
-            return Ok(None);
-        }
     };
     let parallel = lines.parallel[i];
     if parallel < 1 {
@@ -156,17 +149,17 @@ pub(crate) fn line(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Comp
 /// A two-winding transformer: a T equivalent turned into a pi section, with
 /// the tap changer and the vector group as a complex ratio at the
 /// high-voltage side.
-pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, CompileError> {
+pub(crate) fn trafo(
+    rows: &mut Rows<'_>,
+    i: usize,
+    ends: &Ends,
+) -> Result<Option<Branch>, CompileError> {
     let t = &rows.net.trafos;
     let element = ElementRef::new(Kind::Trafo, t.index[i]);
-    let (vn_hv_bus, from) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
-    let (vn_lv_bus, to) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
-    if !t.in_service[i] {
-        rows.drop(element, Dropped::OutOfService);
-        return Ok(None);
-    }
-    let (Some(from), Some(to)) = (from, to) else {
-        rows.drop(element, Dropped::BusOutOfService);
+    let (vn_hv_bus, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
+    let (vn_lv_bus, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
+    let ([Some(from), Some(to)], true) = (ends.rows, ends.kept) else {
+        rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
         return Ok(None);
     };
     let sn = finite(t.sn_mva[i], element, "sn_mva")?;
@@ -328,7 +321,8 @@ pub(crate) fn shunt(
         return Ok(None);
     }
     let Some(row) = row else {
-        rows.drop(element, Dropped::BusOutOfService);
+        let why = rows.without_row(shunts.bus[i]);
+        rows.drop(element, why);
         return Ok(None);
     };
     // The powers are given at vn_kv of the shunt; without one, at the bus's.
@@ -374,7 +368,7 @@ pub(crate) fn injections(
         let loads = &net.loads;
         let element = ElementRef::new(Kind::Load, loads.index[i]);
         let (_, row) = rows.bus(element, "bus", loads.bus[i])?;
-        let Some(row) = active(rows, element, loads.in_service[i], row) else {
+        let Some(row) = active(rows, element, loads.in_service[i], row, loads.bus[i]) else {
             continue;
         };
         for (share, column) in [
@@ -401,7 +395,7 @@ pub(crate) fn injections(
         let sgens = &net.sgens;
         let element = ElementRef::new(Kind::Sgen, sgens.index[i]);
         let (_, row) = rows.bus(element, "bus", sgens.bus[i])?;
-        let Some(row) = active(rows, element, sgens.in_service[i], row) else {
+        let Some(row) = active(rows, element, sgens.in_service[i], row, sgens.bus[i]) else {
             continue;
         };
         let scaling = finite(sgens.scaling[i], element, "scaling")?;
@@ -421,13 +415,15 @@ fn active(
     element: ElementRef,
     in_service: bool,
     row: Option<usize>,
+    bus: i64,
 ) -> Option<usize> {
     if !in_service {
         rows.drop(element, Dropped::OutOfService);
         return None;
     }
     let Some(row) = row else {
-        rows.drop(element, Dropped::BusOutOfService);
+        let why = rows.without_row(bus);
+        rows.drop(element, why);
         return None;
     };
     rows.provenance.at_row[row].push(element);
@@ -492,7 +488,7 @@ pub(crate) fn setpoints(
         let grids = &net.ext_grids;
         let element = ElementRef::new(Kind::ExtGrid, grids.index[i]);
         let (_, row) = rows.bus(element, "bus", grids.bus[i])?;
-        let Some(row) = active(rows, element, grids.in_service[i], row) else {
+        let Some(row) = active(rows, element, grids.in_service[i], row, grids.bus[i]) else {
             continue;
         };
         let degrees = finite(grids.va_degree[i], element, "va_degree")?;
@@ -522,7 +518,7 @@ pub(crate) fn setpoints(
         let gens = &net.gens;
         let element = ElementRef::new(Kind::Gen, gens.index[i]);
         let (_, row) = rows.bus(element, "bus", gens.bus[i])?;
-        let Some(row) = active(rows, element, gens.in_service[i], row) else {
+        let Some(row) = active(rows, element, gens.in_service[i], row, gens.bus[i]) else {
             continue;
         };
         let p =

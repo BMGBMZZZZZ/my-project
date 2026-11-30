@@ -136,8 +136,11 @@ def test_no_convergence_is_an_error_not_a_gradient():
         model.solve(heavy)
 
 
-def test_what_perunit_refuses_is_refused_here():
+def test_what_is_not_modelled_is_refused():
     import perunit
 
-    with pytest.raises(perunit.NetworkError, match="switch"):
+    with pytest.raises(perunit.NetworkError, match="trafo3w"):
+        pudiff.from_pandapower(pn.example_multivoltage())
+    # perunit models switches since M2; the prototype's own model does not
+    with pytest.raises(NotImplementedError, match="switches"):
         pudiff.from_pandapower(pn.mv_oberrhein())

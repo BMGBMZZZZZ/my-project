@@ -4,7 +4,8 @@ Status as of **2026-11-30**: M0 and M1 are complete and await the project
 lead's review and merge, as does the first prototype of the exploration line.
 Three branches, each building on the one before: `m0-foundation`,
 `exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
-holds only the repository's initial commit. M2 has not started. The M1 code
+holds only the repository's initial commit. **M2 is under way** on the branch
+`m2-real-networks` (plan and state [below](#m2-plan-and-state)). The M1 code
 has been through an independent review; its findings are fixed on
 `m1-power-flow` ([M1 report, Review](reports/M1.md#review)). The prototype
 of direction 4 (differentiable power flow) is done on a fourth branch,
@@ -23,7 +24,7 @@ at the end of every working session.
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **under way**: 54 of 57 library networks equal pandapower, 2 refused for elements still to come |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -89,9 +90,44 @@ Risks known today:
   SVC, reactive limits); ADR-0005 says for each of these that it is not in
   version 1, and which milestone brings it in.
 
+### M2: plan and state
+
+Acceptance: pandapower's network library as a regression suite
+(`python benches/python/library_sweep.py`): no network different, none
+refused except on purpose.
+
+| # | Work package | State |
+|---|---|---|
+| 0 | Element models generic over the number type ([ADR-0006](adr/0006-generic-element-models.md)) | **done** |
+| 1 | Switches: buses joined by closed bus-bus switches share a row; an open switch at a line or transformer leaves that end open; `res_switch` | **done** |
+| 2 | Islands: what no branch joins to a reference takes no part, as in pandapower (no voltage, no power), instead of an error | **done** |
+| 3 | `mv_oberrhein` at all three conformance levels; the library sweep as a script | **done**: 3e-11 end to end |
+| 4 | Three-winding transformers, impedances, wards and extended wards (`example_multivoltage`) | next |
+| 5 | Storage, motors, DC lines; voltage-dependent loads | |
+| 6 | Reactive limits (`enforce_q_lims`); tap changers that shift the angle; characteristic tables | amends ADR-0005 where the contract grows |
+| 7 | Switches with an impedance (`z_ohm`) | |
+| 8 | Fast-decoupled and DC power flow as algorithms of `runpp` | |
+| 9 | A damped Newton step (`case11_iwamoto`, which pandapower does not solve either) and a continuation in the load level | |
+| 10 | A MATPOWER reader, checked against MATPOWER's model | |
+| 11 | `docs/reports/M2.md`; decision on the signature features | |
+
+The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
+`pandapower.networks` that returns a balanced network, with the variants
+listed in the script; the seven largest MATPOWER cases are left out for
+time): **54 equal** to 1e-6 in every column of nine result tables (largest
+difference 8e-8), **2 refused** (`example_multivoltage`: three-winding
+transformer, impedance, extended wards; CIGRE MV with storage), **1 that
+pandapower itself does not solve** (`case11_iwamoto`), none different.
+
+What the first three packages changed in behaviour: a network with
+unsupplied buses was an error in M1 and is solved now, those buses holding
+NaN; `res_bus` adds up the results of the elements at each bus, so that
+buses joined by a switch each show their own.
+
 ### Carried over from M1
 
-- Switches, bus fusion, more than one island, `mv_oberrhein` end to end.
+- ~~Switches, bus fusion, more than one island, `mv_oberrhein` end to end.~~
+  Done in M2, packages 1 to 3.
 - Voltage-dependent loads, enforced reactive limits, three-winding
   transformers, phase-shifting tap changers, characteristic tables for tap
   positions and shunt steps, a second tap changer, `net.user_pf_options`:

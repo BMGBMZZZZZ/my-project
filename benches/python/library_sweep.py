@@ -1,0 +1,90 @@
+"""Every network of pandapower's library through perunit.runpp, against
+pandapower.runpp: equal, refused (and for what), or different.
+
+    python benches/python/library_sweep.py            # table on stdout
+    python benches/python/library_sweep.py --json out.json
+
+The regression suite of M2: the milestone is done when no network is in the
+"different" or "failed" column and what is refused is refused on purpose.
+"""
+
+import copy
+import inspect
+import json
+import re
+import sys
+import warnings
+
+warnings.filterwarnings("ignore")
+
+import numpy as np  # noqa: E402
+import pandapower as pp  # noqa: E402
+import pandapower.networks as pn  # noqa: E402
+
+import perunit  # noqa: E402
+
+TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen", "res_switch")
+#: Constructors that need arguments, with the arguments used here.
+ARGUMENTS = {
+    "create_synthetic_voltage_control_lv_network": [{"network_class": c} for c in ("rural_1", "village_1", "suburb_1")],
+    "create_kerber_vorstadtnetz_kabel_1": [{}],
+    "create_dickert_lv_network": [{}],
+    "mv_oberrhein": [{}, {"scenario": "generation"}],
+    "create_cigre_network_mv": [{}, {"with_der": "pv_wind"}, {"with_der": "all"}],
+    "lv_schutterwald": [{}],
+    "ieee_european_lv_asymmetric": [],  # asymmetric: not a balanced power flow
+}
+SKIP = re.compile(r"^(_|from_|to_|get_|add_|random_|cigre_|nw_|select_)|unbalanced|asymmetric|^case(6470|6495|6515|9241|3120|2848|2869)")
+
+
+def networks():
+    for name, function in sorted(vars(pn).items()):
+        if not inspect.isfunction(function) or SKIP.search(name) or function.__module__.split(".")[0] != "pandapower":
+            continue
+        for kwargs in ARGUMENTS.get(name, [{}]):
+            label = name + ("(" + ", ".join(f"{k}={v!r}" for k, v in kwargs.items()) + ")" if kwargs else "")
+            try:
+                net = function(**kwargs)
+            except Exception:
+                continue
+            if hasattr(net, "bus") and len(net.bus):
+                yield label, net
+
+
+def compare(net):
+    theirs = copy.deepcopy(net)
+    try:
+        pp.runpp(theirs)
+    except Exception as error:
+        return "pandapower fails", type(error).__name__
+    try:
+        perunit.runpp(net)
+    except perunit.NetworkError as error:
+        return "refused", re.sub(r"^the network has elements that perunit does not model yet: ", "", str(error))[:90]
+    except Exception as error:
+        return "failed", f"{type(error).__name__}: {error}"[:90]
+    worst, where = 0.0, ""
+    for table in TABLES:
+        for column in theirs[table].columns:
+            a, b = net[table][column].to_numpy(float), theirs[table][column].to_numpy(float)
+            if not np.array_equal(np.isnan(a), np.isnan(b)):
+                return "different", f"{table}.{column}: NaN in other rows"
+            both = np.isfinite(a) & np.isfinite(b)
+            if both.any():
+                difference = float(np.max(np.abs(a[both] - b[both]) / np.maximum(1.0, np.abs(b[both]))))
+                if difference > worst:
+                    worst, where = difference, f"{table}.{column}"
+    return ("equal", f"{worst:.0e}") if worst < 1e-6 else ("different", f"{where} by {worst:.1e}")
+
+
+if __name__ == "__main__":
+    rows = [(label, len(net.bus), *compare(net)) for label, net in networks()]
+    counts = {}
+    for row in rows:
+        counts[row[2]] = counts.get(row[2], 0) + 1
+    if "--json" in sys.argv:
+        json.dump({"pandapower": pp.__version__, "counts": counts, "rows": rows}, open(sys.argv[sys.argv.index("--json") + 1], "w"), indent=1)
+    print(f"pandapower {pp.__version__}: " + ", ".join(f"{count} {state}" for state, count in sorted(counts.items())))
+    print("| network | buses | outcome | detail |\n|---|---:|---|---|")
+    for label, buses, state, detail in rows:
+        print(f"| {label} | {buses} | {state} | {detail} |")

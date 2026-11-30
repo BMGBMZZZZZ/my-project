@@ -1,7 +1,7 @@
 //! The reader against the files pandapower wrote: the network of every
 //! reference case.
 
-use perunit_io::pandapower::{TableRows, read_file};
+use perunit_io::pandapower::read_file;
 use perunit_model::{Kind, Table};
 
 /// Rows per table, as pandapower counted them when the reference was written.
@@ -42,29 +42,11 @@ fn every_reference_network_loads_with_the_rows_pandapower_counted() {
         }
         assert_eq!(net.validate(), Ok(()), "{case}");
         assert!(report.unknown.is_empty(), "{case}: {:?}", report.unknown);
-        if case == "mv_oberrhein" {
-            // Switches arrive in M2: the file loads, and says what was left out.
-            assert_eq!(
-                report.unsupported,
-                [TableRows {
-                    table: "switch".to_owned(),
-                    rows: 322
-                }]
-            );
-            assert!(
-                report
-                    .check_supported()
-                    .unwrap_err()
-                    .to_string()
-                    .ends_with("switch (322 rows)")
-            );
-        } else {
-            assert_eq!(
-                report.check_supported().map_err(|error| error.to_string()),
-                Ok(()),
-                "{case}"
-            );
-        }
+        assert_eq!(
+            report.check_supported().map_err(|error| error.to_string()),
+            Ok(()),
+            "{case}"
+        );
     }
 }
 

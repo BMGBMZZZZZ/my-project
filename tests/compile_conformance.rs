@@ -12,14 +12,15 @@ use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonOptions, NewtonSolver};
 use perunit_testkit::{ReferenceCase, VoltageDeviation, load_case, reference_dir};
 
-/// The reference cases without switches; `mv_oberrhein` joins in M2.
-const CASES: [&str; 6] = [
+/// The reference cases.
+const CASES: [&str; 7] = [
     "case9",
     "case14",
     "case30",
     "case118",
     "case300",
     "case1354pegase",
+    "mv_oberrhein",
 ];
 
 /// The stopping rule the reference was generated with (`validation/generate_reference.py`).
@@ -87,10 +88,15 @@ fn rows_bus_types_and_injections_are_pandapowers() {
         let (ours, reference) = compiled(case);
         let theirs = &reference.problem;
         assert_eq!(ours.problem.base_mva, theirs.base_mva, "{case}");
+        // One row per bus, in table order; then the open ends of branches
+        // behind open switches, for which pandapower adds buses of its own.
+        let buses = ours.problem.n_bus() - ours.provenance.open_ends;
         assert_eq!(
-            ours.provenance.bus_of_row, reference.bus_index,
+            ours.provenance.bus_of_row[..buses],
+            reference.bus_index,
             "{case}: one row per bus, in table order"
         );
+        assert_eq!(ours.problem.n_bus(), theirs.n_bus(), "{case}: rows");
         assert_eq!(ours.problem.bus_types, theirs.bus_types, "{case}");
         for row in 0..theirs.n_bus() {
             // The entry of a reference bus is not used by the equations;

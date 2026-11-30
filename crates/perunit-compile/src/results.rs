@@ -13,7 +13,7 @@ use crate::{Branch, Compiled};
 
 /// The result tables perunit writes, in pandapower's order: the name of the
 /// table, the element table whose rows it has, and its columns.
-pub const RESULT_TABLES: [(&str, &str, &[&str]); 8] = [
+pub const RESULT_TABLES: [(&str, &str, &[&str]); 9] = [
     ("res_bus", "bus", &["vm_pu", "va_degree", "p_mw", "q_mvar"]),
     (
         "res_line",
@@ -59,6 +59,18 @@ pub const RESULT_TABLES: [(&str, &str, &[&str]); 8] = [
     ("res_sgen", "sgen", &["p_mw", "q_mvar"]),
     ("res_shunt", "shunt", &["p_mw", "q_mvar", "vm_pu"]),
     ("res_gen", "gen", &["p_mw", "q_mvar", "va_degree", "vm_pu"]),
+    (
+        "res_switch",
+        "switch",
+        &[
+            "i_ka",
+            "loading_percent",
+            "p_from_mw",
+            "q_from_mvar",
+            "p_to_mw",
+            "q_to_mvar",
+        ],
+    ),
 ];
 
 /// A result table: row labels and named columns of numbers.
@@ -142,11 +154,13 @@ pub struct Results {
     pub sgens: ResultTable,
     /// `res_shunt`: what every shunt consumes at the voltage of its bus.
     pub shunts: ResultTable,
+    /// `res_switch`: the current through every switch at a line or a transformer.
+    pub switches: ResultTable,
 }
 
 impl Results {
     /// All tables, in pandapower's order.
-    pub fn tables(&self) -> [&ResultTable; 8] {
+    pub fn tables(&self) -> [&ResultTable; 9] {
         [
             &self.buses,
             &self.lines,
@@ -156,6 +170,7 @@ impl Results {
             &self.sgens,
             &self.shunts,
             &self.gens,
+            &self.switches,
         ]
     }
 }
@@ -186,15 +201,19 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         .map(|row| v[row] * current[row].conj() * sn)
         .collect();
 
+    // What the elements of every bus take from it, by bus label: pandapower's
+    // `res_bus` adds up the results of the elements at a bus, so that buses
+    // joined by a switch each show their own.
+    let mut taken: HashMap<i64, Complex64> = HashMap::new();
     // Loads, static generators and shunts: given, or given at 1 p.u.
     let mut consumed = vec![Complex64::ZERO; n]; // loads less static generators
-    let mut to_earth = vec![Complex64::ZERO; n]; // shunts at the voltage of the bus
     let mut loads = ResultTable::new("res_load", &net.loads.index);
     for i in 0..net.loads.len() {
         let s = Complex64::new(net.loads.p_mw[i], net.loads.q_mvar[i]) * net.loads.scaling[i];
         match row_of(net.loads.bus[i]).filter(|_| net.loads.in_service[i]) {
             Some(row) => {
                 consumed[row] += s;
+                *taken.entry(net.loads.bus[i]).or_default() += s;
                 loads.set(i, &[s.re, s.im]);
             }
             None => loads.set(i, &[0.0, 0.0]),
@@ -206,6 +225,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         match row_of(net.sgens.bus[i]).filter(|_| net.sgens.in_service[i]) {
             Some(row) => {
                 consumed[row] -= s;
+                *taken.entry(net.sgens.bus[i]).or_default() -= s;
                 sgens.set(i, &[s.re, s.im]);
             }
             None => sgens.set(i, &[0.0, 0.0]),
@@ -228,7 +248,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         };
         let s = Complex64::new(net.shunts.p_mw[i], net.shunts.q_mvar[i])
             * (net.shunts.step[i] * (vn_bus / vn).powi(2) * v[row].norm_sqr());
-        to_earth[row] += s;
+        *taken.entry(net.shunts.bus[i]).or_default() += s;
         shunts.set(i, &[s.re, s.im, v[row].norm()]);
     }
 
@@ -296,6 +316,12 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     }
     for (row, at_row) in machines.iter().enumerate() {
         for machine in at_row {
+            let bus = if machine.table == Kind::ExtGrid {
+                net.ext_grids.bus[machine.position]
+            } else {
+                net.gens.bus[machine.position]
+            };
+            *taken.entry(bus).or_default() -= machine.s;
             if machine.table == Kind::ExtGrid {
                 ext_grids.set(machine.position, &[machine.s.re, machine.s.im]);
             } else {
@@ -314,13 +340,17 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
 
     let mut buses = ResultTable::new("res_bus", &net.buses.index);
     for (i, &bus) in net.buses.index.iter().enumerate() {
-        let Some(row) = row_of(bus) else { continue };
-        let demand = to_earth[row] - injected[row];
+        if !net.buses.in_service[i] {
+            continue; // NaN
+        }
+        let demand = taken.get(&bus).copied().unwrap_or_default();
+        // A bus that is not supplied has no voltage, and its elements no power.
+        let voltage = row_of(bus).map(|row| v[row]);
         buses.set(
             i,
             &[
-                v[row].norm(),
-                v[row].arg().to_degrees(),
+                voltage.map_or(f64::NAN, Complex64::norm),
+                voltage.map_or(f64::NAN, |voltage| voltage.arg().to_degrees()),
                 demand.re,
                 demand.im,
             ],
@@ -330,7 +360,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     // Branches. One that is not part of the problem carries nothing; what
     // pandapower writes for its currents and voltages depends on whether the
     // bus at that end has a voltage.
-    let voltage_of = |bus: i64| row_of(bus).map(|row| v[row]);
+    let voltage_at = |row: Option<usize>| row.map(|row| v[row]);
     let idle = |voltage: Option<Complex64>| if voltage.is_some() { 0.0 } else { f64::NAN };
     let polar = |voltage: Option<Complex64>| match voltage {
         Some(voltage) => [voltage.norm(), voltage.arg().to_degrees()],
@@ -360,10 +390,8 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     let mut lines = ResultTable::new("res_line", &net.lines.index);
     for (i, &index) in net.lines.index.iter().enumerate() {
         let Some(branch) = branch_of.get(&ElementRef::new(Kind::Line, index)) else {
-            let (from, to) = (
-                voltage_of(net.lines.from_bus[i]),
-                voltage_of(net.lines.to_bus[i]),
-            );
+            let ends = compiled.line_ends[i].rows;
+            let (from, to) = (voltage_at(ends[0]), voltage_at(ends[1]));
             let i_ka = idle(from) + idle(to);
             let rating = net.lines.max_i_ka[i] * net.lines.df[i] * net.lines.parallel[i] as f64;
             let mut row = vec![0.0; 6];
@@ -402,10 +430,8 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     let mut trafos = ResultTable::new("res_trafo", &net.trafos.index);
     for (i, &index) in net.trafos.index.iter().enumerate() {
         let Some(branch) = branch_of.get(&ElementRef::new(Kind::Trafo, index)) else {
-            let (hv, lv) = (
-                voltage_of(net.trafos.hv_bus[i]),
-                voltage_of(net.trafos.lv_bus[i]),
-            );
+            let ends = compiled.trafo_ends[i].rows;
+            let (hv, lv) = (voltage_at(ends[0]), voltage_at(ends[1]));
             let mut row = vec![0.0; 6];
             row.extend([idle(hv), idle(lv)]);
             row.extend(polar(hv));
@@ -442,7 +468,45 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             ],
         );
     }
+    // Switches: the current of the line, or of the transformer's winding,
+    // behind a closed switch, against the switch's rating; 0 for an open one. The power columns
+    // are for switches with an impedance, which perunit refuses.
+    let mut switches = ResultTable::new("res_switch", &net.switches.index);
+    let position_in = |index: &[i64], label: i64| index.iter().position(|&other| other == label);
+    for i in 0..net.switches.len() {
+        let sw = &net.switches;
+        let current = match sw.et[i].as_deref() {
+            Some("l") => position_in(&net.lines.index, sw.element[i])
+                .map(|k| lines.column("i_ka").expect("a column of res_line")[k]),
+            Some("t") => position_in(&net.trafos.index, sw.element[i]).map(|k| {
+                let side = if net.trafos.hv_bus[k] == sw.bus[i] {
+                    "i_hv_ka"
+                } else {
+                    "i_lv_ka"
+                };
+                trafos.column(side).expect("a column of res_trafo")[k]
+            }),
+            _ => None,
+        };
+        // Nothing flows through an open switch, whatever is behind it; a
+        // closed switch between two buses has no current of its own.
+        let current = if sw.closed[i] { current } else { Some(0.0) };
+        if let Some(current) = current {
+            switches.set(
+                i,
+                &[
+                    current,
+                    current / sw.in_ka[i] * 100.0,
+                    f64::NAN,
+                    f64::NAN,
+                    f64::NAN,
+                    f64::NAN,
+                ],
+            );
+        }
+    }
     Results {
+        switches,
         buses,
         lines,
         trafos,

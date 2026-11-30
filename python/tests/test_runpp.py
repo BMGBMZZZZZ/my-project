@@ -11,10 +11,10 @@ import perunit
 pp = pytest.importorskip("pandapower")
 pn = pytest.importorskip("pandapower.networks")
 
-CASES = ["case9", "case14", "case30", "case118", "case300", "case1354pegase"]
+CASES = ["case9", "case14", "case30", "case118", "case300", "case1354pegase", "mv_oberrhein"]
 
 
-TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen")
+TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen", "res_switch")
 
 
 def feeder(shift=True):
@@ -61,7 +61,7 @@ def assert_same_results(net, *, tolerance=1e-6, context=""):
 @pytest.mark.parametrize("name", CASES)
 def test_result_tables_equal_pandapowers(name):
     _, _, compared = assert_same_results(getattr(pn, name)(), context=name)
-    assert compared == 44
+    assert compared == 50
 
 
 def test_external_grids_and_generators_share_as_in_pandapower():
@@ -194,7 +194,8 @@ def test_inputs_that_pandapower_reads_and_perunit_does_not_are_refused():
         lambda n: pp.create_ext_grid(n, 0, 1.02, va_degree=5.0),
         r"bus 0 has two voltage angles: ext_grid\[0\] asks for 0 degrees, ext_grid\[1\] for 5 degrees",
     )
-    refused(lambda n: pp.create_switch(n, 2, 3, "b"), r"switch \(1 row\)")
+    refused(lambda n: pp.create_storage(n, 2, 0.1, 1.0), r"storage \(1 row\)")
+    refused(lambda n: pp.create_switch(n, 2, 3, "b", z_ohm=0.5), r"switch\[0\] uses a resistance \(z_ohm\)")
 
 
 def test_values_are_not_bent_into_shape():
@@ -250,7 +251,8 @@ def test_after_a_failure_no_earlier_result_is_left_standing():
     net = feeder()
     pp.runpp(net)
     pp.create_bus(net, 20.0)
-    with pytest.raises(perunit.NetworkError, match="not joined to a reference"):
+    pp.create_ward(net, 5, 0.1, 0.0, 0.0, 0.0)
+    with pytest.raises(perunit.NetworkError, match="ward"):
         perunit.runpp(net)
     assert len(net.res_bus) == 6 and net.res_bus.isna().all().all()
 
@@ -276,8 +278,8 @@ def test_the_network_is_only_given_results():
 
 
 def test_elements_that_are_not_modelled_are_named():
-    net = pn.mv_oberrhein()
-    with pytest.raises(perunit.NetworkError, match=r"switch \(322 rows\)"):
+    net = pn.example_multivoltage()
+    with pytest.raises(perunit.NetworkError, match=r"trafo3w \(1 row\), impedance \(1 row\)"):
         perunit.runpp(net)
 
 
@@ -355,3 +357,83 @@ def test_a_negative_no_load_current_can_be_read_as_a_capacitance():
     assert a.res_bus.equals(b.res_bus)
     with pytest.raises(ValueError, match="negative_i0 has to be"):
         perunit.runpp(pn.case9(), negative_i0="physical")
+
+
+def test_switches_and_islands_as_in_pandapower():
+    cable = "NA2XS2Y 1x240 RM/25 12/20 kV"
+
+    def build(change):
+        net = feeder()
+        change(net)
+        return net
+
+    def fused_and_unsupplied(n):
+        joined, behind_open = pp.create_bus(n, 20.0), pp.create_bus(n, 20.0)
+        pp.create_switch(n, 4, joined, "b")
+        pp.create_switch(n, 4, behind_open, "b", closed=False)
+        pp.create_load(n, joined, 0.3, 0.1)
+        pp.create_shunt(n, joined, 0.1)
+        pp.create_load(n, behind_open, 0.2)
+        pp.create_sgen(n, behind_open, 0.1)
+        pp.create_gen(n, behind_open, 0.1, 1.0)
+        pp.create_shunt(n, behind_open, 0.1)
+        pp.create_line(n, behind_open, joined, 1.0, cable)
+        pp.create_switch(n, joined, 3, "l", closed=False, in_ka=0.3)
+
+    def second_line(n, *open_at):
+        pp.create_line(n, 2, 4, 3.0, cable)
+        for bus in open_at:
+            pp.create_switch(n, bus, 3, "l", closed=False)
+        pp.create_switch(n, 3, 1, "l", in_ka=0.2)
+
+    def second_trafo(n, *open_at):
+        pp.create_transformer(n, 1, 2, "25 MVA 110/20 kV")
+        for bus in open_at:
+            pp.create_switch(n, bus, 1, "t", closed=False)
+        pp.create_switch(n, 1, 0, "t", in_ka=0.5)
+
+    def fused_references(n):
+        other = pp.create_bus(n, 110.0)
+        pp.create_switch(n, 0, other, "b")
+        pp.create_ext_grid(n, other, 1.02)
+        pp.create_gen(n, other, 0.2, 1.02)
+
+    variants = {
+        "buses joined by a switch, a bus behind an open one": fused_and_unsupplied,
+        "line open at one end, the rest behind it unsupplied": lambda n: pp.create_switch(n, 3, 2, "l", closed=False),
+        "second line open at one end": lambda n: second_line(n, 2),
+        "second line open at both ends": lambda n: second_line(n, 2, 4),
+        "second transformer open at the low-voltage side": lambda n: second_trafo(n, 2),
+        "second transformer open at the high-voltage side": lambda n: second_trafo(n, 1),
+        "second transformer open at both sides": lambda n: second_trafo(n, 1, 2),
+        "external grids and a generator at buses joined by a switch": fused_references,
+        "an island with a generator and no reference": lambda n: (
+            n.line.__setitem__("in_service", [True, False, True]),
+            pp.create_gen(n, 4, 0.5, 1.0),
+        ),
+        "two islands, each with a reference": lambda n: (
+            n.line.__setitem__("in_service", [True, False, True]),
+            pp.create_ext_grid(n, 4, 1.0),
+        ),
+        "a line out of service behind an open switch": lambda n: (
+            n.line.__setitem__("in_service", [True, True, False]),
+            pp.create_switch(n, 3, 2, "l", closed=False),
+        ),
+        "a bus joined to a bus out of service": lambda n: (
+            pp.create_bus(n, 20.0, in_service=False),
+            pp.create_switch(n, 4, 5, "b"),
+            pp.create_load(n, 5, 0.3, 0.1),
+        ),
+    }
+    for name, change in variants.items():
+        assert_same_results(build(change), context=name)
+
+    for name in ("example_simple", "create_cigre_network_mv", "create_cigre_network_lv", "simple_mv_open_ring_net"):
+        assert_same_results(getattr(pn, name)(), context=name)
+    assert_same_results(pn.mv_oberrhein(scenario="generation"), context="mv_oberrhein, generation")
+
+    # buses of different voltage cannot be joined
+    net = feeder()
+    pp.create_switch(net, 1, 2, "b")
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element joins two buses of different nominal voltage"):
+        perunit.runpp(net)

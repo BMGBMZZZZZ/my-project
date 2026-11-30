@@ -167,6 +167,8 @@ def from_pandapower(net, *, tolerance_pu: float = 1e-10, start: str = "base", wa
     base = solved.res_bus.vm_pu.to_numpy() * np.exp(1j * np.deg2rad(solved.res_bus.va_degree.to_numpy()))
     if not net.bus.in_service.all():
         raise NotImplementedError("buses out of service are not handled by this prototype")
+    if len(net.switch):
+        raise NotImplementedError("switches are not handled by this prototype")
     bus_index = net.bus.index.to_numpy()
     row = {int(label): position for position, label in enumerate(bus_index)}
     rows_of = lambda labels: np.array([row[int(label)] for label in labels], dtype=np.int64)  # noqa: E731
