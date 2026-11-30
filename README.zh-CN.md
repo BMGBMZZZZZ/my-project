@@ -5,15 +5,16 @@
 
 [English](README.md) | 简体中文
 
-> **状态：pre-alpha，五个里程碑中的 M0。** 牛顿-拉夫逊（Newton-Raphson）内核已可用，
-> 每次提交都与 pandapower 对拍。端到端读取 pandapower 网络是下一个里程碑。
-> 目前尚未发布到 crates.io 或 PyPI。
+> **状态：pre-alpha，五个里程碑中的 M0、M1 已完成。** `perunit.runpp(net)` 已能对 pandapower
+> 网络做交流潮流并写回 pandapower 的结果表，覆盖线路、双绕组变压器、负荷、发电机、
+> 外部电网和并联元件；每次提交都与 pandapower 对拍。开关、多电气岛和三绕组变压器
+> 属于下一个里程碑。目前尚未发布到 crates.io 或 PyPI。
 
 <!-- 首屏预留位，等有真实内容再填：
-     演示动图（M1：对 pandapower 网络执行 `pu.runpp(net)`），
+     演示动图（对 pandapower 网络执行 `pu.runpp(net)`：M1 起已可录制），
      基准图（M3：可复现的性能基准）。 -->
 
-## 目标形态
+## 现在能用的部分
 
 ```python
 import pandapower.networks as pn
@@ -23,11 +24,13 @@ net = pn.case118()
 pu.runpp(net)        # 像 pandapower.runpp 一样填充 net.res_bus、net.res_line ……
 ```
 
-*这是 M1 的目标，现在还不能用。*
+在 9 到 1 354 节点的六个标准算例上，所有结果表的每一列都与 pandapower 一致，
+最大偏差 3e-9（见 [M1 报告](docs/reports/M1.md)）。尚未建模的内容不会被悄悄忽略，
+而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
+switch (322 rows)`、`load[3].p_mw has no usable value`、
+`line[5] has no series reactance, which a DC start divides by`。
 
-## 现在能用的部分
-
-求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
+再往下一层是求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
 注入功率和节点类型。
 
 ```python
@@ -104,10 +107,11 @@ cargo xtask check                                   # 格式、lint、测试、�
 cargo run --release --example kernel -- case300     # 求解一个参考算例
 ```
 
-Python（需要装有 `maturin` 的虚拟环境）：
+Python（在按 `validation/requirements.lock` 安装依赖的虚拟环境中；该命令构建 wheel、
+安装并对照 pandapower 运行测试）：
 
 ```bash
-cd python && maturin develop --release
+cargo xtask python
 ```
 
 需要 Rust 1.88 及以上；仓库固定了开发所用的工具链版本。
@@ -131,7 +135,7 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 | | 里程碑 | 状态 |
 |---|---|---|
 | M0 | 地基：仓库、CI、对拍与基准框架 | 已完成（[报告](docs/reports/M0.md)） |
-| M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 下一步 |
+| M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 已完成（[报告](docs/reports/M1.md)） |
 | M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | |
 | M3 | 批量引擎：时序、N-1、多场景 | |
 | M4 | 签名特性 | |

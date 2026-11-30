@@ -6,16 +6,18 @@ gradients next.
 
 English | [简体中文](README.zh-CN.md)
 
-> **Status: pre-alpha, milestone M0 of 5.** The Newton-Raphson kernel works and
-> is checked against pandapower on every commit. Reading a pandapower network
-> end to end is the next milestone. Nothing is published on crates.io or PyPI
-> yet.
+> **Status: pre-alpha, milestones M0 and M1 of 5 done.** `perunit.runpp(net)` runs
+> an AC power flow on a pandapower network and writes pandapower's result
+> tables, for networks of lines, two-winding transformers, loads, generators,
+> external grids and shunts. It is checked against pandapower on every commit.
+> Switches, more than one island and three-winding transformers are the next
+> milestone. Nothing is published on crates.io or PyPI yet.
 
 <!-- First-screen slots, to be filled when there is something true to show:
-     demo recording (M1: `pu.runpp(net)` on a pandapower network),
+     demo recording (`pu.runpp(net)` on a pandapower network: possible since M1),
      benchmark chart (M3: the reproducible benchmark). -->
 
-## Where this is going
+## What works today
 
 ```python
 import pandapower.networks as pn
@@ -25,12 +27,15 @@ net = pn.case118()
 pu.runpp(net)        # fills net.res_bus, net.res_line, ... like pandapower.runpp
 ```
 
-*This is the target for M1. It does not work yet.*
+On six standard cases from 9 to 1 354 buses every column of every result
+table equals pandapower's; the largest difference is 3e-9
+([M1 report](docs/reports/M1.md)). What `runpp` does not model yet it refuses
+by name instead of leaving out: `NetworkError: the network has elements that
+perunit does not model yet: switch (322 rows)`, `load[3].p_mw has no usable
+value`, `line[5] has no series reactance, which a DC start divides by`.
 
-## What works today
-
-The solver kernel, at the level of pandapower's internal `newtonpf`: you give
-it an admittance matrix, injections and bus types.
+Below that sits the solver kernel, at the level of pandapower's internal
+`newtonpf`: you give it an admittance matrix, injections and bus types.
 
 ```python
 import numpy as np
@@ -115,10 +120,11 @@ cargo xtask check                                   # format, lints, tests, docs
 cargo run --release --example kernel -- case300     # solve a reference case
 ```
 
-Python (needs a virtualenv with `maturin`):
+Python, in a virtualenv with the packages of `validation/requirements.lock`
+(builds the wheel, installs it and runs its tests against pandapower):
 
 ```bash
-cd python && maturin develop --release
+cargo xtask python
 ```
 
 Rust 1.88 or newer; the repository pins the toolchain it is developed with.
@@ -144,7 +150,7 @@ login).
 | | Milestone | Status |
 |---|---|---|
 | M0 | Foundation: repository, CI, conformance and benchmark framework | done ([report](docs/reports/M0.md)) |
-| M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | next |
+| M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | done ([report](docs/reports/M1.md)) |
 | M2 | Real networks: switches, islands, fast-decoupled and DC | |
 | M3 | Batch engine: time series, N-1, scenarios | |
 | M4 | Signature features | |

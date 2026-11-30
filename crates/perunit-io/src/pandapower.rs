@@ -26,7 +26,7 @@ pub const FORMAT_MAJOR: u64 = 3;
 
 /// Element tables that pandapower's power flow reads and perunit does not
 /// model yet. Rows in one of them change the result, so they are reported.
-const NOT_MODELLED: &[&str] = &[
+pub const NOT_MODELLED: &[&str] = &[
     "switch",
     "trafo3w",
     "impedance",

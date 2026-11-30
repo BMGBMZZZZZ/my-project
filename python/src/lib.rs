@@ -6,8 +6,15 @@
 use numpy::{Complex64, PyArray1, PyReadonlyArray1};
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
+use pyo3::types::{PyDict, PyList};
 
+use perunit::compile::{CompileError, compile, results};
+use perunit::model::{
+    Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Line, Load, Network, Sgen, Shunt, Table, Trafo,
+};
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
+use perunit::solve::dc::{DcError, solve_dc};
+use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonSolver};
 
 pyo3::create_exception!(
@@ -15,6 +22,13 @@ pyo3::create_exception!(
     SolverError,
     PyRuntimeError,
     "The solver had to stop: singular Jacobian or divergence to non-finite values."
+);
+
+pyo3::create_exception!(
+    _native,
+    NetworkError,
+    PyValueError,
+    "The network cannot be turned into a power-flow problem: a value is missing, an element refers to nothing, or it uses something perunit does not model yet. The message names the element."
 );
 
 fn to_usize(values: &[i64], what: &str) -> PyResult<Vec<usize>> {
@@ -155,10 +169,217 @@ fn newton_pf<'py>(
     }
 }
 
+/// One table of the model from a dictionary `{"index": int64 array, column: array, ...}`.
+/// Columns the dictionary does not have take their default.
+fn table_from<T: Table>(tables: &Bound<'_, PyDict>) -> PyResult<T> {
+    let mut table = T::default();
+    let Some(entry) = tables.get_item(T::NAME)? else {
+        return Ok(table);
+    };
+    let entry = entry.cast::<PyDict>()?;
+    let index = entry
+        .get_item("index")?
+        .ok_or_else(|| PyValueError::new_err(format!("table {} comes without its index", T::NAME)))?
+        .extract::<PyReadonlyArray1<'_, i64>>()?
+        .as_slice()?
+        .to_vec();
+    for spec in T::COLUMNS {
+        let column = match entry.get_item(spec.name)? {
+            Some(values) => match spec.kind {
+                ColumnKind::Float => Column::Float(
+                    values
+                        .extract::<PyReadonlyArray1<'_, f64>>()?
+                        .as_slice()?
+                        .to_vec(),
+                ),
+                ColumnKind::Int => Column::Int(
+                    values
+                        .extract::<PyReadonlyArray1<'_, i64>>()?
+                        .as_slice()?
+                        .to_vec(),
+                ),
+                ColumnKind::Bool => Column::Bool(
+                    values
+                        .extract::<PyReadonlyArray1<'_, bool>>()?
+                        .as_slice()?
+                        .to_vec(),
+                ),
+                ColumnKind::Text => Column::Text(values.extract::<Vec<Option<String>>>()?),
+            },
+            None => spec.fill.column(index.len()).ok_or_else(|| {
+                NetworkError::new_err(format!("table {} has no column {}", T::NAME, spec.name))
+            })?,
+        };
+        table
+            .set_column(spec.name, column)
+            .map_err(|err| PyValueError::new_err(err.to_string()))?;
+    }
+    table.set_index(index);
+    Ok(table)
+}
+
+/// The columns of one table: `[(name, kind, required)]`.
+fn columns_of<'py, T: Table>(py: Python<'py>) -> PyResult<Bound<'py, PyList>> {
+    let columns = T::COLUMNS.iter().map(|spec| {
+        let kind = match spec.kind {
+            ColumnKind::Float => "float",
+            ColumnKind::Int => "int",
+            ColumnKind::Bool => "bool",
+            ColumnKind::Text => "text",
+        };
+        (spec.name, kind, spec.fill == Fill::Required)
+    });
+    PyList::new(py, columns)
+}
+
+/// schema()
+///
+/// The tables and columns perunit reads: `{table: [(column, kind, required)]}`.
+#[pyfunction]
+fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
+    let schema = PyDict::new(py);
+    schema.set_item(Bus::NAME, columns_of::<Bus>(py)?)?;
+    schema.set_item(Line::NAME, columns_of::<Line>(py)?)?;
+    schema.set_item(Trafo::NAME, columns_of::<Trafo>(py)?)?;
+    schema.set_item(Load::NAME, columns_of::<Load>(py)?)?;
+    schema.set_item(Sgen::NAME, columns_of::<Sgen>(py)?)?;
+    schema.set_item(Gen::NAME, columns_of::<Gen>(py)?)?;
+    schema.set_item(ExtGrid::NAME, columns_of::<ExtGrid>(py)?)?;
+    schema.set_item(Shunt::NAME, columns_of::<Shunt>(py)?)?;
+    Ok(schema)
+}
+
+/// What can go wrong between the tables and the voltages.
+enum RunError {
+    Compile(CompileError),
+    Start(DcError),
+    Newton(NewtonError),
+}
+
+impl From<CompileError> for RunError {
+    fn from(err: CompileError) -> Self {
+        RunError::Compile(err)
+    }
+}
+
+impl From<DcError> for RunError {
+    fn from(err: DcError) -> Self {
+        RunError::Start(err)
+    }
+}
+
+impl From<NewtonError> for RunError {
+    fn from(err: NewtonError) -> Self {
+        RunError::Newton(err)
+    }
+}
+
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations)
+///
+/// Low-level entry point; use `perunit.runpp`.
+#[pyfunction]
+fn run_network<'py>(
+    py: Python<'py>,
+    tables: &Bound<'py, PyDict>,
+    f_hz: f64,
+    sn_mva: f64,
+    init: &str,
+    tolerance_pu: f64,
+    max_iterations: usize,
+) -> PyResult<Bound<'py, PyDict>> {
+    let dc_start = match init {
+        "dc" => true,
+        "flat" => false,
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "init has to be \"dc\" or \"flat\", not {other:?}"
+            )));
+        }
+    };
+    let net = Network {
+        name: None,
+        f_hz,
+        sn_mva,
+        buses: table_from(tables)?,
+        lines: table_from(tables)?,
+        trafos: table_from(tables)?,
+        loads: table_from(tables)?,
+        sgens: table_from(tables)?,
+        gens: table_from(tables)?,
+        ext_grids: table_from(tables)?,
+        shunts: table_from(tables)?,
+    };
+    let options = NewtonOptions {
+        tolerance_pu,
+        max_iterations,
+    };
+
+    // Nothing below touches Python objects, so other Python threads may run.
+    let outcome = py.detach(|| {
+        let mut compiled = compile(&net)?;
+        if dc_start {
+            let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+            compiled.set_start_angles(&angles);
+        }
+        let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+        let report = solver.solve(&compiled.problem, &options)?;
+        let tables = report
+            .converged
+            .then(|| results(&net, &compiled, solver.voltages()));
+        Ok::<_, RunError>((report, tables))
+    });
+    let (report, tables) = match outcome {
+        Ok(done) => done,
+        Err(RunError::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
+        Err(RunError::Newton(
+            err @ (NewtonError::Problem(_)
+            | NewtonError::IsolatedBus { .. }
+            | NewtonError::IslandWithoutReference { .. }),
+        )) => {
+            return Err(NetworkError::new_err(err.to_string()));
+        }
+        Err(RunError::Start(err)) => {
+            return Err(SolverError::new_err(format!("the DC start failed: {err}")));
+        }
+        Err(RunError::Newton(err)) => return Err(SolverError::new_err(err.to_string())),
+    };
+
+    let out = PyDict::new(py);
+    out.set_item("converged", report.converged)?;
+    out.set_item("iterations", report.iterations)?;
+    out.set_item("mismatch_pu", report.mismatch_pu)?;
+    let written = PyDict::new(py);
+    if let Some(tables) = tables {
+        for table in tables.tables() {
+            let columns = PyDict::new(py);
+            for name in table.column_names() {
+                let values = table
+                    .column(name)
+                    .expect("a column the table lists")
+                    .to_vec();
+                columns.set_item(name, PyArray1::from_vec(py, values))?;
+            }
+            let entry = PyDict::new(py);
+            entry.set_item("index", PyArray1::from_vec(py, table.index.clone()))?;
+            entry.set_item("columns", columns)?;
+            written.set_item(table.name, entry)?;
+        }
+    }
+    out.set_item("tables", written)?;
+    Ok(out)
+}
+
 #[pymodule]
 fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add("__version__", env!("CARGO_PKG_VERSION"))?;
     module.add("SolverError", module.py().get_type::<SolverError>())?;
+    module.add("NetworkError", module.py().get_type::<NetworkError>())?;
+    module.add(
+        "NOT_MODELLED",
+        perunit::io::pandapower::NOT_MODELLED.to_vec(),
+    )?;
     module.add_function(wrap_pyfunction!(newton_pf, module)?)?;
+    module.add_function(wrap_pyfunction!(schema, module)?)?;
+    module.add_function(wrap_pyfunction!(run_network, module)?)?;
     Ok(())
 }

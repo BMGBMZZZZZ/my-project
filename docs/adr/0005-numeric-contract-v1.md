@@ -1,0 +1,92 @@
+# ADR-0005: Numeric contract, version 1
+
+- Status: Accepted
+- Date: 2026-11-30
+- Deciders: core developer
+
+## Context
+
+The compile layer and the solve layer share one crate, `perunit-numeric`, and
+nothing else ([ADR-0001](0001-layered-architecture.md)). Until now its content
+was "version 0, will grow during M1". M1 has shown what a power flow on
+pandapower's basic elements needs from it, and the diagnostics prototype has
+shown what happens when the problem a tool analyses is not the problem that is
+solved: it has to withhold its findings
+([experiment](../../experiments/diagnostics/README.md), requirement 4).
+
+The question: what is in the contract after M1, and what is the rule for
+adding to it?
+
+## Options
+
+1. **Freeze what M1 uses, and make every later addition an amendment to this
+   ADR.** The contract stays small and every solver feature has to say what
+   numbers it needs before it is written.
+2. **Put in now what M2 and M3 will probably need** (ZIP load coefficients,
+   reactive limits, participation factors). Fewer changes later, at the price
+   of fields no code reads and no test checks.
+3. **Leave it open** until the solver features exist. Costs nothing today and
+   lets the two layers grow private side channels.
+
+## Decision
+
+Option 1. Version 1 of the contract is:
+
+| Type | What it is |
+|---|---|
+| `CscMatrix<T>` | a sparse matrix in compressed sparse column form, row indices sorted within a column, no duplicates |
+| `BusType` | `Ref`, `Pv`, `Pq` |
+| `PfProblem` | an AC power flow with constant-power injections: `base_mva`, `ybus`, `bus_types`, `s_sched`, `v_start` |
+| `DcProblem` | a DC power flow: `b`, `p`, and the angles that are given |
+
+Rules:
+
+- **Per unit on the system base.** Everything is in per unit of
+  `PfProblem::base_mva` and of the nominal voltage of each bus. Engineering
+  units end at the compile layer.
+- **Rows are positions.** Which bus of the user's network a row stands for is
+  the compile layer's knowledge (`Provenance`), not the contract's.
+- **Setpoints travel in the start vector.** Magnitude and angle at `Ref`
+  buses, magnitude at `Pv` buses. A solver must not move them.
+- **Sign.** `s_sched` is what is injected into the network: generation less
+  load.
+- **Several islands are one problem**, as long as each has a `Ref` bus. A
+  solver reports an island without one by naming a row.
+- **Shunts and branch charging are in `ybus`.** Whatever is linear in the
+  voltage is in the matrix.
+- **What a solver models is in the contract.** A solver must not take input
+  that bypasses it, and the compile layer must not hand a solver a problem
+  that stands for less than the network it was asked to compile: what the
+  contract cannot express yet is an error of the compile layer that names
+  the element.
+
+Not in version 1, with the milestone that will bring each in by amending
+this ADR:
+
+| What | Why not yet | When |
+|---|---|---|
+| Voltage-dependent loads (constant impedance and constant current shares) | no M1 case uses them; today the compile layer refuses them by name | M2 |
+| Reactive power limits of generators | they turn a power flow into a controlled one, which is the controller layer's subject | M2, with the controller layer |
+| Distributed slack | needs participation factors and one more unknown | M3 at the earliest |
+| Controls inside the Newton iteration (taps, limits as equations) | direction 6 of the exploration line, to be prototyped first | after its prototype |
+| A continuation in the load level, a damped Newton step | services of the solve layer on the same `PfProblem`; they need no new data | M2 |
+
+## Evidence
+
+- Everything M1 computes passes through these four types and nothing else:
+  the compile-level and end-to-end conformance tests
+  (`tests/compile_conformance.rs`, `tests/results_conformance.rs`) build a
+  `PfProblem` and a `DcProblem` from six pandapower networks and get
+  pandapower's result tables.
+- The dependency graph enforces the boundary: `perunit-solve` depends on
+  `perunit-numeric` only (`cargo tree -p perunit-solve`).
+- The Python kernel entry point `perunit.newton_pf` is the same contract seen
+  from Python: pandapower's own kernel inputs fit it without conversion.
+
+## Consequences
+
+- Adding a solver feature starts with a line in the table above.
+- The compile layer keeps a list of what it refuses; each amendment shortens
+  it. The diagnostics direction can rely on the problem being complete.
+- The contract is not a stable public API yet: before 0.1 it may change with
+  an ADR, after 0.1 with a version.
