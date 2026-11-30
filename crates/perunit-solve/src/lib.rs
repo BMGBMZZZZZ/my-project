@@ -50,5 +50,6 @@ compile_error!(
      use the default `faer` backend"
 );
 
+pub mod dc;
 pub mod linear;
 pub mod newton;
