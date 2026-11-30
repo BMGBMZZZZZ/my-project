@@ -385,3 +385,70 @@ mod tests {
         }
     }
 }
+
+/// One of pandapower's result tables, as the reference stores it.
+#[derive(Clone, Debug)]
+pub struct ReferenceTable {
+    /// The name of the table: `res_bus`, `res_line`, ...
+    pub name: String,
+    /// The names of the columns.
+    pub columns: Vec<String>,
+    /// The row labels.
+    pub index: Vec<i64>,
+    /// The values, row by row; NaN where pandapower has none.
+    pub data: Vec<Vec<f64>>,
+}
+
+impl ReferenceTable {
+    /// The values of a column.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the table has no column of that name.
+    pub fn column(&self, name: &str) -> Vec<f64> {
+        let position = self
+            .columns
+            .iter()
+            .position(|column| column == name)
+            .unwrap_or_else(|| panic!("{} has no column {name}", self.name));
+        self.data.iter().map(|row| row[position]).collect()
+    }
+}
+
+/// The result tables pandapower wrote for a reference case.
+pub fn load_result_tables(name: &str) -> Vec<ReferenceTable> {
+    let file: serde_json::Value = read_json(&reference_dir().join(name).join("results.json"));
+    let tables = file["tables"]
+        .as_object()
+        .unwrap_or_else(|| panic!("{name}: results.json has no tables"));
+    tables
+        .iter()
+        .map(|(table, content)| ReferenceTable {
+            name: table.clone(),
+            columns: content["columns"]
+                .as_array()
+                .expect("columns")
+                .iter()
+                .map(|c| c.as_str().expect("a column name").to_owned())
+                .collect(),
+            index: content["index"]
+                .as_array()
+                .expect("index")
+                .iter()
+                .map(|i| i.as_i64().expect("an integer row label"))
+                .collect(),
+            data: content["data"]
+                .as_array()
+                .expect("data")
+                .iter()
+                .map(|row| {
+                    row.as_array()
+                        .expect("a row")
+                        .iter()
+                        .map(|cell| cell.as_f64().unwrap_or(f64::NAN))
+                        .collect()
+                })
+                .collect(),
+        })
+        .collect()
+}

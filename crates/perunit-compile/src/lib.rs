@@ -22,9 +22,11 @@
 
 mod elements;
 mod error;
+mod results;
 
 pub use elements::Branch;
 pub use error::CompileError;
+pub use results::{ResultTable, Results, results};
 
 use std::collections::HashMap;
 

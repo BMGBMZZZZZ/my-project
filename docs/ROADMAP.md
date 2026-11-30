@@ -7,8 +7,9 @@ exploration line, explainable diagnostics, is written up on the
 the `m1-power-flow` branch (which builds on `exp-diagnostics`): the model
 tables, the pandapower JSON reader and the compile layer exist, and what is
 compiled from the six transmission cases equals what pandapower hands to its
-own solver. Result tables and `perunit.runpp` are next
-([report so far](reports/M1.md)).
+own solver, and the result tables equal pandapower's (largest difference of
+any of 44 columns: 3e-9). `perunit.runpp` for a live pandapower network is
+next ([report so far](reports/M1.md)).
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -18,7 +19,7 @@ at the end of every working session.
 | | Milestone | Acceptance | Status |
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
-| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **in progress**: packages 1 to 5 and 10 of 10 ([report so far](reports/M1.md)) |
+| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **in progress**: packages 1 to 6 and 10 of 10; the six transmission cases agree with pandapower from the network file to the result tables ([report so far](reports/M1.md)) |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
@@ -47,7 +48,7 @@ six transmission reference cases (case9 to case1354pegase).
 | 3 | ~~Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt~~ **done** | model | the columns are checked against pandapower's values on three networks here; the full check of every value that is used is the compile-level conformance of package 4. A round trip through a writer is not part of M1 (see ADR-0004) |
 | 4 | ~~Element models in per-unit~~ **done**, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
 | 5 | ~~Start vector that carries transformer phase shifts~~ **done**: `DcProblem` in the contract, `solve_dc` in the solve layer | compile, solve | same start vector as `kernel.json`, to 1e-10 |
-| 6 | Result tables: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |
+| 6 | ~~Result tables~~ **done**: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |
 | 7 | `perunit.runpp(net)`: read a live pandapower network, write `net.res_*` | API | the three-line quick start in the README runs; pytest compares with `pandapower.runpp` live |
 | 8 | Numeric contract v1 ([ADR-0001](adr/0001-layered-architecture.md)): what the M1 element set needs, frozen | contract | ADR |
 | 9 | `docs/reports/M1.md` | | written |
