@@ -15,8 +15,8 @@
 //! wards. Buses joined by closed switches are one row; an open switch
 //! leaves an end of a branch open; what no branch joins to a reference bus
 //! takes no part, as in pandapower. Reactive limits are enforced by the
-//! controller layer. Not yet: a tap changer at a star point, switches with
-//! an impedance, capability curves, FACTS devices. What is not covered and
+//! controller layer. A closed switch with an impedance is a branch. Not
+//! yet: a tap changer at a star point, capability curves, FACTS devices. What is not covered and
 //! would change the result is an error that names the element, never a
 //! silent omission.
 //!
@@ -331,6 +331,11 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     for i in 0..net.impedances.len() {
         if let Some(branch) = elements::impedance(&mut rows, i, &topology.impedances[i])? {
             branches.push(branch);
+        }
+    }
+    for i in 0..net.switches.len() {
+        if let Some(rows_of_switch) = topology.switches[i] {
+            branches.push(elements::switch(&rows, i, rows_of_switch)?);
         }
     }
     let mut trafo3w_parts = Vec::with_capacity(net.trafo3ws.len());
@@ -1130,13 +1135,6 @@ mod tests {
                 });
             },
             "bus 0 has two voltage angles: ext_grid[0] asks for 10 degrees, ext_grid[3] for 0 degrees",
-        );
-        check(
-            &|net| {
-                net.switches = switches(&[(1, 2, "b", true)]);
-                net.switches.z_ohm = vec![0.5];
-            },
-            "switch[0] uses a resistance (z_ohm), which perunit does not model yet",
         );
         check(
             &|net| net.switches = switches(&[(0, 1, "b", true)]),

@@ -45,8 +45,8 @@ def runpp(
     grid or a slack generator take no part, as in pandapower: their voltage
     is NaN. Anything else that takes part in pandapower's power flow raises
     :class:`NetworkError` with the name of the table or element: FACTS
-    devices, asymmetric elements, a tap changer at a star point, a switch
-    with an impedance, options stored in ``net.user_pf_options``. Columns
+    devices, asymmetric elements, a tap changer at a star point, options
+    stored in ``net.user_pf_options``. Columns
     that pandapower's power flow does not read (names, geodata, types, cost
     data) are not read here either.
 

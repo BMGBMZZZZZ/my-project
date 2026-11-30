@@ -824,8 +824,8 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     }
 
     // Switches: the current of the line, or of the transformer's winding,
-    // behind a closed switch, against the switch's rating; 0 for an open one. The power columns
-    // are for switches with an impedance, which perunit refuses.
+    // behind a closed switch, against the switch's rating; 0 for an open one.
+    // The power columns are for switches with an impedance.
     let mut switches = ResultTable::new("res_switch", &net.switches.index);
     let position_in = |index: &[i64], label: i64| index.iter().position(|&other| other == label);
     for i in 0..net.switches.len() {
@@ -843,8 +843,26 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             }),
             _ => None,
         };
+        // A closed switch with an impedance is a branch with flows of its own.
+        if let Some(branch) = branch_of.get(&ElementRef::new(Kind::Switch, sw.index[i])) {
+            let (_, _, i_from, i_to, s_from, s_to) = flow(branch);
+            let ka = |current: Complex64, bus: i64| current.norm() * sn / (sqrt3 * vn_of[&bus]);
+            let current = ka(i_from, sw.bus[i]).max(ka(i_to, sw.element[i]));
+            switches.set(
+                i,
+                &[
+                    current,
+                    current / sw.in_ka[i] * 100.0,
+                    s_from.re,
+                    s_from.im,
+                    s_to.re,
+                    s_to.im,
+                ],
+            );
+            continue;
+        }
         // Nothing flows through an open switch, whatever is behind it; a
-        // closed switch between two buses has no current of its own.
+        // closed switch that joins two buses has no current of its own.
         let current = if sw.closed[i] { current } else { Some(0.0) };
         if let Some(current) = current {
             switches.set(

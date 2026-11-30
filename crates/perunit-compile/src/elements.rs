@@ -1141,3 +1141,31 @@ pub(crate) fn shunt_parameters(
         step: 1.0,
     })
 }
+
+/// How pandapower splits the impedance of a switch: twice as much
+/// resistance as reactance (its option `switch_rx_ratio`, at its default).
+const SWITCH_R_OVER_X: f64 = 2.0;
+
+/// A closed switch with an impedance between two buses, as a branch.
+pub(crate) fn switch(
+    rows: &Rows<'_>,
+    i: usize,
+    (from, to): (usize, usize),
+) -> Result<Branch, CompileError> {
+    let t = &rows.net.switches;
+    let element = ElementRef::new(Kind::Switch, t.index[i]);
+    let (vn, _) = rows.bus(element, "bus", t.bus[i])?;
+    let z = finite(t.z_ohm[i], element, "z_ohm")? / (vn * vn / rows.net.sn_mva);
+    let length = (1.0 + SWITCH_R_OVER_X * SWITCH_R_OVER_X).sqrt();
+    let z = Complex64::new(z * SWITCH_R_OVER_X / length, z / length);
+    let ys = z.inv();
+    Ok(Branch {
+        element,
+        from,
+        to,
+        y: [ys, -ys, -ys, ys],
+        x: z.im,
+        ratio: 1.0,
+        shift: 0.0,
+    })
+}

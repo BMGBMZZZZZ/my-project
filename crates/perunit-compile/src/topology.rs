@@ -47,6 +47,9 @@ pub(crate) struct Topology {
     pub lines: Vec<Ends>,
     pub trafos: Vec<Ends>,
     pub impedances: Vec<Ends>,
+    /// For every closed switch with an impedance that takes part: the rows
+    /// of its two buses.
+    pub switches: Vec<Option<(usize, usize)>>,
     /// For every three-winding transformer that takes part: the rows of its
     /// three buses, for those that are in service, and of its star point.
     /// Otherwise why it does not.
@@ -119,21 +122,20 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
     // Closed bus-bus switches join buses; open switches at branch ends are noted.
     let mut groups = UnionFind((0..buses.len()).collect());
     let mut open_at: HashSet<(&'static str, i64, i64)> = HashSet::new(); // (kind, element, bus)
+    let mut with_impedance: Vec<(usize, usize, usize)> = Vec::new(); // (switch, position of either bus)
     let switches = &net.switches;
     for i in 0..switches.len() {
         let element = ElementRef::new(Kind::Switch, switches.index[i]);
         let at = position(element, "bus", switches.bus[i])?;
         let closed = switches.closed[i];
-        if closed && switches.z_ohm[i].is_finite() && switches.z_ohm[i] != 0.0 {
-            return Err(CompileError::Unsupported {
-                element,
-                what: "a resistance (z_ohm)",
-            });
-        }
         match switches.et[i].as_deref() {
             Some("b") => {
                 let other = position(element, "element", switches.element[i])?;
-                if closed && buses.in_service[at] && buses.in_service[other] {
+                // With an impedance the switch is a branch between its
+                // buses; without one it joins them.
+                if closed && switches.z_ohm[i] > 0.0 {
+                    with_impedance.push((i, at, other));
+                } else if closed && buses.in_service[at] && buses.in_service[other] {
                     if buses.vn_kv[at] != buses.vn_kv[other] {
                         return Err(CompileError::BadValue {
                             element,
@@ -324,6 +326,14 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
             net.xwards.in_service[i],
         )?);
     }
+    // Closed switches with an impedance, between buses in service.
+    let mut switch_nodes = vec![None; net.switches.len()];
+    for (i, at, other) in with_impedance {
+        if let (Some(a), Some(b)) = (node_of_position[at], node_of_position[other]) {
+            edges.push((a, b));
+            switch_nodes[i] = Some((a, b));
+        }
+    }
     let n_nodes = first_bus_of_node.len();
 
     // What is joined to a reference: an external grid or a slack generator in service.
@@ -407,6 +417,10 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
             })
             .collect()
     };
+    out.switches = switch_nodes
+        .into_iter()
+        .map(|nodes| nodes.and_then(|(a, b)| Some((row_of_node[a]?, row_of_node[b]?))))
+        .collect();
     out.lines = finish(lines);
     out.trafos = finish(trafos);
     out.impedances = finish(impedances);

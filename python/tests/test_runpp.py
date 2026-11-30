@@ -182,7 +182,6 @@ def test_inputs_that_pandapower_reads_and_perunit_does_not_are_refused():
         r"bus 0 has two voltage angles: ext_grid\[0\] asks for 0 degrees, ext_grid\[1\] for 5 degrees",
     )
     refused(lambda n: pp.create_svc(n, 4, 1.0, -10.0, 1.0, 90.0), r"svc \(1 row\)")
-    refused(lambda n: pp.create_switch(n, 2, 3, "b", z_ohm=0.5), r"switch\[0\] uses a resistance \(z_ohm\)")
 
 
 def test_values_are_not_bent_into_shape():
@@ -732,3 +731,32 @@ def test_tap_changers_that_turn_the_angle_and_characteristic_tables_as_in_pandap
         tapped("trafo", tap_changer_type="Ideal", tap_side="hv", tap_pos=1, tap_neutral=0, tap_step_percent=1.0, tap_step_degree=2.0),
         r'trafo\[0\]\.tap_changer_type is "Ideal", which takes a step in percent or in degrees, not both',
     )
+
+
+def test_switches_with_an_impedance_as_in_pandapower():
+    def behind_a_switch(n, **switch):
+        bus = pp.create_bus(n, switch.pop("vn_kv", 20.0))
+        pp.create_load(n, bus, 0.3, 0.1)
+        pp.create_switch(n, 4, bus, "b", **switch)
+        return bus
+
+    variants = {
+        "closed": lambda n: behind_a_switch(n, z_ohm=0.5, in_ka=0.1),
+        "open": lambda n: behind_a_switch(n, z_ohm=0.5, closed=False),
+        "to a bus out of service": lambda n: n.bus.loc.__setitem__((behind_a_switch(n, z_ohm=0.5), "in_service"), False),
+        "with an impedance, without, and with a negative one": lambda n: (
+            behind_a_switch(n, z_ohm=0.5), behind_a_switch(n, z_ohm=0.0), behind_a_switch(n, z_ohm=-1.0),
+        ),
+        "between buses of different nominal voltage": lambda n: behind_a_switch(n, z_ohm=0.5, vn_kv=10.0),
+        "an impedance at a line switch and a transformer switch does nothing": lambda n: (
+            pp.create_switch(n, 3, 2, "l", z_ohm=0.5), pp.create_switch(n, 2, 0, "t", z_ohm=0.5),
+        ),
+        "the only supply of a bus": lambda n: (
+            n.line.loc.__setitem__((2, "in_service"), False), pp.create_switch(n, 3, 4, "b", z_ohm=0.2),
+        ),
+    }
+    for name, change in variants.items():
+        net = feeder()
+        change(net)
+        ours = assert_same_results(net, context=name)[0]
+    assert ours.res_switch.p_from_mw[0] > 0.9  # the switch carries the load
