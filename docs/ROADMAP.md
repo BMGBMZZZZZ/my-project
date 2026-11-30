@@ -1,6 +1,6 @@
 # Roadmap
 
-Status as of **2026-11-29**: M0 is complete on the `m0-foundation` branch and
+Status as of **2026-11-30**: M0 is complete on the `m0-foundation` branch and
 awaits the project lead's review and merge. M1 has not started. The first
 prototype of the exploration line, explainable diagnostics, is next.
 
@@ -66,7 +66,15 @@ Risks known today:
   buses, a tenth of the faer factorization, half of a KLU refactorization): M3.
 - Wheels for all platforms through `maturin-action`; today CI builds one Linux
   wheel: M5.
-- KLU feature on Windows is untested and suspect (ADR-0002).
+- The KLU feature is refused on Windows (ADR-0002); lifting that needs a fix
+  in, or a replacement for, the `klu_sys` bindings.
+- Independent review covered the Newton kernel and CI. Still to be reviewed:
+  LU backends and the KLU FFI, the Python binding, the reference generator,
+  the factual claims in the docs, benchmark methodology, the crate structure.
+- A reference tolerance that scales with the size of the injections, so that
+  networks with a higher round-off floor can join the reference set: M2.
+- A third-party notices file for the crates linked into the wheel: before the
+  first wheel is published (M5).
 - Packaging for crates.io: the facade is the workspace's root package, so what goes into its crate file has to be listed explicitly: M5.
 - No demo recording or benchmark chart in the README yet; both need M1.
 

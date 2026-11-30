@@ -113,9 +113,14 @@ limits, distributed slack) and is frozen by an ADR after that.
 - `NewtonSolver::new` does everything that depends on structure only: unknown
   numbering, the Jacobian's sparsity pattern, the symbolic analysis of that
   pattern, all work arrays.
-- `NewtonSolver::solve` then allocates nothing per iteration: one pass over
-  Ybus for currents and mismatch, an in-place refill of the Jacobian values,
-  numeric factorization, solve, update.
+- `NewtonSolver::solve` then works in place: one pass over Ybus for currents
+  and mismatch, a refill of the Jacobian values, numeric factorization, solve,
+  update. The only memory that still grows is the LU factors' storage during
+  the first factorizations of a solver; a repeated solve allocates nothing
+  (checked by `crates/perunit-solve/tests/allocations.rs`).
+- Before every solve the kernel checks that each group of buses connected
+  through non-zero admittances contains a reference bus, and names the island
+  or the isolated bus if not.
 - The solver is reusable for any problem with the same bus types and Ybus
   pattern (new injections, new setpoints, new admittance values). This is the
   hook the batch layer will use.
@@ -134,7 +139,7 @@ ours unless an ADR says otherwise. What has been pinned down so far:
 | `tolerance_mva` | compared with the **per-unit** mismatch, not divided by the base power. With `sn_mva = 100` the default 1e-8 is 1e-6 MVA | same; [ADR-0003](adr/0003-conformance-strategy.md) |
 | Default start vector | DC power-flow angles, 1.0 p.u. at PQ buses, setpoints at generator buses (`init="dc"` for Newton-Raphson) | `run_newton_raphson_pf.py` |
 | Why not a flat start | `mv_oberrhein` has 110/20 kV transformers with a 150° vector-group shift; from 0° everywhere plain Newton diverges. The start vector has to carry phase shifts | `crates/perunit-solve/tests/reference_cases.rs` |
-| Islands without a reference | must not reach the solver. A floating island whose start already satisfies its equations looks converged to any kernel | `python/tests/test_kernel.py` |
+| Islands without a reference | should not reach the solver, and the kernel refuses them by name (`IslandWithoutReference`, `IsolatedBus`). Without that check a floating island whose start satisfies its equations looks converged | `crates/perunit-solve/src/newton.rs`, `python/tests/test_kernel.py` |
 | Open line switches | pandapower inserts auxiliary buses (`mv_oberrhein`: 179 buses become 185 matrix rows) | `kernel.json` of that case |
 | Voltage angles | degrees in tables, radians inside; `calculate_voltage_angles=True` (pandapower 3.x default) | `runpp` signature |
 
@@ -155,5 +160,5 @@ benches/           criterion benches; Python comparison against other tools
 examples/          runnable examples (from M1)
 experiments/       time-boxed prototypes with a written conclusion each
 docs/              this file, ROADMAP.md, adr/, reports/
-xtask/             `cargo xtask check`: the one command that runs every check
+xtask/             `cargo xtask check`; every CI job is one of its steps
 ```

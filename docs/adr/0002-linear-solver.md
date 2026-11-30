@@ -153,10 +153,11 @@ time (`experiments/wasm-smoke`). KLU was not tried on that target.
   - hides its copyleft part from licence scanners: `klu_sys` declares
     `Apache-2.0`, which describes the bindings only;
   - ships KLU 1.3.9 from 2018;
-  - is tested on Linux only. `klu_sys` declares `size_t` as C `unsigned
-    long`, which is 32 bits on 64-bit Windows, so the layout of its settings
-    struct is suspect there. Treat the feature as unsupported on Windows until
-    that is checked.
+  - does not build on Windows, on purpose: `klu_sys` declares `size_t` as C
+    `unsigned long`, which is 32 bits on 64-bit Windows, so its settings
+    struct is shorter than the one KLU writes to. The crate refuses to
+    compile with the feature there. CI builds and tests it on Linux and
+    macOS.
 - `FaerLu` pivots by magnitude on every factorization. That is robust, with no
   stale pivot order to worry about, but it ignores the structural symmetry the
   AMD ordering assumed and produces 0 to 21 % more fill than KLU here.

@@ -4,7 +4,7 @@ perunit is correct when it agrees with pandapower. This directory holds the
 script that asks pandapower, and the answers.
 
 ```bash
-pip install -r validation/requirements.txt
+pip install -r validation/requirements.lock         # every package pinned
 python validation/generate_reference.py            # write validation/reference/
 python validation/generate_reference.py --check    # compare with the committed files; CI runs this
 python validation/generate_reference.py --cases case9 case14

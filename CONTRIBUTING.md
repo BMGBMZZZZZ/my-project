@@ -9,22 +9,33 @@ cargo xtask check
 runs formatting, lints (warnings are errors), all tests including the
 conformance tests against pandapower, the documentation build and the
 WebAssembly build. It needs nothing but rustup; the toolchain is pinned in
-`rust-toolchain.toml` and installs itself. CI runs the same steps, so if it
-passes for you it passes there.
+`rust-toolchain.toml` and installs itself.
 
 ```bash
-cargo xtask check --all        # adds: klu, wasm-run, python, reference
+cargo xtask check --all        # adds every step below that needs other tools
 cargo xtask test clippy        # any subset of steps, in the order given
 cargo xtask bench              # feasibility tables and criterion benches into benches/results/
 ```
 
-| Step | Needs |
-|---|---|
-| `fmt`, `clippy`, `test`, `doc`, `wasm` | the Rust toolchain |
-| `klu` | a C compiler |
-| `wasm-run` | Node 18 or newer |
-| `python` | an active virtualenv with `maturin` and `pytest` |
-| `reference` | the same virtualenv with `pip install -r validation/requirements.txt` |
+Every CI job is one of these steps, so a check has one definition: what
+passes here passes there.
+
+| Step | What it does | Needs |
+|---|---|---|
+| `fmt`, `clippy`, `test`, `doc`, `wasm` | the core gate | the Rust toolchain |
+| `klu` | lints and tests the other feature sets: both backends, KLU alone, no backend | a C compiler; not on Windows |
+| `wasm-run` | runs the wasm kernel in Node against the reference | Node 18 or newer |
+| `python` | builds the wheel, installs that file, tests it | an active virtualenv, see below |
+| `reference` | regenerates the pandapower reference, fails on drift | the same virtualenv |
+| `deny` | dependency licences of the whole workspace | `cargo install cargo-deny` |
+| `msrv` | builds everything with the minimum supported Rust | `rustup toolchain install 1.88.0` |
+
+The virtualenv, with every package pinned:
+
+```bash
+python -m venv .venv && . .venv/bin/activate
+pip install -r validation/requirements.lock
+```
 
 ## Ground rules
 
@@ -43,7 +54,7 @@ lead's sign-off.
    `docs/ARCHITECTURE.md`.
 4. **The default build is pure Rust and permissively licensed.** Dependencies
    with other licences, or that need a C toolchain, go behind an opt-in
-   feature and into an ADR. `cargo deny check licenses` has to pass.
+   feature and into an ADR. `cargo xtask deny` has to pass.
 5. **Ideas, not code, from other projects.** pandapower is BSD-3-Clause;
    lightsim2grid, Power Grid Model and RustPower are MPL-2.0; SuiteSparse KLU
    is LGPL. Read their papers and docs, compare against their output, do not
@@ -71,13 +82,13 @@ lead's sign-off.
 `validation/reference/` is generated. Never edit it by hand.
 
 ```bash
-pip install -r validation/requirements.txt
 python validation/generate_reference.py            # regenerate
 python validation/generate_reference.py --check    # what CI runs
 ```
 
-A new pandapower version or a new case is a commit of its own: pins, script
-and regenerated files together, with the reason in the message.
+A new pandapower version or a new case is a commit of its own: the pins in
+`validation/requirements.txt`, the refreshed `requirements.lock`, the script
+and the regenerated files together, with the reason in the message.
 
 ## Licence of contributions
 
