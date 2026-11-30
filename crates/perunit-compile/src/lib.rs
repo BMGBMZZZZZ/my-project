@@ -186,10 +186,13 @@ pub enum LoadShares {
     /// average applies to everything of constant power at that bus: loads,
     /// static generators, storages, motors and the constant power of wards.
     /// The same as [`LoadShares::PerLoad`] where a load is alone at its bus.
-    /// The default, so that results can be compared with pandapower's.
-    #[default]
+    /// For comparing results with pandapower's.
     PerBus,
-    /// Each load follows the voltage by its own shares, and nothing else does.
+    /// Each load follows the voltage by its own shares, and nothing else
+    /// does. The default, decided by the project lead on 2026-11-30: here
+    /// perunit follows the physics and offers pandapower's reading as the
+    /// option.
+    #[default]
     PerLoad,
 }
 

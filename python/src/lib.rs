@@ -299,7 +299,7 @@ impl From<NewtonError> for RunError {
     }
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_load)
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus)
 ///
 /// Low-level entry point; use `perunit.runpp`.
 #[pyfunction]
@@ -313,7 +313,7 @@ fn run_network<'py>(
     tolerance_pu: f64,
     max_iterations: usize,
     signed_i0: bool,
-    shares_per_load: bool,
+    shares_per_bus: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let dc_start = match init {
         "dc" => true,
@@ -351,10 +351,10 @@ fn run_network<'py>(
         } else {
             NoLoadCurrent::Magnitude
         },
-        load_shares: if shares_per_load {
-            LoadShares::PerLoad
-        } else {
+        load_shares: if shares_per_bus {
             LoadShares::PerBus
+        } else {
+            LoadShares::PerLoad
         },
     };
     let options = NewtonOptions {

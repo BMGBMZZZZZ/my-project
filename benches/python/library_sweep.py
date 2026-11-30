@@ -58,7 +58,7 @@ def compare(net):
     except Exception as error:
         return "pandapower fails", type(error).__name__
     try:
-        perunit.runpp(net)
+        perunit.runpp(net, voltage_dependent_loads="pandapower")  # pandapower's reading, for the comparison
     except perunit.NetworkError as error:
         return "refused", re.sub(r"^the network has elements that perunit does not model yet: ", "", str(error))[:90]
     except Exception as error:

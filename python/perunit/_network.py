@@ -24,7 +24,7 @@ def runpp(
     tolerance_mva: float = 1e-8,
     max_iteration: int | str = 10,
     negative_i0: str = "pandapower",
-    voltage_dependent_loads: str = "pandapower",
+    voltage_dependent_loads: str = "per_load",
 ) -> None:
     """Run an AC power flow on a pandapower network.
 
@@ -74,13 +74,16 @@ def runpp(
     voltage_dependent_loads
         To what the shares of a load that follow the voltage
         (``const_i_p_percent``, ``const_z_p_percent`` and those of Q) apply.
-        ``"pandapower"`` (the default): as pandapower does, per bus. The
-        shares of the loads at a bus are averaged, each load counting the
-        same whatever its size, and the average applies to everything of
-        constant power at that bus: static generators, storages, motors and
-        the constant power of wards follow the voltage with the loads.
-        ``"per_load"``: each load follows the voltage by its own shares and
-        nothing else does. The two agree where a load is alone at its bus.
+        ``"per_load"`` (the default): each load follows the voltage by its
+        own shares and nothing else does. ``"pandapower"``: as pandapower
+        does, per bus. The shares of the loads at a bus are averaged, each
+        load counting the same whatever its size, and the average applies to
+        everything of constant power at that bus: static generators,
+        storages, motors and the constant power of wards follow the voltage
+        with the loads, and the powers written for generators and external
+        grids are those for the demand at rated voltage. Use it to compare
+        results with pandapower's. The two agree where a load is alone at
+        its bus and no generator is.
 
     Raises
     ------
@@ -127,7 +130,7 @@ def runpp(
             float(tolerance_mva),
             max_iteration,
             negative_i0 == "capacitive",
-            voltage_dependent_loads == "per_load",
+            voltage_dependent_loads == "pandapower",
         )
         if not out["converged"]:
             raise PowerFlowNotConverged(

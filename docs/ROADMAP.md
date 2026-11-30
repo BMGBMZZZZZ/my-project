@@ -103,7 +103,7 @@ refused except on purpose.
 | 2 | Islands: what no branch joins to a reference takes no part, as in pandapower (no voltage, no power), instead of an error | **done** |
 | 3 | `mv_oberrhein` at all three conformance levels; the library sweep as a script | **done**: 3e-11 end to end |
 | 4 | Three-winding transformers, impedances, wards and extended wards | **done**: `example_multivoltage` equals pandapower to 7e-9 and is a reference case of the reader and end-to-end levels; a three-winding transformer keeps the sides whose buses are in service, as in pandapower. Refused by name: a tap changer at the star point, a switch at a three-winding transformer |
-| 5 | Storage, motors, DC lines; voltage-dependent loads | **done**. The numeric contract gained the constant-current injection ([ADR-0005, amendment](adr/0005-numeric-contract-v1.md#amendments)). pandapower applies the shares of loads per bus, to everything of constant power there; perunit does the same by default and offers `voltage_dependent_loads="per_load"` |
+| 5 | Storage, motors, DC lines; voltage-dependent loads | **done**. The numeric contract gained the constant-current injection ([ADR-0005, amendment](adr/0005-numeric-contract-v1.md#amendments)). pandapower applies the shares of loads per bus, to everything of constant power there; perunit applies them per load by default and reproduces pandapower with `voltage_dependent_loads="pandapower"` |
 | 6 | Reactive limits (`enforce_q_lims`); tap changers that shift the angle; characteristic tables | next; amends ADR-0005 where the contract grows |
 | 7 | Switches with an impedance (`z_ohm`) | |
 | 8 | Fast-decoupled and DC power flow as algorithms of `runpp` | |
@@ -125,8 +125,8 @@ unsupplied buses was an error in M1 and is solved now, those buses holding
 NaN; `res_bus` adds up the results of the elements at each bus, so that
 buses joined by a switch each show their own.
 
-Behaviour of pandapower found in M2 and reproduced by default, so that
-results stay comparable:
+Behaviour of pandapower found in M2. The second and third are reproduced;
+for the first the default is the physical reading:
 
 - **Voltage-dependent loads act per bus.** The shares of the loads at a bus
   are averaged without regard to their size, and the average applies to
@@ -134,9 +134,12 @@ results stay comparable:
   a motor next to such a load follows the voltage with it. The powers
   pandapower then writes for generators and external grids are those for
   the demand at rated voltage, so its tables do not add up where such loads
-  sit at a generator's bus. perunit reproduces both and offers
-  `voltage_dependent_loads="per_load"`, where each load follows its own
-  shares, nothing else does, and the tables add up. Not reported upstream.
+  sit at a generator's bus. **Decided by the project lead on 2026-11-30:
+  here perunit does not follow pandapower by default.** Each load follows
+  its own shares, nothing else does, and the tables add up
+  (`voltage_dependent_loads="per_load"`, the default);
+  `voltage_dependent_loads="pandapower"` reproduces pandapower and is what
+  the conformance tests use. Not reported upstream.
 - **`res_bus` leaves out the ends of DC lines.**
 - **A three-winding transformer with one bus out of service keeps its other
   two sides.**

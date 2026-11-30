@@ -39,7 +39,8 @@ def assert_same_results(net, *, tolerance=1e-6, context=""):
     columns and their order, row labels, dtypes, where NaN stands, values."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     pp.runpp(theirs)
-    perunit.runpp(ours)
+    # in pandapower's reading of voltage-dependent loads, which is not perunit's default
+    perunit.runpp(ours, voltage_dependent_loads="pandapower")
     assert ours.converged is True
     compared = 0
     for table in TABLES:
@@ -579,8 +580,8 @@ def test_voltage_dependent_loads_can_follow_their_own_shares():
         return net
 
     compatible, per_load = build(), build()
-    perunit.runpp(compatible)
-    perunit.runpp(per_load, voltage_dependent_loads="per_load")
+    perunit.runpp(compatible, voltage_dependent_loads="pandapower")
+    perunit.runpp(per_load)  # the default
     vm = per_load.res_bus.vm_pu[4]
     assert abs(compatible.res_bus.vm_pu[4] - vm) > 1e-5
     # the load takes what its impedance takes at the voltage found, the generator its rated power
@@ -595,8 +596,8 @@ def test_voltage_dependent_loads_can_follow_their_own_shares():
     for net in (a, b):
         net.load["const_i_p_percent"] = net.load["const_i_q_percent"] = 50.0
         net.sgen["in_service"] = False
-    perunit.runpp(a)
-    perunit.runpp(b, voltage_dependent_loads="per_load")
+    perunit.runpp(a, voltage_dependent_loads="pandapower")
+    perunit.runpp(b)
     assert np.allclose(a.res_bus.vm_pu, b.res_bus.vm_pu, rtol=0, atol=1e-12)
     with pytest.raises(ValueError, match="voltage_dependent_loads has to be"):
         perunit.runpp(feeder(), voltage_dependent_loads="physical")
