@@ -6,7 +6,7 @@
 [English](README.md) | 简体中文
 
 > **状态：pre-alpha，五个里程碑中的 M0、M1 已完成。** `perunit.runpp(net)` 已能对 pandapower
-> 网络做交流潮流并写回 pandapower 的结果表，覆盖线路、双绕组变压器、负荷、发电机、
+> 网络做交流潮流并写回 pandapower 的结果表，覆盖线路、双绕组变压器、负荷、静态发电机（sgen）、发电机、
 > 外部电网和并联元件；每次提交都与 pandapower 对拍。开关、多电气岛和三绕组变压器
 > 属于下一个里程碑。目前尚未发布到 crates.io 或 PyPI。
 

@@ -125,7 +125,7 @@ fn values_arrive_as_pandapower_has_them() {
     assert!(net.trafos.tap_min[0].is_nan());
     assert_eq!(
         (net.shunts.bus[0], net.shunts.q_mvar[0], net.shunts.step[0]),
-        (4, 40.0, 1)
+        (4, 40.0, 1.0)
     );
 
     let (net, _) = read_file(

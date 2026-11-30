@@ -4,7 +4,10 @@ Status as of **2026-11-30**: M0 and M1 are complete and await the project
 lead's review and merge, as does the first prototype of the exploration line.
 Three branches, each building on the one before: `m0-foundation`,
 `exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
-holds only the repository's initial commit. M2 has not started.
+holds only the repository's initial commit. M2 has not started. The M1 code
+has been through an independent review; its findings are fixed on
+`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). Next: the
+prototype of direction 4.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -14,7 +17,7 @@ at the end of every working session.
 | | Milestone | Acceptance | Status |
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
-| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9 |
+| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
@@ -84,13 +87,18 @@ Risks known today:
 ### Carried over from M1
 
 - Switches, bus fusion, more than one island, `mv_oberrhein` end to end.
-- Voltage-dependent loads, reactive limits, three-winding transformers,
-  phase-shifting tap changers; pandapower's rule for several generators at
-  one bus.
+- Voltage-dependent loads, enforced reactive limits, three-winding
+  transformers, phase-shifting tap changers, characteristic tables for tap
+  positions and shunt steps, a second tap changer, `net.user_pf_options`:
+  all refused by name today.
 - A damped Newton step and a continuation in the load level in the solve
   layer.
 - A MATPOWER reader, checked against MATPOWER's model.
-- An independent review of the M1 code (see the M1 report).
+- ~~An independent review of the M1 code~~ **done 2026-11-30**: three
+  reviewers, 14 groups of findings, all reproduced, fixed or listed as left
+  on purpose in the M1 report.
+- A notice when a network carries a negative `i0_percent` (proposed, not
+  decided).
 
 ### Carried over from M0
 
@@ -153,8 +161,8 @@ Taken by the project lead on 2026-11-30:
   ([M1 report](reports/M1.md)).
 - The table of pandapower's library networks against the MATPOWER originals
   is not passed on to pandapower's maintainers for now.
-- Order of work: an independent review of the M1 code, then the prototype of
-  direction 4.
+- Order of work: an independent review of the M1 code (done), then the
+  prototype of direction 4 (next).
 
 Still open:
 

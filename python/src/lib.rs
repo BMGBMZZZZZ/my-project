@@ -8,7 +8,9 @@ use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
-use perunit::compile::{CompileError, CompileOptions, NoLoadCurrent, compile_with, results};
+use perunit::compile::{
+    CompileError, CompileOptions, NoLoadCurrent, RESULT_TABLES, compile_with, results,
+};
 use perunit::model::{
     Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Line, Load, Network, Sgen, Shunt, Table, Trafo,
 };
@@ -249,6 +251,19 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     Ok(schema)
 }
 
+/// result_schema()
+///
+/// The result tables perunit writes: `[(table, element table, [column])]`.
+#[pyfunction]
+fn result_schema(py: Python<'_>) -> PyResult<Bound<'_, PyList>> {
+    PyList::new(
+        py,
+        RESULT_TABLES
+            .iter()
+            .map(|(table, element, columns)| (*table, *element, columns.to_vec())),
+    )
+}
+
 /// What can go wrong between the tables and the voltages.
 enum RunError {
     Compile(CompileError),
@@ -389,6 +404,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?;
     module.add_function(wrap_pyfunction!(newton_pf, module)?)?;
     module.add_function(wrap_pyfunction!(schema, module)?)?;
+    module.add_function(wrap_pyfunction!(result_schema, module)?)?;
     module.add_function(wrap_pyfunction!(run_network, module)?)?;
     Ok(())
 }

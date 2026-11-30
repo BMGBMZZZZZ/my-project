@@ -78,8 +78,10 @@ this ADR:
   (`tests/compile_conformance.rs`, `tests/results_conformance.rs`) build a
   `PfProblem` and a `DcProblem` from six pandapower networks and get
   pandapower's result tables.
-- The dependency graph enforces the boundary: `perunit-solve` depends on
-  `perunit-numeric` only (`cargo tree -p perunit-solve`).
+- The dependency graph enforces the boundary: of the crates of this
+  workspace, `perunit-solve` depends on `perunit-numeric` only
+  (`cargo tree -p perunit-solve`); outside the workspace it depends on its
+  linear algebra (faer, optionally KLU).
 - The Python kernel entry point `perunit.newton_pf` is the same contract seen
   from Python: pandapower's own kernel inputs fit it without conversion.
 

@@ -16,8 +16,8 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use perunit_model::{
-    Bus, Column, ColumnKind, ColumnSpec, ExtGrid, Gen, Line, Load, Network, Sgen, Shunt, Table,
-    TableError, Trafo,
+    Bus, Column, ColumnKind, ColumnSpec, ExtGrid, Fill, Gen, Line, Load, Network, Sgen, Shunt,
+    Table, TableError, Trafo,
 };
 use serde_json::{Map, Value};
 
@@ -58,6 +58,17 @@ const NOT_NEEDED: &[&str] = &[
     "group",
 ];
 
+/// Column names of earlier format versions that pandapower renames when it
+/// loads a file: table, old name. A file that still carries one is refused,
+/// because the column would otherwise count as absent.
+const RENAMED_COLUMNS: &[(&str, &str)] = &[
+    ("line", "imax_ka"),
+    ("load", "const_z_percent"),
+    ("load", "const_i_percent"),
+    ("gen", "qmin_mvar"),
+    ("gen", "qmax_mvar"),
+];
+
 /// A table and how many of its rows count.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableRows {
@@ -90,21 +101,32 @@ pub struct LoadReport {
     /// perunit does not model. A power flow on the network that was read
     /// would not be a power flow on the network in the file.
     pub unsupported: Vec<TableRows>,
-    /// Tables with rows that this reader does not know at all.
+    /// Tables that this reader does not know at all: those with rows, and,
+    /// with a row count of 0, those it could not take apart.
     pub unknown: Vec<TableRows>,
+    /// The names of the power-flow options stored in the file
+    /// (`net.user_pf_options`). `pandapower.runpp` applies them; perunit
+    /// does not read them.
+    pub stored_options: Vec<String>,
     /// Columns of the tables that were read which were not: table, columns.
     pub ignored_columns: Vec<(&'static str, Vec<String>)>,
 }
 
 impl LoadReport {
-    /// An error that names the tables perunit cannot model, if there are any.
+    /// An error that names what stands between the network that was read
+    /// and the network in the file, if anything does: tables perunit cannot
+    /// model, stored power-flow options.
     pub fn check_supported(&self) -> Result<(), ReadError> {
-        if self.unsupported.is_empty() {
-            Ok(())
-        } else {
+        if !self.unsupported.is_empty() {
             Err(ReadError::Unsupported {
                 tables: self.unsupported.clone(),
             })
+        } else if !self.stored_options.is_empty() {
+            Err(ReadError::StoredOptions {
+                options: self.stored_options.clone(),
+            })
+        } else {
+            Ok(())
         }
     }
 }
@@ -157,6 +179,18 @@ pub enum ReadError {
     },
     /// The tables are well stored and not well formed.
     Invalid(TableError),
+    /// A table carries a column under the name an earlier format version gave it.
+    RenamedColumn {
+        /// The table.
+        table: &'static str,
+        /// The old name of the column.
+        column: &'static str,
+    },
+    /// The file stores power-flow options that perunit does not read.
+    StoredOptions {
+        /// The names of the options.
+        options: Vec<String>,
+    },
     /// The file has elements that perunit does not model.
     Unsupported {
         /// The tables and their rows.
@@ -194,6 +228,17 @@ impl fmt::Display for ReadError {
                 )
             }
             ReadError::Invalid(source) => write!(f, "{source}"),
+            ReadError::RenamedColumn { table, column } => write!(
+                f,
+                "table {table} has the column {column}, a name from an earlier format version; \
+                 load and save the file with pandapower 3 to convert it"
+            ),
+            ReadError::StoredOptions { options } => write!(
+                f,
+                "the file stores power-flow options (user_pf_options: {}), which pandapower.runpp \
+                 would apply and perunit does not read",
+                options.join(", ")
+            ),
             ReadError::Unsupported { tables } => {
                 let names: Vec<String> = tables.iter().map(TableRows::to_string).collect();
                 write!(
@@ -268,8 +313,8 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
     };
     let net = Network {
         name: tables.get("name").and_then(text_of).flatten(),
-        f_hz: tables.get("f_hz").and_then(Value::as_f64).unwrap_or(50.0),
-        sn_mva: tables.get("sn_mva").and_then(Value::as_f64).unwrap_or(1.0),
+        f_hz: scalar(tables, "f_hz", 50.0)?,
+        sn_mva: scalar(tables, "sn_mva", 1.0)?,
         buses: table::<Bus>(tables, &mut report)?,
         lines: table::<Line>(tables, &mut report)?,
         trafos: table::<Trafo>(tables, &mut report)?,
@@ -298,15 +343,31 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         {
             continue;
         }
-        let Some(rows) = rows_in_service(name, value)? else {
-            continue;
+        let known = NOT_MODELLED.contains(&name.as_str());
+        let rows = match rows_in_service(name, value) {
+            Ok(Some(rows)) => rows,
+            Ok(None) if name == "user_pf_options" => {
+                report.stored_options = stored_options(value);
+                continue;
+            }
+            Ok(None) => continue,
+            // A table this reader does not know may be stored in a way it
+            // does not know either; that is noted, not an error.
+            Err(_) if !known => {
+                report.unknown.push(TableRows {
+                    table: name.clone(),
+                    rows: 0,
+                });
+                continue;
+            }
+            Err(error) => return Err(error),
         };
         if rows > 0 {
             let entry = TableRows {
                 table: name.clone(),
                 rows,
             };
-            if NOT_MODELLED.contains(&name.as_str()) {
+            if known {
                 report.unsupported.push(entry)
             } else {
                 report.unknown.push(entry)
@@ -314,6 +375,27 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         }
     }
     Ok((net, report))
+}
+
+/// A number of the network as a whole; `default` if the file does not carry it.
+fn scalar(tables: &Map<String, Value>, name: &str, default: f64) -> Result<f64, ReadError> {
+    match tables.get(name) {
+        None => Ok(default),
+        Some(value) => value
+            .as_f64()
+            .ok_or_else(|| ReadError::NotANetwork(format!("its {name} is {value}, not a number"))),
+    }
+}
+
+/// The names of the options stored under `user_pf_options`.
+fn stored_options(value: &Value) -> Vec<String> {
+    let inner = value.get("_object").unwrap_or(value);
+    let mut names: Vec<String> = inner
+        .as_object()
+        .map(|options| options.keys().cloned().collect())
+        .unwrap_or_default();
+    names.sort();
+    names
 }
 
 /// A data frame, taken apart.
@@ -418,6 +500,17 @@ fn table<T: Table>(tables: &Map<String, Value>, report: &mut LoadReport) -> Resu
         problem: "it is not a data frame".to_owned(),
     })?;
 
+    for &(_, column) in RENAMED_COLUMNS
+        .iter()
+        .filter(|(table, _)| *table == T::NAME)
+    {
+        if frame.columns.iter().any(|name| name == column) {
+            return Err(ReadError::RenamedColumn {
+                table: T::NAME,
+                column,
+            });
+        }
+    }
     let mut index = Vec::with_capacity(frame.index.len());
     for label in &frame.index {
         index.push(integer_of(label).ok_or_else(|| ReadError::Malformed {
@@ -483,7 +576,11 @@ fn column<T: Table>(
         ),
         ColumnKind::Bool => Column::Bool(
             cells
-                .map(|(row, cell)| flag_of(cell).ok_or_else(|| wrong(row)))
+                .map(|(row, cell)| match cell {
+                    // A flag that switches something on and is not given is off.
+                    Value::Null if spec.fill == Fill::Bool(false) => Ok(false),
+                    cell => flag_of(cell).ok_or_else(|| wrong(row)),
+                })
                 .collect::<Result<_, _>>()?,
         ),
         ColumnKind::Text => Column::Text(
@@ -678,7 +775,7 @@ mod tests {
                 net.shunts.step[0],
                 net.shunts.in_service[0]
             ),
-            (4, 1, true)
+            (4, 1.0, true)
         );
         assert_eq!(net.shunts.p_mw, [0.0]);
         assert!(net.shunts.vn_kv[0].is_nan());
@@ -686,13 +783,73 @@ mod tests {
         let shunts = frame_of(
             &["bus", "q_mvar", "step"],
             json!([0]),
-            json!([[4, -19.0, 1.5]]),
+            json!([[4.5, -19.0, 1.5]]),
         );
         let error = read_str(&file(json!({"shunt": shunts}))).unwrap_err();
         assert_eq!(
             error.to_string(),
-            "shunt[0].step is 1.5; the column holds an integer"
+            "shunt[0].bus is 4.5; the column holds an integer"
         );
+    }
+
+    #[test]
+    fn what_would_be_read_differently_than_pandapower_reads_it_is_refused() {
+        // A column name of an earlier format version, which pandapower renames on loading.
+        let loads = frame_of(
+            &["bus", "p_mw", "q_mvar", "const_z_percent"],
+            json!([0]),
+            json!([[1, 1.0, 0.0, 30.0]]),
+        );
+        assert_eq!(
+            read_str(&file(json!({"load": loads})))
+                .unwrap_err()
+                .to_string(),
+            "table load has the column const_z_percent, a name from an earlier format version; \
+             load and save the file with pandapower 3 to convert it"
+        );
+
+        // Options that pandapower.runpp would apply.
+        let (_, report) = read_str(&file(json!({
+            "user_pf_options": {"enforce_q_lims": true, "calculate_voltage_angles": false}
+        })))
+        .unwrap();
+        assert_eq!(
+            report.check_supported().unwrap_err().to_string(),
+            "the file stores power-flow options (user_pf_options: calculate_voltage_angles, enforce_q_lims), \
+             which pandapower.runpp would apply and perunit does not read"
+        );
+        let (_, report) = read_str(&file(json!({"user_pf_options": {}}))).unwrap();
+        assert!(report.check_supported().is_ok());
+
+        // A base that is there and is not a number.
+        let mut text: Value = serde_json::from_str(&file(json!({}))).unwrap();
+        text["_object"]["sn_mva"] = Value::Null;
+        assert_eq!(
+            read_str(&text.to_string()).unwrap_err().to_string(),
+            "not a pandapower network: its sn_mva is null, not a number"
+        );
+    }
+
+    #[test]
+    fn a_table_the_reader_does_not_know_and_cannot_take_apart_is_noted() {
+        let odd = json!({"_module": "pandas.core.frame", "_class": "DataFrame", "_object": "{}", "orient": "columns"});
+        let (_, report) = read_str(&file(json!({"profiles": odd.clone()}))).unwrap();
+        assert_eq!(report.unknown.len(), 1);
+        assert_eq!(
+            (report.unknown[0].table.as_str(), report.unknown[0].rows),
+            ("profiles", 0)
+        );
+        // In a table that enters the power flow the same is an error.
+        assert!(read_str(&file(json!({"switch": odd}))).is_err());
+
+        // A flag that switches something on and is not given is off.
+        let shunts = frame_of(
+            &["bus", "q_mvar", "step_dependency_table"],
+            json!([0]),
+            json!([[4, -19.0, null]]),
+        );
+        let (net, _) = read_str(&file(json!({"shunt": shunts}))).unwrap();
+        assert_eq!(net.shunts.step_dependency_table, [false]);
     }
 
     #[test]

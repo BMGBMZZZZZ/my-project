@@ -204,6 +204,18 @@ table! {
         parallel: Int = Fill::Int(1),
         /// Derating factor applied to `sn_mva`.
         df: Float = Fill::Float(1.0),
+        /// Share of the short-circuit resistance on the high-voltage side of
+        /// the magnetising branch.
+        leakage_resistance_ratio_hv: Float = Fill::Float(0.5),
+        /// Share of the short-circuit reactance on the high-voltage side of
+        /// the magnetising branch.
+        leakage_reactance_ratio_hv: Float = Fill::Float(0.5),
+        /// Whether impedance and ratio come from a characteristic table per tap position.
+        tap_dependency_table: Bool = Fill::Bool(false),
+        /// Tap position of a second tap changer; NaN without one.
+        tap2_pos: Float = Fill::Float(f64::NAN),
+        /// Neutral position of a second tap changer; NaN without one.
+        tap2_neutral: Float = Fill::Float(f64::NAN),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -268,6 +280,8 @@ table! {
         min_q_mvar: Float = Fill::Float(f64::NAN),
         /// Upper reactive power limit in Mvar; NaN if not given.
         max_q_mvar: Float = Fill::Float(f64::NAN),
+        /// Weight with which a slack generator shares the slack power of its bus.
+        slack_weight: Float = Fill::Float(0.0),
         /// Factor applied to the active power.
         scaling: Float = Fill::Float(1.0),
         /// Whether the generator is a reference for the voltage angle.
@@ -288,6 +302,8 @@ table! {
         vm_pu: Float = Fill::Required,
         /// Voltage angle in degrees.
         va_degree: Float = Fill::Float(0.0),
+        /// Weight with which the external grid shares the slack power of its bus.
+        slack_weight: Float = Fill::Float(1.0),
         /// Whether the external grid is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -306,8 +322,10 @@ table! {
         q_mvar: Float = Fill::Required,
         /// Voltage the powers refer to, in kV; NaN for the nominal voltage of the bus.
         vn_kv: Float = Fill::Float(f64::NAN),
-        /// Number of steps switched in.
-        step: Int = Fill::Int(1),
+        /// Number of steps switched in; pandapower allows fractions.
+        step: Float = Fill::Float(1.0),
+        /// Whether the powers per step come from a characteristic table.
+        step_dependency_table: Bool = Fill::Bool(false),
         /// Whether the shunt is in service.
         in_service: Bool = Fill::Bool(true),
     }

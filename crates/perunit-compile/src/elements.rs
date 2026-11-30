@@ -70,6 +70,15 @@ impl Rows<'_> {
         Ok((vn_kv, self.provenance.row_of_bus(bus)))
     }
 
+    /// A new row for the open end of a line at a bus that is out of service.
+    fn open_end(&mut self, bus: i64) -> usize {
+        let row = self.provenance.bus_of_row.len();
+        self.provenance.bus_of_row.push(bus);
+        self.provenance.at_row.push(Vec::new());
+        self.provenance.open_ends += 1;
+        row
+    }
+
     fn drop(&mut self, element: ElementRef, why: Dropped) {
         self.provenance.dropped.push((element, why));
     }
@@ -104,9 +113,17 @@ pub(crate) fn line(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Comp
         rows.drop(element, Dropped::OutOfService);
         return Ok(None);
     }
-    let (Some(from), Some(to)) = (from, to) else {
-        rows.drop(element, Dropped::BusOutOfService);
-        return Ok(None);
+    // A line between a bus in service and one out of service stays, as
+    // pandapower keeps it: energised from one side, open at the other. The
+    // open end gets a row of its own.
+    let (from, to) = match (from, to) {
+        (Some(from), Some(to)) => (from, to),
+        (Some(from), None) => (from, rows.open_end(lines.to_bus[i])),
+        (None, Some(to)) => (rows.open_end(lines.from_bus[i]), to),
+        (None, None) => {
+            rows.drop(element, Dropped::BusOutOfService);
+            return Ok(None);
+        }
     };
     let length = finite(lines.length_km[i], element, "length_km")?;
     let parallel = lines.parallel[i];
@@ -183,6 +200,18 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
         });
     }
     let parallel = parallel as f64;
+    if t.tap_dependency_table[i] {
+        return Err(CompileError::Unsupported {
+            element,
+            what: "a characteristic table for its tap positions (tap_dependency_table)",
+        });
+    }
+    if t.tap2_pos[i].is_finite() && t.tap2_pos[i] != t.tap2_neutral[i] {
+        return Err(CompileError::Unsupported {
+            element,
+            what: "a second tap changer away from its neutral position (tap2_pos)",
+        });
+    }
 
     // A ratio tap changer moves the rated voltage of the winding it sits on.
     // pandapower applies a tap changer only if `tap_changer_type` names one:
@@ -253,6 +282,18 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
     if z == Complex64::ZERO {
         return Err(CompileError::ZeroImpedance { element });
     }
+    // The shares of the short-circuit impedance on the high-voltage side of
+    // the magnetising branch; half of each unless the data says otherwise.
+    let share_r = finite(
+        t.leakage_resistance_ratio_hv[i],
+        element,
+        "leakage_resistance_ratio_hv",
+    )?;
+    let share_x = finite(
+        t.leakage_reactance_ratio_hv[i],
+        element,
+        "leakage_reactance_ratio_hv",
+    )?;
 
     // Magnetising branch from the no-load losses and the no-load current.
     let base_r = vn_lv_bus * vn_lv_bus / rows.net.sn_mva;
@@ -272,12 +313,13 @@ pub(crate) fn trafo(rows: &mut Rows<'_>, i: usize) -> Result<Option<Branch>, Com
     };
     let ym = Complex64::new(g, susceptance) * parallel / (vn_lv / vn_lv_rated).powi(2);
 
-    // T equivalent (half the series impedance on each side of the magnetising
+    // T equivalent (the series impedance on both sides of the magnetising
     // branch) as a pi section, by a star-delta transformation.
     let (ys, y_from, y_to) = if ym == Complex64::ZERO {
         (z.inv(), Complex64::ZERO, Complex64::ZERO)
     } else {
-        let (za, zb, zc) = (z * 0.5, z * 0.5, ym.inv());
+        let za = Complex64::new(z.re * share_r, z.im * share_x);
+        let (zb, zc) = (z - za, ym.inv());
         let sum = za * zb + za * zc + zb * zc;
         (zc / sum, zb / sum, za / sum)
     };
@@ -328,7 +370,14 @@ pub(crate) fn shunt(
             problem: "has to be positive",
         });
     }
-    let scale = shunts.step[i] as f64 * (vn_bus / vn).powi(2) / rows.net.sn_mva;
+    if shunts.step_dependency_table[i] {
+        return Err(CompileError::Unsupported {
+            element,
+            what: "a characteristic table for its steps (step_dependency_table)",
+        });
+    }
+    let step = finite(shunts.step[i], element, "step")?;
+    let scale = step * (vn_bus / vn).powi(2) / rows.net.sn_mva;
     let p = finite(shunts.p_mw[i], element, "p_mw")?;
     let q = finite(shunts.q_mvar[i], element, "q_mvar")?;
     rows.provenance.at_row[row].push(element);
@@ -417,6 +466,8 @@ pub(crate) fn setpoints(
     let mut v_start = vec![Complex64::ONE; n];
     // Who set the voltage of a row, and to what.
     let mut set_by: Vec<Option<(ElementRef, f64)>> = vec![None; n];
+    // Which external grid set the angle of a row, and to what, in degrees.
+    let mut angle_by: Vec<Option<(ElementRef, f64)>> = vec![None; n];
 
     let mut control = |rows: &Rows<'_>,
                        row: usize,
@@ -464,7 +515,19 @@ pub(crate) fn setpoints(
         let Some(row) = active(rows, element, grids.in_service[i], row) else {
             continue;
         };
-        let angle = finite(grids.va_degree[i], element, "va_degree")?.to_radians();
+        let degrees = finite(grids.va_degree[i], element, "va_degree")?;
+        match angle_by[row] {
+            Some((first, first_degrees)) if first_degrees != degrees => {
+                return Err(CompileError::ConflictingAngles {
+                    bus: rows.provenance.bus_of_row[row],
+                    first: (first, first_degrees),
+                    second: (element, degrees),
+                });
+            }
+            Some(_) => {}
+            None => angle_by[row] = Some((element, degrees)),
+        }
+        let angle = degrees.to_radians();
         control(
             rows,
             row,

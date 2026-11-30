@@ -67,6 +67,15 @@ pub enum CompileError {
         /// The other element and its setpoint in per unit.
         second: (ElementRef, f64),
     },
+    /// Two external grids at one bus ask for different voltage angles.
+    ConflictingAngles {
+        /// The label of the bus.
+        bus: i64,
+        /// One external grid and its angle in degrees.
+        first: (ElementRef, f64),
+        /// The other external grid and its angle in degrees.
+        second: (ElementRef, f64),
+    },
     /// No external grid and no slack generator is in service.
     NoReference,
     /// Buses that no line or transformer in service joins to a reference bus.
@@ -124,6 +133,11 @@ impl fmt::Display for CompileError {
             CompileError::ConflictingSetpoints { bus, first, second } => write!(
                 f,
                 "bus {bus} has two voltage setpoints: {} asks for {} p.u., {} for {} p.u.",
+                first.0, first.1, second.0, second.1
+            ),
+            CompileError::ConflictingAngles { bus, first, second } => write!(
+                f,
+                "bus {bus} has two voltage angles: {} asks for {} degrees, {} for {} degrees",
                 first.0, first.1, second.0, second.1
             ),
             CompileError::NoReference => {

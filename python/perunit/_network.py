@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import math
+import numbers
+import operator
 from typing import Any
 
 import numpy as np
@@ -14,31 +17,47 @@ class PowerFlowNotConverged(SolverError):
     """The Newton iteration did not reach the tolerance within the iteration limit."""
 
 
-def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iteration: int = 10, negative_i0: str = "pandapower") -> None:
+def runpp(
+    net: Any,
+    *,
+    init: str = "dc",
+    tolerance_mva: float = 1e-8,
+    max_iteration: int | str = 10,
+    negative_i0: str = "pandapower",
+) -> None:
     """Run an AC power flow on a pandapower network.
 
     Reads the element tables of ``net``, solves, and writes pandapower's
     result tables (``net.res_bus``, ``net.res_line``, ...) back into it, as
-    ``pandapower.runpp`` does. ``net.converged`` says whether it worked.
+    ``pandapower.runpp`` does. ``net.converged`` says whether it worked. If it
+    did not, for whatever reason, the result tables are set to NaN, so that
+    no result of an earlier run is left standing.
 
     What is covered: buses, lines, two-winding transformers with ratio tap
-    changers, loads, static generators, generators, external grids and
-    shunts, in one connected network. Anything else in the network raises
-    :class:`NetworkError` with the name of the table or element; nothing is
-    left out silently.
+    changers, constant-power loads, static generators, generators without
+    enforced reactive limits, external grids and shunts, in one connected
+    network without switches. Anything else that takes part in pandapower's
+    power flow raises :class:`NetworkError` with the name of the table or
+    element: other element tables with rows in service, characteristic
+    tables for tap positions or shunt steps, a second tap changer, options
+    stored in ``net.user_pf_options``. Columns that pandapower's power flow
+    does not read (names, geodata, types, cost and limit data) are not read
+    here either.
 
     Parameters
     ----------
     net
         A ``pandapowerNet``. Only its tables are read; no pandapower code runs.
     init
-        ``"dc"`` (start from a DC power flow, pandapower's default) or
-        ``"flat"``.
+        ``"dc"``: start from a DC power flow. ``"flat"``: start from the
+        setpoints and the reference angle. ``"auto"``, pandapower's default,
+        is taken as ``"dc"``, which is what pandapower makes of it when it
+        calculates voltage angles.
     tolerance_mva
         Stop when the largest power mismatch, in per-unit of ``net.sn_mva``,
         is below this. pandapower applies the number in the same way.
     max_iteration
-        Largest number of Newton steps.
+        Largest number of Newton steps; pandapower's ``"auto"`` is 10 here.
     negative_i0
         How a negative ``trafo.i0_percent`` is read. ``"pandapower"`` (the
         default): as pandapower does, the sign is not applied and the
@@ -52,6 +71,8 @@ def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iterat
     NetworkError
         The network cannot be turned into a power-flow problem. A subclass of
         ``ValueError``.
+    ValueError, TypeError
+        An option has a value it cannot take. The network is left as it was.
     PowerFlowNotConverged
         The iteration did not converge. A subclass of :class:`SolverError`.
     SolverError
@@ -59,8 +80,66 @@ def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iterat
     """
     import pandas as pd
 
+    if init == "auto":
+        init = "dc"
+    if init not in ("dc", "flat"):
+        raise ValueError(f'init has to be "dc", "flat" or "auto", not {init!r}')
     if negative_i0 not in ("pandapower", "capacitive"):
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
+    if isinstance(tolerance_mva, bool) or not isinstance(tolerance_mva, numbers.Real):
+        raise TypeError(f"tolerance_mva has to be a number, not {tolerance_mva!r}")
+    if not (math.isfinite(tolerance_mva) and tolerance_mva > 0):
+        raise ValueError(f"tolerance_mva has to be a positive number, not {tolerance_mva!r}")
+    if max_iteration == "auto":
+        max_iteration = 10
+    try:
+        max_iteration = operator.index(max_iteration)
+    except TypeError:
+        raise TypeError(f'max_iteration has to be an integer or "auto", not {max_iteration!r}') from None
+    if not 1 <= max_iteration <= 1_000_000:
+        raise ValueError(f"max_iteration has to be between 1 and 1000000, not {max_iteration}")
+
+    try:
+        _refuse_what_is_not_modelled(net)
+        out = _native.run_network(
+            _tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), init, float(tolerance_mva), max_iteration, negative_i0 == "capacitive"
+        )
+        if not out["converged"]:
+            raise PowerFlowNotConverged(
+                f"the power flow did not converge within {max_iteration} Newton steps; "
+                f"largest mismatch {out['mismatch_pu']:.3g} p.u."
+            )
+    except Exception:
+        _forget_results(net)
+        raise
+    for name, table in out["tables"].items():
+        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
+    _blank_results_of_other_tables(net)
+    net["converged"] = True
+
+
+def _has(net: Any, name: str) -> bool:
+    try:
+        return name in net
+    except TypeError:
+        return False
+
+
+def _base(net: Any, name: str) -> float:
+    """``net.sn_mva`` or ``net.f_hz`` as a number."""
+    if not _has(net, name):
+        raise NetworkError(f"the network has no {name}")
+    value = net[name]
+    if isinstance(value, bool) or not isinstance(value, numbers.Real):
+        raise NetworkError(f"the network's {name} is {value!r}, not a number")
+    return float(value)
+
+
+def _refuse_what_is_not_modelled(net: Any) -> None:
+    import pandas as pd
+
+    if not _has(net, "bus"):
+        raise NetworkError("this is not a pandapower network: it has no bus table")
     unsupported = []
     for name in _native.NOT_MODELLED:
         table = net[name] if name in net else None
@@ -70,25 +149,51 @@ def runpp(net: Any, *, init: str = "dc", tolerance_mva: float = 1e-8, max_iterat
                 unsupported.append(f"{name} ({rows} {'row' if rows == 1 else 'rows'})")
     if unsupported:
         raise NetworkError("the network has elements that perunit does not model yet: " + ", ".join(unsupported))
+    stored = net["user_pf_options"] if "user_pf_options" in net else None
+    if stored:
+        raise NetworkError(
+            "net.user_pf_options stores power-flow options ("
+            + ", ".join(sorted(map(str, stored)))
+            + "), which pandapower.runpp would apply and perunit does not read; "
+            "empty it and pass what perunit.runpp takes as arguments"
+        )
+
+
+def _forget_results(net: Any) -> None:
+    """After a failure: no result of an earlier run is left standing."""
+    import pandas as pd
 
     try:
-        out = _native.run_network(_tables(net), float(net["f_hz"]), float(net["sn_mva"]), init, float(tolerance_mva), int(max_iteration), negative_i0 == "capacitive")
-    except Exception:
         net["converged"] = False
-        raise
-    if not out["converged"]:
-        net["converged"] = False
-        raise PowerFlowNotConverged(
-            f"the power flow did not converge within {max_iteration} Newton steps; "
-            f"largest mismatch {out['mismatch_pu']:.3g} p.u."
-        )
-    for name, table in out["tables"].items():
-        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
-    net["converged"] = True
+        for name, element, columns in _native.result_schema():
+            frame = net[element] if element in net else None
+            if isinstance(frame, pd.DataFrame):
+                net[name] = pd.DataFrame(np.nan, index=frame.index.copy(), columns=columns)
+        _blank_results_of_other_tables(net)
+    except Exception:  # the failure that brought us here is the one to report
+        pass
+
+
+def _blank_results_of_other_tables(net: Any) -> None:
+    """Result tables of elements perunit does not model: pandapower left them
+    there, and every row of such an element is out of service or we would not
+    be here. They are set to NaN rather than left to look like results."""
+    import pandas as pd
+
+    for element in _native.NOT_MODELLED:
+        name = f"res_{element}"
+        result = net[name] if name in net else None
+        frame = net[element] if element in net else None
+        if isinstance(result, pd.DataFrame) and isinstance(frame, pd.DataFrame) and (len(result) or len(frame)):
+            net[name] = pd.DataFrame(np.nan, index=frame.index.copy(), columns=result.columns)
 
 
 def _tables(net: Any) -> dict[str, dict[str, Any]]:
-    """The tables and columns perunit reads, as arrays of the types it expects."""
+    """The tables and columns perunit reads, as arrays of the types it expects.
+
+    Values are converted only where nothing is lost: text in a numeric
+    column, a fraction where a row label or a count belongs, text where a
+    flag belongs are errors that name the column."""
     import pandas as pd
 
     tables: dict[str, dict[str, Any]] = {}
@@ -96,21 +201,70 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
         if name not in net:
             continue
         frame = net[name]
-        if not pd.api.types.is_integer_dtype(frame.index.dtype):
+        if not isinstance(frame, pd.DataFrame):
+            raise NetworkError(f"net.{name} is not a table (a pandas DataFrame)")
+        if not frame.columns.is_unique:
+            raise NetworkError(f"table {name} has the column {frame.columns[frame.columns.duplicated()][0]!r} more than once")
+        if not pd.api.types.is_integer_dtype(frame.index.dtype) or isinstance(frame.index, pd.MultiIndex):
             raise NetworkError(f"the row labels of table {name} are not integers")
+        if len(frame) and int(frame.index.max()) > np.iinfo(np.int64).max:
+            raise NetworkError(f"table {name} has a row label too large for a 64-bit integer")
         entry: dict[str, Any] = {"index": np.ascontiguousarray(frame.index.to_numpy(dtype=np.int64))}
-        for column, kind, _required in columns:
+
+        def shown(value: Any) -> str:
+            return repr(value.item() if isinstance(value, np.generic) else value)
+
+        def bad(column: str, mask: Any, problem: str) -> NetworkError:
+            label = frame.index[np.asarray(mask, dtype=bool)][0]
+            return NetworkError(f"{name}[{label}].{column} {problem}")
+
+        for column, kind, required in columns:
             if column not in frame.columns:
                 continue
             values = frame[column]
-            if kind == "float":
-                entry[column] = np.ascontiguousarray(pd.to_numeric(values, errors="coerce").to_numpy(dtype=np.float64, na_value=np.nan))
-            elif kind == "text":
+            # The usual case first: a column that already has the right type.
+            dtype = values.dtype
+            if isinstance(dtype, np.dtype):
+                whole = dtype.kind == "i" or (dtype.kind == "u" and dtype.itemsize < 8)
+                if (kind == "bool" and dtype.kind == "b") or (kind == "int" and whole):
+                    entry[column] = np.ascontiguousarray(values.to_numpy(), dtype=np.bool_ if kind == "bool" else np.int64)
+                    continue
+                if kind == "float" and dtype.kind in "fiu":
+                    entry[column] = np.ascontiguousarray(values.to_numpy(), dtype=np.float64)
+                    continue
+            if kind == "text":
                 entry[column] = [None if pd.isna(value) else str(value) for value in values]
-            else:
-                missing = values.isna()
+                continue
+            if kind == "bool":
+                missing = values.isna().to_numpy()
                 if missing.any():
-                    raise NetworkError(f"{name}[{frame.index[missing.to_numpy()][0]}].{column} has no value")
-                entry[column] = np.ascontiguousarray(values.to_numpy(dtype=np.int64 if kind == "int" else np.bool_))
+                    if required or column == "in_service":
+                        raise bad(column, missing, "has no value")
+                    values = values.astype(object).where(~missing, False)  # a flag that is not given is off
+                if values.dtype == object:
+                    flags = values.map(lambda value: isinstance(value, (bool, np.bool_)))
+                    if not flags.all():
+                        raise bad(column, ~flags.to_numpy(), f"is {shown(values[~flags].iloc[0])}; the column holds True or False")
+                elif not (pd.api.types.is_bool_dtype(values.dtype) or pd.api.types.is_numeric_dtype(values.dtype)):
+                    raise NetworkError(f"column {name}.{column} holds {values.dtype}, not True or False")
+                entry[column] = np.ascontiguousarray(values.to_numpy(dtype=np.bool_))
+                continue
+            numbers_ = pd.to_numeric(values, errors="coerce")
+            lost = (numbers_.isna() & ~values.isna()).to_numpy()
+            if lost.any() or pd.api.types.is_bool_dtype(values.dtype):
+                mask = lost if lost.any() else np.ones(len(values), dtype=bool)
+                raise bad(column, mask, f"is {shown(values[mask].iloc[0])}, not a number")
+            array = numbers_.to_numpy(dtype=np.float64, na_value=np.nan)
+            if kind == "float":
+                entry[column] = np.ascontiguousarray(array)
+                continue
+            missing = np.isnan(array)
+            if missing.any():
+                raise bad(column, missing, "has no value")
+            fraction = (array != np.floor(array)) | (np.abs(array) > 9.0e15)
+            if fraction.any():
+                raise bad(column, fraction, f"is {shown(values[fraction].iloc[0])}, not an integer")
+            exact = values if pd.api.types.is_integer_dtype(values.dtype) else array
+            entry[column] = np.ascontiguousarray(np.asarray(exact).astype(np.int64))
         tables[name] = entry
     return tables

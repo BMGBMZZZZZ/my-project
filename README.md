@@ -8,8 +8,8 @@ English | [简体中文](README.zh-CN.md)
 
 > **Status: pre-alpha, milestones M0 and M1 of 5 done.** `perunit.runpp(net)` runs
 > an AC power flow on a pandapower network and writes pandapower's result
-> tables, for networks of lines, two-winding transformers, loads, generators,
-> external grids and shunts. It is checked against pandapower on every commit.
+> tables, for networks of lines, two-winding transformers, loads, static
+> generators, generators, external grids and shunts. It is checked against pandapower on every commit.
 > Switches, more than one island and three-winding transformers are the next
 > milestone. Nothing is published on crates.io or PyPI yet.
 

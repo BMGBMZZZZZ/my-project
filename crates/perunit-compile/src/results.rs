@@ -11,8 +11,61 @@ use perunit_numeric::{BusType, Complex64};
 
 use crate::{Branch, Compiled};
 
-/// A result table: row labels and named columns of numbers. Rows of elements
-/// that are not part of the problem hold NaN.
+/// The result tables perunit writes, in pandapower's order: the name of the
+/// table, the element table whose rows it has, and its columns.
+pub const RESULT_TABLES: [(&str, &str, &[&str]); 8] = [
+    ("res_bus", "bus", &["vm_pu", "va_degree", "p_mw", "q_mvar"]),
+    (
+        "res_line",
+        "line",
+        &[
+            "p_from_mw",
+            "q_from_mvar",
+            "p_to_mw",
+            "q_to_mvar",
+            "pl_mw",
+            "ql_mvar",
+            "i_from_ka",
+            "i_to_ka",
+            "i_ka",
+            "vm_from_pu",
+            "va_from_degree",
+            "vm_to_pu",
+            "va_to_degree",
+            "loading_percent",
+        ],
+    ),
+    (
+        "res_trafo",
+        "trafo",
+        &[
+            "p_hv_mw",
+            "q_hv_mvar",
+            "p_lv_mw",
+            "q_lv_mvar",
+            "pl_mw",
+            "ql_mvar",
+            "i_hv_ka",
+            "i_lv_ka",
+            "vm_hv_pu",
+            "va_hv_degree",
+            "vm_lv_pu",
+            "va_lv_degree",
+            "loading_percent",
+        ],
+    ),
+    ("res_ext_grid", "ext_grid", &["p_mw", "q_mvar"]),
+    ("res_load", "load", &["p_mw", "q_mvar"]),
+    ("res_sgen", "sgen", &["p_mw", "q_mvar"]),
+    ("res_shunt", "shunt", &["p_mw", "q_mvar", "vm_pu"]),
+    ("res_gen", "gen", &["p_mw", "q_mvar", "va_degree", "vm_pu"]),
+];
+
+/// A result table: row labels and named columns of numbers.
+///
+/// Rows of elements that are not part of the problem hold what pandapower
+/// writes there: no power and no current, the voltage of a bus where the bus
+/// has one, NaN where it has none. Buses out of service hold NaN.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ResultTable {
     /// The name of the table, as in pandapower: `res_bus`, `res_line`, ...
@@ -23,7 +76,12 @@ pub struct ResultTable {
 }
 
 impl ResultTable {
-    fn new(name: &'static str, index: &[i64], columns: &[&'static str]) -> Self {
+    fn new(name: &'static str, index: &[i64]) -> Self {
+        let columns = RESULT_TABLES
+            .iter()
+            .find(|(table, _, _)| *table == name)
+            .expect("a result table perunit writes")
+            .2;
         Self {
             name,
             index: index.to_vec(),
@@ -131,7 +189,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     // Loads, static generators and shunts: given, or given at 1 p.u.
     let mut consumed = vec![Complex64::ZERO; n]; // loads less static generators
     let mut to_earth = vec![Complex64::ZERO; n]; // shunts at the voltage of the bus
-    let mut loads = ResultTable::new("res_load", &net.loads.index, &["p_mw", "q_mvar"]);
+    let mut loads = ResultTable::new("res_load", &net.loads.index);
     for i in 0..net.loads.len() {
         let s = Complex64::new(net.loads.p_mw[i], net.loads.q_mvar[i]) * net.loads.scaling[i];
         match row_of(net.loads.bus[i]).filter(|_| net.loads.in_service[i]) {
@@ -142,7 +200,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             None => loads.set(i, &[0.0, 0.0]),
         }
     }
-    let mut sgens = ResultTable::new("res_sgen", &net.sgens.index, &["p_mw", "q_mvar"]);
+    let mut sgens = ResultTable::new("res_sgen", &net.sgens.index);
     for i in 0..net.sgens.len() {
         let s = Complex64::new(net.sgens.p_mw[i], net.sgens.q_mvar[i]) * net.sgens.scaling[i];
         match row_of(net.sgens.bus[i]).filter(|_| net.sgens.in_service[i]) {
@@ -153,9 +211,13 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             None => sgens.set(i, &[0.0, 0.0]),
         }
     }
-    let mut shunts = ResultTable::new("res_shunt", &net.shunts.index, &["p_mw", "q_mvar", "vm_pu"]);
+    let mut shunts = ResultTable::new("res_shunt", &net.shunts.index);
     for i in 0..net.shunts.len() {
-        let Some(row) = row_of(net.shunts.bus[i]).filter(|_| net.shunts.in_service[i]) else {
+        let at = row_of(net.shunts.bus[i]);
+        let Some(row) = at.filter(|_| net.shunts.in_service[i]) else {
+            // pandapower: the voltage of the bus for a shunt out of service,
+            // zero for a shunt at a bus out of service.
+            shunts.set(i, &[0.0, 0.0, at.map_or(0.0, |row| v[row].norm())]);
             continue;
         };
         let vn_bus = vn_of[&net.shunts.bus[i]];
@@ -165,67 +227,92 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             vn_bus
         };
         let s = Complex64::new(net.shunts.p_mw[i], net.shunts.q_mvar[i])
-            * (net.shunts.step[i] as f64 * (vn_bus / vn).powi(2) * v[row].norm_sqr());
+            * (net.shunts.step[i] * (vn_bus / vn).powi(2) * v[row].norm_sqr());
         to_earth[row] += s;
         shunts.set(i, &[s.re, s.im, v[row].norm()]);
     }
 
-    // Generators hold their active power; external grids and the reactive
-    // power of generators are what is left over at their bus. Several of a
-    // kind at one bus share equally.
-    let mut gen_p = vec![0.0; n];
-    let (mut gens_at, mut grids_at) = (vec![0usize; n], vec![0usize; n]);
-    for i in 0..net.gens.len() {
-        if let Some(row) = row_of(net.gens.bus[i]).filter(|_| net.gens.in_service[i]) {
-            gen_p[row] += net.gens.p_mw[i] * net.gens.scaling[i];
-            gens_at[row] += 1;
-        }
-    }
+    // External grids and generators: what they feed in together at a row is
+    // what the network takes there plus what loads consume there. How that
+    // is shared between several of them follows pandapower.
+    let mut machines: Vec<Vec<Machine>> = vec![Vec::new(); n];
     for i in 0..net.ext_grids.len() {
         if let Some(row) = row_of(net.ext_grids.bus[i]).filter(|_| net.ext_grids.in_service[i]) {
-            grids_at[row] += 1;
+            machines[row].push(Machine {
+                table: Kind::ExtGrid,
+                position: i,
+                reference: true,
+                p_set: 0.0,
+                slack_weight: net.ext_grids.slack_weight[i],
+                // pandapower gives an external grid no reactive range.
+                q_range: (0.0, 0.0),
+                s: Complex64::ZERO,
+            });
         }
     }
-    let mut gens = ResultTable::new(
-        "res_gen",
-        &net.gens.index,
-        &["p_mw", "q_mvar", "va_degree", "vm_pu"],
-    );
     for i in 0..net.gens.len() {
-        let Some(row) = row_of(net.gens.bus[i]).filter(|_| net.gens.in_service[i]) else {
-            continue;
-        };
-        let left_over = injected[row] + consumed[row];
-        // At a reference bus the external grid takes what is left over.
-        let q = if compiled.problem.bus_types[row] == BusType::Ref && grids_at[row] > 0 {
-            0.0
-        } else {
-            left_over.im / gens_at[row] as f64
-        };
-        gens.set(
-            i,
-            &[
-                net.gens.p_mw[i] * net.gens.scaling[i],
-                q,
-                v[row].arg().to_degrees(),
-                v[row].norm(),
-            ],
-        );
+        if let Some(row) = row_of(net.gens.bus[i]).filter(|_| net.gens.in_service[i]) {
+            let limit = |value: f64, default: f64, margin: f64| {
+                if value.is_finite() {
+                    value + margin
+                } else {
+                    default
+                }
+            };
+            machines[row].push(Machine {
+                table: Kind::Gen,
+                position: i,
+                reference: net.gens.slack[i],
+                p_set: net.gens.p_mw[i] * net.gens.scaling[i],
+                slack_weight: net.gens.slack_weight[i],
+                q_range: (
+                    limit(net.gens.min_q_mvar[i], -Q_LIMIT_DEFAULT, -Q_LIMIT_MARGIN),
+                    limit(net.gens.max_q_mvar[i], Q_LIMIT_DEFAULT, Q_LIMIT_MARGIN),
+                ),
+                s: Complex64::ZERO,
+            });
+        }
     }
-    let mut ext_grids = ResultTable::new("res_ext_grid", &net.ext_grids.index, &["p_mw", "q_mvar"]);
-    for i in 0..net.ext_grids.len() {
-        let Some(row) = row_of(net.ext_grids.bus[i]).filter(|_| net.ext_grids.in_service[i]) else {
+    let in_all: usize = machines.iter().map(Vec::len).sum();
+    for (row, at_row) in machines.iter_mut().enumerate() {
+        if at_row.is_empty() {
             continue;
-        };
-        let left_over = (injected[row] + consumed[row] - gen_p[row]) / grids_at[row] as f64;
-        ext_grids.set(i, &[left_over.re, left_over.im]);
+        }
+        let fed_in = injected[row] + consumed[row];
+        let is_reference = compiled.problem.bus_types[row] == BusType::Ref;
+        share(at_row, fed_in, is_reference, in_all == 1);
+    }
+    let mut gens = ResultTable::new("res_gen", &net.gens.index);
+    // pandapower writes zeros for a generator that does not take part.
+    for i in 0..net.gens.len() {
+        gens.set(i, &[0.0; 4]);
+    }
+    let mut ext_grids = ResultTable::new("res_ext_grid", &net.ext_grids.index);
+    // ... and for an external grid, unless none takes part: then it leaves NaN.
+    if machines.iter().flatten().any(|m| m.table == Kind::ExtGrid) {
+        for i in 0..net.ext_grids.len() {
+            ext_grids.set(i, &[0.0; 2]);
+        }
+    }
+    for (row, at_row) in machines.iter().enumerate() {
+        for machine in at_row {
+            if machine.table == Kind::ExtGrid {
+                ext_grids.set(machine.position, &[machine.s.re, machine.s.im]);
+            } else {
+                gens.set(
+                    machine.position,
+                    &[
+                        machine.s.re,
+                        machine.s.im,
+                        v[row].arg().to_degrees(),
+                        v[row].norm(),
+                    ],
+                );
+            }
+        }
     }
 
-    let mut buses = ResultTable::new(
-        "res_bus",
-        &net.buses.index,
-        &["vm_pu", "va_degree", "p_mw", "q_mvar"],
-    );
+    let mut buses = ResultTable::new("res_bus", &net.buses.index);
     for (i, &bus) in net.buses.index.iter().enumerate() {
         let Some(row) = row_of(bus) else { continue };
         let demand = to_earth[row] - injected[row];
@@ -240,7 +327,15 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         );
     }
 
-    // Branches.
+    // Branches. One that is not part of the problem carries nothing; what
+    // pandapower writes for its currents and voltages depends on whether the
+    // bus at that end has a voltage.
+    let voltage_of = |bus: i64| row_of(bus).map(|row| v[row]);
+    let idle = |voltage: Option<Complex64>| if voltage.is_some() { 0.0 } else { f64::NAN };
+    let polar = |voltage: Option<Complex64>| match voltage {
+        Some(voltage) => [voltage.norm(), voltage.arg().to_degrees()],
+        None => [f64::NAN; 2],
+    };
     let branch_of: HashMap<ElementRef, &Branch> = compiled
         .branches
         .iter()
@@ -262,28 +357,21 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         )
     };
     let sqrt3 = 3.0_f64.sqrt();
-    let mut lines = ResultTable::new(
-        "res_line",
-        &net.lines.index,
-        &[
-            "p_from_mw",
-            "q_from_mvar",
-            "p_to_mw",
-            "q_to_mvar",
-            "pl_mw",
-            "ql_mvar",
-            "i_from_ka",
-            "i_to_ka",
-            "i_ka",
-            "vm_from_pu",
-            "va_from_degree",
-            "vm_to_pu",
-            "va_to_degree",
-            "loading_percent",
-        ],
-    );
+    let mut lines = ResultTable::new("res_line", &net.lines.index);
     for (i, &index) in net.lines.index.iter().enumerate() {
         let Some(branch) = branch_of.get(&ElementRef::new(Kind::Line, index)) else {
+            let (from, to) = (
+                voltage_of(net.lines.from_bus[i]),
+                voltage_of(net.lines.to_bus[i]),
+            );
+            let i_ka = idle(from) + idle(to);
+            let rating = net.lines.max_i_ka[i] * net.lines.df[i] * net.lines.parallel[i] as f64;
+            let mut row = vec![0.0; 6];
+            row.extend([idle(from), idle(to), i_ka]);
+            row.extend(polar(from));
+            row.extend(polar(to));
+            row.push(i_ka / rating * 100.0);
+            lines.set(i, &row);
             continue;
         };
         let (vf, vt, i_from, i_to, s_from, s_to) = flow(branch);
@@ -311,27 +399,19 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             ],
         );
     }
-    let mut trafos = ResultTable::new(
-        "res_trafo",
-        &net.trafos.index,
-        &[
-            "p_hv_mw",
-            "q_hv_mvar",
-            "p_lv_mw",
-            "q_lv_mvar",
-            "pl_mw",
-            "ql_mvar",
-            "i_hv_ka",
-            "i_lv_ka",
-            "vm_hv_pu",
-            "va_hv_degree",
-            "vm_lv_pu",
-            "va_lv_degree",
-            "loading_percent",
-        ],
-    );
+    let mut trafos = ResultTable::new("res_trafo", &net.trafos.index);
     for (i, &index) in net.trafos.index.iter().enumerate() {
         let Some(branch) = branch_of.get(&ElementRef::new(Kind::Trafo, index)) else {
+            let (hv, lv) = (
+                voltage_of(net.trafos.hv_bus[i]),
+                voltage_of(net.trafos.lv_bus[i]),
+            );
+            let mut row = vec![0.0; 6];
+            row.extend([idle(hv), idle(lv)]);
+            row.extend(polar(hv));
+            row.extend(polar(lv));
+            row.push(idle(hv) + idle(lv));
+            trafos.set(i, &row);
             continue;
         };
         let (vf, vt, i_from, i_to, s_from, s_to) = flow(branch);
@@ -371,5 +451,85 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         loads,
         sgens,
         shunts,
+    }
+}
+
+/// The reactive limits pandapower gives a generator without limits, in Mvar.
+const Q_LIMIT_DEFAULT: f64 = 1e9;
+/// What pandapower widens given reactive limits by, in Mvar.
+const Q_LIMIT_MARGIN: f64 = 1e-10;
+
+/// An external grid or a generator that takes part, and what it feeds in.
+#[derive(Debug, Clone)]
+struct Machine {
+    table: Kind,
+    /// Position in its table.
+    position: usize,
+    /// Whether it balances the active power: an external grid or a slack generator.
+    reference: bool,
+    /// Scheduled active power in MW; 0 for an external grid.
+    p_set: f64,
+    slack_weight: f64,
+    /// Lower and upper reactive limit in Mvar.
+    q_range: (f64, f64),
+    /// The result, in MVA.
+    s: Complex64,
+}
+
+/// Shares what the machines of one row feed in together between them, the way
+/// pandapower does.
+///
+/// Active power: a generator holds its schedule; at a reference bus the
+/// external grids and slack generators take the rest, by their slack weights
+/// if these add up to something, equally otherwise. Reactive power: in
+/// proportion to the reactive ranges, equally where all ranges are the same.
+/// A generator without limits has a range of 2e9 Mvar, so one with limits
+/// next to one without takes next to nothing: that is pandapower's result too.
+fn share(machines: &mut [Machine], fed_in: Complex64, is_reference: bool, alone_in_network: bool) {
+    let count = machines.len() as f64;
+
+    for machine in machines.iter_mut() {
+        machine.s.re = machine.p_set;
+    }
+    if is_reference {
+        if machines.len() == 1 {
+            machines[0].s.re = fed_in.re;
+        } else {
+            let scheduled: f64 = machines
+                .iter()
+                .filter(|m| !m.reference)
+                .map(|m| m.p_set)
+                .sum();
+            let rest = fed_in.re - scheduled;
+            let balancing = machines.iter().filter(|m| m.reference);
+            let (weights, held, n_balancing) = balancing.fold((0.0, 0.0, 0.0), |sum, m| {
+                (sum.0 + m.slack_weight, sum.1 + m.p_set, sum.2 + 1.0)
+            });
+            for machine in machines.iter_mut().filter(|m| m.reference) {
+                machine.s.re = if weights > 0.0 {
+                    machine.p_set + (rest - held) * machine.slack_weight / weights
+                } else {
+                    rest / n_balancing
+                };
+            }
+        }
+    }
+
+    let (lowest, highest) = machines.iter().fold((0.0, 0.0), |sum, m| {
+        (sum.0 + m.q_range.0, sum.1 + m.q_range.1)
+    });
+    let same_range = machines.iter().all(|m| m.q_range == machines[0].q_range);
+    for machine in machines.iter_mut() {
+        machine.s.im = if alone_in_network {
+            fed_in.im
+        } else if same_range || lowest == highest {
+            fed_in.im / count
+        } else {
+            // low + (fed_in - lowest) * part, ordered so that limits of 1e9
+            // cancel before the result is added to them.
+            let (low, high) = machine.q_range;
+            let part = (high - low) / (highest - lowest);
+            (low - lowest * part) + fed_in.im * part
+        };
     }
 }
