@@ -25,6 +25,8 @@
 //! A Newton-Raphson power flow on a compiled problem:
 //!
 //! ```
+//! # #[cfg(any(feature = "faer", feature = "klu"))]
+//! # fn main() -> Result<(), perunit::solve::newton::NewtonError> {
 //! use perunit::numeric::{BusType, Complex64, CscMatrix, PfProblem};
 //! use perunit::solve::newton::{NewtonOptions, NewtonSolver};
 //!
@@ -42,7 +44,10 @@
 //! let report = solver.solve(&problem, &NewtonOptions::default())?;
 //! assert!(report.converged);
 //! println!("|V| at the load: {:.4} p.u.", solver.voltages()[1].norm());
-//! # Ok::<(), perunit::solve::newton::NewtonError>(())
+//! # Ok(())
+//! # }
+//! # #[cfg(not(any(feature = "faer", feature = "klu")))]
+//! # fn main() {}
 //! ```
 
 pub use perunit_batch as batch;

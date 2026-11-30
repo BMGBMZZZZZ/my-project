@@ -13,7 +13,7 @@ use std::alloc::{Layout, alloc, dealloc};
 use std::slice;
 
 use perunit::numeric::{BusType, Complex64, CscMatrix, PfProblem};
-use perunit::solve::newton::{NewtonOptions, NewtonSolver};
+use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonSolver};
 
 /// Alignment of every buffer handed out by [`pu_alloc`]: enough for `f64`.
 const ALIGN: usize = 8;
@@ -140,7 +140,11 @@ pub unsafe extern "C" fn pu_newton(
     };
     let mut solver: NewtonSolver = match NewtonSolver::new(&problem) {
         Ok(solver) => solver,
-        Err(perunit::solve::newton::NewtonError::Problem(_)) => return INVALID_INPUT,
+        Err(
+            NewtonError::Problem(_)
+            | NewtonError::IsolatedBus { .. }
+            | NewtonError::IslandWithoutReference { .. },
+        ) => return INVALID_INPUT,
         Err(_) => return SOLVER_ERROR,
     };
     let mut outcome = SOLVER_ERROR;

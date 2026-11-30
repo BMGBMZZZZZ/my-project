@@ -143,6 +143,7 @@ pub trait SparseLu: Sized {
     }
 }
 
+#[cfg(any(feature = "faer", feature = "klu"))]
 fn check_pattern(pattern: Pattern<'_>) -> Result<(), LinearError> {
     let Pattern {
         n,
@@ -165,7 +166,7 @@ fn check_pattern(pattern: Pattern<'_>) -> Result<(), LinearError> {
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(feature = "faer", feature = "klu")))]
 pub(crate) mod testing {
     //! Checks every backend has to pass.
 

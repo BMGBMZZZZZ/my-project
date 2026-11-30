@@ -4,6 +4,7 @@
 //! Newton kernel, the start vector it used and the voltages it got back. Here
 //! our kernel solves the same problem from the same start with the same
 //! stopping rule; the voltages have to agree.
+#![cfg(any(feature = "faer", feature = "klu"))]
 
 use perunit_solve::linear::SparseLu;
 use perunit_solve::newton::{NewtonOptions, NewtonSolver};
@@ -37,8 +38,11 @@ fn agrees_with_pandapower<L: SparseLu>() {
             deviation.vm_pu < 1e-8 && deviation.va_degree < 1e-6,
             "{context}: within tolerance but unexpectedly far from pandapower: {deviation:?}"
         );
-        // Same start, same rule: the step count may differ by one when the
-        // mismatch lands right at the tolerance, not by more.
+        // Same start, same rule, so the step count agrees unless the mismatch
+        // lands right at the tolerance, where round-off decides and one step
+        // more or less is possible. This holds for the committed cases, whose
+        // round-off floor is well below the tolerance; a case whose floor
+        // reaches it would need a looser comparison.
         assert!(
             report.iterations.abs_diff(case.iterations) <= 1,
             "{context}: {} Newton steps, pandapower took {}",
@@ -66,18 +70,20 @@ fn klu_backend_agrees_with_pandapower() {
 /// mv_oberrhein has 110/20 kV transformers with a 150 degree vector-group
 /// shift, so its medium-voltage buses sit about 150 degrees away from the
 /// reference bus and a start at zero degrees is nowhere near the solution:
-/// plain Newton diverges from there. That is expected and is why the start
-/// vector has to account for phase shifts (as pandapower's DC start does).
-#[cfg(feature = "faer")]
+/// plain Newton does not converge from there. That is expected, it is why the
+/// start vector has to account for phase shifts (as pandapower's DC start
+/// does), and it is asserted here so that a change in this behaviour shows.
+#[cfg(any(feature = "faer", feature = "klu"))]
 #[test]
 fn flat_start_reaches_the_same_solution() {
     use perunit_numeric::BusType;
+    use perunit_solve::linear::DefaultLu;
 
     let options = NewtonOptions {
         tolerance_pu: 1e-10,
         max_iterations: 30,
     };
-    let mut checked = Vec::new();
+    let (mut solved, mut across_a_phase_shift) = (Vec::new(), Vec::new());
     for case in load_all() {
         let reference = case
             .problem
@@ -90,13 +96,20 @@ fn flat_start_reaches_the_same_solution() {
             .iter()
             .map(|v| (v / case.v_ref[reference]).arg().to_degrees().abs())
             .fold(0.0, f64::max);
-        if widest_angle > 90.0 {
-            continue;
-        }
 
         let problem = case.with_flat_start();
-        let mut solver = NewtonSolver::<perunit_solve::linear::FaerLu>::new(&problem).unwrap();
-        let report = solver.solve(&problem, &options).unwrap();
+        let mut solver = NewtonSolver::<DefaultLu>::new(&problem).unwrap();
+        let outcome = solver.solve(&problem, &options);
+        if widest_angle > 90.0 {
+            assert!(
+                !matches!(outcome, Ok(report) if report.converged),
+                "{}: converged from a flat start {widest_angle:.0} degrees away from the solution",
+                case.name
+            );
+            across_a_phase_shift.push(case.name);
+            continue;
+        }
+        let report = outcome.unwrap();
         assert!(
             report.converged,
             "{}: flat start did not converge: {report:?}",
@@ -104,19 +117,18 @@ fn flat_start_reaches_the_same_solution() {
         );
         VoltageDeviation::between(solver.voltages(), &case.v_ref)
             .assert_within_tolerance(&format!("{} (flat start)", case.name));
-        checked.push(case.name);
+        solved.push(case.name);
     }
-    for expected in [
-        "case9",
-        "case14",
-        "case30",
-        "case118",
-        "case300",
-        "case1354pegase",
-    ] {
-        assert!(
-            checked.iter().any(|name| name == expected),
-            "{expected} was not checked"
-        );
-    }
+    assert_eq!(
+        solved,
+        [
+            "case9",
+            "case14",
+            "case30",
+            "case118",
+            "case300",
+            "case1354pegase"
+        ]
+    );
+    assert_eq!(across_a_phase_shift, ["mv_oberrhein"]);
 }

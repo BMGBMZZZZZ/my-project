@@ -7,9 +7,13 @@
 //!
 //! Three things are done once per network structure, in [`NewtonSolver::new`],
 //! and reused by every later solve: the Jacobian's sparsity pattern, the
-//! symbolic analysis of that pattern, and all work arrays. An iteration then
-//! allocates nothing; it refills the Jacobian values in place, factorizes and
-//! solves.
+//! symbolic analysis of that pattern, and the solver's work arrays. An
+//! iteration refills the Jacobian values in place, factorizes and solves.
+//!
+//! The one piece of memory that can still grow after `new` is the storage of
+//! the LU factors, which the backend sizes during the first factorizations of
+//! a solver. From then on a solve allocates nothing; `tests/allocations.rs`
+//! checks that for a repeated solve with the default backend.
 
 use std::fmt;
 
@@ -65,12 +69,20 @@ pub struct NewtonReport {
 pub enum NewtonError {
     /// The problem is malformed.
     Problem(ProblemError),
-    /// A bus has no stored diagonal entry in the admittance matrix, which
-    /// means nothing is connected to it. Such buses must be removed before
-    /// the problem reaches a solver.
+    /// A bus that is not a reference bus has no branch to any other bus (no
+    /// off-diagonal admittance other than zero). Its voltage is undetermined.
+    /// Such buses must be removed before the problem reaches a solver.
     IsolatedBus {
         /// Position of the bus.
         bus: usize,
+    },
+    /// A group of buses is connected among itself but contains no reference
+    /// bus, so its voltage angles are undetermined.
+    IslandWithoutReference {
+        /// The lowest-numbered bus of the island.
+        bus: usize,
+        /// Number of buses in the island.
+        buses: usize,
     },
     /// The problem handed to [`NewtonSolver::solve`] does not have the bus
     /// types and admittance pattern the solver was built for.
@@ -93,12 +105,14 @@ impl fmt::Display for NewtonError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Problem(err) => write!(f, "invalid power-flow problem: {err}"),
-            Self::IsolatedBus { bus } => {
-                write!(
-                    f,
-                    "bus {bus} has no admittance connected to it (isolated bus)"
-                )
-            }
+            Self::IsolatedBus { bus } => write!(
+                f,
+                "bus {bus} is not connected to any other bus and is not a reference bus"
+            ),
+            Self::IslandWithoutReference { bus, buses } => write!(
+                f,
+                "bus {bus} belongs to an island of {buses} buses without a reference bus"
+            ),
             Self::StructureChanged => write!(
                 f,
                 "the problem's bus types or admittance pattern differ from the ones this solver was built for"
@@ -153,12 +167,34 @@ pub struct NewtonSolver<L: SparseLu> {
     inner: Inner<L>,
 }
 
+/// What the stored Jacobian and the linear solver currently hold.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Linearization {
+    /// Nothing that belongs to the current solve.
+    Stale,
+    /// The Jacobian values are filled; the factorization is not theirs.
+    Filled,
+    /// The Jacobian values are filled and the linear solver holds their factors.
+    Factorized,
+}
+
+/// History entries reserved up front so that ordinary solves do not allocate
+/// for them. Longer runs let the buffer grow.
+const HISTORY_RESERVE: usize = 64;
+
 #[derive(Debug)]
 struct Inner<L> {
     // --- structure ---
     bus_types: Vec<BusType>,
     ybus_col_ptr: Vec<usize>,
     ybus_row_idx: Vec<usize>,
+    /// Per bus column `k`: the rows of Ybus column `k` united with `k` itself.
+    /// The Jacobian has a diagonal term whether or not Ybus stores `Y[k][k]`.
+    merged_col_ptr: Vec<usize>,
+    merged_rows: Vec<usize>,
+    /// Position of each merged entry among the Ybus values, or `NONE` for a
+    /// diagonal that Ybus does not store (and that therefore is zero).
+    merged_ypos: Vec<usize>,
     /// Position of each bus's angle among the unknowns, or `NONE`.
     theta_idx: Vec<usize>,
     /// Position of each bus's magnitude among the magnitude unknowns, or `NONE`.
@@ -167,6 +203,7 @@ struct Inner<L> {
     jacobian: CscMatrix<f64>,
     /// `None` only if there are no unknowns at all.
     lu: Option<L>,
+    linearization: Linearization,
     // --- state and work arrays ---
     v: Vec<Complex64>,
     vm: Vec<f64>,
@@ -179,6 +216,70 @@ struct Inner<L> {
     mismatch: Vec<f64>,
     step: Vec<f64>,
     history: Vec<f64>,
+    /// Union-find forest and per-root flag of the connectivity check.
+    parent: Vec<usize>,
+    has_ref: Vec<bool>,
+}
+
+fn find_root(parent: &mut [usize], mut bus: usize) -> usize {
+    while parent[bus] != bus {
+        parent[bus] = parent[parent[bus]];
+        bus = parent[bus];
+    }
+    bus
+}
+
+/// Checks that every group of buses connected through non-zero admittances
+/// contains a reference bus. Without one the group's angles are undetermined:
+/// the Jacobian is singular, or, worse, a start vector that happens to satisfy
+/// the equations is accepted as a solution.
+///
+/// This looks at admittance *values*, so it is repeated for every solve: a
+/// reused solver may be handed a problem in which a branch has been zeroed.
+fn check_connectivity(
+    problem: &PfProblem,
+    parent: &mut [usize],
+    has_ref: &mut [bool],
+) -> Result<(), NewtonError> {
+    let n = problem.n_bus();
+    for (bus, slot) in parent.iter_mut().enumerate() {
+        *slot = bus;
+    }
+    let ybus = &problem.ybus;
+    let (rows, y) = (ybus.row_idx(), ybus.values());
+    for k in 0..n {
+        for p in ybus.col_range(k) {
+            let i = rows[p];
+            if i != k && y[p] != Complex64::ZERO {
+                let (a, b) = (find_root(parent, i), find_root(parent, k));
+                // The lower-numbered root wins, so that a root is always the
+                // lowest bus of its island.
+                if a != b {
+                    parent[a.max(b)] = a.min(b);
+                }
+            }
+        }
+    }
+    has_ref.fill(false);
+    for bus in 0..n {
+        if problem.bus_types[bus] == BusType::Ref {
+            has_ref[find_root(parent, bus)] = true;
+        }
+    }
+    for bus in 0..n {
+        let root = find_root(parent, bus);
+        if !has_ref[root] {
+            let buses = (0..n)
+                .filter(|&other| find_root(parent, other) == root)
+                .count();
+            return Err(if buses == 1 {
+                NewtonError::IsolatedBus { bus: root }
+            } else {
+                NewtonError::IslandWithoutReference { bus: root, buses }
+            });
+        }
+    }
+    Ok(())
 }
 
 impl<L: SparseLu> NewtonSolver<L> {
@@ -188,9 +289,9 @@ impl<L: SparseLu> NewtonSolver<L> {
         problem.validate()?;
         let n = problem.n_bus();
         let ybus = &problem.ybus;
-        if let Some(bus) = (0..n).find(|&bus| ybus.position(bus, bus).is_none()) {
-            return Err(NewtonError::IsolatedBus { bus });
-        }
+        let mut parent = vec![0; n];
+        let mut has_ref = vec![false; n];
+        check_connectivity(problem, &mut parent, &mut has_ref)?;
 
         let mut theta_idx = vec![NONE; n];
         let mut vm_idx = vec![NONE; n];
@@ -207,24 +308,51 @@ impl<L: SparseLu> NewtonSolver<L> {
         }
         let dim = n_theta + n_vm;
 
-        // Jacobian pattern. Column of an unknown at bus k: one P row for every
-        // non-reference bus i adjacent to k, then one Q row for every adjacent
-        // PQ bus. `fill_jacobian` walks the same order to write the values.
+        // Each Ybus column with its diagonal position added where Ybus does
+        // not store one. A bus whose admittances cancel to exactly zero is a
+        // legitimate bus, and its Jacobian diagonal is not zero.
         let rows = ybus.row_idx();
+        let mut merged_col_ptr = Vec::with_capacity(n + 1);
+        let mut merged_rows = Vec::with_capacity(ybus.nnz() + n);
+        let mut merged_ypos = Vec::with_capacity(ybus.nnz() + n);
+        merged_col_ptr.push(0);
+        for k in 0..n {
+            let mut has_diagonal = false;
+            for p in ybus.col_range(k) {
+                let i = rows[p];
+                if i > k && !has_diagonal {
+                    merged_rows.push(k);
+                    merged_ypos.push(NONE);
+                    has_diagonal = true;
+                }
+                has_diagonal |= i == k;
+                merged_rows.push(i);
+                merged_ypos.push(p);
+            }
+            if !has_diagonal {
+                merged_rows.push(k);
+                merged_ypos.push(NONE);
+            }
+            merged_col_ptr.push(merged_rows.len());
+        }
+
+        // Jacobian pattern. Column of an unknown at bus k: one P row for every
+        // non-reference bus i in the merged column, then one Q row for every
+        // PQ bus in it. `fill_jacobian` walks the same order to write values.
         let mut col_ptr = Vec::with_capacity(dim + 1);
         let mut row_idx = Vec::new();
         col_ptr.push(0);
         for unknown_of in [&theta_idx, &vm_idx] {
             for k in (0..n).filter(|&k| unknown_of[k] != NONE) {
-                let range = ybus.col_range(k);
+                let column = &merged_rows[merged_col_ptr[k]..merged_col_ptr[k + 1]];
                 row_idx.extend(
-                    rows[range.clone()]
+                    column
                         .iter()
                         .filter(|&&i| theta_idx[i] != NONE)
                         .map(|&i| theta_idx[i]),
                 );
                 row_idx.extend(
-                    rows[range]
+                    column
                         .iter()
                         .filter(|&&i| vm_idx[i] != NONE)
                         .map(|&i| n_theta + vm_idx[i]),
@@ -255,11 +383,15 @@ impl<L: SparseLu> NewtonSolver<L> {
                 bus_types: problem.bus_types.clone(),
                 ybus_col_ptr: ybus.col_ptr().to_vec(),
                 ybus_row_idx: ybus.row_idx().to_vec(),
+                merged_col_ptr,
+                merged_rows,
+                merged_ypos,
                 theta_idx,
                 vm_idx,
                 n_theta,
                 jacobian,
                 lu,
+                linearization: Linearization::Stale,
                 v: vec![Complex64::ZERO; n],
                 vm: vec![0.0; n],
                 va: vec![0.0; n],
@@ -268,7 +400,9 @@ impl<L: SparseLu> NewtonSolver<L> {
                 branch_terms: vec![Complex64::ZERO; ybus.nnz()],
                 mismatch: vec![0.0; dim],
                 step: vec![0.0; dim],
-                history: Vec::new(),
+                history: Vec::with_capacity(HISTORY_RESERVE + 1),
+                parent,
+                has_ref,
             },
         })
     }
@@ -284,9 +418,18 @@ impl<L: SparseLu> NewtonSolver<L> {
     ) -> Result<NewtonReport, NewtonError> {
         let s = &mut self.inner;
         s.check_structure(problem)?;
+        check_connectivity(problem, &mut s.parent, &mut s.has_ref)?;
+        s.linearization = Linearization::Stale;
         s.set_voltages(&problem.v_start);
         s.history.clear();
-        s.history.reserve(options.max_iterations + 1);
+        // Never sized from the caller's limit alone: "no limit" is a common
+        // way to set it, and reserving for it would abort the process.
+        s.history.reserve(
+            options
+                .max_iterations
+                .min(HISTORY_RESERVE)
+                .saturating_add(1),
+        );
 
         let mut mismatch = s.evaluate(problem);
         s.history.push(mismatch);
@@ -317,7 +460,8 @@ impl<L: SparseLu> NewtonSolver<L> {
     }
 
     /// Evaluates the power-flow Jacobian of `problem` at the voltages `v`
-    /// and returns it. The solver's state is left at `v`.
+    /// and returns it. The solver's state is left at `v`; the linear solver's
+    /// factorization is not updated (see [`Self::linearize`] for that).
     ///
     /// Rows and columns follow the ordering described in the module docs.
     pub fn jacobian_at(
@@ -335,10 +479,43 @@ impl<L: SparseLu> NewtonSolver<L> {
             }
             .into());
         }
+        if let Some(bus) = PfProblem::first_invalid_voltage(v) {
+            return Err(ProblemError::InvalidStartVoltage { bus }.into());
+        }
         s.set_voltages(v);
         s.evaluate(problem);
         s.fill_jacobian(problem);
+        s.linearization = Linearization::Filled;
         Ok(&s.jacobian)
+    }
+
+    /// Fills the Jacobian of `problem` at the current voltages (those returned
+    /// by [`Self::voltages`]) and factorizes it.
+    ///
+    /// [`Self::solve`] leaves the Jacobian and its factors at the iterate one
+    /// step *before* the last one, or leaves nothing at all if it took no
+    /// step. Call this after a solve to make [`Self::jacobian`] and
+    /// [`Self::linear_solver_mut`] describe the final voltages themselves,
+    /// which is what sensitivities and diagnostics need. `problem` must be the
+    /// one that was solved.
+    pub fn linearize(&mut self, problem: &PfProblem) -> Result<(), NewtonError> {
+        let s = &mut self.inner;
+        s.check_structure(problem)?;
+        if let Some(bus) = PfProblem::first_invalid_voltage(&s.v) {
+            return Err(ProblemError::InvalidStartVoltage { bus }.into());
+        }
+        s.evaluate(problem);
+        s.fill_jacobian(problem);
+        s.linearization = Linearization::Filled;
+        if let Some(lu) = s.lu.as_mut() {
+            lu.factorize(s.jacobian.values())
+                .map_err(|source| NewtonError::Linear {
+                    iteration: 0,
+                    source,
+                })?;
+        }
+        s.linearization = Linearization::Factorized;
+        Ok(())
     }
 
     /// Voltages of the last iterate, per-unit: the solution after a converged
@@ -353,11 +530,21 @@ impl<L: SparseLu> NewtonSolver<L> {
         &self.inner.history
     }
 
-    /// The Jacobian as it was last filled: at the iterate *before* the final
-    /// step of the last [`Self::solve`], or at the point of the last
-    /// [`Self::jacobian_at`] call.
-    pub fn jacobian(&self) -> &CscMatrix<f64> {
-        &self.inner.jacobian
+    /// The mismatch vector at the current voltages, per-unit, in the order of
+    /// the equations: active power of every non-reference bus, then reactive
+    /// power of every PQ bus. [`Self::angle_unknown`] and
+    /// [`Self::magnitude_unknown`] give a bus's position in either part.
+    pub fn mismatch(&self) -> &[f64] {
+        &self.inner.mismatch
+    }
+
+    /// The Jacobian, if it has been filled since the last [`Self::solve`]
+    /// began. After a solve that took at least one step it is the Jacobian at
+    /// the iterate *before* the final step; after [`Self::jacobian_at`] or
+    /// [`Self::linearize`] it is the one they computed. `None` on a new solver
+    /// and after a solve that needed no step.
+    pub fn jacobian(&self) -> Option<&CscMatrix<f64>> {
+        (self.inner.linearization != Linearization::Stale).then_some(&self.inner.jacobian)
     }
 
     /// Number of unknowns (and equations).
@@ -384,10 +571,16 @@ impl<L: SparseLu> NewtonSolver<L> {
             .map(|idx| s.n_theta + idx)
     }
 
-    /// The linear solver, holding the factorization of [`Self::jacobian`] after
-    /// a solve that took at least one step. `None` if there are no unknowns.
+    /// The linear solver, if it currently holds the factorization of
+    /// [`Self::jacobian`]: after a solve that took at least one step, or after
+    /// [`Self::linearize`]. `None` otherwise, and always when there are no
+    /// unknowns.
     pub fn linear_solver_mut(&mut self) -> Option<&mut L> {
-        self.inner.lu.as_mut()
+        if self.inner.linearization == Linearization::Factorized {
+            self.inner.lu.as_mut()
+        } else {
+            None
+        }
     }
 }
 
@@ -454,7 +647,8 @@ impl<L: SparseLu> Inner<L> {
     /// * `dS[i]/dθ[k] = -j a` for `i != k` and `j (S[i] - a)` for `i == k`;
     /// * `dS[i]/d|V[k]| = a / |V[k]|` for `i != k` and `(S[i] + a) / |V[k]|` for `i == k`.
     ///
-    /// The P rows take the real part, the Q rows the imaginary part.
+    /// The P rows take the real part, the Q rows the imaginary part. Where
+    /// Ybus stores no diagonal, `a` is zero and the `S[i]` terms remain.
     fn fill_jacobian(&mut self, problem: &PfProblem) {
         let ybus = &problem.ybus;
         let rows = ybus.row_idx();
@@ -464,32 +658,32 @@ impl<L: SparseLu> Inner<L> {
             }
         }
 
-        let a = &self.branch_terms;
         let (theta_idx, vm_idx, s_calc) = (&self.theta_idx, &self.vm_idx, &self.s_calc);
+        let (col_ptr, merged_rows, ypos) =
+            (&self.merged_col_ptr, &self.merged_rows, &self.merged_ypos);
+        let branch_terms = &self.branch_terms;
+        let term = |q: usize| match ypos[q] {
+            NONE => Complex64::ZERO,
+            p => branch_terms[p],
+        };
         let values = self.jacobian.values_mut();
         let mut pos = 0;
 
         for k in (0..theta_idx.len()).filter(|&k| theta_idx[k] != NONE) {
-            let range = ybus.col_range(k);
-            for p in range.clone() {
-                let i = rows[p];
+            let range = col_ptr[k]..col_ptr[k + 1];
+            for q in range.clone() {
+                let i = merged_rows[q];
                 if theta_idx[i] != NONE {
-                    values[pos] = if i == k {
-                        a[p].im - s_calc[i].im
-                    } else {
-                        a[p].im
-                    };
+                    let a = term(q);
+                    values[pos] = if i == k { a.im - s_calc[i].im } else { a.im };
                     pos += 1;
                 }
             }
-            for p in range {
-                let i = rows[p];
+            for q in range {
+                let i = merged_rows[q];
                 if vm_idx[i] != NONE {
-                    values[pos] = if i == k {
-                        s_calc[i].re - a[p].re
-                    } else {
-                        -a[p].re
-                    };
+                    let a = term(q);
+                    values[pos] = if i == k { s_calc[i].re - a.re } else { -a.re };
                     pos += 1;
                 }
             }
@@ -497,28 +691,20 @@ impl<L: SparseLu> Inner<L> {
 
         for k in (0..vm_idx.len()).filter(|&k| vm_idx[k] != NONE) {
             let inv_vm = 1.0 / self.vm[k];
-            let range = ybus.col_range(k);
-            for p in range.clone() {
-                let i = rows[p];
+            let range = col_ptr[k]..col_ptr[k + 1];
+            for q in range.clone() {
+                let i = merged_rows[q];
                 if theta_idx[i] != NONE {
-                    values[pos] = inv_vm
-                        * if i == k {
-                            s_calc[i].re + a[p].re
-                        } else {
-                            a[p].re
-                        };
+                    let a = term(q);
+                    values[pos] = inv_vm * if i == k { s_calc[i].re + a.re } else { a.re };
                     pos += 1;
                 }
             }
-            for p in range {
-                let i = rows[p];
+            for q in range {
+                let i = merged_rows[q];
                 if vm_idx[i] != NONE {
-                    values[pos] = inv_vm
-                        * if i == k {
-                            s_calc[i].im + a[p].im
-                        } else {
-                            a[p].im
-                        };
+                    let a = term(q);
+                    values[pos] = inv_vm * if i == k { s_calc[i].im + a.im } else { a.im };
                     pos += 1;
                 }
             }
@@ -529,10 +715,12 @@ impl<L: SparseLu> Inner<L> {
     /// One Newton step: solve `J dx = -F` and update angles and magnitudes.
     fn newton_step(&mut self, problem: &PfProblem) -> Result<(), LinearError> {
         self.fill_jacobian(problem);
+        self.linearization = Linearization::Filled;
         let Some(lu) = self.lu.as_mut() else {
             return Ok(());
         };
         lu.factorize(self.jacobian.values())?;
+        self.linearization = Linearization::Factorized;
         for (dx, f) in self.step.iter_mut().zip(&self.mismatch) {
             *dx = -f;
         }
@@ -561,10 +749,10 @@ impl<L: SparseLu> Inner<L> {
     }
 }
 
-#[cfg(all(test, feature = "faer"))]
+#[cfg(all(test, any(feature = "faer", feature = "klu")))]
 mod tests {
     use super::*;
-    use crate::linear::FaerLu;
+    use crate::linear::DefaultLu as Lu;
 
     fn y(r: f64, x: f64) -> Complex64 {
         Complex64::new(r, x).inv()
@@ -583,9 +771,8 @@ mod tests {
         CscMatrix::from_triplets(n, n, &triplets)
     }
 
-    /// Five buses, a mesh, one of each bus type and then some.
-    fn five_bus() -> PfProblem {
-        let branches = [
+    fn five_bus_branches() -> Vec<(usize, usize, Complex64, f64)> {
+        vec![
             (0, 1, y(0.02, 0.06), 0.06),
             (0, 2, y(0.08, 0.24), 0.05),
             (1, 2, y(0.06, 0.18), 0.04),
@@ -593,7 +780,12 @@ mod tests {
             (1, 4, y(0.04, 0.12), 0.03),
             (2, 3, y(0.01, 0.03), 0.02),
             (3, 4, y(0.08, 0.24), 0.05),
-        ];
+        ]
+    }
+
+    /// Five buses, a mesh, one of each bus type and then some.
+    fn five_bus() -> PfProblem {
+        let branches = five_bus_branches();
         PfProblem {
             base_mva: 100.0,
             ybus: ybus(5, &branches),
@@ -638,7 +830,7 @@ mod tests {
             s_sched: vec![Complex64::ZERO, Complex64::new(-p, -q)],
             v_start: vec![Complex64::ONE; 2],
         };
-        let mut solver = NewtonSolver::<FaerLu>::new(&problem).unwrap();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         let report = solver
             .solve(
                 &problem,
@@ -661,7 +853,7 @@ mod tests {
     #[test]
     fn solution_satisfies_the_power_flow_equations() {
         let problem = five_bus();
-        let mut solver = NewtonSolver::<FaerLu>::new(&problem).unwrap();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         let report = solver
             .solve(
                 &problem,
@@ -695,7 +887,7 @@ mod tests {
     #[test]
     fn jacobian_matches_finite_differences() {
         let problem = five_bus();
-        let mut solver = NewtonSolver::<FaerLu>::new(&problem).unwrap();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         // An arbitrary operating point away from the flat start.
         let v0: Vec<Complex64> = [
             (1.06, 0.0),
@@ -711,7 +903,7 @@ mod tests {
         let dim = solver.dimension();
         assert_eq!(dim, 4 + 3);
 
-        let mismatch_at = |solver: &mut NewtonSolver<FaerLu>, v: &[Complex64]| {
+        let mismatch_at = |solver: &mut NewtonSolver<Lu>, v: &[Complex64]| {
             solver.inner.set_voltages(v);
             solver.inner.evaluate(&problem);
             solver.inner.mismatch.clone()
@@ -757,7 +949,7 @@ mod tests {
     #[test]
     fn solver_is_reusable_for_new_injections_but_not_new_structure() {
         let mut problem = five_bus();
-        let mut solver = NewtonSolver::<FaerLu>::new(&problem).unwrap();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         let options = NewtonOptions::default();
         let first = solver.solve(&problem, &options).unwrap();
         let vm_before = solver.voltages()[4].norm();
@@ -791,14 +983,14 @@ mod tests {
         }
         isolated.ybus = CscMatrix::from_triplets(5, 5, &triplets);
         assert_eq!(
-            NewtonSolver::<FaerLu>::new(&isolated).err(),
+            NewtonSolver::<Lu>::new(&isolated).err(),
             Some(NewtonError::IsolatedBus { bus: 4 })
         );
 
         let mut no_ref = five_bus();
         no_ref.bus_types[0] = BusType::Pv;
         assert_eq!(
-            NewtonSolver::<FaerLu>::new(&no_ref).err(),
+            NewtonSolver::<Lu>::new(&no_ref).err(),
             Some(NewtonError::Problem(ProblemError::NoReferenceBus))
         );
 
@@ -808,7 +1000,7 @@ mod tests {
         for s in &mut overloaded.s_sched {
             *s *= 20.0;
         }
-        let mut solver = NewtonSolver::<FaerLu>::new(&overloaded).unwrap();
+        let mut solver = NewtonSolver::<Lu>::new(&overloaded).unwrap();
         match solver.solve(&overloaded, &NewtonOptions::default()) {
             Ok(report) => {
                 assert!(!report.converged);
@@ -834,7 +1026,7 @@ mod tests {
             s_sched: vec![Complex64::ZERO],
             v_start: vec![Complex64::new(1.02, 0.0)],
         };
-        let mut solver = NewtonSolver::<FaerLu>::new(&problem).unwrap();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         let report = solver.solve(&problem, &NewtonOptions::default()).unwrap();
         assert_eq!(
             report,
@@ -845,5 +1037,366 @@ mod tests {
             }
         );
         assert!(solver.linear_solver_mut().is_none());
+    }
+
+    /// A lossless feeder: reference bus 0 at 1.0 p.u., PQ bus 1 behind a
+    /// series susceptance `b`, drawing `load` and starting at `start`.
+    fn lossless_feeder(b: f64, load: Complex64, start: Complex64) -> PfProblem {
+        let ys = Complex64::new(0.0, -b);
+        PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(
+                2,
+                2,
+                &[(0, 0, ys), (1, 0, -ys), (0, 1, -ys), (1, 1, ys)],
+            ),
+            bus_types: vec![BusType::Ref, BusType::Pq],
+            s_sched: vec![Complex64::ZERO, -load],
+            v_start: vec![Complex64::ONE, start],
+        }
+    }
+
+    /// Infinity norm of the mismatch, computed from the equations alone.
+    fn independent_mismatch(problem: &PfProblem, v: &[Complex64]) -> f64 {
+        let mut i = vec![Complex64::ZERO; v.len()];
+        problem.ybus.mul_vec_into(v, &mut i);
+        (0..v.len())
+            .map(|bus| {
+                let ds = v[bus] * i[bus].conj() - problem.s_sched[bus];
+                match problem.bus_types[bus] {
+                    BusType::Ref => 0.0,
+                    BusType::Pv => ds.re.abs(),
+                    BusType::Pq => ds.re.abs().max(ds.im.abs()),
+                }
+            })
+            .fold(0.0, f64::max)
+    }
+
+    #[test]
+    fn convergence_is_decided_on_the_infinity_norm_of_the_mismatch() {
+        let problem = five_bus();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+
+        // With no step allowed the report describes the start vector.
+        let none = NewtonOptions {
+            tolerance_pu: 1e-8,
+            max_iterations: 0,
+        };
+        let report = solver.solve(&problem, &none).unwrap();
+        let at_start = independent_mismatch(&problem, &problem.v_start);
+        assert!(at_start > 0.1);
+        assert!(!report.converged);
+        assert_eq!(report.iterations, 0);
+        assert!((report.mismatch_pu - at_start).abs() <= 1e-15);
+        assert_eq!(solver.mismatch_history(), &[report.mismatch_pu]);
+
+        // The tolerance is a strict bound, as in pandapower.
+        let exactly = NewtonOptions {
+            tolerance_pu: report.mismatch_pu,
+            max_iterations: 0,
+        };
+        assert!(!solver.solve(&problem, &exactly).unwrap().converged);
+        let just_above = NewtonOptions {
+            tolerance_pu: report.mismatch_pu * (1.0 + 1e-12),
+            max_iterations: 0,
+        };
+        assert!(solver.solve(&problem, &just_above).unwrap().converged);
+
+        // After a real solve the report, the history and the equations agree.
+        let report = solver.solve(&problem, &NewtonOptions::default()).unwrap();
+        assert!(report.converged);
+        assert_eq!(solver.mismatch_history().len(), report.iterations + 1);
+        assert_eq!(
+            report.mismatch_pu,
+            *solver.mismatch_history().last().unwrap()
+        );
+        let truth = independent_mismatch(&problem, solver.voltages());
+        assert!((report.mismatch_pu - truth).abs() <= 1e-15);
+        assert!(
+            solver
+                .mismatch()
+                .iter()
+                .all(|f| f.abs() <= report.mismatch_pu)
+        );
+
+        // A surplus counts like a deficit, and reactive power like active power.
+        for (load, expected) in [
+            (Complex64::new(-0.5, 0.0), 0.5),
+            (Complex64::new(0.0, 0.3), 0.3),
+            (Complex64::new(0.0, -0.3), 0.3),
+        ] {
+            let feeder = lossless_feeder(10.0, load, Complex64::ONE);
+            let mut solver = NewtonSolver::<Lu>::new(&feeder).unwrap();
+            let report = solver.solve(&feeder, &none).unwrap();
+            assert!(!report.converged, "load {load}");
+            assert!(
+                (report.mismatch_pu - expected).abs() <= 1e-15,
+                "load {load}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_huge_iteration_limit_is_not_a_memory_request() {
+        let problem = five_bus();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        for max_iterations in [usize::MAX, usize::MAX - 1, 1 << 40] {
+            let options = NewtonOptions {
+                tolerance_pu: 1e-8,
+                max_iterations,
+            };
+            assert!(solver.solve(&problem, &options).unwrap().converged);
+        }
+    }
+
+    #[test]
+    fn a_singular_jacobian_is_an_error_that_names_the_step() {
+        // At |V| = 0.5 and zero angle the Jacobian of a lossless feeder is
+        // diag(b |V|, b (2 |V| - 1)): exactly singular.
+        let problem = lossless_feeder(10.0, Complex64::new(0.1, 0.0), Complex64::new(0.5, 0.0));
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let err = solver
+            .solve(&problem, &NewtonOptions::default())
+            .unwrap_err();
+        assert!(
+            matches!(
+                err,
+                NewtonError::Linear {
+                    iteration: 0,
+                    source: LinearError::Singular { .. }
+                }
+            ),
+            "{err}"
+        );
+        assert!(solver.linear_solver_mut().is_none());
+    }
+
+    #[test]
+    fn overflow_is_reported_as_divergence() {
+        // A reactive demand of 1e300 p.u. makes the first step so large that
+        // the bus power at the next iterate is no longer a finite number.
+        let problem = lossless_feeder(10.0, Complex64::new(0.0, 1e300), Complex64::ONE);
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let err = solver
+            .solve(&problem, &NewtonOptions::default())
+            .unwrap_err();
+        assert_eq!(err, NewtonError::Diverged { iteration: 1 });
+    }
+
+    #[test]
+    fn a_reused_solver_honours_new_setpoints_and_admittances() {
+        let mut problem = five_bus();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let options = NewtonOptions {
+            tolerance_pu: 1e-11,
+            max_iterations: 20,
+        };
+        assert!(solver.solve(&problem, &options).unwrap().converged);
+
+        // New reference and PV setpoints arrive through `v_start`.
+        problem.v_start[0] = Complex64::from_polar(1.02, 0.1);
+        problem.v_start[1] = Complex64::new(1.01, 0.0);
+        assert!(solver.solve(&problem, &options).unwrap().converged);
+        assert_eq!(solver.voltages()[0], problem.v_start[0]);
+        assert!((solver.voltages()[1].norm() - 1.01).abs() < 1e-12);
+        assert!(independent_mismatch(&problem, solver.voltages()) < 1e-10);
+
+        // New admittance values on the same pattern.
+        let before = solver.voltages()[4];
+        for y in problem.ybus.values_mut() {
+            *y *= 0.8;
+        }
+        assert!(solver.solve(&problem, &options).unwrap().converged);
+        assert!(independent_mismatch(&problem, solver.voltages()) < 1e-10);
+        assert!((solver.voltages()[4] - before).norm() > 1e-3);
+
+        // A problem that became invalid is refused on a reused solver too.
+        let mut invalid = problem.clone();
+        invalid.v_start[3] = Complex64::ZERO;
+        assert_eq!(
+            solver.solve(&invalid, &options),
+            Err(NewtonError::Problem(ProblemError::InvalidStartVoltage {
+                bus: 3
+            }))
+        );
+    }
+
+    #[test]
+    fn a_different_admittance_pattern_is_refused() {
+        let problem = five_bus();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let options = NewtonOptions::default();
+
+        // Same number of entries, one branch moved from 0-2 to 0-4.
+        let mut branches = five_bus_branches();
+        branches[1] = (0, 4, y(0.08, 0.24), 0.05);
+        let moved = PfProblem {
+            ybus: ybus(5, &branches),
+            ..problem.clone()
+        };
+        assert_eq!(moved.ybus.nnz(), problem.ybus.nnz());
+        assert_eq!(
+            solver.solve(&moved, &options),
+            Err(NewtonError::StructureChanged)
+        );
+
+        // One branch more.
+        let mut branches = five_bus_branches();
+        branches.push((0, 4, y(0.08, 0.24), 0.05));
+        let added = PfProblem {
+            ybus: ybus(5, &branches),
+            ..problem.clone()
+        };
+        assert_eq!(
+            solver.solve(&added, &options),
+            Err(NewtonError::StructureChanged)
+        );
+        assert_eq!(
+            solver.jacobian_at(&added, &problem.v_start).err(),
+            Some(NewtonError::StructureChanged)
+        );
+    }
+
+    #[test]
+    fn jacobian_and_factors_are_only_offered_when_they_are_current() {
+        let problem = five_bus();
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        assert!(solver.jacobian().is_none() && solver.linear_solver_mut().is_none());
+        assert!(solver.linearize(&problem).is_err(), "no voltages yet");
+
+        let options = NewtonOptions::default();
+        solver.solve(&problem, &options).unwrap();
+        assert!(solver.jacobian().is_some() && solver.linear_solver_mut().is_some());
+
+        // A solve that needs no step fills nothing.
+        let mut solved = problem.clone();
+        solved.v_start = solver.voltages().to_vec();
+        assert_eq!(solver.solve(&solved, &options).unwrap().iterations, 0);
+        assert!(solver.jacobian().is_none() && solver.linear_solver_mut().is_none());
+
+        // linearize() gives the Jacobian at the solution together with its
+        // factors: solving J x = J 1 has to return ones.
+        solver.linearize(&solved).unwrap();
+        let jacobian = solver.jacobian().unwrap().clone();
+        let n = jacobian.ncols();
+        let mut rhs = vec![0.0; n];
+        for col in 0..n {
+            for p in jacobian.col_range(col) {
+                rhs[jacobian.row_idx()[p]] += jacobian.values()[p];
+            }
+        }
+        let lu = solver.linear_solver_mut().unwrap();
+        lu.solve_in_place(&mut rhs).unwrap();
+        assert!(rhs.iter().all(|x| (x - 1.0).abs() < 1e-10), "{rhs:?}");
+
+        // jacobian_at() refills the matrix but not the factors.
+        solver.jacobian_at(&problem, &problem.v_start).unwrap();
+        assert!(solver.jacobian().is_some() && solver.linear_solver_mut().is_none());
+
+        // ... and refuses voltages at which the Jacobian does not exist.
+        let mut zero = problem.v_start.clone();
+        zero[2] = Complex64::ZERO;
+        assert_eq!(
+            solver.jacobian_at(&problem, &zero).err(),
+            Some(NewtonError::Problem(ProblemError::InvalidStartVoltage {
+                bus: 2
+            }))
+        );
+    }
+
+    #[test]
+    fn a_bus_without_a_stored_diagonal_is_an_ordinary_bus() {
+        // Series compensation: reactances of +0.1 and -0.1 p.u. meet at bus 1,
+        // so its diagonal admittance cancels to exactly zero. An assembly
+        // that drops zeros stores no Y[1][1] at all.
+        let (ya, yb) = (Complex64::new(0.0, -10.0), Complex64::new(0.0, 10.0));
+        let entries = [
+            (0, 0, ya),
+            (0, 1, -ya),
+            (1, 0, -ya),
+            (1, 2, -yb),
+            (2, 1, -yb),
+            (2, 2, yb),
+        ];
+        let mut with_zero = entries.to_vec();
+        with_zero.push((1, 1, Complex64::ZERO));
+        let problem = |triplets: &[(usize, usize, Complex64)]| PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(3, 3, triplets),
+            bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pq],
+            s_sched: vec![Complex64::ZERO, Complex64::ZERO, Complex64::new(-0.2, -0.1)],
+            v_start: vec![Complex64::ONE; 3],
+        };
+        let (stored, dropped) = (problem(&with_zero), problem(&entries));
+        assert_eq!(dropped.ybus.position(1, 1), None);
+
+        let options = NewtonOptions {
+            tolerance_pu: 1e-12,
+            max_iterations: 20,
+        };
+        let mut voltages = Vec::new();
+        for p in [&stored, &dropped] {
+            let mut solver = NewtonSolver::<Lu>::new(p).unwrap();
+            assert!(solver.solve(p, &options).unwrap().converged);
+            assert!(independent_mismatch(p, solver.voltages()) < 1e-11);
+            voltages.push(solver.voltages().to_vec());
+        }
+        for (a, b) in voltages[0].iter().zip(&voltages[1]) {
+            assert!((a - b).norm() < 1e-12);
+        }
+        // The total series reactance is zero, so the load bus sits at the
+        // reference voltage and bus 1 at 1 - j0.1 (0.2 - j0.1).
+        assert!((voltages[1][2] - Complex64::ONE).norm() < 1e-10);
+        assert!((voltages[1][1] - Complex64::new(0.99, -0.02)).norm() < 1e-10);
+    }
+
+    #[test]
+    fn islands_without_a_reference_bus_are_named() {
+        let line = y(0.01, 0.05);
+        let mut problem = PfProblem {
+            base_mva: 1.0,
+            ybus: ybus(4, &[(0, 1, line, 0.0), (2, 3, line, 0.0)]),
+            bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pq, BusType::Pq],
+            s_sched: vec![Complex64::ZERO; 4],
+            v_start: vec![Complex64::ONE; 4],
+        };
+        // Buses 2 and 3 hang together but not on the reference bus. Their
+        // flat start satisfies their equations, so without this check the
+        // iteration would report success for an undetermined island.
+        assert_eq!(
+            NewtonSolver::<Lu>::new(&problem).err(),
+            Some(NewtonError::IslandWithoutReference { bus: 2, buses: 2 })
+        );
+
+        // With a reference bus of its own the island is fine.
+        problem.bus_types[3] = BusType::Ref;
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let options = NewtonOptions::default();
+        assert!(solver.solve(&problem, &options).unwrap().converged);
+
+        // A branch whose admittance is set to zero on a reused solver cuts a
+        // bus off at solve time. The pattern is unchanged; the values tell.
+        let mut cut = problem.clone();
+        for col in [0, 1] {
+            let p = cut.ybus.position(1 - col, col).unwrap();
+            cut.ybus.values_mut()[p] = Complex64::ZERO;
+        }
+        assert_eq!(
+            solver.solve(&cut, &options),
+            Err(NewtonError::IsolatedBus { bus: 1 })
+        );
+
+        // A stored zero on the diagonal does not make a lone bus connected.
+        let lone = PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(2, 2, &[(0, 0, line), (1, 1, Complex64::ZERO)]),
+            bus_types: vec![BusType::Ref, BusType::Pq],
+            s_sched: vec![Complex64::ZERO; 2],
+            v_start: vec![Complex64::ONE; 2],
+        };
+        assert_eq!(
+            NewtonSolver::<Lu>::new(&lone).err(),
+            Some(NewtonError::IsolatedBus { bus: 1 })
+        );
     }
 }

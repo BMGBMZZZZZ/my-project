@@ -146,9 +146,11 @@ fn newton_pf<'py>(
             report.iterations,
             report.mismatch_pu,
         )),
-        Err(err @ (NewtonError::Problem(_) | NewtonError::IsolatedBus { .. })) => {
-            Err(PyValueError::new_err(err.to_string()))
-        }
+        Err(
+            err @ (NewtonError::Problem(_)
+            | NewtonError::IsolatedBus { .. }
+            | NewtonError::IslandWithoutReference { .. }),
+        ) => Err(PyValueError::new_err(err.to_string())),
         Err(err) => Err(SolverError::new_err(err.to_string())),
     }
 }

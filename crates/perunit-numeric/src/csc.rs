@@ -175,11 +175,20 @@ impl<T> CscMatrix<T> {
     }
 
     /// The range of entry positions that belong to column `col`.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `col` is not a column of the matrix.
     pub fn col_range(&self, col: usize) -> Range<usize> {
         self.col_ptr[col]..self.col_ptr[col + 1]
     }
 
     /// Position of entry `(row, col)` in [`Self::values`], if it is stored.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `col` is not a column of the matrix. A `row` out of range is
+    /// simply not stored and gives `None`.
     pub fn position(&self, row: usize, col: usize) -> Option<usize> {
         let range = self.col_range(col);
         let start = range.start;
@@ -352,5 +361,48 @@ mod tests {
         m.mul_vec_into(&x, &mut y);
         assert_eq!(y[0], Complex64::new(1.0, 1.0));
         assert_eq!(y[1], j * x[0] + Complex64::new(2.0, 0.0) * x[1]);
+    }
+
+    #[test]
+    fn remaining_invalid_layouts_are_rejected() {
+        let not_from_zero = CscMatrix::try_new(2, 2, vec![1, 1, 2], vec![0, 1], vec![1.0, 2.0]);
+        assert_eq!(not_from_zero, Err(CscError::ColPtrNotMonotone { col: 0 }));
+
+        let short_values = CscMatrix::try_new(2, 2, vec![0, 1, 2], vec![0, 1], vec![1.0]);
+        assert_eq!(
+            short_values,
+            Err(CscError::EntryCount {
+                expected: 2,
+                row_idx: 2,
+                values: 1
+            })
+        );
+
+        let past_the_end = CscMatrix::try_new(2, 2, vec![0, 3, 2], vec![0, 1], vec![1.0, 2.0]);
+        assert_eq!(past_the_end, Err(CscError::ColPtrNotMonotone { col: 0 }));
+    }
+
+    #[test]
+    fn product_overwrites_the_output_and_patterns_compare() {
+        let m = CscMatrix::from_triplets(
+            2,
+            2,
+            &[
+                (0, 0, Complex64::new(2.0, 0.0)),
+                (1, 1, Complex64::new(0.0, 1.0)),
+            ],
+        );
+        let x = [Complex64::ONE, Complex64::ONE];
+        let mut y = [Complex64::new(7.0, 7.0); 2];
+        m.mul_vec_into(&x, &mut y);
+        assert_eq!(y, [Complex64::new(2.0, 0.0), Complex64::new(0.0, 1.0)]);
+
+        let same = CscMatrix::from_triplets(2, 2, &[(0, 0, 1.0), (1, 1, 5.0)]);
+        let other = CscMatrix::from_triplets(2, 2, &[(0, 0, 1.0), (0, 1, 5.0)]);
+        let wider = CscMatrix::from_triplets(2, 3, &[(0, 0, 1.0), (1, 1, 5.0)]);
+        assert!(m.same_pattern(&same));
+        assert!(!m.same_pattern(&other));
+        assert!(!m.same_pattern(&wider));
+        assert_eq!(m.position(5, 0), None, "a row out of range is not stored");
     }
 }

@@ -108,6 +108,13 @@ impl PfProblem {
         self.ybus.nrows()
     }
 
+    /// Position of the first voltage that is zero or not finite, if there is
+    /// one. A power-flow Jacobian cannot be evaluated at such a voltage.
+    pub fn first_invalid_voltage(v: &[Complex64]) -> Option<usize> {
+        v.iter()
+            .position(|v| !(v.re.is_finite() && v.im.is_finite()) || v.norm_sqr() == 0.0)
+    }
+
     /// Checks dimensions and values. Solvers call this before they start, so
     /// they never have to deal with malformed input further down.
     pub fn validate(&self) -> Result<(), ProblemError> {
@@ -134,11 +141,7 @@ impl PfProblem {
         if !self.bus_types.contains(&BusType::Ref) {
             return Err(ProblemError::NoReferenceBus);
         }
-        if let Some(bus) = self
-            .v_start
-            .iter()
-            .position(|v| !(v.re.is_finite() && v.im.is_finite()) || v.norm_sqr() == 0.0)
-        {
+        if let Some(bus) = Self::first_invalid_voltage(&self.v_start) {
             return Err(ProblemError::InvalidStartVoltage { bus });
         }
         if self
@@ -181,34 +184,103 @@ mod tests {
     }
 
     #[test]
-    fn reports_what_is_wrong() {
-        let mut p = two_bus();
-        p.bus_types = vec![BusType::Pq, BusType::Pq];
-        assert_eq!(p.validate(), Err(ProblemError::NoReferenceBus));
-
-        let mut p = two_bus();
-        p.s_sched.pop();
+    fn every_kind_of_malformed_problem_is_reported() {
+        let nan = Complex64::new(f64::NAN, 0.0);
+        let inf = Complex64::new(0.0, f64::INFINITY);
+        let y = Complex64::new(1.0, -10.0);
+        type Break = fn(&mut PfProblem, Complex64, Complex64, Complex64);
+        let cases: [(&str, Break, ProblemError); 13] = [
+            (
+                "Ybus not square",
+                |p, _, _, y| p.ybus = CscMatrix::from_triplets(2, 3, &[(0, 0, y), (1, 1, y)]),
+                ProblemError::YbusNotSquare { nrows: 2, ncols: 3 },
+            ),
+            (
+                "bus_types too short",
+                |p, _, _, _| {
+                    p.bus_types.pop();
+                },
+                ProblemError::LengthMismatch {
+                    field: "bus_types",
+                    expected: 2,
+                    found: 1,
+                },
+            ),
+            (
+                "s_sched too short",
+                |p, _, _, _| {
+                    p.s_sched.pop();
+                },
+                ProblemError::LengthMismatch {
+                    field: "s_sched",
+                    expected: 2,
+                    found: 1,
+                },
+            ),
+            (
+                "v_start too long",
+                |p, _, _, _| p.v_start.push(Complex64::ONE),
+                ProblemError::LengthMismatch {
+                    field: "v_start",
+                    expected: 2,
+                    found: 3,
+                },
+            ),
+            (
+                "no reference bus",
+                |p, _, _, _| p.bus_types = vec![BusType::Pv, BusType::Pq],
+                ProblemError::NoReferenceBus,
+            ),
+            (
+                "zero start voltage",
+                |p, _, _, _| p.v_start[1] = Complex64::ZERO,
+                ProblemError::InvalidStartVoltage { bus: 1 },
+            ),
+            (
+                "NaN start voltage",
+                |p, nan, _, _| p.v_start[0] = nan,
+                ProblemError::InvalidStartVoltage { bus: 0 },
+            ),
+            (
+                "infinite start voltage",
+                |p, _, inf, _| p.v_start[1] = inf,
+                ProblemError::InvalidStartVoltage { bus: 1 },
+            ),
+            (
+                "NaN active injection",
+                |p, nan, _, _| p.s_sched[1] = nan,
+                ProblemError::NonFiniteValue { field: "s_sched" },
+            ),
+            (
+                "infinite reactive injection",
+                |p, _, inf, _| p.s_sched[0] = inf,
+                ProblemError::NonFiniteValue { field: "s_sched" },
+            ),
+            (
+                "NaN admittance",
+                |p, nan, _, _| p.ybus.values_mut()[0] = nan,
+                ProblemError::NonFiniteValue { field: "ybus" },
+            ),
+            (
+                "infinite admittance",
+                |p, _, inf, _| p.ybus.values_mut()[3] = inf,
+                ProblemError::NonFiniteValue { field: "ybus" },
+            ),
+            (
+                "a start voltage so small that its square underflows",
+                |p, _, _, _| p.v_start[1] = Complex64::new(1e-200, 0.0),
+                ProblemError::InvalidStartVoltage { bus: 1 },
+            ),
+        ];
+        for (what, break_it, expected) in cases {
+            let mut problem = two_bus();
+            break_it(&mut problem, nan, inf, y);
+            assert_eq!(problem.validate(), Err(expected), "{what}");
+        }
         assert_eq!(
-            p.validate(),
-            Err(ProblemError::LengthMismatch {
-                field: "s_sched",
-                expected: 2,
-                found: 1
-            })
+            PfProblem::first_invalid_voltage(&[Complex64::ONE, nan, Complex64::ZERO]),
+            Some(1)
         );
-
-        let mut p = two_bus();
-        p.v_start[1] = Complex64::ZERO;
-        assert_eq!(
-            p.validate(),
-            Err(ProblemError::InvalidStartVoltage { bus: 1 })
-        );
-
-        let mut p = two_bus();
-        p.s_sched[1].re = f64::NAN;
-        assert_eq!(
-            p.validate(),
-            Err(ProblemError::NonFiniteValue { field: "s_sched" })
-        );
+        assert_eq!(PfProblem::first_invalid_voltage(&[Complex64::ONE; 3]), None);
     }
 }

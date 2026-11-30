@@ -90,13 +90,28 @@ def test_invalid_input_raises_value_error():
         perunit.newton_pf(case["ybus"].toarray(), case["sbus"], case["v0"], case["ref"], case["pv"], case["pq"])
 
 
-def test_singular_problem_raises_solver_error():
+def test_island_without_reference_is_bad_input():
     # Bus 0 is the reference but nothing connects it to buses 1 and 2, which
-    # form an island of their own: its angles are undetermined, the Jacobian is
-    # singular. A lossless line and a unit start keep every Jacobian entry an
-    # exact float, so the zero pivot is exact rather than round-off sized.
+    # form an island of their own: its angles are undetermined.
     y = -10j
     ybus = sp.csc_matrix(np.array([[1.0 + 0j, 0, 0], [0, y, -y], [0, -y, y]]))
     sbus = np.array([0, -0.1, 0.1], dtype=complex)
-    with pytest.raises(perunit.SolverError, match="singular"):
+    with pytest.raises(ValueError, match="island of 2 buses without a reference bus"):
         perunit.newton_pf(ybus, sbus, np.ones(3), [0], [], [1, 2])
+    # Even when the start vector happens to satisfy the island's equations.
+    with pytest.raises(ValueError, match="without a reference bus"):
+        perunit.newton_pf(ybus, np.zeros(3), np.ones(3), [0], [], [1, 2])
+
+
+def test_singular_jacobian_raises_solver_error():
+    # A lossless feeder started at |V| = 0.5 and zero angle has the Jacobian
+    # diag(b |V|, b (2 |V| - 1)), which is exactly singular.
+    y = -10j
+    ybus = sp.csc_matrix(np.array([[y, -y], [-y, y]]))
+    with pytest.raises(perunit.SolverError, match="singular"):
+        perunit.newton_pf(ybus, np.array([0, -0.1]), np.array([1.0, 0.5]), [0], [], [1])
+
+
+def test_iteration_limit_can_be_huge():
+    result = solve(load("case14"), max_iterations=2**62)
+    assert result.converged

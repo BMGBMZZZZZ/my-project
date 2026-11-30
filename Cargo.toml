@@ -116,18 +116,27 @@ faer = { workspace = true }
 [lints]
 workspace = true
 
+# Examples and benches need a linear-solver backend. Cargo cannot say "faer
+# or klu", so they ask for the default one.
 [[bench]]
 name = "newton"
 harness = false
+required-features = ["faer"]
 
 [[bench]]
 name = "sparse_lu"
 harness = false
+required-features = ["faer"]
+
+[[example]]
+name = "kernel"
+required-features = ["faer"]
 
 # Experiments keep their code next to their write-up in experiments/.
 [[example]]
 name = "exp-faer-sparse-lu"
 path = "experiments/faer-sparse-lu/main.rs"
+required-features = ["faer"]
 
 [profile.release]
 codegen-units = 1
