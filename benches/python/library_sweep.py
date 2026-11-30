@@ -23,7 +23,7 @@ import pandapower.networks as pn  # noqa: E402
 
 import perunit  # noqa: E402
 
-TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen", "res_switch")
+TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen", "res_switch", "res_trafo3w", "res_impedance", "res_ward", "res_xward")
 #: Constructors that need arguments, with the arguments used here.
 ARGUMENTS = {
     "create_synthetic_voltage_control_lv_network": [{"network_class": c} for c in ("rural_1", "village_1", "suburb_1")],

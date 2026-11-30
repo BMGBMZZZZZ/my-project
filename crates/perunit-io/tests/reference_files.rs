@@ -17,7 +17,7 @@ fn counted_by_pandapower(case: &str) -> serde_json::Map<String, serde_json::Valu
 #[test]
 fn every_reference_network_loads_with_the_rows_pandapower_counted() {
     let cases = perunit_testkit::case_names();
-    assert_eq!(cases.len(), 7);
+    assert_eq!(cases.len(), 8);
     for case in cases {
         let (net, report) = read_file(
             perunit_testkit::reference_dir()

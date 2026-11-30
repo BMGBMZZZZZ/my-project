@@ -13,7 +13,7 @@ use crate::{Branch, Compiled};
 
 /// The result tables perunit writes, in pandapower's order: the name of the
 /// table, the element table whose rows it has, and its columns.
-pub const RESULT_TABLES: [(&str, &str, &[&str]); 9] = [
+pub const RESULT_TABLES: [(&str, &str, &[&str]); 13] = [
     ("res_bus", "bus", &["vm_pu", "va_degree", "p_mw", "q_mvar"]),
     (
         "res_line",
@@ -69,6 +69,58 @@ pub const RESULT_TABLES: [(&str, &str, &[&str]); 9] = [
             "q_from_mvar",
             "p_to_mw",
             "q_to_mvar",
+        ],
+    ),
+    (
+        "res_trafo3w",
+        "trafo3w",
+        &[
+            "p_hv_mw",
+            "q_hv_mvar",
+            "p_mv_mw",
+            "q_mv_mvar",
+            "p_lv_mw",
+            "q_lv_mvar",
+            "pl_mw",
+            "ql_mvar",
+            "i_hv_ka",
+            "i_mv_ka",
+            "i_lv_ka",
+            "vm_hv_pu",
+            "va_hv_degree",
+            "vm_mv_pu",
+            "va_mv_degree",
+            "vm_lv_pu",
+            "va_lv_degree",
+            "va_internal_degree",
+            "vm_internal_pu",
+            "loading_percent",
+        ],
+    ),
+    (
+        "res_impedance",
+        "impedance",
+        &[
+            "p_from_mw",
+            "q_from_mvar",
+            "p_to_mw",
+            "q_to_mvar",
+            "pl_mw",
+            "ql_mvar",
+            "i_from_ka",
+            "i_to_ka",
+        ],
+    ),
+    ("res_ward", "ward", &["p_mw", "q_mvar", "vm_pu"]),
+    (
+        "res_xward",
+        "xward",
+        &[
+            "p_mw",
+            "q_mvar",
+            "vm_pu",
+            "va_internal_degree",
+            "vm_internal_pu",
         ],
     ),
 ];
@@ -156,11 +208,19 @@ pub struct Results {
     pub shunts: ResultTable,
     /// `res_switch`: the current through every switch at a line or a transformer.
     pub switches: ResultTable,
+    /// `res_trafo3w`: powers, currents and loading of every three-winding transformer.
+    pub trafo3ws: ResultTable,
+    /// `res_impedance`: powers and currents of every impedance.
+    pub impedances: ResultTable,
+    /// `res_ward`: what every ward consumes at the voltage of its bus.
+    pub wards: ResultTable,
+    /// `res_xward`: what every extended ward takes from its bus, and its voltage source.
+    pub xwards: ResultTable,
 }
 
 impl Results {
     /// All tables, in pandapower's order.
-    pub fn tables(&self) -> [&ResultTable; 9] {
+    pub fn tables(&self) -> [&ResultTable; 13] {
         [
             &self.buses,
             &self.lines,
@@ -171,6 +231,10 @@ impl Results {
             &self.shunts,
             &self.gens,
             &self.switches,
+            &self.trafo3ws,
+            &self.impedances,
+            &self.wards,
+            &self.xwards,
         ]
     }
 }
@@ -250,6 +314,37 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             * (net.shunts.step[i] * (vn_bus / vn).powi(2) * v[row].norm_sqr());
         *taken.entry(net.shunts.bus[i]).or_default() += s;
         shunts.set(i, &[s.re, s.im, v[row].norm()]);
+    }
+
+    // Wards and extended wards: a constant power and a constant impedance.
+    // The table of the extended wards is written further down, with the
+    // flow to their voltage sources.
+    let ward_power = |ps: f64, qs: f64, pz: f64, qz: f64, row: usize| {
+        (
+            Complex64::new(ps, qs),
+            Complex64::new(pz, qz) * v[row].norm_sqr(),
+        )
+    };
+    let mut wards = ResultTable::new("res_ward", &net.wards.index);
+    for i in 0..net.wards.len() {
+        let t = &net.wards;
+        let at = row_of(t.bus[i]);
+        let Some(row) = at.filter(|_| t.in_service[i]) else {
+            wards.set(i, &[0.0, 0.0, at.map_or(0.0, |row| v[row].norm())]);
+            continue;
+        };
+        let (constant, to_earth) =
+            ward_power(t.ps_mw[i], t.qs_mvar[i], t.pz_mw[i], t.qz_mvar[i], row);
+        consumed[row] += constant;
+        let s = constant + to_earth;
+        *taken.entry(t.bus[i]).or_default() += s;
+        wards.set(i, &[s.re, s.im, v[row].norm()]);
+    }
+    for i in 0..net.xwards.len() {
+        let t = &net.xwards;
+        if let Some(row) = row_of(t.bus[i]).filter(|_| t.in_service[i]) {
+            consumed[row] += Complex64::new(t.ps_mw[i], t.qs_mvar[i]);
+        }
     }
 
     // External grids and generators: what they feed in together at a row is
@@ -336,25 +431,6 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
                 );
             }
         }
-    }
-
-    let mut buses = ResultTable::new("res_bus", &net.buses.index);
-    for (i, &bus) in net.buses.index.iter().enumerate() {
-        if !net.buses.in_service[i] {
-            continue; // NaN
-        }
-        let demand = taken.get(&bus).copied().unwrap_or_default();
-        // A bus that is not supplied has no voltage, and its elements no power.
-        let voltage = row_of(bus).map(|row| v[row]);
-        buses.set(
-            i,
-            &[
-                voltage.map_or(f64::NAN, Complex64::norm),
-                voltage.map_or(f64::NAN, |voltage| voltage.arg().to_degrees()),
-                demand.re,
-                demand.im,
-            ],
-        );
     }
 
     // Branches. One that is not part of the problem carries nothing; what
@@ -468,6 +544,143 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             ],
         );
     }
+    // Impedances.
+    let mut impedances = ResultTable::new("res_impedance", &net.impedances.index);
+    for (i, &index) in net.impedances.index.iter().enumerate() {
+        let Some(branch) = branch_of.get(&ElementRef::new(Kind::Impedance, index)) else {
+            let ends = compiled.impedance_ends[i].rows;
+            let (from, to) = (voltage_at(ends[0]), voltage_at(ends[1]));
+            impedances.set(i, &[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, idle(from), idle(to)]);
+            continue;
+        };
+        let (_, _, i_from, i_to, s_from, s_to) = flow(branch);
+        impedances.set(
+            i,
+            &[
+                s_from.re,
+                s_from.im,
+                s_to.re,
+                s_to.im,
+                s_from.re + s_to.re,
+                s_from.im + s_to.im,
+                i_from.norm() * sn / (sqrt3 * vn_of[&net.impedances.from_bus[i]]),
+                i_to.norm() * sn / (sqrt3 * vn_of[&net.impedances.to_bus[i]]),
+            ],
+        );
+    }
+
+    // Three-winding transformers: three branches that meet at a star point.
+    let mut trafo3ws = ResultTable::new("res_trafo3w", &net.trafo3ws.index);
+    for i in 0..net.trafo3ws.len() {
+        let t = &net.trafo3ws;
+        let Some((parts, star)) = compiled.trafo3w_parts[i] else {
+            let sides = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]].map(|bus| voltage_at(row_of(bus)));
+            let mut row = vec![0.0; 8];
+            row.extend(sides.map(idle));
+            for side in sides {
+                row.extend(polar(side));
+            }
+            row.extend([f64::NAN, f64::NAN]);
+            row.push(sides.map(idle).iter().sum::<f64>());
+            trafo3ws.set(i, &row);
+            continue;
+        };
+        // At the terminals: the from-side of the first branch, the to-side
+        // of the others. A side at a bus out of service carries nothing.
+        let nothing = Complex64::new(f64::NAN, f64::NAN);
+        let mut s = [Complex64::ZERO; 3];
+        let (mut current, mut voltage) = ([nothing; 3], [nothing; 3]);
+        for k in 0..3 {
+            if let Some(part) = parts[k] {
+                let (vf, vt, i_from, i_to, s_from, s_to) = flow(&compiled.branches[part]);
+                (s[k], current[k], voltage[k]) = if k == 0 {
+                    (s_from, i_from, vf)
+                } else {
+                    (s_to, i_to, vt)
+                };
+            }
+        }
+        let buses = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
+        let rated_kv = [t.vn_hv_kv[i], t.vn_mv_kv[i], t.vn_lv_kv[i]];
+        let rated_mva = [t.sn_hv_mva[i], t.sn_mv_mva[i], t.sn_lv_mva[i]];
+        let ka = [0, 1, 2].map(|k| current[k].norm() * sn / (sqrt3 * vn_of[&buses[k]]));
+        let loading = [0, 1, 2]
+            .map(|k| ka[k] * rated_kv[k] * sqrt3 / rated_mva[k] * 100.0)
+            .into_iter()
+            // NaN if a side has no current, as in pandapower
+            .fold(0.0, |highest: f64, one| {
+                if one.is_nan() || highest.is_nan() {
+                    f64::NAN
+                } else {
+                    highest.max(one)
+                }
+            });
+        let total = s[0] + s[1] + s[2];
+        let mut row = vec![
+            s[0].re, s[0].im, s[1].re, s[1].im, s[2].re, s[2].im, total.re, total.im,
+        ];
+        row.extend(ka);
+        for side in voltage {
+            row.extend([side.norm(), side.arg().to_degrees()]);
+        }
+        row.extend([v[star].arg().to_degrees(), v[star].norm(), loading]);
+        trafo3ws.set(i, &row);
+    }
+
+    // Extended wards: the ward at the bus and the flow to the voltage source.
+    let mut xwards = ResultTable::new("res_xward", &net.xwards.index);
+    for i in 0..net.xwards.len() {
+        let t = &net.xwards;
+        let at = row_of(t.bus[i]);
+        let (Some(row), Some(source)) = (at, compiled.xward_sources[i]) else {
+            xwards.set(
+                i,
+                &[
+                    0.0,
+                    0.0,
+                    at.map_or(0.0, |row| v[row].norm()),
+                    f64::NAN,
+                    f64::NAN,
+                ],
+            );
+            continue;
+        };
+        let (constant, to_earth) =
+            ward_power(t.ps_mw[i], t.qs_mvar[i], t.pz_mw[i], t.qz_mvar[i], row);
+        let branch = branch_of[&ElementRef::new(Kind::Xward, t.index[i])];
+        let s = constant + to_earth + flow(branch).4;
+        *taken.entry(t.bus[i]).or_default() += s;
+        xwards.set(
+            i,
+            &[
+                s.re,
+                s.im,
+                v[row].norm(),
+                v[source].arg().to_degrees(),
+                v[source].norm(),
+            ],
+        );
+    }
+
+    let mut buses = ResultTable::new("res_bus", &net.buses.index);
+    for (i, &bus) in net.buses.index.iter().enumerate() {
+        if !net.buses.in_service[i] {
+            continue; // NaN
+        }
+        let demand = taken.get(&bus).copied().unwrap_or_default();
+        // A bus that is not supplied has no voltage, and its elements no power.
+        let voltage = row_of(bus).map(|row| v[row]);
+        buses.set(
+            i,
+            &[
+                voltage.map_or(f64::NAN, Complex64::norm),
+                voltage.map_or(f64::NAN, |voltage| voltage.arg().to_degrees()),
+                demand.re,
+                demand.im,
+            ],
+        );
+    }
+
     // Switches: the current of the line, or of the transformer's winding,
     // behind a closed switch, against the switch's rating; 0 for an open one. The power columns
     // are for switches with an impedance, which perunit refuses.
@@ -506,6 +719,10 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         }
     }
     Results {
+        trafo3ws,
+        impedances,
+        wards,
+        xwards,
         switches,
         buses,
         lines,

@@ -10,7 +10,7 @@ use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonOptions, NewtonSolver};
 use perunit_testkit::{load_result_tables, reference_dir};
 
-const CASES: [&str; 7] = [
+const CASES: [&str; 8] = [
     "case9",
     "case14",
     "case30",
@@ -18,6 +18,7 @@ const CASES: [&str; 7] = [
     "case300",
     "case1354pegase",
     "mv_oberrhein",
+    "example_multivoltage",
 ];
 
 /// The stopping rule the reference was generated with.
@@ -89,7 +90,8 @@ fn result_tables_are_pandapowers() {
     let worst = largest_differences();
     assert_eq!(
         worst.len(),
-        4 + 2 + 4 + 14 + 2 + 2 + 3 + 13 + 6,
+        // every table but res_ward, which no reference case has rows of
+        4 + 2 + 4 + 14 + 2 + 2 + 3 + 13 + 6 + 20 + 8 + 5,
         "every column of every table was compared"
     );
     for (column, difference, case) in &worst {

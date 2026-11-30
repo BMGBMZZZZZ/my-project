@@ -10,8 +10,8 @@ use perunit_numeric::{BusType, Complex64};
 use std::collections::HashMap;
 
 use crate::models::{
-    self, LineParameters, LineSetting, ShuntParameters, ShuntSetting, TapSide, TrafoParameters,
-    TrafoSetting,
+    self, ImpedanceParameters, LineParameters, LineSetting, ShuntParameters, ShuntSetting, TapSide,
+    Trafo3wParameters, Trafo3wSetting, TrafoParameters, TrafoSetting, Winding,
 };
 use crate::scalar::Cx;
 use crate::topology::Ends;
@@ -535,4 +535,325 @@ pub(crate) fn setpoints(
         )?;
     }
     Ok((bus_types, v_start))
+}
+
+/// An impedance.
+pub(crate) fn impedance(
+    rows: &mut Rows<'_>,
+    i: usize,
+    ends: &Ends,
+) -> Result<Option<Branch>, CompileError> {
+    let t = &rows.net.impedances;
+    let element = ElementRef::new(Kind::Impedance, t.index[i]);
+    let ([Some(from), Some(to)], true) = (ends.rows, ends.kept) else {
+        rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
+        return Ok(None);
+    };
+    let sn = finite(t.sn_mva[i], element, "sn_mva")?;
+    if sn <= 0.0 {
+        return Err(CompileError::BadValue {
+            element,
+            column: "sn_mva",
+            problem: "has to be positive",
+        });
+    }
+    let parameters = ImpedanceParameters {
+        rft_pu: finite(t.rft_pu[i], element, "rft_pu")?,
+        xft_pu: finite(t.xft_pu[i], element, "xft_pu")?,
+        rtf_pu: finite(t.rtf_pu[i], element, "rtf_pu")?,
+        xtf_pu: finite(t.xtf_pu[i], element, "xtf_pu")?,
+        gf_pu: finite(t.gf_pu[i], element, "gf_pu")?,
+        bf_pu: finite(t.bf_pu[i], element, "bf_pu")?,
+        gt_pu: finite(t.gt_pu[i], element, "gt_pu")?,
+        bt_pu: finite(t.bt_pu[i], element, "bt_pu")?,
+        sn_mva: sn,
+    };
+    if (parameters.rft_pu == 0.0 && parameters.xft_pu == 0.0)
+        || (parameters.rtf_pu == 0.0 && parameters.xtf_pu == 0.0)
+    {
+        return Err(CompileError::ZeroImpedance { element });
+    }
+    let (y, z) = models::impedance(&parameters, rows.net.sn_mva);
+    Ok(Some(Branch {
+        element,
+        from,
+        to,
+        y: y.map(Cx::value),
+        x: z.im,
+        ratio: 1.0,
+        shift: 0.0,
+    }))
+}
+
+/// The branches of a three-winding transformer to the sides that take part,
+/// and the row of its star point.
+pub(crate) type Trafo3wParts = ([Option<Branch>; 3], usize);
+
+/// A three-winding transformer: its three branches (high voltage to star
+/// point, star point to medium voltage, star point to low voltage) and the
+/// row of its star point.
+pub(crate) fn trafo3w(
+    rows: &mut Rows<'_>,
+    i: usize,
+    placed: &Result<crate::topology::Star, Dropped>,
+) -> Result<Option<Trafo3wParts>, CompileError> {
+    let t = &rows.net.trafo3ws;
+    let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
+    let (vn_hv, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
+    let (vn_mv, _) = rows.bus(element, "mv_bus", t.mv_bus[i])?;
+    let (vn_lv, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
+    let (sides, star) = match placed {
+        Ok(placed) => *placed,
+        Err(why) => {
+            rows.drop(element, *why);
+            return Ok(None);
+        }
+    };
+    if t.tap_dependency_table[i] {
+        return Err(CompileError::Unsupported {
+            element,
+            what: "a characteristic table for its tap positions (tap_dependency_table)",
+        });
+    }
+    let positive = |value: f64, column: &'static str| {
+        let value = finite(value, element, column)?;
+        if value > 0.0 {
+            Ok(value)
+        } else {
+            Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "has to be positive",
+            })
+        }
+    };
+    let steps = if t.tap_pos[i].is_finite() && t.tap_neutral[i].is_finite() {
+        t.tap_pos[i] - t.tap_neutral[i]
+    } else {
+        0.0
+    };
+    let mut tap = None;
+    match t.tap_changer_type[i].as_deref() {
+        None => {}
+        Some("Ratio") => {
+            if steps != 0.0 && t.tap_step_degree[i].is_finite() && t.tap_step_degree[i] != 0.0 {
+                return Err(CompileError::Unsupported {
+                    element,
+                    what: "a tap changer that shifts the angle (tap_step_degree)",
+                });
+            }
+            let acts = t.tap_pos[i].is_finite()
+                && t.tap_neutral[i].is_finite()
+                && t.tap_step_percent[i].is_finite();
+            let winding = match t.tap_side[i].as_deref() {
+                Some("hv") => Some(Winding::Hv),
+                Some("mv") => Some(Winding::Mv),
+                Some("lv") => Some(Winding::Lv),
+                None => None,
+                Some(_) => {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "tap_side",
+                        problem: "has to be \"hv\", \"mv\" or \"lv\"",
+                    });
+                }
+            };
+            if let (true, Some(winding)) = (acts, winding) {
+                if t.tap_at_star_point[i] && steps != 0.0 {
+                    return Err(CompileError::Unsupported {
+                        element,
+                        what: "a tap changer at the star point (tap_at_star_point)",
+                    });
+                }
+                tap = Some((winding, t.tap_neutral[i]));
+            }
+        }
+        Some(_) if steps == 0.0 => {}
+        Some(_) => {
+            return Err(CompileError::Unsupported {
+                element,
+                what: "a tap changer other than a ratio tap changer (tap_changer_type)",
+            });
+        }
+    }
+    let loss_side = match t.loss_side[i].as_deref() {
+        None | Some("hv") => Winding::Hv,
+        Some("mv") => Winding::Mv,
+        Some("lv") => Winding::Lv,
+        Some(_) => {
+            return Err(CompileError::BadValue {
+                element,
+                column: "loss_side",
+                problem: "has to be \"hv\", \"mv\" or \"lv\"",
+            });
+        }
+    };
+    let parameters = Trafo3wParameters {
+        sn_mva: [
+            positive(t.sn_hv_mva[i], "sn_hv_mva")?,
+            positive(t.sn_mv_mva[i], "sn_mv_mva")?,
+            positive(t.sn_lv_mva[i], "sn_lv_mva")?,
+        ],
+        vn_kv: [
+            positive(t.vn_hv_kv[i], "vn_hv_kv")?,
+            positive(t.vn_mv_kv[i], "vn_mv_kv")?,
+            positive(t.vn_lv_kv[i], "vn_lv_kv")?,
+        ],
+        vk_percent: [
+            finite(t.vk_hv_percent[i], element, "vk_hv_percent")?,
+            finite(t.vk_mv_percent[i], element, "vk_mv_percent")?,
+            finite(t.vk_lv_percent[i], element, "vk_lv_percent")?,
+        ],
+        vkr_percent: [
+            finite(t.vkr_hv_percent[i], element, "vkr_hv_percent")?,
+            finite(t.vkr_mv_percent[i], element, "vkr_mv_percent")?,
+            finite(t.vkr_lv_percent[i], element, "vkr_lv_percent")?,
+        ],
+        pfe_kw: finite(t.pfe_kw[i], element, "pfe_kw")?,
+        i0_percent: finite(t.i0_percent[i], element, "i0_percent")?,
+        shift_degree: [
+            finite(t.shift_mv_degree[i], element, "shift_mv_degree")?,
+            finite(t.shift_lv_degree[i], element, "shift_lv_degree")?,
+        ],
+        tap_pos: if tap.is_some() { t.tap_pos[i] } else { 0.0 },
+        tap_step_percent: if tap.is_some() {
+            t.tap_step_percent[i]
+        } else {
+            0.0
+        },
+    };
+    let setting = Trafo3wSetting {
+        vn_bus_kv: [vn_hv, vn_mv, vn_lv],
+        sn_mva: rows.net.sn_mva,
+        tap,
+        loss_side,
+        no_load_current: rows.no_load_current,
+    };
+    let models = models::trafo3w(&parameters, &setting);
+    let shifts = [0.0, parameters.shift_degree[0], parameters.shift_degree[1]];
+    let mut parts = [None, None, None];
+    for (k, model) in models.iter().enumerate() {
+        // A side at a bus out of service is left out, as in pandapower.
+        let Some(side) = sides[k] else { continue };
+        let (from, to) = if k == 0 { (side, star) } else { (star, side) };
+        if model.z.value() == Complex64::ZERO {
+            return Err(CompileError::ZeroImpedance { element });
+        }
+        if !(model.ratio.is_finite() && model.ratio > 0.0) {
+            return Err(CompileError::BadValue {
+                element,
+                column: "tap_pos",
+                problem: "moves the winding voltage to zero or below",
+            });
+        }
+        parts[k] = Some(Branch {
+            element,
+            from,
+            to,
+            y: model.y.map(Cx::value),
+            x: model.z_pi.im,
+            ratio: model.ratio,
+            shift: shifts[k].to_radians(),
+        });
+    }
+    Ok(Some((parts, star)))
+}
+
+/// The branch of an extended ward from its bus to its voltage source, and
+/// the voltage the source holds.
+pub(crate) fn xward_branch(
+    rows: &mut Rows<'_>,
+    i: usize,
+    placed: &Result<[usize; 2], Dropped>,
+) -> Result<Option<(Branch, f64)>, CompileError> {
+    let t = &rows.net.xwards;
+    let element = ElementRef::new(Kind::Xward, t.index[i]);
+    let (vn_bus, _) = rows.bus(element, "bus", t.bus[i])?;
+    let Ok([bus, source]) = *placed else {
+        return Ok(None); // recorded with its ward part
+    };
+    let base_z = vn_bus * vn_bus / rows.net.sn_mva;
+    let z = Complex64::new(
+        finite(t.r_ohm[i], element, "r_ohm")?,
+        finite(t.x_ohm[i], element, "x_ohm")?,
+    ) / base_z;
+    if z == Complex64::ZERO {
+        return Err(CompileError::ZeroImpedance { element });
+    }
+    let vm = t.vm_pu[i];
+    if !(vm.is_finite() && vm > 0.0) {
+        return Err(CompileError::BadValue {
+            element,
+            column: "vm_pu",
+            problem: "has to be a positive voltage",
+        });
+    }
+    let ys = z.inv();
+    Ok(Some((
+        Branch {
+            element,
+            from: bus,
+            to: source,
+            y: [ys, -ys, -ys, ys],
+            x: z.im,
+            ratio: 1.0,
+            shift: 0.0,
+        },
+        vm,
+    )))
+}
+
+/// The ward part of wards and extended wards: for each that takes part its
+/// row, its admittance to earth and its constant power, per unit.
+pub(crate) fn wards(
+    rows: &mut Rows<'_>,
+) -> Result<Vec<(usize, Complex64, Complex64)>, CompileError> {
+    let net = rows.net;
+    let sn = net.sn_mva;
+    let mut out = Vec::new();
+    let mut ward = |rows: &mut Rows<'_>,
+                    element: ElementRef,
+                    bus: i64,
+                    in_service: bool,
+                    values: [f64; 4]|
+     -> Result<(), CompileError> {
+        let (_, row) = rows.bus(element, "bus", bus)?;
+        let Some(row) = active(rows, element, in_service, row, bus) else {
+            return Ok(());
+        };
+        let [ps, qs, pz, qz] = values;
+        out.push((
+            row,
+            Complex64::new(
+                finite(pz, element, "pz_mw")?,
+                -finite(qz, element, "qz_mvar")?,
+            ) / sn,
+            Complex64::new(
+                finite(ps, element, "ps_mw")?,
+                finite(qs, element, "qs_mvar")?,
+            ) / sn,
+        ));
+        Ok(())
+    };
+    for i in 0..net.wards.len() {
+        let t = &net.wards;
+        ward(
+            rows,
+            ElementRef::new(Kind::Ward, t.index[i]),
+            t.bus[i],
+            t.in_service[i],
+            [t.ps_mw[i], t.qs_mvar[i], t.pz_mw[i], t.qz_mvar[i]],
+        )?;
+    }
+    for i in 0..net.xwards.len() {
+        let t = &net.xwards;
+        ward(
+            rows,
+            ElementRef::new(Kind::Xward, t.index[i]),
+            t.bus[i],
+            t.in_service[i],
+            [t.ps_mw[i], t.qs_mvar[i], t.pz_mw[i], t.qz_mvar[i]],
+        )?;
+    }
+    Ok(out)
 }

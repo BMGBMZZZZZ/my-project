@@ -12,7 +12,11 @@ use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonOptions, NewtonSolver};
 use perunit_testkit::{ReferenceCase, VoltageDeviation, load_case, reference_dir};
 
-/// The reference cases.
+/// The reference cases whose rows correspond to pandapower's one to one.
+/// `example_multivoltage` is not among them: perunit and pandapower order the
+/// rows that are not buses (star points of three-winding transformers,
+/// voltage sources of extended wards) differently. It is compared end to end
+/// (`results_conformance.rs`).
 const CASES: [&str; 7] = [
     "case9",
     "case14",
@@ -90,7 +94,7 @@ fn rows_bus_types_and_injections_are_pandapowers() {
         assert_eq!(ours.problem.base_mva, theirs.base_mva, "{case}");
         // One row per bus, in table order; then the open ends of branches
         // behind open switches, for which pandapower adds buses of its own.
-        let buses = ours.problem.n_bus() - ours.provenance.open_ends;
+        let buses = ours.problem.n_bus() - ours.provenance.internal_rows;
         assert_eq!(
             ours.provenance.bus_of_row[..buses],
             reference.bus_index,

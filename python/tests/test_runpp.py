@@ -14,7 +14,7 @@ pn = pytest.importorskip("pandapower.networks")
 CASES = ["case9", "case14", "case30", "case118", "case300", "case1354pegase", "mv_oberrhein"]
 
 
-TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen", "res_switch")
+TABLES = ("res_bus", "res_line", "res_trafo", "res_ext_grid", "res_load", "res_sgen", "res_shunt", "res_gen", "res_switch", "res_trafo3w", "res_impedance", "res_ward", "res_xward")
 
 
 def feeder(shift=True):
@@ -61,7 +61,7 @@ def assert_same_results(net, *, tolerance=1e-6, context=""):
 @pytest.mark.parametrize("name", CASES)
 def test_result_tables_equal_pandapowers(name):
     _, _, compared = assert_same_results(getattr(pn, name)(), context=name)
-    assert compared == 50
+    assert compared == 86
 
 
 def test_external_grids_and_generators_share_as_in_pandapower():
@@ -251,8 +251,8 @@ def test_after_a_failure_no_earlier_result_is_left_standing():
     net = feeder()
     pp.runpp(net)
     pp.create_bus(net, 20.0)
-    pp.create_ward(net, 5, 0.1, 0.0, 0.0, 0.0)
-    with pytest.raises(perunit.NetworkError, match="ward"):
+    pp.create_motor(net, 5, 0.1, 0.9)
+    with pytest.raises(perunit.NetworkError, match="motor"):
         perunit.runpp(net)
     assert len(net.res_bus) == 6 and net.res_bus.isna().all().all()
 
@@ -278,8 +278,8 @@ def test_the_network_is_only_given_results():
 
 
 def test_elements_that_are_not_modelled_are_named():
-    net = pn.example_multivoltage()
-    with pytest.raises(perunit.NetworkError, match=r"trafo3w \(1 row\), impedance \(1 row\)"):
+    net = pn.create_cigre_network_mv(with_der="all")
+    with pytest.raises(perunit.NetworkError, match=r"storage \(2 rows\)"):
         perunit.runpp(net)
 
 
@@ -437,3 +437,73 @@ def test_switches_and_islands_as_in_pandapower():
     pp.create_switch(net, 1, 2, "b")
     with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element joins two buses of different nominal voltage"):
         perunit.runpp(net)
+
+
+def test_three_winding_transformers_impedances_and_wards_as_in_pandapower():
+    def three_winding(n, **columns):
+        bus = pp.create_bus(n, 10.0)
+        pp.create_load(n, bus, 2.0, 0.5)
+        index = pp.create_transformer3w(n, 1, 2, bus, "63/25/38 MVA 110/20/10 kV")
+        for column, value in columns.items():
+            n.trafo3w[column] = [value]
+        return index
+
+    def tapped(side, position):
+        return lambda n: three_winding(
+            n, tap_side=side, tap_pos=position, tap_neutral=0, tap_step_percent=1.5, tap_changer_type="Ratio"
+        )
+
+    def impedances(n):
+        pp.create_impedance(n, 2, 4, 0.02, 0.1, 40.0, rtf_pu=0.03, xtf_pu=0.12, gf_pu=0.001, bf_pu=-0.004, gt_pu=0.002, bt_pu=0.003)
+        pp.create_impedance(n, 2, 4, 0.02, 0.1, 40.0, in_service=False)
+        pp.create_impedance(n, 4, pp.create_bus(n, 20.0, in_service=False), 0.02, 0.1, 40.0)
+
+    def wards(n):
+        pp.create_ward(n, 4, 0.3, 0.1, 0.2, -0.4)
+        pp.create_ward(n, 3, 0.3, 0.1, 0.2, -0.4, in_service=False)
+        pp.create_xward(n, 4, 0.3, 0.1, 0.2, -0.4, 0.5, 2.0, 1.01)
+        pp.create_xward(n, 3, 0.3, 0.1, 0.2, -0.4, 0.5, 2.0, 1.0, in_service=False)
+
+    variants = {
+        "three-winding transformer": three_winding,
+        "tap changer at the high-voltage side": tapped("hv", 2),
+        "tap changer at the medium-voltage side": tapped("mv", -3),
+        "tap changer at the low-voltage side": tapped("lv", 1),
+        "windings of different rated power, vector groups": lambda n: three_winding(
+            n, sn_hv_mva=40.0, sn_mv_mva=40.0, sn_lv_mva=15.0, vk_hv_percent=12.0, vk_mv_percent=6.0, vk_lv_percent=18.0,
+            vkr_hv_percent=0.3, vkr_mv_percent=0.4, vkr_lv_percent=0.5, shift_mv_degree=150.0, shift_lv_degree=30.0,
+        ),
+        "magnetising branch at the medium-voltage side": lambda n: three_winding(n, loss_side="mv"),
+        "three-winding transformer out of service": lambda n: three_winding(n, in_service=False),
+        "its low-voltage bus out of service": lambda n: (three_winding(n), n.bus.loc.__setitem__((5, "in_service"), False)),
+        "its medium-voltage bus out of service": lambda n: (three_winding(n), n.bus.loc.__setitem__((2, "in_service"), False)),
+        "its high-voltage bus out of service": lambda n: (three_winding(n), n.bus.loc.__setitem__((1, "in_service"), False)),
+        "the only supply of the medium voltage": lambda n: (
+            three_winding(n),
+            n.trafo.__setitem__("in_service", False),
+            n.line.loc.__setitem__((1, "in_service"), False),
+        ),
+        "impedances": impedances,
+        "wards and extended wards": wards,
+        "wards at a bus out of service": lambda n: (wards(n), n.bus.loc.__setitem__((4, "in_service"), False)),
+        "wards at a bus without supply": lambda n: (wards(n), n.line.loc.__setitem__((2, "in_service"), False)),
+    }
+    for name, change in variants.items():
+        net = feeder()
+        change(net)
+        assert_same_results(net, context=name)
+    assert_same_results(pn.example_multivoltage(), context="example_multivoltage")
+
+    def refused(change, message):
+        net = feeder()
+        change(net)
+        with pytest.raises(perunit.NetworkError, match=message):
+            perunit.runpp(net)
+
+    refused(
+        lambda n: three_winding(n, tap_side="mv", tap_pos=1, tap_neutral=0, tap_step_percent=1.5, tap_changer_type="Ratio", tap_at_star_point=True),
+        r"trafo3w\[0\] uses a tap changer at the star point",
+    )
+    refused(lambda n: three_winding(n, tap_dependency_table=True), r"trafo3w\[0\] uses a characteristic table")
+    refused(lambda n: pp.create_impedance(n, 2, 4, 0.0, 0.0, 40.0), r"impedance\[0\] has no series impedance")
+    refused(lambda n: pp.create_xward(n, 4, 0.3, 0.1, 0.2, -0.4, 0.0, 0.0, 1.01), r"xward\[0\] has no series impedance")

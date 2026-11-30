@@ -63,6 +63,7 @@ CASES: dict[str, Callable[[], Any]] = {
     "case300": pn.case300,
     "case1354pegase": pn.case1354pegase,
     "mv_oberrhein": pn.mv_oberrhein,
+    "example_multivoltage": pn.example_multivoltage,
 }
 
 #: Every option is spelled out so a change of pandapower defaults cannot move

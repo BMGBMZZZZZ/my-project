@@ -7,16 +7,16 @@
 //! every row and branch of the numeric problem to the elements that produced
 //! it ([`Provenance`], [`Branch`]).
 //!
-//! What is covered today: buses, switches, lines, two-winding transformers
-//! with ratio tap changers and phase shift, constant-power loads, static
-//! generators, generators, external grids, shunts. Buses joined by closed
-//! switches are one row; an open switch leaves an end of a branch open; what
-//! no branch joins to a reference bus takes no part, as in pandapower. Not
-//! yet: three-winding transformers, impedances, wards, voltage-dependent
-//! loads, enforced reactive limits, tap changers that shift the angle,
-//! characteristic tables, switches with an impedance. What is not covered
-//! and would change the result is an error that names the element, never a
-//! silent omission.
+//! What is covered today: buses, switches, lines, two- and three-winding
+//! transformers with ratio tap changers and phase shift, impedances,
+//! constant-power loads, static generators, generators, external grids,
+//! shunts, wards and extended wards. Buses joined by closed switches are one
+//! row; an open switch leaves an end of a branch open; what no branch joins
+//! to a reference bus takes no part, as in pandapower. Not yet: storage,
+//! voltage-dependent loads, enforced reactive limits, tap changers that
+//! shift the angle or sit at a star point, characteristic tables, switches
+//! with an impedance. What is not covered and would change the result is an
+//! error that names the element, never a silent omission.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The
@@ -57,14 +57,17 @@ pub enum Dropped {
 /// The way back from the numeric problem to the network.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Provenance {
-    /// The label of the bus behind every row of the problem. The first rows
-    /// are the buses in service, in table order. The last
-    /// [`open_ends`](Self::open_ends) rows are the open ends of lines whose
-    /// other bus is out of service; they carry the label of that bus, and
-    /// [`row_of_bus`](Self::row_of_bus) does not lead to them.
+    /// A bus behind every row of the problem. The first rows are the buses
+    /// that take part, in table order; buses joined by closed switches share
+    /// a row, named after the first of them. The last
+    /// [`internal_rows`](Self::internal_rows) rows are not buses: the open
+    /// end of a branch, the star point of a three-winding transformer, the
+    /// voltage source of an extended ward. They carry the label of the bus
+    /// they belong to, and [`row_of_bus`](Self::row_of_bus) does not lead to
+    /// them.
     pub bus_of_row: Vec<i64>,
-    /// Number of rows that stand for the open end of a line.
-    pub open_ends: usize,
+    /// Number of rows that are not buses.
+    pub internal_rows: usize,
     row_of_bus: HashMap<i64, usize>,
     /// The elements that inject, consume or control at every row: loads,
     /// generators, external grids, shunts.
@@ -95,6 +98,13 @@ pub struct Compiled {
     /// The ends of every line and transformer, by table position.
     pub(crate) line_ends: Vec<topology::Ends>,
     pub(crate) trafo_ends: Vec<topology::Ends>,
+    pub(crate) impedance_ends: Vec<topology::Ends>,
+    /// For every three-winding transformer that takes part: the positions in
+    /// `branches` of its branches to the sides that are in service, and the
+    /// row of its star point.
+    pub(crate) trafo3w_parts: Vec<Option<([Option<usize>; 3], usize)>>,
+    /// For every extended ward that takes part: the row of its voltage source.
+    pub(crate) xward_sources: Vec<Option<usize>>,
     /// Buses in service that are not supplied.
     pub(crate) unsupplied: std::collections::HashSet<i64>,
 }
@@ -190,7 +200,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     let mut provenance = Provenance {
         bus_of_row: topology.bus_of_row.clone(),
         row_of_bus: topology.row_of_bus.clone(),
-        open_ends: topology.open_ends,
+        internal_rows: topology.internal_rows,
         ..Provenance::default()
     };
     let mut position_of_bus = HashMap::with_capacity(net.buses.len());
@@ -228,6 +238,38 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
             branches.push(branch);
         }
     }
+    for i in 0..net.impedances.len() {
+        if let Some(branch) = elements::impedance(&mut rows, i, &topology.impedances[i])? {
+            branches.push(branch);
+        }
+    }
+    let mut trafo3w_parts = Vec::with_capacity(net.trafo3ws.len());
+    for i in 0..net.trafo3ws.len() {
+        trafo3w_parts.push(elements::trafo3w(&mut rows, i, &topology.trafo3ws[i])?.map(
+            |(parts, star)| {
+                let positions = parts.map(|part| {
+                    part.map(|branch| {
+                        branches.push(branch);
+                        branches.len() - 1
+                    })
+                });
+                (positions, star)
+            },
+        ));
+    }
+    // Extended wards: a branch to a voltage source that holds its magnitude.
+    let mut sources: Vec<(usize, f64)> = Vec::new();
+    let mut xward_sources = Vec::with_capacity(net.xwards.len());
+    for i in 0..net.xwards.len() {
+        xward_sources.push(
+            elements::xward_branch(&mut rows, i, &topology.xwards[i])?.map(|(branch, vm)| {
+                sources.push((branch.to, vm));
+                let source = branch.to;
+                branches.push(branch);
+                source
+            }),
+        );
+    }
     let mut triplets = Vec::with_capacity(4 * branches.len() + n);
     for branch in &branches {
         let (f, t) = (branch.from, branch.to);
@@ -249,7 +291,16 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     }
     let mut s_sched = vec![Complex64::ZERO; n];
     elements::injections(&mut rows, &mut s_sched)?;
-    let (bus_types, v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
+    for (row, y, s) in elements::wards(&mut rows)? {
+        triplets.push((row, row, y));
+        shunt_conductance[row] += y.re;
+        s_sched[row] -= s;
+    }
+    let (mut bus_types, mut v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
+    for (row, vm) in sources {
+        bus_types[row] = BusType::Pv;
+        v_start[row] = Complex64::new(vm, 0.0);
+    }
 
     if !bus_types.contains(&BusType::Ref) {
         return Err(CompileError::NoReference);
@@ -269,6 +320,9 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         shunt_conductance,
         line_ends: topology.lines,
         trafo_ends: topology.trafos,
+        impedance_ends: topology.impedances,
+        trafo3w_parts,
+        xward_sources,
         unsupplied: topology.unsupplied,
     })
 }
@@ -573,7 +627,7 @@ mod tests {
                 (ElementRef::new(Kind::Load, 5), Dropped::BusOutOfService),
             ]
         );
-        assert_eq!(compiled.provenance.open_ends, 0);
+        assert_eq!(compiled.provenance.internal_rows, 0);
         assert!(close(
             compiled.problem.s_sched[2],
             Complex64::new(-0.04, -0.01)
@@ -589,7 +643,7 @@ mod tests {
         let compiled = compile(&net).unwrap();
         // Two buses in service and the open end of the line.
         assert_eq!(compiled.problem.n_bus(), 3);
-        assert_eq!(compiled.provenance.open_ends, 1);
+        assert_eq!(compiled.provenance.internal_rows, 1);
         assert_eq!(compiled.provenance.bus_of_row, [0, 1, 2]);
         assert_eq!(compiled.provenance.row_of_bus(2), None);
         let line = &compiled.branches[0];
@@ -791,7 +845,7 @@ mod tests {
         net.switches = switches(&[(1, 0, "t", false)]);
         let compiled = compile(&net).unwrap();
         assert_eq!(compiled.problem.n_bus(), 2);
-        assert_eq!(compiled.provenance.open_ends, 1);
+        assert_eq!(compiled.provenance.internal_rows, 1);
         assert_eq!(compiled.provenance.bus_of_row, [0, 1]);
         assert_eq!(compiled.provenance.row_of_bus(1), None);
         assert_eq!(compiled.branches.len(), 1);

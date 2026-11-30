@@ -309,6 +309,253 @@ pub fn shunt<T: Real>(p: &ShuntParameters<T>, at: &ShuntSetting) -> Cx<T> {
     Cx::new(p.p_mw, -p.q_mvar).scale(p.step * T::constant(ratio * ratio / at.sn_mva))
 }
 
+/// The parameters of an impedance, in pandapower's units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ImpedanceParameters<T> {
+    /// `rft_pu`
+    pub rft_pu: T,
+    /// `xft_pu`
+    pub xft_pu: T,
+    /// `rtf_pu`
+    pub rtf_pu: T,
+    /// `xtf_pu`
+    pub xtf_pu: T,
+    /// `gf_pu`
+    pub gf_pu: T,
+    /// `bf_pu`
+    pub bf_pu: T,
+    /// `gt_pu`
+    pub gt_pu: T,
+    /// `bt_pu`
+    pub bt_pu: T,
+    /// `sn_mva`
+    pub sn_mva: T,
+}
+
+impl<T> ImpedanceParameters<T> {
+    /// The names of the parameters, in the order of [`Self::from_array`].
+    pub const NAMES: [&'static str; 9] = [
+        "rft_pu", "xft_pu", "rtf_pu", "xtf_pu", "gf_pu", "bf_pu", "gt_pu", "bt_pu", "sn_mva",
+    ];
+
+    /// The parameters from their values in the order of [`Self::NAMES`].
+    pub fn from_array(values: [T; 9]) -> Self {
+        let [
+            rft_pu,
+            xft_pu,
+            rtf_pu,
+            xtf_pu,
+            gf_pu,
+            bf_pu,
+            gt_pu,
+            bt_pu,
+            sn_mva,
+        ] = values;
+        Self {
+            rft_pu,
+            xft_pu,
+            rtf_pu,
+            xtf_pu,
+            gf_pu,
+            bf_pu,
+            gt_pu,
+            bt_pu,
+            sn_mva,
+        }
+    }
+}
+
+/// An impedance: a branch whose series impedance may differ in the two
+/// directions, with an admittance to earth at either end. Returns the
+/// two-port and the series impedance from the from-side, per unit of the
+/// network's reference power `sn_net_mva`.
+pub fn impedance<T: Real>(p: &ImpedanceParameters<T>, sn_net_mva: f64) -> (TwoPort<T>, Cx<T>) {
+    let k = T::constant(sn_net_mva) / p.sn_mva;
+    let z_from = Cx::new(p.rft_pu, p.xft_pu).scale(k);
+    let z_to = Cx::new(p.rtf_pu, p.xtf_pu).scale(k);
+    let (y_from, y_to) = (z_from.inv(), z_to.inv());
+    let one = T::constant(1.0);
+    let earth_from = Cx::new(p.gf_pu, p.bf_pu).scale(one / k);
+    let earth_to = Cx::new(p.gt_pu, p.bt_pu).scale(one / k);
+    (
+        [y_from + earth_from, -y_from, -y_to, y_to + earth_to],
+        z_from,
+    )
+}
+
+/// A winding of a three-winding transformer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Winding {
+    /// High voltage.
+    Hv = 0,
+    /// Medium voltage.
+    Mv = 1,
+    /// Low voltage.
+    Lv = 2,
+}
+
+/// The parameters of a three-winding transformer, in pandapower's units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Trafo3wParameters<T> {
+    /// `sn_hv_mva`, `sn_mv_mva`, `sn_lv_mva`
+    pub sn_mva: [T; 3],
+    /// `vn_hv_kv`, `vn_mv_kv`, `vn_lv_kv`
+    pub vn_kv: [T; 3],
+    /// `vk_hv_percent` (high to medium), `vk_mv_percent` (medium to low),
+    /// `vk_lv_percent` (high to low)
+    pub vk_percent: [T; 3],
+    /// `vkr_hv_percent`, `vkr_mv_percent`, `vkr_lv_percent`
+    pub vkr_percent: [T; 3],
+    /// `pfe_kw`
+    pub pfe_kw: T,
+    /// `i0_percent`
+    pub i0_percent: T,
+    /// `shift_mv_degree`, `shift_lv_degree`
+    pub shift_degree: [T; 2],
+    /// `tap_pos`; read only if the setting says the tap changer acts.
+    pub tap_pos: T,
+    /// `tap_step_percent`; read only if the setting says the tap changer acts.
+    pub tap_step_percent: T,
+}
+
+impl<T: Copy> Trafo3wParameters<T> {
+    /// The names of the parameters, in the order of [`Self::from_array`].
+    pub const NAMES: [&'static str; 18] = [
+        "sn_hv_mva",
+        "sn_mv_mva",
+        "sn_lv_mva",
+        "vn_hv_kv",
+        "vn_mv_kv",
+        "vn_lv_kv",
+        "vk_hv_percent",
+        "vk_mv_percent",
+        "vk_lv_percent",
+        "vkr_hv_percent",
+        "vkr_mv_percent",
+        "vkr_lv_percent",
+        "pfe_kw",
+        "i0_percent",
+        "shift_mv_degree",
+        "shift_lv_degree",
+        "tap_pos",
+        "tap_step_percent",
+    ];
+
+    /// The parameters from their values in the order of [`Self::NAMES`].
+    pub fn from_array(x: [T; 18]) -> Self {
+        Self {
+            sn_mva: [x[0], x[1], x[2]],
+            vn_kv: [x[3], x[4], x[5]],
+            vk_percent: [x[6], x[7], x[8]],
+            vkr_percent: [x[9], x[10], x[11]],
+            pfe_kw: x[12],
+            i0_percent: x[13],
+            shift_degree: [x[14], x[15]],
+            tap_pos: x[16],
+            tap_step_percent: x[17],
+        }
+    }
+}
+
+/// What a three-winding transformer's model needs besides its parameters.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Trafo3wSetting {
+    /// Nominal voltages of the buses on the three sides in kV.
+    pub vn_bus_kv: [f64; 3],
+    /// Reference power of the network in MVA.
+    pub sn_mva: f64,
+    /// A ratio tap changer that acts: its winding and its neutral position.
+    pub tap: Option<(Winding, f64)>,
+    /// The winding that carries the magnetising branch.
+    pub loss_side: Winding,
+    /// How the sign of `i0_percent` is read.
+    pub no_load_current: NoLoadCurrent,
+}
+
+/// A three-winding transformer as three two-winding transformers that meet
+/// at a star point: high voltage to star, star to medium voltage, star to
+/// low voltage. The star point has the nominal voltage of the high-voltage
+/// bus.
+///
+/// The short-circuit voltages between the pairs of windings, each referred
+/// to the smaller rated power of its pair, are brought to the rated power of
+/// the high-voltage winding and split between the three branches.
+pub fn trafo3w<T: Real>(p: &Trafo3wParameters<T>, at: &Trafo3wSetting) -> [TrafoModel<T>; 3] {
+    let c = T::constant;
+    let sn = p.sn_mva;
+    let smaller = |a: T, b: T| if a.value() <= b.value() { a } else { b };
+    // the pairs: high-medium, medium-low, high-low
+    let pair_power = [
+        smaller(sn[0], sn[1]),
+        smaller(sn[1], sn[2]),
+        smaller(sn[0], sn[2]),
+    ];
+    let between = |values: [T; 3]| {
+        [
+            values[0] * sn[0] / pair_power[0],
+            values[1] * sn[0] / pair_power[1],
+            values[2] * sn[0] / pair_power[2],
+        ]
+    };
+    let split = |d: [T; 3]| {
+        let half = c(0.5);
+        [
+            half * (d[0] + d[2] - d[1]),
+            half * sn[1] / sn[0] * (d[1] + d[0] - d[2]),
+            half * sn[2] / sn[0] * (d[2] + d[1] - d[0]),
+        ]
+    };
+    let vk = between(p.vk_percent);
+    let vkr = between(p.vkr_percent);
+    let vki = [0, 1, 2].map(|k| (vk[k] * vk[k] - vkr[k] * vkr[k]).sqrt_or_zero());
+    let (vkr, vki) = (split(vkr), split(vki));
+
+    let star_kv = at.vn_bus_kv[0];
+    [Winding::Hv, Winding::Mv, Winding::Lv].map(|winding| {
+        let k = winding as usize;
+        // the sign of the reactance travels in the sign of vk
+        let magnitude = (vki[k] * vki[k] + vkr[k] * vkr[k]).sqrt_or_zero();
+        let vk_percent = if vki[k].value() < 0.0 {
+            -magnitude
+        } else {
+            magnitude
+        };
+        let carries_losses = at.loss_side == winding;
+        let parameters = TrafoParameters {
+            sn_mva: sn[k],
+            vn_hv_kv: p.vn_kv[0],
+            vn_lv_kv: p.vn_kv[k],
+            vk_percent,
+            vkr_percent: vkr[k],
+            pfe_kw: if carries_losses { p.pfe_kw } else { c(0.0) },
+            i0_percent: if carries_losses { p.i0_percent } else { c(0.0) },
+            shift_degree: if k == 0 {
+                c(0.0)
+            } else {
+                p.shift_degree[k - 1]
+            },
+            tap_pos: p.tap_pos,
+            tap_step_percent: p.tap_step_percent,
+            leakage_resistance_ratio_hv: c(0.5),
+            leakage_reactance_ratio_hv: c(0.5),
+        };
+        let setting = TrafoSetting {
+            vn_hv_bus_kv: if k == 0 { at.vn_bus_kv[0] } else { star_kv },
+            vn_lv_bus_kv: if k == 0 { star_kv } else { at.vn_bus_kv[k] },
+            parallel: 1.0,
+            sn_mva: at.sn_mva,
+            // at the terminal: the high-voltage side of the first branch,
+            // the low-voltage side of the other two
+            tap: at
+                .tap
+                .filter(|(tapped, _)| *tapped == winding)
+                .map(|(_, neutral)| (if k == 0 { TapSide::Hv } else { TapSide::Lv }, neutral)),
+            no_load_current: at.no_load_current,
+        };
+        trafo(&parameters, &setting)
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -334,7 +581,11 @@ mod tests {
             );
         }
         for k in 0..N {
-            let h = 1e-4 * at[k].abs().max(1.0);
+            let h = if at[k] == 0.0 {
+                1e-4
+            } else {
+                1e-4 * at[k].abs()
+            };
             let (mut up, mut down) = (at, at);
             up[k] += h;
             down[k] -= h;
@@ -439,5 +690,39 @@ mod tests {
         assert_eq!(model.ratio.value, 1.0);
         // 1.5 % per step
         assert!((model.ratio.derivative[8] - 0.015).abs() < 1e-15);
+    }
+
+    #[test]
+    fn an_impedance_and_a_three_winding_transformer_are_differentiated_too() {
+        check(
+            [0.02, 0.1, 0.03, 0.12, 0.001, -0.004, 0.002, 0.003, 40.0],
+            |x| flat::<f64, 8>(&impedance(&ImpedanceParameters::from_array(x), 100.0).0),
+            |x| flat::<Dual<9>, 8>(&impedance(&ImpedanceParameters::from_array(x), 100.0).0),
+        );
+        let at = Trafo3wSetting {
+            vn_bus_kv: [110.0, 20.0, 10.0],
+            sn_mva: 100.0,
+            tap: Some((Winding::Mv, 0.0)),
+            loss_side: Winding::Hv,
+            no_load_current: NoLoadCurrent::Magnitude,
+        };
+        let x = [
+            63.0, 25.0, 38.0, 110.0, 20.0, 10.0, 10.4, 10.4, 10.4, 0.28, 0.32, 0.35, 35.0, 0.89,
+            30.0, 150.0, 2.0, 1.2,
+        ];
+        fn all<T: Real>(models: [TrafoModel<T>; 3]) -> [T; 24] {
+            let mut out = [T::constant(0.0); 24];
+            for (k, model) in models.iter().enumerate() {
+                for (m, value) in flat::<T, 8>(&model.y).into_iter().enumerate() {
+                    out[8 * k + m] = value;
+                }
+            }
+            out
+        }
+        check(
+            x,
+            |x| all(trafo3w(&Trafo3wParameters::from_array(x), &at)),
+            |x| all(trafo3w(&Trafo3wParameters::from_array(x), &at)),
+        );
     }
 }

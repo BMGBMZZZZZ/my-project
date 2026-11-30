@@ -33,9 +33,10 @@ def runpp(
     did not, for whatever reason, the result tables are set to NaN, so that
     no result of an earlier run is left standing.
 
-    What is covered: buses, switches, lines, two-winding transformers with
-    ratio tap changers, constant-power loads, static generators, generators
-    without enforced reactive limits, external grids and shunts. Buses that
+    What is covered: buses, switches, lines, two- and three-winding
+    transformers with ratio tap changers, impedances, constant-power loads,
+    static generators, generators without enforced reactive limits, external
+    grids, shunts, wards and extended wards. Buses that
     no line or transformer joins to an external grid or a slack generator
     take no part, as in pandapower: their voltage is NaN. Anything else that
     takes part in pandapower's power flow raises :class:`NetworkError` with

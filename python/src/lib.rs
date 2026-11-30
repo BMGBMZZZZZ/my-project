@@ -12,8 +12,8 @@ use perunit::compile::{
     CompileError, CompileOptions, NoLoadCurrent, RESULT_TABLES, compile_with, results,
 };
 use perunit::model::{
-    Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Line, Load, Network, Sgen, Shunt, Switch, Table,
-    Trafo,
+    Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Impedance, Line, Load, Network, Sgen, Shunt,
+    Switch, Table, Trafo, Trafo3w, Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
 use perunit::solve::dc::{DcError, solve_dc};
@@ -250,6 +250,10 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     schema.set_item(ExtGrid::NAME, columns_of::<ExtGrid>(py)?)?;
     schema.set_item(Shunt::NAME, columns_of::<Shunt>(py)?)?;
     schema.set_item(Switch::NAME, columns_of::<Switch>(py)?)?;
+    schema.set_item(Trafo3w::NAME, columns_of::<Trafo3w>(py)?)?;
+    schema.set_item(Impedance::NAME, columns_of::<Impedance>(py)?)?;
+    schema.set_item(Ward::NAME, columns_of::<Ward>(py)?)?;
+    schema.set_item(Xward::NAME, columns_of::<Xward>(py)?)?;
     Ok(schema)
 }
 
@@ -328,6 +332,10 @@ fn run_network<'py>(
         ext_grids: table_from(tables)?,
         shunts: table_from(tables)?,
         switches: table_from(tables)?,
+        trafo3ws: table_from(tables)?,
+        impedances: table_from(tables)?,
+        wards: table_from(tables)?,
+        xwards: table_from(tables)?,
     };
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {

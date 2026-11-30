@@ -1,0 +1,50 @@
+{
+  "reference_format": 1,
+  "case": "example_multivoltage",
+  "source": "pandapower.networks.example_multivoltage()",
+  "pandapower_version": "3.5.6",
+  "pandapower_format_version": "3.3.0",
+  "sn_mva": 1.0,
+  "f_hz": 50.0,
+  "runpp_options": {
+    "algorithm": "nr",
+    "calculate_voltage_angles": true,
+    "init": "dc",
+    "max_iteration": 30,
+    "tolerance_mva": 1e-10,
+    "trafo_model": "t",
+    "trafo_loading": "current",
+    "enforce_p_lims": false,
+    "enforce_q_lims": false,
+    "check_connectivity": true,
+    "voltage_depend_loads": true,
+    "consider_line_temperature": false,
+    "distributed_slack": false,
+    "tdpf": false,
+    "numba": false,
+    "lightsim2grid": false
+  },
+  "elements": {
+    "bus": 57,
+    "ext_grid": 1,
+    "gen": 1,
+    "impedance": 1,
+    "line": 25,
+    "load": 25,
+    "sgen": 11,
+    "shunt": 1,
+    "switch": 88,
+    "trafo": 2,
+    "trafo3w": 1,
+    "xward": 2
+  },
+  "kernel": {
+    "n_bus": 31,
+    "n_ref": 1,
+    "n_pv": 3,
+    "n_pq": 27,
+    "ybus_nnz": 97,
+    "iterations": 5,
+    "mismatch_inf_pu": 1.3018475186754586e-12
+  }
+}

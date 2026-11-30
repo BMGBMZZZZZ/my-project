@@ -24,7 +24,7 @@ at the end of every working session.
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **under way**: 54 of 57 library networks equal pandapower, 2 refused for elements still to come |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **under way**: 55 of 57 library networks equal pandapower, 1 refused for an element still to come |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -102,8 +102,8 @@ refused except on purpose.
 | 1 | Switches: buses joined by closed bus-bus switches share a row; an open switch at a line or transformer leaves that end open; `res_switch` | **done** |
 | 2 | Islands: what no branch joins to a reference takes no part, as in pandapower (no voltage, no power), instead of an error | **done** |
 | 3 | `mv_oberrhein` at all three conformance levels; the library sweep as a script | **done**: 3e-11 end to end |
-| 4 | Three-winding transformers, impedances, wards and extended wards (`example_multivoltage`) | next |
-| 5 | Storage, motors, DC lines; voltage-dependent loads | |
+| 4 | Three-winding transformers, impedances, wards and extended wards | **done**: `example_multivoltage` equals pandapower to 7e-9 and is a reference case of the reader and end-to-end levels; a three-winding transformer keeps the sides whose buses are in service, as in pandapower. Refused by name: a tap changer at the star point, a switch at a three-winding transformer |
+| 5 | Storage, motors, DC lines; voltage-dependent loads | next |
 | 6 | Reactive limits (`enforce_q_lims`); tap changers that shift the angle; characteristic tables | amends ADR-0005 where the contract grows |
 | 7 | Switches with an impedance (`z_ohm`) | |
 | 8 | Fast-decoupled and DC power flow as algorithms of `runpp` | |
@@ -114,9 +114,8 @@ refused except on purpose.
 The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
 `pandapower.networks` that returns a balanced network, with the variants
 listed in the script; the seven largest MATPOWER cases are left out for
-time): **54 equal** to 1e-6 in every column of nine result tables (largest
-difference 8e-8), **2 refused** (`example_multivoltage`: three-winding
-transformer, impedance, extended wards; CIGRE MV with storage), **1 that
+time): **55 equal** to 1e-6 in every column of thirteen result tables
+(largest difference 8e-8), **1 refused** (CIGRE MV with storage), **1 that
 pandapower itself does not solve** (`case11_iwamoto`), none different.
 
 What the first three packages changed in behaviour: a network with

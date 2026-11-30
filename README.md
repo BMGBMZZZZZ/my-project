@@ -9,10 +9,11 @@ English | [简体中文](README.zh-CN.md)
 > **Status: pre-alpha, milestones M0 and M1 of 5 done, M2 under way.**
 > `perunit.runpp(net)` runs an AC power flow on a pandapower network and
 > writes pandapower's result tables, for networks of switches, lines,
-> two-winding transformers, loads, static generators, generators, external
-> grids and shunts. It is checked against pandapower on every commit; 54 of
-> the 57 networks of pandapower's library that were tried give pandapower's
-> results. Three-winding transformers, wards and storage come next. Nothing
+> two- and three-winding transformers, impedances, loads, static generators,
+> generators, external grids, shunts and ward equivalents. It is checked
+> against pandapower on every commit; 55 of the 57 networks of pandapower's
+> library that were tried give pandapower's results. Storage,
+> voltage-dependent loads and reactive limits come next. Nothing
 > is published on crates.io or PyPI yet.
 
 <!-- First-screen slots, to be filled when there is something true to show:
@@ -33,7 +34,7 @@ On six standard cases from 9 to 1 354 buses every column of every result
 table equals pandapower's; the largest difference is 3e-9
 ([M1 report](docs/reports/M1.md)). What `runpp` does not model yet it refuses
 by name instead of leaving out: `NetworkError: the network has elements that
-perunit does not model yet: trafo3w (1 row)`, `load[3].p_mw has no usable
+perunit does not model yet: storage (2 rows)`, `load[3].p_mw has no usable
 value`, `line[5] has no series reactance, which a DC start divides by`.
 
 Below that sits the solver kernel, at the level of pandapower's internal
@@ -153,7 +154,7 @@ login).
 |---|---|---|
 | M0 | Foundation: repository, CI, conformance and benchmark framework | done ([report](docs/reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | done ([report](docs/reports/M1.md)) |
-| M2 | Real networks: switches, islands, fast-decoupled and DC | under way: switches and islands done ([state](docs/ROADMAP.md#m2-plan-and-state)) |
+| M2 | Real networks: switches, islands, fast-decoupled and DC | under way: switches, islands, three-winding transformers, impedances and wards done ([state](docs/ROADMAP.md#m2-plan-and-state)) |
 | M3 | Batch engine: time series, N-1, scenarios | |
 | M4 | Signature features | |
 | M5 | Release: PyPI, docs site, tutorials | |

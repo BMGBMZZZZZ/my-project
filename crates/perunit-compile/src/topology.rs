@@ -37,14 +37,32 @@ pub(crate) struct Topology {
     /// A bus behind every row: for a row of buses, the first of them in
     /// table order; for an open end, the bus that end is at.
     pub bus_of_row: Vec<i64>,
-    /// Number of rows that are open ends; they are the last rows.
-    pub open_ends: usize,
+    /// Number of rows that are not buses: open ends of branches, star
+    /// points of three-winding transformers, the voltage sources of
+    /// extended wards. They are the last rows.
+    pub internal_rows: usize,
     /// Buses in service that are not supplied.
     pub unsupplied: HashSet<i64>,
     /// The ends of every line and of every transformer, by table position.
     pub lines: Vec<Ends>,
     pub trafos: Vec<Ends>,
+    pub impedances: Vec<Ends>,
+    /// For every three-winding transformer that takes part: the rows of its
+    /// three buses, for those that are in service, and of its star point.
+    /// Otherwise why it does not.
+    pub trafo3ws: Vec<Result<Star, Dropped>>,
+    /// For every extended ward that takes part: the rows of its bus and of
+    /// its voltage source.
+    pub xwards: Vec<Result<[usize; 2], Dropped>>,
 }
+
+/// A three-winding transformer that takes part: the rows of its three
+/// sides, for those whose bus is in service, and the row of its star point.
+pub(crate) type Star = ([Option<usize>; 3], usize);
+
+/// An element with a node of its own, before rows are assigned: the nodes of
+/// its buses that are in service, and its own.
+type WithNode = (Vec<Option<usize>>, usize);
 
 /// A branch before rows are assigned: the node at either end, and why the
 /// branch takes no part, if it does not.
@@ -250,6 +268,62 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
         ["hv_bus", "lv_bus"],
         false,
     )?;
+    let impedances = branches(
+        Kind::Impedance,
+        "i",
+        &net.impedances.index,
+        &net.impedances.from_bus,
+        &net.impedances.to_bus,
+        &net.impedances.in_service,
+        ["from_bus", "to_bus"],
+        false,
+    )?;
+
+    // Elements with a node of their own: the star point of a three-winding
+    // transformer, the voltage source of an extended ward.
+    let mut with_node = |element: ElementRef,
+                         buses: &[(&'static str, i64)],
+                         in_service: bool|
+     -> Result<Result<WithNode, Dropped>, CompileError> {
+        let mut nodes = Vec::with_capacity(buses.len());
+        for &(column, bus) in buses {
+            nodes.push(node_of_position[position(element, column, bus)?]);
+        }
+        if !in_service {
+            return Ok(Err(Dropped::OutOfService));
+        }
+        // A side at a bus out of service is left out; the others stay.
+        if nodes.iter().all(Option::is_none) {
+            return Ok(Err(Dropped::BusOutOfService));
+        }
+        first_bus_of_node.push(buses[0].1);
+        let own = first_bus_of_node.len() - 1;
+        for &node in nodes.iter().flatten() {
+            edges.push((node, own));
+        }
+        Ok(Ok((nodes, own)))
+    };
+    let mut trafo3ws = Vec::with_capacity(net.trafo3ws.len());
+    for i in 0..net.trafo3ws.len() {
+        let t = &net.trafo3ws;
+        trafo3ws.push(with_node(
+            ElementRef::new(Kind::Trafo3w, t.index[i]),
+            &[
+                ("hv_bus", t.hv_bus[i]),
+                ("mv_bus", t.mv_bus[i]),
+                ("lv_bus", t.lv_bus[i]),
+            ],
+            t.in_service[i],
+        )?);
+    }
+    let mut xwards = Vec::with_capacity(net.xwards.len());
+    for i in 0..net.xwards.len() {
+        xwards.push(with_node(
+            ElementRef::new(Kind::Xward, net.xwards.index[i]),
+            &[("bus", net.xwards.bus[i])],
+            net.xwards.in_service[i],
+        )?);
+    }
     let n_nodes = first_bus_of_node.len();
 
     // What is joined to a reference: an external grid or a slack generator in service.
@@ -299,7 +373,7 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
             row_of_node[node] = Some(out.bus_of_row.len());
             out.bus_of_row.push(first_bus_of_node[node]);
             if node >= n_groups {
-                out.open_ends += 1;
+                out.internal_rows += 1;
             }
         }
     }
@@ -335,5 +409,27 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
     };
     out.lines = finish(lines);
     out.trafos = finish(trafos);
+    out.impedances = finish(impedances);
+    // An element with a node of its own is supplied as a whole or not at all.
+    let rows_of = |placed: Result<WithNode, Dropped>| {
+        let (nodes, own) = placed?;
+        let own = row_of_node[own].ok_or(Dropped::Unsupplied)?;
+        let rows: Vec<Option<usize>> = nodes
+            .into_iter()
+            .map(|node| node.and_then(|node| row_of_node[node]))
+            .collect();
+        Ok::<_, Dropped>((rows, own))
+    };
+    out.trafo3ws = trafo3ws
+        .into_iter()
+        .map(|placed| rows_of(placed).map(|(rows, star)| ([rows[0], rows[1], rows[2]], star)))
+        .collect();
+    out.xwards = xwards
+        .into_iter()
+        .map(|placed| {
+            let (rows, source) = rows_of(placed)?;
+            Ok([rows[0].ok_or(Dropped::BusOutOfService)?, source])
+        })
+        .collect();
     Ok(out)
 }

@@ -58,11 +58,19 @@ pub enum Kind {
     Shunt,
     /// A switch (`net.switch`).
     Switch,
+    /// A three-winding transformer (`net.trafo3w`).
+    Trafo3w,
+    /// An impedance (`net.impedance`).
+    Impedance,
+    /// A ward equivalent (`net.ward`).
+    Ward,
+    /// An extended ward equivalent (`net.xward`).
+    Xward,
 }
 
 impl Kind {
     /// Every kind, in the order pandapower lists its tables.
-    pub const ALL: [Kind; 9] = [
+    pub const ALL: [Kind; 13] = [
         Kind::Bus,
         Kind::Load,
         Kind::Sgen,
@@ -72,6 +80,10 @@ impl Kind {
         Kind::Line,
         Kind::Trafo,
         Kind::Switch,
+        Kind::Trafo3w,
+        Kind::Impedance,
+        Kind::Ward,
+        Kind::Xward,
     ];
 
     /// The name of the pandapower table.
@@ -86,6 +98,10 @@ impl Kind {
             Kind::ExtGrid => "ext_grid",
             Kind::Shunt => "shunt",
             Kind::Switch => "switch",
+            Kind::Trafo3w => "trafo3w",
+            Kind::Impedance => "impedance",
+            Kind::Ward => "ward",
+            Kind::Xward => "xward",
         }
     }
 }
@@ -358,6 +374,153 @@ table! {
     }
 }
 
+table! {
+    /// Three-winding transformers (`net.trafo3w`).
+    Trafo3w, "trafo3w", {
+        /// Name, if the transformer has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus on the high-voltage side.
+        hv_bus: Int = Fill::Required,
+        /// Row label of the bus on the medium-voltage side.
+        mv_bus: Int = Fill::Required,
+        /// Row label of the bus on the low-voltage side.
+        lv_bus: Int = Fill::Required,
+        /// Rated apparent power of the high-voltage winding in MVA.
+        sn_hv_mva: Float = Fill::Required,
+        /// Rated apparent power of the medium-voltage winding in MVA.
+        sn_mv_mva: Float = Fill::Required,
+        /// Rated apparent power of the low-voltage winding in MVA.
+        sn_lv_mva: Float = Fill::Required,
+        /// Rated voltage of the high-voltage winding in kV.
+        vn_hv_kv: Float = Fill::Required,
+        /// Rated voltage of the medium-voltage winding in kV.
+        vn_mv_kv: Float = Fill::Required,
+        /// Rated voltage of the low-voltage winding in kV.
+        vn_lv_kv: Float = Fill::Required,
+        /// Short-circuit voltage between high and medium voltage in percent.
+        vk_hv_percent: Float = Fill::Required,
+        /// Short-circuit voltage between medium and low voltage in percent.
+        vk_mv_percent: Float = Fill::Required,
+        /// Short-circuit voltage between high and low voltage in percent.
+        vk_lv_percent: Float = Fill::Required,
+        /// Resistive part of `vk_hv_percent`.
+        vkr_hv_percent: Float = Fill::Required,
+        /// Resistive part of `vk_mv_percent`.
+        vkr_mv_percent: Float = Fill::Required,
+        /// Resistive part of `vk_lv_percent`.
+        vkr_lv_percent: Float = Fill::Required,
+        /// Iron losses in kW.
+        pfe_kw: Float = Fill::Required,
+        /// No-load current in percent of the rated current.
+        i0_percent: Float = Fill::Required,
+        /// Phase shift of the medium-voltage side in degrees.
+        shift_mv_degree: Float = Fill::Float(0.0),
+        /// Phase shift of the low-voltage side in degrees.
+        shift_lv_degree: Float = Fill::Float(0.0),
+        /// Side of the tap changer: `"hv"`, `"mv"` or `"lv"`; none without one.
+        tap_side: Text = Fill::NoText,
+        /// Tap position at which the ratio is the rated one; NaN without a tap changer.
+        tap_neutral: Float = Fill::Float(f64::NAN),
+        /// Change of the voltage magnitude per tap step in percent; NaN if not given.
+        tap_step_percent: Float = Fill::Float(f64::NAN),
+        /// Change of the voltage angle per tap step in degrees; NaN if not given.
+        tap_step_degree: Float = Fill::Float(f64::NAN),
+        /// Current tap position; NaN without a tap changer.
+        tap_pos: Float = Fill::Float(f64::NAN),
+        /// Whether the tap changer sits at the star point instead of the terminal.
+        tap_at_star_point: Bool = Fill::Bool(false),
+        /// Kind of tap changer: `"Ratio"`, `"Symmetrical"` or `"Ideal"`; none without one.
+        tap_changer_type: Text = Fill::NoText,
+        /// Whether impedances and ratio come from a characteristic table per tap position.
+        tap_dependency_table: Bool = Fill::Bool(false),
+        /// The winding that carries the magnetising branch; the high-voltage one if not given.
+        loss_side: Text = Fill::NoText,
+        /// Whether the transformer is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
+table! {
+    /// Impedances (`net.impedance`): a branch given in per unit of its own
+    /// rated power, which may differ in the two directions.
+    Impedance, "impedance", {
+        /// Name, if the impedance has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus at the from-side.
+        from_bus: Int = Fill::Required,
+        /// Row label of the bus at the to-side.
+        to_bus: Int = Fill::Required,
+        /// Resistance from the from-side to the to-side, per unit of `sn_mva`.
+        rft_pu: Float = Fill::Required,
+        /// Reactance from the from-side to the to-side, per unit of `sn_mva`.
+        xft_pu: Float = Fill::Required,
+        /// Resistance from the to-side to the from-side, per unit of `sn_mva`.
+        rtf_pu: Float = Fill::Required,
+        /// Reactance from the to-side to the from-side, per unit of `sn_mva`.
+        xtf_pu: Float = Fill::Required,
+        /// Conductance to earth at the from-side, per unit of `sn_mva`.
+        gf_pu: Float = Fill::Float(0.0),
+        /// Susceptance to earth at the from-side, per unit of `sn_mva`.
+        bf_pu: Float = Fill::Float(0.0),
+        /// Conductance to earth at the to-side, per unit of `sn_mva`.
+        gt_pu: Float = Fill::Float(0.0),
+        /// Susceptance to earth at the to-side, per unit of `sn_mva`.
+        bt_pu: Float = Fill::Float(0.0),
+        /// Rated apparent power the per-unit values refer to, in MVA.
+        sn_mva: Float = Fill::Required,
+        /// Whether the impedance is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
+table! {
+    /// Ward equivalents (`net.ward`): a constant power and a constant
+    /// impedance at one bus.
+    Ward, "ward", {
+        /// Name, if the ward has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus.
+        bus: Int = Fill::Required,
+        /// Constant active power in MW; consumption counts as positive.
+        ps_mw: Float = Fill::Required,
+        /// Constant reactive power in Mvar.
+        qs_mvar: Float = Fill::Required,
+        /// Active power of the constant impedance at 1 p.u., in MW.
+        pz_mw: Float = Fill::Required,
+        /// Reactive power of the constant impedance at 1 p.u., in Mvar.
+        qz_mvar: Float = Fill::Required,
+        /// Whether the ward is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
+table! {
+    /// Extended ward equivalents (`net.xward`): a ward and a voltage source
+    /// behind an impedance.
+    Xward, "xward", {
+        /// Name, if the extended ward has one.
+        name: Text = Fill::NoText,
+        /// Row label of the bus.
+        bus: Int = Fill::Required,
+        /// Constant active power in MW; consumption counts as positive.
+        ps_mw: Float = Fill::Required,
+        /// Constant reactive power in Mvar.
+        qs_mvar: Float = Fill::Required,
+        /// Active power of the constant impedance at 1 p.u., in MW.
+        pz_mw: Float = Fill::Required,
+        /// Reactive power of the constant impedance at 1 p.u., in Mvar.
+        qz_mvar: Float = Fill::Required,
+        /// Resistance between the bus and the voltage source in ohm.
+        r_ohm: Float = Fill::Required,
+        /// Reactance between the bus and the voltage source in ohm.
+        x_ohm: Float = Fill::Required,
+        /// Voltage of the source in per unit.
+        vm_pu: Float = Fill::Required,
+        /// Whether the extended ward is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
 /// A network: its component tables and the two numbers that belong to it as
 /// a whole.
 #[derive(Debug, Clone, PartialEq)]
@@ -386,6 +549,14 @@ pub struct Network {
     pub shunts: Shunt,
     /// Switches.
     pub switches: Switch,
+    /// Three-winding transformers.
+    pub trafo3ws: Trafo3w,
+    /// Impedances.
+    pub impedances: Impedance,
+    /// Ward equivalents.
+    pub wards: Ward,
+    /// Extended ward equivalents.
+    pub xwards: Xward,
 }
 
 impl Default for Network {
@@ -404,6 +575,10 @@ impl Default for Network {
             ext_grids: ExtGrid::default(),
             shunts: Shunt::default(),
             switches: Switch::default(),
+            trafo3ws: Trafo3w::default(),
+            impedances: Impedance::default(),
+            wards: Ward::default(),
+            xwards: Xward::default(),
         }
     }
 }
@@ -421,7 +596,11 @@ impl Network {
         self.gens.validate()?;
         self.ext_grids.validate()?;
         self.shunts.validate()?;
-        self.switches.validate()
+        self.switches.validate()?;
+        self.trafo3ws.validate()?;
+        self.impedances.validate()?;
+        self.wards.validate()?;
+        self.xwards.validate()
     }
 
     /// Number of rows of the table of `kind`.
@@ -436,6 +615,10 @@ impl Network {
             Kind::ExtGrid => self.ext_grids.len(),
             Kind::Shunt => self.shunts.len(),
             Kind::Switch => self.switches.len(),
+            Kind::Trafo3w => self.trafo3ws.len(),
+            Kind::Impedance => self.impedances.len(),
+            Kind::Ward => self.wards.len(),
+            Kind::Xward => self.xwards.len(),
         }
     }
 
@@ -487,6 +670,10 @@ mod tests {
             Line::NAME,
             Trafo::NAME,
             Switch::NAME,
+            Trafo3w::NAME,
+            Impedance::NAME,
+            Ward::NAME,
+            Xward::NAME,
         ];
         let kinds: Vec<_> = Kind::ALL.iter().map(|k| k.table_name()).collect();
         assert_eq!(kinds, names);
