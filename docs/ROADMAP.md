@@ -71,6 +71,11 @@ Risks known today:
 - The kernel has no step control. `case11_iwamoto` cannot be solved by it, and
   a failed iteration cannot be told from a missing solution. A damped Newton
   variant belongs in M2 at the latest.
+- Whatever a diagnosis is to cover has to be in the numeric contract. The
+  diagnostics prototype had to withhold its solver evidence wherever
+  pandapower models something inside its iteration (voltage-dependent loads,
+  SVC, reactive limits); contract v1 (package 8) should say for each of these
+  whether it is in, and when.
 
 ### Carried over from M0
 
@@ -108,7 +113,7 @@ already exists, can it be shown, can it be built now.
 | # | Direction | Layer | Status | Where existing work stands (survey of 2026-11-29, see the M0 report for sources and caveats) |
 |---|---|---|---|---|
 | 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
-| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **prototype done 2026-11-30**: [write-up](../experiments/diagnostics/README.md). First finding names the faulty element in 85 % of 523 injected faults (`pandapower.diagnostic`: 50 %, among a median of 7 elements); silent on faults that leave a normal-looking result in 4 of 10 cases; 11 of 47 healthy networks raise something: 7 rightly (4 defective library copies, 3 published snapshots with buses at 0.56 p.u.), 2 falsely, 2 undecided. A candidate for M4; asks for provenance in the compile layer from M1 on | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
+| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **prototype done 2026-11-30**: [write-up](../experiments/diagnostics/README.md). On 424 distinct injected faults the first finding names the changed row in 74 % (`pandapower.diagnostic`, scored the same way: 50 %); 93 % against 50 % where `runpp` raises or returns implausible results, 39 % against 51 % where the result looks normal. No message of 248 exceptions raised by `runpp` contains the element. Two earlier runs gave 85 %; an unseen test set and an independent review corrected the rules and the scoring. A candidate for M4, with the claim narrowed to failures that show; asks for provenance in the compile layer from M1 on | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X", and is good at values that are invalid on their own; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
 | 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **second prototype, after M1; approved 2026-11-29** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |

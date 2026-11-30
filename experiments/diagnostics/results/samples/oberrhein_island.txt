@@ -39,4 +39,4 @@ error[PU0102]: 36 bus(es) are cut off from every external grid
    = help: close switch 107   [verified: bus 31 is supplied again; power flow converges in 4 steps, voltages 0.923 to 1.024 p.u.]
            net.switch.at[107, "closed"] = True
 
-1 error, 0 warnings, 0 notes; power flow: converges in 4 steps, voltages 0.976 to 1.035 p.u.
+1 error, 0 warnings, 0 notes; power flow: runpp converges, voltages 0.976 to 1.035 p.u.; 36 in-service buses without a result

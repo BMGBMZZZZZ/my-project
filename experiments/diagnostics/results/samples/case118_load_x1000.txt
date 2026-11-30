@@ -99,24 +99,23 @@ voltage_dependent_loads:
 --------------- END OF PANDAPOWER DIAGNOSTIC ---------------
 
 ============================== pudiag.diagnose(net).to_text()
-error[PU0240]: load is far larger than its peers
+error[PU0240]: load is 380 times the median of its peers
   --> load[10].p_mw = 14000 MW   (bus 13, 138 kV)
    |
    = evidence: the other 96 loads at 138 kV: median 36.9 MVA, largest 299 MVA; this one is 380 times the median
-   = likely cause: kilowatts entered as megawatts
-   = help: divide by 1000   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
+   = evidence: with this one element out of service: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.
+   = likely cause: a factor of this size against its peers suggests a unit slip: kilowatts entered as megawatts
+   = help: divide by 1000, if the value was meant in kW   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
            net.load.at[10, "p_mw"] = 14.0
            net.load.at[10, "q_mvar"] = 1.0
-   = help: to confirm, take load[10] out of service   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
-           net.load.at[10, "in_service"] = False
 
-note[PU0401]: the power flow has no solution: the network carries 4.59% of the specified injections
+note[PU0401]: no power flow solution was found beyond 4.59% of the specified injections
   --> bus[13]   (bus 13, 138 kV)
    :  see also line[15]
    |
-   = evidence: with all injections scaled together, starting from no load, the network solves up to 4.59% of what is specified
+   = evidence: with all injections scaled together, starting from no load, a solution is found up to 4.59% of what is specified
    = evidence: at that point the voltage gives way first at bus 13 (0.61 p.u.), bus 37 (0.92 p.u.), bus 43 (1.00 p.u.)
    = evidence: the voltage falls from 0.99 to 0.61 p.u. across line[15]
    = evidence: accounted for by PU0240 at load[10].p_mw
 
-1 error, 0 warnings, 1 note; power flow: does not converge
+1 error, 0 warnings, 1 note; power flow: runpp raises LoadflowNotConverged: Power Flow nr did not converge after 10 iterations!

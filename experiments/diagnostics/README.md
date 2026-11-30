@@ -11,55 +11,64 @@ tried, without burying the user in findings on networks that are fine?
 
 ## Conclusion
 
-Yes for faults that make the power flow fail or return visibly wrong results;
-about six times in ten for faults that leave a normal-looking result; and with
-more false alarms on unfamiliar networks than the networks it was developed on
-had suggested.
+Yes where the failure shows. Where the result looks normal the prototype is
+behind pandapower's own diagnostic function. And the first two attempts at
+measuring it flattered it: the numbers below are from the third.
 
-On 523 randomly injected faults (second run, numbers of the first run in
-brackets, see [Results](#results)):
+424 distinct injected faults, both tools scored at the same levels
+([method](#method)):
 
-| | pudiag | `pandapower.diagnostic` | `runpp` |
-|---|---|---|---|
-| names the faulty element | in its **first finding: 447 (85 %)** [448 of 522] | somewhere in its result: 264 (50 %), 222 (42 %) not counting elements it also names on the healthy network; a median of 7 elements named at a time | 301 raise; **in none** does the message contain the element |
-| ... where `runpp` raises or returns NaN or implausible voltages (358) | 349 (97 %); never silent | 176 | |
-| ... where `runpp` returns a normal-looking result (165) | 98 (59 %); silent on the other 67 | 88 | |
-| proposes a fix that it has tried and that makes the power flow plausible again | 235 (45 %) | none | |
-| findings per broken network | median 1, at most 4 | | |
-| healthy networks without an error or warning | 36 of 47 | 14 of 47 | |
-| median time per network | 0.14 s | 0.55 s | 0.03 s |
+| | pudiag, first finding | `pandapower.diagnostic`, entries that are new against the healthy network |
+|---|---|---|
+| names the row that was changed | **315 (74 %)** | 212 of 420 (50 %) |
+| ... or an element next to it | 320 (75 %) | 254 (60 %) |
+| ... or the right table or kind of problem | 329 (78 %) | 288 (69 %) |
+| where `runpp` raises or returns NaN or implausible voltages (278) | **258 (93 %)** | 138 of 276 (50 %) |
+| where `runpp` returns a normal-looking result (146) | 57 (39 %), and 33 more in a note only | 74 of 144 (51 %) |
+| blames another element first | 0 | not scored |
+| proposes a fix on that row which it tried and which makes the power flow plausible again | 168 (40 %); it restores the healthy value in 136 (32 %) | none |
+| errors and warnings per broken network | median 1, at most 2 | rows named: median 1, more than 100 in 8 of its 212 hits |
+| healthy library networks without an error or warning | 37 of 47 | 14 of 47 |
 
-What the numbers do not show:
+`runpp` itself raised on 248 of the 454 broken networks (random faults and
+scenarios); none of the messages contains the faulty element.
 
-- **The first run was the honest test, and it corrected the prototype.** With
-  the rules frozen, 30 healthy networks that nobody had looked at gave 10 with
-  an error; the 14 used for development had given one, and that one was
-  right. Of the ten, three were right for the reason given
-  [below](#side-finding-pandapowers-copies-of-matpower-cases), three reported
-  voltages of 0.56 p.u. that are in the published data, one could not be
-  checked, and three were false alarms outright (quadrature boosters, a long
-  cable, a case that Newton's method cannot solve). Phase-shifting
-  transformers and generator setpoints slightly outside 0.85 to 1.15 p.u.
-  added false findings to five more. Every false finding came from a rule
-  with a fixed band or a fixed assumption instead of a comparison with the
-  network. The rules were revised; after that there is no unseen healthy
-  network left to test on.
-- **What it misses, it misses silently.** Active and reactive power swapped
-  (0 of 19), a tap changer on the wrong side (0 of 10), a transformer rating
-  in kVA (6 of 19 in the first finding, where `pandapower.diagnostic` names
-  13), a load 30 times too large that the network can carry.
-- **The fault classes were written by the author of the rules.** Elements and
-  magnitudes are random, the classes are not. No network that a user actually
-  got stuck on was tested.
+What to make of it:
 
-Recommendation: a candidate for a signature feature. The value is plain (not
-one of 322 exceptions raised by `runpp` on broken networks contained the
-faulty element), it can be shown with a benchmark anyone can rerun, and the
-part that existing tools do not have is the part the engine is best placed to
-do: evidence from the solver and fixes that were tried. It needs things from
-the compile and solve layers that are cheaper to build in from M1 than to
-retrofit; they are listed [at the end](#what-it-means-for-the-engine). The
-decision is taken at the end of M2 with the other prototypes.
+- **The gain is in the failures that show**: 93 % against 50 %. That is where
+  the solver has something to say (how far the network is from a solution,
+  across which branch the voltage is lost, which one injection has to go) and
+  where a fix can be tried against a power flow that fails.
+- **Where nothing shows, weak evidence stays a note.** A load 380 times its
+  peers, a line 1000 times as long as the others, a value that differs from
+  the standard type are findings only once a second signal agrees: the
+  ratings, or a failing power flow that the fix repairs. This was decided
+  after the review (below) showed the alternative: warnings on every network
+  with one large customer. It costs detections: a load with the wrong sign,
+  line impedances 1000 times too large and a transformer rated in kVA are
+  classes where `pandapower.diagnostic` is ahead.
+- **Detection starts at gross slips.** A load has to be 30 to 100 times too
+  large, a setpoint beyond 1.15 p.u., a vector group off by a multiple of
+  30 degrees ([sweep](#how-large-a-fault-has-to-be)). Active and reactive
+  power swapped, or a tap changer on the wrong side, are not seen at all.
+- **The measurement needed two corrections**, and the second came from
+  outside. The first run on unseen healthy networks showed false alarms the
+  development networks had not. Then an independent review found that the
+  scoring was unfair to `pandapower.diagnostic` in both directions and that
+  pudiag was credited for wrong remedies. The headline went from "85 %
+  against 42 to 50 %" to "74 % against 50 %" for the row, "78 % against
+  69 %" at any level ([history](#the-three-runs)).
+- The fault classes were written by the author of the rules, their sizes are
+  fixed, and no network that a user actually got stuck on was tested.
+
+Recommendation: a candidate for a signature feature, with a narrower claim
+than first written: *when a power flow fails, say where and why, and try the
+fix*. That is the part existing tools do not have (not one exception message
+of `runpp` named an element), the part the engine is best placed to do, and
+the part the numbers support. It needs things from the compile and solve
+layers that are cheaper to build in from M1 than to retrofit
+([list](#what-it-means-for-the-engine)). The decision is taken at the end of
+M2 with the other prototypes.
 
 ## What the prototype does
 
@@ -67,14 +76,16 @@ decision is taken at the end of M2 with the other prototypes.
 diagnostics. A diagnostic is data: a code, the table cell it points at, the
 evidence, a likely cause, proposed fixes, a severity. `report.to_text()`
 renders the list in the style of a compiler, `report.to_json()` for programs.
+One of the outputs in [`results/samples/`](results/samples/), shortened:
 
 ```text
-error[PU0240]: load is far larger than its peers
+error[PU0240]: load is 380 times the median of its peers
   --> load[10].p_mw = 14000 MW   (bus 13, 138 kV)
    |
    = evidence: the other 96 loads at 138 kV: median 36.9 MVA, largest 299 MVA; this one is 380 times the median
-   = likely cause: kilowatts entered as megawatts
-   = help: divide by 1000   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
+   = evidence: with this one element out of service: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.
+   = likely cause: a factor of this size against its peers suggests a unit slip: kilowatts entered as megawatts
+   = help: divide by 1000, if the value was meant in kW   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
            net.load.at[10, "p_mw"] = 14.0
            net.load.at[10, "q_mvar"] = 1.0
 ```
@@ -83,21 +94,20 @@ For the same network `pandapower.runpp` says `LoadflowNotConverged: Power Flow
 nr did not converge after 10 iterations!`, and `pandapower.diagnostic` prints
 about 70 lines of which one is to the point ("overload found: Power flow
 converges with load scaled down to 0.1 percent"); it does not name the load.
-All three outputs are in [`results/samples/`](results/samples/).
 
 Findings come from three sources.
 
-1. **Data checks that compare an element with its own network**, not with a
-   fixed band of plausible values: peers at the same voltage level (a value
-   has to be 100 times their median and 5 times the largest of them), the
-   rating of the branches that feed a bus, the standard type the element
-   refers to, the transformer's rated voltages against its buses. Ratings
-   that are all nines (99999, 9900, 99.999) are read as "no rating".
-2. **Phase-shift bookkeeping.** Vector-group shifts (multiples of 30 degrees)
-   are summed along a spanning tree; what is left over around a closed loop,
-   between two external grids, or across an open switch is a finding. The
-   last one is the check before closing a ring: the power flow does not
-   notice it while the switch is open.
+1. **Data checks that compare an element with its own network**: peers at
+   the same voltage level (a value has to be 100 times their median and 5
+   times the largest of them), the rating of the branches that feed a bus
+   against what has to cross them, the standard type the element refers to,
+   the transformer's rated voltages against its buses. Ratings that are all
+   nines (99999, 9900, 99.999) are read as "no rating".
+2. **Vector-group bookkeeping.** Transformer shifts that are multiples of 30
+   degrees are summed along a spanning tree; what is left over around a
+   closed loop, between two external grids, or across an open switch is a
+   finding. The last one is the check before closing a ring: the power flow
+   does not notice it while the switch is open.
 3. **The solver.** If the power flow fails: a continuation in the load level
    from the no-load state says up to what share of the specified injections
    a solution is found; the branch across which the voltage magnitude drops
@@ -106,24 +116,40 @@ Findings come from three sources.
    converges to voltages outside 0.8 to 1.2 p.u., that is an error, not a
    result.
 
-Every proposed fix is applied to a copy of the network and the power flow is
-run again with perunit's Newton kernel. A fix is marked `verified` if the power
+**Severity.** An error is data that cannot be right, or a finding that a
+second signal confirms. A warning is unusual enough to be looked at. A note is
+true but weak as evidence. Notes do not count as findings in the evaluation.
+
+**Fixes are tried.** Every proposed fix is applied to a copy of the network
+and the power flow is run again with perunit's Newton kernel under the
+caller's own iteration limit and tolerance. A fix is `verified` if the power
 flow, which failed or gave implausible voltages before, then converges to
-plausible ones; `tried, did not help` if it does not; `tried, not conclusive`
-if the power flow converged before as well. A warning whose fix decides between
-failing and solving becomes an error, and what the solver saw becomes a note
-once a data error with a verified fix accounts for it: one cause, one finding.
+plausible ones without leaving more buses unsupplied; `tried, did not help`
+if not; `tried, not conclusive` if the power flow converged before as well. A
+finding whose fix decides between failing and solving becomes an error, and
+what the solver saw becomes a note once such a finding accounts for it.
+`verified` says that the symptom goes away, not that the value is right: in
+the third run 136 of 168 verified fixes restored the value of the healthy
+network; the others set a setpoint to 1.0 p.u. or a tap to its end position.
+
+**What the caller sees comes first.** The statement about the power flow is
+what the caller's own `runpp` does. The solver evidence rests on the
+constant-power problem pandapower hands to its Newton kernel; where pandapower
+models more inside its iteration (voltage-dependent loads, SVC and other
+FACTS, reactive limits, a distributed slack), or where the two disagree, the
+evidence is withheld and the report says so (PU0405).
 
 | Code | Finding |
 |---|---|
-| PU0101, PU0102, PU0103, PU0104 | no reference; section cut off from every external grid (with the switches and branches that would reconnect it); bus-bus switch across voltage levels; reference to a bus that does not exist |
-| PU0201 to PU0207 | line without reactance, negative resistance, length or impedance far beyond its peers, negative reactance (note), impossible or unusual transformer short-circuit data |
-| PU0208 to PU0215 | transformer the wrong way round, rated voltage against bus voltage, tap position out of range, line charging power far beyond the line's rating, missing value, value that differs from the element's standard type, lone negative load |
-| PU0220, PU0221, PU0230, PU0231 | voltage setpoint far from 1 p.u. (or in kV), two setpoints at one bus, bus nominal voltage against its lines |
-| PU0240, PU0241 | injection far beyond what can reach its bus or beyond its peers; a whole table beyond the ratings |
+| PU0101 to PU0104 | no reference; section cut off from every external grid (with the switches and branches that would reconnect it); bus-bus switch across voltage levels; reference to a bus, line or transformer that does not exist |
+| PU0201 to PU0207 | line without reactance, negative resistance, length or impedance far beyond its peers (notes), negative reactance (note), impossible or unusual transformer short-circuit data |
+| PU0208 to PU0215 | transformer the wrong way round, rated voltage against bus voltage, tap position out of range, line charging power far beyond the line's rating, missing value, values that differ from the element's standard type, lone negative load (note) |
+| PU0220, PU0221, PU0230, PU0231 | voltage setpoint far from 1 p.u. (or in kV), two setpoints at one node, bus nominal voltage against its lines |
+| PU0240, PU0241, PU0242 | injection beyond what can reach its bus, or far beyond its peers (note); a whole table beyond the ratings; a transformer or line rated far below what its bus needs |
 | PU0301 to PU0304 | vector groups that do not close around a loop, between external grids, with a flat start, across open switches |
-| PU0400 to PU0404 | what the solver found: the share of the injections up to which a solution exists and where the voltage gives way, the one element without which it solves, no acceptable state even without load, a solution that exists but is not reached from the start vector |
+| PU0400 to PU0405 | what the solver found: the share of the injections up to which a solution exists and where the voltage gives way, the one element without which it solves, no acceptable state even without load, a solution that is not reached within the iteration limit; evidence withheld |
 | PU0501 | converged to voltages outside 0.8 to 1.2 p.u. |
+| PU0900 | a check that could not be applied to the data (note) |
 
 ## Method
 
@@ -136,119 +162,213 @@ column a perfect diagnosis would name.
 - 30 hand-written scenarios on `case118` and `mv_oberrhein`
   ([`scenarios.py`](scenarios.py)), written to characterise
   `pandapower.diagnostic` before the prototype existed. The rules were
-  developed against these; their results say what the rules were built for.
+  developed against these.
 - Random faults ([`faults.py`](faults.py)): 30 fault classes on 7 networks
   (`mv_oberrhein`, `case118`, `example_multivoltage`, CIGRE MV with
   generation, `case300`, `case_illinois200`, `case1354pegase`), three draws
-  per class and network (one on `case1354pegase`). The element and the size
-  of the fault are random; the classes are not. Classes expected to be
-  missed are in the list.
+  per class and network (one on `case1354pegase`). What is random is the
+  element. The size of a fault is fixed per class and chosen large (x1000,
+  a setpoint of 1.3 p.u., a shift of 30 degrees or more). Five classes do not
+  depend on the draw at all, and on small networks two draws often hit the
+  same element: 523 cases are 424 distinct faults, and only those are
+  counted. Classes, networks and many of the exact faults were seen in
+  earlier runs; new seeds do not make this an unseen test, only the row
+  differs.
+- A sweep over the size of the fault for four classes, 15 elements each.
 
 **Healthy networks**, for false alarms: 47 from pandapower's library. Group A
-(17) was looked at while the rules were first written. Group B (30) was not;
-three networks first assigned to it were run once in a smoke test of the
-harness and moved to group A, and one of them, `case145`, led to a correction.
+(17) was looked at while the rules were first written; group B (30) was unseen
+until the first run and has been seen since.
 
-**Two runs.**
+**Scoring**, the same three levels for both tools:
 
-1. *Rules frozen* ([`results/frozen/`](results/frozen/)): random faults with
-   seeds no development run had used; group B unseen. This is the estimate of
-   how the rules generalise.
-2. *Rules revised* on what the first run showed on group B
-   ([`results/`](results/)): random faults drawn afresh, so the fault numbers
-   are again from unseen cases. The healthy networks are all seen by now.
+- *exact*: the row that was changed. For pudiag also *named*: the row is
+  among the related elements of the finding, or in a fix that edits at most
+  three rows (an island is located at its buses and the opened switch
+  appears as the fix).
+- *adjacent*: its bus, a branch at its bus, the section it cut off.
+- *class*: the right table or kind of problem, no row ("overload: load",
+  "no solution found beyond 45 % of the injections").
 
-**Scoring.**
-
-- pudiag: findings are ordered by severity, then confidence. *Exact, first*:
-  the first finding points at the faulty element (or, for a fault with no
-  single element to blame, has the code that says so). *Named, first*: the
-  first finding names it among its related elements or in a proposed fix (an
-  island is located at its buses, and the opened switch appears as the fix).
-  Notes do not count as findings.
-- `pandapower.diagnostic`: *names the element* if the faulty row appears
-  anywhere in the result dictionary under a key that names its table. This is
-  generous: the same result usually names other elements too, and for a fault
-  in a whole table a key such as `load: True` counts. The second run also
-  records whether the element is named on the healthy network as well (on
-  `case118` the diagnostic lists 13 transformers for their short-circuit
-  voltage whatever the fault). It is also strict in one place: for an island
-  the diagnostic does report the section that is cut off, which is the right
-  kind of finding, but the score asks for the switch or line that was opened.
-- `runpp`: the exception and whether its message contains the element, or
-  what it returns.
-
-A fix counts as *verified* as defined above; it does not mean the data is
-right afterwards, only that the power flow is plausible again.
+pudiag is judged by its first error or warning, in the order it prints them.
+`pandapower.diagnostic` has no order; it is judged by the best level among
+the entries of its result that are not in its result for the healthy network,
+compared entry by entry (check, table, row, parameter). That is strict about
+what is new and generous about volume: one hit among hundreds of rows counts.
+A fault in an option of `runpp` (the flat start) is not applicable to it.
+*Blames another element first* is counted for pudiag when its first finding
+points at a specific row that is neither the changed one nor next to it.
 
 ## Results
 
-Full tables: [`results/summary.md`](results/summary.md) (second run) and
-[`results/frozen/summary.md`](results/frozen/summary.md) (first run). Raw
-data: `results.json` next to each.
+Full tables: [`results/summary.md`](results/summary.md). Raw data:
+[`results/results.json`](results/results.json).
 
-### Random faults
+### By class
 
-| | first run, rules frozen | second run, rules revised, new faults |
-|---|---|---|
-| cases | 522 | 523 |
-| `runpp` raises / returns normal-looking / returns NaN or implausible voltages | 300 / 155 / 67 | 301 / 165 / 57 |
-| pudiag, first finding points at the element | 418 (80 %) | 417 (80 %) |
-| pudiag, first finding names it as related or in a fix | 30 (6 %) | 30 (6 %) |
-| pudiag, named further down / other findings / nothing | 1 / 12 / 61 | 3 / 6 / 67 |
-| pudiag, fix verified | 246 (47 %) | 235 (45 %) |
-| `pandapower.diagnostic` names the element | 265 (51 %) | 264 (50 %) |
-| ... and does not name it on the healthy network too | not recorded | 222 (42 %) |
-| pudiag or `pandapower.diagnostic` crashed | 0 / 0 | 0 / 0 |
+n distinct faults; pudiag: first finding names the row (exact or named);
+`pandapower.diagnostic`: exact / adjacent / class.
 
-By class, second run (n; pudiag in the first finding; `pandapower.diagnostic`
-attributable to the fault):
+| pudiag ahead | n | pudiag | diagnostic |
+|---|---:|---:|---|
+| load x1000 | 19 | 19 | 0 / 0 / 16 |
+| generator x1000 | 11 | 10 | 0 / 0 / 8 |
+| static generator x1000 | 9 | 5 (4 more as a note) | 0 / 0 / 3 |
+| setpoint in kV, or far off | 31 | 31 | 0 / 0 / 1 |
+| two setpoints at one bus | 14 | 14 | 0 / 7 / 0 |
+| bus nominal voltage | 19 | 19 | 0 / 19 / 0 |
+| island (the opened switch or line) | 18 | 18 | 2 / 16 / 0 |
+| tap beyond range | 6 | 6 | 0 / 0 / 0 |
+| transformer shift | 17 | 11 | 2 / 0 / 0 |
+| line length x1000 | 19 | 17 (2 more as a note) | 14 / 0 / 0 |
+| line reactance zero | 19 | 19 | 15 / 0 / 0 |
+| load x30 | 18 | 6 | 0 / 0 / 6 |
 
-| pudiag clearly ahead | | about even | | pudiag behind or both blind | |
-|---|---|---|---|---|---|
-| load x1000 | 19; 19; 0 | dangling bus | 19; 19; 19 | transformer rating in kVA | 19; 6; 13 |
-| generator x1000 | 13; 13; 0 | NaN value | 19; 19; 18 | P and Q swapped | 19; 0; 0 |
-| static generator x1000 | 10; 10; 0 | negative line resistance | 19; 19; 19 | tap changer on the other side | 10; 0; 0 |
-| island (names the opened switch) | 19; 19; 0 | load sign flipped | 19; 19; 19 | short-circuit voltage in p.u. | 19; 9; 3 |
-| no external grid | 19; 19; 0 | line length x1000 | 19; 19; 18 | transformer phase shift | 19; 12; 0 |
-| setpoint in kV / far off | 38; 38; 0 | line r and x x1000 | 19; 18; 17 | load x30 | 19; 9; 0 |
-| two setpoints at one bus | 19; 19; 0 | switch across voltage levels | 19; 17; 17 | flat start (4 of 10 converge anyway) | 10; 6; 0 |
-| bus nominal voltage | 19; 19; 0 | all loads x1000 / x3 | 38; 38; 32 | | |
-| tap beyond range | 6; 6; 0 | transformer swapped | 19; 19; 13 | | |
-| line reactance zero | 19; 19; 13 | vkr larger than vk | 19; 19; 12 | | |
-| | | all line capacitances x1000 | 18; 18; 9 | | |
+| about even | n | pudiag | diagnostic |
+|---|---:|---:|---|
+| dangling bus | 18 | 18 | 18 / 0 / 0 |
+| NaN value | 19 | 19 | 19 / 0 / 0 |
+| negative line resistance | 18 | 18 | 18 / 0 / 0 |
+| no external grid | 7 | 7 | 7 / 0 / 0 |
+| switch across voltage levels | 14 | 14 | 14 / 0 / 0 |
+| transformer swapped | 15 | 15 | 15 / 0 / 0 |
+| vkr larger than vk | 14 | 14 | 13 / 0 / 0 |
+| all line capacitances x1000 | 6 | 6 | 5 / 0 / 0 |
+| all loads x1000 | 7 | 5 (2 more at class level) | 6 / 0 / 0 |
+| short-circuit voltage in p.u. | 16 | 8 | 6 / 0 / 0 |
+| flat start (2 of the 4 converge anyway) | 4 | 2 | not applicable |
+
+| pudiag behind, or both blind | n | pudiag | diagnostic |
+|---|---:|---:|---|
+| load sign flipped | 18 | 0 (18 as a note) | 18 / 0 / 0 |
+| line r and x x1000 | 19 | 9 (9 more as a note) | 19 / 0 / 0 |
+| transformer rating in kVA | 15 | 5 | 13 / 0 / 0 |
+| all loads x3 | 7 | 0 (7 at class level) | 6 / 0 / 0 |
+| tap changer on the other side | 8 | 0 | 2 / 0 / 0 |
+| P and Q swapped | 19 | 0 | 0 / 0 / 0 |
 
 `pandapower.diagnostic` is good at values that are invalid on their own (a
-NaN, a negative resistance, a bus that does not exist). pudiag adds the
-faults that only show against the rest of the network or in the solver: one
-load among a hundred, a setpoint in kilovolts, the switch that cut a section
-off.
+NaN, a negative resistance, a bus that does not exist, a value that differs
+from the standard type) and it usually points next to a structural fault
+(the bus with two controllers, the lines at a bus with the wrong voltage, the
+section that is cut off). pudiag adds the faults that only show against the
+rest of the network or in the solver: one load among a hundred, a setpoint in
+kilovolts, the switch that would reconnect a section.
 
-### Hand-written scenarios
+Six first findings of pudiag were a symptom and nothing more ("no solution
+found beyond ..."): three transformer ratings in kVA, two loads x30, one
+generator x1000.
 
-First finding names the element in 29 of 30 in both runs
-(`pandapower.diagnostic`: 15, of which 13 attributable). The rules were built
-on these.
+### How large a fault has to be
+
+[`results/sweep.md`](results/sweep.md): the same 15 elements at every size.
+
+| load multiplied by | 2 | 5 | 10 | 30 | 100 | 300 | 1000 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| shows in `runpp` (raises, NaN, implausible), of 15 | 1 | 2 | 3 | 9 | 13 | 15 | 15 |
+| pudiag's first finding names the load | 0 | 0 | 0 | 4 | 11 | 15 | 15 |
+
+| line length multiplied by | 2 | 5 | 10 | 30 | 100 | 300 | 1000 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| shows in `runpp`, of 15 | 3 | 3 | 4 | 6 | 8 | 10 | 13 |
+| first finding names the line | 0 | 3 | 4 | 3 | 5 | 8 | 13 |
+| named in a note only | 0 | 0 | 0 | 0 | 5 | 7 | 2 |
+
+| voltage setpoint, p.u. | 1.08 | 1.12 | 1.16 | 1.19 | 1.22 | 1.3 | 1.5 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| first finding names the controller, of 15 | 0 | 0 | 13 | 10 | 15 | 15 | 15 |
+
+| transformer shift changed by, degrees | 5 | 10 | 15 | 30 | 150 |
+|---|---:|---:|---:|---:|---:|
+| first finding names the transformer, of 15 | 5 | 5 | 5 | 9 | 9 |
+
+Small shifts are found only through the standard type (5 of the 15
+transformers have one); 1.08 and 1.12 p.u. are ordinary setpoints and rightly
+raise nothing.
 
 ### Healthy networks
 
-| | first run | second run |
-|---|---|---|
-| group B, 30 networks: no error or warning from pudiag | 20 | 22 |
-| group A, 17 networks | 14 | 14 |
-| `pandapower.diagnostic` reports nothing, of 47 | 14 | 14 |
-
-The 11 networks on which pudiag still raises something, second run:
+37 of 47 library networks raise no error or warning (`pandapower.diagnostic`
+reports nothing on 14). The other ten:
 
 | network | finding | verdict |
 |---|---|---|
-| `case57`, `case1888rte`, `case2848rte`, `case3120sp` | PU0501, converged to implausible voltages | right: pandapower's copy differs from the MATPOWER original by 0.22 to 0.46 p.u. (next section) |
+| `case57`, `case1888rte`, `case2848rte`, `case3120sp` | PU0501, converged to implausible voltages | right: pandapower's copy differs from the MATPOWER original by 0.22 to 0.46 p.u. ([below](#side-finding-pandapowers-copies-of-matpower-cases)) |
 | `case6470rte`, `case6495rte`, `case6515rte` | PU0501, lowest voltage 0.56 p.u. | true of the data: MATPOWER's own solution has those buses at 0.56 p.u. Not a defect of the copy |
-| the same RTE cases and `case145` | PU0220 (warning), setpoints of 0.848 and 1.153 to 1.171 p.u. | as published; unusual, not wrong |
+| the RTE cases and `case145` | PU0220 (warning), setpoints of 0.848 and 1.153 to 1.171 p.u. | as published; unusual, not wrong |
 | `GBnetwork` | PU0501 | not checked: no original in the MATPOWER distribution |
-| `case11_iwamoto` | PU0403, Newton finds no acceptable state even without load | `runpp` fails on it too; the case is a known hard one for Newton's method, and the finding says no more than that the undamped iteration fails. Not a diagnosis |
+| `case11_iwamoto` | PU0403, Newton finds no acceptable state even without load | `runpp` fails on it too; the finding says no more than that the undamped iteration fails. Not a diagnosis |
 | `case145` | PU0501, one bus at 1.21 p.u. | false alarm: that voltage is in MATPOWER's solution as well |
-| `case2869pegase` | PU0206, PU0207 (warnings): one line impedance and one short-circuit voltage far from their peers | false alarms |
+
+Library networks are homogeneous. The reviewer built 31 small networks that
+are legitimate and unusual (one large customer among households, a long
+overhead line among cables, a battery behind a thin cable, a generator
+entered as a negative load, quadrature boosters, 10.5 kV equipment on a 10 kV
+busbar, a DC link): 19 of them drew an error or warning that was false or
+aimed at the wrong cell. After the corrections two of the 31 still raise a
+finding, both now on the right cell: a line with zero reactance that solves
+only with a flat start, and an external grid whose angle ignores the vector
+group of a transformer. One library network outside the evaluation, a
+worst-case LV feeder that converges to 0.79 p.u., draws PU0501: a false
+alarm of the 0.8 p.u. band. These recipes were written against the rules as
+they were and the rules were then corrected against them: a regression
+result, not a rate. The honest estimate of false alarms on unfamiliar healthy
+networks is still the first run's: 10 of 30 with an error, of which three
+were right and three were true of the data.
+
+### The three runs
+
+| run | rules | scoring | random faults | pudiag: row named in the first finding | `pandapower.diagnostic` |
+|---|---|---|---|---|---|
+| 1, [`results/run1`](results/run1/) | frozen before the run | first version | 522 cases (413 distinct) | 448 (86 %) | 265 (51 %) named anywhere |
+| 2, [`results/run2`](results/run2/) | revised on run 1's false alarms | plus "not named on the healthy network too", per row | 523 cases | 447 (85 %) | 264 (50 %), 222 (42 %) |
+| 3, [`results/`](results/) | corrected after the review | same levels for both, new entries only, distinct faults | 424 distinct | 315 (74 %) | 212 of 420 (50 %); 288 (69 %) at any level |
+
+What the review found in runs 1 and 2 (three reviewers, one lens each:
+scoring, rules, code; they read the code and reran cases):
+
+- The scorer of `pandapower.diagnostic` could not see results given as a
+  bare `True` (`no_ext_grid`, the line capacitance check) or as rows in
+  dictionary keys (deviation from the standard type), and the "not on the
+  healthy network" correction discarded every transformer finding on
+  `case118` and `case300`. It also gave no credit for the bus or the lines
+  next to a fault, where pudiag got credit for related elements. The
+  reviewer's corrected estimate for run 1 was 80 to 86 % against 53 to 67 %.
+- pudiag was credited for wrong remedies. "Divide every load by 1000" made a
+  network with a transformer rated in kVA converge, was marked verified and
+  had its cause rewritten to match; every row touched by that fix counted as
+  named; taking an element out of service counted as a verified fix. A fix
+  that changed nothing was verified because the trial was given 20 Newton
+  steps and the base case 10. Bringing back one of two external grids was
+  verified while 109 buses stayed dark.
+- Voltage-dependent loads and SVC are applied by pandapower inside its
+  iteration, after the point where the problem is taken: pudiag reported
+  voltages pandapower does not compute.
+- Peer comparison alone raised warnings with "kilowatts entered as
+  megawatts" on ordinary large customers.
+- Reports with islands could not be serialised to JSON, and 18 kinds of
+  unusual but valid input raised exceptions.
+
+All of these are corrected in the third run and covered by tests. The drop
+from 85 % to 74 % has three sources: weak evidence is a note now (33 faults
+are named in a note only), a fix that rewrites a table and a symptom with an
+accepted code no longer count as naming a row, and repeated faults are
+counted once.
+
+Still open from the review:
+
+- The corrected code has not been reviewed again.
+- A phase-shifting transformer between different voltage levels whose angle
+  is a multiple of 30 degrees is taken for a vector group.
+- Where two transformers disagree and neither has a standard type or a
+  sibling, the finding is located at the first; both are named.
+- Injections other than load, sgen, gen and storage (ward, DC line) are
+  outside the failure analysis.
+- Input that pandapower itself rejects late (a string in a numeric column,
+  duplicate indices) is reported as a note that a check could not run, not
+  as a diagnosis of the cell.
+- The command-line tool uses exit code 1 for findings and for its own
+  errors alike.
 
 ## Side finding: pandapower's copies of MATPOWER cases
 
@@ -262,11 +382,12 @@ ratios of the MATPOWER file apply at the from-bus, which is the low-voltage
 bus; with the tap changers moved there pandapower's copy agrees with the
 MATPOWER solution to 2e-13 p.u.
 
-[`upstream_cases.py`](upstream_cases.py) repeats this for the 25 cases of
+[`upstream_cases.py`](upstream_cases.py) repeats this for 25 cases of
 pandapower's library whose originals were taken from the MATPOWER
 distribution ([table](results/upstream_cases.md)); one of them, `case33bw`,
-is skipped because its file converts units in code. Largest difference in voltage magnitude
-between pandapower's copy, solved by pandapower, and the original:
+is skipped because its file converts units in code. Largest difference in
+voltage magnitude between pandapower's copy, solved by pandapower, and the
+original:
 
 | | cases | difference as shipped | after moving the tap changers to MATPOWER's from-bus |
 |---|---|---|---|
@@ -299,36 +420,32 @@ Two consequences for this project:
 ## Limits
 
 - Python, on pandapower's data model. The numeric problem is taken from
-  pandapower by intercepting the call to its Newton kernel, which is not a
-  public interface; the prototype is pinned to 3.5.6.
-- Balanced AC power flow. No checks for three-winding transformers beyond
-  their ratings and shifts, none for controllers, reactive limits, DC lines,
-  asymmetric elements.
-- The fault classes and the rules have one author. No network that a user
-  actually got stuck on was tested.
-- After the second revision no healthy network of pandapower's library is
-  unseen. The first run's 20 of 30 is the last clean estimate, for rules
-  that have since been corrected on exactly those networks.
+  pandapower by replacing its Newton kernel for the duration of a call: not
+  a public interface, not safe for concurrent calls, pinned to 3.5.6.
+- Balanced AC power flow with constant-power injections. Where pandapower
+  models more, the solver evidence is withheld; no checks for controllers,
+  reactive limits, asymmetric elements.
+- The fault classes and the rules have one author, the sizes of the faults
+  are fixed and large, and classes and networks were seen before the last
+  run. No network that a user actually got stuck on was tested.
+- No healthy network of pandapower's library is unseen any more.
 - Bands remain: 0.8 to 1.2 p.u. for a plausible result, 0.85 to 1.15 p.u. for
-  a setpoint, 100 times the median and 5 times the largest peer for a slip.
-  They are choices, and two of the remaining false alarms come from them.
-- A phase shift counts as a vector group only if it is a multiple of 30
-  degrees; a wrong shift on a phase-shifting transformer is not seen, and in
-  radial operation a wrong vector group is seen only through the standard
-  type, a sibling transformer or an open ring switch.
+  a setpoint, 100 times the median and 5 times the largest peer for a note.
+- In radial operation a wrong vector group is seen only through the standard
+  type, a sibling transformer or an open ring switch; a wrong angle on a
+  phase-shifting transformer is not seen.
 - The comparison with the standard type helps only where elements were
   created from one: on `mv_oberrhein`, `example_multivoltage` and the CIGRE
   network, not on the converted MATPOWER cases.
-- Peer comparison needs five peers and a slip that towers over them; a
-  network whose loads span four orders of magnitude gives it nothing to hold
-  on to.
 - The continuation scales all injections together in steps that are halved
   on failure, down to 1/8192. It is not a predictor-corrector continuation
   power flow, and where Newton stops it cannot tell a missing solution from
   an iteration that fails to find one. perunit's kernel has no step control
   yet; `case11_iwamoto` shows what that costs.
-- A fix is verified against convergence and a voltage band, nothing more.
-- Nothing here is fast: a diagnosis is tens of power flows through Python.
+- A fix is verified against convergence, a voltage band and the number of
+  supplied buses, nothing more.
+- A diagnosis costs about as much as pandapower's (median 0.6 s against
+  0.5 s per broken network); nothing here is fast.
 
 ## Prior art
 
@@ -354,10 +471,10 @@ The four questions of the exploration line:
 
 | | |
 |---|---|
-| Whose problem | Anyone who builds or imports a network. `runpp` either raises without naming an element (322 of 322 exceptions on the broken networks of the second run) or returns normally with a section missing, a setpoint in kV, or voltages of 0.72 p.u. |
-| What exists | Rule lists with fixed bands (pandapower, Power Grid Model). Not: findings relative to the network, evidence from the solver, fixes that were tried. |
-| Can it be shown | Yes, and cheaply: injected faults with ground truth, the same three-way comparison, false alarms on a library of healthy networks. The first run also showed how such a benchmark keeps its author honest. |
-| Can it be built | The prototype is about 1 800 lines of Python. In the engine it needs things the layers have to provide from M1 on, listed below. |
+| Whose problem | Anyone who builds or imports a network. `runpp` either raises without naming an element (248 of 248 exceptions in the third run) or returns normally with a section missing, a setpoint in kV, or voltages of 0.72 p.u. |
+| What exists | Rule lists with fixed bands (pandapower, Power Grid Model); pandapower's is good at values that are invalid on their own. Not: evidence from the solver, fixes that were tried, an order of findings. |
+| Can it be shown | Yes, with injected faults and ground truth. The lesson of this prototype is how: both tools at the same levels, only what is new against the healthy network, distinct faults, a sweep over the size, healthy networks nobody tuned on, and a reviewer who did not write the rules. |
+| Can it be built | The prototype is about 2 100 lines of Python. In the engine it needs things the layers have to provide from M1 on, listed below. |
 
 Requirements this puts on the main line, cheaper to meet in M1 and M2 than to
 retrofit:
@@ -375,14 +492,18 @@ retrofit:
    in the load level becomes a service of the solve layer with a proper
    predictor and step control; and the Newton iteration gets a damped variant,
    so that "no solution" and "not found" can be told apart.
-4. **Cheap what-if solves.** Verifying a fix or removing a candidate is a
+4. **The problem that is analysed is the problem that is solved.** The
+   prototype had to withhold its evidence wherever pandapower models
+   something inside its iteration. In the engine, voltage-dependent loads,
+   limits and controls are part of the numeric contract, or the diagnosis
+   cannot cover them.
+5. **Cheap what-if solves.** Verifying a fix or removing a candidate is a
    re-solve after a small edit: the same need as N-1 and scenarios (M3), so
    the batch layer should carry both.
-5. **One diagnostic type across layers**: code, location in the user's
-   tables, evidence, fixes. The API layer renders it; no layer formats text.
-6. **Rules without fixed bands where a comparison with the network is
-   possible.** Every false finding of the first run came from a fixed band or
-   a fixed assumption.
+6. **One diagnostic type across layers**: code, location in the user's
+   tables, evidence, fixes, and a severity that separates what cannot be
+   right from what is merely unusual. The API layer renders it; no layer
+   formats text.
 
 The decision whether this becomes a signature feature is taken at the end of
 M2, by ADR, together with the other prototypes.
@@ -400,7 +521,7 @@ cd experiments/diagnostics && python -m pytest -q
 ```
 
 ```bash
-python evaluate.py run && python evaluate.py report && python evaluate.py samples
+python evaluate.py run && python evaluate.py report && python evaluate.py sweep && python evaluate.py samples
 ```
 
 ```bash
@@ -411,24 +532,21 @@ python upstream_cases.py /path/to/matpower/data > results/upstream_cases.md
 python -m pudiag path/to/pandapower_network.json
 ```
 
-The evaluation takes about four minutes on four cores. The code of the first
-run was not committed as a state of its own: it is commit `3ebeb05` plus four
-corrections made after a smoke run (negative `vk_percent`, the lone negative
-load, loops closed by a switch across voltage levels, no solver evidence on
-missing values) and `FIRST_DRAW = 100` in `evaluate.py`. Its results are kept
-as data in `results/frozen/`.
+The evaluation takes about five minutes on four cores, the sweep one more.
+Runs 1 and 2 are kept as data with the scoring they had; their code is in the
+history of this branch.
 
 ## Files
 
 | | |
 |---|---|
 | `pudiag/model.py` | diagnostics as data; text and JSON rendering |
-| `pudiag/network.py` | the numeric problem as pandapower builds it, the kernel call, trial edits |
-| `pudiag/checks.py` | data checks and phase-shift bookkeeping |
+| `pudiag/network.py` | the numeric problem as pandapower builds it, the caller's own `runpp`, the kernel call, trial edits |
+| `pudiag/checks.py` | data checks and vector-group bookkeeping |
 | `pudiag/evidence.py` | continuation, weakest buses, steepest branch, culprit by removal |
 | `pudiag/__init__.py` | `diagnose`: order of work, verification of fixes, one cause one finding |
-| `scenarios.py`, `faults.py` | hand-written scenarios; random fault injection with ground truth |
-| `evaluate.py` | the three-way comparison and the tables |
+| `scenarios.py`, `faults.py` | hand-written scenarios; random fault injection with ground truth; sweeps |
+| `evaluate.py` | the three-way comparison, the scoring and the tables |
 | `upstream_cases.py` | pandapower's library copies of MATPOWER cases against the originals |
-| `test_pudiag.py` | 33 checks of the prototype against itself |
-| `results/` | second run: `results.json`, `summary.md`; `frozen/`: first run; `samples/`: the three tools side by side; `upstream_cases.md` |
+| `test_pudiag.py` | 41 checks of the prototype against itself, 8 of them counterexamples from the review |
+| `results/` | third run: `results.json`, `summary.md`, `sweep.md`; `run1/`, `run2/`: the earlier runs; `samples/`: the three tools side by side; `upstream_cases.md` |

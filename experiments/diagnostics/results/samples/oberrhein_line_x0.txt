@@ -53,13 +53,13 @@ divide by zero encountered in divide
 --------------- END OF PANDAPOWER DIAGNOSTIC ---------------
 
 ============================== pudiag.diagnose(net).to_text()
-error[PU0213]: line.x_ohm_per_km differs from the element's standard type
+error[PU0213]: line differs from its standard type in x_ohm_per_km
   --> line[34].x_ohm_per_km = 0   (std_type "NA2XS2Y 1x185 RM/25 12/20 kV")
    |
-   = evidence: the standard type gives x_ohm_per_km = 0.117
+   = evidence: x_ohm_per_km = 0; the standard type gives 0.117
    = evidence: also PU0201: line has no reactance
-   = likely cause: a value edited after the element was created from its type, or a slip in editing it
-   = help: restore the value of the standard type, 0.117   [verified: power flow converges in 4 steps, voltages 0.976 to 1.029 p.u.]
+   = likely cause: a value edited after the element was created from its type: on purpose, as from a test report, or by a slip
+   = help: restore the values of the standard type   [verified: power flow converges in 4 steps, voltages 0.976 to 1.029 p.u.]
            net.line.at[34, "x_ohm_per_km"] = 0.117
 
-1 error, 0 warnings, 0 notes; power flow: pandapower stops before solving (FloatingPointError: divide by zero encountered in divide)
+1 error, 0 warnings, 0 notes; power flow: runpp raises FloatingPointError: divide by zero encountered in divide
