@@ -5,7 +5,7 @@
 
 [English](README.md) | 简体中文
 
-> **状态：pre-alpha，五个里程碑中的 M0、M1 已完成，M2 进行中。** `perunit.runpp(net)` 已能对 pandapower
+> **状态：pre-alpha，五个里程碑中的 M0、M1 已完成，M2 待评审。** `perunit.runpp(net)` 已能对 pandapower
 > 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、双绕组与三绕组变压器、阻抗元件、电压相关负荷、
 > 静态发电机（sgen）、储能、电动机、发电机、外部电网、直流线路、并联元件和 ward 等值；每次提交都与
 > pandapower 对拍，pandapower 网络库中试过的 57 个网络有 56 个结果一致，剩下一个 pandapower 自己也不收敛。
@@ -137,7 +137,7 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 |---|---|---|
 | M0 | 地基：仓库、CI、对拍与基准框架 | 已完成（[报告](docs/reports/M0.md)） |
 | M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 已完成（[报告](docs/reports/M1.md)） |
-| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 进行中：pandapower 网络库用到的元件已全部建模（[进度](docs/ROADMAP.md#m2-plan-and-state)） |
+| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 工作已完成，尚未评审（[报告](docs/reports/M2.md)）（[进度](docs/ROADMAP.md#m2-plan-and-state)） |
 | M3 | 批量引擎：时序、N-1、多场景 | |
 | M4 | 签名特性 | |
 | M5 | 发布：PyPI、文档站、教程 | |

@@ -6,7 +6,7 @@ gradients next.
 
 English | [简体中文](README.zh-CN.md)
 
-> **Status: pre-alpha, milestones M0 and M1 of 5 done, M2 under way.**
+> **Status: pre-alpha, milestones M0 and M1 of 5 done, M2 awaiting review.**
 > `perunit.runpp(net)` runs an AC power flow on a pandapower network and
 > writes pandapower's result tables, for networks of switches, lines,
 > two- and three-winding transformers, impedances, voltage-dependent loads,
@@ -156,7 +156,7 @@ login).
 |---|---|---|
 | M0 | Foundation: repository, CI, conformance and benchmark framework | done ([report](docs/reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | done ([report](docs/reports/M1.md)) |
-| M2 | Real networks: switches, islands, fast-decoupled and DC | under way: every element of pandapower's library networks is modelled ([state](docs/ROADMAP.md#m2-plan-and-state)) |
+| M2 | Real networks: switches, islands, fast-decoupled and DC | work done, not yet reviewed ([report](docs/reports/M2.md)) |
 | M3 | Batch engine: time series, N-1, scenarios | |
 | M4 | Signature features | |
 | M5 | Release: PyPI, docs site, tutorials | |

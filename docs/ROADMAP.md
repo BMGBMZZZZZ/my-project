@@ -4,8 +4,10 @@ Status as of **2026-11-30**: M0 and M1 are complete and await the project
 lead's review and merge, as does the first prototype of the exploration line.
 Three branches, each building on the one before: `m0-foundation`,
 `exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
-holds only the repository's initial commit. **M2 is under way** on the branch
-`m2-real-networks` (plan and state [below](#m2-plan-and-state)). The M1 code
+holds only the repository's initial commit. **The work of M2 is done** on the
+branch `m2-real-networks` (plan and state [below](#m2-plan-and-state),
+[report](reports/M2.md)); it waits for a review and for the decision on the
+signature features. The M1 code
 has been through an independent review; its findings are fixed on
 `m1-power-flow` ([M1 report, Review](reports/M1.md#review)). The prototype
 of direction 4 (differentiable power flow) is done on a fourth branch,
@@ -24,7 +26,7 @@ at the end of every working session.
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **under way**: 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **work done, awaiting review and decisions** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -111,7 +113,7 @@ refused except on purpose.
 | 8 | Fast-decoupled and DC power flow | **done**. `perunit.rundcpp(net)`: all 57 library networks equal `pandapower.rundcpp` (`library_sweep.py --dc`). `runpp(algorithm="fdxb" or "fdbx")`: a solver in the solve layer steered by two constant matrices the compile layer builds (`DecoupledMatrices` joins the numeric contract); it reaches Newton's result on the reference cases in 9 to 19 iterations, and does not converge on two small networks on which pandapower's does not either. Reactive limits are enforced with Newton's method only |
 | 9 | A damped Newton step and a continuation in the load level | **done**, with a sober result. `NewtonSolver::solve_damped` halves a step that does not bring the mismatch down; `solve_by_continuation` raises all injections from nothing, each level from the solution before. In Python: `algorithm="nr_damped"`, `init="continuation"`. **The damped iteration solved nothing that the plain one did not** in 48 trials (12 networks, loads scaled, flat starts); it stops where the plain one wanders, which is its use. **The continuation** found the solution of case1888rte from a flat start, where both iterations fail, and for a network without a solution it says how far one was found (`solved up to 46.0 % of the scheduled injections`). `case11_iwamoto` is not solved: the continuation reaches 99.8 % of its injections, which suggests the case has no solution at full load; pandapower's `nr` and `iwamoto_nr` do not solve it either. The level is where this path ends, not a proof that nothing lies beyond |
 | 10 | A MATPOWER reader, checked against MATPOWER's model | **done** (`perunit_io::matpower`, `examples/matpower.rs`). A branch without ratio or shift between buses of one voltage becomes a line; any other becomes an impedance element that holds the branch's four admittances exactly, so that what is compiled is MATPOWER's model. A test compares the admittance matrix of a case written for it with MATPOWER's formulas, entry by entry. On 24 case files of MATPOWER, from 4 to 9 241 buses, the voltages agree with an independent implementation of MATPOWER's model (`experiments/diagnostics/upstream_cases.py`) to 5e-10 p.u. and 5e-8 degrees. A file that computes its data with statements (`case33bw`) is refused with the reason. Not read: costs, DC lines (reported). The case files themselves are not in the repository; no Python entry point yet |
-| 11 | `docs/reports/M2.md`; decision on the signature features | next; needs the project lead |
+| 11 | `docs/reports/M2.md`; decision on the signature features | report **written** ([M2 report](reports/M2.md)); the decision is with the project lead |
 
 The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
 `pandapower.networks` that returns a balanced network, with the variants
