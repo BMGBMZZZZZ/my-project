@@ -25,10 +25,11 @@ fn every_reference_network_loads_with_the_rows_pandapower_counted() {
                 .join("net.json"),
         )
         .unwrap_or_else(|error| panic!("{case}: {error}"));
-        let name = if case == "mv_oberrhein" {
-            "MV Oberrhein"
-        } else {
-            case.as_str()
+        // pandapower names most of its networks after their constructor
+        let name = match case.as_str() {
+            "mv_oberrhein" => "MV Oberrhein",
+            "example_multivoltage" => "",
+            other => other,
         };
         assert_eq!(net.name.as_deref(), Some(name), "{case}");
         assert_eq!(report.format_version, "3.3.0", "{case}");
