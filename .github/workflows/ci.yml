@@ -1,9 +1,12 @@
 name: CI
 
-# Every branch of this repository gets CI on push, so a milestone branch is
-# checked without needing a pull request. Pull requests trigger a run of their
-# own only when they come from a fork (see the `gate` job); for branches of
-# this repository the push run already reports on the same commit.
+# Every job is a `cargo xtask` step, so each check has one definition and can
+# be run locally (see CONTRIBUTING.md).
+#
+# Pushes to any branch are checked, so a milestone branch gets CI without a
+# pull request. Pull requests are checked as well: that run tests the merge
+# result, which the push run of the branch does not. A branch of this
+# repository with an open pull request therefore gets two runs per push.
 on:
   push:
     branches: ["**"]
@@ -22,17 +25,9 @@ env:
   CARGO_INCREMENTAL: "0"
 
 jobs:
-  gate:
-    name: gate
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "CI proceeds"
-
   # The same command a contributor runs before pushing.
   check:
     name: check (fmt, clippy, test, doc, wasm build)
-    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -43,22 +38,25 @@ jobs:
 
   test:
     name: test (${{ matrix.os }})
-    needs: gate
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        include:
+          # The KLU backend is tested wherever it is allowed to build.
+          - os: macos-latest
+            steps: test klu
+          - os: windows-latest
+            steps: test
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
       - name: Install the toolchain pinned in rust-toolchain.toml
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - run: cargo xtask test
+      - run: cargo xtask ${{ matrix.steps }}
 
   extras:
-    name: KLU backend, wasm kernel in Node
-    needs: gate
+    name: feature sets (KLU, no backend), wasm kernel in Node
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -71,8 +69,7 @@ jobs:
       - run: cargo xtask klu wasm-run
 
   python:
-    name: Python wheel, tests, pandapower reference drift
-    needs: gate
+    name: Python wheel (built, installed, tested), pandapower reference drift
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -83,42 +80,36 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: validation/requirements.txt
-      - name: Create a virtualenv with pandapower, maturin and pytest
+          cache-dependency-path: validation/requirements.lock
+      - name: Create the virtualenv from the lock file
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -r validation/requirements.txt maturin pytest
+          .venv/bin/python -m pip install -r validation/requirements.lock
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+      # `python` builds the wheel, installs that file and tests it;
       # `reference` regenerates the pandapower reference and fails on drift.
       - run: cargo xtask python reference
-      - name: Build the wheel
-        working-directory: python
-        run: maturin build --release --out ../dist
       - uses: actions/upload-artifact@v6
         with:
           name: wheel-linux-x86_64
-          path: dist/*.whl
+          path: target/wheels/*.whl
           if-no-files-found: error
 
   msrv:
-    name: minimum supported Rust (1.88)
-    needs: gate
+    name: minimum supported Rust
     runs-on: ubuntu-latest
-    env:
-      # Overrides rust-toolchain.toml for every cargo and rustc call in this job.
-      RUSTUP_TOOLCHAIN: "1.88.0"
     steps:
       - uses: actions/checkout@v6
-      - run: rustup toolchain install 1.88.0 --profile minimal
+      - name: Install the pinned toolchain and the minimum supported one
+        run: |
+          rustup toolchain install
+          rustup toolchain install 1.88.0 --profile minimal
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check --workspace --exclude perunit-py --all-targets
-      - run: cargo check -p perunit-solve --features klu
+      - run: cargo xtask msrv
 
   licenses:
     name: dependency licences (cargo-deny)
-    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -126,14 +117,13 @@ jobs:
         run: rustup toolchain install
       - uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deny
-      - run: cargo deny check licenses bans sources
+          tool: cargo-deny@0.22.2
+      - run: cargo xtask deny
 
   bench:
     name: benchmarks (saved as artifact)
-    # Shared runners are noisy: these numbers show trends and catch large
-    # regressions; they are not the published benchmark.
-    needs: gate
+    # Shared runners are noisy. The numbers are kept for comparison by hand;
+    # nothing here fails on a slowdown.
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -149,3 +139,16 @@ jobs:
             benches/results/
             target/criterion/
           if-no-files-found: error
+
+  # One check to require in branch protection: green only if every job above
+  # that has to pass did pass. A skipped job does not count as a pass here.
+  ci-ok:
+    name: all checks
+    if: always()
+    needs: [check, test, extras, python, msrv, licenses]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every required job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1
+      - run: echo "all required jobs succeeded"
