@@ -105,8 +105,8 @@ refused except on purpose.
 | 4 | Three-winding transformers, impedances, wards and extended wards | **done**: `example_multivoltage` equals pandapower to 7e-9 and is a reference case of the reader and end-to-end levels; a three-winding transformer keeps the sides whose buses are in service, as in pandapower. Refused by name: a tap changer at the star point, a switch at a three-winding transformer |
 | 5 | Storage, motors, DC lines; voltage-dependent loads | **done**. The numeric contract gained the constant-current injection ([ADR-0005, amendment](adr/0005-numeric-contract-v1.md#amendments)). pandapower applies the shares of loads per bus, to everything of constant power there; perunit applies them per load by default and reproduces pandapower with `voltage_dependent_loads="pandapower"` |
 | 6a | Reactive limits (`enforce_q_lims`) | **done**, in the controller layer (`perunit_control::solve_with_reactive_limits`): a voltage-controlled row whose machines would exceed their limits gives up its voltage; the numeric contract did not have to grow. As in pandapower, static generators are held within their limits too, and a row does not take its voltage back. With limits enforced, 54 of 57 library networks equal pandapower (`library_sweep.py --enforce-q-lims`); the other three are ones pandapower does not solve then. Not modelled, refused: capability curves |
-| 6b | Tap changers that shift the angle; characteristic tables | next |
-| 7 | Switches with an impedance (`z_ohm`) | |
+| 6b | Tap changers that shift the angle; a second tap changer; characteristic tables | **done**: `"Ratio"` and `"Symmetrical"` add a voltage per step at the angle `tap_step_degree`, `"Ideal"` turns the angle only; `tap2_*`; `trafo_characteristic_table` for two- and three-winding transformers, `shunt_characteristic_table`. The models stay generic over the number type (ADR-0006). A position without a row in its table is an error that names the element; pandapower then computes with a ratio of 1 and a shift of 1 degree, or stops. Still refused: a tap changer at a star point |
+| 7 | Switches with an impedance (`z_ohm`) | next |
 | 8 | Fast-decoupled and DC power flow as algorithms of `runpp` | |
 | 9 | A damped Newton step (`case11_iwamoto`, which pandapower does not solve either) and a continuation in the load level | |
 | 10 | A MATPOWER reader, checked against MATPOWER's model | |
@@ -149,10 +149,10 @@ for the first the default is the physical reading:
 
 - ~~Switches, bus fusion, more than one island, `mv_oberrhein` end to end.~~
   Done in M2, packages 1 to 3.
-- Enforced reactive limits, phase-shifting tap changers, characteristic
-  tables for tap positions and shunt steps, a second tap changer,
-  `net.user_pf_options`: refused by name today (M2, package 6).
-  Voltage-dependent loads and three-winding transformers: done in M2.
+- `net.user_pf_options`: refused by name. Everything else of this list
+  (voltage-dependent loads, reactive limits, three-winding transformers,
+  phase-shifting tap changers, characteristic tables, a second tap
+  changer): done in M2.
 - A damped Newton step and a continuation in the load level in the solve
   layer.
 - A MATPOWER reader, checked against MATPOWER's model.

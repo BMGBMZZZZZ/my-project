@@ -14,7 +14,8 @@ use perunit::compile::{
 use perunit::control::solve_with_reactive_limits;
 use perunit::model::{
     Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
-    Sgen, Shunt, Storage, Switch, Table, Trafo, Trafo3w, Ward, Xward,
+    Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w, TrafoCharacteristic,
+    Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
 use perunit::solve::dc::{DcError, solve_dc};
@@ -259,6 +260,14 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     schema.set_item(Storage::NAME, columns_of::<Storage>(py)?)?;
     schema.set_item(Motor::NAME, columns_of::<Motor>(py)?)?;
     schema.set_item(Dcline::NAME, columns_of::<Dcline>(py)?)?;
+    schema.set_item(
+        TrafoCharacteristic::NAME,
+        columns_of::<TrafoCharacteristic>(py)?,
+    )?;
+    schema.set_item(
+        ShuntCharacteristic::NAME,
+        columns_of::<ShuntCharacteristic>(py)?,
+    )?;
     Ok(schema)
 }
 
@@ -346,6 +355,8 @@ fn run_network<'py>(
         storages: table_from(tables)?,
         motors: table_from(tables)?,
         dclines: table_from(tables)?,
+        trafo_characteristics: table_from(tables)?,
+        shunt_characteristics: table_from(tables)?,
     };
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {

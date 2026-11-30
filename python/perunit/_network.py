@@ -36,19 +36,19 @@ def runpp(
     no result of an earlier run is left standing.
 
     What is covered: buses, switches, lines, two- and three-winding
-    transformers with ratio tap changers, impedances, loads with shares of
-    constant power, current and impedance, storages, motors, DC lines,
-    static generators, generators with or without reactive limits, external
-    grids, shunts, wards and extended wards. Buses that
-    no line or transformer joins to an external grid or a slack generator
-    take no part, as in pandapower: their voltage is NaN. Anything else that
-    takes part in pandapower's power flow raises :class:`NetworkError` with
-    the name of the table or element: other element tables with rows in
-    service, characteristic tables for tap positions or shunt steps, a
-    second tap changer, a switch with an impedance, options stored in
-    ``net.user_pf_options``. Columns that pandapower's power flow does not
-    read (names, geodata, types, cost and limit data) are not read here
-    either.
+    transformers with tap changers of pandapower's kinds (``"Ratio"``,
+    ``"Symmetrical"``, ``"Ideal"``, a second tap changer, characteristic
+    tables), impedances, loads with shares of constant power, current and
+    impedance, static generators, storages, motors, generators with or
+    without reactive limits, external grids, DC lines, shunts, wards and
+    extended wards. Buses that no line or transformer joins to an external
+    grid or a slack generator take no part, as in pandapower: their voltage
+    is NaN. Anything else that takes part in pandapower's power flow raises
+    :class:`NetworkError` with the name of the table or element: FACTS
+    devices, asymmetric elements, a tap changer at a star point, a switch
+    with an impedance, options stored in ``net.user_pf_options``. Columns
+    that pandapower's power flow does not read (names, geodata, types, cost
+    data) are not read here either.
 
     Parameters
     ----------

@@ -10,8 +10,9 @@ use perunit_numeric::{BusType, Complex64};
 use std::collections::HashMap;
 
 use crate::models::{
-    self, ImpedanceParameters, LineParameters, LineSetting, ShuntParameters, ShuntSetting, TapSide,
-    Trafo3wParameters, Trafo3wSetting, TrafoParameters, TrafoSetting, Winding,
+    self, ImpedanceParameters, LineParameters, LineSetting, ShuntParameters, ShuntSetting, Tap,
+    TapKind, TapParameters, TapSide, Trafo3wParameters, Trafo3wSetting, TrafoParameters,
+    TrafoSetting, Winding,
 };
 use crate::scalar::Cx;
 use crate::topology::Ends;
@@ -193,64 +194,61 @@ pub(crate) fn trafo(
         });
     }
     let parallel = parallel as f64;
-    if t.tap_dependency_table[i] {
-        return Err(CompileError::Unsupported {
+    // The characteristic table, where one applies, gives ratio and angle of
+    // the first tap changer and the short-circuit voltages at its position.
+    let tabulated = if t.tap_dependency_table[i] {
+        Some(characteristic(
+            rows.net,
             element,
-            what: "a characteristic table for its tap positions (tap_dependency_table)",
-        });
-    }
-    if t.tap2_pos[i].is_finite() && t.tap2_pos[i] != t.tap2_neutral[i] {
-        return Err(CompileError::Unsupported {
-            element,
-            what: "a second tap changer away from its neutral position (tap2_pos)",
-        });
-    }
-
-    // pandapower applies a tap changer only if `tap_changer_type` names one:
-    // a transformer with a tap position and no type is at its rated ratio.
-    let steps = if t.tap_pos[i].is_finite() && t.tap_neutral[i].is_finite() {
-        t.tap_pos[i] - t.tap_neutral[i]
+            t.id_characteristic_table[i],
+            t.tap_pos[i],
+        )?)
     } else {
-        0.0
+        None
     };
-    let mut tap = None;
-    match t.tap_changer_type[i].as_deref() {
-        None => {}
-        Some("Ratio") => {
-            if steps != 0.0 && t.tap_step_degree[i].is_finite() && t.tap_step_degree[i] != 0.0 {
-                return Err(CompileError::Unsupported {
-                    element,
-                    what: "a tap changer that shifts the angle (tap_step_degree)",
-                });
-            }
-            // Also at the neutral position: the ratio is the rated one, its
-            // derivative with respect to the tap position is not zero.
-            let acts = t.tap_pos[i].is_finite()
-                && t.tap_neutral[i].is_finite()
-                && t.tap_step_percent[i].is_finite();
-            match t.tap_side[i].as_deref() {
-                Some("hv") if acts => tap = Some((TapSide::Hv, t.tap_neutral[i])),
-                Some("lv") if acts => tap = Some((TapSide::Lv, t.tap_neutral[i])),
-                Some("hv" | "lv") | None => {}
-                Some(_) => {
-                    return Err(CompileError::BadValue {
-                        element,
-                        column: "tap_side",
-                        problem: "has to be \"hv\" or \"lv\"",
-                    });
-                }
-            }
-        }
-        Some(_) if steps == 0.0 => {}
-        Some(_) => {
-            return Err(CompileError::Unsupported {
-                element,
-                what: "a tap changer other than a ratio tap changer (tap_changer_type)",
-            });
-        }
-    }
-    let vk = finite(t.vk_percent[i], element, "vk_percent")?;
-    let vkr = finite(t.vkr_percent[i], element, "vkr_percent")?;
+    let (first, first_values) = tap_changer(
+        element,
+        ["tap_side", "tap_changer_type"],
+        TapColumns {
+            kind: t.tap_changer_type[i].as_deref(),
+            side: t.tap_side[i].as_deref(),
+            pos: t.tap_pos[i],
+            neutral: t.tap_neutral[i],
+            step_percent: t.tap_step_percent[i],
+            step_degree: t.tap_step_degree[i],
+        },
+        tabulated.map(|row| {
+            (
+                rows.net.trafo_characteristics.voltage_ratio[row],
+                rows.net.trafo_characteristics.angle_deg[row],
+            )
+        }),
+    )?;
+    let (second, second_values) = tap_changer(
+        element,
+        ["tap2_side", "tap2_changer_type"],
+        TapColumns {
+            kind: t.tap2_changer_type[i].as_deref(),
+            side: t.tap2_side[i].as_deref(),
+            pos: t.tap2_pos[i],
+            neutral: t.tap2_neutral[i],
+            step_percent: t.tap2_step_percent[i],
+            step_degree: t.tap2_step_degree[i],
+        },
+        None,
+    )?;
+    let from_table = |own: f64, column: &[f64]| match tabulated {
+        Some(row) if column[row].is_finite() => column[row],
+        _ => own,
+    };
+    let vk = from_table(
+        finite(t.vk_percent[i], element, "vk_percent")?,
+        &rows.net.trafo_characteristics.vk_percent,
+    );
+    let vkr = from_table(
+        finite(t.vkr_percent[i], element, "vkr_percent")?,
+        &rows.net.trafo_characteristics.vkr_percent,
+    );
     if vkr.abs() > vk.abs() {
         return Err(CompileError::BadValue {
             element,
@@ -267,12 +265,7 @@ pub(crate) fn trafo(
         pfe_kw: finite(t.pfe_kw[i], element, "pfe_kw")?,
         i0_percent: finite(t.i0_percent[i], element, "i0_percent")?,
         shift_degree: finite(t.shift_degree[i], element, "shift_degree")?,
-        tap_pos: if tap.is_some() { t.tap_pos[i] } else { 0.0 },
-        tap_step_percent: if tap.is_some() {
-            t.tap_step_percent[i]
-        } else {
-            0.0
-        },
+        taps: [first_values, second_values],
         leakage_resistance_ratio_hv: finite(
             t.leakage_resistance_ratio_hv[i],
             element,
@@ -289,7 +282,7 @@ pub(crate) fn trafo(
         vn_lv_bus_kv: vn_lv_bus,
         parallel,
         sn_mva: rows.net.sn_mva,
-        tap,
+        taps: [first, second],
         no_load_current: rows.no_load_current,
     };
     let model = models::trafo(&parameters, &setting);
@@ -310,8 +303,111 @@ pub(crate) fn trafo(
         y: model.y.map(Cx::value),
         x: model.z_pi.im,
         ratio: model.ratio,
-        shift: parameters.shift_degree.to_radians(),
+        shift: model.shift_degree.to_radians(),
     }))
+}
+
+/// The columns of one tap changer.
+struct TapColumns<'a> {
+    kind: Option<&'a str>,
+    side: Option<&'a str>,
+    pos: f64,
+    neutral: f64,
+    step_percent: f64,
+    step_degree: f64,
+}
+
+/// How a tap changer acts, and its values, from its columns. `names` are
+/// the columns of its side and its kind, for error messages. `tabulated` is
+/// ratio and angle from a characteristic table, which takes the place of
+/// the steps.
+///
+/// As in pandapower: a tap changer without a kind does nothing; `"Ratio"`
+/// and `"Symmetrical"` add a voltage per step, at the angle `step_degree`;
+/// `"Ideal"` turns the angle only.
+fn tap_changer(
+    element: ElementRef,
+    names: [&'static str; 2],
+    columns: TapColumns<'_>,
+    tabulated: Option<(f64, f64)>,
+) -> Result<(Option<Tap>, TapParameters<f64>), CompileError> {
+    let none = Ok((None, TapParameters::none()));
+    let side = match columns.side {
+        Some("hv") => TapSide::Hv,
+        Some("lv") => TapSide::Lv,
+        None | Some("") => return none,
+        Some(_) => {
+            return Err(CompileError::BadValue {
+                element,
+                column: names[0],
+                problem: "has to be \"hv\" or \"lv\"",
+            });
+        }
+    };
+    let or_zero = |value: f64| if value.is_finite() { value } else { 0.0 };
+    if let Some((ratio, degree)) = tabulated {
+        let tap = Tap {
+            side,
+            neutral: 0.0,
+            kind: TapKind::Tabulated { ratio, degree },
+        };
+        return Ok((Some(tap), TapParameters::none()));
+    }
+    if !(columns.pos.is_finite() && columns.neutral.is_finite()) {
+        return none;
+    }
+    let values = TapParameters {
+        pos: columns.pos,
+        step_percent: or_zero(columns.step_percent),
+        step_degree: or_zero(columns.step_degree),
+    };
+    let kind = match columns.kind {
+        None | Some("") => return none,
+        Some("Ratio" | "Symmetrical") => TapKind::Added,
+        Some("Ideal") => {
+            if values.step_percent != 0.0 && values.step_degree != 0.0 {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: names[1],
+                    problem: "is \"Ideal\", which takes a step in percent or in degrees, not both",
+                });
+            }
+            TapKind::Ideal {
+                in_degrees: values.step_degree != 0.0,
+            }
+        }
+        Some(_) => {
+            return Err(CompileError::BadValue {
+                element,
+                column: names[1],
+                problem: "has to be \"Ratio\", \"Symmetrical\" or \"Ideal\"",
+            });
+        }
+    };
+    let tap = Tap {
+        side,
+        neutral: columns.neutral,
+        kind,
+    };
+    Ok((Some(tap), values))
+}
+
+/// The row of the transformer characteristic table for a characteristic and
+/// a tap position.
+fn characteristic(
+    net: &Network,
+    element: ElementRef,
+    id: f64,
+    step: f64,
+) -> Result<usize, CompileError> {
+    let table = &net.trafo_characteristics;
+    (0..table.len())
+        .find(|&row| table.id_characteristic[row] == id && table.step[row] == step)
+        .ok_or(CompileError::BadValue {
+            element,
+            column: "id_characteristic_table",
+            problem: "and tap_pos have no row in trafo_characteristic_table",
+        })
 }
 
 /// A shunt as an admittance to earth: its row and its admittance in per unit.
@@ -344,17 +440,7 @@ pub(crate) fn shunt(
             problem: "has to be positive",
         });
     }
-    if shunts.step_dependency_table[i] {
-        return Err(CompileError::Unsupported {
-            element,
-            what: "a characteristic table for its steps (step_dependency_table)",
-        });
-    }
-    let parameters = ShuntParameters {
-        p_mw: finite(shunts.p_mw[i], element, "p_mw")?,
-        q_mvar: finite(shunts.q_mvar[i], element, "q_mvar")?,
-        step: finite(shunts.step[i], element, "step")?,
-    };
+    let parameters = shunt_parameters(rows.net, i, element)?;
     let setting = ShuntSetting {
         vn_bus_kv: vn_bus,
         vn_kv: vn,
@@ -755,12 +841,6 @@ pub(crate) fn trafo3w(
             return Ok(None);
         }
     };
-    if t.tap_dependency_table[i] {
-        return Err(CompileError::Unsupported {
-            element,
-            what: "a characteristic table for its tap positions (tap_dependency_table)",
-        });
-    }
     let positive = |value: f64, column: &'static str| {
         let value = finite(value, element, column)?;
         if value > 0.0 {
@@ -773,55 +853,62 @@ pub(crate) fn trafo3w(
             })
         }
     };
-    let steps = if t.tap_pos[i].is_finite() && t.tap_neutral[i].is_finite() {
-        t.tap_pos[i] - t.tap_neutral[i]
-    } else {
-        0.0
-    };
-    let mut tap = None;
-    match t.tap_changer_type[i].as_deref() {
-        None => {}
-        Some("Ratio") => {
-            if steps != 0.0 && t.tap_step_degree[i].is_finite() && t.tap_step_degree[i] != 0.0 {
-                return Err(CompileError::Unsupported {
-                    element,
-                    what: "a tap changer that shifts the angle (tap_step_degree)",
-                });
-            }
-            let acts = t.tap_pos[i].is_finite()
-                && t.tap_neutral[i].is_finite()
-                && t.tap_step_percent[i].is_finite();
-            let winding = match t.tap_side[i].as_deref() {
-                Some("hv") => Some(Winding::Hv),
-                Some("mv") => Some(Winding::Mv),
-                Some("lv") => Some(Winding::Lv),
-                None => None,
-                Some(_) => {
-                    return Err(CompileError::BadValue {
-                        element,
-                        column: "tap_side",
-                        problem: "has to be \"hv\", \"mv\" or \"lv\"",
-                    });
-                }
-            };
-            if let (true, Some(winding)) = (acts, winding) {
-                if t.tap_at_star_point[i] && steps != 0.0 {
-                    return Err(CompileError::Unsupported {
-                        element,
-                        what: "a tap changer at the star point (tap_at_star_point)",
-                    });
-                }
-                tap = Some((winding, t.tap_neutral[i]));
-            }
-        }
-        Some(_) if steps == 0.0 => {}
+    let winding = match t.tap_side[i].as_deref() {
+        Some("hv") => Some(Winding::Hv),
+        Some("mv") => Some(Winding::Mv),
+        Some("lv") => Some(Winding::Lv),
+        None | Some("") => None,
         Some(_) => {
-            return Err(CompileError::Unsupported {
+            return Err(CompileError::BadValue {
                 element,
-                what: "a tap changer other than a ratio tap changer (tap_changer_type)",
+                column: "tap_side",
+                problem: "has to be \"hv\", \"mv\" or \"lv\"",
             });
         }
+    };
+    let tabulated = if t.tap_dependency_table[i] {
+        Some(characteristic(
+            rows.net,
+            element,
+            t.id_characteristic_table[i],
+            t.tap_pos[i],
+        )?)
+    } else {
+        None
+    };
+    let away = t.tap_pos[i].is_finite() && t.tap_pos[i] != t.tap_neutral[i];
+    if t.tap_at_star_point[i] && winding.is_some() && (away || tabulated.is_some()) {
+        return Err(CompileError::Unsupported {
+            element,
+            what: "a tap changer at the star point (tap_at_star_point)",
+        });
     }
+    // At the terminal: towards the high-voltage bus on the first branch,
+    // towards the other bus on the second and third.
+    let (tap, tap_values) = tap_changer(
+        element,
+        ["tap_side", "tap_changer_type"],
+        TapColumns {
+            kind: t.tap_changer_type[i].as_deref(),
+            side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
+            pos: t.tap_pos[i],
+            neutral: t.tap_neutral[i],
+            step_percent: t.tap_step_percent[i],
+            step_degree: t.tap_step_degree[i],
+        },
+        tabulated.map(|row| {
+            (
+                rows.net.trafo_characteristics.voltage_ratio[row],
+                rows.net.trafo_characteristics.angle_deg[row],
+            )
+        }),
+    )?;
+    let tap = winding.zip(tap);
+    let from_table = |own: f64, column: &[f64]| match tabulated {
+        Some(row) if column[row].is_finite() => column[row],
+        _ => own,
+    };
+    let table = &rows.net.trafo_characteristics;
     let loss_side = match t.loss_side[i].as_deref() {
         None | Some("hv") => Winding::Hv,
         Some("mv") => Winding::Mv,
@@ -846,14 +933,32 @@ pub(crate) fn trafo3w(
             positive(t.vn_lv_kv[i], "vn_lv_kv")?,
         ],
         vk_percent: [
-            finite(t.vk_hv_percent[i], element, "vk_hv_percent")?,
-            finite(t.vk_mv_percent[i], element, "vk_mv_percent")?,
-            finite(t.vk_lv_percent[i], element, "vk_lv_percent")?,
+            from_table(
+                finite(t.vk_hv_percent[i], element, "vk_hv_percent")?,
+                &table.vk_hv_percent,
+            ),
+            from_table(
+                finite(t.vk_mv_percent[i], element, "vk_mv_percent")?,
+                &table.vk_mv_percent,
+            ),
+            from_table(
+                finite(t.vk_lv_percent[i], element, "vk_lv_percent")?,
+                &table.vk_lv_percent,
+            ),
         ],
         vkr_percent: [
-            finite(t.vkr_hv_percent[i], element, "vkr_hv_percent")?,
-            finite(t.vkr_mv_percent[i], element, "vkr_mv_percent")?,
-            finite(t.vkr_lv_percent[i], element, "vkr_lv_percent")?,
+            from_table(
+                finite(t.vkr_hv_percent[i], element, "vkr_hv_percent")?,
+                &table.vkr_hv_percent,
+            ),
+            from_table(
+                finite(t.vkr_mv_percent[i], element, "vkr_mv_percent")?,
+                &table.vkr_mv_percent,
+            ),
+            from_table(
+                finite(t.vkr_lv_percent[i], element, "vkr_lv_percent")?,
+                &table.vkr_lv_percent,
+            ),
         ],
         pfe_kw: finite(t.pfe_kw[i], element, "pfe_kw")?,
         i0_percent: finite(t.i0_percent[i], element, "i0_percent")?,
@@ -861,12 +966,7 @@ pub(crate) fn trafo3w(
             finite(t.shift_mv_degree[i], element, "shift_mv_degree")?,
             finite(t.shift_lv_degree[i], element, "shift_lv_degree")?,
         ],
-        tap_pos: if tap.is_some() { t.tap_pos[i] } else { 0.0 },
-        tap_step_percent: if tap.is_some() {
-            t.tap_step_percent[i]
-        } else {
-            0.0
-        },
+        tap: tap_values,
     };
     let setting = Trafo3wSetting {
         vn_bus_kv: [vn_hv, vn_mv, vn_lv],
@@ -876,7 +976,6 @@ pub(crate) fn trafo3w(
         no_load_current: rows.no_load_current,
     };
     let models = models::trafo3w(&parameters, &setting);
-    let shifts = [0.0, parameters.shift_degree[0], parameters.shift_degree[1]];
     let mut parts = [None, None, None];
     for (k, model) in models.iter().enumerate() {
         // A side at a bus out of service is left out, as in pandapower.
@@ -899,7 +998,7 @@ pub(crate) fn trafo3w(
             y: model.y.map(Cx::value),
             x: model.z_pi.im,
             ratio: model.ratio,
-            shift: shifts[k].to_radians(),
+            shift: model.shift_degree.to_radians(),
         });
     }
     Ok(Some((parts, star)))
@@ -1002,4 +1101,43 @@ pub(crate) fn wards(
         )?;
     }
     Ok(out)
+}
+
+/// The powers and the step of a shunt. With a characteristic table: what the
+/// table gives for the step the shunt is at, as one step.
+pub(crate) fn shunt_parameters(
+    net: &Network,
+    i: usize,
+    element: ElementRef,
+) -> Result<ShuntParameters<f64>, CompileError> {
+    let t = &net.shunts;
+    let step = finite(t.step[i], element, "step")?;
+    if !t.step_dependency_table[i] {
+        return Ok(ShuntParameters {
+            p_mw: finite(t.p_mw[i], element, "p_mw")?,
+            q_mvar: finite(t.q_mvar[i], element, "q_mvar")?,
+            step,
+        });
+    }
+    let id = t.id_characteristic_table[i];
+    if !id.is_finite() {
+        return Err(CompileError::MissingValue {
+            element,
+            column: "id_characteristic_table",
+        });
+    }
+    let table = &net.shunt_characteristics;
+    let row =
+        (0..table.len()).find(|&row| table.id_characteristic[row] == id && table.step[row] == step);
+    let row = row.ok_or(CompileError::BadValue {
+        element,
+        column: "id_characteristic_table",
+        problem: "and step have no row in shunt_characteristic_table",
+    })?;
+    let or_zero = |value: f64| if value.is_finite() { value } else { 0.0 };
+    Ok(ShuntParameters {
+        p_mw: or_zero(table.p_mw[row]),
+        q_mvar: or_zero(table.q_mvar[row]),
+        step: 1.0,
+    })
 }

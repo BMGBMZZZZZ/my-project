@@ -248,6 +248,17 @@ table! {
         tap2_pos: Float = Fill::Float(f64::NAN),
         /// Neutral position of a second tap changer; NaN without one.
         tap2_neutral: Float = Fill::Float(f64::NAN),
+        /// Side of the second tap changer: `"hv"` or `"lv"`; none without one.
+        tap2_side: Text = Fill::NoText,
+        /// Change of the voltage magnitude per step of the second tap changer in percent.
+        tap2_step_percent: Float = Fill::Float(f64::NAN),
+        /// Change of the voltage angle per step of the second tap changer in degrees.
+        tap2_step_degree: Float = Fill::Float(f64::NAN),
+        /// Kind of the second tap changer; none without one.
+        tap2_changer_type: Text = Fill::NoText,
+        /// Which characteristic of `trafo_characteristic_table` applies, if
+        /// `tap_dependency_table` says one does; NaN for none.
+        id_characteristic_table: Float = Fill::Float(f64::NAN),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -362,6 +373,9 @@ table! {
         step: Float = Fill::Float(1.0),
         /// Whether the powers per step come from a characteristic table.
         step_dependency_table: Bool = Fill::Bool(false),
+        /// Which characteristic of `shunt_characteristic_table` applies, if
+        /// `step_dependency_table` says one does; NaN for none.
+        id_characteristic_table: Float = Fill::Float(f64::NAN),
         /// Whether the shunt is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -451,6 +465,9 @@ table! {
         tap_dependency_table: Bool = Fill::Bool(false),
         /// The winding that carries the magnetising branch; the high-voltage one if not given.
         loss_side: Text = Fill::NoText,
+        /// Which characteristic of `trafo_characteristic_table` applies, if
+        /// `tap_dependency_table` says one does; NaN for none.
+        id_characteristic_table: Float = Fill::Float(f64::NAN),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -611,6 +628,54 @@ table! {
     }
 }
 
+table! {
+    /// What transformers with `tap_dependency_table` are at each tap
+    /// position (`net.trafo_characteristic_table`): one row per
+    /// characteristic and step.
+    TrafoCharacteristic, "trafo_characteristic_table", {
+        /// The characteristic the row belongs to.
+        id_characteristic: Float = Fill::Required,
+        /// The tap position the row describes.
+        step: Float = Fill::Required,
+        /// The factor on the rated voltage of the tapped winding.
+        voltage_ratio: Float = Fill::Float(1.0),
+        /// The angle the tap changer adds, in degrees.
+        angle_deg: Float = Fill::Float(0.0),
+        /// Short-circuit voltage of a two-winding transformer in percent.
+        vk_percent: Float = Fill::Float(f64::NAN),
+        /// Its resistive part.
+        vkr_percent: Float = Fill::Float(f64::NAN),
+        /// Short-circuit voltage between high and medium voltage in percent.
+        vk_hv_percent: Float = Fill::Float(f64::NAN),
+        /// Its resistive part.
+        vkr_hv_percent: Float = Fill::Float(f64::NAN),
+        /// Short-circuit voltage between medium and low voltage in percent.
+        vk_mv_percent: Float = Fill::Float(f64::NAN),
+        /// Its resistive part.
+        vkr_mv_percent: Float = Fill::Float(f64::NAN),
+        /// Short-circuit voltage between high and low voltage in percent.
+        vk_lv_percent: Float = Fill::Float(f64::NAN),
+        /// Its resistive part.
+        vkr_lv_percent: Float = Fill::Float(f64::NAN),
+    }
+}
+
+table! {
+    /// What shunts with `step_dependency_table` take at each step
+    /// (`net.shunt_characteristic_table`): one row per characteristic and
+    /// step.
+    ShuntCharacteristic, "shunt_characteristic_table", {
+        /// The characteristic the row belongs to.
+        id_characteristic: Float = Fill::Required,
+        /// The step the row describes.
+        step: Float = Fill::Required,
+        /// Reactive power at that step and at `vn_kv`, in Mvar.
+        q_mvar: Float = Fill::Float(0.0),
+        /// Active power at that step and at `vn_kv`, in MW.
+        p_mw: Float = Fill::Float(0.0),
+    }
+}
+
 /// A network: its component tables and the two numbers that belong to it as
 /// a whole.
 #[derive(Debug, Clone, PartialEq)]
@@ -653,6 +718,10 @@ pub struct Network {
     pub motors: Motor,
     /// DC lines.
     pub dclines: Dcline,
+    /// Characteristics of transformers by tap position.
+    pub trafo_characteristics: TrafoCharacteristic,
+    /// Characteristics of shunts by step.
+    pub shunt_characteristics: ShuntCharacteristic,
 }
 
 impl Default for Network {
@@ -678,6 +747,8 @@ impl Default for Network {
             storages: Storage::default(),
             motors: Motor::default(),
             dclines: Dcline::default(),
+            trafo_characteristics: TrafoCharacteristic::default(),
+            shunt_characteristics: ShuntCharacteristic::default(),
         }
     }
 }

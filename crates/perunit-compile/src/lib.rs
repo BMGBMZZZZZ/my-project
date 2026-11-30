@@ -8,16 +8,17 @@
 //! it ([`Provenance`], [`Branch`]).
 //!
 //! What is covered today: buses, switches, lines, two- and three-winding
-//! transformers with ratio tap changers and phase shift, impedances, loads
-//! with shares of constant power, current and impedance, static generators,
-//! storages, motors, generators, external grids, DC lines, shunts, wards and
-//! extended wards. Buses joined by closed switches are one row; an open
-//! switch leaves an end of a branch open; what no branch joins to a
-//! reference bus takes no part, as in pandapower. Reactive limits are
-//! enforced by the controller layer. Not yet: tap changers that shift the angle or sit at a star point,
-//! characteristic tables, switches with an impedance, FACTS devices. What is
-//! not covered and would change the result is an error that names the
-//! element, never a silent omission.
+//! transformers with tap changers that change the ratio, the angle or both,
+//! by steps or from a characteristic table, impedances, loads with shares
+//! of constant power, current and impedance, static generators, storages,
+//! motors, generators, external grids, DC lines, shunts, wards and extended
+//! wards. Buses joined by closed switches are one row; an open switch
+//! leaves an end of a branch open; what no branch joins to a reference bus
+//! takes no part, as in pandapower. Reactive limits are enforced by the
+//! controller layer. Not yet: a tap changer at a star point, switches with
+//! an impedance, capability curves, FACTS devices. What is not covered and
+//! would change the result is an error that names the element, never a
+//! silent omission.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The
@@ -594,6 +595,65 @@ mod tests {
     }
 
     #[test]
+    fn tap_changers_that_turn_the_angle() {
+        let mut net = feeder();
+        net.trafos.tap_side = vec![Some("hv".into())];
+        net.trafos.tap_neutral = vec![0.0];
+        net.trafos.tap_pos = vec![2.0];
+        // ideal, in degrees: the ratio stays, the angle turns by two steps
+        net.trafos.tap_changer_type = vec![Some("Ideal".into())];
+        net.trafos.tap_step_degree = vec![1.5];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert_eq!(trafo.ratio, 1.0);
+        assert!((trafo.shift - 3.0_f64.to_radians()).abs() < 1e-15);
+        // on the low-voltage side the same steps turn the other way
+        net.trafos.tap_side = vec![Some("lv".into())];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert!((trafo.shift + 3.0_f64.to_radians()).abs() < 1e-15);
+
+        // a voltage added at 90 degrees: longer by Pythagoras, turned by its tangent
+        net.trafos.tap_side = vec![Some("hv".into())];
+        net.trafos.tap_changer_type = vec![Some("Symmetrical".into())];
+        net.trafos.tap_step_percent = vec![5.0];
+        net.trafos.tap_step_degree = vec![90.0];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert!((trafo.ratio - (1.0_f64 + 0.01).sqrt()).abs() < 1e-12);
+        assert!((trafo.shift - 0.1_f64.atan()).abs() < 1e-12);
+
+        // a second tap changer acts on what the first has left
+        net.trafos.tap_changer_type = vec![Some("Ratio".into())];
+        net.trafos.tap_step_degree = vec![0.0];
+        net.trafos.tap2_side = vec![Some("hv".into())];
+        net.trafos.tap2_changer_type = vec![Some("Ratio".into())];
+        net.trafos.tap2_neutral = vec![0.0];
+        net.trafos.tap2_pos = vec![-1.0];
+        net.trafos.tap2_step_percent = vec![2.0];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert!((trafo.ratio - 1.1 * 0.98).abs() < 1e-12);
+
+        // a characteristic table takes the place of the steps and gives the impedance
+        let mut net = feeder();
+        net.trafos.tap_side = vec![Some("hv".into())];
+        net.trafos.tap_pos = vec![2.0];
+        net.trafos.tap_dependency_table = vec![true];
+        net.trafos.id_characteristic_table = vec![7.0];
+        net.trafo_characteristics = filled(perunit_model::TrafoCharacteristic {
+            index: vec![0, 1],
+            id_characteristic: vec![7.0, 7.0],
+            step: vec![1.0, 2.0],
+            ..perunit_model::TrafoCharacteristic::default()
+        });
+        net.trafo_characteristics.voltage_ratio = vec![1.02, 1.04];
+        net.trafo_characteristics.angle_deg = vec![0.0, 1.0];
+        net.trafo_characteristics.vk_percent = vec![12.0, 15.0];
+        net.trafo_characteristics.vkr_percent = vec![0.0, 0.0];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert!((trafo.ratio - 1.04).abs() < 1e-15);
+        assert!((trafo.shift - 1.0_f64.to_radians()).abs() < 1e-15);
+        assert!((trafo.x - 0.6).abs() < 1e-15);
+    }
+
+    #[test]
     fn a_tap_position_without_a_tap_changer_type_is_ignored_as_in_pandapower() {
         let mut net = feeder();
         net.trafos.tap_side = vec![Some("hv".into())];
@@ -1040,15 +1100,12 @@ mod tests {
             "column load.name has 1 values for 0 rows",
         );
         check(
-            &|net| net.trafos.tap_dependency_table = vec![true],
-            "trafo[0] uses a characteristic table for its tap positions (tap_dependency_table), which perunit does not model yet",
-        );
-        check(
             &|net| {
-                net.trafos.tap2_pos = vec![1.0];
-                net.trafos.tap2_neutral = vec![0.0];
+                net.trafos.tap_dependency_table = vec![true];
+                net.trafos.id_characteristic_table = vec![3.0];
+                net.trafos.tap_pos = vec![1.0];
             },
-            "trafo[0] uses a second tap changer away from its neutral position (tap2_pos), which perunit does not model yet",
+            "trafo[0].id_characteristic_table and tap_pos have no row in trafo_characteristic_table",
         );
         check(
             &|net| {
@@ -1060,7 +1117,7 @@ mod tests {
                 });
                 net.shunts.step_dependency_table = vec![true];
             },
-            "shunt[4] uses a characteristic table for its steps (step_dependency_table), which perunit does not model yet",
+            "shunt[4].id_characteristic_table has no usable value",
         );
         check(
             &|net| {
@@ -1092,10 +1149,22 @@ mod tests {
         check(
             &|net| {
                 net.trafos.tap_changer_type = vec![Some("Ideal".into())];
+                net.trafos.tap_side = vec![Some("hv".into())];
+                net.trafos.tap_pos = vec![1.0];
+                net.trafos.tap_neutral = vec![0.0];
+                net.trafos.tap_step_percent = vec![1.0];
+                net.trafos.tap_step_degree = vec![2.0];
+            },
+            "trafo[0].tap_changer_type is \"Ideal\", which takes a step in percent or in degrees, not both",
+        );
+        check(
+            &|net| {
+                net.trafos.tap_changer_type = vec![Some("Tabular".into())];
+                net.trafos.tap_side = vec![Some("hv".into())];
                 net.trafos.tap_pos = vec![1.0];
                 net.trafos.tap_neutral = vec![0.0];
             },
-            "trafo[0] uses a tap changer other than a ratio tap changer (tap_changer_type), which perunit does not model yet",
+            "trafo[0].tap_changer_type has to be \"Ratio\", \"Symmetrical\" or \"Ideal\"",
         );
         check(
             &|net| {

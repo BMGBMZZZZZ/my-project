@@ -106,19 +106,43 @@ pub struct TrafoParameters<T> {
     pub i0_percent: T,
     /// `shift_degree`
     pub shift_degree: T,
-    /// `tap_pos`; read only if the setting says the tap changer acts.
-    pub tap_pos: T,
-    /// `tap_step_percent`; read only if the setting says the tap changer acts.
-    pub tap_step_percent: T,
+    /// Position, step in percent and step in degrees of the first and of
+    /// the second tap changer (`tap_pos`, `tap_step_percent`,
+    /// `tap_step_degree`, and the same with `tap2_`); read only for a tap
+    /// changer the setting says acts.
+    pub taps: [TapParameters<T>; 2],
     /// `leakage_resistance_ratio_hv`
     pub leakage_resistance_ratio_hv: T,
     /// `leakage_reactance_ratio_hv`
     pub leakage_reactance_ratio_hv: T,
 }
 
+/// What can be differentiated of a tap changer.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TapParameters<T> {
+    /// The position.
+    pub pos: T,
+    /// The change of the voltage magnitude per step in percent.
+    pub step_percent: T,
+    /// The angle of the voltage added per step in degrees.
+    pub step_degree: T,
+}
+
+impl<T: Real> TapParameters<T> {
+    /// A tap changer that is not read.
+    pub fn none() -> Self {
+        let zero = T::constant(0.0);
+        Self {
+            pos: zero,
+            step_percent: zero,
+            step_degree: zero,
+        }
+    }
+}
+
 impl<T> TrafoParameters<T> {
     /// The names of the parameters, in the order of [`Self::from_array`].
-    pub const NAMES: [&'static str; 12] = [
+    pub const NAMES: [&'static str; 16] = [
         "sn_mva",
         "vn_hv_kv",
         "vn_lv_kv",
@@ -129,12 +153,16 @@ impl<T> TrafoParameters<T> {
         "shift_degree",
         "tap_pos",
         "tap_step_percent",
+        "tap_step_degree",
+        "tap2_pos",
+        "tap2_step_percent",
+        "tap2_step_degree",
         "leakage_resistance_ratio_hv",
         "leakage_reactance_ratio_hv",
     ];
 
     /// The parameters from their values in the order of [`Self::NAMES`].
-    pub fn from_array(values: [T; 12]) -> Self {
+    pub fn from_array(values: [T; 16]) -> Self {
         let [
             sn_mva,
             vn_hv_kv,
@@ -146,6 +174,10 @@ impl<T> TrafoParameters<T> {
             shift_degree,
             tap_pos,
             tap_step_percent,
+            tap_step_degree,
+            tap2_pos,
+            tap2_step_percent,
+            tap2_step_degree,
             leakage_resistance_ratio_hv,
             leakage_reactance_ratio_hv,
         ] = values;
@@ -158,8 +190,18 @@ impl<T> TrafoParameters<T> {
             pfe_kw,
             i0_percent,
             shift_degree,
-            tap_pos,
-            tap_step_percent,
+            taps: [
+                TapParameters {
+                    pos: tap_pos,
+                    step_percent: tap_step_percent,
+                    step_degree: tap_step_degree,
+                },
+                TapParameters {
+                    pos: tap2_pos,
+                    step_percent: tap2_step_percent,
+                    step_degree: tap2_step_degree,
+                },
+            ],
             leakage_resistance_ratio_hv,
             leakage_reactance_ratio_hv,
         }
@@ -175,6 +217,42 @@ pub enum TapSide {
     Lv,
 }
 
+/// How a tap changer acts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum TapKind {
+    /// Every step adds a voltage of `step_percent` of the winding's, at an
+    /// angle of `step_degree` to it: a ratio tap changer at 0 degrees, a
+    /// phase shifter that also changes the magnitude otherwise
+    /// (pandapower's `"Ratio"` and `"Symmetrical"`).
+    Added,
+    /// The angle turns and the magnitude stays (`"Ideal"`): by
+    /// `step_degree` per step where that is given, otherwise by the angle a
+    /// step of `step_percent` across the winding's voltage makes.
+    Ideal {
+        /// Whether the step is given in degrees.
+        in_degrees: bool,
+    },
+    /// Ratio and angle as read from a characteristic table for the position
+    /// the tap changer is at.
+    Tabulated {
+        /// The factor on the winding's voltage.
+        ratio: f64,
+        /// The angle in degrees.
+        degree: f64,
+    },
+}
+
+/// A tap changer that acts.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Tap {
+    /// The winding it acts on.
+    pub side: TapSide,
+    /// Its neutral position.
+    pub neutral: f64,
+    /// How it acts.
+    pub kind: TapKind,
+}
+
 /// What a transformer's model needs besides its parameters.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TrafoSetting {
@@ -186,8 +264,8 @@ pub struct TrafoSetting {
     pub parallel: f64,
     /// Reference power of the network in MVA.
     pub sn_mva: f64,
-    /// A ratio tap changer that acts: its winding and its neutral position.
-    pub tap: Option<(TapSide, f64)>,
+    /// The tap changers that act, the first and the second.
+    pub taps: [Option<Tap>; 2],
     /// How the sign of `i0_percent` is read.
     pub no_load_current: NoLoadCurrent,
 }
@@ -203,6 +281,9 @@ pub struct TrafoModel<T> {
     pub z_pi: Cx<T>,
     /// The off-nominal ratio at the high-voltage side.
     pub ratio: T,
+    /// The phase shift from the high-voltage to the low-voltage side in
+    /// degrees: the vector group and what the tap changers add.
+    pub shift_degree: T,
 }
 
 /// A two-winding transformer: a T equivalent turned into a pi section, with
@@ -210,13 +291,38 @@ pub struct TrafoModel<T> {
 /// high-voltage side.
 pub fn trafo<T: Real>(p: &TrafoParameters<T>, at: &TrafoSetting) -> TrafoModel<T> {
     let c = T::constant;
-    // A ratio tap changer moves the rated voltage of the winding it sits on.
+    // A tap changer moves the rated voltage of the winding it sits on, and
+    // may turn it. Seen from the low-voltage side the turn counts the other
+    // way.
     let (mut vn_hv, mut vn_lv) = (p.vn_hv_kv, p.vn_lv_kv);
-    if let Some((side, neutral)) = at.tap {
-        let factor = c(1.0) + (p.tap_pos - c(neutral)) * p.tap_step_percent / c(100.0);
-        match side {
-            TapSide::Hv => vn_hv = vn_hv * factor,
-            TapSide::Lv => vn_lv = vn_lv * factor,
+    let mut shift_degree = p.shift_degree;
+    let degrees = c(180.0 / PI);
+    for (tap, own) in at.taps.iter().zip(&p.taps) {
+        let Some(tap) = tap else { continue };
+        let (winding, direction) = match tap.side {
+            TapSide::Hv => (&mut vn_hv, c(1.0)),
+            TapSide::Lv => (&mut vn_lv, c(-1.0)),
+        };
+        let steps = own.pos - c(tap.neutral);
+        match tap.kind {
+            TapKind::Added => {
+                let added = *winding * steps * own.step_percent / c(100.0);
+                let (sin, cos) = (own.step_degree / degrees).sin_cos();
+                let (along, across) = (*winding + added * cos, added * sin);
+                *winding = (along * along + across * across).sqrt();
+                shift_degree = shift_degree + direction * across.atan2(along) * degrees;
+            }
+            TapKind::Ideal { in_degrees: true } => {
+                shift_degree = shift_degree + direction * steps * own.step_degree;
+            }
+            TapKind::Ideal { in_degrees: false } => {
+                let half = steps * own.step_percent / c(200.0);
+                shift_degree = shift_degree + direction * c(2.0) * half.asin() * degrees;
+            }
+            TapKind::Tabulated { ratio, degree } => {
+                *winding = *winding * c(ratio);
+                shift_degree = shift_degree + direction * c(degree);
+            }
         }
     }
     let ratio = (vn_hv / vn_lv) * c(at.vn_lv_bus_kv / at.vn_hv_bus_kv);
@@ -257,7 +363,7 @@ pub fn trafo<T: Real>(p: &TrafoParameters<T>, at: &TrafoSetting) -> TrafoModel<T
     let z_pi = za + zb + za * zb * ym;
     let ys = z_pi.inv();
     let (y_from, y_to) = (zb * ym * ys, za * ym * ys);
-    let tap = Cx::from_polar(ratio, p.shift_degree * c(PI / 180.0));
+    let tap = Cx::from_polar(ratio, shift_degree / degrees);
     TrafoModel {
         y: [
             (ys + y_from).scale(c(1.0) / (ratio * ratio)),
@@ -268,6 +374,7 @@ pub fn trafo<T: Real>(p: &TrafoParameters<T>, at: &TrafoSetting) -> TrafoModel<T
         z,
         z_pi,
         ratio,
+        shift_degree,
     }
 }
 
@@ -412,15 +519,14 @@ pub struct Trafo3wParameters<T> {
     pub i0_percent: T,
     /// `shift_mv_degree`, `shift_lv_degree`
     pub shift_degree: [T; 2],
-    /// `tap_pos`; read only if the setting says the tap changer acts.
-    pub tap_pos: T,
-    /// `tap_step_percent`; read only if the setting says the tap changer acts.
-    pub tap_step_percent: T,
+    /// `tap_pos`, `tap_step_percent`, `tap_step_degree`; read only if the
+    /// setting says the tap changer acts.
+    pub tap: TapParameters<T>,
 }
 
 impl<T: Copy> Trafo3wParameters<T> {
     /// The names of the parameters, in the order of [`Self::from_array`].
-    pub const NAMES: [&'static str; 18] = [
+    pub const NAMES: [&'static str; 19] = [
         "sn_hv_mva",
         "sn_mv_mva",
         "sn_lv_mva",
@@ -439,10 +545,11 @@ impl<T: Copy> Trafo3wParameters<T> {
         "shift_lv_degree",
         "tap_pos",
         "tap_step_percent",
+        "tap_step_degree",
     ];
 
     /// The parameters from their values in the order of [`Self::NAMES`].
-    pub fn from_array(x: [T; 18]) -> Self {
+    pub fn from_array(x: [T; 19]) -> Self {
         Self {
             sn_mva: [x[0], x[1], x[2]],
             vn_kv: [x[3], x[4], x[5]],
@@ -451,8 +558,11 @@ impl<T: Copy> Trafo3wParameters<T> {
             pfe_kw: x[12],
             i0_percent: x[13],
             shift_degree: [x[14], x[15]],
-            tap_pos: x[16],
-            tap_step_percent: x[17],
+            tap: TapParameters {
+                pos: x[16],
+                step_percent: x[17],
+                step_degree: x[18],
+            },
         }
     }
 }
@@ -464,8 +574,10 @@ pub struct Trafo3wSetting {
     pub vn_bus_kv: [f64; 3],
     /// Reference power of the network in MVA.
     pub sn_mva: f64,
-    /// A ratio tap changer that acts: its winding and its neutral position.
-    pub tap: Option<(Winding, f64)>,
+    /// A tap changer that acts: the winding it belongs to and how it acts.
+    /// Its `side` says where on that winding's branch it sits: `Hv` towards
+    /// the high-voltage bus, `Lv` towards the other bus of the branch.
+    pub tap: Option<(Winding, Tap)>,
     /// The winding that carries the magnetising branch.
     pub loss_side: Winding,
     /// How the sign of `i0_percent` is read.
@@ -534,8 +646,7 @@ pub fn trafo3w<T: Real>(p: &Trafo3wParameters<T>, at: &Trafo3wSetting) -> [Trafo
             } else {
                 p.shift_degree[k - 1]
             },
-            tap_pos: p.tap_pos,
-            tap_step_percent: p.tap_step_percent,
+            taps: [p.tap, TapParameters::none()],
             leakage_resistance_ratio_hv: c(0.5),
             leakage_reactance_ratio_hv: c(0.5),
         };
@@ -544,12 +655,12 @@ pub fn trafo3w<T: Real>(p: &Trafo3wParameters<T>, at: &Trafo3wSetting) -> [Trafo
             vn_lv_bus_kv: if k == 0 { star_kv } else { at.vn_bus_kv[k] },
             parallel: 1.0,
             sn_mva: at.sn_mva,
-            // at the terminal: the high-voltage side of the first branch,
-            // the low-voltage side of the other two
-            tap: at
-                .tap
-                .filter(|(tapped, _)| *tapped == winding)
-                .map(|(_, neutral)| (if k == 0 { TapSide::Hv } else { TapSide::Lv }, neutral)),
+            taps: [
+                at.tap
+                    .filter(|(tapped, _)| *tapped == winding)
+                    .map(|(_, tap)| tap),
+                None,
+            ],
             no_load_current: at.no_load_current,
         };
         trafo(&parameters, &setting)
@@ -629,26 +740,60 @@ mod tests {
 
     #[test]
     fn a_transformer_is_differentiated_by_evaluating_it_on_dual_numbers() {
-        for (tap, no_load_current, i0) in [
-            (Some((TapSide::Hv, 0.0)), NoLoadCurrent::Magnitude, 0.4),
-            (Some((TapSide::Lv, 1.0)), NoLoadCurrent::Signed, -0.4),
-            (None, NoLoadCurrent::Magnitude, 0.0),
+        let tap = |side, neutral, kind| {
+            Some(Tap {
+                side,
+                neutral,
+                kind,
+            })
+        };
+        for (taps, no_load_current, i0) in [
+            (
+                [tap(TapSide::Hv, 0.0, TapKind::Added), None],
+                NoLoadCurrent::Magnitude,
+                0.4,
+            ),
+            (
+                [
+                    tap(TapSide::Lv, 1.0, TapKind::Added),
+                    tap(TapSide::Hv, 0.0, TapKind::Ideal { in_degrees: true }),
+                ],
+                NoLoadCurrent::Signed,
+                -0.4,
+            ),
+            (
+                [
+                    tap(TapSide::Lv, 0.0, TapKind::Ideal { in_degrees: false }),
+                    tap(
+                        TapSide::Hv,
+                        0.0,
+                        TapKind::Tabulated {
+                            ratio: 1.02,
+                            degree: 3.0,
+                        },
+                    ),
+                ],
+                NoLoadCurrent::Magnitude,
+                0.4,
+            ),
+            ([None, None], NoLoadCurrent::Magnitude, 0.0),
         ] {
             let at = TrafoSetting {
                 vn_hv_bus_kv: 110.0,
                 vn_lv_bus_kv: 20.0,
                 parallel: 2.0,
                 sn_mva: 100.0,
-                tap,
+                taps,
                 no_load_current,
             };
             let pfe = if i0 == 0.0 { 0.0 } else { 25.0 };
             check(
                 [
-                    25.0, 112.0, 21.0, 12.0, 0.6, pfe, i0, 150.0, -2.0, 1.5, 0.4, 0.6,
+                    25.0, 112.0, 21.0, 12.0, 0.6, pfe, i0, 150.0, -2.0, 1.5, 20.0, 3.0, 0.8, 0.5,
+                    0.4, 0.6,
                 ],
                 |x| flat::<f64, 8>(&trafo(&TrafoParameters::from_array(x), &at).y),
-                |x| flat::<Dual<12>, 8>(&trafo(&TrafoParameters::from_array(x), &at).y),
+                |x| flat::<Dual<16>, 8>(&trafo(&TrafoParameters::from_array(x), &at).y),
             );
         }
     }
@@ -674,12 +819,19 @@ mod tests {
             vn_lv_bus_kv: 20.0,
             parallel: 1.0,
             sn_mva: 100.0,
-            tap: Some((TapSide::Hv, 0.0)),
+            taps: [
+                Some(Tap {
+                    side: TapSide::Hv,
+                    neutral: 0.0,
+                    kind: TapKind::Added,
+                }),
+                None,
+            ],
             no_load_current: NoLoadCurrent::Magnitude,
         };
-        let mut x = [Dual::<12>::constant(0.0); 12];
+        let mut x = [Dual::<16>::constant(0.0); 16];
         for (k, value) in [
-            25.0, 110.0, 20.0, 12.0, 0.6, 0.0, 0.0, 0.0, 0.0, 1.5, 0.5, 0.5,
+            25.0, 110.0, 20.0, 12.0, 0.6, 0.0, 0.0, 0.0, 0.0, 1.5, 0.0, 0.0, 0.0, 0.0, 0.5, 0.5,
         ]
         .into_iter()
         .enumerate()
@@ -702,13 +854,20 @@ mod tests {
         let at = Trafo3wSetting {
             vn_bus_kv: [110.0, 20.0, 10.0],
             sn_mva: 100.0,
-            tap: Some((Winding::Mv, 0.0)),
+            tap: Some((
+                Winding::Mv,
+                Tap {
+                    side: TapSide::Lv,
+                    neutral: 0.0,
+                    kind: TapKind::Added,
+                },
+            )),
             loss_side: Winding::Hv,
             no_load_current: NoLoadCurrent::Magnitude,
         };
         let x = [
             63.0, 25.0, 38.0, 110.0, 20.0, 10.0, 10.4, 10.4, 10.4, 0.28, 0.32, 0.35, 35.0, 0.89,
-            30.0, 150.0, 2.0, 1.2,
+            30.0, 150.0, 2.0, 1.2, 15.0,
         ];
         fn all<T: Real>(models: [TrafoModel<T>; 3]) -> [T; 24] {
             let mut out = [T::constant(0.0); 24];

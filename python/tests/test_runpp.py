@@ -174,20 +174,6 @@ def test_inputs_that_pandapower_reads_and_perunit_does_not_are_refused():
         assert net.converged is False and net.res_bus.isna().all().all()
 
     refused(
-        lambda n: n.trafo.__setitem__("tap_dependency_table", True),
-        r"trafo\[0\] uses a characteristic table for its tap positions",
-    )
-    refused(
-        lambda n: (n.trafo.__setitem__("tap2_pos", 2.0), n.trafo.__setitem__("tap2_neutral", 0.0)),
-        r"trafo\[0\] uses a second tap changer",
-    )
-
-    def shunt_table(n):
-        pp.create_shunt(n, 4, 1.0)
-        n.shunt["step_dependency_table"] = True
-
-    refused(shunt_table, r"shunt\[0\] uses a characteristic table for its steps")
-    refused(
         lambda n: n.__setitem__("user_pf_options", {"enforce_q_lims": True}),
         r"net.user_pf_options stores power-flow options \(enforce_q_lims\)",
     )
@@ -509,7 +495,6 @@ def test_three_winding_transformers_impedances_and_wards_as_in_pandapower():
         lambda n: three_winding(n, tap_side="mv", tap_pos=1, tap_neutral=0, tap_step_percent=1.5, tap_changer_type="Ratio", tap_at_star_point=True),
         r"trafo3w\[0\] uses a tap changer at the star point",
     )
-    refused(lambda n: three_winding(n, tap_dependency_table=True), r"trafo3w\[0\] uses a characteristic table")
     refused(lambda n: pp.create_impedance(n, 2, 4, 0.0, 0.0, 40.0), r"impedance\[0\] has no series impedance")
     refused(lambda n: pp.create_xward(n, 4, 0.3, 0.1, 0.2, -0.4, 0.0, 0.0, 1.01), r"xward\[0\] has no series impedance")
 
@@ -664,3 +649,86 @@ def test_reactive_limits_as_in_pandapower():
     pp.create_gen(net, 4, 0.3, 1.03, min_q_mvar=-0.1, max_q_mvar=0.2)
     perunit.runpp(net)
     assert net.res_gen.q_mvar[0] > 0.2 and net.res_gen.vm_pu[0] == pytest.approx(1.03)
+
+
+def test_tap_changers_that_turn_the_angle_and_characteristic_tables_as_in_pandapower():
+    nan = float("nan")
+
+    def tapped(table, **columns):
+        def change(n):
+            for column, value in columns.items():
+                n[table][column] = [value]
+        return change
+
+    def three_winding(**columns):
+        def change(n):
+            bus = pp.create_bus(n, 10.0)
+            pp.create_load(n, bus, 2.0, 0.5)
+            pp.create_transformer3w(n, 1, 2, bus, "63/25/38 MVA 110/20/10 kV")
+            tapped("trafo3w", **columns)(n)
+        return change
+
+    def trafo_table(side, position):
+        def change(n):
+            n["trafo_characteristic_table"] = pd.DataFrame({
+                "id_characteristic": [0, 0, 0, 1, 1], "step": [-1, 0, 1, 0, 1],
+                "voltage_ratio": [0.95, 1.0, 1.05, 1.0, 1.1], "angle_deg": [0.0, 0.0, 2.0, 0.0, 0.0],
+                "vk_percent": [11.0, 12.0, 14.0, 5.0, 5.0], "vkr_percent": [0.3, 0.41, 0.5, 0.1, 0.1],
+                **{f"{kind}_{winding}_percent": nan for kind in ("vk", "vkr") for winding in ("hv", "mv", "lv")},
+            })
+            tapped("trafo", tap_dependency_table=True, tap_side=side, tap_pos=position, tap_neutral=0,
+                   tap_step_percent=1.5, tap_changer_type="Ratio")(n)
+            n.trafo["id_characteristic_table"] = pd.array([0], dtype="Int64")
+        return change
+
+    def shunt_table(step):
+        def change(n):
+            pp.create_shunt(n, 4, 1.0, step=step)
+            n.shunt["step_dependency_table"] = True
+            n.shunt["id_characteristic_table"] = pd.array([0], dtype="Int64")
+            n["shunt_characteristic_table"] = pd.DataFrame(
+                {"id_characteristic": [0, 0, 0], "step": [1, 2, 3], "q_mvar": [-0.5, -1.2, -2.0], "p_mw": [0.01, 0.03, 0.06]}
+            )
+        return change
+
+    variants = {}
+    for side in ("hv", "lv"):
+        variants[f"ideal, in degrees, {side}"] = tapped(
+            "trafo", tap_changer_type="Ideal", tap_side=side, tap_pos=2, tap_neutral=0, tap_step_degree=1.5, tap_step_percent=nan)
+        variants[f"ideal, in percent, {side}"] = tapped(
+            "trafo", tap_changer_type="Ideal", tap_side=side, tap_pos=-3, tap_neutral=0, tap_step_percent=2.0, tap_step_degree=nan)
+        variants[f"symmetrical at 90 degrees, {side}"] = tapped(
+            "trafo", tap_changer_type="Symmetrical", tap_side=side, tap_pos=3, tap_neutral=1, tap_step_percent=2.0, tap_step_degree=90.0)
+        variants[f"ratio with an angle of 30 degrees, {side}"] = tapped(
+            "trafo", tap_changer_type="Ratio", tap_side=side, tap_pos=-2, tap_neutral=0, tap_step_percent=1.5, tap_step_degree=30.0)
+    variants["a ratio and an ideal tap changer"] = tapped(
+        "trafo", tap_changer_type="Ratio", tap_side="hv", tap_pos=-2, tap_neutral=0, tap_step_percent=1.5,
+        tap2_changer_type="Ideal", tap2_side="lv", tap2_pos=2, tap2_neutral=0, tap2_step_degree=2.0, tap2_step_percent=nan)
+    variants["two ratio tap changers on one side"] = tapped(
+        "trafo", tap_changer_type="Ratio", tap_side="hv", tap_pos=-2, tap_neutral=0, tap_step_percent=1.5,
+        tap2_changer_type="Ratio", tap2_side="hv", tap2_pos=1, tap2_neutral=0, tap2_step_percent=2.0, tap2_step_degree=0.0)
+    variants["characteristic table, high-voltage side"] = trafo_table("hv", 1)
+    variants["characteristic table, low-voltage side"] = trafo_table("lv", -1)
+    for side in ("hv", "mv", "lv"):
+        variants[f"three windings, ideal, {side}"] = three_winding(
+            tap_changer_type="Ideal", tap_side=side, tap_pos=2, tap_neutral=0, tap_step_degree=1.5, tap_step_percent=nan)
+        variants[f"three windings, symmetrical, {side}"] = three_winding(
+            tap_changer_type="Symmetrical", tap_side=side, tap_pos=2, tap_neutral=0, tap_step_percent=1.2, tap_step_degree=60.0)
+    variants["shunt with a characteristic table"] = shunt_table(2)
+    for name, change in variants.items():
+        net = feeder()
+        change(net)
+        assert_same_results(net, context=name)
+
+    def refused(change, message):
+        net = feeder()
+        change(net)
+        with pytest.raises(perunit.NetworkError, match=message):
+            perunit.runpp(net)
+
+    refused(shunt_table(5), r"shunt\[0\]\.id_characteristic_table and step have no row in shunt_characteristic_table")
+    refused(trafo_table("hv", 4), r"trafo\[0\]\.id_characteristic_table and tap_pos have no row in trafo_characteristic_table")
+    refused(
+        tapped("trafo", tap_changer_type="Ideal", tap_side="hv", tap_pos=1, tap_neutral=0, tap_step_percent=1.0, tap_step_degree=2.0),
+        r'trafo\[0\]\.tap_changer_type is "Ideal", which takes a step in percent or in degrees, not both',
+    )

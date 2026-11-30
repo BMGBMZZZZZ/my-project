@@ -17,7 +17,8 @@ use std::path::{Path, PathBuf};
 
 use perunit_model::{
     Bus, Column, ColumnKind, ColumnSpec, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
-    Network, Sgen, Shunt, Storage, Switch, Table, TableError, Trafo, Trafo3w, Ward, Xward,
+    Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, TableError, Trafo, Trafo3w,
+    TrafoCharacteristic, Ward, Xward,
 };
 use serde_json::{Map, Value};
 
@@ -323,6 +324,8 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         storages: table::<Storage>(tables, &mut report)?,
         motors: table::<Motor>(tables, &mut report)?,
         dclines: table::<Dcline>(tables, &mut report)?,
+        trafo_characteristics: table::<TrafoCharacteristic>(tables, &mut report)?,
+        shunt_characteristics: table::<ShuntCharacteristic>(tables, &mut report)?,
     };
 
     let modelled = [
@@ -342,6 +345,8 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         Storage::NAME,
         Motor::NAME,
         Dcline::NAME,
+        TrafoCharacteristic::NAME,
+        ShuntCharacteristic::NAME,
     ];
     for (name, value) in tables {
         if modelled.contains(&name.as_str())

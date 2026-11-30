@@ -30,6 +30,10 @@ pub trait Real:
     fn sqrt(self) -> Self;
     /// Sine and cosine.
     fn sin_cos(self) -> (Self, Self);
+    /// The angle of the point `(x, self)`, in radians.
+    fn atan2(self, x: Self) -> Self;
+    /// The arc sine, in radians.
+    fn asin(self) -> Self;
 
     /// The square root of a number that is positive, and 0, as a constant,
     /// of one that is not.
@@ -54,6 +58,12 @@ impl Real for f64 {
     }
     fn sin_cos(self) -> (Self, Self) {
         f64::sin_cos(self)
+    }
+    fn atan2(self, x: Self) -> Self {
+        f64::atan2(self, x)
+    }
+    fn asin(self) -> Self {
+        f64::asin(self)
     }
 }
 
@@ -157,6 +167,17 @@ impl<const N: usize> Real for Dual<N> {
     fn sin_cos(self) -> (Self, Self) {
         let (sin, cos) = self.value.sin_cos();
         (self.map(sin, cos), self.map(cos, -sin))
+    }
+    fn atan2(self, x: Self) -> Self {
+        let (y, x0) = (self.value, x.value);
+        let norm = x0 * x0 + y * y;
+        self.zip(x, y.atan2(x0), |dy, dx| (x0 * dy - y * dx) / norm)
+    }
+    fn asin(self) -> Self {
+        self.map(
+            self.value.asin(),
+            1.0 / (1.0 - self.value * self.value).sqrt(),
+        )
     }
 }
 

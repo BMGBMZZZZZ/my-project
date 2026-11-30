@@ -347,8 +347,14 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         } else {
             vn_bus
         };
-        let s = Complex64::new(net.shunts.p_mw[i], net.shunts.q_mvar[i])
-            * (net.shunts.step[i] * (vn_bus / vn).powi(2) * v[row].norm_sqr());
+        let own = crate::elements::shunt_parameters(
+            net,
+            i,
+            ElementRef::new(Kind::Shunt, net.shunts.index[i]),
+        )
+        .expect("a shunt that was compiled");
+        let s = Complex64::new(own.p_mw, own.q_mvar)
+            * (own.step * (vn_bus / vn).powi(2) * v[row].norm_sqr());
         *taken.entry(net.shunts.bus[i]).or_default() += s;
         shunts.set(i, &[s.re, s.im, v[row].norm()]);
     }
