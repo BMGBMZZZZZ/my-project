@@ -94,10 +94,10 @@ def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -
     limit = loadability(problem, unloaded_start(net, problem, **runpp_options))
     if limit["factor"] is None:
         diagnostic = Diagnostic(
-            "PU0403", "error", "the network has no acceptable state even with every load and generator removed",
+            "PU0403", "error", "Newton finds no acceptable state even with every load and generator removed",
             Location("bus"), evidence=["with all injections set to zero: " + limit["detail"]],
-            cause="the trouble is in the network itself, not in the loads: impedances, capacitances, "
-                  "voltage setpoints or phase shifts",
+            cause="the trouble is in the network itself, not in the loads (impedances, capacitances, voltage "
+                  "setpoints, phase shifts), or the network is too ill-conditioned for an undamped Newton iteration",
             confidence=0.6,
         )
         branch = steepest_branch(net, problem, limit["v"]) if "v" in limit else None
@@ -132,7 +132,7 @@ def explain_failure(net: Any, problem: Problem, runpp_options: dict[str, Any]) -
             named.append(f"{'bus ' + str(bus) if bus is not None else 'an auxiliary node'} ({voltage:.2f} p.u.)")
         evidence.append("at that point the voltage gives way first at " + ", ".join(named))
     limit_found = Diagnostic(
-        "PU0401", "error", f"the power flow has no solution: the network carries {share} of the specified injections",
+        "PU0401", "error", f"no power flow solution was found beyond {share} of the specified injections",
         Location("bus", focus_bus), context=bus_label(net, focus_bus) if focus_bus is not None else None,
         evidence=evidence, confidence=0.55,
     )
@@ -218,7 +218,7 @@ def implausible_results(net: Any, problem: Problem, v: np.ndarray) -> list[Diagn
         context=bus_label(net, bus) if bus is not None else None,
         related=[Location("bus", b) for b in buses[:5] if b != bus],
         evidence=[f"voltages range from {vm.min():.3f} to {vm.max():.3f} p.u.",
-                  "a converged result is not a correct one: such voltages point at wrong data, not at an operating state"],
+                  "a converged result is not a correct one: such voltages usually point at wrong data, not at an operating state"],
         confidence=0.6,
     )
     branch = steepest_branch(net, problem, v)

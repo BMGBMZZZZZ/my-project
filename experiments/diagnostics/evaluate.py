@@ -54,8 +54,9 @@ CALIBRATION = [
     # correction (negative vk_percent is how pandapower writes an equivalent).
     "case145", "create_dickert_lv_network", "simple_four_bus_system",
 ]
-#: The full run draws its random faults with other seeds than the smoke runs did.
-FIRST_DRAW = {False: 100, True: 0}
+#: The full run draws its random faults with other seeds than the smoke runs (0 to 2)
+#: and than the first full run with the frozen rules (100 to 102, results/frozen) did.
+FIRST_DRAW = {False: 200, True: 0}
 
 
 class _Timeout(Exception):
@@ -137,7 +138,22 @@ def _tables(obj: Any) -> set[str]:
     return found
 
 
-def judge_pp_diagnostic(net: Any, info: dict[str, Any]) -> dict[str, Any]:
+_BASELINES: dict[str, tuple[set, set]] = {}
+
+
+def _baseline(name: str) -> tuple[set, set]:
+    """What pandapower.diagnostic names on the healthy network a fault was put into."""
+    if name not in _BASELINES:
+        import pandapower as pp
+        import pandapower.networks as pn
+        import faults
+        net = faults.NETWORKS[name]() if name in faults.NETWORKS else getattr(pn, name)()
+        result = pp.diagnostic(net, report_style=None, warnings_only=True, return_result_dict=True) or {}
+        _BASELINES[name] = (_elements(result), _tables(result))
+    return _BASELINES[name]
+
+
+def judge_pp_diagnostic(net: Any, info: dict[str, Any], base: str | None = None) -> dict[str, Any]:
     import pandapower as pp
 
     def run():
@@ -147,7 +163,13 @@ def judge_pp_diagnostic(net: Any, info: dict[str, Any]) -> dict[str, Any]:
         tables = _tables(result)
         hit = any((table, index) in named if index is not None else table in tables for table, index, _ in info["location"])
         outcome = "names element" if hit else ("other findings" if result else "nothing")
-        return {"outcome": outcome, "checks": sorted(str(key) for key in result), "elements_named": len(named)}
+        out = {"outcome": outcome, "checks": sorted(str(key) for key in result), "elements_named": len(named)}
+        if base is not None:
+            # Named because of the fault, or named on the healthy network as well?
+            before, tables_before = _baseline(base)
+            out["attributable"] = any((table, index) in named - before if index is not None else table in tables - tables_before
+                                      for table, index, _ in info["location"])
+        return out
     return _timed(run)
 
 
@@ -207,9 +229,13 @@ def build(task: dict[str, Any]) -> tuple[Any, dict[str, Any] | None]:
     if task["set"] == "scenario":
         import scenarios
         net, info = scenarios.SCENARIOS[task["name"]]()
-        return net, {"fault": info["fault"], "location": [list(place) for place in info["location"]], "options": {}, "accept": []}
+        return net, {"fault": info["fault"], "location": [list(place) for place in info["location"]], "options": {}, "accept": [],
+                     "base": info["base"]}
     import faults
-    return faults.make(task["network"], task["klass"], task["draw"])
+    net, info = faults.make(task["network"], task["klass"], task["draw"])
+    if info is not None:
+        info["base"] = task["network"]
+    return net, info
 
 
 def run_case(task: dict[str, Any]) -> dict[str, Any]:
@@ -227,7 +253,7 @@ def run_case(task: dict[str, Any]) -> dict[str, Any]:
         return out
     out.update(fault=info["fault"], location=[list(place) for place in info["location"]], buses=int(len(net.bus)))
     out["runpp"] = judge_runpp(net, info)
-    out["pp_diagnostic"] = judge_pp_diagnostic(net, info)
+    out["pp_diagnostic"] = judge_pp_diagnostic(net, info, info.get("base"))
     out["pudiag"] = judge_pudiag(net, info)
     return out
 
@@ -291,8 +317,8 @@ def report() -> None:
              "Do not edit: rerun `python evaluate.py run && python evaluate.py report`.", ""]
 
     # healthy networks
-    for group, title in (("held out", "Healthy networks not seen while the rules were written"),
-                         ("calibration", "Healthy networks used while the rules were written")):
+    for group, title in (("held out", "Healthy networks, group B (held out until the first full run, see results/frozen)"),
+                         ("calibration", "Healthy networks, group A (used while the rules were first written)")):
         rows = [c for c in cases if c["task"]["set"] == "healthy" and c["task"]["group"] == group]
         ran = [c for c in rows if "pudiag" in c]
         lines += [f"## {title}", "",
@@ -317,9 +343,10 @@ def report() -> None:
         for c in rows:
             groups.setdefault(c["task"][key], []).append(c)
         lines.extend([f"| {label} | n | runpp raises / returns normal-looking / returns odd or NaN | pandapower.diagnostic names the element | "
+                      "of which not named on the healthy network too | "
                       "pudiag: exact first | named first | named top 3 | other findings | nothing | fix verified |",
-                      "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|"])
-        total = {k: 0 for k in ("n", "raises", "normal", "odd", "dnames", "exact", "named1", "top3", "other", "nothing", "verified")}
+                      "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"])
+        total = {k: 0 for k in ("n", "raises", "normal", "odd", "dnames", "dfresh", "exact", "named1", "top3", "other", "nothing", "verified")}
         for name, members in sorted(groups.items()):
             row = {k: 0 for k in total}
             for c in members:
@@ -329,6 +356,7 @@ def report() -> None:
                 row["normal"] += r["outcome"] == "returns" and not r["nan_buses"] and not r["implausible"]
                 row["odd"] += r["outcome"] == "returns" and bool(r["nan_buses"] or r["implausible"])
                 row["dnames"] += d["outcome"] == "names element"
+                row["dfresh"] += bool(d.get("attributable"))
                 row["exact"] += p["outcome"] == "exact, first"
                 row["named1"] += p["outcome"] == "named, first"
                 row["top3"] += p["outcome"] in ("named, top 3", "named, lower")
@@ -337,20 +365,20 @@ def report() -> None:
                 row["verified"] += bool(p.get("fix_verified"))
             for k in total:
                 total[k] += row[k]
-            lines.append(f"| {name} | {row['n']} | {row['raises']} / {row['normal']} / {row['odd']} | {row['dnames']} | {row['exact']} | "
+            lines.append(f"| {name} | {row['n']} | {row['raises']} / {row['normal']} / {row['odd']} | {row['dnames']} | {row['dfresh']} | {row['exact']} | "
                          f"{row['named1']} | {row['top3']} | {row['other']} | {row['nothing']} | {row['verified']} |")
         n = total["n"]
-        lines.append(f"| **all** | **{n}** | {total['raises']} / {total['normal']} / {total['odd']} | {_share(total['dnames'], n)} | "
+        lines.append(f"| **all** | **{n}** | {total['raises']} / {total['normal']} / {total['odd']} | {_share(total['dnames'], n)} | {_share(total['dfresh'], n)} | "
                      f"{_share(total['exact'], n)} | {_share(total['named1'], n)} | {_share(total['top3'], n)} | {_share(total['other'], n)} | "
                      f"{_share(total['nothing'], n)} | {_share(total['verified'], n)} |")
         lines.append("")
 
     scen = [c for c in cases if c["task"]["set"] == "scenario" and "pudiag" in c]
     lines += ["## Hand-written scenarios (the rules were developed against these)", "",
-              "| scenario | fault | runpp | pandapower.diagnostic (elements named) | pudiag | fix verified | pudiag findings |", "|---|---|---|---|---|---|---|"]
+              "| scenario | fault | runpp | pandapower.diagnostic (elements named; * = the faulty one is not named on the healthy network too) | pudiag | fix verified | pudiag findings |", "|---|---|---|---|---|---|---|"]
     for c in scen:
         d, p = c["pp_diagnostic"], c["pudiag"]
-        lines.append(f"| {c['task']['name']} | {c['fault']} | {_runpp_text(c['runpp'])} | {d['outcome']} ({d.get('elements_named', '-')}) | "
+        lines.append(f"| {c['task']['name']} | {c['fault']} | {_runpp_text(c['runpp'])} | {d['outcome']}{'*' if d.get('attributable') else ''} ({d.get('elements_named', '-')}) | "
                      f"{p['outcome']} | {'yes' if p.get('fix_verified') else '-'} | {'; '.join(p.get('findings', [])[:2]) or '-'} |")
     lines.append("")
     rand = [c for c in cases if c["task"]["set"] == "random" and "pudiag" in c]
@@ -368,7 +396,11 @@ def report() -> None:
         if r["outcome"] == "raises":
             text = f"{r['exception']}: {re.sub(r'[0-9]+', 'N', r['message'])[:110]}"
             messages[text] = messages.get(text, 0) + 1
-    lines += ["## What runpp says when it raises", "", "| count | exception and message (numbers replaced by N) |", "|---:|---|"]
+    raised = [c for c in scen + rand if c["runpp"]["outcome"] == "raises"]
+    lines += ["## What runpp says when it raises", "",
+              f"{len(raised)} of the {len(scen) + len(rand)} broken networks raise; in {sum(bool(c['runpp'].get('names_element')) for c in raised)} "
+              "of them the message contains the faulty element.", "",
+              "| count | exception and message (numbers replaced by N) |", "|---:|---|"]
     lines += [f"| {count} | `{text}` |" for text, count in sorted(messages.items(), key=lambda kv: -kv[1])[:12]]
     crashes = [c for c in scen + rand if c["pudiag"]["outcome"] in ("crashed", "timeout")]
     dcrash = [c for c in scen + rand if c["pp_diagnostic"]["outcome"] in ("crashed", "timeout")]

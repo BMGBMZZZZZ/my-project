@@ -101,3 +101,17 @@ def test_case57_as_shipped_is_flagged():
     report = diagnose(pn.case57())
     assert [d.code for d in report.errors()] == ["PU0501"]
     assert np.isclose(report.errors()[0].value, 0.7199, atol=1e-3)
+
+
+@pytest.mark.parametrize("name", ["GBreducednetwork", "case24_ieee_rts"])
+def test_phase_shifters_and_long_cables_are_not_alarms(name):
+    # Quadrature boosters shift by a few degrees on purpose; the cable of the
+    # reliability test system generates more reactive power than its rating.
+    report = diagnose(getattr(pn, name)())
+    assert [d.code for d in report.diagnostics if d.severity != "note"] == []
+
+
+def test_an_equivalent_with_negative_resistances_is_one_note():
+    report = diagnose(pn.case145())
+    assert not [d for d in report.diagnostics if d.code == "PU0202"]
+    assert sum(d.code == "PU0204" and d.location.column == "r_ohm_per_km" for d in report.diagnostics) == 1

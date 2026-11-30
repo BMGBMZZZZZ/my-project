@@ -282,6 +282,14 @@ def switches_across_voltage_levels(net: Any) -> list[Diagnostic]:
 def line_data(net: Any) -> list[Diagnostic]:
     found = []
     lines = in_service(net.line)
+    negative_r = lines.index[lines.r_ohm_per_km < 0]
+    lone = len(negative_r) <= max(1, 0.02 * len(lines))
+    if not lone:
+        found.append(Diagnostic(
+            "PU0204", "note", f"{len(negative_r)} of {len(lines)} lines have a negative resistance",
+            Location("line", None, "r_ohm_per_km"), related=[Location("line", int(i), "r_ohm_per_km") for i in negative_r[:5]],
+            evidence=["as the branches of a network equivalent do; a single one would be reported as a sign slip"], confidence=0.3,
+        ))
     for index, line in lines.iterrows():
         where = f"{bus_label(net, int(line.from_bus))} to bus {int(line.to_bus)}"
         if line.x_ohm_per_km == 0 or line.length_km == 0:
@@ -295,7 +303,7 @@ def line_data(net: Any) -> list[Diagnostic]:
                 confidence=0.95,
             ))
         for column in ("r_ohm_per_km", "length_km"):
-            if line[column] < 0:
+            if line[column] < 0 and (lone or column == "length_km"):
                 found.append(Diagnostic(
                     "PU0202", "error", f"line has a negative {column}", Location("line", int(index), column),
                     value=float(line[column]), context=where,
@@ -375,14 +383,21 @@ def line_charging(net: Any) -> list[Diagnostic]:
             fixes=[Fix("divide c_nf_per_km of every line by 1000", divided(lines.index[lines.c_nf_per_km > 0]))],
             confidence=0.9,
         )]
-    return [Diagnostic(
-        "PU0211", "error", "line generates more reactive power than it can carry",
-        Location("line", int(i), "c_nf_per_km"), value=float(lines.c_nf_per_km.at[i]), unit="nF/km",
-        context=f"{bus_label(net, int(lines.from_bus.at[i]))} to bus {int(lines.to_bus.at[i])}",
-        evidence=[f"charging power at nominal voltage: {charging.at[i]:.3g} Mvar; thermal rating: {rating.at[i]:.3g} MVA"],
-        cause="a unit slip in c_nf_per_km or in length_km",
-        fixes=[Fix("divide c_nf_per_km by 1000", divided([i]))], confidence=0.8,
-    ) for i in over]
+    found = []
+    for i in over:
+        ratio = float(charging.at[i] / rating.at[i])
+        slip = ratio > 3.0
+        found.append(Diagnostic(
+            "PU0211", "error" if slip else "note",
+            "line generates far more reactive power than it can carry" if slip else "line's charging power exceeds its thermal rating",
+            Location("line", int(i), "c_nf_per_km"), value=float(lines.c_nf_per_km.at[i]), unit="nF/km",
+            context=f"{bus_label(net, int(lines.from_bus.at[i]))} to bus {int(lines.to_bus.at[i])}",
+            evidence=[f"charging power at nominal voltage: {charging.at[i]:.3g} Mvar; thermal rating: {rating.at[i]:.3g} MVA"]
+            + ([] if slip else ["possible for a long cable, which is then beyond its critical length; a unit slip otherwise"]),
+            cause="a unit slip in c_nf_per_km or in length_km" if slip else None,
+            fixes=[Fix("divide c_nf_per_km by 1000", divided([i]))] if slip else [], confidence=0.8 if slip else 0.3,
+        ))
+    return found
 
 
 def transformer_data(net: Any) -> list[Diagnostic]:
@@ -481,15 +496,18 @@ def voltage_setpoints(net: Any) -> list[Diagnostic]:
             bus, vm = int(row.bus), float(row.vm_pu)
             by_bus.setdefault(bus, []).append((table, int(index), vm))
             if not 0.85 <= vm <= 1.15:
+                far = not 0.8 <= vm <= 1.2
                 in_kv = _close(vm, _level(net, bus), 0.15)
                 found.append(Diagnostic(
-                    "PU0220", "error", "voltage setpoint is far from 1 p.u.",
+                    "PU0220", "error" if far else "warning",
+                    "voltage setpoint is far from 1 p.u." if far else "voltage setpoint is unusual",
                     Location(table, int(index), "vm_pu"), value=vm, unit="p.u.", context=bus_label(net, bus),
-                    evidence=["setpoints outside 0.85 to 1.15 p.u. do not occur in operation; "
-                              "the power flow either fails or forces absurd reactive power"],
-                    cause="kilovolts entered where per-unit is expected" if in_kv else "a slip in the setpoint",
-                    fixes=[Fix("set 1.0 p.u.", [Edit(table, int(index), "vm_pu", 1.0)])],
-                    confidence=0.9,
+                    evidence=["setpoints outside 0.8 to 1.2 p.u. do not occur in operation; "
+                              "the power flow either fails or forces absurd reactive power"] if far else
+                             ["setpoints outside 0.85 to 1.15 p.u. are rare in operation"],
+                    cause=("kilovolts entered where per-unit is expected" if in_kv else "a slip in the setpoint") if far else None,
+                    fixes=[Fix("set 1.0 p.u.", [Edit(table, int(index), "vm_pu", 1.0)])] if far else [],
+                    confidence=0.9 if far else 0.4,
                 ))
     for bus, controllers in by_bus.items():
         values = {round(vm, 6) for _, _, vm in controllers}
@@ -694,16 +712,28 @@ def injections_beyond_supply(net: Any) -> list[Diagnostic]:
 
 
 # ---------------------------------------------------------------- phase shift
+def _vector_part(shift: float) -> float:
+    """The part of a phase shift that a vector group accounts for: the shift
+    itself if it is a multiple of 30 degrees (to within a degree), nothing
+    otherwise. A shift that is no such multiple belongs to a phase-shifting
+    transformer, which is there to drive power around a loop and is free to
+    be anything; only the vector groups have to add up."""
+    if not np.isfinite(shift):
+        return 0.0
+    nearest = 30.0 * round(float(shift) / 30.0)
+    return nearest if abs(float(shift) - nearest) <= 1.0 else 0.0
+
+
 def _edge_shift(net: Any, key: Any, u: int, v: int) -> float:
-    """Angle of bus v minus angle of bus u that the element imposes, degrees."""
+    """Angle of bus v minus angle of bus u that the element's vector group imposes, degrees."""
     kind, index = (key if isinstance(key, tuple) and len(key) == 2 else (None, None))
     if kind == "trafo":
         t = net.trafo.loc[index]
-        shift = float(t.shift_degree) if np.isfinite(t.shift_degree) else 0.0
+        shift = _vector_part(t.shift_degree)
         return -shift if (u, v) == (int(t.hv_bus), int(t.lv_bus)) else shift
     if kind == "trafo3w":
         t = net.trafo3w.loc[index]
-        angle = {int(t.hv_bus): 0.0, int(t.mv_bus): -float(t.shift_mv_degree), int(t.lv_bus): -float(t.shift_lv_degree)}
+        angle = {int(t.hv_bus): 0.0, int(t.mv_bus): -_vector_part(t.shift_mv_degree), int(t.lv_bus): -_vector_part(t.shift_lv_degree)}
         return angle[v] - angle[u]
     return 0.0
 
@@ -844,8 +874,8 @@ def phase_shifts(net: Any) -> list[Diagnostic]:
             f"transformer phase shifts do not close around {len(loops)} loop(s): {abs(left_over):.0f} degrees are left over",
             **located(suspects),
             evidence=["on the loop(s): " + _shifts_text(net, suspects),
-                      "going once around a loop the vector-group shifts have to add up to zero; "
-                      "otherwise the difference drives a circulating current limited only by the transformer impedances"],
+                      "going once around a loop the vector-group shifts (multiples of 30 degrees) have to add up to "
+                      "zero; otherwise the difference drives a circulating current limited only by the transformer impedances"],
             cause="parallel transformers with different vector groups, or a ring closed across them",
             fixes=_shift_fixes(net, suspects, left_over), confidence=0.9,
         ))

@@ -183,6 +183,21 @@ def _settle(report: Report) -> None:
         first.fixes.extend(fix for fix in diagnostic.fixes if tuple(str(edit) for edit in fix.edits) not in known)
     report.diagnostics = merged
 
+    # Many notes of one kind are one note.
+    alike: dict[tuple[str, str, str | None], list[Diagnostic]] = {}
+    for diagnostic in report.diagnostics:
+        if diagnostic.severity == "note" and diagnostic.location.index is not None:
+            alike.setdefault((diagnostic.code, diagnostic.location.table, diagnostic.location.column), []).append(diagnostic)
+    for (code, table, column), members in alike.items():
+        if len(members) > 3:
+            dropped = {id(member) for member in members}
+            report.diagnostics = [d for d in report.diagnostics if id(d) not in dropped]
+            report.add(Diagnostic(
+                code, "note", f"{len(members)} rows: {members[0].title}", Location(table, None, column),
+                related=[member.location for member in members[:5]], evidence=list(members[0].evidence),
+                confidence=members[0].confidence,
+            ))
+
     causes = [d for d in report.sorted() if d.code not in SYMPTOMS and d.code != "PU0102" and any(f.verified for f in d.fixes)]
     if not causes:
         return
