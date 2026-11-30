@@ -1,0 +1,92 @@
+Scenario oberrhein_trafo_sn_kva: trafo 114: sn_mva 25 -> 0.025 (kVA/MVA confusion)
+
+============================== pandapower.runpp(net)
+LoadflowNotConverged: Power Flow nr did not converge after 10 iterations!
+
+============================== pandapower.diagnostic(net, report_style="compact", warnings_only=True)
+---------------- PANDAPOWER DIAGNOSTIC TOOL ----------------
+
+impedance_values_close_to_zero:
+
+trafo 114: r_ <= 0.001 or x_ <= 0.001
+
+------------------------------------------------------------
+
+overload:
+
+overload found: Power flow converges with load scaled down to 0.1 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high capacitance tested: Power flow did not converge with line.c_nf_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high resistance tested: Power flow did not converge with line.r_ohm_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high reactance tested: Power flow did not converge with line.x_ohm_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+wrong_switch_configuration:
+
+Possibly wrong switch configuration found: power flow converges with all switches closed.
+
+------------------------------------------------------------
+
+test_continuous_bus_index:
+
+FAILED: Powerflow converges when pandapower.toolbox.create_continuous_bus_index was for reindexing.
+
+------------------------------------------------------------
+
+deviation_from_std_type:
+
+trafo 114: sn_mva = 0.025, std_type_value = 25.0
+
+------------------------------------------------------------
+
+numba_comparison failed due to the following error:
+Power Flow nr did not converge after 10 iterations!
+Optimistic_powerflow:
+
+Powerflow problems solved, by setting line.c_nf_per_km = 0, trafo(3w).pfe_kw = 0 and load, sgen.p_mw/q_mvar = 0.
+
+------------------------------------------------------------
+
+voltage_dependent_loads:
+
+
+------------------------------------------------------------
+
+
+
+--------------- END OF PANDAPOWER DIAGNOSTIC ---------------
+
+============================== pudiag.diagnose(net).to_text()
+error[PU0213]: trafo.sn_mva differs from the element's standard type
+  --> trafo[114].sn_mva = 0.025   (std_type "25 MVA 110/20 kV")
+   |
+   = evidence: the standard type gives sn_mva = 25
+   = likely cause: a value edited after the element was created from its type, or a slip in editing it
+   = help: restore the value of the standard type, 25   [verified: power flow converges in 4 steps, voltages 0.976 to 1.029 p.u.]
+           net.trafo.at[114, "sn_mva"] = 25.0
+
+note[PU0403]: the network has no acceptable state even with every load and generator removed
+  --> bus
+   :  see also trafo[114]
+   |
+   = evidence: with all injections set to zero: the power flow converges to voltages from 0.00 to 1.06 p.u.
+   = evidence: the voltage falls from 1.00 to 0.00 p.u. across trafo[114]
+   = evidence: accounted for by PU0213 at trafo[114].sn_mva
+   = likely cause: the trouble is in the network itself, not in the loads: impedances, capacitances, voltage setpoints or phase shifts
+
+1 error, 0 warnings, 1 note; power flow: does not converge

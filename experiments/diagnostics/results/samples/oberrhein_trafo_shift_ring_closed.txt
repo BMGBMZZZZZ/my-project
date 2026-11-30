@@ -1,0 +1,102 @@
+Scenario oberrhein_trafo_shift_ring_closed: all ring switches closed and trafo 114: shift_degree 150 -> 0
+
+============================== pandapower.runpp(net)
+LoadflowNotConverged: Power Flow nr did not converge after 10 iterations!
+
+============================== pandapower.diagnostic(net, report_style="compact", warnings_only=True)
+---------------- PANDAPOWER DIAGNOSTIC TOOL ----------------
+
+overload:
+
+overload found: Power flow converges with load scaled down to 0.1 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high capacitance tested: Power flow did not converge with line.c_nf_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high resistance tested: Power flow did not converge with line.r_ohm_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high reactance tested: Power flow did not converge with line.x_ohm_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+wrong_switch_configuration:
+
+Power flow still does not converge with all switches closed.
+
+------------------------------------------------------------
+
+test_continuous_bus_index:
+
+FAILED: Powerflow converges when pandapower.toolbox.create_continuous_bus_index was for reindexing.
+
+------------------------------------------------------------
+
+deviation_from_std_type:
+
+trafo 114: shift_degree = 0.0, std_type_value = 150
+
+------------------------------------------------------------
+
+numba_comparison failed due to the following error:
+Power Flow nr did not converge after 10 iterations!
+Optimistic_powerflow:
+
+Powerflow problems solved, by setting line.c_nf_per_km = 0, trafo(3w).pfe_kw = 0 and load, sgen.p_mw/q_mvar = 0.
+
+------------------------------------------------------------
+
+voltage_dependent_loads:
+
+
+------------------------------------------------------------
+
+
+
+--------------- END OF PANDAPOWER DIAGNOSTIC ---------------
+
+============================== pudiag.diagnose(net).to_text()
+error[PU0213]: trafo.shift_degree differs from the element's standard type
+  --> trafo[114].shift_degree = 0   (std_type "25 MVA 110/20 kV")
+   |
+   = evidence: the standard type gives shift_degree = 150
+   = likely cause: a value edited after the element was created from its type, or a slip in editing it
+   = help: restore the value of the standard type, 150   [verified: power flow converges in 3 steps, voltages 0.980 to 1.022 p.u.]
+           net.trafo.at[114, "shift_degree"] = 150.0
+
+error[PU0302]: two external grids in one island are 150 degrees apart
+  --> ext_grid[1].va_degree = 0 degree
+   :  see also ext_grid[0].va_degree
+   :  see also trafo[142].shift_degree
+   :  see also trafo[114].shift_degree
+   |
+   = evidence: ext_grid[0] is set to 0 degrees; transformer shifts between the two buses account for 150 degrees (trafo[142] shifts 150 degrees, trafo[114] shifts 0 degrees)
+   = evidence: the remaining angle is forced across the network between them and drives a large power transfer
+   = likely cause: va_degree of one of them is wrong, or a transformer between them has the wrong vector group
+   = help: set shift_degree of trafo 142 to 0, as its standard type or the other transformers between these voltage levels   [verified: power flow converges in 3 steps, voltages 0.980 to 1.022 p.u.]
+           net.trafo.at[142, "shift_degree"] = 0.0
+   = help: set shift_degree of trafo 114 to 150, as its standard type or the other transformers between these voltage levels   [verified: power flow converges in 3 steps, voltages 0.980 to 1.022 p.u.]
+           net.trafo.at[114, "shift_degree"] = 150.0
+   = help: set va_degree of ext_grid 1 to 150   [verified: power flow converges in 3 steps, voltages 0.980 to 1.022 p.u.]
+           net.ext_grid.at[1, "va_degree"] = 150.0
+
+note[PU0403]: the network has no acceptable state even with every load and generator removed
+  --> bus
+   :  see also trafo[142]
+   |
+   = evidence: with all injections set to zero: the power flow converges to voltages from 0.21 to 1.00 p.u.
+   = evidence: the voltage falls from 1.00 to 0.44 p.u. across trafo[142]
+   = evidence: accounted for by PU0213 at trafo[114].shift_degree
+   = likely cause: the trouble is in the network itself, not in the loads: impedances, capacitances, voltage setpoints or phase shifts
+
+2 errors, 0 warnings, 1 note; power flow: does not converge

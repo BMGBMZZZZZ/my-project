@@ -1,0 +1,122 @@
+Scenario case118_load_x1000: load 10 (bus 13): p_mw and q_mvar multiplied by 1000
+
+============================== pandapower.runpp(net)
+LoadflowNotConverged: Power Flow nr did not converge after 10 iterations!
+
+============================== pandapower.diagnostic(net, report_style="compact", warnings_only=True)
+---------------- PANDAPOWER DIAGNOSTIC TOOL ----------------
+
+impedance_values_close_to_zero:
+
+line 34: r_ <= 0.001 or x_ <= 0.001
+line 89: r_ <= 0.001 or x_ <= 0.001
+Power flow still does not converge after replacing implausible elements with switches.
+
+------------------------------------------------------------
+
+invalid_values:
+
+trafo:
+trafo 9: 'vkr_percent' = 17.325 (restriction: <15)
+trafo 11: 'vkr_percent' = 279.972 (restriction: <15)
+trafo 0: 'vk_percent' = 264.33 (restriction: <20)
+trafo 1: 'vk_percent' = 378.18 (restriction: <20)
+trafo 2: 'vk_percent' = 384.12 (restriction: <20)
+trafo 3: 'vk_percent' = 371.25 (restriction: <20)
+trafo 4: 'vk_percent' = 382.14 (restriction: <20)
+trafo 5: 'vk_percent' = 265.32 (restriction: <20)
+trafo 6: 'vk_percent' = 366.3 (restriction: <20)
+trafo 7: 'vk_percent' = 158.98808208164536 (restriction: <20)
+trafo 8: 'vk_percent' = 366.3 (restriction: <20)
+trafo 9: 'vk_percent' = 200.72906123678257 (restriction: <20)
+trafo 10: 'vk_percent' = 366.3 (restriction: <20)
+trafo 11: 'vk_percent' = 2072.259865070981 (restriction: <20)
+trafo 12: 'vk_percent' = 40.23604082163154 (restriction: <20)
+trafo 7: 'i0_percent' = -0.64444444444444 (restriction: >=0)
+trafo 9: 'i0_percent' = -0.81616161616162 (restriction: >=0)
+trafo 11: 'i0_percent' = -0.04494949494949 (restriction: >=0)
+trafo 12: 'i0_percent' = -0.16565656565657 (restriction: >=0)
+
+------------------------------------------------------------
+
+overload:
+
+overload found: Power flow converges with load scaled down to 0.1 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high capacitance tested: Power flow did not converge with line.c_nf_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high resistance tested: Power flow did not converge with line.r_ohm_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+line problems:
+
+Too high reactance tested: Power flow did not converge with line.x_ohm_per_km scaled down to 1.0 percent.
+
+------------------------------------------------------------
+
+wrong_switch_configuration:
+
+Power flow still does not converge with all switches closed.
+
+------------------------------------------------------------
+
+Zone problems:
+
+Found loadflow problems in the following zones: dict_keys([1.0])
+
+------------------------------------------------------------
+
+test_continuous_bus_index:
+
+FAILED: Powerflow converges when pandapower.toolbox.create_continuous_bus_index was for reindexing.
+
+------------------------------------------------------------
+
+numba_comparison failed due to the following error:
+Power Flow nr did not converge after 10 iterations!
+Optimistic_powerflow:
+
+Powerflow problems solved, by setting line.c_nf_per_km = 0, trafo(3w).pfe_kw = 0 and load, sgen.p_mw/q_mvar = 0.
+
+------------------------------------------------------------
+
+voltage_dependent_loads:
+
+
+------------------------------------------------------------
+
+
+
+--------------- END OF PANDAPOWER DIAGNOSTIC ---------------
+
+============================== pudiag.diagnose(net).to_text()
+error[PU0240]: load is far larger than its peers
+  --> load[10].p_mw = 14000 MW   (bus 13, 138 kV)
+   |
+   = evidence: the other 96 loads at 138 kV: median 36.9 MVA, largest 299 MVA; this one is 380 times the median
+   = likely cause: kilowatts entered as megawatts
+   = help: divide by 1000   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
+           net.load.at[10, "p_mw"] = 14.0
+           net.load.at[10, "q_mvar"] = 1.0
+   = help: to confirm, take load[10] out of service   [verified: power flow converges in 3 steps, voltages 0.943 to 1.050 p.u.]
+           net.load.at[10, "in_service"] = False
+
+note[PU0401]: the power flow has no solution: the network carries 4.59% of the specified injections
+  --> bus[13]   (bus 13, 138 kV)
+   :  see also line[15]
+   |
+   = evidence: with all injections scaled together, starting from no load, the network solves up to 4.59% of what is specified
+   = evidence: at that point the voltage gives way first at bus 13 (0.61 p.u.), bus 37 (0.92 p.u.), bus 43 (1.00 p.u.)
+   = evidence: the voltage falls from 0.99 to 0.61 p.u. across line[15]
+   = evidence: accounted for by PU0240 at load[10].p_mw
+
+1 error, 0 warnings, 1 note; power flow: does not converge
