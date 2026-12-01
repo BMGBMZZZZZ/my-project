@@ -244,8 +244,10 @@ Taken by the project lead on 2026-11-30:
   chosen.
 - An independent review of the M2 code before it is merged (2026-12-01):
   **done** the same day, 39 findings, fixed or listed as differences
-  ([M2 report, Review](reports/M2.md#review)). Proposed from it for M3: a
-  comparison with pandapower on random networks as part of the test suite.
+  ([M2 report, Review](reports/M2.md#review)). Decided after it (2026-12-01): a
+  comparison with pandapower on random networks becomes part of the test
+  suite in M3; the differences 9 to 16 of the M2 report stay declared and
+  are not reproduced.
 - The table of pandapower's library networks against the MATPOWER originals
   is not passed on to pandapower's maintainers for now.
 - Order of work: an independent review of the M1 code (done), then the
