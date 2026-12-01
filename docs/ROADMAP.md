@@ -1,8 +1,13 @@
 # Roadmap
 
-Status as of **2026-11-30**: M0 is complete on the `m0-foundation` branch and
-awaits the project lead's review and merge. M1 has not started. The first
-prototype of the exploration line, explainable diagnostics, is next.
+Status as of **2026-11-30**: M0 and M1 are complete and await the project
+lead's review and merge, as does the first prototype of the exploration line.
+Three branches, each building on the one before: `m0-foundation`,
+`exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
+holds only the repository's initial commit. M2 has not started. The M1 code
+has been through an independent review; its findings are fixed on
+`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). Next: the
+prototype of direction 4.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -12,7 +17,7 @@ at the end of every working session.
 | | Milestone | Acceptance | Status |
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
-| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | next |
+| M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
@@ -29,22 +34,23 @@ at the end of every working session.
 - [x] Pushed to `BMGBMZZZZZ/my-project`, branch `m0-foundation`
 - [x] CI green on GitHub: all nine jobs, on the second run (see the M0 report)
 
-### M1: plan
+### M1: what was planned, and done
 
 Goal: `perunit.runpp(net)` gives the same `res_*` tables as pandapower on the
 six transmission reference cases (case9 to case1354pegase).
 
 | # | Work package | Layer | Done when |
 |---|---|---|---|
-| 1 | ADR-0004: data layout of the model layer (struct-of-arrays tables that mirror pandapower's, or an entity-component store) | model | accepted |
-| 2 | pandapower JSON reader: format 3.x, tables as JSON-in-JSON with a dtype map; unknown tables and columns tolerated, unsupported non-empty element tables reported by name | API | all seven `net.json` files load; a table we cannot model is an error that names it |
-| 3 | Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt | model | round trip of the columns we use |
-| 4 | Element models in per-unit, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
-| 5 | Start vector that carries transformer phase shifts (DC solution, as pandapower's `init="dc"`) | compile, solve | same start vector as `kernel.json` |
-| 6 | Result tables: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |
-| 7 | `perunit.runpp(net)`: read a live pandapower network, write `net.res_*` | API | the three-line quick start in the README runs; pytest compares with `pandapower.runpp` live |
-| 8 | Numeric contract v1 ([ADR-0001](adr/0001-layered-architecture.md)): what the M1 element set needs, frozen | contract | ADR |
-| 9 | `docs/reports/M1.md` | | written |
+| 1 | ~~ADR-0004: data layout of the model layer~~ **done**: struct-of-arrays tables that mirror pandapower's ([ADR-0004](adr/0004-model-data-layout.md)) | model | accepted |
+| 2 | ~~pandapower JSON reader~~ **done**: format 3.x; unknown tables and columns tolerated and listed, element tables that are not modelled reported by name with their rows in service | API | all seven `net.json` files load with the row counts pandapower recorded; `LoadReport::check_supported` is an error that names `switch (322 rows)` for `mv_oberrhein` |
+| 3 | ~~Tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt~~ **done** | model | the columns are checked against pandapower's values on three networks here; the full check of every value that is used is the compile-level conformance of package 4. A round trip through a writer is not part of M1 (see ADR-0004) |
+| 4 | ~~Element models in per-unit~~ **done**, aligned with pandapower: line pi model with `parallel` and `df`; transformer T model with ratio tap changer, tap side, phase shift; shunt; `gen` and `ext_grid` bus types and setpoints | compile | **compile-level conformance**: our Ybus and Sbus equal pandapower's (`kernel.json`) entry by entry, to 1e-10, on the six cases |
+| 5 | ~~Start vector that carries transformer phase shifts~~ **done**: `DcProblem` in the contract, `solve_dc` in the solve layer | compile, solve | same start vector as `kernel.json`, to 1e-10 |
+| 6 | ~~Result tables~~ **done**: `res_bus`, `res_line`, `res_trafo`, `res_ext_grid`, `res_gen`, `res_load`, `res_sgen`, `res_shunt` | compile, API | **end-to-end conformance** against `results.json`: voltages within 1e-6 p.u. and 1e-4 degree; flows and losses within tolerances to be fixed in the M1 report |
+| 7 | ~~`perunit.runpp(net)`~~ **done**: read a live pandapower network, write `net.res_*` | API | the three-line quick start in the README runs; pytest compares with `pandapower.runpp` live |
+| 8 | ~~Numeric contract v1~~ **done** ([ADR-0005](adr/0005-numeric-contract-v1.md)): what the M1 element set needs, frozen; what is not in it yet, and when | contract | ADR |
+| 9 | ~~`docs/reports/M1.md`~~ **done** | | written |
+| 10 | ~~Provenance in the compile output~~ **done for M1's elements**: for every row and branch entry of the numeric problem the user elements behind it, and for everything left out, what and why (asked for by the [diagnostics prototype](../experiments/diagnostics/README.md#what-it-means-for-the-engine)) | compile, contract | the result tables of package 6 are written through it; a test names the elements behind a given row |
 
 Not in M1: switches and auxiliary buses (so `mv_oberrhein` stays a
 kernel-level case until M2), three-winding transformers, reactive limits,
@@ -58,6 +64,41 @@ Risks known today:
   compile-level comparison before any solve is involved.
 - pandapower's JSON is not specified anywhere but in its code and changes with
   format versions. The reader pins the versions it accepts and says so.
+- pandapower's library copies of MATPOWER cases are not a reference for a
+  MATPOWER reader: of 24 compared with the originals, 7 have their tap
+  changers at the other bus, and in 3 the line charging of branches between
+  voltage levels acts as an inductance because the sign of `i0_percent` is
+  not applied; 2 more differ for a reason not identified
+  ([table](../experiments/diagnostics/results/upstream_cases.md)). Both
+  causes are known upstream (e2nIEE/pandapower#3185, #3110). The
+  conformance reference of M0 is unaffected, since it compares on pandapower's
+  own data. A MATPOWER reader is checked against MATPOWER's model;
+  `experiments/diagnostics/upstream_cases.py` has an independent
+  implementation of it.
+- The kernel has no step control. `case11_iwamoto` cannot be solved by it, and
+  a failed iteration cannot be told from a missing solution. A damped Newton
+  variant belongs in M2 at the latest.
+- Whatever a diagnosis is to cover has to be in the numeric contract. The
+  diagnostics prototype had to withhold its solver evidence wherever
+  pandapower models something inside its iteration (voltage-dependent loads,
+  SVC, reactive limits); ADR-0005 says for each of these that it is not in
+  version 1, and which milestone brings it in.
+
+### Carried over from M1
+
+- Switches, bus fusion, more than one island, `mv_oberrhein` end to end.
+- Voltage-dependent loads, enforced reactive limits, three-winding
+  transformers, phase-shifting tap changers, characteristic tables for tap
+  positions and shunt steps, a second tap changer, `net.user_pf_options`:
+  all refused by name today.
+- A damped Newton step and a continuation in the load level in the solve
+  layer.
+- A MATPOWER reader, checked against MATPOWER's model.
+- ~~An independent review of the M1 code~~ **done 2026-11-30**: three
+  reviewers, 14 groups of findings, all reproduced, fixed or listed as left
+  on purpose in the M1 report.
+- A notice when a network carries a negative `i0_percent` (proposed, not
+  decided).
 
 ### Carried over from M0
 
@@ -95,7 +136,7 @@ already exists, can it be shown, can it be built now.
 | # | Direction | Layer | Status | Where existing work stands (survey of 2026-11-29, see the M0 report for sources and caveats) |
 |---|---|---|---|---|
 | 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
-| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **first prototype, approved 2026-11-29** | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X"; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
+| 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **prototype done 2026-11-30**: [write-up](../experiments/diagnostics/README.md). On 424 distinct injected faults the first finding names the changed row in 74 % (`pandapower.diagnostic`, scored the same way: 50 %); 93 % against 50 % where `runpp` raises or returns implausible results, 39 % against 51 % where the result looks normal. No message of 248 exceptions raised by `runpp` contains the element. Two earlier runs gave 85 %; an unseen test set and an independent review corrected the rules and the scoring. A candidate for M4, with the claim narrowed to failures that show; asks for provenance in the compile layer from M1 on | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X", and is good at values that are invalid on their own; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
 | 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **second prototype, after M1; approved 2026-11-29** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
@@ -112,6 +153,16 @@ Taken by the project lead on 2026-11-29:
 - Licence: `MIT OR Apache-2.0`, as in the project brief.
 - Prototype order: direction 2 first, direction 4 after M1; direction 6 is
   approved as a further prototype.
+
+Taken by the project lead on 2026-11-30:
+
+- The sign of `i0_percent`: perunit reads it as pandapower does by default
+  (the sign is not applied) and offers the capacitive reading as an option
+  ([M1 report](reports/M1.md)).
+- The table of pandapower's library networks against the MATPOWER originals
+  is not passed on to pandapower's maintainers for now.
+- Order of work: an independent review of the M1 code (done), then the
+  prototype of direction 4 (next).
 
 Still open:
 

@@ -48,8 +48,8 @@ about lines or transformers by accident ([ADR-0001](adr/0001-layered-architectur
 
 | # | Layer | Crate | Takes | Gives | Status |
 |---|---|---|---|---|---|
-| 1 | API | `perunit-io`, `python/` | files, Python objects | model tables; results as tables | kernel-level Python binding only |
-| 2 | Model | `perunit-model` | – | component tables in engineering units, pandapower column semantics | placeholder (M1) |
+| 1 | API | `perunit-io`, `python/` | files, Python objects | model tables; results as tables | pandapower JSON reader (format 3); kernel-level Python binding |
+| 2 | Model | `perunit-model` | – | component tables in engineering units, pandapower column semantics | tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt ([ADR-0004](adr/0004-model-data-layout.md)) |
 | 3 | Compile | `perunit-compile` | model tables | `PfProblem` + maps from matrix rows back to components | placeholder (M1, M2) |
 | – | Contract | `perunit-numeric` | – | `CscMatrix`, `BusType`, `PfProblem` | v0, in use |
 | 4 | Solve | `perunit-solve` | `PfProblem` | bus voltages, convergence report, Jacobian and its factorization | Newton-Raphson done; FDPF and DC in M2 |

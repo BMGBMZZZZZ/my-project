@@ -1,0 +1,42 @@
+Scenario oberrhein_island: switch 42 opened -> downstream feeder section cut off
+
+============================== pandapower.runpp(net)
+returns normally; net.converged = True; 36 in-service buses have NaN results
+
+============================== pandapower.diagnostic(net, report_style="compact", warnings_only=True)
+---------------- PANDAPOWER DIAGNOSTIC TOOL ----------------
+
+disconnected_elements:
+
+disconnected_section: {'buses': [31, 33, 40, 103, 104, 106, 108, 109, 110, 111, 116, 136, 138, 141, 147, 149, 170, 194, 195, 196, 201, 205, 207, 210, 213, 215, 216, 219, 221, 236, 237, 238, 239, 247, 269, 317], 'switches': [0, 1, 2, 3, 4, 5, 6, 28, 29, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 41, 42, 47, 64, 65, 72, 77, 78, 81, 82, 88, 89, 90, 107, 137, 138, 139, 140, 141, 142, 143, 145, 146, 149, 150, 151, 152, 153, 154, 236, 237, 238, 239, 242, 243, 244, 245, 246, 247, 256, 257, 258, 259], 'lines': [0, 1, 2, 3, 4, 139, 140, 141, 144, 145, 146, 20, 21, 22, 23, 24, 25, 26, 27, 153, 154, 31, 156, 41, 45, 48, 49, 51, 56, 57, 85, 86, 87, 88, 90, 92, 93, 94], 'loads': [0, 2, 9, 10, 14, 16, 24, 26, 31, 33, 41, 50, 63, 65, 74, 75, 78, 79, 83, 95, 113, 120, 124, 125, 131, 136, 141], 'sgens': [8, 10, 16, 51, 52, 54, 55, 56, 57, 66, 68, 70, 75, 77, 88, 101, 102, 103, 108, 109, 110, 111, 112, 113, 114, 115, 121, 122, 123, 132]}
+
+------------------------------------------------------------
+
+
+
+--------------- END OF PANDAPOWER DIAGNOSTIC ---------------
+
+============================== pudiag.diagnose(net).to_text()
+error[PU0102]: 36 bus(es) are cut off from every external grid
+  --> bus[31]   (bus 31 "Bus 11", 20 kV)
+   :  see also bus[33]
+   :  see also bus[40]
+   :  see also bus[103]
+   :  see also bus[104]
+   :  see also bus[106]
+   :  see also load[0]
+   :  ... and 4 more
+   |
+   = evidence: the section holds 6.88 MW of load in 27 load(s) and 0 MW of generation
+   = evidence: pandapower drops such a section silently: runpp reports success, these buses get NaN and their loads disappear from the balance
+   = likely cause: an open switch or an out-of-service branch separates the section from its supply
+   = help: close switch 34   [verified: bus 31 is supplied again; power flow converges in 4 steps, voltages 0.940 to 1.035 p.u.]
+           net.switch.at[34, "closed"] = True
+   = help: close switch 42   [verified: bus 31 is supplied again; power flow converges in 4 steps, voltages 0.976 to 1.029 p.u.]
+           net.switch.at[42, "closed"] = True
+   = help: close switch 48   [verified: bus 31 is supplied again; power flow converges in 4 steps, voltages 0.855 to 1.035 p.u.]
+           net.switch.at[48, "closed"] = True
+   = help: close switch 107   [verified: bus 31 is supplied again; power flow converges in 4 steps, voltages 0.923 to 1.024 p.u.]
+           net.switch.at[107, "closed"] = True
+
+1 error, 0 warnings, 0 notes; power flow: runpp converges, voltages 0.976 to 1.035 p.u.; 36 in-service buses without a result

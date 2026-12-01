@@ -1,10 +1,12 @@
 """perunit: a power-system steady-state engine that reads pandapower networks.
 
-Pre-alpha. What is here today is the Newton-Raphson kernel; see
-:func:`perunit.newton_pf`.
+Pre-alpha. :func:`perunit.runpp` runs an AC power flow on a pandapower network
+and writes pandapower's result tables; :func:`perunit.newton_pf` is the solver
+kernel on an assembled problem.
 """
 
-from ._native import SolverError, __version__
+from ._native import NetworkError, SolverError, __version__
 from ._kernel import NewtonResult, newton_pf
+from ._network import PowerFlowNotConverged, runpp
 
-__all__ = ["NewtonResult", "SolverError", "__version__", "newton_pf"]
+__all__ = ["NetworkError", "NewtonResult", "PowerFlowNotConverged", "SolverError", "__version__", "newton_pf", "runpp"]

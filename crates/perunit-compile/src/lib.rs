@@ -1,17 +1,845 @@
 //! The compile layer of perunit: from components to numbers.
 //!
-//! **Status: placeholder (arrives in M1, switches and islands in M2).**
+//! [`compile`] turns the tables of a [`Network`] into a
+//! [`PfProblem`]: per-unit element models aligned
+//! with pandapower's conventions, the bus admittance matrix, the scheduled
+//! injections and the setpoints. Alongside it returns what leads back from
+//! every row and branch of the numeric problem to the elements that produced
+//! it ([`Provenance`], [`Branch`]).
 //!
-//! Pipeline:
-//!
-//! 1. topology analysis: closed bus-bus switches merge buses, open switches
-//!    disconnect branch ends;
-//! 2. electrical islands: connected components, each needs a reference bus;
-//! 3. per-unit conversion and element models (pi and T equivalents, tap
-//!    changers, phase shifters, shunts), aligned with pandapower's conventions;
-//! 4. assembly of the bus admittance matrix and the injection vectors into a
-//!    `perunit_numeric::PfProblem`, plus the index maps that lead from every
-//!    row of the numeric problem back to the component that produced it.
+//! What is covered today (M1): buses, lines, two-winding transformers with
+//! ratio tap changers and phase shift, constant-power loads, static
+//! generators, generators, external grids, shunts, in one connected network.
+//! Not yet: switches and bus fusion, more than one island, three-winding
+//! transformers, voltage-dependent loads, enforced reactive limits, tap
+//! changers that shift the angle, characteristic tables. What is not covered
+//! and would change the result is an error that names the element, never a
+//! silent omission. A line between a bus in service and one out of service
+//! stays, open at that end, as in pandapower.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
-//! nothing about solvers, and solvers know nothing about components.
+//! nothing about solvers, and solvers know nothing about components. The
+//! start vector it writes is a flat one (setpoint magnitudes, reference
+//! angle); [`Compiled::dc_problem`] hands the solve layer what it needs to
+//! compute the start pandapower calls `init="dc"`.
+
+mod elements;
+mod error;
+mod results;
+
+pub use elements::Branch;
+pub use error::CompileError;
+pub use results::{RESULT_TABLES, ResultTable, Results, results};
+
+use std::collections::HashMap;
+
+use perunit_model::{ElementRef, Kind, Network, Table};
+use perunit_numeric::{BusType, Complex64, CscMatrix, DcProblem, PfProblem};
+
+/// Why an element of the network is not part of the numeric problem.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Dropped {
+    /// The element is out of service.
+    OutOfService,
+    /// A bus the element is connected to is out of service.
+    BusOutOfService,
+}
+
+/// The way back from the numeric problem to the network.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Provenance {
+    /// The label of the bus behind every row of the problem. The first rows
+    /// are the buses in service, in table order. The last
+    /// [`open_ends`](Self::open_ends) rows are the open ends of lines whose
+    /// other bus is out of service; they carry the label of that bus, and
+    /// [`row_of_bus`](Self::row_of_bus) does not lead to them.
+    pub bus_of_row: Vec<i64>,
+    /// Number of rows that stand for the open end of a line.
+    pub open_ends: usize,
+    row_of_bus: HashMap<i64, usize>,
+    /// The elements that inject, consume or control at every row: loads,
+    /// generators, external grids, shunts.
+    pub at_row: Vec<Vec<ElementRef>>,
+    /// The elements that were left out, and why.
+    pub dropped: Vec<(ElementRef, Dropped)>,
+}
+
+impl Provenance {
+    /// The row of the problem that stands for the bus with this label, or
+    /// `None` if the bus is not part of the problem.
+    pub fn row_of_bus(&self, bus: i64) -> Option<usize> {
+        self.row_of_bus.get(&bus).copied()
+    }
+}
+
+/// A network, compiled.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Compiled {
+    /// The numeric problem, with a flat start vector.
+    pub problem: PfProblem,
+    /// Every line and transformer of the problem as a two-port between two rows.
+    pub branches: Vec<Branch>,
+    /// Which elements are behind which row.
+    pub provenance: Provenance,
+    /// Conductance to earth of the shunt elements at every row, per-unit.
+    shunt_conductance: Vec<f64>,
+}
+
+impl Compiled {
+    /// The DC power flow whose solution is the start vector pandapower calls
+    /// `init="dc"`: angles from branch reactances, off-nominal ratios and
+    /// phase shifts, magnitudes left at the setpoints.
+    pub fn dc_problem(&self) -> Result<DcProblem, CompileError> {
+        let n = self.problem.n_bus();
+        let mut triplets = Vec::with_capacity(4 * self.branches.len());
+        let mut p: Vec<f64> = (0..n)
+            .map(|row| self.problem.s_sched[row].re - self.shunt_conductance[row])
+            .collect();
+        for branch in &self.branches {
+            if branch.x == 0.0 {
+                return Err(CompileError::ZeroReactance {
+                    element: branch.element,
+                });
+            }
+            let b = 1.0 / (branch.x * branch.ratio);
+            let (f, t) = (branch.from, branch.to);
+            triplets.extend([(f, f, b), (t, t, b), (f, t, -b), (t, f, -b)]);
+            // A phase shifter acts like an injection of b * shift at its ends.
+            p[f] += b * branch.shift;
+            p[t] -= b * branch.shift;
+        }
+        let reference = (0..n)
+            .map(|row| {
+                (self.problem.bus_types[row] == BusType::Ref)
+                    .then(|| self.problem.v_start[row].arg())
+            })
+            .collect();
+        Ok(DcProblem {
+            b: CscMatrix::from_triplets(n, n, &triplets),
+            p,
+            reference,
+        })
+    }
+
+    /// Replaces the angles of the start vector, keeping its magnitudes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `angles` does not have one entry per bus.
+    pub fn set_start_angles(&mut self, angles: &[f64]) {
+        assert_eq!(angles.len(), self.problem.n_bus(), "one angle per bus");
+        for (v, &angle) in self.problem.v_start.iter_mut().zip(angles) {
+            *v = Complex64::from_polar(v.norm(), angle);
+        }
+    }
+}
+
+/// How the sign of a transformer's `i0_percent` is read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum NoLoadCurrent {
+    /// As pandapower does: the sign is not applied, the magnetising branch is
+    /// inductive whatever the sign. The default, so that results can be
+    /// compared with pandapower's.
+    #[default]
+    Magnitude,
+    /// A negative value is a capacitance. Networks converted from MATPOWER by
+    /// older versions of pandapower carry the line charging of a branch
+    /// between two voltage levels this way.
+    Signed,
+}
+
+/// Choices in how a network is read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CompileOptions {
+    /// How the sign of `i0_percent` is read.
+    pub no_load_current: NoLoadCurrent,
+}
+
+/// Compiles a network into a power-flow problem, reading it as pandapower does.
+pub fn compile(net: &Network) -> Result<Compiled, CompileError> {
+    compile_with(net, &CompileOptions::default())
+}
+
+/// Compiles a network into a power-flow problem.
+pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled, CompileError> {
+    net.validate().map_err(CompileError::Invalid)?;
+    if !(net.sn_mva.is_finite() && net.sn_mva > 0.0 && net.f_hz.is_finite() && net.f_hz > 0.0) {
+        return Err(CompileError::BadBase {
+            sn_mva: net.sn_mva,
+            f_hz: net.f_hz,
+        });
+    }
+
+    // Rows: the buses in service, in table order.
+    let mut provenance = Provenance::default();
+    let mut position_of_bus = HashMap::with_capacity(net.buses.len());
+    for (position, &bus) in net.buses.index.iter().enumerate() {
+        position_of_bus.insert(bus, position);
+        if net.buses.in_service[position] {
+            provenance
+                .row_of_bus
+                .insert(bus, provenance.bus_of_row.len());
+            provenance.bus_of_row.push(bus);
+        } else {
+            provenance
+                .dropped
+                .push((ElementRef::new(Kind::Bus, bus), Dropped::OutOfService));
+        }
+    }
+    let n = provenance.bus_of_row.len();
+    provenance.at_row = vec![Vec::new(); n];
+    let rows = elements::Rows {
+        net,
+        position_of_bus: &position_of_bus,
+        provenance: &mut provenance,
+        no_load_current: options.no_load_current,
+    };
+    let mut rows = rows;
+
+    // Branches.
+    let mut branches = Vec::with_capacity(net.lines.len() + net.trafos.len());
+    for i in 0..net.lines.len() {
+        if let Some(branch) = elements::line(&mut rows, i)? {
+            branches.push(branch);
+        }
+    }
+    for i in 0..net.trafos.len() {
+        if let Some(branch) = elements::trafo(&mut rows, i)? {
+            branches.push(branch);
+        }
+    }
+    // Lines with an open end added rows.
+    let n = rows.provenance.bus_of_row.len();
+    let mut triplets = Vec::with_capacity(4 * branches.len() + n);
+    for branch in &branches {
+        let (f, t) = (branch.from, branch.to);
+        triplets.extend([
+            (f, f, branch.y[0]),
+            (f, t, branch.y[1]),
+            (t, f, branch.y[2]),
+            (t, t, branch.y[3]),
+        ]);
+    }
+
+    // Shunts, injections, setpoints.
+    let mut shunt_conductance = vec![0.0; n];
+    for i in 0..net.shunts.len() {
+        if let Some((row, y)) = elements::shunt(&mut rows, i)? {
+            triplets.push((row, row, y));
+            shunt_conductance[row] += y.re;
+        }
+    }
+    let mut s_sched = vec![Complex64::ZERO; n];
+    elements::injections(&mut rows, &mut s_sched)?;
+    let (bus_types, v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
+
+    if !bus_types.contains(&BusType::Ref) {
+        return Err(CompileError::NoReference);
+    }
+    // One island with a reference: everything else is M2.
+    let unsupplied = unreached(n, &branches, &bus_types);
+    if !unsupplied.is_empty() {
+        let buses: Vec<i64> = unsupplied
+            .iter()
+            .map(|&row| provenance.bus_of_row[row])
+            .collect();
+        return Err(CompileError::Unsupplied {
+            count: buses.len(),
+            first: buses.into_iter().take(5).collect(),
+        });
+    }
+
+    let problem = PfProblem {
+        base_mva: net.sn_mva,
+        ybus: CscMatrix::from_triplets(n, n, &triplets),
+        bus_types,
+        s_sched,
+        v_start,
+    };
+    problem.validate().map_err(CompileError::Problem)?;
+    Ok(Compiled {
+        problem,
+        branches,
+        provenance,
+        shunt_conductance,
+    })
+}
+
+/// Rows that no chain of branches joins to a reference bus.
+fn unreached(n: usize, branches: &[Branch], bus_types: &[BusType]) -> Vec<usize> {
+    let mut neighbours = vec![Vec::new(); n];
+    for branch in branches {
+        neighbours[branch.from].push(branch.to);
+        neighbours[branch.to].push(branch.from);
+    }
+    let mut reached: Vec<bool> = bus_types.iter().map(|&kind| kind == BusType::Ref).collect();
+    let mut queue: Vec<usize> = (0..n).filter(|&row| reached[row]).collect();
+    while let Some(row) = queue.pop() {
+        for &next in &neighbours[row] {
+            if !reached[next] {
+                reached[next] = true;
+                queue.push(next);
+            }
+        }
+    }
+    (0..n).filter(|&row| !reached[row]).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use perunit_model::{Bus, ExtGrid, Gen, Line, Load, Sgen, Shunt, Trafo};
+
+    /// Fills every column of a table that is still empty with its default.
+    fn filled<T: Table>(mut table: T) -> T {
+        let rows = table.len();
+        for spec in T::COLUMNS {
+            if table
+                .column(spec.name)
+                .is_some_and(|column| column.len() != rows)
+            {
+                let column = spec
+                    .fill
+                    .column(rows)
+                    .unwrap_or_else(|| panic!("{}.{} has to be given", T::NAME, spec.name));
+                table.set_column(spec.name, column).unwrap();
+            }
+        }
+        table
+    }
+
+    /// A 110 kV grid bus, a 20 kV bus behind a transformer and a 20 kV bus at
+    /// the end of a line, with a load there. 100 MVA base, 50 Hz.
+    fn feeder() -> Network {
+        Network {
+            sn_mva: 100.0,
+            buses: filled(Bus {
+                index: vec![0, 1, 2],
+                vn_kv: vec![110.0, 20.0, 20.0],
+                ..Bus::default()
+            }),
+            ext_grids: filled(ExtGrid {
+                index: vec![0],
+                bus: vec![0],
+                vm_pu: vec![1.02],
+                va_degree: vec![10.0],
+                ..ExtGrid::default()
+            }),
+            trafos: filled(Trafo {
+                index: vec![0],
+                hv_bus: vec![0],
+                lv_bus: vec![1],
+                sn_mva: vec![25.0],
+                vn_hv_kv: vec![110.0],
+                vn_lv_kv: vec![20.0],
+                vk_percent: vec![12.0],
+                vkr_percent: vec![0.0],
+                pfe_kw: vec![0.0],
+                i0_percent: vec![0.0],
+                ..Trafo::default()
+            }),
+            lines: filled(Line {
+                index: vec![7],
+                from_bus: vec![1],
+                to_bus: vec![2],
+                length_km: vec![10.0],
+                r_ohm_per_km: vec![0.1],
+                x_ohm_per_km: vec![0.4],
+                c_nf_per_km: vec![0.0],
+                ..Line::default()
+            }),
+            loads: filled(Load {
+                index: vec![3],
+                bus: vec![2],
+                p_mw: vec![4.0],
+                q_mvar: vec![1.0],
+                ..Load::default()
+            }),
+            ..Network::default()
+        }
+    }
+
+    fn close(a: Complex64, b: Complex64) -> bool {
+        (a - b).norm() <= 1e-12 * a.norm().max(b.norm()).max(1.0)
+    }
+
+    #[test]
+    fn a_line_is_a_pi_section_on_the_base_of_its_from_bus() {
+        let mut net = feeder();
+        net.lines.c_nf_per_km = vec![300.0];
+        net.lines.g_us_per_km = vec![2.0];
+        net.lines.parallel = vec![2];
+        let compiled = compile(&net).unwrap();
+        let line = compiled
+            .branches
+            .iter()
+            .find(|b| b.element == ElementRef::new(Kind::Line, 7))
+            .unwrap();
+        // Base impedance 20^2 / 100 = 4 ohm; two systems of 1 + 4j ohm in parallel.
+        let ys = (Complex64::new(1.0, 4.0) / 2.0 / 4.0).inv();
+        let half =
+            Complex64::new(2.0e-6, 2.0 * std::f64::consts::PI * 50.0 * 300.0e-9) * 10.0 * 2.0 * 4.0
+                / 2.0;
+        assert!(
+            close(line.y[0], ys + half)
+                && close(line.y[3], ys + half)
+                && close(line.y[1], -ys)
+                && close(line.y[2], -ys)
+        );
+        assert_eq!(
+            (line.from, line.to, line.ratio, line.shift),
+            (1, 2, 1.0, 0.0)
+        );
+        assert!((line.x - 0.5).abs() < 1e-15);
+    }
+
+    #[test]
+    fn a_transformer_without_magnetising_branch_is_its_short_circuit_impedance() {
+        let compiled = compile(&feeder()).unwrap();
+        let trafo = &compiled.branches[1];
+        assert_eq!(trafo.element, ElementRef::new(Kind::Trafo, 0));
+        // 12 % on 25 MVA is 0.48 p.u. on 100 MVA.
+        let ys = Complex64::new(0.0, 0.48).inv();
+        assert!(close(trafo.y[0], ys) && close(trafo.y[3], ys) && close(trafo.y[1], -ys));
+        assert!((trafo.x - 0.48).abs() < 1e-15 && trafo.ratio == 1.0);
+    }
+
+    #[test]
+    fn a_ratio_tap_changer_and_a_vector_group_sit_at_the_high_voltage_side() {
+        let mut net = feeder();
+        net.trafos.tap_changer_type = vec![Some("Ratio".into())];
+        net.trafos.tap_side = vec![Some("hv".into())];
+        net.trafos.tap_neutral = vec![0.0];
+        net.trafos.tap_pos = vec![-2.0];
+        net.trafos.tap_step_percent = vec![2.5];
+        net.trafos.shift_degree = vec![150.0];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert!(
+            (trafo.ratio - 0.95).abs() < 1e-15
+                && (trafo.shift - 150.0_f64.to_radians()).abs() < 1e-15
+        );
+        let ys = Complex64::new(0.0, 0.48).inv();
+        let tap = Complex64::from_polar(0.95, 150.0_f64.to_radians());
+        assert!(
+            close(trafo.y[0], ys / (0.95 * 0.95))
+                && close(trafo.y[1], -ys / tap.conj())
+                && close(trafo.y[2], -ys / tap)
+                && close(trafo.y[3], ys)
+        );
+
+        // On the low-voltage side the same steps act the other way and change the impedance.
+        net.trafos.tap_side = vec![Some("lv".into())];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        assert!((trafo.ratio - 1.0 / 0.95).abs() < 1e-15);
+        assert!((trafo.x - 0.48 * 0.95 * 0.95).abs() < 1e-15);
+    }
+
+    #[test]
+    fn a_tap_position_without_a_tap_changer_type_is_ignored_as_in_pandapower() {
+        let mut net = feeder();
+        net.trafos.tap_side = vec![Some("hv".into())];
+        net.trafos.tap_neutral = vec![0.0];
+        net.trafos.tap_pos = vec![-2.0];
+        net.trafos.tap_step_percent = vec![2.5];
+        assert_eq!(compile(&net).unwrap().branches[1].ratio, 1.0);
+    }
+
+    #[test]
+    fn the_magnetising_branch_sits_in_the_middle_of_the_short_circuit_impedance() {
+        let mut net = feeder();
+        net.trafos.pfe_kw = vec![25.0];
+        net.trafos.i0_percent = vec![0.4];
+        let trafo = compile(&net).unwrap().branches[1].clone();
+        // g = 0.025 MW on 100 MVA; y = 0.4 % of 25 MVA on 100 MVA.
+        let (g, y) = (0.025 / 100.0, 0.004 * 25.0 / 100.0);
+        let ym = Complex64::new(g, -(y * y - g * g).sqrt());
+        let (half, zc) = (Complex64::new(0.0, 0.24), ym.inv());
+        let sum = half * half + half * zc * 2.0;
+        assert!(close(trafo.y[3], zc / sum + half / sum) && close(trafo.y[1], -zc / sum));
+
+        // pandapower does not apply the sign of the no-load current.
+        net.trafos.i0_percent = vec![-0.4];
+        assert_eq!(compile(&net).unwrap().branches[1], trafo);
+
+        // Read with its sign, a negative no-load current is a capacitance.
+        let signed = CompileOptions {
+            no_load_current: NoLoadCurrent::Signed,
+        };
+        let capacitive = compile_with(&net, &signed).unwrap().branches[1].clone();
+        let zc = Complex64::new(g, (y * y - g * g).sqrt()).inv();
+        let sum = half * half + half * zc * 2.0;
+        assert!(
+            close(capacitive.y[3], zc / sum + half / sum) && capacitive.y[3].im > trafo.y[3].im
+        );
+        net.trafos.i0_percent = vec![0.4];
+        assert_eq!(compile_with(&net, &signed).unwrap().branches[1], trafo);
+    }
+
+    #[test]
+    fn a_shunt_is_an_admittance_scaled_to_the_voltage_of_its_bus() {
+        let mut net = feeder();
+        net.shunts = filled(Shunt {
+            index: vec![0],
+            bus: vec![2],
+            q_mvar: vec![-2.0],
+            p_mw: vec![0.5],
+            step: vec![3.0],
+            vn_kv: vec![10.0],
+            ..Shunt::default()
+        });
+        let with = compile(&net).unwrap();
+        let without = compile(&feeder()).unwrap();
+        let diagonal =
+            |c: &Compiled| c.problem.ybus.values()[c.problem.ybus.position(2, 2).unwrap()];
+        // Three steps of 0.5 MW - 2 Mvar at 10 kV on a 20 kV bus: four times as much.
+        assert!(close(
+            diagonal(&with) - diagonal(&without),
+            Complex64::new(0.5, 2.0) * 3.0 * 4.0 / 100.0
+        ));
+        assert_eq!(
+            with.provenance.at_row[2],
+            [
+                ElementRef::new(Kind::Shunt, 0),
+                ElementRef::new(Kind::Load, 3)
+            ]
+        );
+    }
+
+    #[test]
+    fn injections_bus_types_and_setpoints() {
+        let mut net = feeder();
+        net.loads.scaling = vec![0.5];
+        net.sgens = filled(Sgen {
+            index: vec![0],
+            bus: vec![2],
+            p_mw: vec![1.0],
+            q_mvar: vec![0.2],
+            ..Sgen::default()
+        });
+        net.gens = filled(Gen {
+            index: vec![5],
+            bus: vec![1],
+            p_mw: vec![8.0],
+            vm_pu: vec![1.01],
+            ..Gen::default()
+        });
+        let compiled = compile(&net).unwrap();
+        assert_eq!(
+            compiled.problem.bus_types,
+            [BusType::Ref, BusType::Pv, BusType::Pq]
+        );
+        assert!(close(
+            compiled.problem.s_sched[2],
+            Complex64::new(-0.02 + 0.01, -0.005 + 0.002)
+        ));
+        assert!(close(
+            compiled.problem.s_sched[1],
+            Complex64::new(0.08, 0.0)
+        ));
+        assert!(close(
+            compiled.problem.v_start[0],
+            Complex64::from_polar(1.02, 10.0_f64.to_radians())
+        ));
+        assert_eq!(compiled.problem.v_start[1], Complex64::new(1.01, 0.0));
+        assert_eq!(compiled.problem.v_start[2], Complex64::ONE);
+        assert_eq!(compiled.provenance.bus_of_row, [0, 1, 2]);
+    }
+
+    #[test]
+    fn the_dc_problem_carries_ratios_and_phase_shifts() {
+        let mut net = feeder();
+        net.trafos.shift_degree = vec![30.0];
+        let compiled = compile(&net).unwrap();
+        let dc = compiled.dc_problem().unwrap();
+        let b = 1.0 / 0.48;
+        assert!((dc.b.values()[dc.b.position(0, 0).unwrap()] - b).abs() < 1e-12);
+        assert!((dc.p[0] - b * 30.0_f64.to_radians()).abs() < 1e-12);
+        assert!((dc.p[2] + 0.04).abs() < 1e-15);
+        assert_eq!(dc.reference[0], Some(10.0_f64.to_radians()));
+        assert_eq!(dc.reference[1], None);
+    }
+
+    #[test]
+    fn what_is_out_of_service_is_left_out_and_recorded() {
+        let mut net = feeder();
+        net.buses.index.push(9);
+        net.buses.vn_kv.push(20.0);
+        net.buses.name.push(None);
+        net.buses.in_service.push(false);
+        net.loads = filled(Load {
+            index: vec![3, 4, 5],
+            bus: vec![2, 2, 9],
+            p_mw: vec![4.0, 1.0, 1.0],
+            q_mvar: vec![1.0, 0.0, 0.0],
+            ..Load::default()
+        });
+        net.loads.in_service = vec![true, false, true];
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.problem.n_bus(), 3);
+        assert_eq!(compiled.provenance.row_of_bus(9), None);
+        assert_eq!(
+            compiled.provenance.dropped,
+            [
+                (ElementRef::new(Kind::Bus, 9), Dropped::OutOfService),
+                (ElementRef::new(Kind::Load, 4), Dropped::OutOfService),
+                (ElementRef::new(Kind::Load, 5), Dropped::BusOutOfService),
+            ]
+        );
+        assert_eq!(compiled.provenance.open_ends, 0);
+        assert!(close(
+            compiled.problem.s_sched[2],
+            Complex64::new(-0.04, -0.01)
+        ));
+    }
+
+    #[test]
+    fn a_line_to_a_bus_out_of_service_stays_open_at_that_end() {
+        let mut net = feeder();
+        net.lines.c_nf_per_km = vec![300.0];
+        net.buses.in_service[2] = false;
+        net.loads.in_service = vec![false];
+        let compiled = compile(&net).unwrap();
+        // Two buses in service and the open end of the line.
+        assert_eq!(compiled.problem.n_bus(), 3);
+        assert_eq!(compiled.provenance.open_ends, 1);
+        assert_eq!(compiled.provenance.bus_of_row, [0, 1, 2]);
+        assert_eq!(compiled.provenance.row_of_bus(2), None);
+        let line = &compiled.branches[0];
+        assert_eq!((line.from, line.to), (1, 2));
+        assert_eq!(compiled.problem.bus_types[2], BusType::Pq);
+        assert_eq!(compiled.problem.s_sched[2], Complex64::ZERO);
+
+        // Its results: the cable charges, the bus itself has no voltage.
+        let v = [
+            Complex64::from_polar(1.02, 0.0),
+            Complex64::from_polar(1.02, 0.0),
+            Complex64::from_polar(1.021, 0.0),
+        ];
+        let tables = results(&net, &compiled, &v);
+        assert!(tables.buses.column("vm_pu").unwrap()[2].is_nan());
+        assert_eq!(tables.lines.column("vm_to_pu").unwrap()[0], 1.021);
+        assert!(tables.lines.column("q_from_mvar").unwrap()[0] < 0.0);
+
+        // With both ends out of service the line is left out, and its row says so.
+        net.buses.in_service[1] = false;
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.problem.n_bus(), 1);
+        assert!(
+            compiled
+                .provenance
+                .dropped
+                .contains(&(ElementRef::new(Kind::Line, 7), Dropped::BusOutOfService))
+        );
+        let tables = results(&net, &compiled, &v[..1]);
+        assert_eq!(tables.lines.column("p_from_mw").unwrap()[0], 0.0);
+        assert!(tables.lines.column("i_ka").unwrap()[0].is_nan());
+        // The transformer has one bus left: no power, the voltage of that bus.
+        assert_eq!(tables.trafos.column("p_hv_mw").unwrap()[0], 0.0);
+        assert_eq!(tables.trafos.column("vm_hv_pu").unwrap()[0], 1.02);
+        assert!(tables.trafos.column("vm_lv_pu").unwrap()[0].is_nan());
+        assert!(tables.trafos.column("loading_percent").unwrap()[0].is_nan());
+    }
+
+    #[test]
+    fn the_leakage_shares_place_the_magnetising_branch() {
+        let mut net = feeder();
+        net.trafos.vkr_percent = vec![1.0];
+        net.trafos.pfe_kw = vec![25.0];
+        net.trafos.i0_percent = vec![0.4];
+        let even = compile(&net).unwrap().branches[1].clone();
+        net.trafos.leakage_resistance_ratio_hv = vec![1.0];
+        net.trafos.leakage_reactance_ratio_hv = vec![1.0];
+        let at_lv = compile(&net).unwrap().branches[1].clone();
+        // All of the impedance on the high-voltage side: the magnetising
+        // branch sits at the low-voltage terminal.
+        let (g, y) = (0.025 / 100.0, 0.004 * 25.0 / 100.0);
+        let ym = Complex64::new(g, -(y * y - g * g).sqrt());
+        let z = Complex64::new(0.04, (0.48_f64 * 0.48 - 0.04 * 0.04).sqrt());
+        assert!(close(at_lv.y[3], z.inv() + ym) && close(at_lv.y[0], z.inv()));
+        assert!(!close(even.y[3], at_lv.y[3]));
+    }
+
+    #[test]
+    fn external_grids_and_generators_share_what_their_bus_feeds_in() {
+        let mut net = feeder();
+        net.ext_grids = filled(ExtGrid {
+            index: vec![0, 1],
+            bus: vec![0, 0],
+            vm_pu: vec![1.02, 1.02],
+            va_degree: vec![10.0, 10.0],
+            ..ExtGrid::default()
+        });
+        net.gens = filled(Gen {
+            index: vec![0, 1, 2],
+            bus: vec![0, 2, 2],
+            p_mw: vec![1.0, 0.5, 0.25],
+            vm_pu: vec![1.02, 1.0, 1.0],
+            ..Gen::default()
+        });
+        net.gens.min_q_mvar = vec![f64::NAN, -1.0, -1.0];
+        net.gens.max_q_mvar = vec![f64::NAN, 1.0, 3.0];
+        net.gens.in_service = vec![true, true, true];
+        let compiled = compile(&net).unwrap();
+        let v = [
+            Complex64::from_polar(1.02, 10.0_f64.to_radians()),
+            Complex64::from_polar(1.01, 0.1),
+            Complex64::from_polar(1.0, 0.05),
+        ];
+        let tables = results(&net, &compiled, &v);
+        let (grids_p, grids_q) = (
+            tables.ext_grids.column("p_mw").unwrap(),
+            tables.ext_grids.column("q_mvar").unwrap(),
+        );
+        let (gens_p, gens_q) = (
+            tables.gens.column("p_mw").unwrap(),
+            tables.gens.column("q_mvar").unwrap(),
+        );
+        let bus_p = tables.buses.column("p_mw").unwrap();
+        let bus_q = tables.buses.column("q_mvar").unwrap();
+        // Reference bus: the generator holds its schedule, the external grids
+        // share the rest equally; the reactive power is the generator's.
+        assert_eq!(gens_p[0], 1.0);
+        assert_eq!(grids_p[0], grids_p[1]);
+        assert!((grids_p[0] + grids_p[1] + gens_p[0] + bus_p[0]).abs() < 1e-9);
+        assert_eq!(grids_q, [0.0, 0.0]);
+        assert!((gens_q[0] + bus_q[0]).abs() < 1e-9);
+        // Two generators with reactive ranges of 2 and 4 Mvar: the same
+        // share of each range.
+        assert_eq!((gens_p[1], gens_p[2]), (0.5, 0.25));
+        let total = gens_q[1] + gens_q[2];
+        // the load at bus 2 takes 1 Mvar
+        assert!((total - (1.0 - bus_q[2])).abs() < 1e-6 || (total + bus_q[2] - 1.0).abs() < 1e-6);
+        assert!(((gens_q[1] + 1.0) / 2.0 - (gens_q[2] + 1.0) / 4.0).abs() < 1e-9);
+
+        // Out of service: zeros, as pandapower writes them.
+        net.gens.in_service = vec![true, true, false];
+        let compiled = compile(&net).unwrap();
+        let tables = results(&net, &compiled, &v);
+        assert_eq!(
+            [
+                tables.gens.column("p_mw").unwrap()[2],
+                tables.gens.column("vm_pu").unwrap()[2]
+            ],
+            [0.0, 0.0]
+        );
+    }
+
+    #[test]
+    fn errors_name_the_element() {
+        let check = |change: &dyn Fn(&mut Network), message: &str| {
+            let mut net = feeder();
+            change(&mut net);
+            assert_eq!(compile(&net).unwrap_err().to_string(), message);
+        };
+        check(
+            &|net| net.lines.to_bus = vec![99],
+            "line[7].to_bus refers to bus 99, which does not exist",
+        );
+        check(
+            &|net| net.loads.p_mw = vec![f64::NAN],
+            "load[3].p_mw has no usable value",
+        );
+        check(
+            &|net| net.lines.length_km = vec![0.0],
+            "line[7] has no series impedance",
+        );
+        check(
+            &|net| net.trafos.vk_percent = vec![0.0],
+            "trafo[0] has no series impedance",
+        );
+        check(
+            &|net| net.trafos.vkr_percent = vec![13.0],
+            "trafo[0].vkr_percent exceeds vk_percent: the resistive part of an impedance cannot exceed the impedance",
+        );
+        check(
+            &|net| net.loads.const_z_p_percent = vec![40.0],
+            "load[3] uses a voltage-dependent share (const_z, const_i), which perunit does not model yet",
+        );
+        check(
+            &|net| net.ext_grids.in_service = vec![false],
+            "the network has no reference: no external grid and no slack generator is in service",
+        );
+        check(
+            &|net| net.lines.in_service = vec![false],
+            "1 bus(es) are not joined to a reference bus by lines or transformers in service (bus 2); perunit does not solve more than one island yet",
+        );
+        check(
+            &|net| net.buses.vn_kv[1] = 0.0,
+            "bus[1].vn_kv has to be a positive voltage",
+        );
+        check(
+            &|net| net.sn_mva = 0.0,
+            "the network's sn_mva = 0 and f_hz = 50 have to be positive numbers",
+        );
+        check(
+            &|net| net.loads.index = vec![],
+            "column load.name has 1 values for 0 rows",
+        );
+        check(
+            &|net| net.trafos.tap_dependency_table = vec![true],
+            "trafo[0] uses a characteristic table for its tap positions (tap_dependency_table), which perunit does not model yet",
+        );
+        check(
+            &|net| {
+                net.trafos.tap2_pos = vec![1.0];
+                net.trafos.tap2_neutral = vec![0.0];
+            },
+            "trafo[0] uses a second tap changer away from its neutral position (tap2_pos), which perunit does not model yet",
+        );
+        check(
+            &|net| {
+                net.shunts = filled(Shunt {
+                    index: vec![4],
+                    bus: vec![2],
+                    q_mvar: vec![1.0],
+                    ..Shunt::default()
+                });
+                net.shunts.step_dependency_table = vec![true];
+            },
+            "shunt[4] uses a characteristic table for its steps (step_dependency_table), which perunit does not model yet",
+        );
+        check(
+            &|net| {
+                net.ext_grids = filled(ExtGrid {
+                    index: vec![0, 3],
+                    bus: vec![0, 0],
+                    vm_pu: vec![1.02, 1.02],
+                    va_degree: vec![10.0, 0.0],
+                    ..ExtGrid::default()
+                });
+            },
+            "bus 0 has two voltage angles: ext_grid[0] asks for 10 degrees, ext_grid[3] for 0 degrees",
+        );
+        check(
+            &|net| {
+                net.trafos.tap_changer_type = vec![Some("Ideal".into())];
+                net.trafos.tap_pos = vec![1.0];
+                net.trafos.tap_neutral = vec![0.0];
+            },
+            "trafo[0] uses a tap changer other than a ratio tap changer (tap_changer_type), which perunit does not model yet",
+        );
+        check(
+            &|net| {
+                net.gens = filled(Gen {
+                    index: vec![0],
+                    bus: vec![0],
+                    p_mw: vec![1.0],
+                    vm_pu: vec![1.0],
+                    ..Gen::default()
+                });
+            },
+            "bus 0 has two voltage setpoints: ext_grid[0] asks for 1.02 p.u., gen[0] for 1 p.u.",
+        );
+    }
+
+    #[test]
+    fn a_branch_without_reactance_is_named_when_the_dc_start_is_asked_for() {
+        let mut net = feeder();
+        net.lines.x_ohm_per_km = vec![0.0];
+        let compiled = compile(&net).unwrap();
+        assert_eq!(
+            compiled.dc_problem().unwrap_err().to_string(),
+            "line[7] has no series reactance, which a DC start divides by; give it one or use a flat start"
+        );
+    }
+}

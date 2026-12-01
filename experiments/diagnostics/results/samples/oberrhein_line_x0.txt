@@ -1,0 +1,65 @@
+Scenario oberrhein_line_x0: line 34: x_ohm_per_km = 0
+
+============================== pandapower.runpp(net)
+FloatingPointError: divide by zero encountered in divide
+
+============================== pandapower.diagnostic(net, report_style="compact", warnings_only=True)
+Overload check failed: divide by zero encountered in divide
+Line capacitance check failed: divide by zero encountered in divide
+Line resistance check failed: divide by zero encountered in divide
+Line reactance check failed: divide by zero encountered in divide
+Switch check failed: divide by zero encountered in divide
+Continuous bus index calculation failed: divide by zero encountered in divide
+Optimistic calculation on failed: divide by zero encountered in divide
+voltage_depend_loads check failed: divide by zero encountered in divide
+rundcpp failed: divide by zero encountered in divide
+
+
+---------------- PANDAPOWER DIAGNOSTIC TOOL ----------------
+
+impedance_values_close_to_zero:
+
+line 34: r_ <= 0.001 or x_ <= 0.001
+Switch replacement successful: Power flow converges after replacing implausible elements with switches.
+
+------------------------------------------------------------
+
+Check for overload failed due to the following error:
+divide by zero encountered in divide
+Check for convergence error failed due to the following error:
+divide by zero encountered in divide
+Check for convergence error failed due to the following error:
+divide by zero encountered in divide
+Check for convergence error failed due to the following error:
+divide by zero encountered in divide
+Continuous bus index failed due to the following error:
+divide by zero encountered in divide
+deviation_from_std_type:
+
+line 34: x_ohm_per_km = 0.0, std_type_value = 0.117
+
+------------------------------------------------------------
+
+numba_comparison failed due to the following error:
+divide by zero encountered in divide
+Check for subnets error failed due to the following error:
+divide by zero encountered in divide
+Check for convergence error failed due to the following error:
+divide by zero encountered in divide
+Check for convergence error failed due to the following error:
+divide by zero encountered in divide
+
+
+--------------- END OF PANDAPOWER DIAGNOSTIC ---------------
+
+============================== pudiag.diagnose(net).to_text()
+error[PU0213]: line differs from its standard type in x_ohm_per_km
+  --> line[34].x_ohm_per_km = 0   (std_type "NA2XS2Y 1x185 RM/25 12/20 kV")
+   |
+   = evidence: x_ohm_per_km = 0; the standard type gives 0.117
+   = evidence: also PU0201: line has no reactance
+   = likely cause: a value edited after the element was created from its type: on purpose, as from a test report, or by a slip
+   = help: restore the values of the standard type   [verified: power flow converges in 4 steps, voltages 0.976 to 1.029 p.u.]
+           net.line.at[34, "x_ohm_per_km"] = 0.117
+
+1 error, 0 warnings, 0 notes; power flow: runpp raises FloatingPointError: divide by zero encountered in divide

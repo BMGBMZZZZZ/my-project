@@ -769,6 +769,8 @@ name = "perunit-io"
 version = "0.0.0"
 dependencies = [
  "perunit-model",
+ "perunit-testkit",
+ "serde_json",
 ]
 
 [[package]]

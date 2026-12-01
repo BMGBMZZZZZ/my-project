@@ -12,6 +12,10 @@ categories.workspace = true
 
 [dependencies]
 perunit-model = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+perunit-testkit = { workspace = true }
 
 [lints]
 workspace = true
