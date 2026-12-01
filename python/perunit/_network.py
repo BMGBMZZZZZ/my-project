@@ -397,7 +397,8 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             if kind == "bool":
                 missing = values.isna().to_numpy()
                 if missing.any():
-                    if required or column == "in_service":
+                    # a flag that decides whether an element counts has to be given
+                    if required or column in ("in_service", "current_source"):
                         raise bad(column, missing, "has no value")
                     values = values.astype(object).where(~missing, False)  # a flag that is not given is off
                 if values.dtype == object:
@@ -435,6 +436,9 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             entry[column] = np.ascontiguousarray(np.asarray(exact).astype(np.int64))
         tables[name] = entry
     return tables
+
+
+_SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
 
 
 def calc_sc(
@@ -549,7 +553,10 @@ def calc_sc(
     if bus is None:
         buses = [int(label) for label in net["bus"].index]
     else:
-        buses = [operator.index(label) for label in np.atleast_1d(bus).tolist()]
+        labels = np.atleast_1d(bus).tolist()
+        if any(isinstance(label, (bool, np.bool_)) for label in labels):
+            raise TypeError(f"bus has to be a row label of net.bus or several, not {bus!r}")
+        buses = [operator.index(label) for label in labels]
         unknown = [label for label in buses if label not in net["bus"].index]
         if unknown:
             raise ValueError(f"bus {unknown[0]} is not in net.bus")
@@ -558,9 +565,13 @@ def calc_sc(
             "branch results are written for a fault at one bus: name it with bus=...; "
             "for several faults, run calc_sc for each"
         )
-    _refuse_what_is_not_modelled(net)
     if net.f_hz not in (50, 60) and (ip or ith) and peak == "c":
         raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net.f_hz,))
+    # No table of an earlier call stays, whatever happens now: they are
+    # empty, as pandapower leaves them, until this call has written them.
+    for name in _SC_TABLES:
+        net[name] = pd.DataFrame()
+    _refuse_what_is_not_modelled(net)
     out = _native.run_short_circuit(
         _tables(net),
         _base(net, "f_hz"),
@@ -575,10 +586,5 @@ def calc_sc(
         float(tk_s) if ith else None,
         bool(branch_results),
     )
-    if not branch_results:
-        # those of an earlier call would belong to another fault
-        for name in ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc"):
-            if name in net:
-                del net[name]
     for name, table in out.items():
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))

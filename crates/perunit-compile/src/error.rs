@@ -78,6 +78,8 @@ pub enum CompileError {
     },
     /// No external grid and no slack generator is in service.
     NoReference,
+    /// For a fault: nothing in service feeds one.
+    NoSource,
     /// The compiled problem is not well formed. This is a defect of the
     /// compile layer, not of the network.
     Problem(ProblemError),
@@ -132,6 +134,10 @@ impl fmt::Display for CompileError {
                 f,
                 "bus {bus} has two voltage angles: {} asks for {} degrees, {} for {} degrees",
                 first.0, first.1, second.0, second.1
+            ),
+            CompileError::NoSource => write!(
+                f,
+                "nothing feeds a fault: no external grid and no generator is in service"
             ),
             CompileError::NoReference => {
                 write!(

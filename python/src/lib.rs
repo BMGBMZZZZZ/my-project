@@ -418,7 +418,7 @@ fn run_short_circuit<'py>(
     branch_results: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     use perunit::compile::short_circuit::{
-        BranchFault, Currents, Fault, FaultValues, PeakMethod, ShortCircuitOptions,
+        BranchFault, BranchResults, Currents, Fault, FaultValues, PeakMethod, ShortCircuitOptions,
         compile_short_circuit,
     };
     use perunit::solve::fault::{FaultError, solve_faults};
@@ -466,7 +466,11 @@ fn run_short_circuit<'py>(
             })
         };
         let mut tables = vec![compiled.bus_results(&net, &buses, &at_row, &currents)];
-        // the branches for the one fault asked for; none if its bus has no voltage
+        // the branches for the one fault asked for; NaN if its bus has no voltage
+        if branch_results && study.faults.is_empty() {
+            let branches = BranchResults::without_fault(&net, &currents);
+            tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
+        }
         if let (true, [fault]) = (branch_results, &study.faults[..]) {
             let branches = compiled.branch_results(
                 &net,

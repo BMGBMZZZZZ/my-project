@@ -319,7 +319,7 @@ def test_branch_results_are_for_one_fault():
     perunit.calc_sc(net, bus=4, branch_results=True)
     assert "res_line_sc" in net
     perunit.calc_sc(net)  # those of the fault at bus 4 do not stay
-    assert "res_line_sc" not in net
+    assert net.res_line_sc.empty and net.res_trafo_sc.empty
 
 
 # --- random networks ------------------------------------------------------------
@@ -382,7 +382,7 @@ def test_what_is_missing_or_not_modelled_is_named():
     # a network nothing feeds
     net = grid()
     net.ext_grid["in_service"] = False
-    with pytest.raises(perunit.NetworkError, match="no reference|nothing"):
+    with pytest.raises(perunit.NetworkError, match="nothing feeds a fault"):
         perunit.calc_sc(net)
 
 
@@ -405,3 +405,112 @@ def test_options_that_are_not_offered():
     with pytest.raises(TypeError):
         perunit.calc_sc(net, use_pre_fault_voltage=True)
     assert "res_bus_sc" not in net or net.res_bus_sc.empty
+
+
+# --- found by the review of M2S -------------------------------------------------
+
+
+def test_no_table_of_an_earlier_call_stays():
+    net = grid()
+    dead = pp.create_bus(net, 20.0)
+    perunit.calc_sc(net, bus=4, branch_results=True)
+    assert net.res_line_sc.ikss_ka.notna().all()
+    # a fault at a bus without voltage: nothing flows that could be written
+    perunit.calc_sc(net, bus=dead, branch_results=True)
+    assert net.res_bus_sc.isna().all().all() and list(net.res_bus_sc.index) == [dead]
+    assert len(net.res_line_sc) == 5 and net.res_line_sc.isna().all().all()
+    assert net.res_trafo_sc.isna().all().all()
+    # a call that fails leaves the tables empty, not those of the call before
+    perunit.calc_sc(net, bus=4, branch_results=True)
+    net.ext_grid["s_sc_max_mva"] = np.nan
+    with pytest.raises(perunit.NetworkError):
+        perunit.calc_sc(net)
+    assert net.res_bus_sc.empty and net.res_line_sc.empty
+    # and the tables pandapower keeps in a network are not taken away
+    net = grid()
+    perunit.calc_sc(net)
+    assert net.res_line_sc.empty and net.res_trafo3w_sc.empty
+
+
+def test_a_three_winding_transformer_with_a_side_out_of_service():
+    net = grid()
+    low = three_winding(net)
+    net.bus.loc[low, "in_service"] = False
+    assert branch_difference(net, dict(bus=4, branch_results=True)) is None
+    perunit.calc_sc(net, bus=4, branch_results=True)
+    assert np.isnan(net.res_trafo3w_sc.ikss_lv_ka[0]) and net.res_trafo3w_sc.ikss_hv_ka[0] > 0
+
+
+def test_what_is_not_read_for_a_fault_is_not_refused_for_it():
+    # tap changers take no part; what the power flow refuses about them does not matter here
+    net = grid()
+    three_winding(net)
+    net.trafo3w["tap_at_star_point"] = True
+    net.trafo3w["tap_pos"] = 2
+    net.trafo["tap_changer_type"] = "Ideal"
+    net.trafo["tap_step_percent"] = 1.0
+    net.trafo["tap_step_degree"] = 2.0
+    net.trafo["tap_pos"] = 1
+    assert_same_currents(net, ip=True)
+
+
+def test_values_that_give_no_usable_source_are_named():
+    def refused(change, message, **options):
+        net = grid()
+        change(net)
+        with pytest.raises((perunit.NetworkError, TypeError), match=message):
+            perunit.calc_sc(net, **options)
+
+    refused(lambda net: (gen(net), net.gen.__setitem__("pg_percent", -100.0)), r"gen\[0\]\.pg_percent has to be a range")
+    refused(lambda net: (gen(net), net.gen.__setitem__("sn_mva", 1e308)), r"gen\[0\]\.bus has a source whose short-circuit data give no usable impedance")
+    refused(lambda net: net.ext_grid.__setitem__("s_sc_max_mva", 1e300), r"ext_grid\[0\]\.bus has a source whose")
+    refused(lambda net: converter(net, k=1e308), r"sgen\[0\]\.k gives a current that is not usable")
+    refused(lambda net: converter(net, generator_type="async_doubly_fed", kappa=0.9, max_ik_ka=0.6, rx=0.1), r"sgen\[0\]\.kappa has to be a factor of the peak current")
+    refused(lambda net: net.line.__setitem__("endtemp_degree", -300.0), r"line\[0\]\.endtemp_degree is not a temperature", case="min")
+    refused(lambda net: (converter(net), net.sgen.__setitem__("current_source", np.nan)), r"sgen\[0\]\.current_source has no value")
+    refused(lambda net: None, "bus has to be a row label", bus=True)
+    # a ratio R/X beyond what its square can hold is a resistance, not nothing
+    net = grid()
+    net.ext_grid["rx_max"] = 1e160
+    perunit.calc_sc(net, bus=0)
+    assert net.res_bus_sc.xk_ohm[0] < 1e-10 and net.res_bus_sc.rk_ohm[0] == pytest.approx(1.1 * 110.0**2 / 5000.0)
+
+
+def test_low_voltage_is_up_to_and_including_one_kilovolt():
+    # IEC 60909-0, table 1; pandapower takes 1 kV for high voltage
+    net = pp.create_empty_network(sn_mva=10.0)
+    bus = pp.create_bus(net, 1.0)
+    pp.create_ext_grid(net, bus, s_sc_max_mva=50.0, rx_max=0.2, s_sc_min_mva=30.0, rx_min=0.3)
+    # the feeder's impedance has the factor in it too, so its power comes back whatever the factor
+    for options, c in (({"lv_tol_percent": 6}, 1.05), ({"lv_tol_percent": 10}, 1.1), ({"case": "min", "lv_tol_percent": 6}, 0.95), ({"case": "min"}, 0.9)):
+        perunit.calc_sc(net, **options)
+        power = 30.0 if options.get("case") == "min" else 50.0
+        assert net.res_bus_sc.skss_mw[bus] == pytest.approx(power, rel=1e-12)
+        z = np.hypot(net.res_bus_sc.rk_ohm[bus], net.res_bus_sc.xk_ohm[bus])
+        assert z == pytest.approx(c * 1.0**2 / power, rel=1e-12)
+
+
+def test_an_asynchronous_machine_feeds_through_its_impedance_and_nothing_else():
+    # pandapower's default current_source=True makes it count such a machine twice
+    for values in (dict(generator_type="async", lrc_pu=5.0, rx=0.3), dict(generator_type="async_doubly_fed", kappa=1.7, max_ik_ka=0.6, rx=0.1)):
+        flagged, plain = grid(), grid()
+        converter(flagged, **values)  # current_source=True, k given
+        converter(plain, current_source=False, **values)
+        perunit.calc_sc(flagged, ip=True)
+        perunit.calc_sc(plain, ip=True)
+        assert flagged.res_bus_sc.equals(plain.res_bus_sc)
+        assert_same_currents(plain, ip=True)
+
+
+def test_method_c_on_a_chain_is_the_radial_factor_also_without_resistance():
+    # where the feeder has no resistance pandapower's method C does not scale its reactance
+    net = grid()
+    net.ext_grid["rx_max"] = 0.0
+    net.line.loc[[3, 4], "in_service"] = False  # a chain: feeder, line, transformer, lines
+    by_c, radial = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.calc_sc(by_c, ip=True)
+    perunit.calc_sc(radial, ip=True, topology="radial")
+    assert np.allclose(by_c.res_bus_sc.ip_ka, radial.res_bus_sc.ip_ka, rtol=1e-12, equal_nan=True)
+    theirs = copy.deepcopy(net)
+    sc.calc_sc(theirs, ip=True)
+    assert abs(theirs.res_bus_sc.ip_ka[1] / by_c.res_bus_sc.ip_ka[1] - 1) > 0.05

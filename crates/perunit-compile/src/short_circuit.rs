@@ -11,15 +11,16 @@
 pub struct Fault {
     /// The highest currents (`case="max"`); otherwise the lowest.
     pub maximum: bool,
-    /// The tolerance of the voltage in low-voltage systems, 6 or 10 percent,
-    /// which decides their voltage factor (IEC 60909-0, table 1).
+    /// The tolerance of the voltage in low-voltage systems (up to and
+    /// including 1 kV), which decides their voltage factor (IEC 60909-0,
+    /// table 1): 6 percent; any other value is taken as 10 percent.
     pub lv_tolerance_percent: u8,
 }
 
 impl Fault {
     /// The voltage factor for the highest currents at a nominal voltage.
     pub fn c_max(&self, vn_kv: f64) -> f64 {
-        if vn_kv < 1.0 && self.lv_tolerance_percent == 6 {
+        if vn_kv <= 1.0 && self.lv_tolerance_percent == 6 {
             1.05
         } else {
             1.1
@@ -28,7 +29,7 @@ impl Fault {
 
     /// The voltage factor for the lowest currents at a nominal voltage.
     pub fn c_min(&self, vn_kv: f64) -> f64 {
-        match (vn_kv < 1.0, self.lv_tolerance_percent) {
+        match (vn_kv <= 1.0, self.lv_tolerance_percent) {
             (false, _) => 1.0,
             (true, 6) => 0.95,
             (true, _) => 0.9,
@@ -115,6 +116,7 @@ pub struct ShortCircuit {
 /// place for the peak current where the standard gives a fictitious
 /// resistance.
 struct Feed {
+    element: ElementRef,
     row: usize,
     z: Complex64,
     for_peak: Option<Complex64>,
@@ -122,7 +124,7 @@ struct Feed {
 
 /// `|z|` split by `R/X`.
 fn with_ratio(magnitude: f64, r_over_x: f64) -> Complex64 {
-    let x = magnitude / (1.0 + r_over_x * r_over_x).sqrt();
+    let x = magnitude / 1.0_f64.hypot(r_over_x);
     Complex64::new(r_over_x * x, x)
 }
 
@@ -177,7 +179,7 @@ pub fn compile_short_circuit(
     }
     let n = provenance.bus_of_row.len();
     if n == 0 {
-        return Err(CompileError::NoReference);
+        return Err(CompileError::NoSource);
     }
     provenance.at_row = vec![Vec::new(); n];
     let vn_kv: Vec<f64> = provenance
@@ -256,6 +258,7 @@ pub fn compile_short_circuit(
         };
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
+            element,
             row,
             z: with_ratio(fault.c(vn) * sn / power, r_over_x),
             for_peak: None,
@@ -293,6 +296,13 @@ pub fn compile_short_circuit(
         } else {
             t.pg_percent[i] / 100.0
         };
+        if !(regulation.is_finite() && regulation > -1.0) {
+            return Err(CompileError::BadValue {
+                element,
+                column: "pg_percent",
+                problem: "has to be a range of the voltage regulation, above -100",
+            });
+        }
         let x_ohm = xdss * rated_kv * rated_kv / rated_mva;
         let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
         let k_g = vn / (rated_kv * (1.0 + regulation)) * fault.c_max(vn) / (1.0 + xdss * sin_phi);
@@ -307,6 +317,7 @@ pub fn compile_short_circuit(
         let per_unit = k_g * sn / (vn * vn);
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
+            element,
             row,
             z: Complex64::new(rdss_ohm, x_ohm) * per_unit,
             for_peak: Some(Complex64::new(fictitious, x_ohm) * per_unit),
@@ -334,6 +345,7 @@ pub fn compile_short_circuit(
         let z_ohm = rated_kv * rated_kv / (locked * rated_mva);
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
+            element,
             row,
             z: with_ratio(z_ohm * sn / (vn * vn), r_over_x),
             for_peak: None,
@@ -355,6 +367,7 @@ pub fn compile_short_circuit(
                 let r_over_x = ratio(t.rx[i], element, "rx")?;
                 rows.provenance.at_row[row].push(element);
                 feeds.push(Feed {
+                    element,
                     row,
                     z: with_ratio(sn / (locked * rated_mva), r_over_x),
                     for_peak: None,
@@ -363,11 +376,19 @@ pub fn compile_short_circuit(
             // Z_WD = sqrt(2) kappa_WD Un / (sqrt(3) i_WDmax) (equation 28)
             Some("async_doubly_fed") => {
                 let kappa = needed(t.kappa[i], element, "kappa")?;
+                if !(1.0..=2.0).contains(&kappa) {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "kappa",
+                        problem: "has to be a factor of the peak current, between 1 and 2",
+                    });
+                }
                 let highest = needed(t.max_ik_ka[i], element, "max_ik_ka")?;
                 let r_over_x = ratio(t.rx[i], element, "rx")?;
                 let z_ohm = 2.0_f64.sqrt() * kappa * vn / (3.0_f64.sqrt() * highest);
                 rows.provenance.at_row[row].push(element);
                 feeds.push(Feed {
+                    element,
                     row,
                     z: with_ratio(z_ohm * sn / (vn * vn), r_over_x),
                     for_peak: None,
@@ -383,6 +404,15 @@ pub fn compile_short_circuit(
                 let rated_mva = needed(t.sn_mva[i], element, "sn_mva")?;
                 let k = ratio(t.k[i], element, "k")?;
                 rows.provenance.at_row[row].push(element);
+                // beyond 1e100 p.u. the results would not be finite
+                let current = rated_mva / sn * k;
+                if current.is_nan() || current >= 1e100 {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "k",
+                        problem: "gives a current that is not usable",
+                    });
+                }
                 current_sources.push(CurrentSource {
                     row,
                     magnitude: rated_mva / sn * k,
@@ -446,11 +476,14 @@ pub fn compile_short_circuit(
         ]);
     }
     for feed in &feeds {
-        if feed.z == Complex64::ZERO {
-            return Err(CompileError::ZeroImpedance {
-                element: *rows.provenance.at_row[feed.row]
-                    .first()
-                    .expect("a feed is recorded at its row"),
+        // values so large or so small that the impedance is none
+        let usable = |z: Complex64| z.re.is_finite() && z.im.is_finite() && z != Complex64::ZERO;
+        let scaled_z = at_equivalent_frequency(feed.for_peak.unwrap_or(feed.z));
+        if !(usable(feed.z) && usable(feed.z.inv()) && usable(scaled_z) && usable(scaled_z.inv())) {
+            return Err(CompileError::BadValue {
+                element: feed.element,
+                column: "bus",
+                problem: "has a source whose short-circuit data give no usable impedance: check its rated values",
             });
         }
         triplets.push((feed.row, feed.row, feed.z.inv()));
@@ -602,6 +635,64 @@ fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
     ((2.0 * x).exp() - 1.0) / x
 }
 
+/// The columns of `res_line_sc`.
+fn line_columns(currents: &Currents) -> Vec<&'static str> {
+    let mut columns = vec![
+        "ikss_ka",
+        "ikss_from_ka",
+        "ikss_from_degree",
+        "ikss_to_ka",
+        "ikss_to_degree",
+        "p_from_mw",
+        "q_from_mvar",
+        "p_to_mw",
+        "q_to_mvar",
+        "vm_from_pu",
+        "va_from_degree",
+        "vm_to_pu",
+        "va_to_degree",
+    ];
+    if currents.peak {
+        columns.push("ip_ka");
+    }
+    if currents.thermal_s.is_some() {
+        columns.push("ith_ka");
+    }
+    columns
+}
+
+const TRAFO_COLUMNS: [&str; 12] = [
+    "ikss_hv_ka",
+    "ikss_hv_degree",
+    "ikss_lv_ka",
+    "ikss_lv_degree",
+    "p_hv_mw",
+    "q_hv_mvar",
+    "p_lv_mw",
+    "q_lv_mvar",
+    "vm_hv_pu",
+    "va_hv_degree",
+    "vm_lv_pu",
+    "va_lv_degree",
+];
+
+const TRAFO3W_COLUMNS: [&str; 3] = ["ikss_hv_ka", "ikss_mv_ka", "ikss_lv_ka"];
+
+impl BranchResults {
+    /// The tables of a fault at a bus that has no voltage: nothing flows
+    /// that could be written, every row is NaN.
+    pub fn without_fault(net: &Network, currents: &Currents) -> Self {
+        let table = |name, index: &[i64], columns: &[&'static str]| {
+            crate::ResultTable::with_columns(name, index, columns)
+        };
+        Self {
+            lines: table("res_line_sc", &net.lines.index, &line_columns(currents)),
+            trafos: table("res_trafo_sc", &net.trafos.index, &TRAFO_COLUMNS),
+            trafo3ws: table("res_trafo3w_sc", &net.trafo3ws.index, &TRAFO3W_COLUMNS),
+        }
+    }
+}
+
 /// A fault at one row, with what is needed for the currents in the branches.
 #[derive(Debug, Clone, Copy)]
 pub struct BranchFault<'a> {
@@ -651,12 +742,27 @@ impl ShortCircuit {
     ///
     /// A branch that is not part of the network that was solved (out of
     /// service, open at both ends, in a part without supply) holds NaN.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `transfer` or `source_voltages` of the fault do not have
+    /// one entry per row of the problem.
     pub fn branch_results(
         &self,
         net: &Network,
         fault: &BranchFault<'_>,
         currents: &Currents,
     ) -> BranchResults {
+        assert_eq!(
+            fault.transfer.len(),
+            self.problem.n_bus(),
+            "one entry per row"
+        );
+        assert_eq!(
+            fault.source_voltages.len(),
+            self.problem.n_bus(),
+            "one entry per row"
+        );
         let sn = net.sn_mva;
         let sqrt3 = 3.0_f64.sqrt();
         let n = self.problem.n_bus();
@@ -698,27 +804,7 @@ impl ShortCircuit {
         let ka = |row: usize| sn / (sqrt3 * self.vn_kv[row]);
         let degrees = |z: Complex64| z.arg().to_degrees();
 
-        let mut line_columns = vec![
-            "ikss_ka",
-            "ikss_from_ka",
-            "ikss_from_degree",
-            "ikss_to_ka",
-            "ikss_to_degree",
-            "p_from_mw",
-            "q_from_mvar",
-            "p_to_mw",
-            "q_to_mvar",
-            "vm_from_pu",
-            "va_from_degree",
-            "vm_to_pu",
-            "va_to_degree",
-        ];
-        if currents.peak {
-            line_columns.push("ip_ka");
-        }
-        if m.is_some() {
-            line_columns.push("ith_ka");
-        }
+        let line_columns = line_columns(currents);
         // currents, then powers and voltages, of the two ends
         let two_ends = |branch: &Branch| {
             let (i1, i2, rows) = ends(branch);
@@ -763,22 +849,8 @@ impl ShortCircuit {
             lines.set(i, &values);
         }
 
-        let trafo_columns = [
-            "ikss_hv_ka",
-            "ikss_hv_degree",
-            "ikss_lv_ka",
-            "ikss_lv_degree",
-            "p_hv_mw",
-            "q_hv_mvar",
-            "p_lv_mw",
-            "q_lv_mvar",
-            "vm_hv_pu",
-            "va_hv_degree",
-            "vm_lv_pu",
-            "va_lv_degree",
-        ];
         let mut trafos =
-            crate::ResultTable::with_columns("res_trafo_sc", &net.trafos.index, &trafo_columns);
+            crate::ResultTable::with_columns("res_trafo_sc", &net.trafos.index, &TRAFO_COLUMNS);
         for i in 0..net.trafos.len() {
             let element = ElementRef::new(Kind::Trafo, net.trafos.index[i]);
             let Some(&k) = position.get(&element) else {
@@ -790,13 +862,14 @@ impl ShortCircuit {
         let mut trafo3ws = crate::ResultTable::with_columns(
             "res_trafo3w_sc",
             &net.trafo3ws.index,
-            &["ikss_hv_ka", "ikss_mv_ka", "ikss_lv_ka"],
+            &TRAFO3W_COLUMNS,
         );
         for i in 0..net.trafo3ws.len() {
             let Some(parts) = self.trafo3w_parts[i] else {
                 continue;
             };
-            let mut values = [0.0; 3];
+            // a side at a bus out of service is not part of the network
+            let mut values = [f64::NAN; 3];
             for (side, part) in parts.iter().enumerate() {
                 let Some(k) = *part else { continue };
                 let (i1, i2, rows) = ends(&self.branches[k]);

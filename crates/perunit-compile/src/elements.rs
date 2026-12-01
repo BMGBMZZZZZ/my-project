@@ -147,7 +147,15 @@ pub(crate) fn line(
         parameters.g_us_per_km = 0.0;
         if !fault.maximum {
             let end = finite(lines.endtemp_degree[i], element, "endtemp_degree")?;
-            parameters.r_ohm_per_km *= 1.0 + 0.004 * (end - 20.0);
+            let factor = 1.0 + 0.004 * (end - 20.0);
+            if !(factor.is_finite() && factor > 0.0) {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: "endtemp_degree",
+                    problem: "is not a temperature a conductor can have",
+                });
+            }
+            parameters.r_ohm_per_km *= factor;
         }
     }
     let setting = LineSetting {
@@ -231,37 +239,47 @@ pub(crate) fn trafo(
     } else {
         None
     };
-    let (first, first_values) = tap_changer(
-        element,
-        ["tap_side", "tap_changer_type"],
-        TapColumns {
-            kind: t.tap_changer_type[i].as_deref(),
-            side: t.tap_side[i].as_deref(),
-            pos: t.tap_pos[i],
-            neutral: t.tap_neutral[i],
-            step_percent: t.tap_step_percent[i],
-            step_degree: t.tap_step_degree[i],
-        },
-        tabulated.map(|row| {
-            (
-                rows.net.trafo_characteristics.voltage_ratio[row],
-                rows.net.trafo_characteristics.angle_deg[row],
-            )
-        }),
-    )?;
-    let (second, second_values) = tap_changer(
-        element,
-        ["tap2_side", "tap2_changer_type"],
-        TapColumns {
-            kind: t.tap2_changer_type[i].as_deref(),
-            side: t.tap2_side[i].as_deref(),
-            pos: t.tap2_pos[i],
-            neutral: t.tap2_neutral[i],
-            step_percent: t.tap2_step_percent[i],
-            step_degree: t.tap2_step_degree[i],
-        },
-        None,
-    )?;
+    // For a fault the tap changers are not read at all.
+    let (first, first_values) = if rows.fault.is_some() {
+        (None, TapParameters::none())
+    } else {
+        tap_changer(
+            element,
+            ["tap_side", "tap_changer_type"],
+            TapColumns {
+                kind: t.tap_changer_type[i].as_deref(),
+                side: t.tap_side[i].as_deref(),
+                pos: t.tap_pos[i],
+                neutral: t.tap_neutral[i],
+                step_percent: t.tap_step_percent[i],
+                step_degree: t.tap_step_degree[i],
+            },
+            tabulated.map(|row| {
+                (
+                    rows.net.trafo_characteristics.voltage_ratio[row],
+                    rows.net.trafo_characteristics.angle_deg[row],
+                )
+            }),
+        )?
+    };
+    // For a fault the tap changers are not read at all.
+    let (second, second_values) = if rows.fault.is_some() {
+        (None, TapParameters::none())
+    } else {
+        tap_changer(
+            element,
+            ["tap2_side", "tap2_changer_type"],
+            TapColumns {
+                kind: t.tap2_changer_type[i].as_deref(),
+                side: t.tap2_side[i].as_deref(),
+                pos: t.tap2_pos[i],
+                neutral: t.tap2_neutral[i],
+                step_percent: t.tap2_step_percent[i],
+                step_degree: t.tap2_step_degree[i],
+            },
+            None,
+        )?
+    };
     let from_table = |own: f64, column: &[f64]| match tabulated {
         Some(row) if column[row].is_finite() => column[row],
         _ => own,
@@ -960,7 +978,11 @@ pub(crate) fn trafo3w(
         None
     };
     let away = t.tap_pos[i].is_finite() && t.tap_pos[i] != t.tap_neutral[i];
-    if t.tap_at_star_point[i] && winding.is_some() && (away || tabulated.is_some()) {
+    if rows.fault.is_none()
+        && t.tap_at_star_point[i]
+        && winding.is_some()
+        && (away || tabulated.is_some())
+    {
         return Err(CompileError::Unsupported {
             element,
             what: "a tap changer at the star point (tap_at_star_point)",
@@ -968,24 +990,29 @@ pub(crate) fn trafo3w(
     }
     // At the terminal: towards the high-voltage bus on the first branch,
     // towards the other bus on the second and third.
-    let (tap, tap_values) = tap_changer(
-        element,
-        ["tap_side", "tap_changer_type"],
-        TapColumns {
-            kind: t.tap_changer_type[i].as_deref(),
-            side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
-            pos: t.tap_pos[i],
-            neutral: t.tap_neutral[i],
-            step_percent: t.tap_step_percent[i],
-            step_degree: t.tap_step_degree[i],
-        },
-        tabulated.map(|row| {
-            (
-                rows.net.trafo_characteristics.voltage_ratio[row],
-                rows.net.trafo_characteristics.angle_deg[row],
-            )
-        }),
-    )?;
+    // For a fault the tap changers are not read at all.
+    let (tap, tap_values) = if rows.fault.is_some() {
+        (None, TapParameters::none())
+    } else {
+        tap_changer(
+            element,
+            ["tap_side", "tap_changer_type"],
+            TapColumns {
+                kind: t.tap_changer_type[i].as_deref(),
+                side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
+                pos: t.tap_pos[i],
+                neutral: t.tap_neutral[i],
+                step_percent: t.tap_step_percent[i],
+                step_degree: t.tap_step_degree[i],
+            },
+            tabulated.map(|row| {
+                (
+                    rows.net.trafo_characteristics.voltage_ratio[row],
+                    rows.net.trafo_characteristics.angle_deg[row],
+                )
+            }),
+        )?
+    };
     let tap = winding.zip(tap);
     let from_table = |own: f64, column: &[f64]| match tabulated {
         Some(row) if column[row].is_finite() => column[row],
