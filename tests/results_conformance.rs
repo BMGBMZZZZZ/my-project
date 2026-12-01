@@ -3,20 +3,22 @@
 
 #![cfg(any(feature = "faer", feature = "klu"))]
 
-use perunit::compile::{compile, results};
+use perunit::compile::{CompileOptions, compile_with, results};
 use perunit::io::pandapower::read_file;
 use perunit::solve::dc::solve_dc;
 use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonOptions, NewtonSolver};
 use perunit_testkit::{load_result_tables, reference_dir};
 
-const CASES: [&str; 6] = [
+const CASES: [&str; 8] = [
     "case9",
     "case14",
     "case30",
     "case118",
     "case300",
     "case1354pegase",
+    "mv_oberrhein",
+    "example_multivoltage",
 ];
 
 /// The stopping rule the reference was generated with.
@@ -31,7 +33,7 @@ fn largest_differences() -> Vec<(String, f64, String)> {
     let mut worst: Vec<(String, f64, String)> = Vec::new();
     for case in CASES {
         let (net, _) = read_file(reference_dir().join(case).join("net.json")).unwrap();
-        let mut compiled = compile(&net).unwrap();
+        let mut compiled = compile_with(&net, &CompileOptions::pandapower()).unwrap();
         let angles = solve_dc::<DefaultLu>(&compiled.dc_problem().unwrap()).unwrap();
         compiled.set_start_angles(&angles);
         let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem).unwrap();
@@ -88,7 +90,8 @@ fn result_tables_are_pandapowers() {
     let worst = largest_differences();
     assert_eq!(
         worst.len(),
-        4 + 2 + 4 + 14 + 2 + 2 + 3 + 13,
+        // every table but res_ward, which no reference case has rows of
+        4 + 2 + 4 + 14 + 2 + 2 + 3 + 13 + 6 + 20 + 8 + 5,
         "every column of every table was compared"
     );
     for (column, difference, case) in &worst {

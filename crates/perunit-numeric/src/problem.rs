@@ -37,6 +37,11 @@ pub struct PfProblem {
     /// Start voltages, per-unit. These also carry the setpoints: magnitude and
     /// angle are held at reference buses, the magnitude is held at PV buses.
     pub v_start: Vec<Complex64>,
+    /// Scheduled injection that grows with the voltage magnitude, per-unit:
+    /// bus `k` injects `i_sched[k] * |V[k]|` on top of `s_sched[k]`. This is
+    /// the constant-current share of voltage-dependent loads (the
+    /// constant-impedance share is in `ybus`). Empty if there is none.
+    pub i_sched: Vec<Complex64>,
 }
 
 /// Why a [`PfProblem`] is not well formed.
@@ -138,6 +143,20 @@ impl PfProblem {
                 });
             }
         }
+        if !self.i_sched.is_empty() && self.i_sched.len() != n {
+            return Err(ProblemError::LengthMismatch {
+                field: "i_sched",
+                expected: n,
+                found: self.i_sched.len(),
+            });
+        }
+        if self
+            .i_sched
+            .iter()
+            .any(|s| !(s.re.is_finite() && s.im.is_finite()))
+        {
+            return Err(ProblemError::NonFiniteValue { field: "i_sched" });
+        }
         if !self.bus_types.contains(&BusType::Ref) {
             return Err(ProblemError::NoReferenceBus);
         }
@@ -175,6 +194,7 @@ mod tests {
             bus_types: vec![BusType::Ref, BusType::Pq],
             s_sched: vec![Complex64::ZERO, Complex64::new(-0.5, -0.2)],
             v_start: vec![Complex64::ONE; 2],
+            i_sched: Vec::new(),
         }
     }
 

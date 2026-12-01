@@ -12,6 +12,8 @@ a later decision supersedes an earlier one and says so.
 | [0003](0003-conformance-strategy.md) | Conformance against pandapower at three levels | Accepted |
 | [0004](0004-model-data-layout.md) | Data layout of the model layer: struct-of-arrays tables that mirror pandapower's | Accepted |
 | [0005](0005-numeric-contract-v1.md) | Numeric contract, version 1: what the compile and the solve layer share | Accepted |
+| [0006](0006-generic-element-models.md) | Element models are written once, over any number type, so that they can be differentiated | Accepted |
+| [0007](0007-signature-features.md) | Signature features: diagnostics and sensitivities | Accepted |
 
 To add one: copy [`0000-template.md`](0000-template.md), take the next number,
 open a pull request. Decisions that change one of the fixed rules of the

@@ -6,12 +6,17 @@ gradients next.
 
 English | [简体中文](README.zh-CN.md)
 
-> **Status: pre-alpha, milestones M0 and M1 of 5 done.** `perunit.runpp(net)` runs
-> an AC power flow on a pandapower network and writes pandapower's result
-> tables, for networks of lines, two-winding transformers, loads, static
-> generators, generators, external grids and shunts. It is checked against pandapower on every commit.
-> Switches, more than one island and three-winding transformers are the next
-> milestone. Nothing is published on crates.io or PyPI yet.
+> **Status: pre-alpha, milestones M0 and M1 of 5 done, M2 reviewed and awaiting the project lead.**
+> `perunit.runpp(net)` runs an AC power flow on a pandapower network and
+> writes pandapower's result tables, for networks of switches, lines,
+> two- and three-winding transformers, impedances, voltage-dependent loads,
+> static generators, storages, motors, generators, external grids, DC lines,
+> shunts and ward equivalents. It is checked against pandapower on every
+> commit; in pandapower's readings 56 of the 57 networks of its library that
+> were tried give pandapower's results, and the last is one neither
+> solves. Reactive limits of generators can be enforced; `perunit.rundcpp`
+> runs a DC power flow; the fast-decoupled method is an option. Nothing
+> is published on crates.io or PyPI yet.
 
 <!-- First-screen slots, to be filled when there is something true to show:
      demo recording (`pu.runpp(net)` on a pandapower network: possible since M1),
@@ -24,14 +29,22 @@ import pandapower.networks as pn
 import perunit as pu
 
 net = pn.case118()
-pu.runpp(net)        # fills net.res_bus, net.res_line, ... like pandapower.runpp
+pu.runpp(net)        # fills net.res_bus, net.res_line, ... as pandapower.runpp does
 ```
 
-On six standard cases from 9 to 1 354 buses every column of every result
-table equals pandapower's; the largest difference is 3e-9
-([M1 report](docs/reports/M1.md)). What `runpp` does not model yet it refuses
+Two things perunit reads differently from pandapower by default, because
+pandapower's reading is not the physical one: a negative `i0_percent` of a
+transformer (a capacitance; pandapower drops the sign) and
+voltage-dependent loads (each load its own shares; pandapower averages
+per bus). case118 has such transformers, so the call above gives other
+voltages than pandapower's, by up to 0.014 p.u. With
+`negative_i0="pandapower", voltage_dependent_loads="pandapower"` every
+column of every result table equals pandapower's on 56 of 57 networks of
+its library, the largest difference being 8e-8
+([M2 report](docs/reports/M2.md), which also lists where the two still
+differ). What `runpp` does not model yet it refuses
 by name instead of leaving out: `NetworkError: the network has elements that
-perunit does not model yet: switch (322 rows)`, `load[3].p_mw has no usable
+perunit does not model yet: svc (1 row)`, `load[3].p_mw has no usable
 value`, `line[5] has no series reactance, which a DC start divides by`.
 
 Below that sits the solver kernel, at the level of pandapower's internal
@@ -151,7 +164,7 @@ login).
 |---|---|---|
 | M0 | Foundation: repository, CI, conformance and benchmark framework | done ([report](docs/reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | done ([report](docs/reports/M1.md)) |
-| M2 | Real networks: switches, islands, fast-decoupled and DC | |
+| M2 | Real networks: switches, islands, fast-decoupled and DC | work done, not yet reviewed ([report](docs/reports/M2.md)) |
 | M3 | Batch engine: time series, N-1, scenarios | |
 | M4 | Signature features | |
 | M5 | Release: PyPI, docs site, tutorials | |

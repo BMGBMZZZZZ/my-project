@@ -1,0 +1,480 @@
+//! From buses, switches and what is in service to the rows of the problem.
+//!
+//! The rules are pandapower's:
+//!
+//! - Buses joined by closed bus-bus switches are one row.
+//! - An open switch between a bus and a line or a transformer leaves that
+//!   end open: the branch stays, energised from its other end, and the open
+//!   end gets a row of its own. Open at both ends, it is out.
+//! - A line between a bus in service and one out of service stays in the
+//!   same way; a transformer in that position is out.
+//! - What no branch joins to a reference bus is not supplied and takes no
+//!   part: its buses have no voltage, its elements no power.
+
+use std::collections::{HashMap, HashSet};
+
+use perunit_model::{ElementRef, Kind, Network, Table};
+
+use crate::{CompileError, Dropped};
+
+/// The two ends of a line or a transformer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub(crate) struct Ends {
+    /// The row at the from-side (high-voltage side) and at the to-side, for
+    /// an end that has one. A branch that is part of the problem has both.
+    pub rows: [Option<usize>; 2],
+    /// Whether the branch is part of the problem.
+    pub kept: bool,
+    /// Why not, if not.
+    pub dropped: Option<Dropped>,
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct Topology {
+    /// The row of every bus that takes part. Buses joined by closed
+    /// switches share a row.
+    pub row_of_bus: HashMap<i64, usize>,
+    /// A bus behind every row: for a row of buses, the first of them in
+    /// table order; for an open end, the bus that end is at.
+    pub bus_of_row: Vec<i64>,
+    /// Number of rows that are not buses: open ends of branches, star
+    /// points of three-winding transformers, the voltage sources of
+    /// extended wards. They are the last rows.
+    pub internal_rows: usize,
+    /// Buses in service that are not supplied.
+    pub unsupplied: HashSet<i64>,
+    /// The ends of every line and of every transformer, by table position.
+    pub lines: Vec<Ends>,
+    pub trafos: Vec<Ends>,
+    pub impedances: Vec<Ends>,
+    /// For every closed switch with an impedance that takes part: the rows
+    /// of its two buses.
+    pub switches: Vec<Option<(usize, usize)>>,
+    /// For every three-winding transformer that takes part: the rows of its
+    /// three buses, for those that are in service, and of its star point.
+    /// Otherwise why it does not.
+    pub trafo3ws: Vec<Result<Star, Dropped>>,
+    /// For every extended ward that takes part: the rows of its bus and of
+    /// its voltage source.
+    pub xwards: Vec<Result<[usize; 2], Dropped>>,
+}
+
+/// A three-winding transformer that takes part: the rows of its three
+/// sides, for those whose bus is in service, and the row of its star point.
+pub(crate) type Star = ([Option<usize>; 3], usize);
+
+/// An element with a node of its own, before rows are assigned: the nodes of
+/// its buses that are in service, and its own.
+type WithNode = (Vec<Option<usize>>, usize);
+
+/// A branch before rows are assigned: the node at either end, and why the
+/// branch takes no part, if it does not.
+type Placed = ([Option<usize>; 2], Option<Dropped>);
+
+/// A node before rows are assigned: a group of buses or an open end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum End {
+    Group(usize),
+    /// Open: by a switch, or (lines only) because the bus is out of service.
+    Open,
+    /// The bus is out of service and the branch does not stay.
+    Gone,
+}
+
+struct UnionFind(Vec<usize>);
+
+impl UnionFind {
+    fn find(&mut self, mut x: usize) -> usize {
+        while self.0[x] != x {
+            self.0[x] = self.0[self.0[x]];
+            x = self.0[x];
+        }
+        x
+    }
+
+    fn union(&mut self, a: usize, b: usize) {
+        let (a, b) = (self.find(a), self.find(b));
+        // the smaller position stays the root, so that a group is named
+        // after its first bus in table order
+        self.0[a.max(b)] = a.min(b);
+    }
+}
+
+pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
+    let buses = &net.buses;
+    let position_of: HashMap<i64, usize> = buses
+        .index
+        .iter()
+        .enumerate()
+        .map(|(position, &bus)| (bus, position))
+        .collect();
+    let position = |element: ElementRef, column: &'static str, bus: i64| {
+        position_of
+            .get(&bus)
+            .copied()
+            .ok_or(CompileError::MissingBus {
+                element,
+                column,
+                bus,
+            })
+    };
+
+    // Closed bus-bus switches join buses; open switches at branch ends are noted.
+    let mut groups = UnionFind((0..buses.len()).collect());
+    let mut open_at: HashSet<(&'static str, i64, i64)> = HashSet::new(); // (kind, element, bus)
+    let mut with_impedance: Vec<(usize, usize, usize)> = Vec::new(); // (switch, position of either bus)
+    let ends_of = |index: &[i64], from: &[i64], to: &[i64]| -> HashMap<i64, [i64; 2]> {
+        (0..index.len())
+            .map(|i| (index[i], [from[i], to[i]]))
+            .collect()
+    };
+    let ends_of_lines = ends_of(&net.lines.index, &net.lines.from_bus, &net.lines.to_bus);
+    let ends_of_trafos = ends_of(&net.trafos.index, &net.trafos.hv_bus, &net.trafos.lv_bus);
+    let switches = &net.switches;
+    for i in 0..switches.len() {
+        let element = ElementRef::new(Kind::Switch, switches.index[i]);
+        let at = position(element, "bus", switches.bus[i])?;
+        let closed = switches.closed[i];
+        match switches.et[i].as_deref() {
+            Some("b") => {
+                let other = position(element, "element", switches.element[i])?;
+                // With an impedance the switch is a branch between its
+                // buses; without one it joins them.
+                if closed && switches.z_ohm[i] > 0.0 {
+                    with_impedance.push((i, at, other));
+                } else if closed && buses.in_service[at] && buses.in_service[other] {
+                    if buses.vn_kv[at] != buses.vn_kv[other] {
+                        return Err(CompileError::BadValue {
+                            element,
+                            column: "element",
+                            problem: "joins two buses of different nominal voltage",
+                        });
+                    }
+                    groups.union(at, other);
+                }
+            }
+            Some(kind @ ("l" | "t")) => {
+                // A switch that refers to no branch, or sits at a bus that
+                // is not an end of its branch, would otherwise do nothing.
+                let (kind, ends) = if kind == "l" {
+                    ("l", ends_of_lines.get(&switches.element[i]))
+                } else {
+                    ("t", ends_of_trafos.get(&switches.element[i]))
+                };
+                let Some(ends) = ends else {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "element",
+                        problem: if kind == "l" {
+                            "is not the index of a line"
+                        } else {
+                            "is not the index of a transformer"
+                        },
+                    });
+                };
+                if !ends.contains(&switches.bus[i]) {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "bus",
+                        problem: "is not a bus of the line or transformer the switch belongs to",
+                    });
+                }
+                if !closed {
+                    open_at.insert((kind, switches.element[i], switches.bus[i]));
+                }
+            }
+            Some("t3") => {
+                return Err(CompileError::Unsupported {
+                    element,
+                    what: "a three-winding transformer (et \"t3\")",
+                });
+            }
+            _ => {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: "et",
+                    problem: "has to be \"b\", \"l\", \"t\" or \"t3\"",
+                });
+            }
+        }
+    }
+
+    // Nodes: one per group of buses in service, then one per open end.
+    let mut node_of_position: Vec<Option<usize>> = vec![None; buses.len()];
+    let mut first_bus_of_node: Vec<i64> = Vec::new();
+    for p in 0..buses.len() {
+        if !buses.in_service[p] {
+            continue;
+        }
+        let root = groups.find(p);
+        let node = match node_of_position[root] {
+            Some(node) => node,
+            None => {
+                first_bus_of_node.push(buses.index[root]);
+                first_bus_of_node.len() - 1
+            }
+        };
+        node_of_position[root] = Some(node);
+        node_of_position[p] = Some(node);
+    }
+    let n_groups = first_bus_of_node.len();
+
+    let mut edges: Vec<(usize, usize)> = Vec::new();
+    let mut branches = |kind: Kind,
+                        letter: &'static str,
+                        index: &[i64],
+                        from: &[i64],
+                        to: &[i64],
+                        in_service: &[bool],
+                        columns: [&'static str; 2],
+                        stays_at_a_bus_out_of_service: bool|
+     -> Result<Vec<Placed>, CompileError> {
+        let mut out = Vec::with_capacity(index.len());
+        for i in 0..index.len() {
+            let element = ElementRef::new(kind, index[i]);
+            let mut ends = [End::Gone; 2];
+            for (side, bus) in [from[i], to[i]].into_iter().enumerate() {
+                let p = position(element, columns[side], bus)?;
+                ends[side] = if open_at.contains(&(letter, index[i], bus)) {
+                    End::Open
+                } else {
+                    match node_of_position[p] {
+                        Some(node) => End::Group(node),
+                        None if stays_at_a_bus_out_of_service => End::Open,
+                        None => End::Gone,
+                    }
+                };
+            }
+            let dropped = if !in_service[i] {
+                Some(Dropped::OutOfService)
+            } else if ends.contains(&End::Gone) {
+                Some(Dropped::BusOutOfService)
+            } else if ends == [End::Open; 2] {
+                // open at both ends, by switches or by buses out of service
+                let by_switch = open_at.contains(&(letter, index[i], from[i]))
+                    || open_at.contains(&(letter, index[i], to[i]));
+                Some(if by_switch {
+                    Dropped::Open
+                } else {
+                    Dropped::BusOutOfService
+                })
+            } else {
+                None
+            };
+            // An end that is a bus keeps its node; an open end gets one only
+            // if the branch stays.
+            let mut nodes = [None; 2];
+            for side in 0..2 {
+                nodes[side] = match ends[side] {
+                    End::Group(node) => Some(node),
+                    End::Open if dropped.is_none() => {
+                        first_bus_of_node.push([from[i], to[i]][side]);
+                        Some(first_bus_of_node.len() - 1)
+                    }
+                    _ => None,
+                };
+            }
+            if dropped.is_none() {
+                edges.push((nodes[0].expect("an end"), nodes[1].expect("an end")));
+            }
+            out.push((nodes, dropped));
+        }
+        Ok(out)
+    };
+    let lines = branches(
+        Kind::Line,
+        "l",
+        &net.lines.index,
+        &net.lines.from_bus,
+        &net.lines.to_bus,
+        &net.lines.in_service,
+        ["from_bus", "to_bus"],
+        true,
+    )?;
+    let trafos = branches(
+        Kind::Trafo,
+        "t",
+        &net.trafos.index,
+        &net.trafos.hv_bus,
+        &net.trafos.lv_bus,
+        &net.trafos.in_service,
+        ["hv_bus", "lv_bus"],
+        false,
+    )?;
+    let impedances = branches(
+        Kind::Impedance,
+        "i",
+        &net.impedances.index,
+        &net.impedances.from_bus,
+        &net.impedances.to_bus,
+        &net.impedances.in_service,
+        ["from_bus", "to_bus"],
+        false,
+    )?;
+
+    // Elements with a node of their own: the star point of a three-winding
+    // transformer, the voltage source of an extended ward.
+    let mut with_node = |element: ElementRef,
+                         buses: &[(&'static str, i64)],
+                         in_service: bool|
+     -> Result<Result<WithNode, Dropped>, CompileError> {
+        let mut nodes = Vec::with_capacity(buses.len());
+        for &(column, bus) in buses {
+            nodes.push(node_of_position[position(element, column, bus)?]);
+        }
+        if !in_service {
+            return Ok(Err(Dropped::OutOfService));
+        }
+        // A side at a bus out of service is left out; the others stay.
+        if nodes.iter().all(Option::is_none) {
+            return Ok(Err(Dropped::BusOutOfService));
+        }
+        first_bus_of_node.push(buses[0].1);
+        let own = first_bus_of_node.len() - 1;
+        for &node in nodes.iter().flatten() {
+            edges.push((node, own));
+        }
+        Ok(Ok((nodes, own)))
+    };
+    let mut trafo3ws = Vec::with_capacity(net.trafo3ws.len());
+    for i in 0..net.trafo3ws.len() {
+        let t = &net.trafo3ws;
+        trafo3ws.push(with_node(
+            ElementRef::new(Kind::Trafo3w, t.index[i]),
+            &[
+                ("hv_bus", t.hv_bus[i]),
+                ("mv_bus", t.mv_bus[i]),
+                ("lv_bus", t.lv_bus[i]),
+            ],
+            t.in_service[i],
+        )?);
+    }
+    let mut xwards = Vec::with_capacity(net.xwards.len());
+    for i in 0..net.xwards.len() {
+        xwards.push(with_node(
+            ElementRef::new(Kind::Xward, net.xwards.index[i]),
+            &[("bus", net.xwards.bus[i])],
+            net.xwards.in_service[i],
+        )?);
+    }
+    // Closed switches with an impedance, between buses in service.
+    let mut switch_nodes = vec![None; net.switches.len()];
+    for (i, at, other) in with_impedance {
+        if let (Some(a), Some(b)) = (node_of_position[at], node_of_position[other]) {
+            edges.push((a, b));
+            switch_nodes[i] = Some((a, b));
+        }
+    }
+    let n_nodes = first_bus_of_node.len();
+
+    // What is joined to a reference: an external grid or a slack generator in service.
+    let mut reached = vec![false; n_nodes];
+    let mut reference = |element: ElementRef, bus: i64| -> Result<(), CompileError> {
+        if let Some(node) = node_of_position[position(element, "bus", bus)?] {
+            reached[node] = true;
+        }
+        Ok(())
+    };
+    for i in 0..net.ext_grids.len() {
+        if net.ext_grids.in_service[i] {
+            reference(
+                ElementRef::new(Kind::ExtGrid, net.ext_grids.index[i]),
+                net.ext_grids.bus[i],
+            )?;
+        }
+    }
+    for i in 0..net.gens.len() {
+        if net.gens.in_service[i] && net.gens.slack[i] {
+            reference(
+                ElementRef::new(Kind::Gen, net.gens.index[i]),
+                net.gens.bus[i],
+            )?;
+        }
+    }
+    let mut neighbours = vec![Vec::new(); n_nodes];
+    for &(a, b) in &edges {
+        neighbours[a].push(b);
+        neighbours[b].push(a);
+    }
+    let mut queue: Vec<usize> = (0..n_nodes).filter(|&node| reached[node]).collect();
+    while let Some(node) = queue.pop() {
+        for &next in &neighbours[node] {
+            if !reached[next] {
+                reached[next] = true;
+                queue.push(next);
+            }
+        }
+    }
+
+    // Rows: the nodes that are supplied, groups first.
+    let mut row_of_node = vec![None; n_nodes];
+    let mut out = Topology::default();
+    for node in 0..n_nodes {
+        if reached[node] {
+            row_of_node[node] = Some(out.bus_of_row.len());
+            out.bus_of_row.push(first_bus_of_node[node]);
+            if node >= n_groups {
+                out.internal_rows += 1;
+            }
+        }
+    }
+    for p in 0..buses.len() {
+        if let Some(node) = node_of_position[p] {
+            match row_of_node[node] {
+                Some(row) => {
+                    out.row_of_bus.insert(buses.index[p], row);
+                }
+                None => {
+                    out.unsupplied.insert(buses.index[p]);
+                }
+            }
+        }
+    }
+    let finish = |branches: Vec<Placed>| -> Vec<Ends> {
+        branches
+            .into_iter()
+            .map(|(nodes, dropped)| {
+                let rows = nodes.map(|node| node.and_then(|node| row_of_node[node]));
+                let kept = dropped.is_none() && rows[0].is_some() && rows[1].is_some();
+                Ends {
+                    rows: if dropped.is_none() && !kept {
+                        [None; 2]
+                    } else {
+                        rows
+                    },
+                    kept,
+                    dropped: dropped.or((!kept).then_some(Dropped::Unsupplied)),
+                }
+            })
+            .collect()
+    };
+    out.switches = switch_nodes
+        .into_iter()
+        .map(|nodes| nodes.and_then(|(a, b)| Some((row_of_node[a]?, row_of_node[b]?))))
+        .collect();
+    out.lines = finish(lines);
+    out.trafos = finish(trafos);
+    out.impedances = finish(impedances);
+    // An element with a node of its own is supplied as a whole or not at all.
+    let rows_of = |placed: Result<WithNode, Dropped>| {
+        let (nodes, own) = placed?;
+        let own = row_of_node[own].ok_or(Dropped::Unsupplied)?;
+        let rows: Vec<Option<usize>> = nodes
+            .into_iter()
+            .map(|node| node.and_then(|node| row_of_node[node]))
+            .collect();
+        Ok::<_, Dropped>((rows, own))
+    };
+    out.trafo3ws = trafo3ws
+        .into_iter()
+        .map(|placed| rows_of(placed).map(|(rows, star)| ([rows[0], rows[1], rows[2]], star)))
+        .collect();
+    out.xwards = xwards
+        .into_iter()
+        .map(|placed| {
+            let (rows, source) = rows_of(placed)?;
+            Ok([rows[0].ok_or(Dropped::BusOutOfService)?, source])
+        })
+        .collect();
+    Ok(out)
+}

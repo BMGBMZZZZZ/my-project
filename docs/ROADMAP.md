@@ -4,10 +4,18 @@ Status as of **2026-11-30**: M0 and M1 are complete and await the project
 lead's review and merge, as does the first prototype of the exploration line.
 Three branches, each building on the one before: `m0-foundation`,
 `exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
-holds only the repository's initial commit. M2 has not started. The M1 code
+holds only the repository's initial commit. **The work of M2 is done** on the
+branch `m2-real-networks` (plan and state [below](#m2-plan-and-state),
+[report](reports/M2.md)); it has been reviewed independently (2026-12-01) and the
+signature features are chosen ([ADR-0007](adr/0007-signature-features.md)). The M1 code
 has been through an independent review; its findings are fixed on
-`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). Next: the
-prototype of direction 4.
+`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). The prototype
+of direction 4 (differentiable power flow) is done on a fourth branch,
+`exp-differentiable`, on top of `m1-power-flow`
+([write-up](../experiments/differentiable/README.md)). Both exploration
+prototypes are written up; their decision is due at the end of M2. The one
+question of direction 4 that could not wait is decided (ADR-0006) and
+carried out on a fifth branch, `m2-generic-elements`.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -18,7 +26,7 @@ at the end of every working session.
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **work done and reviewed, awaiting the project lead** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -75,22 +83,88 @@ Risks known today:
   own data. A MATPOWER reader is checked against MATPOWER's model;
   `experiments/diagnostics/upstream_cases.py` has an independent
   implementation of it.
-- The kernel has no step control. `case11_iwamoto` cannot be solved by it, and
-  a failed iteration cannot be told from a missing solution. A damped Newton
-  variant belongs in M2 at the latest.
+- ~~The kernel has no step control.~~ Since M2 it has, and a continuation
+  in the load level that tells a failed iteration from a missing solution
+  as far as a path can; `case11_iwamoto` stays unsolved, at 99.8 % of its
+  injections.
 - Whatever a diagnosis is to cover has to be in the numeric contract. The
   diagnostics prototype had to withhold its solver evidence wherever
   pandapower models something inside its iteration (voltage-dependent loads,
   SVC, reactive limits); ADR-0005 says for each of these that it is not in
   version 1, and which milestone brings it in.
 
+### M2: plan and state
+
+Acceptance: pandapower's network library as a regression suite
+(`python benches/python/library_sweep.py`): no network different, none
+refused except on purpose.
+
+| # | Work package | State |
+|---|---|---|
+| 0 | Element models generic over the number type ([ADR-0006](adr/0006-generic-element-models.md)) | **done** |
+| 1 | Switches: buses joined by closed bus-bus switches share a row; an open switch at a line or transformer leaves that end open; `res_switch` | **done** |
+| 2 | Islands: what no branch joins to a reference takes no part, as in pandapower (no voltage, no power), instead of an error | **done** |
+| 3 | `mv_oberrhein` at all three conformance levels; the library sweep as a script | **done**: 3e-11 end to end |
+| 4 | Three-winding transformers, impedances, wards and extended wards | **done**: `example_multivoltage` equals pandapower to 7e-9 and is a reference case of the reader and end-to-end levels; a three-winding transformer keeps the sides whose buses are in service, as in pandapower. Refused by name: a tap changer at the star point, a switch at a three-winding transformer |
+| 5 | Storage, motors, DC lines; voltage-dependent loads | **done**. The numeric contract gained the constant-current injection ([ADR-0005, amendment](adr/0005-numeric-contract-v1.md#amendments)). pandapower applies the shares of loads per bus, to everything of constant power there; perunit applies them per load by default and reproduces pandapower with `voltage_dependent_loads="pandapower"` |
+| 6a | Reactive limits (`enforce_q_lims`) | **done**, in the controller layer (`perunit_control::solve_with_reactive_limits`): a voltage-controlled row whose machines would exceed their limits gives up its voltage; the numeric contract did not have to grow. As in pandapower, static generators are held within their limits too, and a row does not take its voltage back. With limits enforced, 54 of 57 library networks equal pandapower (`library_sweep.py --enforce-q-lims`); the other three are ones pandapower does not solve then. Not modelled, refused: capability curves |
+| 6b | Tap changers that shift the angle; a second tap changer; characteristic tables | **done**: `"Ratio"` and `"Symmetrical"` add a voltage per step at the angle `tap_step_degree`, `"Ideal"` turns the angle only; `tap2_*`; `trafo_characteristic_table` for two- and three-winding transformers, `shunt_characteristic_table`. The models stay generic over the number type (ADR-0006). A position without a row in its table is an error that names the element; pandapower then computes with a ratio of 1 and a shift of 1 degree, or stops. Still refused: a tap changer at a star point |
+| 7 | Switches with an impedance (`z_ohm`) | **done**: a closed bus-bus switch with an impedance is a branch, twice as much resistance as reactance, as in pandapower; `res_switch` carries its flows |
+| 8 | Fast-decoupled and DC power flow | **done**. `perunit.rundcpp(net)`: all 57 library networks equal `pandapower.rundcpp` (`library_sweep.py --dc`). `runpp(algorithm="fdxb" or "fdbx")`: a solver in the solve layer steered by two constant matrices the compile layer builds (`DecoupledMatrices` joins the numeric contract); it reaches Newton's result on the reference cases in 9 to 19 iterations, and does not converge on four small networks on which pandapower's does not either (the M2 report lists them; before the review this said two). Reactive limits are enforced with Newton's method only |
+| 9 | A damped Newton step and a continuation in the load level | **done**, with a sober result. `NewtonSolver::solve_damped` halves a step that does not bring the mismatch down; `solve_by_continuation` raises all injections from nothing, each level from the solution before. In Python: `algorithm="nr_damped"`, `init="continuation"`. **The damped iteration solved nothing that the plain one did not** in 48 trials (12 networks, loads scaled, flat starts); it stops where the plain one wanders, which is its use. **The continuation** found the solution of case1888rte from a flat start, where both iterations fail, and for a network without a solution it says how far one was found (`solved up to 46.0 % of the scheduled injections`). `case11_iwamoto` is not solved: the continuation reaches 99.8 % of its injections, which suggests the case has no solution at full load; pandapower's `nr` and `iwamoto_nr` do not solve it either. The level is where this path ends, not a proof that nothing lies beyond |
+| 10 | A MATPOWER reader, checked against MATPOWER's model | **done** (`perunit_io::matpower`, `examples/matpower.rs`). A branch without ratio or shift between buses of one voltage becomes a line; any other becomes an impedance element that holds the branch's four admittances exactly, so that what is compiled is MATPOWER's model. A test compares the admittance matrix of a case written for it with MATPOWER's formulas, entry by entry. On 24 case files of MATPOWER, from 4 to 9 241 buses, the voltages agree with an independent implementation of MATPOWER's model (`experiments/diagnostics/upstream_cases.py`) to 5e-10 p.u. and 7e-8 degrees (a reviewer's own implementation measured 6.2e-8 on case2848rte). Bus types are worked out as MATPOWER's `bustypes` does; a ratio of exactly 1 is no ratio. A file that computes its data with statements (`case33bw`) is refused with the reason. Not read: costs, DC lines (reported). The case files themselves are not in the repository; no Python entry point yet |
+| 11 | `docs/reports/M2.md`; decision on the signature features | **done**: [report](reports/M2.md); directions 2 and 4 chosen ([ADR-0007](adr/0007-signature-features.md)) |
+
+The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
+`pandapower.networks` that returns a balanced network, with the variants
+listed in the script; the seven largest MATPOWER cases are left out for
+time): **56 equal** to 1e-6 in every column of sixteen result tables
+(largest difference 8e-8), **1 that pandapower itself does not solve**
+(`case11_iwamoto`), none refused, none different. The library has few of
+the rarer elements, so each of them is also compared on networks built for
+the purpose (`python/tests/test_runpp.py`).
+
+What the first three packages changed in behaviour: a network with
+unsupplied buses was an error in M1 and is solved now, those buses holding
+NaN; `res_bus` adds up the results of the elements at each bus, so that
+buses joined by a switch each show their own.
+
+Behaviour of pandapower found in M2. The second and third are reproduced;
+for the first the default is the physical reading:
+
+- **Voltage-dependent loads act per bus.** The shares of the loads at a bus
+  are averaged without regard to their size, and the average applies to
+  everything of constant power at the bus: a static generator, a storage or
+  a motor next to such a load follows the voltage with it. The powers
+  pandapower then writes for generators and external grids are those for
+  the demand at rated voltage, so its tables do not add up where such loads
+  sit at a generator's bus. **Decided by the project lead on 2026-11-30:
+  here perunit does not follow pandapower by default.** Each load follows
+  its own shares, nothing else does, and the tables add up
+  (`voltage_dependent_loads="per_load"`, the default);
+  `voltage_dependent_loads="pandapower"` reproduces pandapower and is what
+  the conformance tests use. Not reported upstream.
+- **`res_bus` leaves out the ends of DC lines.**
+- **A DC run leaves the reactive power of an earlier AC run in the result
+  tables.** perunit writes NaN there; this is the one place where its DC
+  tables differ from pandapower's, and only on a network that carries old
+  results.
+- **Where a slack generator shares a bus with external grids**, the split
+  of the active power between them in an AC run depends on the start, as
+  with different slack weights (M1 report): pandapower adds the losses, by
+  weight, to an equal split of the DC result. perunit splits by weight. In a
+  DC run both split equally. The sum is the same.
+- **A three-winding transformer with one bus out of service keeps its other
+  two sides.**
+
 ### Carried over from M1
 
-- Switches, bus fusion, more than one island, `mv_oberrhein` end to end.
-- Voltage-dependent loads, enforced reactive limits, three-winding
-  transformers, phase-shifting tap changers, characteristic tables for tap
-  positions and shunt steps, a second tap changer, `net.user_pf_options`:
-  all refused by name today.
+- ~~Switches, bus fusion, more than one island, `mv_oberrhein` end to end.~~
+  Done in M2, packages 1 to 3.
+- `net.user_pf_options`: refused by name. Everything else of this list
+  (voltage-dependent loads, reactive limits, three-winding transformers,
+  phase-shifting tap changers, characteristic tables, a second tap
+  changer): done in M2.
 - A damped Newton step and a continuation in the load level in the solve
   layer.
 - A MATPOWER reader, checked against MATPOWER's model.
@@ -138,7 +212,7 @@ already exists, can it be shown, can it be built now.
 | 1 | Browser as the lab: drop a pandapower file on a page, compute locally | API | feasibility done: kernel runs in Chromium | tellegen already does in-browser AC power flow with local files; not a differentiator on its own |
 | 2 | Explainable diagnostics: data check-up before solving, localisation of non-convergence, compiler-style and JSON output | model, solve | **prototype done 2026-11-30**: [write-up](../experiments/diagnostics/README.md). On 424 distinct injected faults the first finding names the changed row in 74 % (`pandapower.diagnostic`, scored the same way: 50 %); 93 % against 50 % where `runpp` raises or returns implausible results, 39 % against 51 % where the result looks normal. No message of 248 exceptions raised by `runpp` contains the element. Two earlier runs gave 85 %; an unseen test set and an independent review corrected the rules and the scoring. A candidate for M4, with the claim narrowed to failures that show; asks for provenance in the compile layer from M1 on | pandapower's `diagnostic` runs 22 checks, mostly static or "does it converge if I change X", and is good at values that are invalid on their own; powerio has coded diagnostics for reading and converting files. No open-source solver was found that localises a failed solve and proposes fixes |
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
-| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **second prototype, after M1; approved 2026-11-29** | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
+| 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **prototype done 2026-11-30**: [write-up](../experiments/differentiable/README.md). Gradients with respect to 29 columns of pandapower's tables by one transposed solve; 1 475 of 1 508 comparisons with a reliable finite difference of `pandapower.runpp` agree to 1e-4; 22 ms for all 17 199 parameters of a 1 354-bus network; three uses checked against pandapower. Limits: nothing discrete, no batch, no GPU. The solve layer has what it needs; the compile layer would need element models written generically over the number type | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
 | 6 | Controls inside Newton: reactive limits and regulation (taps, inverter Volt-VAR) in the iteration, not around it | controller | **approved for a prototype 2026-11-29**; needs reactive limits and tap changers to exist first (M2) | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
 
@@ -156,13 +230,33 @@ Taken by the project lead on 2026-11-29:
 
 Taken by the project lead on 2026-11-30:
 
-- The sign of `i0_percent`: perunit reads it as pandapower does by default
-  (the sign is not applied) and offers the capacitive reading as an option
-  ([M1 report](reports/M1.md)).
+- The sign of `i0_percent`: first (2026-11-30) read as pandapower does by
+  default, the capacitive reading as an option ([M1 report](reports/M1.md));
+  **since 2026-12-01 the other way round**: a negative value is a
+  capacitance by default, `negative_i0="pandapower"`
+  (`NoLoadCurrent::Magnitude`) reproduces pandapower. With
+  voltage-dependent loads this makes two places where the default follows
+  the physics; `CompileOptions::pandapower()` sets both to pandapower's
+  reading, and the conformance tests and the library sweep use it.
+- **Signature features** (2026-12-01,
+  [ADR-0007](adr/0007-signature-features.md)): directions 2 (diagnostics)
+  and 4 (sensitivities), for M4, direction 2 first. Direction 6 is not
+  chosen.
+- An independent review of the M2 code before it is merged (2026-12-01):
+  **done** the same day, 39 findings, fixed or listed as differences
+  ([M2 report, Review](reports/M2.md#review)). Decided after it (2026-12-01): a
+  comparison with pandapower on random networks becomes part of the test
+  suite in M3; the differences 9 to 16 of the M2 report stay declared and
+  are not reproduced.
 - The table of pandapower's library networks against the MATPOWER originals
   is not passed on to pandapower's maintainers for now.
 - Order of work: an independent review of the M1 code (done), then the
-  prototype of direction 4 (next).
+  prototype of direction 4 (done).
+- Element models are written once, over any number type, so that they can
+  be differentiated without a second implementation
+  ([ADR-0006](adr/0006-generic-element-models.md)). Applied to the models
+  of M1 on the branch `m2-generic-elements`; the rule for every model M2
+  adds.
 
 Still open:
 

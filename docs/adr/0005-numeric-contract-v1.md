@@ -65,11 +65,29 @@ this ADR:
 
 | What | Why not yet | When |
 |---|---|---|
-| Voltage-dependent loads (constant impedance and constant current shares) | no M1 case uses them; today the compile layer refuses them by name | M2 |
 | Reactive power limits of generators | they turn a power flow into a controlled one, which is the controller layer's subject | M2, with the controller layer |
 | Distributed slack | needs participation factors and one more unknown | M3 at the earliest |
 | Controls inside the Newton iteration (taps, limits as equations) | direction 6 of the exploration line, to be prototyped first | after its prototype |
 | A continuation in the load level, a damped Newton step | services of the solve layer on the same `PfProblem`; they need no new data | M2 |
+
+## Amendments
+
+**2026-11-30, M2: voltage-dependent loads.** `PfProblem` gains `i_sched`: a
+bus injects `i_sched[k] * |V[k]|` on top of `s_sched[k]`. It is the
+constant-current share of loads; their constant-impedance share is linear
+in the voltage and goes into `ybus`, as the contract already says. Empty
+means none, so a problem without such loads is what it was. The Newton
+solver adds the term to its mismatch and its slope to the diagonal of the
+Jacobian; a test compares the Jacobian with finite differences with and
+without it. How the shares of several loads at a bus combine is not the
+contract's subject but the compile layer's (`LoadShares`).
+
+**2026-11-30, M2: the fast-decoupled power flow.** A new type,
+`DecoupledMatrices { b_p, b_q }`: the two constant matrices of the method.
+They are not part of `PfProblem`: they steer an iteration and do not change
+what is solved. The compile layer builds them, because which resistances,
+shunts, ratios and phase shifts each leaves out is knowledge about branches,
+which the solve layer does not have.
 
 ## Evidence
 

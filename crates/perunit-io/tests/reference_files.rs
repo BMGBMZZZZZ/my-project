@@ -1,7 +1,7 @@
 //! The reader against the files pandapower wrote: the network of every
 //! reference case.
 
-use perunit_io::pandapower::{TableRows, read_file};
+use perunit_io::pandapower::read_file;
 use perunit_model::{Kind, Table};
 
 /// Rows per table, as pandapower counted them when the reference was written.
@@ -17,7 +17,7 @@ fn counted_by_pandapower(case: &str) -> serde_json::Map<String, serde_json::Valu
 #[test]
 fn every_reference_network_loads_with_the_rows_pandapower_counted() {
     let cases = perunit_testkit::case_names();
-    assert_eq!(cases.len(), 7);
+    assert_eq!(cases.len(), 8);
     for case in cases {
         let (net, report) = read_file(
             perunit_testkit::reference_dir()
@@ -25,10 +25,11 @@ fn every_reference_network_loads_with_the_rows_pandapower_counted() {
                 .join("net.json"),
         )
         .unwrap_or_else(|error| panic!("{case}: {error}"));
-        let name = if case == "mv_oberrhein" {
-            "MV Oberrhein"
-        } else {
-            case.as_str()
+        // pandapower names most of its networks after their constructor
+        let name = match case.as_str() {
+            "mv_oberrhein" => "MV Oberrhein",
+            "example_multivoltage" => "",
+            other => other,
         };
         assert_eq!(net.name.as_deref(), Some(name), "{case}");
         assert_eq!(report.format_version, "3.3.0", "{case}");
@@ -42,29 +43,11 @@ fn every_reference_network_loads_with_the_rows_pandapower_counted() {
         }
         assert_eq!(net.validate(), Ok(()), "{case}");
         assert!(report.unknown.is_empty(), "{case}: {:?}", report.unknown);
-        if case == "mv_oberrhein" {
-            // Switches arrive in M2: the file loads, and says what was left out.
-            assert_eq!(
-                report.unsupported,
-                [TableRows {
-                    table: "switch".to_owned(),
-                    rows: 322
-                }]
-            );
-            assert!(
-                report
-                    .check_supported()
-                    .unwrap_err()
-                    .to_string()
-                    .ends_with("switch (322 rows)")
-            );
-        } else {
-            assert_eq!(
-                report.check_supported().map_err(|error| error.to_string()),
-                Ok(()),
-                "{case}"
-            );
-        }
+        assert_eq!(
+            report.check_supported().map_err(|error| error.to_string()),
+            Ok(()),
+            "{case}"
+        );
     }
 }
 

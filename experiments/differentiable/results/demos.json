@@ -1,0 +1,205 @@
+{
+ "voltvar": {
+  "network": "case33bw with six inverters",
+  "losses_before_kw": 79.45663002563968,
+  "vm_min_before": 0.9542371230077411,
+  "gradient": {
+   "q_mvar": [
+    0.3,
+    0.3,
+    0.20373624936758009,
+    0.12421560207682175,
+    0.3,
+    0.3
+   ],
+   "losses_kw": 28.236798395686346,
+   "vm_min": 0.9711292986116008,
+   "power_flows": 16,
+   "seconds": 0.05841876299973592
+  },
+  "pandapower_opf": {
+   "q_mvar": [
+    0.2824187430440671,
+    0.2556575223985698,
+    0.20965728967524008,
+    0.1113177600293336,
+    0.26350946855886803,
+    0.29358844597067113
+   ],
+   "losses_kw": 29.33460134032159,
+   "vm_min": 0.9704028410943452,
+   "seconds": 0.28186928600007377
+  },
+  "pandapower_opf_tight_tolerances": {
+   "q_mvar": [
+    0.29999999545228173,
+    0.2999999891773072,
+    0.2037368116994765,
+    0.12421341616350849,
+    0.29999998954665713,
+    0.2999999981714637
+   ],
+   "losses_kw": 28.23679865218428,
+   "vm_min": 0.9711293026661256
+  },
+  "largest_difference_mvar": 2.185913313260124e-06
+ },
+ "estimate": {
+  "network": "synthetic campus, 8 buses",
+  "measurements": "8 voltage magnitudes, noise 0.05 %",
+  "unknowns": "one tap position (both transformers), five cable lengths",
+  "true": {
+   "tap_pos": -4.0,
+   "length_km": [
+    1.2,
+    2.3,
+    2.4,
+    2.2,
+    3.6
+   ]
+  },
+  "start": {
+   "tap_pos": -2.0,
+   "length_km": [
+    1.2,
+    1.8,
+    2.4,
+    3.0,
+    3.6
+   ]
+  },
+  "found_continuous": {
+   "tap_pos": -3.994275658531887,
+   "length_km": [
+    1.2852761787470433,
+    2.3251707987088435,
+    2.4986250777738004,
+    2.15468732417268,
+    3.1767130521817717
+   ]
+  },
+  "found_with_tap_rounded": {
+   "tap_pos": -4.0,
+   "length_km": [
+    1.3170195144647672,
+    2.3569428232328575,
+    2.530401646613564,
+    2.1864548060122004,
+    3.235221678145829
+   ],
+   "misfit": 0.1498169138379001
+  },
+  "misfit_at_start": 30487.850348645723,
+  "power_flows": 46
+ },
+ "ranking": {
+  "network": "synthetic campus, one transformer out",
+  "base": {
+   "vm_pu of hall 5": 1.0188569160718484,
+   "loading_percent of the transformer in service": 71.72613225853401
+  },
+  "ranking": {
+   "vm_pu of hall 5": [
+    {
+     "element": "ext_grid[0].vm_pu",
+     "value": 1.03,
+     "percent_per_percent": 1.1726227209394708,
+     "pandapower_after_plus_1_percent": 1.1710161832743538
+    },
+    {
+     "element": "trafo[0].vn_hv_kv",
+     "value": 110.0,
+     "percent_per_percent": -1.1610465869727877,
+     "pandapower_after_plus_1_percent": -1.1509388037125534
+    },
+    {
+     "element": "trafo[0].vn_lv_kv",
+     "value": 10.0,
+     "percent_per_percent": 1.0761798944145606,
+     "pandapower_after_plus_1_percent": 1.0770112094223405
+    },
+    {
+     "element": "trafo[0].sn_mva",
+     "value": 63.0,
+     "percent_per_percent": 0.04236478374899788,
+     "pandapower_after_plus_1_percent": 0.04181904006812509
+    },
+    {
+     "element": "trafo[0].vk_percent",
+     "value": 18.0,
+     "percent_per_percent": -0.040121839629709416,
+     "pandapower_after_plus_1_percent": -0.04024939172483366
+    },
+    {
+     "element": "trafo[0].tap_pos",
+     "value": -2.0,
+     "percent_per_percent": 0.03590865732905529,
+     "pandapower_after_plus_1_percent": 0.03591843652399618
+    },
+    {
+     "element": "trafo[0].tap_step_percent",
+     "value": 1.5,
+     "percent_per_percent": 0.03590865732905529,
+     "pandapower_after_plus_1_percent": 0.03591843652399618
+    },
+    {
+     "element": "load[4].scaling",
+     "value": 1.0,
+     "percent_per_percent": -0.030080780416996415,
+     "pandapower_after_plus_1_percent": -0.03009750149295387
+    }
+   ],
+   "loading_percent of the transformer in service": [
+    {
+     "element": "ext_grid[0].vm_pu",
+     "value": 1.03,
+     "percent_per_percent": -1.2521772590009155,
+     "pandapower_after_plus_1_percent": -1.235316540537068
+    },
+    {
+     "element": "trafo[0].vn_hv_kv",
+     "value": 110.0,
+     "percent_per_percent": 1.239815762467217,
+     "pandapower_after_plus_1_percent": 1.2439710186405106
+    },
+    {
+     "element": "trafo[0].sn_mva",
+     "value": 63.0,
+     "percent_per_percent": -1.0449780926038414,
+     "pandapower_after_plus_1_percent": -1.0340403678661403
+    },
+    {
+     "element": "load[3].scaling",
+     "value": 1.0,
+     "percent_per_percent": 0.2544066663349916,
+     "pandapower_after_plus_1_percent": 0.2544990201523101
+    },
+    {
+     "element": "load[2].scaling",
+     "value": 1.0,
+     "percent_per_percent": 0.25322991573410025,
+     "pandapower_after_plus_1_percent": 0.25331463648521346
+    },
+    {
+     "element": "load[1].scaling",
+     "value": 1.0,
+     "percent_per_percent": 0.25206930992357,
+     "pandapower_after_plus_1_percent": 0.2521466103848402
+    },
+    {
+     "element": "load[4].scaling",
+     "value": 1.0,
+     "percent_per_percent": 0.25179425985149306,
+     "pandapower_after_plus_1_percent": 0.25188855671300914
+    },
+    {
+     "element": "load[0].scaling",
+     "value": 1.0,
+     "percent_per_percent": 0.2509244959257179,
+     "pandapower_after_plus_1_percent": 0.25099458146058407
+    }
+   ]
+  },
+  "parameters": 68
+ }
+}

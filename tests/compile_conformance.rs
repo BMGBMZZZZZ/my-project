@@ -4,22 +4,28 @@
 
 #![cfg(any(feature = "faer", feature = "klu"))]
 
-use perunit::compile::{Compiled, compile};
+use perunit::compile::{CompileOptions, Compiled, Decoupling, compile_with};
 use perunit::io::pandapower::read_file;
 use perunit::numeric::{BusType, Complex64, CscMatrix};
 use perunit::solve::dc::solve_dc;
+use perunit::solve::decoupled::solve_decoupled;
 use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonOptions, NewtonSolver};
 use perunit_testkit::{ReferenceCase, VoltageDeviation, load_case, reference_dir};
 
-/// The reference cases without switches; `mv_oberrhein` joins in M2.
-const CASES: [&str; 6] = [
+/// The reference cases whose rows correspond to pandapower's one to one.
+/// `example_multivoltage` is not among them: perunit and pandapower order the
+/// rows that are not buses (star points of three-winding transformers,
+/// voltage sources of extended wards) differently. It is compared end to end
+/// (`results_conformance.rs`).
+const CASES: [&str; 7] = [
     "case9",
     "case14",
     "case30",
     "case118",
     "case300",
     "case1354pegase",
+    "mv_oberrhein",
 ];
 
 /// The stopping rule the reference was generated with (`validation/generate_reference.py`).
@@ -38,7 +44,8 @@ fn compiled(case: &str) -> (Compiled, ReferenceCase) {
         .check_supported()
         .unwrap_or_else(|error| panic!("{case}: {error}"));
     (
-        compile(&net).unwrap_or_else(|error| panic!("{case}: {error}")),
+        compile_with(&net, &CompileOptions::pandapower())
+            .unwrap_or_else(|error| panic!("{case}: {error}")),
         load_case(case),
     )
 }
@@ -87,10 +94,15 @@ fn rows_bus_types_and_injections_are_pandapowers() {
         let (ours, reference) = compiled(case);
         let theirs = &reference.problem;
         assert_eq!(ours.problem.base_mva, theirs.base_mva, "{case}");
+        // One row per bus, in table order; then the open ends of branches
+        // behind open switches, for which pandapower adds buses of its own.
+        let buses = ours.problem.n_bus() - ours.provenance.internal_rows;
         assert_eq!(
-            ours.provenance.bus_of_row, reference.bus_index,
+            ours.provenance.bus_of_row[..buses],
+            reference.bus_index,
             "{case}: one row per bus, in table order"
         );
+        assert_eq!(ours.problem.n_bus(), theirs.n_bus(), "{case}: rows");
         assert_eq!(ours.problem.bus_types, theirs.bus_types, "{case}");
         for row in 0..theirs.n_bus() {
             // The entry of a reference bus is not used by the equations;
@@ -177,4 +189,31 @@ fn every_branch_and_every_row_leads_back_to_its_elements() {
         "{at_reference:?}"
     );
     assert!(ours.provenance.dropped.is_empty());
+}
+
+#[test]
+fn the_fast_decoupled_power_flow_reaches_the_same_voltages() {
+    // more iterations than Newton steps, and a linear rate: the tolerance is
+    // reached, and the voltages agree to a little less than with Newton
+    let options = NewtonOptions {
+        tolerance_pu: 1e-10,
+        max_iterations: 200,
+    };
+    for case in CASES {
+        for variant in [Decoupling::Xb, Decoupling::Bx] {
+            let (mut ours, reference) = compiled(case);
+            let angles = solve_dc::<DefaultLu>(&ours.dc_problem().unwrap()).unwrap();
+            ours.set_start_angles(&angles);
+            let matrices = ours.decoupled_matrices(variant);
+            let solved = solve_decoupled::<DefaultLu>(&ours.problem, &matrices, &options)
+                .unwrap_or_else(|error| panic!("{case} {variant:?}: {error}"));
+            eprintln!(
+                "{case} {variant:?}: {} iterations, mismatch {:.1e}",
+                solved.report.iterations, solved.report.mismatch_pu
+            );
+            assert!(solved.report.converged, "{case} {variant:?}");
+            VoltageDeviation::between(&solved.voltages, &reference.v_ref)
+                .assert_within_tolerance(case);
+        }
+    }
 }

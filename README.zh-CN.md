@@ -5,10 +5,11 @@
 
 [English](README.md) | 简体中文
 
-> **状态：pre-alpha，五个里程碑中的 M0、M1 已完成。** `perunit.runpp(net)` 已能对 pandapower
-> 网络做交流潮流并写回 pandapower 的结果表，覆盖线路、双绕组变压器、负荷、静态发电机（sgen）、发电机、
-> 外部电网和并联元件；每次提交都与 pandapower 对拍。开关、多电气岛和三绕组变压器
-> 属于下一个里程碑。目前尚未发布到 crates.io 或 PyPI。
+> **状态：pre-alpha，五个里程碑中的 M0、M1 已完成，M2 已独立评审、待项目负责人确认。** `perunit.runpp(net)` 已能对 pandapower
+> 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、双绕组与三绕组变压器、阻抗元件、电压相关负荷、
+> 静态发电机（sgen）、储能、电动机、发电机、外部电网、直流线路、并联元件和 ward 等值；每次提交都与
+> pandapower 对拍；按 pandapower 的读法，其网络库中试过的 57 个网络有 56 个结果一致，剩下一个两者都不收敛。
+> 发电机无功限值可按需强制执行；`perunit.rundcpp` 做直流潮流；可选用快速解耦法。目前尚未发布到 crates.io 或 PyPI。
 
 <!-- 首屏预留位，等有真实内容再填：
      演示动图（对 pandapower 网络执行 `pu.runpp(net)`：M1 起已可录制），
@@ -21,13 +22,17 @@ import pandapower.networks as pn
 import perunit as pu
 
 net = pn.case118()
-pu.runpp(net)        # 像 pandapower.runpp 一样填充 net.res_bus、net.res_line ……
+pu.runpp(net)        # 与 pandapower.runpp 一样填充 net.res_bus、net.res_line ……
 ```
 
-在 9 到 1 354 节点的六个标准算例上，所有结果表的每一列都与 pandapower 一致，
-最大偏差 3e-9（见 [M1 报告](docs/reports/M1.md)）。尚未建模的内容不会被悄悄忽略，
+有两处 perunit 默认与 pandapower 的读法不同，因为 pandapower 的读法不符合物理：变压器负的
+`i0_percent`（按容性处理；pandapower 丢掉符号）和电压相关负荷（每个负荷用自己的 ZIP 份额；
+pandapower 按母线取平均）。case118 含这样的变压器，所以上面的调用得到的电压与 pandapower
+不同，最大相差 0.014 p.u.。传入 `negative_i0="pandapower", voltage_dependent_loads="pandapower"`
+后，pandapower 网络库 57 个网络中有 56 个的所有结果表每一列都与 pandapower 一致，最大偏差 8e-8
+（见 [M2 报告](docs/reports/M2.md)，其中也列出了两者仍然不同的情形）。尚未建模的内容不会被悄悄忽略，
 而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
-switch (322 rows)`、`load[3].p_mw has no usable value`、
+svc (1 row)`、`load[3].p_mw has no usable value`、
 `line[5] has no series reactance, which a DC start divides by`。
 
 再往下一层是求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
@@ -136,7 +141,7 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 |---|---|---|
 | M0 | 地基：仓库、CI、对拍与基准框架 | 已完成（[报告](docs/reports/M0.md)） |
 | M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 已完成（[报告](docs/reports/M1.md)） |
-| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | |
+| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 工作已完成，尚未评审（[报告](docs/reports/M2.md)）（[进度](docs/ROADMAP.md#m2-plan-and-state)） |
 | M3 | 批量引擎：时序、N-1、多场景 | |
 | M4 | 签名特性 | |
 | M5 | 发布：PyPI、文档站、教程 | |

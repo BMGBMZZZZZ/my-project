@@ -199,6 +199,7 @@ pub fn load_case(name: &str) -> ReferenceCase {
         bus_types,
         s_sched: file.sbus.into_vec("sbus"),
         v_start: file.v0.into_vec("v0"),
+        i_sched: Vec::new(),
     };
     problem
         .validate()

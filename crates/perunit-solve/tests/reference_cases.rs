@@ -67,9 +67,10 @@ fn klu_backend_agrees_with_pandapower() {
 /// pandapower starts from a DC solution; a flat start is the harder test.
 ///
 /// A flat start is only meaningful where the solution's angles are moderate.
-/// mv_oberrhein has 110/20 kV transformers with a 150 degree vector-group
-/// shift, so its medium-voltage buses sit about 150 degrees away from the
-/// reference bus and a start at zero degrees is nowhere near the solution:
+/// mv_oberrhein and example_multivoltage have transformers with a 150 degree
+/// vector-group shift, so the buses behind them sit about 150 degrees away
+/// from the reference bus and a start at zero degrees is nowhere near the
+/// solution:
 /// plain Newton does not converge from there. That is expected, it is why the
 /// start vector has to account for phase shifts (as pandapower's DC start
 /// does), and it is asserted here so that a change in this behaviour shows.
@@ -130,5 +131,8 @@ fn flat_start_reaches_the_same_solution() {
             "case1354pegase"
         ]
     );
-    assert_eq!(across_a_phase_shift, ["mv_oberrhein"]);
+    assert_eq!(
+        across_a_phase_shift,
+        ["mv_oberrhein", "example_multivoltage"]
+    );
 }

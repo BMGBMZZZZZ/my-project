@@ -12,8 +12,10 @@
 //!
 //! The one piece of memory that can still grow after `new` is the storage of
 //! the LU factors, which the backend sizes during the first factorizations of
-//! a solver. From then on a solve allocates nothing; `tests/allocations.rs`
-//! checks that for a repeated solve with the default backend.
+//! a solver. From then on [`NewtonSolver::solve`] allocates nothing;
+//! `tests/allocations.rs` checks that for a repeated solve with the default
+//! backend. The iteration with step control keeps a copy of the voltages for
+//! every step and does allocate.
 
 use std::fmt;
 
@@ -126,7 +128,7 @@ impl fmt::Display for NewtonError {
             Self::Diverged { iteration } => {
                 write!(
                     f,
-                    "the power mismatch is not finite after {iteration} Newton steps"
+                    "the power mismatch is not finite after {iteration} iterations"
                 )
             }
         }
@@ -459,6 +461,80 @@ impl<L: SparseLu> NewtonSolver<L> {
         }
     }
 
+    /// Like [`Self::solve`], with step control: a Newton step that does not
+    /// bring the mismatch down is halved until it does.
+    ///
+    /// Where the plain iteration converges this takes the same steps. Where
+    /// a full step overshoots (a start far from the solution, a network near
+    /// its limit) it goes on where the plain iteration diverges or wanders.
+    /// It cannot find a solution that does not exist: if no fraction of a
+    /// step down to 1/1024 brings the mismatch down, it stops, and the
+    /// report says not converged with fewer steps than the limit.
+    pub fn solve_damped(
+        &mut self,
+        problem: &PfProblem,
+        options: &NewtonOptions,
+    ) -> Result<NewtonReport, NewtonError> {
+        let s = &mut self.inner;
+        s.check_structure(problem)?;
+        check_connectivity(problem, &mut s.parent, &mut s.has_ref)?;
+        s.linearization = Linearization::Stale;
+        s.set_voltages(&problem.v_start);
+        s.history.clear();
+        let mut mismatch = s.evaluate(problem);
+        s.history.push(mismatch);
+        let mut iterations = 0;
+        loop {
+            if !mismatch.is_finite() {
+                return Err(NewtonError::Diverged {
+                    iteration: iterations,
+                });
+            }
+            let converged = mismatch < options.tolerance_pu;
+            if converged || iterations >= options.max_iterations {
+                return Ok(NewtonReport {
+                    converged,
+                    iterations,
+                    mismatch_pu: mismatch,
+                });
+            }
+            let before = s.merit();
+            let (va, vm) = (s.va.clone(), s.vm.clone());
+            s.newton_step(problem)
+                .map_err(|source| NewtonError::Linear {
+                    iteration: iterations,
+                    source,
+                })?;
+            iterations += 1;
+            mismatch = s.evaluate(problem);
+            let mut scale = 1.0;
+            // "not lower", which a NaN is too
+            while s.merit().partial_cmp(&before) != Some(std::cmp::Ordering::Less) {
+                scale *= 0.5;
+                if scale < 1.0 / 1024.0 {
+                    // No way down along this step: back to where it started.
+                    s.va.copy_from_slice(&va);
+                    s.vm.copy_from_slice(&vm);
+                    s.apply_step(0.0);
+                    mismatch = s.evaluate(problem);
+                    s.history.push(mismatch);
+                    // the step that was taken back does not count
+                    return Ok(NewtonReport {
+                        converged: false,
+                        iterations: iterations - 1,
+                        mismatch_pu: mismatch,
+                    });
+                }
+                s.va.copy_from_slice(&va);
+                s.vm.copy_from_slice(&vm);
+                s.apply_step(scale);
+                mismatch = s.evaluate(problem);
+            }
+            // the factors belong to the voltages before the step
+            s.history.push(mismatch);
+        }
+    }
+
     /// Evaluates the power-flow Jacobian of `problem` at the voltages `v`
     /// and returns it. The solver's state is left at `v`; the linear solver's
     /// factorization is not updated (see [`Self::linearize`] for that).
@@ -621,12 +697,18 @@ impl<L: SparseLu> Inner<L> {
         for bus in 0..self.v.len() {
             let s = self.v[bus] * self.ibus[bus].conj();
             self.s_calc[bus] = s;
+            // What is scheduled: a constant part and one that grows with the
+            // voltage magnitude.
+            let mut scheduled = problem.s_sched[bus];
+            if let Some(&per_volt) = problem.i_sched.get(bus) {
+                scheduled += per_volt * self.vm[bus];
+            }
             let (theta, vm) = (self.theta_idx[bus], self.vm_idx[bus]);
             if theta != NONE {
-                self.mismatch[theta] = s.re - problem.s_sched[bus].re;
+                self.mismatch[theta] = s.re - scheduled.re;
             }
             if vm != NONE {
-                self.mismatch[self.n_theta + vm] = s.im - problem.s_sched[bus].im;
+                self.mismatch[self.n_theta + vm] = s.im - scheduled.im;
             }
         }
         // `f64::max` skips NaN, so a NaN mismatch has to be carried explicitly.
@@ -659,6 +741,9 @@ impl<L: SparseLu> Inner<L> {
         }
 
         let (theta_idx, vm_idx, s_calc) = (&self.theta_idx, &self.vm_idx, &self.s_calc);
+        // The part of the schedule that grows with the voltage magnitude
+        // takes its slope off the diagonal.
+        let i_sched = &problem.i_sched;
         let (col_ptr, merged_rows, ypos) =
             (&self.merged_col_ptr, &self.merged_rows, &self.merged_ypos);
         let branch_terms = &self.branch_terms;
@@ -697,6 +782,9 @@ impl<L: SparseLu> Inner<L> {
                 if theta_idx[i] != NONE {
                     let a = term(q);
                     values[pos] = inv_vm * if i == k { s_calc[i].re + a.re } else { a.re };
+                    if i == k {
+                        values[pos] -= i_sched.get(k).map_or(0.0, |per_volt| per_volt.re);
+                    }
                     pos += 1;
                 }
             }
@@ -705,6 +793,9 @@ impl<L: SparseLu> Inner<L> {
                 if vm_idx[i] != NONE {
                     let a = term(q);
                     values[pos] = inv_vm * if i == k { s_calc[i].im + a.im } else { a.im };
+                    if i == k {
+                        values[pos] -= i_sched.get(k).map_or(0.0, |per_volt| per_volt.im);
+                    }
                     pos += 1;
                 }
             }
@@ -725,15 +816,20 @@ impl<L: SparseLu> Inner<L> {
             *dx = -f;
         }
         lu.solve_in_place(&mut self.step)?;
+        self.apply_step(1.0);
+        Ok(())
+    }
 
+    /// Moves the voltages by `scale` times the step last computed.
+    fn apply_step(&mut self, scale: f64) {
         for bus in 0..self.v.len() {
             let (theta, vm) = (self.theta_idx[bus], self.vm_idx[bus]);
             if theta == NONE {
                 continue;
             }
-            self.va[bus] += self.step[theta];
+            self.va[bus] += scale * self.step[theta];
             if vm != NONE {
-                self.vm[bus] += self.step[self.n_theta + vm];
+                self.vm[bus] += scale * self.step[self.n_theta + vm];
                 // A step that overshoots through zero would leave a negative
                 // magnitude. The same phasor has a positive magnitude and the
                 // opposite angle; keep that representation.
@@ -745,7 +841,11 @@ impl<L: SparseLu> Inner<L> {
             let (sin, cos) = self.va[bus].sin_cos();
             self.v[bus] = Complex64::new(self.vm[bus] * cos, self.vm[bus] * sin);
         }
-        Ok(())
+    }
+
+    /// Sum of the squares of the mismatch at the current voltages.
+    fn merit(&self) -> f64 {
+        self.mismatch.iter().map(|f| f * f).sum()
     }
 }
 
@@ -787,6 +887,7 @@ mod tests {
     fn five_bus() -> PfProblem {
         let branches = five_bus_branches();
         PfProblem {
+            i_sched: Vec::new(),
             base_mva: 100.0,
             ybus: ybus(5, &branches),
             bus_types: vec![
@@ -829,6 +930,7 @@ mod tests {
             bus_types: vec![BusType::Ref, BusType::Pq],
             s_sched: vec![Complex64::ZERO, Complex64::new(-p, -q)],
             v_start: vec![Complex64::ONE; 2],
+            i_sched: Vec::new(),
         };
         let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         let report = solver
@@ -886,61 +988,71 @@ mod tests {
 
     #[test]
     fn jacobian_matches_finite_differences() {
-        let problem = five_bus();
-        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
-        // An arbitrary operating point away from the flat start.
-        let v0: Vec<Complex64> = [
-            (1.06, 0.0),
-            (1.045, -0.05),
-            (0.98, -0.09),
-            (0.97, -0.10),
-            (0.95, -0.12),
-        ]
-        .iter()
-        .map(|&(m, a)| Complex64::from_polar(m, a))
-        .collect();
-        let jacobian = solver.jacobian_at(&problem, &v0).unwrap().clone();
-        let dim = solver.dimension();
-        assert_eq!(dim, 4 + 3);
+        // with and without injections that grow with the voltage magnitude
+        let mut with_current = five_bus();
+        with_current.i_sched = vec![
+            Complex64::ZERO,
+            Complex64::new(-0.1, 0.05),
+            Complex64::new(-0.3, -0.1),
+            Complex64::ZERO,
+            Complex64::new(0.2, -0.15),
+        ];
+        for problem in [five_bus(), with_current] {
+            let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+            // An arbitrary operating point away from the flat start.
+            let v0: Vec<Complex64> = [
+                (1.06, 0.0),
+                (1.045, -0.05),
+                (0.98, -0.09),
+                (0.97, -0.10),
+                (0.95, -0.12),
+            ]
+            .iter()
+            .map(|&(m, a)| Complex64::from_polar(m, a))
+            .collect();
+            let jacobian = solver.jacobian_at(&problem, &v0).unwrap().clone();
+            let dim = solver.dimension();
+            assert_eq!(dim, 4 + 3);
 
-        let mismatch_at = |solver: &mut NewtonSolver<Lu>, v: &[Complex64]| {
-            solver.inner.set_voltages(v);
-            solver.inner.evaluate(&problem);
-            solver.inner.mismatch.clone()
-        };
+            let mismatch_at = |solver: &mut NewtonSolver<Lu>, v: &[Complex64]| {
+                solver.inner.set_voltages(v);
+                solver.inner.evaluate(&problem);
+                solver.inner.mismatch.clone()
+            };
 
-        let h = 1e-6;
-        let mut dense = vec![vec![0.0; dim]; dim];
-        for col in 0..dim {
-            for p in jacobian.col_range(col) {
-                dense[jacobian.row_idx()[p]][col] = jacobian.values()[p];
+            let h = 1e-6;
+            let mut dense = vec![vec![0.0; dim]; dim];
+            for col in 0..dim {
+                for p in jacobian.col_range(col) {
+                    dense[jacobian.row_idx()[p]][col] = jacobian.values()[p];
+                }
             }
-        }
-        for bus in 0..5 {
-            for (unknown, is_angle) in [
-                (solver.angle_unknown(bus), true),
-                (solver.magnitude_unknown(bus), false),
-            ] {
-                let Some(col) = unknown else { continue };
-                let perturbed = |sign: f64| {
-                    let mut v = v0.clone();
-                    let (m, a) = v[bus].to_polar();
-                    v[bus] = if is_angle {
-                        Complex64::from_polar(m, a + sign * h)
-                    } else {
-                        Complex64::from_polar(m + sign * h, a)
+            for bus in 0..5 {
+                for (unknown, is_angle) in [
+                    (solver.angle_unknown(bus), true),
+                    (solver.magnitude_unknown(bus), false),
+                ] {
+                    let Some(col) = unknown else { continue };
+                    let perturbed = |sign: f64| {
+                        let mut v = v0.clone();
+                        let (m, a) = v[bus].to_polar();
+                        v[bus] = if is_angle {
+                            Complex64::from_polar(m, a + sign * h)
+                        } else {
+                            Complex64::from_polar(m + sign * h, a)
+                        };
+                        v
                     };
-                    v
-                };
-                let plus = mismatch_at(&mut solver, &perturbed(1.0));
-                let minus = mismatch_at(&mut solver, &perturbed(-1.0));
-                for row in 0..dim {
-                    let numeric = (plus[row] - minus[row]) / (2.0 * h);
-                    assert!(
-                        (numeric - dense[row][col]).abs() < 1e-7,
-                        "d F[{row}] / d x[{col}]: analytic {} vs numeric {numeric}",
-                        dense[row][col]
-                    );
+                    let plus = mismatch_at(&mut solver, &perturbed(1.0));
+                    let minus = mismatch_at(&mut solver, &perturbed(-1.0));
+                    for row in 0..dim {
+                        let numeric = (plus[row] - minus[row]) / (2.0 * h);
+                        assert!(
+                            (numeric - dense[row][col]).abs() < 1e-7,
+                            "d F[{row}] / d x[{col}]: analytic {} vs numeric {numeric}",
+                            dense[row][col]
+                        );
+                    }
                 }
             }
         }
@@ -1025,6 +1137,7 @@ mod tests {
             bus_types: vec![BusType::Ref],
             s_sched: vec![Complex64::ZERO],
             v_start: vec![Complex64::new(1.02, 0.0)],
+            i_sched: Vec::new(),
         };
         let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
         let report = solver.solve(&problem, &NewtonOptions::default()).unwrap();
@@ -1053,7 +1166,28 @@ mod tests {
             bus_types: vec![BusType::Ref, BusType::Pq],
             s_sched: vec![Complex64::ZERO, -load],
             v_start: vec![Complex64::ONE, start],
+            i_sched: Vec::new(),
         }
+    }
+
+    #[test]
+    fn an_injection_that_grows_with_the_voltage_is_part_of_the_equations() {
+        // A load of 0.3 + 0.1j at rated voltage, all of it constant current.
+        let mut problem = lossless_feeder(10.0, Complex64::ZERO, Complex64::ONE);
+        problem.i_sched = vec![Complex64::ZERO, Complex64::new(-0.3, -0.1)];
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let report = solver.solve(&problem, &NewtonOptions::default()).unwrap();
+        assert!(report.converged && report.iterations <= 5);
+        let v = solver.voltages();
+        let ys = Complex64::new(0.0, -10.0);
+        let injected = v[1] * ((v[1] - v[0]) * ys).conj();
+        let expected = Complex64::new(-0.3, -0.1) * v[1].norm();
+        assert!((injected - expected).norm() < 1e-9);
+        // less than the same load at constant power would take
+        assert!(v[1].norm() < 1.0 && injected.re > -0.3);
+
+        problem.i_sched = vec![Complex64::ZERO];
+        assert!(NewtonSolver::<Lu>::new(&problem).is_err());
     }
 
     /// Infinity norm of the mismatch, computed from the equations alone.
@@ -1326,6 +1460,7 @@ mod tests {
             bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pq],
             s_sched: vec![Complex64::ZERO, Complex64::ZERO, Complex64::new(-0.2, -0.1)],
             v_start: vec![Complex64::ONE; 3],
+            i_sched: Vec::new(),
         };
         let (stored, dropped) = (problem(&with_zero), problem(&entries));
         assert_eq!(dropped.ybus.position(1, 1), None);
@@ -1359,6 +1494,7 @@ mod tests {
             bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pq, BusType::Pq],
             s_sched: vec![Complex64::ZERO; 4],
             v_start: vec![Complex64::ONE; 4],
+            i_sched: Vec::new(),
         };
         // Buses 2 and 3 hang together but not on the reference bus. Their
         // flat start satisfies their equations, so without this check the
@@ -1393,6 +1529,7 @@ mod tests {
             bus_types: vec![BusType::Ref, BusType::Pq],
             s_sched: vec![Complex64::ZERO; 2],
             v_start: vec![Complex64::ONE; 2],
+            i_sched: Vec::new(),
         };
         assert_eq!(
             NewtonSolver::<Lu>::new(&lone).err(),

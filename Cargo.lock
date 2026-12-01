@@ -758,8 +758,6 @@ dependencies = [
 name = "perunit-control"
 version = "0.0.0"
 dependencies = [
- "perunit-compile",
- "perunit-model",
  "perunit-numeric",
  "perunit-solve",
 ]

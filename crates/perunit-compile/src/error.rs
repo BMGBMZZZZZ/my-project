@@ -78,13 +78,6 @@ pub enum CompileError {
     },
     /// No external grid and no slack generator is in service.
     NoReference,
-    /// Buses that no line or transformer in service joins to a reference bus.
-    Unsupplied {
-        /// How many buses.
-        count: usize,
-        /// The labels of the first few.
-        first: Vec<i64>,
-    },
     /// The compiled problem is not well formed. This is a defect of the
     /// compile layer, not of the network.
     Problem(ProblemError),
@@ -144,16 +137,6 @@ impl fmt::Display for CompileError {
                 write!(
                     f,
                     "the network has no reference: no external grid and no slack generator is in service"
-                )
-            }
-            CompileError::Unsupplied { count, first } => {
-                let labels: Vec<String> = first.iter().map(i64::to_string).collect();
-                let more = if *count > first.len() { ", ..." } else { "" };
-                write!(
-                    f,
-                    "{count} bus(es) are not joined to a reference bus by lines or transformers in service (bus {}{more}); \
-                     perunit does not solve more than one island yet",
-                    labels.join(", ")
                 )
             }
             CompileError::Problem(source) => write!(

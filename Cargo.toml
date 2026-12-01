@@ -132,6 +132,10 @@ required-features = ["faer"]
 name = "kernel"
 required-features = ["faer"]
 
+[[example]]
+name = "matpower"
+required-features = ["faer"]
+
 # Experiments keep their code next to their write-up in experiments/.
 [[example]]
 name = "exp-faer-sparse-lu"

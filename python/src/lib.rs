@@ -9,15 +9,21 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 use perunit::compile::{
-    CompileError, CompileOptions, NoLoadCurrent, RESULT_TABLES, compile_with, results,
+    CompileError, CompileOptions, Decoupling, LoadShares, NoLoadCurrent, RESULT_TABLES,
+    compile_with, dc_results, results,
 };
+use perunit::control::{CountedDemand, solve_with_reactive_limits};
 use perunit::model::{
-    Bus, Column, ColumnKind, ExtGrid, Fill, Gen, Line, Load, Network, Sgen, Shunt, Table, Trafo,
+    Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
+    Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w, TrafoCharacteristic,
+    Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
+use perunit::solve::continuation::solve_by_continuation;
 use perunit::solve::dc::{DcError, solve_dc};
+use perunit::solve::decoupled::solve_decoupled;
 use perunit::solve::linear::DefaultLu;
-use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonSolver};
+use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
 
 pyo3::create_exception!(
     _native,
@@ -110,6 +116,7 @@ fn build_problem(args: KernelArgs<'_>) -> PyResult<PfProblem> {
         bus_types,
         s_sched: sbus.to_vec(),
         v_start: v0.to_vec(),
+        i_sched: Vec::new(),
     })
 }
 
@@ -248,6 +255,22 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     schema.set_item(Gen::NAME, columns_of::<Gen>(py)?)?;
     schema.set_item(ExtGrid::NAME, columns_of::<ExtGrid>(py)?)?;
     schema.set_item(Shunt::NAME, columns_of::<Shunt>(py)?)?;
+    schema.set_item(Switch::NAME, columns_of::<Switch>(py)?)?;
+    schema.set_item(Trafo3w::NAME, columns_of::<Trafo3w>(py)?)?;
+    schema.set_item(Impedance::NAME, columns_of::<Impedance>(py)?)?;
+    schema.set_item(Ward::NAME, columns_of::<Ward>(py)?)?;
+    schema.set_item(Xward::NAME, columns_of::<Xward>(py)?)?;
+    schema.set_item(Storage::NAME, columns_of::<Storage>(py)?)?;
+    schema.set_item(Motor::NAME, columns_of::<Motor>(py)?)?;
+    schema.set_item(Dcline::NAME, columns_of::<Dcline>(py)?)?;
+    schema.set_item(
+        TrafoCharacteristic::NAME,
+        columns_of::<TrafoCharacteristic>(py)?,
+    )?;
+    schema.set_item(
+        ShuntCharacteristic::NAME,
+        columns_of::<ShuntCharacteristic>(py)?,
+    )?;
     Ok(schema)
 }
 
@@ -289,7 +312,92 @@ impl From<NewtonError> for RunError {
     }
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0)
+/// The network behind the tables Python hands over.
+fn network_from(tables: &Bound<'_, PyDict>, f_hz: f64, sn_mva: f64) -> PyResult<Network> {
+    Ok(Network {
+        name: None,
+        f_hz,
+        sn_mva,
+        buses: table_from(tables)?,
+        lines: table_from(tables)?,
+        trafos: table_from(tables)?,
+        loads: table_from(tables)?,
+        sgens: table_from(tables)?,
+        gens: table_from(tables)?,
+        ext_grids: table_from(tables)?,
+        shunts: table_from(tables)?,
+        switches: table_from(tables)?,
+        trafo3ws: table_from(tables)?,
+        impedances: table_from(tables)?,
+        wards: table_from(tables)?,
+        xwards: table_from(tables)?,
+        storages: table_from(tables)?,
+        motors: table_from(tables)?,
+        dclines: table_from(tables)?,
+        trafo_characteristics: table_from(tables)?,
+        shunt_characteristics: table_from(tables)?,
+    })
+}
+
+/// Result tables as `{table: {"index": array, "columns": {column: array}}}`.
+fn tables_to_python<'py>(
+    py: Python<'py>,
+    tables: Option<&perunit::compile::Results>,
+) -> PyResult<Bound<'py, PyDict>> {
+    let written = PyDict::new(py);
+    if let Some(tables) = tables {
+        for table in tables.tables() {
+            let columns = PyDict::new(py);
+            for name in table.column_names() {
+                let values = table
+                    .column(name)
+                    .expect("a column the table lists")
+                    .to_vec();
+                columns.set_item(name, PyArray1::from_vec(py, values))?;
+            }
+            let entry = PyDict::new(py);
+            entry.set_item("index", PyArray1::from_vec(py, table.index.clone()))?;
+            entry.set_item("columns", columns)?;
+            written.set_item(table.name, entry)?;
+        }
+    }
+    Ok(written)
+}
+
+/// run_dc(tables, f_hz, sn_mva, signed_i0)
+///
+/// Low-level entry point; use `perunit.rundcpp`.
+#[pyfunction]
+fn run_dc<'py>(
+    py: Python<'py>,
+    tables: &Bound<'py, PyDict>,
+    f_hz: f64,
+    sn_mva: f64,
+    signed_i0: bool,
+) -> PyResult<Bound<'py, PyDict>> {
+    let net = network_from(tables, f_hz, sn_mva)?;
+    let options = CompileOptions {
+        no_load_current: if signed_i0 {
+            NoLoadCurrent::Signed
+        } else {
+            NoLoadCurrent::Magnitude
+        },
+        ..CompileOptions::default()
+    };
+    let outcome = py.detach(|| {
+        let compiled = compile_with(&net, &options)?;
+        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+        Ok::<_, RunError>(dc_results(&net, &compiled, &angles))
+    });
+    match outcome {
+        Ok(tables) => tables_to_python(py, Some(&tables)),
+        Err(RunError::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
+        Err(RunError::Start(err)) => Err(SolverError::new_err(err.to_string())),
+        Err(RunError::Newton(err)) => Err(SolverError::new_err(err.to_string())),
+    }
+}
+
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, enforce_q_lims, algorithm)
 ///
 /// Low-level entry point; use `perunit.runpp`.
 #[pyfunction]
@@ -303,35 +411,44 @@ fn run_network<'py>(
     tolerance_pu: f64,
     max_iterations: usize,
     signed_i0: bool,
+    shares_per_bus: bool,
+    enforce_q_lims: bool,
+    algorithm: &str,
 ) -> PyResult<Bound<'py, PyDict>> {
-    let dc_start = match init {
-        "dc" => true,
-        "flat" => false,
+    let (dc_start, by_continuation) = match init {
+        "dc" => (true, false),
+        "flat" => (false, false),
+        "continuation" => (true, true),
         other => {
             return Err(PyValueError::new_err(format!(
-                "init has to be \"dc\" or \"flat\", not {other:?}"
+                "init has to be \"dc\", \"flat\" or \"continuation\", not {other:?}"
             )));
         }
     };
-    let net = Network {
-        name: None,
-        f_hz,
-        sn_mva,
-        buses: table_from(tables)?,
-        lines: table_from(tables)?,
-        trafos: table_from(tables)?,
-        loads: table_from(tables)?,
-        sgens: table_from(tables)?,
-        gens: table_from(tables)?,
-        ext_grids: table_from(tables)?,
-        shunts: table_from(tables)?,
+    let damped = algorithm == "nr_damped";
+    let decoupling = match algorithm {
+        "nr" | "nr_damped" => None,
+        "fdxb" => Some(Decoupling::Xb),
+        "fdbx" => Some(Decoupling::Bx),
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "algorithm has to be \"nr\", \"nr_damped\", \"fdxb\" or \"fdbx\", not {other:?}"
+            )));
+        }
     };
+    let net = network_from(tables, f_hz, sn_mva)?;
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {
             NoLoadCurrent::Signed
         } else {
             NoLoadCurrent::Magnitude
         },
+        load_shares: if shares_per_bus {
+            LoadShares::PerBus
+        } else {
+            LoadShares::PerLoad
+        },
+        enforce_q_limits: enforce_q_lims,
     };
     let options = NewtonOptions {
         tolerance_pu,
@@ -342,17 +459,82 @@ fn run_network<'py>(
     let outcome = py.detach(|| {
         let mut compiled = compile_with(&net, &compile_options)?;
         if dc_start {
-            let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+            // a continuation starts from the network without injections
+            let level = if by_continuation { 0.0 } else { 1.0 };
+            let angles = solve_dc::<DefaultLu>(&compiled.dc_problem_at(level)?)?;
             compiled.set_start_angles(&angles);
         }
-        let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
-        let report = solver.solve(&compiled.problem, &options)?;
+        // Without limits every row is free, and this is one plain solve.
+        let limits = if enforce_q_lims {
+            compiled.reactive_limits(&net)
+        } else {
+            vec![None; compiled.problem.n_bus()]
+        };
+        let mut level = 1.0;
+        let (voltages, report) = match decoupling {
+            None if by_continuation => {
+                let reached = solve_by_continuation::<DefaultLu>(&compiled.problem, &options)?;
+                level = reached.level;
+                if level.is_nan() {
+                    // The network without injections is not always the
+                    // easier one (large shunts, say). Then the direct way,
+                    // with step control, from the usual start.
+                    let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+                    compiled.set_start_angles(&angles);
+                    let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+                    let report = solver.solve_damped(&compiled.problem, &options)?;
+                    if report.converged {
+                        level = 1.0;
+                    }
+                    (solver.voltages().to_vec(), report)
+                } else {
+                    let report = NewtonReport {
+                        converged: reached.reached(),
+                        iterations: reached.iterations,
+                        mismatch_pu: reached.mismatch_pu,
+                    };
+                    (reached.voltages, report)
+                }
+            }
+            None if damped => {
+                let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+                let report = solver.solve_damped(&compiled.problem, &options)?;
+                (solver.voltages().to_vec(), report)
+            }
+            Some(variant) => {
+                let matrices = compiled.decoupled_matrices(variant);
+                let solved = solve_decoupled::<DefaultLu>(&compiled.problem, &matrices, &options)?;
+                (solved.voltages, solved.report)
+            }
+            None => {
+                let counted: Vec<Option<CountedDemand>> = if enforce_q_lims {
+                    compiled
+                        .counted_reactive_demand()
+                        .into_iter()
+                        .map(|at_row| {
+                            at_row.map(|(q_pu, q_per_v2_pu)| CountedDemand { q_pu, q_per_v2_pu })
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let solved = solve_with_reactive_limits::<DefaultLu>(
+                    &compiled.problem,
+                    &limits,
+                    &counted,
+                    &options,
+                )?;
+                let mut report = solved.report;
+                report.iterations = solved.iterations;
+                (solved.voltages, report)
+            }
+        };
         let tables = report
             .converged
-            .then(|| results(&net, &compiled, solver.voltages()));
-        Ok::<_, RunError>((report, tables))
+            .then(|| results(&net, &compiled, &voltages));
+        Ok::<_, RunError>((report, tables, level))
     });
-    let (report, tables) = match outcome {
+    let (report, tables, level) = match outcome {
         Ok(done) => done,
         Err(RunError::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
         Err(RunError::Newton(
@@ -372,23 +554,8 @@ fn run_network<'py>(
     out.set_item("converged", report.converged)?;
     out.set_item("iterations", report.iterations)?;
     out.set_item("mismatch_pu", report.mismatch_pu)?;
-    let written = PyDict::new(py);
-    if let Some(tables) = tables {
-        for table in tables.tables() {
-            let columns = PyDict::new(py);
-            for name in table.column_names() {
-                let values = table
-                    .column(name)
-                    .expect("a column the table lists")
-                    .to_vec();
-                columns.set_item(name, PyArray1::from_vec(py, values))?;
-            }
-            let entry = PyDict::new(py);
-            entry.set_item("index", PyArray1::from_vec(py, table.index.clone()))?;
-            entry.set_item("columns", columns)?;
-            written.set_item(table.name, entry)?;
-        }
-    }
+    out.set_item("level", level)?;
+    let written = tables_to_python(py, tables.as_ref())?;
     out.set_item("tables", written)?;
     Ok(out)
 }
@@ -406,5 +573,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(schema, module)?)?;
     module.add_function(wrap_pyfunction!(result_schema, module)?)?;
     module.add_function(wrap_pyfunction!(run_network, module)?)?;
+    module.add_function(wrap_pyfunction!(run_dc, module)?)?;
     Ok(())
 }

@@ -7,7 +7,7 @@
 //! Formats:
 //!
 //! * [`pandapower`]: JSON as written by `pandapower.to_json`, format version 3;
-//! * MATPOWER case files: planned for M2;
+//! * [`matpower`]: MATPOWER case files, case format version 2;
 //! * CIM/CGMES: later, if there is demand.
 //!
 //! Contract: depends on `perunit-model` only (and on a JSON parser).
@@ -26,4 +26,5 @@
 //! # }
 //! ```
 
+pub mod matpower;
 pub mod pandapower;
