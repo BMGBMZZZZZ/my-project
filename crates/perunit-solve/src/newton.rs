@@ -12,8 +12,10 @@
 //!
 //! The one piece of memory that can still grow after `new` is the storage of
 //! the LU factors, which the backend sizes during the first factorizations of
-//! a solver. From then on a solve allocates nothing; `tests/allocations.rs`
-//! checks that for a repeated solve with the default backend.
+//! a solver. From then on [`NewtonSolver::solve`] allocates nothing;
+//! `tests/allocations.rs` checks that for a repeated solve with the default
+//! backend. The iteration with step control keeps a copy of the voltages for
+//! every step and does allocate.
 
 use std::fmt;
 
@@ -126,7 +128,7 @@ impl fmt::Display for NewtonError {
             Self::Diverged { iteration } => {
                 write!(
                     f,
-                    "the power mismatch is not finite after {iteration} Newton steps"
+                    "the power mismatch is not finite after {iteration} iterations"
                 )
             }
         }
@@ -516,9 +518,10 @@ impl<L: SparseLu> NewtonSolver<L> {
                     s.apply_step(0.0);
                     mismatch = s.evaluate(problem);
                     s.history.push(mismatch);
+                    // the step that was taken back does not count
                     return Ok(NewtonReport {
                         converged: false,
-                        iterations,
+                        iterations: iterations - 1,
                         mismatch_pu: mismatch,
                     });
                 }

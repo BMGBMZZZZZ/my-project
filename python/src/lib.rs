@@ -12,7 +12,7 @@ use perunit::compile::{
     CompileError, CompileOptions, Decoupling, LoadShares, NoLoadCurrent, RESULT_TABLES,
     compile_with, dc_results, results,
 };
-use perunit::control::solve_with_reactive_limits;
+use perunit::control::{CountedDemand, solve_with_reactive_limits};
 use perunit::model::{
     Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
     Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w, TrafoCharacteristic,
@@ -507,8 +507,23 @@ fn run_network<'py>(
                 (solved.voltages, solved.report)
             }
             None => {
-                let solved =
-                    solve_with_reactive_limits::<DefaultLu>(&compiled.problem, &limits, &options)?;
+                let counted: Vec<Option<CountedDemand>> = if enforce_q_lims {
+                    compiled
+                        .counted_reactive_demand()
+                        .into_iter()
+                        .map(|at_row| {
+                            at_row.map(|(q_pu, q_per_v2_pu)| CountedDemand { q_pu, q_per_v2_pu })
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let solved = solve_with_reactive_limits::<DefaultLu>(
+                    &compiled.problem,
+                    &limits,
+                    &counted,
+                    &options,
+                )?;
                 let mut report = solved.report;
                 report.iterations = solved.iterations;
                 (solved.voltages, report)

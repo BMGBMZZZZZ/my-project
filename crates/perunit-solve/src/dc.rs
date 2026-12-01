@@ -13,6 +13,11 @@ pub enum DcError {
     Shape,
     /// No bus has a given angle.
     NoReference,
+    /// An injection, a given angle or an entry of the matrix is not finite.
+    NonFinite {
+        /// Name of the offending field.
+        field: &'static str,
+    },
     /// The susceptance matrix of the buses without a given angle is singular:
     /// a part of the network has no path of finite reactance to a reference bus.
     Singular(LinearError),
@@ -26,6 +31,12 @@ impl fmt::Display for DcError {
                 "the DC problem is not well formed: arrays and matrix differ in size"
             ),
             DcError::NoReference => write!(f, "the DC problem has no reference bus"),
+            DcError::NonFinite { field } => {
+                write!(
+                    f,
+                    "the DC problem is not well formed: `{field}` holds a value that is not finite"
+                )
+            }
             DcError::Singular(source) => write!(f, "the DC problem cannot be solved: {source}"),
         }
     }
@@ -51,6 +62,16 @@ pub fn solve_dc<L: SparseLu>(problem: &DcProblem) -> Result<Vec<f64>, DcError> {
     }
     if problem.reference.iter().all(Option::is_none) {
         return Err(DcError::NoReference);
+    }
+    let finite = |x: &f64| x.is_finite();
+    if !problem.p.iter().all(finite) {
+        return Err(DcError::NonFinite { field: "p" });
+    }
+    if !problem.reference.iter().flatten().all(finite) {
+        return Err(DcError::NonFinite { field: "reference" });
+    }
+    if !problem.b.values().iter().all(finite) {
+        return Err(DcError::NonFinite { field: "b" });
     }
     // Position of every bus without a given angle among the unknowns.
     let mut unknown = vec![usize::MAX; n];
@@ -208,5 +229,22 @@ mod tests {
             solve_dc::<Lu>(&problem),
             Err(DcError::Singular(_))
         ));
+
+        // what is not a number is not passed through as a result
+        let problem = chain(&[10.0], vec![0.0, f64::NAN], vec![Some(0.0), None]);
+        assert_eq!(
+            solve_dc::<Lu>(&problem),
+            Err(DcError::NonFinite { field: "p" })
+        );
+        let problem = chain(&[10.0], vec![0.0, 0.0], vec![Some(f64::NAN), None]);
+        assert_eq!(
+            solve_dc::<Lu>(&problem),
+            Err(DcError::NonFinite { field: "reference" })
+        );
+        let problem = chain(&[f64::INFINITY], vec![0.0, 0.0], vec![Some(0.0), None]);
+        assert_eq!(
+            solve_dc::<Lu>(&problem),
+            Err(DcError::NonFinite { field: "b" })
+        );
     }
 }

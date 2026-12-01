@@ -11,9 +11,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-perunit-model = { workspace = true }
 perunit-numeric = { workspace = true }
-perunit-compile = { workspace = true }
 perunit-solve = { workspace = true }
 
 [dev-dependencies]

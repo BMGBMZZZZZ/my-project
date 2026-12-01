@@ -218,6 +218,19 @@ impl Compiled {
         limits
     }
 
+    /// For every row where pandapower's reading of voltage-dependent loads
+    /// ([`LoadShares::PerBus`]) applies, the reactive demand that reading
+    /// counts against the machines there, per unit: a part that does not
+    /// follow the voltage and a part per square of its magnitude. `None`
+    /// elsewhere: there the schedule of the problem is what counts. Reactive
+    /// limits are tested on this, as the result tables are written with it.
+    pub fn counted_reactive_demand(&self) -> Vec<Option<(f64, f64)>> {
+        self.rated_demand
+            .iter()
+            .map(|at_row| at_row.map(|(rated, to_earth)| (rated.im, to_earth.im)))
+            .collect()
+    }
+
     /// The two matrices of a fast-decoupled power flow.
     ///
     /// Every branch is taken apart again into its series impedance, the
@@ -248,24 +261,34 @@ impl Compiled {
         for branch in &self.branches {
             let (f, t) = (branch.from, branch.to);
             let tap = Complex64::from_polar(branch.ratio, branch.shift);
-            let series = -branch.y[1] * tap.conj();
+            // The series admittance as seen in each direction: the two
+            // differ for an impedance element with `zft != ztf`.
+            let series = [-branch.y[1] * tap.conj(), -branch.y[2] * tap];
             let (earth_from, earth_to) = (
-                branch.y[0] * branch.ratio * branch.ratio - series,
-                branch.y[3] - series,
+                branch.y[0] * branch.ratio * branch.ratio - series[0],
+                branch.y[3] - series[1],
             );
-            let reactance_only = if branch.x != 0.0 {
-                Complex64::new(0.0, -1.0 / branch.x)
-            } else {
-                series
+            let without_resistance = |k: usize| {
+                let reactance = if series[0] == series[1] {
+                    branch.x
+                } else {
+                    (Complex64::ONE / series[k]).im
+                };
+                if reactance != 0.0 && reactance.is_finite() {
+                    Complex64::new(0.0, -1.0 / reactance)
+                } else {
+                    series[k]
+                }
             };
+            let reactance_only = [without_resistance(0), without_resistance(1)];
             // For the angles: no admittances to earth, no ratios; the
             // resistance is left out in the XB variant.
             let for_angles = match variant {
                 Decoupling::Xb => reactance_only,
                 Decoupling::Bx => series,
             };
-            let b = -for_angles.im;
-            b_p.extend([(f, f, b), (t, t, b), (f, t, -b), (t, f, -b)]);
+            let b = [-for_angles[0].im, -for_angles[1].im];
+            b_p.extend([(f, f, b[0]), (t, t, b[1]), (f, t, -b[0]), (t, f, -b[1])]);
             // For the magnitudes: no phase shifts; the resistance is left
             // out in the BX variant.
             let for_magnitudes = match variant {
@@ -274,10 +297,14 @@ impl Compiled {
             };
             let ratio = branch.ratio;
             b_q.extend([
-                (f, f, -((for_magnitudes + earth_from) / (ratio * ratio)).im),
-                (t, t, -(for_magnitudes + earth_to).im),
-                (f, t, (for_magnitudes / ratio).im),
-                (t, f, (for_magnitudes / ratio).im),
+                (
+                    f,
+                    f,
+                    -((for_magnitudes[0] + earth_from) / (ratio * ratio)).im,
+                ),
+                (t, t, -(for_magnitudes[1] + earth_to).im),
+                (f, t, (for_magnitudes[0] / ratio).im),
+                (t, f, (for_magnitudes[1] / ratio).im),
             ]);
         }
         DecoupledMatrices {

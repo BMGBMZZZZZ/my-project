@@ -15,7 +15,9 @@ use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
 #[derive(Debug, Clone, PartialEq)]
 pub struct Continuation {
     /// The highest level, between 0 and 1, at which the power flow was
-    /// solved; 1 means the problem itself.
+    /// solved; NaN if it was not solved even without injections. It is the
+    /// level the iteration reached with the steps it was allowed: with few
+    /// iterations per level it is lower than the network's limit.
     pub level: f64,
     /// The voltages at that level, per unit.
     pub voltages: Vec<Complex64>,
@@ -179,5 +181,10 @@ mod tests {
             )
             .unwrap();
         assert!(!report.converged && report.iterations < 200);
+        // a step that was taken back is not counted: the voltages are those
+        // after `iterations` steps, one mismatch in the history for each
+        assert_eq!(damped.mismatch_history().len(), report.iterations + 2);
+        let history = damped.mismatch_history();
+        assert_eq!(history[history.len() - 1], history[history.len() - 2]);
     }
 }

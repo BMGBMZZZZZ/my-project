@@ -7,7 +7,7 @@
 //! the exact one, so what it converges to is the solution of the power-flow
 //! problem, not of an approximation.
 
-use perunit_numeric::{BusType, Complex64, CscMatrix, DecoupledMatrices, PfProblem};
+use perunit_numeric::{BusType, Complex64, CscMatrix, DecoupledMatrices, PfProblem, ProblemError};
 
 use crate::linear::{LinearError, Pattern, SparseLu};
 use crate::newton::{NewtonError, NewtonOptions, NewtonReport};
@@ -75,8 +75,10 @@ impl<L: SparseLu> Part<L> {
     }
 }
 
-/// What is scheduled less what flows, per bus, and its largest entry among
-/// the equations of the problem.
+/// What is scheduled less what flows, per bus, and the largest entry among
+/// the equations of the problem of that divided by the voltage magnitude:
+/// the quantity the method iterates on, and the one pandapower's test of
+/// convergence looks at.
 fn mismatch(problem: &PfProblem, v: &[Complex64], out: &mut [Complex64]) -> f64 {
     problem.ybus.mul_vec_into(v, out);
     let mut norm = 0.0f64;
@@ -94,7 +96,8 @@ fn mismatch(problem: &PfProblem, v: &[Complex64], out: &mut [Complex64]) -> f64 
         if p.is_nan() || q.is_nan() {
             return f64::NAN;
         }
-        norm = norm.max(p.abs()).max(q.abs());
+        let magnitude = v[bus].norm();
+        norm = norm.max(p.abs() / magnitude).max(q.abs() / magnitude);
     }
     norm
 }
@@ -103,7 +106,10 @@ fn mismatch(problem: &PfProblem, v: &[Complex64], out: &mut [Complex64]) -> f64 
 ///
 /// Starts from `problem.v_start`. `options.max_iterations` counts pairs of
 /// an angle step and a magnitude step; the method needs more of them than
-/// Newton's needs steps.
+/// Newton's needs steps. It has converged when the largest mismatch divided
+/// by the voltage magnitude of its bus is below `options.tolerance_pu`, and
+/// `report.mismatch_pu` is that quantity: at voltages near 1 p.u. it is close
+/// to the mismatch the Newton solver reports, and not the same.
 ///
 /// # Errors
 ///
@@ -117,10 +123,17 @@ pub fn solve_decoupled<L: SparseLu>(
 ) -> Result<DecoupledSolution, NewtonError> {
     problem.validate()?;
     let n = problem.n_bus();
-    assert!(
-        matrices.b_p.nrows() == n && matrices.b_q.nrows() == n,
-        "the decoupled matrices have one row per bus"
-    );
+    for (field, matrix) in [("b_p", &matrices.b_p), ("b_q", &matrices.b_q)] {
+        for found in [matrix.nrows(), matrix.ncols()] {
+            if found != n {
+                return Err(NewtonError::Problem(ProblemError::LengthMismatch {
+                    field,
+                    expected: n,
+                    found,
+                }));
+            }
+        }
+    }
     let linear = |source| NewtonError::Linear {
         iteration: 0,
         source,
@@ -137,6 +150,9 @@ pub fn solve_decoupled<L: SparseLu>(
     let mut miss = vec![Complex64::ZERO; n];
     let mut norm = mismatch(problem, &v, &mut miss);
     let mut iterations = 0;
+    if !norm.is_finite() {
+        return Err(NewtonError::Diverged { iteration: 0 });
+    }
     let (mut rhs_p, mut rhs_q) = (
         vec![0.0; angles.buses.len()],
         vec![0.0; magnitudes.buses.len()],
@@ -146,7 +162,7 @@ pub fn solve_decoupled<L: SparseLu>(
             v[bus] = Complex64::from_polar(vm[bus], va[bus]);
         }
     };
-    while norm > options.tolerance_pu && iterations < options.max_iterations {
+    while norm >= options.tolerance_pu && iterations < options.max_iterations {
         iterations += 1;
         // angles from the active power
         for (k, &bus) in angles.buses.iter().enumerate() {
@@ -168,7 +184,7 @@ pub fn solve_decoupled<L: SparseLu>(
                 iteration: iterations,
             });
         }
-        if norm <= options.tolerance_pu {
+        if norm < options.tolerance_pu {
             break;
         }
         // magnitudes from the reactive power
@@ -195,9 +211,83 @@ pub fn solve_decoupled<L: SparseLu>(
     Ok(DecoupledSolution {
         voltages: v,
         report: NewtonReport {
-            converged: norm <= options.tolerance_pu,
+            converged: norm < options.tolerance_pu,
             iterations,
             mismatch_pu: norm,
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::linear::DefaultLu;
+
+    /// A reference bus feeding a load over 0.01 + 0.1i p.u.
+    fn feeder() -> (PfProblem, DecoupledMatrices) {
+        let ys = Complex64::ONE / Complex64::new(0.01, 0.1);
+        let problem = PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(
+                2,
+                2,
+                &[(0, 0, ys), (1, 0, -ys), (0, 1, -ys), (1, 1, ys)],
+            ),
+            bus_types: vec![BusType::Ref, BusType::Pq],
+            s_sched: vec![Complex64::ZERO, Complex64::new(-1.0, -0.3)],
+            v_start: vec![Complex64::ONE; 2],
+            i_sched: Vec::new(),
+        };
+        let b = |x: f64| {
+            CscMatrix::from_triplets(2, 2, &[(0, 0, x), (1, 0, -x), (0, 1, -x), (1, 1, x)])
+        };
+        (
+            problem,
+            DecoupledMatrices {
+                b_p: b(10.0),
+                b_q: b(-ys.im),
+            },
+        )
+    }
+
+    #[test]
+    fn it_converges_on_the_mismatch_per_volt() {
+        let (problem, matrices) = feeder();
+        let options = NewtonOptions {
+            max_iterations: 30,
+            ..NewtonOptions::default()
+        };
+        let solved = solve_decoupled::<DefaultLu>(&problem, &matrices, &options).unwrap();
+        assert!(solved.report.converged && solved.report.mismatch_pu < options.tolerance_pu);
+        // the voltage is below 1 p.u., so the mismatch itself is smaller still
+        let mut miss = vec![Complex64::ZERO; 2];
+        problem.ybus.mul_vec_into(&solved.voltages, &mut miss);
+        let left = problem.s_sched[1] - solved.voltages[1] * miss[1].conj();
+        assert!(solved.voltages[1].norm() < 1.0);
+        assert!(left.re.abs().max(left.im.abs()) < solved.report.mismatch_pu * 1.000_001);
+    }
+
+    #[test]
+    fn matrices_of_another_size_are_an_error() {
+        let (problem, matrices) = feeder();
+        let options = NewtonOptions::default();
+        let three = CscMatrix::from_triplets(3, 3, &[(0, 0, 1.0), (1, 1, 1.0), (2, 2, 1.0)]);
+        let wide = CscMatrix::from_triplets(2, 1, &[(0, 0, 1.0)]);
+        for (b_p, b_q, field, found) in [
+            (three.clone(), matrices.b_q.clone(), "b_p", 3),
+            (matrices.b_p.clone(), three, "b_q", 3),
+            (wide, matrices.b_q.clone(), "b_p", 1),
+        ] {
+            let outcome =
+                solve_decoupled::<DefaultLu>(&problem, &DecoupledMatrices { b_p, b_q }, &options);
+            assert_eq!(
+                outcome.unwrap_err(),
+                NewtonError::Problem(ProblemError::LengthMismatch {
+                    field,
+                    expected: 2,
+                    found
+                })
+            );
+        }
+    }
 }
