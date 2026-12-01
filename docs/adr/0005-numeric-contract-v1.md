@@ -110,3 +110,14 @@ which the solve layer does not have.
   it. The diagnostics direction can rely on the problem being complete.
 - The contract is not a stable public API yet: before 0.1 it may change with
   an ADR, after 0.1 with a version.
+
+## Amendment 3 (2026-12-01): `FaultProblem`
+
+For three-phase short-circuit currents ([ADR-0008](0008-short-circuit-before-archiving.md))
+the contract gains `FaultProblem` and `CurrentSource`: the admittance
+matrix of the passive network with every source behind its impedance, the
+same matrix at the equivalent frequency of method C, the voltage factor and
+the fault impedance of every row, and sources of current. As with the
+power-flow problem, the solve layer learns nothing of what a row or an
+admittance stands for. The correction factors of IEC 60909 are applied by
+the compile layer before the problem exists.

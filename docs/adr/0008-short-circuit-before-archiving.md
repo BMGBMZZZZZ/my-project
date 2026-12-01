@@ -33,8 +33,15 @@ In scope (S1):
 - network feeders, lines, two- and three-winding transformers with the
   correction factor `K_T`, impedances, switches; synchronous generators
   with `K_G`; asynchronous motors and generators; **full-size converters as
-  current sources**; wards;
+  current sources**;
 - currents and voltages in the branches for a fault.
+
+Amended while it was built (2026-12-01):
+
+- Ward equivalents are left out of the calculation, as the standard leaves
+  out passive shunts, and not modelled as pandapower models them.
+- Branch results are for a fault at one bus. pandapower's table for
+  several faults mixes them in one row.
 
 Out of scope, refused by name where a network asks for it:
 

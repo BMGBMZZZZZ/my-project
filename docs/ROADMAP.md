@@ -94,14 +94,14 @@ Decided 2026-12-01: short circuit now, then the archive. Work is on
 
 | # | Package | State |
 |---|---|---|
-| 1 | Model and reader: the columns short circuit needs (`s_sc_max_mva`, `rx_max`, `xdss_pu`, `k`, `lrc_pu`, `endtemp_degree`, ...); networks built for the purpose, with pandapower's results | |
-| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current | |
-| 3 | Solve: a complex solve on the real LU backends; equivalent impedance and `I"k` at every bus; `perunit.calc_sc` writing `res_bus_sc` | |
-| 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` | |
-| 5 | Converters as current sources; asynchronous machines; the minimum case | |
-| 6 | Branch results for a fault (`res_line_sc`, `res_trafo_sc`, ...) | |
-| 7 | Random networks against pandapower, in the test suite; a worked example of IEC TR 60909-4 if its data can be had | |
-| 8 | Report `docs/reports/M2S.md`; README and roadmap for the archive | |
+| 1 | Model and reader: the columns short circuit needs (`s_sc_max_mva`, `rx_max`, `xdss_pu`, `k`, `lrc_pu`, `endtemp_degree`, ...); networks built for the purpose, with pandapower's results |**done** |
+| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current |**done** (`compile_short_circuit`); power station units refused |
+| 3 | Solve: a complex solve on the real LU backends; equivalent impedance and `I"k` at every bus; `perunit.calc_sc` writing `res_bus_sc` |**done** (`solve_faults`, `perunit.calc_sc`) |
+| 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` |**done**; method B with `topology="auto"` refused |
+| 5 | Converters as current sources; asynchronous machines; the minimum case |**done** |
+| 6 | Branch results for a fault (`res_line_sc`, `res_trafo_sc`, ...) |**done** for a fault at one bus: `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc` |
+| 7 | Random networks against pandapower, in the test suite; a worked example of IEC TR 60909-4 if its data can be had |**done**: 60 + 60 random networks in the test suite (300 and 400 outside it). The network of IEC TR 60909-4 without generators agrees with PowerFactory's values; that check is outside the repository until the project lead decides on taking the network over from pandapower's tests |
+| 8 | Report `docs/reports/M2S.md`; README and roadmap for the archive |report **written** ([M2S report](reports/M2S.md)); README and roadmap for the archive wait for the acceptance |
 
 ### M2: plan and state
 
