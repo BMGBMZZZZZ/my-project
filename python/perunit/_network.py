@@ -435,3 +435,130 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             entry[column] = np.ascontiguousarray(np.asarray(exact).astype(np.int64))
         tables[name] = entry
     return tables
+
+
+def calc_sc(
+    net: Any,
+    bus: Any = None,
+    *,
+    fault: str = "3ph",
+    case: str = "max",
+    lv_tol_percent: int = 10,
+    topology: str = "auto",
+    ip: bool = False,
+    ith: bool = False,
+    tk_s: float = 1.0,
+    kappa_method: str = "C",
+    r_fault_ohm: float = 0.0,
+    x_fault_ohm: float = 0.0,
+) -> None:
+    """Three-phase short-circuit currents by IEC 60909-0:2016.
+
+    The method of the equivalent voltage source at the fault location: a
+    fault at every bus (or at ``bus``, one label or several), each on its
+    own. Writes ``net.res_bus_sc`` as ``pandapower.shortcircuit.calc_sc``
+    does: ``ikss_ka``, ``skss_mw``, ``ip_ka`` and ``ith_ka`` if asked for,
+    ``rk_ohm``, ``xk_ohm``.
+
+    What feeds a fault: external grids (``s_sc_max_mva``, ``rx_max`` or
+    their ``_min``), generators (``vn_kv``, ``sn_mva``, ``xdss_pu``,
+    ``rdss_ohm``, ``cos_phi``), motors, and static generators by their
+    ``generator_type``: asynchronous ones through an impedance, full-size
+    converters (the default) as sources of the current ``k`` times their
+    rated current, for the highest currents only. Loads, shunts, line
+    capacitances and ward equivalents are left out, as the standard
+    prescribes for the positive-sequence system.
+
+    Parameters
+    ----------
+    case
+        ``"max"`` or ``"min"``: the highest or the lowest currents (voltage
+        factor, conductor temperature ``endtemp_degree``, motors).
+    lv_tol_percent
+        6 or 10: the voltage tolerance of low-voltage systems, which decides
+        their voltage factor.
+    ip, ith, tk_s
+        Whether the peak current and the thermal equivalent current for a
+        fault of ``tk_s`` seconds are written. Both are those of a fault far
+        from generators.
+    topology, kappa_method
+        How the factor of the peak current is found: ``topology="radial"``
+        from R/X at the fault; otherwise method ``"C"`` (the equivalent
+        frequency) or ``"B"`` with ``topology="meshed"``.
+    r_fault_ohm, x_fault_ohm
+        The impedance of the fault itself.
+
+    Not modelled, refused: unbalanced faults; power station units; the
+    superposition method (``use_pre_fault_voltage``); method B with
+    ``topology="auto"``, which needs a search of paths.
+
+    Differences from pandapower are listed in ``docs/reports/M2S.md``.
+
+    Raises
+    ------
+    ValueError, TypeError
+        An option has a value that is not offered.
+    NetworkError
+        The network cannot be compiled for a fault; the message names the
+        element and the column.
+    SolverError
+        A part of the network has no path to anything that feeds a fault.
+    """
+    import pandas as pd
+
+    if fault != "3ph":
+        raise NotImplementedError(f'only three-phase faults (fault="3ph") are modelled, not {fault!r}')
+    if case not in ("max", "min"):
+        raise ValueError(f'case has to be "max" or "min", not {case!r}')
+    if lv_tol_percent not in (6, 10) or isinstance(lv_tol_percent, bool):
+        raise ValueError(f"lv_tol_percent has to be 6 or 10, as IEC 60909 has it, not {lv_tol_percent!r}")
+    if topology not in ("auto", "radial", "meshed"):
+        raise ValueError(f'topology has to be "auto", "radial" or "meshed", not {topology!r}')
+    if kappa_method not in ("B", "C"):
+        raise ValueError(f'kappa_method has to be "B" or "C", not {kappa_method!r}')
+    for name, flag in (("ip", ip), ("ith", ith)):
+        if not isinstance(flag, (bool, np.bool_)):
+            raise TypeError(f"{name} has to be True or False, not {flag!r}")
+    for name, value, least in (("tk_s", tk_s, 0.0), ("r_fault_ohm", r_fault_ohm, None), ("x_fault_ohm", x_fault_ohm, None)):
+        if isinstance(value, bool) or not isinstance(value, numbers.Real) or not math.isfinite(value):
+            raise TypeError(f"{name} has to be a number, not {value!r}")
+        if (least is not None and value <= least) or (least is None and value < 0):
+            raise ValueError(f"{name} has to be {'positive' if least is not None else 'zero or positive'}, not {value!r}")
+    if topology == "radial":
+        peak = "radial"
+    elif kappa_method == "C":
+        peak = "c"
+    elif topology == "meshed":
+        peak = "meshed_b"
+    else:
+        raise NotImplementedError(
+            'kappa_method="B" with topology="auto" searches the paths from every bus to every source, '
+            'which perunit does not do; say topology="meshed" or "radial", or use kappa_method="C"'
+        )
+    if not _has(net, "bus"):
+        raise NetworkError("this is not a pandapower network: it has no bus table")
+    if bus is None:
+        buses = [int(label) for label in net["bus"].index]
+    else:
+        buses = [operator.index(label) for label in np.atleast_1d(bus).tolist()]
+        unknown = [label for label in buses if label not in net["bus"].index]
+        if unknown:
+            raise ValueError(f"bus {unknown[0]} is not in net.bus")
+    _refuse_what_is_not_modelled(net)
+    if net.f_hz not in (50, 60) and (ip or ith) and peak == "c":
+        raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net.f_hz,))
+    out = _native.run_short_circuit(
+        _tables(net),
+        _base(net, "f_hz"),
+        _base(net, "sn_mva"),
+        buses,
+        case == "max",
+        int(lv_tol_percent),
+        float(r_fault_ohm),
+        float(x_fault_ohm),
+        peak,
+        bool(ip),
+        float(tk_s) if ith else None,
+    )
+    for name, table in out.items():
+        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))

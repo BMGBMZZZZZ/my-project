@@ -186,6 +186,9 @@ table! {
         df: Float = Fill::Float(1.0),
         /// Number of parallel systems.
         parallel: Int = Fill::Int(1),
+        /// Short circuit: conductor temperature at the end of the fault in
+        /// degrees Celsius, for the lowest currents.
+        endtemp_degree: Float = Fill::Float(f64::NAN),
         /// Whether the line is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -259,6 +262,9 @@ table! {
         /// Which characteristic of `trafo_characteristic_table` applies, if
         /// `tap_dependency_table` says one does; NaN for none.
         id_characteristic_table: Float = Fill::Float(f64::NAN),
+        /// Short circuit: whether the transformer forms a power station
+        /// unit with a generator.
+        power_station_unit: Bool = Fill::Bool(false),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -305,6 +311,32 @@ table! {
         min_q_mvar: Float = Fill::Float(f64::NAN),
         /// Upper reactive power limit in Mvar; NaN if not given.
         max_q_mvar: Float = Fill::Float(f64::NAN),
+        /// Rated apparent power in MVA; needed for short circuit.
+        sn_mva: Float = Fill::Float(f64::NAN),
+        /// Short circuit: the kind of machine. `"current_source"` (or none
+        /// given) for a full-size converter, `"async"` for an asynchronous
+        /// generator, `"async_doubly_fed"` for a doubly-fed one.
+        generator_type: Text = Fill::NoText,
+        /// Short circuit, full-size converter: its current into a fault as
+        /// a multiple of its rated current.
+        k: Float = Fill::Float(f64::NAN),
+        /// Short circuit: whether the generator feeds a fault as a current
+        /// source.
+        current_source: Bool = Fill::Bool(true),
+        /// Short circuit, asynchronous machines: R/X of the machine.
+        rx: Float = Fill::Float(f64::NAN),
+        /// Short circuit, asynchronous generator: locked-rotor current as a
+        /// multiple of the rated current.
+        lrc_pu: Float = Fill::Float(f64::NAN),
+        /// Short circuit, doubly-fed generator: highest instantaneous
+        /// short-circuit current in kA.
+        max_ik_ka: Float = Fill::Float(f64::NAN),
+        /// Short circuit, doubly-fed generator: its factor for the peak
+        /// current.
+        kappa: Float = Fill::Float(f64::NAN),
+        /// Short circuit, full-size converter: angle of its current in
+        /// degrees; NaN for the angle of the impedance it feeds into.
+        current_angle_degree: Float = Fill::Float(f64::NAN),
         /// Factor applied to both powers.
         scaling: Float = Fill::Float(1.0),
         /// Whether the generator is in service.
@@ -327,6 +359,22 @@ table! {
         min_q_mvar: Float = Fill::Float(f64::NAN),
         /// Upper reactive power limit in Mvar; NaN if not given.
         max_q_mvar: Float = Fill::Float(f64::NAN),
+        /// Short circuit: rated voltage of the generator in kV.
+        vn_kv: Float = Fill::Float(f64::NAN),
+        /// Short circuit: rated apparent power in MVA.
+        sn_mva: Float = Fill::Float(f64::NAN),
+        /// Short circuit: subtransient reactance in per unit of the
+        /// generator's own base.
+        xdss_pu: Float = Fill::Float(f64::NAN),
+        /// Short circuit: subtransient resistance in ohm.
+        rdss_ohm: Float = Fill::Float(f64::NAN),
+        /// Short circuit: rated power factor.
+        cos_phi: Float = Fill::Float(f64::NAN),
+        /// Short circuit: range of the voltage regulation in percent.
+        pg_percent: Float = Fill::Float(f64::NAN),
+        /// Short circuit: row label of the transformer the generator forms
+        /// a power station unit with; NaN for none.
+        power_station_trafo: Float = Fill::Float(f64::NAN),
         /// Weight with which a slack generator shares the slack power of its bus.
         slack_weight: Float = Fill::Float(0.0),
         /// Factor applied to the active power.
@@ -349,6 +397,14 @@ table! {
         vm_pu: Float = Fill::Required,
         /// Voltage angle in degrees.
         va_degree: Float = Fill::Float(0.0),
+        /// Short circuit: highest short-circuit power of the feeder in MVA.
+        s_sc_max_mva: Float = Fill::Float(f64::NAN),
+        /// Short circuit: lowest short-circuit power of the feeder in MVA.
+        s_sc_min_mva: Float = Fill::Float(f64::NAN),
+        /// Short circuit: R/X of the feeder for the highest currents.
+        rx_max: Float = Fill::Float(f64::NAN),
+        /// Short circuit: R/X of the feeder for the lowest currents.
+        rx_min: Float = Fill::Float(f64::NAN),
         /// Weight with which the external grid shares the slack power of its bus.
         slack_weight: Float = Fill::Float(1.0),
         /// Whether the external grid is in service.
@@ -588,6 +644,17 @@ table! {
         efficiency_percent: Float = Fill::Float(100.0),
         /// Loading in percent of the rated mechanical power.
         loading_percent: Float = Fill::Float(100.0),
+        /// Short circuit: rated voltage in kV.
+        vn_kv: Float = Fill::Float(f64::NAN),
+        /// Short circuit: locked-rotor current as a multiple of the rated
+        /// current.
+        lrc_pu: Float = Fill::Float(f64::NAN),
+        /// Short circuit: rated efficiency in percent.
+        efficiency_n_percent: Float = Fill::Float(f64::NAN),
+        /// Short circuit: rated power factor.
+        cos_phi_n: Float = Fill::Float(f64::NAN),
+        /// Short circuit: R/X of the motor.
+        rx: Float = Fill::Float(f64::NAN),
         /// Factor applied to the power.
         scaling: Float = Fill::Float(1.0),
         /// Whether the motor is in service.

@@ -32,6 +32,7 @@ mod error;
 pub mod models;
 mod results;
 pub mod scalar;
+pub mod short_circuit;
 mod topology;
 
 pub use dc_results::dc_results;
@@ -409,6 +410,79 @@ pub fn compile(net: &Network) -> Result<Compiled, CompileError> {
     compile_with(net, &CompileOptions::default())
 }
 
+/// The branches of a network between the rows of its topology.
+pub(crate) struct Assembled {
+    pub branches: Vec<Branch>,
+    pub trafo3w_parts: Vec<Option<([Option<usize>; 3], usize)>>,
+    /// Rows that hold a voltage source behind a branch, and its magnitude.
+    pub sources: Vec<(usize, f64)>,
+    pub xward_sources: Vec<Option<usize>>,
+}
+
+/// Lines, transformers, impedances, switches with an impedance and the
+/// branches of extended wards, as `rows` says they are to be modelled.
+pub(crate) fn assemble(
+    net: &Network,
+    topology: &topology::Topology,
+    rows: &mut elements::Rows<'_>,
+) -> Result<Assembled, CompileError> {
+    // Branches.
+    let mut branches = Vec::with_capacity(net.lines.len() + net.trafos.len());
+    for i in 0..net.lines.len() {
+        if let Some(branch) = elements::line(rows, i, &topology.lines[i])? {
+            branches.push(branch);
+        }
+    }
+    for i in 0..net.trafos.len() {
+        if let Some(branch) = elements::trafo(rows, i, &topology.trafos[i])? {
+            branches.push(branch);
+        }
+    }
+    for i in 0..net.impedances.len() {
+        if let Some(branch) = elements::impedance(rows, i, &topology.impedances[i])? {
+            branches.push(branch);
+        }
+    }
+    for i in 0..net.switches.len() {
+        if let Some(rows_of_switch) = topology.switches[i] {
+            branches.push(elements::switch(rows, i, rows_of_switch)?);
+        }
+    }
+    let mut trafo3w_parts = Vec::with_capacity(net.trafo3ws.len());
+    for i in 0..net.trafo3ws.len() {
+        trafo3w_parts.push(elements::trafo3w(rows, i, &topology.trafo3ws[i])?.map(
+            |(parts, star)| {
+                let positions = parts.map(|part| {
+                    part.map(|branch| {
+                        branches.push(branch);
+                        branches.len() - 1
+                    })
+                });
+                (positions, star)
+            },
+        ));
+    }
+    // Extended wards: a branch to a voltage source that holds its magnitude.
+    let mut sources: Vec<(usize, f64)> = Vec::new();
+    let mut xward_sources = Vec::with_capacity(net.xwards.len());
+    for i in 0..net.xwards.len() {
+        xward_sources.push(elements::xward_branch(rows, i, &topology.xwards[i])?.map(
+            |(branch, vm)| {
+                sources.push((branch.to, vm));
+                let source = branch.to;
+                branches.push(branch);
+                source
+            },
+        ));
+    }
+    Ok(Assembled {
+        branches,
+        trafo3w_parts,
+        sources,
+        xward_sources,
+    })
+}
+
 /// Compiles a network into a power-flow problem.
 pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled, CompileError> {
     net.validate().map_err(CompileError::Invalid)?;
@@ -421,7 +495,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
 
     // Rows: buses in service that are supplied, joined where closed
     // switches join them; then the open ends of branches.
-    let topology = topology::topology(net)?;
+    let topology = topology::topology(net, false)?;
     let mut provenance = Provenance {
         bus_of_row: topology.bus_of_row.clone(),
         row_of_bus: topology.row_of_bus.clone(),
@@ -452,57 +526,15 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         no_load_current: options.no_load_current,
         load_shares: options.load_shares,
         enforce_q_limits: options.enforce_q_limits,
+        fault: None,
     };
 
-    // Branches.
-    let mut branches = Vec::with_capacity(net.lines.len() + net.trafos.len());
-    for i in 0..net.lines.len() {
-        if let Some(branch) = elements::line(&mut rows, i, &topology.lines[i])? {
-            branches.push(branch);
-        }
-    }
-    for i in 0..net.trafos.len() {
-        if let Some(branch) = elements::trafo(&mut rows, i, &topology.trafos[i])? {
-            branches.push(branch);
-        }
-    }
-    for i in 0..net.impedances.len() {
-        if let Some(branch) = elements::impedance(&mut rows, i, &topology.impedances[i])? {
-            branches.push(branch);
-        }
-    }
-    for i in 0..net.switches.len() {
-        if let Some(rows_of_switch) = topology.switches[i] {
-            branches.push(elements::switch(&rows, i, rows_of_switch)?);
-        }
-    }
-    let mut trafo3w_parts = Vec::with_capacity(net.trafo3ws.len());
-    for i in 0..net.trafo3ws.len() {
-        trafo3w_parts.push(elements::trafo3w(&mut rows, i, &topology.trafo3ws[i])?.map(
-            |(parts, star)| {
-                let positions = parts.map(|part| {
-                    part.map(|branch| {
-                        branches.push(branch);
-                        branches.len() - 1
-                    })
-                });
-                (positions, star)
-            },
-        ));
-    }
-    // Extended wards: a branch to a voltage source that holds its magnitude.
-    let mut sources: Vec<(usize, f64)> = Vec::new();
-    let mut xward_sources = Vec::with_capacity(net.xwards.len());
-    for i in 0..net.xwards.len() {
-        xward_sources.push(
-            elements::xward_branch(&mut rows, i, &topology.xwards[i])?.map(|(branch, vm)| {
-                sources.push((branch.to, vm));
-                let source = branch.to;
-                branches.push(branch);
-                source
-            }),
-        );
-    }
+    let Assembled {
+        branches,
+        trafo3w_parts,
+        sources,
+        xward_sources,
+    } = assemble(net, &topology, &mut rows)?;
     let mut triplets = Vec::with_capacity(4 * branches.len() + n);
     for branch in &branches {
         let (f, t) = (branch.from, branch.to);

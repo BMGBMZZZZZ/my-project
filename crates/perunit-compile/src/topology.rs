@@ -100,7 +100,10 @@ impl UnionFind {
     }
 }
 
-pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
+pub(crate) fn topology(
+    net: &Network,
+    every_generator_supplies: bool,
+) -> Result<Topology, CompileError> {
     let buses = &net.buses;
     let position_of: HashMap<i64, usize> = buses
         .index
@@ -384,7 +387,8 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
         }
     }
     for i in 0..net.gens.len() {
-        if net.gens.in_service[i] && net.gens.slack[i] {
+        // For a fault every generator is a source, not only a slack one.
+        if net.gens.in_service[i] && (net.gens.slack[i] || every_generator_supplies) {
             reference(
                 ElementRef::new(Kind::Gen, net.gens.index[i]),
                 net.gens.bus[i],

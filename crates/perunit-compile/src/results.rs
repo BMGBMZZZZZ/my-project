@@ -173,6 +173,22 @@ impl ResultTable {
         }
     }
 
+    /// A table that is not one of the power flow's, with its columns.
+    pub(crate) fn with_columns(
+        name: &'static str,
+        index: &[i64],
+        columns: &[&'static str],
+    ) -> Self {
+        Self {
+            name,
+            index: index.to_vec(),
+            columns: columns
+                .iter()
+                .map(|&column| (column, vec![f64::NAN; index.len()]))
+                .collect(),
+        }
+    }
+
     pub(crate) fn set(&mut self, row: usize, values: &[f64]) {
         debug_assert_eq!(values.len(), self.columns.len());
         for ((_, column), &value) in self.columns.iter_mut().zip(values) {

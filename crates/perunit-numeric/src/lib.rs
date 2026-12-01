@@ -16,10 +16,12 @@
 mod csc;
 mod dc;
 mod decoupled;
+mod fault;
 mod problem;
 
 pub use csc::{CscError, CscMatrix};
 pub use dc::DcProblem;
 pub use decoupled::DecoupledMatrices;
+pub use fault::{CurrentSource, FaultProblem};
 pub use num_complex::Complex64;
 pub use problem::{BusType, PfProblem, ProblemError};
