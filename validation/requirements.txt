@@ -1,0 +1,11 @@
+# The packages the reference depends on directly. Bump deliberately, regenerate
+# the reference in the same commit and say so in the commit message.
+#
+# This file is the input; `requirements.lock` next to it pins everything that
+# gets installed, including what these packages pull in. Refresh it with
+#   uv pip compile validation/requirements.txt python/requirements-dev.txt \
+#       --universal -o validation/requirements.lock
+pandapower==3.5.6
+numpy==2.4.6
+scipy==1.18.1
+pandas==2.3.3

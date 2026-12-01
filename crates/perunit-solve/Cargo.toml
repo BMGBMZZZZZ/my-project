@@ -1,0 +1,34 @@
+[package]
+name = "perunit-solve"
+description = "Power-flow solvers of perunit: Newton-Raphson on a compiled numeric problem, with pluggable sparse LU."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["faer"]
+## Pure-Rust sparse LU backend (default).
+faer = ["dep:faer"]
+## KLU backend. Compiles the vendored SuiteSparse C sources and statically
+## links them; KLU is LGPL-2.1-or-later.
+klu = ["dep:klu_sys"]
+
+[dependencies]
+perunit-numeric = { workspace = true }
+faer = { workspace = true, optional = true }
+klu_sys = { workspace = true, optional = true }
+
+[dev-dependencies]
+perunit-testkit = { workspace = true }
+proptest = { workspace = true }
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+features = ["faer"]

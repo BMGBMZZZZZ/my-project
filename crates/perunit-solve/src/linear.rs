@@ -1,0 +1,367 @@
+//! Sparse direct solvers behind one small trait.
+//!
+//! Power-flow solvers factorize many matrices that share one sparsity pattern:
+//! every Newton iteration, every time step, every contingency that leaves the
+//! topology alone. [`SparseLu`] is shaped around that. Analysing the pattern
+//! (fill-reducing ordering, workspace sizing) happens once in
+//! [`SparseLu::analyze`]; [`SparseLu::factorize`] then only does numeric work
+//! and reuses the memory of the previous factorization.
+//!
+//! The transposed solve is part of the trait on purpose: adjoint sensitivities
+//! need `Jᵀ x = b` with the factors that the forward solve already paid for.
+
+use std::fmt;
+
+#[cfg(feature = "faer")]
+mod faer_lu;
+#[cfg(feature = "klu")]
+mod klu_lu;
+
+#[cfg(feature = "faer")]
+pub use faer_lu::{FaerLu, FaerOrdering};
+#[cfg(feature = "klu")]
+pub use klu_lu::KluLu;
+
+/// The backend used when none is named: the pure-Rust one.
+#[cfg(feature = "faer")]
+pub type DefaultLu = FaerLu;
+
+/// The backend used when none is named. Without the `faer` feature this is KLU.
+#[cfg(all(feature = "klu", not(feature = "faer")))]
+pub type DefaultLu = KluLu;
+
+/// The sparsity pattern of a square matrix in compressed sparse column form.
+///
+/// Row indices must be strictly increasing within each column. A pattern taken
+/// from a [`perunit_numeric::CscMatrix`] always satisfies this.
+#[derive(Clone, Copy, Debug)]
+pub struct Pattern<'a> {
+    /// Matrix dimension.
+    pub n: usize,
+    /// Column pointers, `n + 1` entries.
+    pub col_ptr: &'a [usize],
+    /// Row index of every stored entry.
+    pub row_idx: &'a [usize],
+}
+
+impl Pattern<'_> {
+    /// Number of stored entries.
+    pub fn nnz(&self) -> usize {
+        self.row_idx.len()
+    }
+}
+
+/// An error from a sparse LU backend.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LinearError {
+    /// The matrix is singular, structurally or numerically.
+    Singular {
+        /// Elimination step at which no usable pivot was found, if the backend
+        /// reports one. This is a position in the backend's pivot order, not a
+        /// column of the original matrix.
+        step: Option<usize>,
+    },
+    /// The pattern handed to [`SparseLu::analyze`] is not a valid square CSC
+    /// pattern, or is too large for the backend's index type.
+    InvalidPattern,
+    /// `values` does not have one entry per stored position of the pattern.
+    ValueCount {
+        /// Number of stored positions in the analysed pattern.
+        expected: usize,
+        /// Length that was passed.
+        found: usize,
+    },
+    /// The right-hand side does not have one entry per row.
+    RhsLength {
+        /// Matrix dimension.
+        expected: usize,
+        /// Length that was passed.
+        found: usize,
+    },
+    /// A solve was requested before a successful factorization.
+    NotFactorized,
+    /// The backend failed for a reason that is not about the matrix, such as
+    /// running out of memory.
+    Backend(&'static str),
+}
+
+impl fmt::Display for LinearError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match *self {
+            Self::Singular { step: Some(step) } => {
+                write!(
+                    f,
+                    "the matrix is singular (no pivot at elimination step {step})"
+                )
+            }
+            Self::Singular { step: None } => write!(f, "the matrix is singular"),
+            Self::InvalidPattern => write!(f, "the sparsity pattern is not valid for this backend"),
+            Self::ValueCount { expected, found } => {
+                write!(
+                    f,
+                    "got {found} values for a pattern with {expected} stored entries"
+                )
+            }
+            Self::RhsLength { expected, found } => {
+                write!(
+                    f,
+                    "the right-hand side has {found} entries, expected {expected}"
+                )
+            }
+            Self::NotFactorized => write!(f, "solve called before a successful factorization"),
+            Self::Backend(message) => write!(f, "sparse LU backend failure: {message}"),
+        }
+    }
+}
+
+impl std::error::Error for LinearError {}
+
+/// Sparse LU factorization of real square matrices that share one pattern.
+pub trait SparseLu: Sized {
+    /// Short backend name for reports and benchmarks.
+    const NAME: &'static str;
+
+    /// Analyses a sparsity pattern. Call once per pattern.
+    fn analyze(pattern: Pattern<'_>) -> Result<Self, LinearError>;
+
+    /// Factorizes the matrix whose stored values are `values`, in the order of
+    /// the analysed pattern. May be called any number of times.
+    ///
+    /// After an error the previous factorization is gone.
+    fn factorize(&mut self, values: &[f64]) -> Result<(), LinearError>;
+
+    /// Solves `A x = b` in place: `rhs` holds `b` on entry and `x` on return.
+    fn solve_in_place(&mut self, rhs: &mut [f64]) -> Result<(), LinearError>;
+
+    /// Solves `Aᵀ x = b` in place with the same factors.
+    fn solve_transpose_in_place(&mut self, rhs: &mut [f64]) -> Result<(), LinearError>;
+
+    /// Stored entries in `L` plus `U` of the current factorization, if the
+    /// backend can tell. A measure of fill-in.
+    fn factor_nnz(&self) -> Option<usize> {
+        None
+    }
+}
+
+#[cfg(any(feature = "faer", feature = "klu"))]
+fn check_pattern(pattern: Pattern<'_>) -> Result<(), LinearError> {
+    let Pattern {
+        n,
+        col_ptr,
+        row_idx,
+    } = pattern;
+    if col_ptr.len() != n + 1 || col_ptr[0] != 0 || col_ptr[n] != row_idx.len() {
+        return Err(LinearError::InvalidPattern);
+    }
+    for col in 0..n {
+        let (start, end) = (col_ptr[col], col_ptr[col + 1]);
+        if start > end || end > row_idx.len() {
+            return Err(LinearError::InvalidPattern);
+        }
+        let rows = &row_idx[start..end];
+        if rows.iter().any(|&row| row >= n) || rows.windows(2).any(|pair| pair[0] >= pair[1]) {
+            return Err(LinearError::InvalidPattern);
+        }
+    }
+    Ok(())
+}
+
+#[cfg(all(test, any(feature = "faer", feature = "klu")))]
+pub(crate) mod testing {
+    //! Checks every backend has to pass.
+
+    use super::{LinearError, Pattern, SparseLu};
+    use proptest::prelude::*;
+
+    /// A square CSC matrix as plain arrays.
+    #[derive(Clone, Debug)]
+    pub(crate) struct TestMatrix {
+        pub n: usize,
+        pub col_ptr: Vec<usize>,
+        pub row_idx: Vec<usize>,
+        pub values: Vec<f64>,
+    }
+
+    impl TestMatrix {
+        pub(crate) fn pattern(&self) -> Pattern<'_> {
+            Pattern {
+                n: self.n,
+                col_ptr: &self.col_ptr,
+                row_idx: &self.row_idx,
+            }
+        }
+
+        pub(crate) fn from_dense(dense: &[Vec<f64>]) -> Self {
+            let n = dense.len();
+            let (mut col_ptr, mut row_idx, mut values) = (vec![0], Vec::new(), Vec::new());
+            for col in 0..n {
+                for (row, dense_row) in dense.iter().enumerate() {
+                    if dense_row[col] != 0.0 {
+                        row_idx.push(row);
+                        values.push(dense_row[col]);
+                    }
+                }
+                col_ptr.push(row_idx.len());
+            }
+            Self {
+                n,
+                col_ptr,
+                row_idx,
+                values,
+            }
+        }
+
+        /// `y = A x`, or `y = Aᵀ x` when `transpose` is set.
+        pub(crate) fn mul(&self, x: &[f64], transpose: bool) -> Vec<f64> {
+            let mut y = vec![0.0; self.n];
+            for col in 0..self.n {
+                for p in self.col_ptr[col]..self.col_ptr[col + 1] {
+                    let row = self.row_idx[p];
+                    if transpose {
+                        y[col] += self.values[p] * x[row];
+                    } else {
+                        y[row] += self.values[p] * x[col];
+                    }
+                }
+            }
+            y
+        }
+    }
+
+    /// Random sparse matrices that are strictly diagonally dominant by columns,
+    /// hence comfortably non-singular.
+    fn well_conditioned() -> impl Strategy<Value = TestMatrix> {
+        (2usize..40).prop_flat_map(|n| {
+            proptest::collection::vec((0..n, 0..n, -1.0f64..1.0), 0..4 * n).prop_map(
+                move |entries| {
+                    let mut dense = vec![vec![0.0f64; n]; n];
+                    for (row, col, value) in entries {
+                        if row != col {
+                            dense[row][col] = value;
+                        }
+                    }
+                    for col in 0..n {
+                        let off: f64 = (0..n).map(|row| dense[row][col].abs()).sum();
+                        dense[col][col] = off + 1.0;
+                    }
+                    TestMatrix::from_dense(&dense)
+                },
+            )
+        })
+    }
+
+    fn max_abs_diff(a: &[f64], b: &[f64]) -> f64 {
+        a.iter()
+            .zip(b)
+            .map(|(x, y)| (x - y).abs())
+            .fold(0.0, f64::max)
+    }
+
+    /// Runs the shared conformance checks against backend `L`.
+    pub(crate) fn conformance<L: SparseLu>() {
+        // A matrix that needs row pivoting: the leading diagonal entry is zero.
+        let pivoting = TestMatrix::from_dense(&[
+            vec![0.0, 2.0, 0.0],
+            vec![1.0, 1.0, 0.0],
+            vec![0.0, 3.0, 4.0],
+        ]);
+        let mut lu = L::analyze(pivoting.pattern()).expect("analysis succeeds");
+        assert_eq!(
+            lu.solve_in_place(&mut [0.0; 3]),
+            Err(LinearError::NotFactorized)
+        );
+        lu.factorize(&pivoting.values).expect("matrix is regular");
+        let x_true = [1.0, -2.0, 0.5];
+        let mut x = pivoting.mul(&x_true, false);
+        lu.solve_in_place(&mut x).unwrap();
+        assert!(
+            max_abs_diff(&x, &x_true) < 1e-12,
+            "{}: forward solve",
+            L::NAME
+        );
+        let mut xt = pivoting.mul(&x_true, true);
+        lu.solve_transpose_in_place(&mut xt).unwrap();
+        assert!(
+            max_abs_diff(&xt, &x_true) < 1e-12,
+            "{}: transposed solve",
+            L::NAME
+        );
+
+        // Same pattern, new values: the second factorization must not remember
+        // the first one's numbers.
+        let scaled: Vec<f64> = pivoting.values.iter().map(|v| v * -3.0).collect();
+        lu.factorize(&scaled).expect("still regular");
+        let mut x = pivoting.mul(&x_true, false);
+        lu.solve_in_place(&mut x).unwrap();
+        let expected: Vec<f64> = x_true.iter().map(|v| v / -3.0).collect();
+        assert!(
+            max_abs_diff(&x, &expected) < 1e-12,
+            "{}: refactorization",
+            L::NAME
+        );
+
+        // Wrong argument sizes are reported, not trusted.
+        assert_eq!(
+            lu.factorize(&scaled[1..]),
+            Err(LinearError::ValueCount {
+                expected: scaled.len(),
+                found: scaled.len() - 1
+            })
+        );
+        lu.factorize(&scaled).unwrap();
+        assert_eq!(
+            lu.solve_in_place(&mut [0.0; 2]),
+            Err(LinearError::RhsLength {
+                expected: 3,
+                found: 2
+            })
+        );
+
+        // A structurally singular matrix (empty second column).
+        let singular = TestMatrix::from_dense(&[vec![1.0, 0.0], vec![1.0, 0.0]]);
+        let outcome =
+            L::analyze(singular.pattern()).and_then(|mut lu| lu.factorize(&singular.values));
+        assert!(
+            matches!(outcome, Err(LinearError::Singular { .. })),
+            "{}: structural singularity went unnoticed: {outcome:?}",
+            L::NAME
+        );
+
+        // A numerically singular matrix with a full pattern (two equal columns).
+        let singular = TestMatrix::from_dense(&[vec![1.0, 1.0], vec![2.0, 2.0]]);
+        let outcome =
+            L::analyze(singular.pattern()).and_then(|mut lu| lu.factorize(&singular.values));
+        assert!(
+            matches!(outcome, Err(LinearError::Singular { .. })),
+            "{}: numerical singularity went unnoticed: {outcome:?}",
+            L::NAME
+        );
+
+        // Malformed patterns are rejected up front.
+        let bad = Pattern {
+            n: 2,
+            col_ptr: &[0, 2, 2],
+            row_idx: &[1, 0],
+        };
+        assert!(matches!(L::analyze(bad), Err(LinearError::InvalidPattern)));
+
+        let mut runner = proptest::test_runner::TestRunner::new(ProptestConfig::with_cases(64));
+        runner
+            .run(&well_conditioned(), |matrix| {
+                let mut lu = L::analyze(matrix.pattern()).unwrap();
+                lu.factorize(&matrix.values).unwrap();
+                let x_true: Vec<f64> = (0..matrix.n).map(|i| 1.0 + (i as f64) * 0.25).collect();
+                for transpose in [false, true] {
+                    let mut x = matrix.mul(&x_true, transpose);
+                    if transpose {
+                        lu.solve_transpose_in_place(&mut x).unwrap();
+                    } else {
+                        lu.solve_in_place(&mut x).unwrap();
+                    }
+                    prop_assert!(max_abs_diff(&x, &x_true) < 1e-9);
+                }
+                Ok(())
+            })
+            .unwrap();
+    }
+}

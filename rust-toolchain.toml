@@ -1,0 +1,7 @@
+# One toolchain for everybody and for CI, so that `cargo xtask check` gives the
+# same answer everywhere. Bump deliberately, in a commit of its own.
+[toolchain]
+channel = "1.97.0"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]
+profile = "minimal"

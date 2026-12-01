@@ -1,0 +1,148 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/perunit-numeric",
+    "crates/perunit-model",
+    "crates/perunit-io",
+    "crates/perunit-compile",
+    "crates/perunit-solve",
+    "crates/perunit-batch",
+    "crates/perunit-control",
+    "crates/perunit-testkit",
+    "experiments/wasm-smoke",
+    "python",
+    "xtask",
+]
+# `cargo build` / `cargo test` without flags cover the engine only. The Python
+# extension needs an interpreter and the wasm experiment a wasm target; both are
+# driven through `cargo xtask`.
+default-members = [
+    ".",
+    "crates/perunit-numeric",
+    "crates/perunit-model",
+    "crates/perunit-io",
+    "crates/perunit-compile",
+    "crates/perunit-solve",
+    "crates/perunit-batch",
+    "crates/perunit-control",
+    "crates/perunit-testkit",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/BMGBMZZZZZ/my-project"
+authors = ["The perunit contributors"]
+keywords = ["power-flow", "power-systems", "pandapower", "sparse", "newton-raphson"]
+categories = ["science", "mathematics", "simulation"]
+
+[workspace.dependencies]
+perunit-numeric = { path = "crates/perunit-numeric", version = "0.0.0" }
+perunit-model = { path = "crates/perunit-model", version = "0.0.0" }
+perunit-io = { path = "crates/perunit-io", version = "0.0.0" }
+perunit-compile = { path = "crates/perunit-compile", version = "0.0.0" }
+perunit-solve = { path = "crates/perunit-solve", version = "0.0.0", default-features = false }
+perunit-batch = { path = "crates/perunit-batch", version = "0.0.0" }
+perunit-control = { path = "crates/perunit-control", version = "0.0.0" }
+perunit-testkit = { path = "crates/perunit-testkit" }
+
+# Pure Rust. `rayon`, `rand` and `npy` are left off on purpose: the solver is
+# single-threaded per problem (parallelism belongs to the batch layer) and the
+# smaller dependency tree keeps wasm builds simple.
+faer = { version = "0.24.4", default-features = false, features = ["std", "sparse-linalg"] }
+num-complex = "0.4.6"
+# Optional C dependency, LGPL. Only ever enabled through the `klu` feature.
+klu_sys = "0.2.0"
+
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+# Numeric kernels walk several parallel arrays by bus or entry index; an index
+# loop says that more plainly than zipped iterators.
+needless_range_loop = "allow"
+dbg_macro = "deny"
+todo = "warn"
+unimplemented = "warn"
+print_stdout = "warn"
+
+# --- The facade crate -------------------------------------------------------
+
+[package]
+name = "perunit"
+description = "Power-system steady-state engine that reads pandapower networks: power flow today, batch studies next."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+
+[features]
+default = ["faer"]
+## Pure-Rust sparse LU (default).
+faer = ["perunit-solve/faer"]
+## KLU sparse LU from SuiteSparse. Compiles C code and statically links LGPL
+## software; see docs/adr/0002-linear-solver.md before shipping binaries.
+klu = ["perunit-solve/klu"]
+
+[dependencies]
+perunit-numeric = { workspace = true }
+perunit-model = { workspace = true }
+perunit-io = { workspace = true }
+perunit-compile = { workspace = true }
+perunit-solve = { workspace = true }
+perunit-batch = { workspace = true }
+perunit-control = { workspace = true }
+
+[dev-dependencies]
+perunit-testkit = { workspace = true }
+criterion = { workspace = true }
+# For experiments that compare faer configurations the library does not expose.
+faer = { workspace = true }
+
+[lints]
+workspace = true
+
+# Examples and benches need a linear-solver backend. Cargo cannot say "faer
+# or klu", so they ask for the default one.
+[[bench]]
+name = "newton"
+harness = false
+required-features = ["faer"]
+
+[[bench]]
+name = "sparse_lu"
+harness = false
+required-features = ["faer"]
+
+[[example]]
+name = "kernel"
+required-features = ["faer"]
+
+# Experiments keep their code next to their write-up in experiments/.
+[[example]]
+name = "exp-faer-sparse-lu"
+path = "experiments/faer-sparse-lu/main.rs"
+required-features = ["faer"]
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+
+[profile.bench]
+codegen-units = 1
+lto = "thin"
+debug = "line-tables-only"

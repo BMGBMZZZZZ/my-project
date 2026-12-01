@@ -1,0 +1,47 @@
+# cargo-deny configuration. Run as `cargo xtask deny`, which is
+# `cargo deny --workspace check licenses bans sources`.
+#
+# `--workspace` matters: the repository root is a package as well as a
+# workspace, and without the flag cargo-deny looks only at that package's
+# dependencies, missing the Python extension (the code that ships in the wheel).
+#
+# The point of this file is rule 4 of the project brief: the default build is
+# pure Rust under permissive licences. Anything copyleft has to be an opt-in
+# feature and has to be called out in an ADR.
+#
+# Blind spot: `klu_sys` declares Apache-2.0 for its bindings but vendors and
+# statically links KLU, which is LGPL-2.1-or-later. Licence metadata cannot see
+# that; docs/adr/0002-linear-solver.md is where it is recorded.
+
+[graph]
+all-features = true
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+
+# Decided case by case rather than by widening the list above.
+[[licenses.exceptions]]
+# rust-numpy, linked into the Python extension. BSD-2-Clause is permissive;
+# it asks for its notice to be reproduced with binaries (see the roadmap: a
+# third-party notices file is due before the first wheel is published).
+crate = "numpy"
+allow = ["BSD-2-Clause"]
+
+[[licenses.exceptions]]
+# Build-time only (pyo3's build script); not part of any binary we ship.
+crate = "target-lexicon"
+allow = ["Apache-2.0 WITH LLVM-exception"]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
