@@ -397,6 +397,120 @@ fn run_dc<'py>(
     }
 }
 
+/// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
+///
+/// Low-level entry point; use `perunit.calc_sc`.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+fn run_short_circuit<'py>(
+    py: Python<'py>,
+    tables: &Bound<'py, PyDict>,
+    f_hz: f64,
+    sn_mva: f64,
+    buses: Vec<i64>,
+    maximum: bool,
+    lv_tol_percent: u8,
+    kt_at_minimum: bool,
+    r_fault_ohm: f64,
+    x_fault_ohm: f64,
+    method: &str,
+    peak: bool,
+    thermal_s: Option<f64>,
+    branch_results: bool,
+) -> PyResult<Bound<'py, PyDict>> {
+    use perunit::compile::short_circuit::{
+        BranchFault, BranchResults, Currents, Fault, FaultValues, PeakMethod, ShortCircuitOptions,
+        compile_short_circuit,
+    };
+    use perunit::solve::fault::{FaultError, solve_faults};
+
+    let net = network_from(tables, f_hz, sn_mva)?;
+    let options = ShortCircuitOptions {
+        fault: Fault {
+            maximum,
+            lv_tolerance_percent: lv_tol_percent,
+            correct_transformers_at_minimum: kt_at_minimum,
+        },
+        r_fault_ohm,
+        x_fault_ohm,
+    };
+    let currents = Currents {
+        method: match method {
+            "radial" => PeakMethod::Radial,
+            "meshed_b" => PeakMethod::MeshedB,
+            "c" => PeakMethod::EquivalentFrequency,
+            other => {
+                return Err(PyValueError::new_err(format!(
+                    "unknown peak method {other:?}"
+                )));
+            }
+        },
+        peak,
+        thermal_s,
+    };
+    enum Failure {
+        Compile(CompileError),
+        Fault(FaultError),
+    }
+    let outcome = py.detach(|| {
+        let compiled = compile_short_circuit(&net, &options).map_err(Failure::Compile)?;
+        let rows = compiled.rows_of(&buses);
+        let study = solve_faults::<DefaultLu>(&compiled.problem, &rows, branch_results)
+            .map_err(Failure::Fault)?;
+        let at_row = |row: usize| {
+            let k = rows.binary_search(&row).ok()?;
+            let fault = &study.faults[k];
+            Some(FaultValues {
+                impedance: fault.impedance,
+                from_voltage_source: fault.from_voltage_source,
+                from_current_sources: fault.from_current_sources,
+                r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
+            })
+        };
+        let mut tables = vec![compiled.bus_results(&net, &buses, &at_row, &currents)];
+        // the branches for the one fault asked for; NaN if its bus has no voltage
+        if branch_results && study.faults.is_empty() {
+            let branches = BranchResults::without_fault(&net, &currents);
+            tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
+        }
+        if let (true, [fault]) = (branch_results, &study.faults[..]) {
+            let branches = compiled.branch_results(
+                &net,
+                &BranchFault {
+                    row: fault.row,
+                    values: at_row(fault.row).expect("the row that was solved"),
+                    transfer: fault.transfer.as_deref().expect("asked for"),
+                    source_voltages: &study.source_voltages,
+                },
+                &currents,
+            );
+            tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
+        }
+        Ok(tables)
+    });
+    let tables = match outcome {
+        Ok(tables) => tables,
+        Err(Failure::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
+        Err(Failure::Fault(err)) => return Err(SolverError::new_err(err.to_string())),
+    };
+    let written = PyDict::new(py);
+    for table in &tables {
+        let columns = PyDict::new(py);
+        for name in table.column_names() {
+            let values = table
+                .column(name)
+                .expect("a column the table lists")
+                .to_vec();
+            columns.set_item(name, PyArray1::from_vec(py, values))?;
+        }
+        let entry = PyDict::new(py);
+        entry.set_item("index", PyArray1::from_vec(py, table.index.clone()))?;
+        entry.set_item("columns", columns)?;
+        written.set_item(table.name, entry)?;
+    }
+    Ok(written)
+}
+
 /// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, enforce_q_lims, algorithm)
 ///
 /// Low-level entry point; use `perunit.runpp`.
@@ -574,5 +688,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(result_schema, module)?)?;
     module.add_function(wrap_pyfunction!(run_network, module)?)?;
     module.add_function(wrap_pyfunction!(run_dc, module)?)?;
+    module.add_function(wrap_pyfunction!(run_short_circuit, module)?)?;
     Ok(())
 }

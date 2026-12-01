@@ -54,5 +54,6 @@ compile_error!(
 pub mod continuation;
 pub mod dc;
 pub mod decoupled;
+pub mod fault;
 pub mod linear;
 pub mod newton;

@@ -1,0 +1,270 @@
+# M2S report: three-phase short-circuit currents
+
+- Date: 2026-12-01
+- Branch: `m2s-short-circuit`, from `main` after M2
+- Decision behind it: [ADR-0008](../adr/0008-short-circuit-before-archiving.md)
+- Standard: IEC 60909-0:2016, the equivalent voltage source at the fault
+  location
+- Compared against: `pandapower.shortcircuit.calc_sc`, pandapower 3.5.6
+
+## Summary
+
+- `perunit.calc_sc(net)` computes, for a three-phase fault at every bus or
+  at given buses: the initial symmetrical current `I"k` and power `S"k`,
+  the peak current `ip`, the thermal equivalent current `Ith`, and the
+  impedance at the fault; for a fault at one bus also what flows in every
+  line and transformer.
+- **Equal to pandapower** on everything that was compared: 35 situations
+  built for the purpose, each for the highest and the lowest currents; 300
+  random networks for the currents at the buses; 400 random networks for
+  the branches, of which pandapower itself failed on 62 and the other 338
+  were equal. Differences are below 1e-8 relative, most below 1e-13.
+- **Twelve deliberate differences** from pandapower, listed below, most of
+  them pinned by tests.
+- **Seven places where perunit and pandapower agree and the reviewer
+  doubts that both follow the standard**, listed under
+  [Open against the standard](#open-against-the-standard). The first of
+  them changes the lowest currents by up to 2 %. None was checked against
+  the text of the standard, which was not at hand.
+- **One check that does not go through pandapower's code**: the meshed
+  network of IEC TR 60909-4 without its generators, against values from
+  PowerFactory. Agreement to the four decimals given.
+- **Not done**: unbalanced faults, power station units, the superposition
+  method, the breaking current. See [What it does not do](#what-it-does-not-do).
+- An independent review was run on the code and found no wrong current
+  at a bus; what it did find is under [Review](#review).
+
+## What was built
+
+| Layer | What | Where |
+|---|---|---|
+| Model | Columns for short circuit on external grids, generators, static generators, motors, lines, transformers | `perunit-model` |
+| Compile | `compile_short_circuit`: the network as admittances for a fault. Lines and transformers go through the same generic models as for the power flow, with the parameters the standard prescribes. Sources become impedances to earth or sources of current. A second matrix holds the network at the equivalent frequency of method C | `perunit-compile/src/short_circuit.rs` |
+| Numeric contract | `FaultProblem`: two admittance matrices, the voltage factor and the fault impedance of every row, current sources | `perunit-numeric/src/fault.rs` |
+| Solve | `solve_faults`: one factorization, one solve per fault; complex systems as real ones of twice the size, so every LU backend serves | `perunit-solve/src/fault.rs` |
+| Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc` | `perunit-compile/src/short_circuit.rs` |
+| Python | `perunit.calc_sc` | `python/perunit/_network.py` |
+
+The layers hold: the solve layer sees matrices and rows and nothing of
+feeders or transformers; the compile layer does not depend on the solve
+layer (whoever calls both carries the numbers across).
+
+What the element models do for a fault:
+
+| Element | For a fault |
+|---|---|
+| Network feeder | `Z_Q = c Un² / S"kQ`, split by `R/X`; `c`, `S"kQ` and `R/X` of the case asked for |
+| Line | series impedance only; for the lowest currents the resistance at `endtemp_degree`, 0.004 per kelvin from 20 °C |
+| Two-winding transformer | short-circuit impedance, rated ratio, no magnetising branch, no vector group, no tap position; times `K_T = 0.95 c_max / (1 + 0.6 x_T)` for the highest currents |
+| Three-winding transformer | the same for each pair of windings |
+| Synchronous generator | `K_G (R_G + jX"d)` with `K_G = Un / (U_rG (1 + p_G)) · c_max / (1 + x"d sin φ_rG)`; for the peak current by method C the fictitious resistance 0.05, 0.07 or 0.15 `X"d` |
+| Asynchronous motor | `Z_M = U_rM² / (I_LR/I_rM · S_rM)`, for the highest currents only |
+| Asynchronous generator, doubly-fed generator | an impedance, by `generator_type` |
+| Full-size converter | a source of the current `k` times its rated current, for the highest currents only |
+| Impedance, switch with an impedance | as they are |
+| Load, shunt, storage, ward | left out |
+
+Reproduce:
+
+```bash
+cargo xtask check
+```
+
+```bash
+cargo xtask python
+```
+
+## Where perunit differs from pandapower, on purpose
+
+1. **Two generators at one bus each have their own `K_G`.** pandapower
+   applies the factor of the last generator of a bus to all of them. In the
+   test network the current differs by 0.4 %.
+2. **Method C scales the reactance of every source by itself.** At a bus
+   with a generator pandapower's second matrix keeps the generator alone,
+   with its fictitious resistance, and drops what else is connected there;
+   at other buses it scales the sum of what is connected. The initial
+   current is the same; the peak current differed by up to 20 % in a test
+   with a generator at the bus of a feeder.
+3. **Ward and extended ward equivalents are left out**, as loads and
+   shunts are: the standard neglects passive shunt admittances in the
+   positive-sequence system. pandapower adds their `pz_mw` and `qz_mvar`,
+   the reactive part with the sign of a capacitor where the power flow has
+   an inductor.
+4. **The factor `m` of the thermal current uses the network's frequency.**
+   pandapower's is that of 50 Hz whatever the network's is.
+5. **An impedance element that differs by direction** has both of its
+   reactances scaled in method C; pandapower scales one.
+6. **Branch results are for one fault.** For faults at several buses
+   pandapower writes per branch and per column the largest value over all
+   faults, so that a row mixes faults; perunit asks for one bus. Where no
+   current flows pandapower writes 1e10 for the lowest currents; perunit
+   writes 0.
+7. **`K_T` of a two-winding transformer is that of its rated values**, as
+   in pandapower, also where a characteristic gives another short-circuit
+   voltage for the tap position: this one is the same as pandapower and is
+   listed because it was a choice.
+
+Found by the review and added to this list:
+
+8. **Low voltage is up to and including 1 kV**, as in table 1 of the
+   standard; pandapower takes a bus of exactly 1 kV for high voltage.
+9. **An asynchronous or doubly-fed static generator adds to what else
+   feeds its bus.** pandapower replaces what was there: with such a
+   machine at the bus of a feeder the feeder is gone, 1.4 kA where there
+   are 27.7.
+10. **Method C scales the reactance of a source without resistance too.**
+    pandapower scales only where there is a conductance; with a feeder of
+    `R/X = 0` its peak current is 11 % higher than the radial factor
+    gives for a chain, where both have to agree.
+11. **A machine with `generator_type` "async" or "async_doubly_fed" feeds
+    through its impedance only.** pandapower counts it a second time as a
+    source of current while `current_source` is True, which is the
+    default of `create_sgen`.
+12. **`current_angle_degree` that is NaN** means the default angle for
+    that converter; pandapower then returns NaN for every bus. Difference
+    1 also holds for generators at buses joined by a switch.
+
+Refused by name where pandapower computes something or fails obscurely: a
+DC line in service (pandapower stops with an internal error); a
+`generator_type` it does not know; data that is missing for a source in
+service.
+
+## What it does not do
+
+- **Unbalanced faults** (line-to-earth, line-to-line, with earth). They
+  need zero-sequence data that the model does not hold: lines, the vector
+  groups and earthing of transformers, neutral earthing. Earth-fault
+  protection cannot be set with this.
+- **Power station units** (`K_S`, `K_SO`): refused.
+- **The superposition method** with the voltages of a power flow
+  (`use_pre_fault_voltage`).
+- **The breaking current `Ib` and the steady-state current `Ik`**, which
+  pandapower does not compute either. `ip` and `Ith` are those of a fault
+  far from generators: near a generator the decay of its contribution is
+  not modelled, and `Ith` is then too high rather than too low.
+- **Method B with `topology="auto"`**, which needs a search of all paths
+  from a bus to the sources.
+- **`res_ext_grid_sc`, `res_gen_sc`, `res_sgen_sc`, `res_switch_sc`**: what
+  each source feeds is not written.
+
+## Limits of the method, whatever the implementation
+
+- **Converters.** IEC 60909-0:2016 gives a full-size converter as a source
+  of a current of given size, `k` times the rated current, to be had from
+  the manufacturer. It does not model fault ride-through control or the
+  current limiting of a specific converter, and a grid-forming converter
+  does not fit the model. In a network dominated by converters (a data
+  centre with storage and PV, a microgrid in island operation) the result
+  is what the standard prescribes and may be far from what flows. In
+  island operation without a feeder or a synchronous machine there is no
+  impedance source at all and the method has nothing to compute.
+- **Lowest currents.** Converters are left out of them, as in pandapower.
+  For protection that has to pick up on the lowest fault current in a
+  network fed mainly by converters, this is the case that matters and the
+  one the method says least about.
+- **Currents of current sources add by magnitude** to that of the voltage
+  source, as in pandapower: an upper bound, not a phasor sum.
+
+## Evidence
+
+| What | Compared with | Result |
+|---|---|---|
+| Feeder, lines, two transformers; highest and lowest; `ip` by three methods; `Ith`; fault impedance; 6 % tolerance | pandapower | equal, 2e-14 |
+| 35 situations of sources, branches, switches, islands | pandapower | equal |
+| 300 random networks, `res_bus_sc` | pandapower | no difference |
+| 400 random networks, branch tables for one fault | pandapower | 338 equal, 62 on which pandapower fails |
+| Network of IEC TR 60909-4 without generators, `I"k` and `ip` by method C at five buses | values from PowerFactory, as given in pandapower's test file | largest difference 9e-5 kA in 40 kA |
+| The feeder alone | its own short-circuit power | exact |
+| A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |
+
+Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 114 tests, 60 of the random
+networks for buses and 60 for branches among them; unit tests of the
+solver and of the standard's factors in the crates.
+
+The check against PowerFactory's values is in the test suite since the
+project lead decided on the port: `python/tests/test_iec60909_4.py`, with
+the network taken from pandapower's `test_iec60909_4.py` (BSD-3-Clause,
+licence beside the test) at the commit and file hash that the lead's
+collection of cases (`BMGBMZZZZZ/cases`, `public/iec60909`) pins. That
+collection holds no network data of its own for IEC 60909: it runs
+pandapower's tests on the full network, with power station units and a
+line-to-line fault, which perunit does not model. Of the upstream tests
+only the one without generators can be run here.
+
+What the evidence does not cover: no result was compared with a hand
+calculation from the standard itself or with its worked examples directly;
+the generators' factor `K_G` and the asynchronous machines are checked
+against pandapower only.
+
+## Open against the standard
+
+Where perunit does what pandapower does and the reviewer doubts that it is
+what IEC 60909-0:2016 says. Neither the author nor the reviewer had the
+text of the standard at hand; the confidence is the reviewer's. These are
+questions for someone with the standard open, not established defects.
+
+| # | What both do | Doubt | Size |
+|---|---|---|---|
+| 1 | `K_T = 1` for the lowest currents (the default; `kt_at_min=True` applies it, see below) | medium: no sentence is known that suspends the factor for the minimum; `K_G` keeps `c_max` there | 2.2 % lower at 20 kV in the test network, 0.8 % higher at 0.4 kV, which is not the safe side for a minimum |
+| 2 | The fictitious resistance of a generator is used in method C only; the radial factor and method B take the real resistance | high that the standard gives it for the peak current whatever the method | small unless the real resistance is far from 0.05 to 0.15 `X"d` |
+| 3 | With a fault impedance, method C does not scale the fault's reactance to the equivalent frequency | the standard knows no fault impedance; the extension is inconsistent | peak factor 1.795 against 1.746 in a case with `R/X = 0.1` throughout |
+| 4 | The currents of converters add as phasors among themselves, and by magnitude to the current of the voltage source | medium: the formula may be meant with absolute values throughout | 6e-5 with default angles; more with given angles |
+| 5 | For the lowest currents motors and converters are left out, asynchronous and doubly-fed generators are kept | low: whether the standard wants a manufacturer's minimum current for converters | the converters' whole contribution |
+| 6 | The peak factor of a doubly-fed generator replaces that of the whole current for a fault at its own bus, and does nothing elsewhere | medium: it belongs to the machine's own contribution | not measured |
+| 7 | `K_T` of a three-winding transformer takes `c_max = 1.1` for all pairs, also with a low-voltage side at 6 % | low | 5 % of that pair's impedance |
+
+## Review
+
+One reviewer with the code, the means to run it against pandapower, a
+random generator of its own (not the repository's), and no account of the
+code from its author.
+
+**No wrong number in `res_bus_sc` was found** outside the stated
+differences: 149 of the reviewer's 150 random networks equal pandapower,
+which fails on the 150th. A network of a feeder, a generator and a motor at
+one bus was calculated by hand by the reviewer, independent of pandapower:
+`I"k`, `ip` by method C, `Ith` at 50 and 60 Hz and the minimum case agree
+to 1e-14, and so does the reasoning for the differences 1 to 4.
+
+Defects, fixed, each with a test:
+
+| Finding | What was wrong |
+|---|---|
+| Branch tables of another fault | after a fault at a bus without voltage, `res_line_sc` still held the currents of the fault before; now NaN |
+| Results after a failure | a call that failed left the tables of the call before; now they are empty |
+| pandapower's tables removed | a call without branch results deleted `res_line_sc` and the like from the network; now they are empty frames, as pandapower leaves them |
+| A side of a three-winding transformer that is out | 0 where pandapower has NaN; now NaN |
+| `current_source` NaN | read as "not a source" while an absent column means "a source"; now an error that names it |
+| Errors that named the wrong thing | a range of regulation of -100 %, extreme ratings and ratios surfaced as an internal error about the matrix or named another element; now they name element and column. A peak factor below 1 of a doubly-fed generator gave NaN; refused |
+| Refused for data a fault does not read | a tap changer at the star point, an "Ideal" tap changer with both steps; tap changers are no longer read for a fault |
+| `bus=True` | taken as bus 1; now a TypeError |
+
+Not changed: an extended ward without impedance is still refused, though
+ward equivalents take no part; a switch at a three-winding transformer is
+refused as in the power flow. `solve_faults` does not check values that
+are finite and make no sense (a negative voltage factor, a fault impedance
+that cancels the network's).
+
+Differences from pandapower that this report did not list: 8 to 12 above.
+All five are places where the reviewer judged perunit's result the right
+one; the tests did not cover them because the random generator had been
+written to avoid what was already known to differ, and with it what was
+not known.
+
+About the tests: the comparison helpers compare what they say; they pass
+nothing that differs. Their tolerance is absolute below 1, so a resistance
+of 0.003 ohm is held to 3e-7 relative. Networks on which pandapower fails
+are skipped in the comparison of branches (9 of the 60 seeds).
+
+## Decided by the project lead (2026-12-01)
+
+1. **`K_T` for the lowest currents is an option**: `calc_sc(...,
+   kt_at_min=True)` applies the correction factor in both cases; the
+   default stays pandapower's, since the text of the standard was not
+   checked. In the test network the option raises the lowest current at
+   the 20 kV busbar by 2.2 % and lowers it at 0.4 kV by 0.8 %.
+2. **The network of IEC TR 60909-4 is ported** from pandapower's tests.
+3. **M2S is accepted**; the project is archived with it.
+
+Left open, for whoever picks this up: rows 2 to 7 of "Open against the
+standard", and row 1's default.

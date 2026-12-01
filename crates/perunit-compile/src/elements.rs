@@ -48,6 +48,9 @@ pub(crate) struct Rows<'a> {
     pub no_load_current: crate::NoLoadCurrent,
     pub load_shares: crate::LoadShares,
     pub enforce_q_limits: bool,
+    /// Set when the network is compiled for a fault: branches are then the
+    /// impedances IEC 60909 prescribes.
+    pub fault: Option<crate::short_circuit::Fault>,
     /// With [`LoadShares::PerBus`](crate::LoadShares::PerBus): for every row
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
@@ -57,7 +60,7 @@ pub(crate) struct Rows<'a> {
 impl Rows<'_> {
     /// Nominal voltage and row of the bus an element refers to; `None` for
     /// the row if that bus is out of service.
-    fn bus(
+    pub(crate) fn bus(
         &self,
         element: ElementRef,
         column: &'static str,
@@ -96,7 +99,11 @@ impl Rows<'_> {
     }
 }
 
-fn finite(value: f64, element: ElementRef, column: &'static str) -> Result<f64, CompileError> {
+pub(crate) fn finite(
+    value: f64,
+    element: ElementRef,
+    column: &'static str,
+) -> Result<f64, CompileError> {
     if value.is_finite() {
         Ok(value)
     } else {
@@ -125,13 +132,32 @@ pub(crate) fn line(
             problem: "has to be at least 1",
         });
     }
-    let parameters = LineParameters {
+    let mut parameters = LineParameters {
         length_km: finite(lines.length_km[i], element, "length_km")?,
         r_ohm_per_km: finite(lines.r_ohm_per_km[i], element, "r_ohm_per_km")?,
         x_ohm_per_km: finite(lines.x_ohm_per_km[i], element, "x_ohm_per_km")?,
         c_nf_per_km: finite(lines.c_nf_per_km[i], element, "c_nf_per_km")?,
         g_us_per_km: finite(lines.g_us_per_km[i], element, "g_us_per_km")?,
     };
+    if let Some(fault) = rows.fault {
+        // For a fault a line is its series impedance; for the lowest
+        // currents its resistance is that at the temperature the conductor
+        // reaches (IEC 60909-0, 5.3.3: 0.004 per kelvin from 20 degrees).
+        parameters.c_nf_per_km = 0.0;
+        parameters.g_us_per_km = 0.0;
+        if !fault.maximum {
+            let end = finite(lines.endtemp_degree[i], element, "endtemp_degree")?;
+            let factor = 1.0 + 0.004 * (end - 20.0);
+            if !(factor.is_finite() && factor > 0.0) {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: "endtemp_degree",
+                    problem: "is not a temperature a conductor can have",
+                });
+            }
+            parameters.r_ohm_per_km *= factor;
+        }
+    }
     let setting = LineSetting {
         vn_from_kv: vn_from,
         parallel: parallel as f64,
@@ -213,37 +239,47 @@ pub(crate) fn trafo(
     } else {
         None
     };
-    let (first, first_values) = tap_changer(
-        element,
-        ["tap_side", "tap_changer_type"],
-        TapColumns {
-            kind: t.tap_changer_type[i].as_deref(),
-            side: t.tap_side[i].as_deref(),
-            pos: t.tap_pos[i],
-            neutral: t.tap_neutral[i],
-            step_percent: t.tap_step_percent[i],
-            step_degree: t.tap_step_degree[i],
-        },
-        tabulated.map(|row| {
-            (
-                rows.net.trafo_characteristics.voltage_ratio[row],
-                rows.net.trafo_characteristics.angle_deg[row],
-            )
-        }),
-    )?;
-    let (second, second_values) = tap_changer(
-        element,
-        ["tap2_side", "tap2_changer_type"],
-        TapColumns {
-            kind: t.tap2_changer_type[i].as_deref(),
-            side: t.tap2_side[i].as_deref(),
-            pos: t.tap2_pos[i],
-            neutral: t.tap2_neutral[i],
-            step_percent: t.tap2_step_percent[i],
-            step_degree: t.tap2_step_degree[i],
-        },
-        None,
-    )?;
+    // For a fault the tap changers are not read at all.
+    let (first, first_values) = if rows.fault.is_some() {
+        (None, TapParameters::none())
+    } else {
+        tap_changer(
+            element,
+            ["tap_side", "tap_changer_type"],
+            TapColumns {
+                kind: t.tap_changer_type[i].as_deref(),
+                side: t.tap_side[i].as_deref(),
+                pos: t.tap_pos[i],
+                neutral: t.tap_neutral[i],
+                step_percent: t.tap_step_percent[i],
+                step_degree: t.tap_step_degree[i],
+            },
+            tabulated.map(|row| {
+                (
+                    rows.net.trafo_characteristics.voltage_ratio[row],
+                    rows.net.trafo_characteristics.angle_deg[row],
+                )
+            }),
+        )?
+    };
+    // For a fault the tap changers are not read at all.
+    let (second, second_values) = if rows.fault.is_some() {
+        (None, TapParameters::none())
+    } else {
+        tap_changer(
+            element,
+            ["tap2_side", "tap2_changer_type"],
+            TapColumns {
+                kind: t.tap2_changer_type[i].as_deref(),
+                side: t.tap2_side[i].as_deref(),
+                pos: t.tap2_pos[i],
+                neutral: t.tap2_neutral[i],
+                step_percent: t.tap2_step_percent[i],
+                step_degree: t.tap2_step_degree[i],
+            },
+            None,
+        )?
+    };
     let from_table = |own: f64, column: &[f64]| match tabulated {
         Some(row) if column[row].is_finite() => column[row],
         _ => own,
@@ -263,7 +299,7 @@ pub(crate) fn trafo(
             problem: "exceeds vk_percent: the resistive part of an impedance cannot exceed the impedance",
         });
     }
-    let parameters = TrafoParameters {
+    let mut parameters = TrafoParameters {
         sn_mva: sn,
         vn_hv_kv: vn_hv_rated,
         vn_lv_kv: vn_lv_rated,
@@ -284,7 +320,7 @@ pub(crate) fn trafo(
             "leakage_reactance_ratio_hv",
         )?,
     };
-    let setting = TrafoSetting {
+    let mut setting = TrafoSetting {
         vn_hv_bus_kv: vn_hv_bus,
         vn_lv_bus_kv: vn_lv_bus,
         parallel,
@@ -292,6 +328,27 @@ pub(crate) fn trafo(
         taps: [first, second],
         no_load_current: rows.no_load_current,
     };
+    if let Some(fault) = rows.fault {
+        if t.power_station_unit[i] {
+            return Err(CompileError::Unsupported {
+                element,
+                what: "a power station unit (power_station_unit) in a short-circuit calculation",
+            });
+        }
+        // For a fault a transformer is its short-circuit impedance at the
+        // principal tap, without magnetising branch and vector group, times
+        // the correction factor K_T for the highest currents. K_T is that
+        // of the rated values, also where a characteristic gives others
+        // for the tap position, as in pandapower.
+        let factor = fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus);
+        parameters.vk_percent *= factor;
+        parameters.vkr_percent *= factor;
+        parameters.pfe_kw = 0.0;
+        parameters.i0_percent = 0.0;
+        parameters.shift_degree = 0.0;
+        parameters.taps = [TapParameters::none(), TapParameters::none()];
+        setting.taps = [None, None];
+    }
     let model = models::trafo(&parameters, &setting);
     if !(model.ratio.is_finite() && model.ratio > 0.0) {
         return Err(CompileError::BadValue {
@@ -662,7 +719,7 @@ pub(crate) fn dcline_powers(
 
 /// The row of an element that takes part, recorded; `None`, with the reason
 /// recorded, for one that does not.
-fn active(
+pub(crate) fn active(
     rows: &mut Rows<'_>,
     element: ElementRef,
     in_service: bool,
@@ -921,7 +978,11 @@ pub(crate) fn trafo3w(
         None
     };
     let away = t.tap_pos[i].is_finite() && t.tap_pos[i] != t.tap_neutral[i];
-    if t.tap_at_star_point[i] && winding.is_some() && (away || tabulated.is_some()) {
+    if rows.fault.is_none()
+        && t.tap_at_star_point[i]
+        && winding.is_some()
+        && (away || tabulated.is_some())
+    {
         return Err(CompileError::Unsupported {
             element,
             what: "a tap changer at the star point (tap_at_star_point)",
@@ -929,24 +990,29 @@ pub(crate) fn trafo3w(
     }
     // At the terminal: towards the high-voltage bus on the first branch,
     // towards the other bus on the second and third.
-    let (tap, tap_values) = tap_changer(
-        element,
-        ["tap_side", "tap_changer_type"],
-        TapColumns {
-            kind: t.tap_changer_type[i].as_deref(),
-            side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
-            pos: t.tap_pos[i],
-            neutral: t.tap_neutral[i],
-            step_percent: t.tap_step_percent[i],
-            step_degree: t.tap_step_degree[i],
-        },
-        tabulated.map(|row| {
-            (
-                rows.net.trafo_characteristics.voltage_ratio[row],
-                rows.net.trafo_characteristics.angle_deg[row],
-            )
-        }),
-    )?;
+    // For a fault the tap changers are not read at all.
+    let (tap, tap_values) = if rows.fault.is_some() {
+        (None, TapParameters::none())
+    } else {
+        tap_changer(
+            element,
+            ["tap_side", "tap_changer_type"],
+            TapColumns {
+                kind: t.tap_changer_type[i].as_deref(),
+                side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
+                pos: t.tap_pos[i],
+                neutral: t.tap_neutral[i],
+                step_percent: t.tap_step_percent[i],
+                step_degree: t.tap_step_degree[i],
+            },
+            tabulated.map(|row| {
+                (
+                    rows.net.trafo_characteristics.voltage_ratio[row],
+                    rows.net.trafo_characteristics.angle_deg[row],
+                )
+            }),
+        )?
+    };
     let tap = winding.zip(tap);
     let from_table = |own: f64, column: &[f64]| match tabulated {
         Some(row) if column[row].is_finite() => column[row],
@@ -1012,6 +1078,26 @@ pub(crate) fn trafo3w(
         ],
         tap: tap_values,
     };
+    let mut parameters = parameters;
+    let mut tap = tap;
+    if let Some(fault) = rows.fault {
+        for k in 0..3 {
+            // pandapower takes the voltage factor of high voltage for all
+            // three pairs of windings
+            let factor = fault.transformer_correction(
+                parameters.vk_percent[k],
+                parameters.vkr_percent[k],
+                f64::INFINITY,
+            );
+            parameters.vk_percent[k] *= factor;
+            parameters.vkr_percent[k] *= factor;
+        }
+        parameters.pfe_kw = 0.0;
+        parameters.i0_percent = 0.0;
+        parameters.shift_degree = [0.0, 0.0];
+        parameters.tap = TapParameters::none();
+        tap = None;
+    }
     for (k, column) in ["vkr_hv_percent", "vkr_mv_percent", "vkr_lv_percent"]
         .into_iter()
         .enumerate()
