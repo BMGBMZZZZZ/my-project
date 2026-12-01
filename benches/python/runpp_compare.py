@@ -51,7 +51,8 @@ if __name__ == "__main__":
     print("|---|---:|---:|---:|---:|")
     for name in CASES:
         net = getattr(pn, name)()
-        ours = median_ms(lambda: perunit.runpp(net))
+        # in pandapower's readings, so that both solve the same problem
+        ours = median_ms(lambda: perunit.runpp(net, negative_i0="pandapower", voltage_dependent_loads="pandapower"))
         theirs = median_ms(lambda: pp.runpp(net))
         plain = median_ms(lambda: pp.runpp(net, numba=False, lightsim2grid=False))
         print(f"| {name} | {len(net.bus)} | {ours:.1f} | {theirs:.1f} | {plain:.1f} |")

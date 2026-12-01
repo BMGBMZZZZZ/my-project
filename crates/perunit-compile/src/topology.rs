@@ -123,6 +123,13 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
     let mut groups = UnionFind((0..buses.len()).collect());
     let mut open_at: HashSet<(&'static str, i64, i64)> = HashSet::new(); // (kind, element, bus)
     let mut with_impedance: Vec<(usize, usize, usize)> = Vec::new(); // (switch, position of either bus)
+    let ends_of = |index: &[i64], from: &[i64], to: &[i64]| -> HashMap<i64, [i64; 2]> {
+        (0..index.len())
+            .map(|i| (index[i], [from[i], to[i]]))
+            .collect()
+    };
+    let ends_of_lines = ends_of(&net.lines.index, &net.lines.from_bus, &net.lines.to_bus);
+    let ends_of_trafos = ends_of(&net.trafos.index, &net.trafos.hv_bus, &net.trafos.lv_bus);
     let switches = &net.switches;
     for i in 0..switches.len() {
         let element = ElementRef::new(Kind::Switch, switches.index[i]);
@@ -147,8 +154,32 @@ pub(crate) fn topology(net: &Network) -> Result<Topology, CompileError> {
                 }
             }
             Some(kind @ ("l" | "t")) => {
+                // A switch that refers to no branch, or sits at a bus that
+                // is not an end of its branch, would otherwise do nothing.
+                let (kind, ends) = if kind == "l" {
+                    ("l", ends_of_lines.get(&switches.element[i]))
+                } else {
+                    ("t", ends_of_trafos.get(&switches.element[i]))
+                };
+                let Some(ends) = ends else {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "element",
+                        problem: if kind == "l" {
+                            "is not the index of a line"
+                        } else {
+                            "is not the index of a transformer"
+                        },
+                    });
+                };
+                if !ends.contains(&switches.bus[i]) {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "bus",
+                        problem: "is not a bus of the line or transformer the switch belongs to",
+                    });
+                }
                 if !closed {
-                    let kind = if kind == "l" { "l" } else { "t" };
                     open_at.insert((kind, switches.element[i], switches.bus[i]));
                 }
             }

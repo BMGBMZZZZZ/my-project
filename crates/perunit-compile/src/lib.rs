@@ -1303,12 +1303,38 @@ mod tests {
         );
         check(
             &|net| {
-                net.trafos.tap_changer_type = vec![Some("Tabular".into())];
+                net.trafos.tap_changer_type = vec![Some("Stepped".into())];
                 net.trafos.tap_side = vec![Some("hv".into())];
                 net.trafos.tap_pos = vec![1.0];
                 net.trafos.tap_neutral = vec![0.0];
             },
-            "trafo[0].tap_changer_type has to be \"Ratio\", \"Symmetrical\" or \"Ideal\"",
+            "trafo[0].tap_changer_type has to be \"Ratio\", \"Symmetrical\", \"Ideal\" or \"Tabular\"",
+        );
+        check(
+            &|net| {
+                net.trafos.tap_changer_type = vec![Some("Ratio".into())];
+                net.trafos.tap_side = vec![Some("hv".into())];
+                net.trafos.tap_pos = vec![f64::INFINITY];
+                net.trafos.tap_neutral = vec![0.0];
+            },
+            "trafo[0].tap_changer_type belongs to a tap changer with an infinite position, neutral position or step",
+        );
+        check(
+            &|net| net.trafos.df = vec![0.0],
+            "trafo[0].df has to be positive",
+        );
+        // a switch that would do nothing where it claims to sit
+        check(
+            &|net| net.switches = switches(&[(0, 7, "l", false)]),
+            "switch[0].bus is not a bus of the line or transformer the switch belongs to",
+        );
+        check(
+            &|net| net.switches = switches(&[(1, 5, "l", true)]),
+            "switch[0].element is not the index of a line",
+        );
+        check(
+            &|net| net.switches = switches(&[(1, 5, "t", false)]),
+            "switch[0].element is not the index of a transformer",
         );
         check(
             &|net| {

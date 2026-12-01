@@ -218,7 +218,7 @@ pub fn solve_decoupled<L: SparseLu>(
     })
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(feature = "faer", feature = "klu")))]
 mod tests {
     use super::*;
     use crate::linear::DefaultLu;

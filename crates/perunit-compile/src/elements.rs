@@ -194,6 +194,13 @@ pub(crate) fn trafo(
         });
     }
     let parallel = parallel as f64;
+    if t.df[i].is_nan() || t.df[i] <= 0.0 {
+        return Err(CompileError::BadValue {
+            element,
+            column: "df",
+            problem: "has to be positive",
+        });
+    }
     // The characteristic table, where one applies, gives ratio and angle of
     // the first tap changer and the short-circuit voltages at its position.
     let tabulated = if t.tap_dependency_table[i] {
@@ -353,6 +360,22 @@ fn tap_changer(
         };
         return Ok((Some(tap), TapParameters::none()));
     }
+    // not given is one thing, infinite is a mistake
+    if [
+        columns.pos,
+        columns.neutral,
+        columns.step_percent,
+        columns.step_degree,
+    ]
+    .iter()
+    .any(|value| value.is_infinite())
+    {
+        return Err(CompileError::BadValue {
+            element,
+            column: names[1],
+            problem: "belongs to a tap changer with an infinite position, neutral position or step",
+        });
+    }
     if !(columns.pos.is_finite() && columns.neutral.is_finite()) {
         return none;
     }
@@ -362,7 +385,8 @@ fn tap_changer(
         step_degree: or_zero(columns.step_degree),
     };
     let kind = match columns.kind {
-        None | Some("") => return none,
+        // "Tabular" without its table does nothing, as in pandapower
+        None | Some("" | "Tabular") => return none,
         Some("Ratio" | "Symmetrical") => TapKind::Added,
         Some("Ideal") => {
             if values.step_percent != 0.0 && values.step_degree != 0.0 {
@@ -380,7 +404,7 @@ fn tap_changer(
             return Err(CompileError::BadValue {
                 element,
                 column: names[1],
-                problem: "has to be \"Ratio\", \"Symmetrical\" or \"Ideal\"",
+                problem: "has to be \"Ratio\", \"Symmetrical\", \"Ideal\" or \"Tabular\"",
             });
         }
     };
@@ -401,13 +425,27 @@ fn characteristic(
     step: f64,
 ) -> Result<usize, CompileError> {
     let table = &net.trafo_characteristics;
-    (0..table.len())
-        .find(|&row| table.id_characteristic[row] == id && table.step[row] == step)
-        .ok_or(CompileError::BadValue {
-            element,
-            column: "id_characteristic_table",
-            problem: "and tap_pos have no row in trafo_characteristic_table",
-        })
+    let mut matching = (0..table.len())
+        .filter(|&row| table.id_characteristic[row] == id && table.step[row] == step);
+    let bad = |problem| CompileError::BadValue {
+        element,
+        column: "id_characteristic_table",
+        problem,
+    };
+    let row = matching
+        .next()
+        .ok_or(bad("and tap_pos have no row in trafo_characteristic_table"))?;
+    if matching.next().is_some() {
+        return Err(bad(
+            "and tap_pos have more than one row in trafo_characteristic_table",
+        ));
+    }
+    if !(table.voltage_ratio[row].is_finite() && table.angle_deg[row].is_finite()) {
+        return Err(bad(
+            "and tap_pos lead to a row of trafo_characteristic_table without a voltage_ratio or an angle_deg",
+        ));
+    }
+    Ok(row)
 }
 
 /// A shunt as an admittance to earth: its row and its admittance in per unit.
@@ -428,12 +466,12 @@ pub(crate) fn shunt(
         return Ok(None);
     };
     // The powers are given at vn_kv of the shunt; without one, at the bus's.
-    let vn = if shunts.vn_kv[i].is_finite() {
-        shunts.vn_kv[i]
-    } else {
+    let vn = if shunts.vn_kv[i].is_nan() {
         vn_bus
+    } else {
+        shunts.vn_kv[i]
     };
-    if vn <= 0.0 {
+    if vn <= 0.0 || vn.is_infinite() {
         return Err(CompileError::BadValue {
             element,
             column: "vn_kv",
@@ -738,12 +776,18 @@ pub(crate) fn setpoints(
         let p =
             finite(gens.p_mw[i], element, "p_mw")? * finite(gens.scaling[i], element, "scaling")?;
         s_sched[row] += Complex64::new(p / net.sn_mva, 0.0);
+        // A slack generator holds the angle 0, unless an external grid at
+        // its bus has set one already.
+        let angle = gens.slack[i].then(|| match angle_by[row] {
+            Some((_, degrees)) => degrees.to_radians(),
+            None => 0.0,
+        });
         control(
             rows,
             row,
             element,
             gens.vm_pu[i],
-            gens.slack[i].then_some(0.0),
+            angle,
             &mut bus_types,
             &mut v_start,
         )?;
@@ -968,6 +1012,18 @@ pub(crate) fn trafo3w(
         ],
         tap: tap_values,
     };
+    for (k, column) in ["vkr_hv_percent", "vkr_mv_percent", "vkr_lv_percent"]
+        .into_iter()
+        .enumerate()
+    {
+        if parameters.vkr_percent[k].abs() > parameters.vk_percent[k].abs() {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "exceeds the short-circuit voltage of its side: the resistive part of an impedance cannot exceed the impedance",
+            });
+        }
+    }
     let setting = Trafo3wSetting {
         vn_bus_kv: [vn_hv, vn_mv, vn_lv],
         sn_mva: rows.net.sn_mva,

@@ -876,6 +876,9 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
                     f64::NAN,
                 ],
             );
+        } else if without_voltage(compiled, sw, i) {
+            // pandapower: no current, and powers of zero
+            switches.set(i, &[f64::NAN, f64::NAN, 0.0, 0.0, 0.0, 0.0]);
         }
     }
     Results {
@@ -993,4 +996,19 @@ fn share(machines: &mut [Machine], fed_in: Complex64, is_reference: bool, alone_
             (low - lowest * part) + fed_in.im * part
         };
     }
+}
+
+/// Whether a switch is a closed one with an impedance between two buses
+/// that are in service and have no voltage: a branch that was left out
+/// because nothing supplies it.
+pub(crate) fn without_voltage(
+    compiled: &Compiled,
+    switches: &perunit_model::Switch,
+    i: usize,
+) -> bool {
+    switches.et[i].as_deref() == Some("b")
+        && switches.closed[i]
+        && switches.z_ohm[i] > 0.0
+        && compiled.unsupplied.contains(&switches.bus[i])
+        && compiled.unsupplied.contains(&switches.element[i])
 }

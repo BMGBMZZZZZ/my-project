@@ -92,7 +92,11 @@ def runpp(
         with the loads, and the powers written for generators and external
         grids are those for the demand at rated voltage. Use it to compare
         results with pandapower's. The two agree where a load is alone at
-        its bus and no generator is.
+        its bus and no generator is. Where the comparison does not hold:
+        with ``enforce_q_lims``, once a generator at a bus with such loads
+        is held at a limit (pandapower then applies the shares to the
+        generator's own power); loads at buses joined by a switch; loads at
+        buses without voltage, for which pandapower writes NaN.
 
     algorithm
         ``"nr"``: Newton's method. ``"nr_damped"``: the same with step
@@ -110,9 +114,13 @@ def runpp(
         to exceed their limits together gives up its voltage setpoint, and
         they feed in the limit. Static generators: their reactive power is
         held within their limits. External grids and slack generators are
-        not limited: something has to balance the network. Capability
-        curves (``net.q_capability_characteristic``) are not modelled and
-        are refused.
+        not limited: something has to balance the network. A solve on the
+        way that does not converge is followed by the next as long as
+        machines exceed limits, as in pandapower. The reactive power written
+        for a machine that is held is the one at the voltages found, within
+        the tolerance of its limit. Capability curves
+        (``net.q_capability_characteristic``) are not modelled and are
+        refused.
 
     Raises
     ------
@@ -142,6 +150,8 @@ def runpp(
         raise ValueError(f"tolerance_mva has to be a positive number, not {tolerance_mva!r}")
     if algorithm not in ("nr", "nr_damped", "fdxb", "fdbx"):
         raise ValueError(f'algorithm has to be "nr", "nr_damped", "fdxb" or "fdbx", not {algorithm!r}')
+    if not isinstance(enforce_q_lims, (bool, np.bool_)):
+        raise TypeError(f"enforce_q_lims has to be True or False, not {enforce_q_lims!r}")
     if algorithm != "nr" and enforce_q_lims:
         raise ValueError('reactive limits are enforced with algorithm="nr" only')
     if init == "continuation" and (enforce_q_lims or algorithm.startswith("fd")):
@@ -149,6 +159,8 @@ def runpp(
     if isinstance(max_iteration, str) and max_iteration == "auto":
         max_iteration = 30 if algorithm.startswith("fd") else 10
     try:
+        if isinstance(max_iteration, (bool, np.bool_)):
+            raise TypeError
         max_iteration = operator.index(max_iteration)
     except TypeError:
         raise TypeError(f'max_iteration has to be an integer or "auto", not {max_iteration!r}') from None
@@ -274,6 +286,26 @@ def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None
             "net.q_capability_characteristic holds capability curves, from which pandapower takes reactive "
             "limits when they are enforced; perunit does not model them yet"
         )
+    # Columns of older versions of the format that pandapower still acts on
+    # and that have no place in perunit's tables.
+    for name in ("trafo", "trafo3w"):
+        table = net[name] if name in net else None
+        if not isinstance(table, pd.DataFrame):
+            continue
+
+        def switched_on(column: str) -> bool:
+            return column in table.columns and bool(table[column].fillna(False).astype(bool).any())
+
+        if "tap_dependency_table" not in table.columns and switched_on("tap_dependent_impedance"):
+            raise NetworkError(
+                f"net.{name} uses tap_dependent_impedance with spline characteristics, the form before "
+                "trafo_characteristic_table; pandapower still applies it and perunit does not read it"
+            )
+        if "tap_changer_type" not in table.columns and switched_on("tap_phase_shifter"):
+            raise NetworkError(
+                f"net.{name} has tap_phase_shifter and no tap_changer_type: the format of an older "
+                "pandapower, which perunit does not read; convert the network with a current pandapower"
+            )
     stored = net["user_pf_options"] if "user_pf_options" in net else None
     if stored:
         raise NetworkError(
@@ -289,6 +321,8 @@ def _forget_results(net: Any) -> None:
     import pandas as pd
 
     try:
+        if not _has(net, "bus"):
+            return  # not a network: nothing of ours to leave in it
         net["converged"] = False
         for name, element, columns in _native.result_schema():
             frame = net[element] if element in net else None
@@ -374,6 +408,14 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
                     raise NetworkError(f"column {name}.{column} holds {values.dtype}, not True or False")
                 entry[column] = np.ascontiguousarray(values.to_numpy(dtype=np.bool_))
                 continue
+            # Only numbers are numbers: text that reads as one, dates and
+            # categories are not converted.
+            if values.dtype == object:
+                text = values.map(lambda value: isinstance(value, (str, bytes)))
+                if text.any():
+                    raise bad(column, text.to_numpy(), f"is {shown(values[text].iloc[0])}, not a number")
+            elif not pd.api.types.is_numeric_dtype(values.dtype):
+                raise NetworkError(f"column {name}.{column} holds {values.dtype}, not numbers")
             numbers_ = pd.to_numeric(values, errors="coerce")
             lost = (numbers_.isna() & ~values.isna()).to_numpy()
             if lost.any() or pd.api.types.is_bool_dtype(values.dtype):

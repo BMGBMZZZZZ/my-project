@@ -45,17 +45,31 @@ def networks():
     for name, function in sorted(vars(pn).items()):
         if not inspect.isfunction(function) or SKIP.search(name) or function.__module__.split(".")[0] != "pandapower":
             continue
+        # helpers that the module imports take arguments; a network of the library needs none
+        required = [p for p in inspect.signature(function).parameters.values() if p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
+        if required and name not in ARGUMENTS:
+            continue
         for kwargs in ARGUMENTS.get(name, [{}]):
             label = name + ("(" + ", ".join(f"{k}={v!r}" for k, v in kwargs.items()) + ")" if kwargs else "")
             try:
                 net = function(**kwargs)
-            except Exception:
+            except Exception as error:
+                yield label, type(error)  # shown, not skipped
                 continue
             if hasattr(net, "bus") and len(net.bus):
                 yield label, net
 
 
+def ours(net):
+    if DC:
+        perunit.rundcpp(net, negative_i0="pandapower")
+    else:
+        perunit.runpp(net, voltage_dependent_loads="pandapower", negative_i0="pandapower", **OPTIONS)  # pandapower's readings
+
+
 def compare(net):
+    if isinstance(net, type):
+        return "not built", net.__name__
     theirs = copy.deepcopy(net)
     try:
         if DC:
@@ -65,22 +79,27 @@ def compare(net):
         else:
             pp.runpp(theirs, **OPTIONS)
     except Exception as error:
-        return "pandapower fails", type(error).__name__
+        # what perunit does with a network pandapower does not solve
+        try:
+            ours(net)
+        except Exception as own:
+            return "both fail", f"{type(error).__name__}; {type(own).__name__}"
+        return "pandapower fails, perunit solves", type(error).__name__
     try:
-        if DC:
-            perunit.rundcpp(net, negative_i0="pandapower")
-        else:
-            perunit.runpp(net, voltage_dependent_loads="pandapower", negative_i0="pandapower", **OPTIONS)  # pandapower's readings
+        ours(net)
     except perunit.NetworkError as error:
         return "refused", re.sub(r"^the network has elements that perunit does not model yet: ", "", str(error))[:90]
     except Exception as error:
         return "failed", f"{type(error).__name__}: {error}"[:90]
     worst, where = 0.0, ""
     for table in TABLES:
+        if list(net[table].columns) != list(theirs[table].columns) or list(net[table].index) != list(theirs[table].index):
+            return "different", f"{table}: other columns or row labels"
         for column in theirs[table].columns:
             a, b = net[table][column].to_numpy(float), theirs[table][column].to_numpy(float)
-            if not np.array_equal(np.isnan(a), np.isnan(b)):
-                return "different", f"{table}.{column}: NaN in other rows"
+            # NaN and infinities have to stand in the same places
+            if not np.array_equal(np.where(np.isfinite(a), 0.0, a), np.where(np.isfinite(b), 0.0, b), equal_nan=True):
+                return "different", f"{table}.{column}: NaN or infinity in other rows"
             both = np.isfinite(a) & np.isfinite(b)
             if both.any():
                 difference = float(np.max(np.abs(a[both] - b[both]) / np.maximum(1.0, np.abs(b[both]))))
@@ -90,7 +109,7 @@ def compare(net):
 
 
 if __name__ == "__main__":
-    rows = [(label, len(net.bus), *compare(net)) for label, net in networks()]
+    rows = [(label, 0 if isinstance(net, type) else len(net.bus), *compare(net)) for label, net in networks()]
     counts = {}
     for row in rows:
         counts[row[2]] = counts.get(row[2], 0) + 1

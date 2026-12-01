@@ -9,12 +9,24 @@
 //! - a generator becomes an external grid at the reference bus (the first
 //!   one in service there), a generator at a PV bus, a static generator at
 //!   a PQ bus;
-//! - a branch without a ratio or a shift between buses of one voltage
-//!   becomes a line; any other branch becomes an impedance element whose
-//!   four per-unit values are exactly the branch's admittances, ratio,
-//!   shift and charging included. (pandapower's library copies of MATPOWER
-//!   cases use transformer elements there and do not reproduce MATPOWER's
-//!   model in all cases; see `experiments/diagnostics`.)
+//! - a branch without a ratio (none, or exactly 1) or a shift between buses
+//!   of one voltage becomes a line; any other branch becomes an impedance
+//!   element whose four per-unit values are exactly the branch's
+//!   admittances, ratio, shift and charging included. An impedance element
+//!   has no rating, so the loading of those branches is not in the results
+//!   ([`CaseReport::ratings_dropped`]). (pandapower's library copies of
+//!   MATPOWER cases use transformer elements there and do not reproduce
+//!   MATPOWER's model in all cases; see `experiments/diagnostics`.)
+//!
+//! Bus types are MATPOWER's (`bustypes`): a bus holds its voltage only with
+//! a generator in service, and if no reference bus is left, the first bus
+//! that holds its voltage is one. The voltage setpoint of a generator at a
+//! load bus is not used, and a generator at an isolated bus is out with it.
+//!
+//! Only data that is written out is read: a file that computes a matrix
+//! that is read (`mpc.branch(:, 3) = ...`, `[...] / 10`, a call) is refused.
+//! MATPOWER itself was not run for any of this; "as MATPOWER does" is by its
+//! documentation and source.
 //!
 //! Costs, areas and voltage limits are not read. The voltages stored in the
 //! file, which for most cases are a solved power flow, are returned for
@@ -48,6 +60,16 @@ pub struct CaseReport {
     pub dc_lines: usize,
     /// Branches that became impedance elements instead of lines.
     pub branches_as_impedances: usize,
+    /// How many of those had a rating (`rateA`): an impedance element has
+    /// none, so their loading is not in the results.
+    pub ratings_dropped: usize,
+    /// Buses stored as holding their voltage (type 2 or 3) that have no
+    /// generator in service and are read as load buses, as MATPOWER does.
+    pub without_generator: Vec<i64>,
+    /// The bus made the reference because no bus with a generator in
+    /// service is stored as one: the first that holds its voltage, as in
+    /// MATPOWER.
+    pub reference_chosen: Option<i64>,
 }
 
 /// Why a case file could not be read.
@@ -100,7 +122,7 @@ impl fmt::Display for CaseError {
             }
             CaseError::Computed { statement } => write!(
                 f,
-                "the case file computes its data (`{statement} ...`); this reader takes matrices as \
+                "the case file computes its data (`{statement} = ...`); this reader takes matrices as \
                  they are written and does not run statements. Load the case in MATPOWER and save it"
             ),
             CaseError::UnknownBus { matrix, row, bus } => write!(
@@ -142,67 +164,201 @@ fn number(token: &str) -> Option<f64> {
     }
 }
 
-/// The assignments `struct.name = value;` of a case file, comments removed:
-/// name and the text of the value.
-fn assignments(text: &str) -> Vec<(String, String)> {
-    let without_comments: String = text
-        .lines()
-        .map(|line| line.split('%').next().unwrap_or(""))
-        .collect::<Vec<_>>()
-        .join("\n");
-    let mut out = Vec::new();
-    let mut rest = without_comments.as_str();
-    while let Some(dot) = rest.find('.') {
-        let after = &rest[dot + 1..];
-        let name: String = after
-            .chars()
-            .take_while(|c| c.is_alphanumeric() || *c == '_')
-            .collect();
-        let tail = after[name.len()..].trim_start();
-        // a field assignment: an identifier before the dot, `=` after the name
-        let is_field = !name.is_empty()
-            && tail.starts_with('=')
-            && rest[..dot]
-                .chars()
-                .next_back()
-                .is_some_and(|c| c.is_alphanumeric() || c == '_');
-        if !is_field {
-            rest = after;
-            continue;
+/// The text of a case file without comments (to the end of a line after
+/// `%`, and blocks between lines `%{` and `%}`), with lines continued by
+/// `...` joined and every string emptied, so that what is left can be split
+/// at brackets and semicolons.
+fn code(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut in_block = false;
+    for line in text.lines() {
+        match line.trim() {
+            "%{" => {
+                in_block = true;
+                continue;
+            }
+            "%}" if in_block => {
+                in_block = false;
+                continue;
+            }
+            _ if in_block => continue,
+            _ => {}
         }
-        let value = tail[1..].trim_start();
-        let end = if value.starts_with('[') {
-            value.find(']').map(|end| end + 1)
-        } else {
-            value.find(';').or(Some(value.len()))
-        };
-        let Some(end) = end else { break };
-        out.push((name, value[..end].to_owned()));
-        rest = &value[end..];
+        let chars: Vec<char> = line.chars().collect();
+        let mut continued = false;
+        let mut k = 0;
+        while k < chars.len() {
+            match chars[k] {
+                '%' => break,
+                '.' if chars[k..].starts_with(&['.', '.', '.']) => {
+                    continued = true;
+                    break;
+                }
+                '\'' => {
+                    // after a name, a bracket or another quote it transposes
+                    let transposes = out
+                        .chars()
+                        .next_back()
+                        .is_some_and(|c| c.is_alphanumeric() || "_])}'.".contains(c));
+                    out.push('\'');
+                    if !transposes {
+                        k += 1;
+                        while k < chars.len() {
+                            if chars[k] == '\'' {
+                                if chars.get(k + 1) == Some(&'\'') {
+                                    k += 1; // a quote written inside the string
+                                } else {
+                                    break;
+                                }
+                            }
+                            k += 1;
+                        }
+                        out.push('\'');
+                    }
+                }
+                c => out.push(c),
+            }
+            k += 1;
+        }
+        out.push(if continued { ' ' } else { '\n' });
     }
     out
 }
 
-/// A statement that assigns to a part of a matrix (`mpc.bus(:, 3) = ...`),
-/// if the file has one.
-fn computed(text: &str) -> Option<String> {
-    for line in text.lines() {
-        let line = line.split('%').next().unwrap_or("").trim();
-        let Some(open) = line.find('(') else { continue };
-        let target = &line[..open];
-        let is_field = target.contains('.')
-            && target
-                .chars()
-                .all(|c| c.is_alphanumeric() || c == '_' || c == '.');
-        let Some(close) = line[open..].find(')') else {
-            continue;
-        };
-        let after = line[open + close + 1..].trim_start();
-        if is_field && after.starts_with('=') && !after.starts_with("==") {
-            return Some(line[..open + close + 1].to_owned());
+/// The statements of `code`: split where a semicolon or the end of a line
+/// stands outside every bracket.
+fn statements(code: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let (mut depth, mut start) = (0usize, 0);
+    for (at, c) in code.char_indices() {
+        match c {
+            '[' | '{' | '(' => depth += 1,
+            ']' | '}' | ')' => depth = depth.saturating_sub(1),
+            ';' | '\n' if depth == 0 => {
+                out.push(code[start..at].trim());
+                start = at + 1;
+            }
+            _ => {}
+        }
+    }
+    out.push(code[start..].trim());
+    out.retain(|statement| !statement.is_empty());
+    out
+}
+
+/// Where a statement assigns: the position of its `=`, if it has one that
+/// is not part of a comparison and not inside brackets.
+fn assignment(statement: &str) -> Option<usize> {
+    let bytes = statement.as_bytes();
+    let mut depth = 0usize;
+    for (at, &c) in bytes.iter().enumerate() {
+        match c {
+            b'[' | b'{' | b'(' => depth += 1,
+            b']' | b'}' | b')' => depth = depth.saturating_sub(1),
+            b'=' if depth == 0 => {
+                let before = at.checked_sub(1).map(|k| bytes[k]);
+                let after = bytes.get(at + 1).copied();
+                if after != Some(b'=') && !matches!(before, Some(b'=' | b'<' | b'>' | b'~')) {
+                    return Some(at);
+                }
+            }
+            _ => {}
         }
     }
     None
+}
+
+/// The fields of the case that this reader reads.
+const READ: [&str; 5] = ["baseMVA", "bus", "gen", "branch", "dcline"];
+
+/// The fields the case struct is given, `name = value`, and the names of
+/// those that are not read. Only what is written out as a number or as a
+/// matrix of numbers counts as data: a statement that gives a field that is
+/// read any other value, or changes a part of it, makes the file one that
+/// computes its data.
+fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseError> {
+    let code = code(text);
+    let statements = statements(&code);
+    // `function mpc = case9`: the case is what the function returns
+    let variable = statements
+        .iter()
+        .find_map(|statement| {
+            let rest = statement.strip_prefix("function")?;
+            let name = rest[..assignment(rest)?].trim();
+            (!name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || c == '_'))
+                .then_some(name)
+        })
+        .unwrap_or("mpc");
+    let is_name =
+        |text: &str| !text.is_empty() && text.chars().all(|c| c.is_alphanumeric() || c == '_');
+    // what is assigned to, on one line
+    let computed = |target: &str| CaseError::Computed {
+        statement: target.split_whitespace().collect::<Vec<_>>().join(" "),
+    };
+    let mut found = HashMap::new();
+    let mut ignored = Vec::new();
+    for statement in statements {
+        if statement.starts_with("function") {
+            continue;
+        }
+        let Some(at) = assignment(statement) else {
+            continue;
+        };
+        let (target, value) = (statement[..at].trim(), statement[at + 1..].trim());
+        if target == variable {
+            // `mpc = loadcase(...)`, `mpc = struct(...)`
+            return Err(computed(target));
+        }
+        let Some(field) = target
+            .strip_prefix(variable)
+            .and_then(|rest| rest.strip_prefix('.'))
+        else {
+            continue; // another variable: using it for data would show below
+        };
+        let name: String = field
+            .chars()
+            .take_while(|c| c.is_alphanumeric() || *c == '_')
+            .collect();
+        if !READ.contains(&name.as_str()) {
+            if name != "version" && !ignored.contains(&name) {
+                ignored.push(name);
+            }
+            continue;
+        }
+        // a part of a field (`mpc.bus(:, 3)`), or a value that is not
+        // written out (`[...] / 10`, a variable, a call)
+        let written_out = if name == "baseMVA" {
+            number(value).is_some()
+        } else {
+            value.starts_with('[')
+                && value.ends_with(']')
+                && !value[1..value.len() - 1].contains(['[', ']', '('])
+                && !value
+                    .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '.'))
+                    .any(|token| token == variable || token.starts_with(&format!("{variable}.")))
+        };
+        if !is_name(field) || !written_out {
+            return Err(computed(target));
+        }
+        found.insert(name, value.to_owned());
+    }
+    ignored.sort();
+    Ok((found, ignored))
+}
+
+/// A bus number: MATPOWER's are whole numbers.
+fn bus_number(matrix: &'static str, row: usize, value: f64) -> Result<i64, CaseError> {
+    if value.fract() == 0.0 && value.abs() < 9e15 {
+        Ok(value as i64)
+    } else {
+        Err(CaseError::Malformed {
+            matrix: matrix.to_owned(),
+            problem: format!(
+                "row {} has the bus number {value}, which is not a whole number",
+                row + 1
+            ),
+        })
+    }
 }
 
 /// The rows of a matrix `[a b c; d e f]`.
@@ -247,10 +403,7 @@ fn matrix(
 
 /// Reads a network from the text of a MATPOWER case file.
 pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
-    if let Some(statement) = computed(text) {
-        return Err(CaseError::Computed { statement });
-    }
-    let found: HashMap<String, String> = assignments(text).into_iter().collect();
+    let (found, ignored) = fields(text)?;
     let base_mva = found
         .get("baseMVA")
         .and_then(|value| number(value.trim()))
@@ -261,20 +414,13 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
     let branch = matrix(&found, "branch", 11)?;
 
     let mut report = CaseReport {
-        ignored: found
-            .keys()
-            .filter(|name| {
-                !["baseMVA", "bus", "gen", "branch", "version", "dcline"].contains(&name.as_str())
-            })
-            .cloned()
-            .collect(),
+        ignored,
         dc_lines: match found.get("dcline") {
             Some(value) => rows("dcline", value)?.len(),
             None => 0,
         },
         ..CaseReport::default()
     };
-    report.ignored.sort();
 
     let mut net = Network {
         f_hz: F_HZ,
@@ -284,7 +430,7 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
     // Buses, with their loads and shunts.
     let mut row_of: HashMap<i64, usize> = HashMap::new();
     for (row, values) in bus.iter().enumerate() {
-        let number = values[0] as i64;
+        let number = bus_number("bus", row, values[0])?;
         row_of.insert(number, row);
         let kv = if values[9] > 0.0 { values[9] } else { 1.0 };
         net.buses.index.push(number);
@@ -309,7 +455,7 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
         }
     }
     let known = |matrix: &'static str, row: usize, value: f64| {
-        let bus = value as i64;
+        let bus = bus_number(matrix, row, value)?;
         row_of
             .get(&bus)
             .map(|&position| (bus, position))
@@ -329,13 +475,29 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
             voltage_at.insert(number, values[5]);
         }
     }
+    // The type of every bus as MATPOWER's `bustypes` sees it: a bus holds
+    // its voltage only with a generator in service, and without a reference
+    // bus the first that holds its voltage becomes one.
+    let mut kind: Vec<i64> = bus.iter().map(|values| values[1] as i64).collect();
+    for (position, values) in bus.iter().enumerate() {
+        let number = values[0] as i64;
+        if matches!(kind[position], 2 | 3) && !voltage_at.contains_key(&number) {
+            kind[position] = 1;
+            report.without_generator.push(number);
+        }
+    }
+    let first_holding = kind.iter().position(|&kind| kind == 2);
+    if let (false, Some(position)) = (kind.contains(&3), first_holding) {
+        kind[position] = 3;
+        report.reference_chosen = Some(bus[position][0] as i64);
+    }
     let mut has_grid: HashMap<i64, bool> = HashMap::new();
     let limit = |value: f64| if value.is_finite() { value } else { f64::NAN };
     for (row, values) in generators.iter().enumerate() {
         let (number, position) = known("gen", row, values[0])?;
         let in_service = values[7] > 0.0;
         let vm = voltage_at.get(&number).copied().unwrap_or(values[5]);
-        match bus[position][1] as i64 {
+        match kind[position] {
             3 if in_service && !has_grid.get(&number).copied().unwrap_or(false) => {
                 has_grid.insert(number, true);
                 net.ext_grids.index.push(net.ext_grids.index.len() as i64);
@@ -361,17 +523,6 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
             }
         }
     }
-    // A reference bus without a generator in service still holds its voltage.
-    for values in &bus {
-        let number = values[0] as i64;
-        if values[1] == 3.0 && !has_grid.contains_key(&number) {
-            net.ext_grids.index.push(net.ext_grids.index.len() as i64);
-            net.ext_grids.bus.push(number);
-            net.ext_grids.vm_pu.push(values[7]);
-            net.ext_grids.va_degree.push(values[8]);
-        }
-    }
-
     // Branches.
     for (row, values) in branch.iter().enumerate() {
         let (from, from_position) = known("branch", row, values[0])?;
@@ -380,7 +531,9 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
         let (ratio, shift) = (values[8], values[9]);
         let in_service = values[10] > 0.0;
         let kv = net.buses.vn_kv[from_position];
-        let plain = ratio == 0.0 && shift == 0.0 && kv == net.buses.vn_kv[to_position];
+        // a ratio of exactly 1 is no ratio
+        let plain =
+            (ratio == 0.0 || ratio == 1.0) && shift == 0.0 && kv == net.buses.vn_kv[to_position];
         if plain {
             let base_z = kv * kv / base_mva;
             let rate = values[5];
@@ -426,6 +579,9 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
             let z_from = inverse((-y_ft.0, -y_ft.1));
             let z_to = inverse((-y_tf.0, -y_tf.1));
             report.branches_as_impedances += 1;
+            if values[5] > 0.0 {
+                report.ratings_dropped += 1;
+            }
             let t = &mut net.impedances;
             t.index.push(t.index.len() as i64);
             t.from_bus.push(from);
@@ -582,8 +738,105 @@ mpc.gencost = [ 2 0 0 2 1 0 ];
             message(&format!(
                 "{CASE}\nmpc.bus(:, [3 4]) = mpc.bus(:, [3 4]) / 1e3;"
             )),
-            "the case file computes its data (`mpc.bus(:, [3 4]) ...`); this reader takes matrices as \
+            "the case file computes its data (`mpc.bus(:, [3 4]) = ...`); this reader takes matrices as \
              they are written and does not run statements. Load the case in MATPOWER and save it"
         );
+    }
+
+    #[test]
+    fn only_what_is_written_out_for_the_case_is_data() {
+        let (expected, _) = read_str(CASE).unwrap();
+        let same = |text: &str| {
+            let (net, report) = read_str(text).unwrap();
+            // as text: a limit that is not given is NaN, which equals nothing
+            assert_eq!(format!("{net:?}"), format!("{expected:?}"), "{text}");
+            report
+        };
+        // a block comment, even one that looks like data
+        same(&format!(
+            "{CASE}%{{\nmpc.baseMVA = 1000;\nmpc.gen = [ 1 10 0 9 -9 1.07 100 1 9 0 ];\n%}}\n"
+        ));
+        // fields of other structs and fields within fields
+        let report = same(&format!(
+            "{CASE}opt.bus = [1 2 3];\nmpc.reserves.gen = [ 3 55 0 9 -9 1.2 100 1 9 0 ];\n"
+        ));
+        assert_eq!(report.ignored, ["gencost", "reserves"]);
+        // a statement without a semicolon ends with its line
+        same(&CASE.replace("mpc.baseMVA = 100;", "mpc.baseMVA = 100"));
+        // a row continued on the next line
+        same(&CASE.replace("1\t1.02\t2.5\t230", "1\t1.02 ...\n\t2.5\t230"));
+        // text with what would end a matrix or start a comment
+        same(&format!(
+            "{CASE}mpc.bus_name = {{ 'a]'; 'b;%'; 'c''d'; 'e' }};\n"
+        ));
+        // another name for the case
+        same(&CASE.replace("mpc", "c"));
+
+        let message = |text: &str| read_str(text).unwrap_err().to_string();
+        for (text, target) in [
+            (
+                CASE.replace("];\nmpc.gencost", "] / 10;\nmpc.gencost"),
+                "mpc.branch",
+            ),
+            (format!("{CASE}mpc.gen = [mpc.gen; mpc.gen];\n"), "mpc.gen"),
+            (format!("{CASE}mpc.baseMVA = 2 * 50;\n"), "mpc.baseMVA"),
+            (format!("{CASE}mpc = scale(mpc);\n"), "mpc"),
+        ] {
+            assert!(
+                message(&text).starts_with(&format!(
+                    "the case file computes its data (`{target} = ...`)"
+                )),
+                "{}",
+                message(&text)
+            );
+        }
+        assert_eq!(
+            message(&CASE.replace("\t4, 1, 40", "\t4.7, 1, 40")),
+            "matrix bus is malformed: row 4 has the bus number 4.7, which is not a whole number"
+        );
+    }
+
+    #[test]
+    fn bus_types_are_those_matpower_works_out() {
+        // the generator at the reference bus is out: the bus takes no part
+        // in holding voltages, and the first bus that does is the reference
+        let text = CASE.replace(
+            "1\t0\t0\t300\t-300\t1.02\t100\t1",
+            "1\t0\t0\t300\t-300\t1.02\t100\t0",
+        );
+        let (net, report) = read_str(&text).unwrap();
+        assert_eq!(report.without_generator, [1]);
+        assert_eq!(report.reference_chosen, Some(2));
+        assert_eq!(net.ext_grids.bus, [2]);
+        assert_eq!(
+            (net.ext_grids.vm_pu[0], net.ext_grids.va_degree[0]),
+            (1.01, 0.0)
+        );
+        // the generators at bus 1 feed in what they are scheduled to
+        assert!(net.sgens.bus.contains(&1));
+
+        // no bus is stored as the reference
+        let text = CASE.replace("1\t3\t0\t0\t0\t0\t1\t1.02", "1\t2\t0\t0\t0\t0\t1\t1.02");
+        let (net, report) = read_str(&text).unwrap();
+        assert!(report.without_generator.is_empty());
+        assert_eq!(report.reference_chosen, Some(1));
+        assert_eq!(net.ext_grids.bus, [1]);
+
+        let (_, report) = read_str(CASE).unwrap();
+        assert_eq!((report.reference_chosen, report.ratings_dropped), (None, 0));
+    }
+
+    #[test]
+    fn a_ratio_of_one_is_no_ratio() {
+        let text = CASE.replace("0.04\t0\t0\t0\t0.97\t-3\t1", "0.04\t70\t0\t0\t1\t0\t1");
+        // between 230 and 110 kV it is an impedance all the same, and its rating is lost
+        let (_, report) = read_str(&text).unwrap();
+        assert_eq!(
+            (report.branches_as_impedances, report.ratings_dropped),
+            (1, 1)
+        );
+        let (net, report) = read_str(&text.replace(", 110,", ", 230,")).unwrap();
+        assert_eq!(report.branches_as_impedances, 0);
+        assert_eq!(net.lines.len(), 4);
     }
 }

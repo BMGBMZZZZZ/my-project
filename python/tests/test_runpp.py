@@ -901,3 +901,212 @@ def test_step_control_and_a_continuation_in_the_load_level():
 
     with pytest.raises(ValueError, match='init="continuation" goes with'):
         perunit.runpp(pn.case9(), init="continuation", enforce_q_lims=True)
+
+
+# --- found by the review of M2 -------------------------------------------------
+
+
+def test_a_slack_generator_at_the_bus_of_an_external_grid_keeps_its_angle():
+    net = feeder(False)
+    net.ext_grid["va_degree"] = 3.0
+    pp.create_gen(net, 0, 1.0, vm_pu=1.02, slack=True)
+    assert_same_results(net, init="flat")
+    assert_same_dc_results(net)
+    # and where a switch joins the two
+    net = feeder(False)
+    net.ext_grid["va_degree"] = 3.0
+    extra = pp.create_bus(net, 110.0)
+    pp.create_switch(net, 0, extra, "b", closed=True)
+    pp.create_gen(net, extra, 1.0, vm_pu=1.02, slack=True)
+    assert_same_results(net, init="flat")
+
+
+def test_reactive_limits_are_tested_on_the_power_that_is_written():
+    # In pandapower's reading of voltage-dependent loads the power written
+    # for a generator is the one for the demand at rated voltage, and that
+    # one stays below the limit here, by 0.005 Mvar.
+    net = feeder(False)
+    net.load["const_i_q_percent"] = 100.0
+    net.load["const_i_p_percent"] = 100.0
+    pp.create_gen(net, 4, 0.3, 1.06, min_q_mvar=-5, max_q_mvar=6.9485)
+    assert_same_results(net, enforce_q_lims=True)
+    assert net.res_gen.empty  # the network itself was not touched
+    ours = copy.deepcopy(net)
+    perunit.runpp(ours, enforce_q_lims=True, voltage_dependent_loads="pandapower")
+    assert ours.res_gen.vm_pu[0] == pytest.approx(1.06, abs=1e-12)
+    # in perunit's own reading the generator feeds in more, and is held
+    perunit.runpp(ours, enforce_q_lims=True)
+    assert ours.res_gen.q_mvar[0] == pytest.approx(6.9485, abs=1e-6)
+    assert ours.res_gen.vm_pu[0] < 1.06
+
+
+def test_a_generator_beyond_its_limit_by_little_is_held():
+    net = feeder(False)
+    pp.create_gen(net, 4, 0.3, 1.06, min_q_mvar=-50, max_q_mvar=50)
+    free = copy.deepcopy(net)
+    pp.runpp(free)
+    net.gen["max_q_mvar"] = free.res_gen.q_mvar[0] - 1e-5
+    assert_same_results(net, enforce_q_lims=True)
+    ours = copy.deepcopy(net)
+    perunit.runpp(ours, enforce_q_lims=True)
+    assert ours.res_gen.q_mvar[0] == pytest.approx(net.gen.max_q_mvar[0], abs=1e-7)
+
+
+def test_reactive_limits_go_on_past_a_solve_that_does_not_converge():
+    # case118 with limits under which the third and fourth round of solves
+    # do not converge; with more generators held the last ones do. pandapower
+    # goes on, and so does perunit.
+    net = pn.case118()
+    highest = [-2.235, -18.394, 19.189, 77.735, -52.752, 84.235, 6.746, 13.972, -13.464, -13.873, 37.053, 12.386,
+               1.924, 27.192, -18.598, -8.411, 4.019, 33.256, 52.627, -4.451, 156.99, 2.401, 1.244, -1.135, 49.269,
+               -44.35, -0.509, 239.982, -0.643, 7.604, -8.112, 10.003, -5.862, 5.365, 11.445, 173.063, -2.402, 15.44,
+               -4.122, 48.429, -11.961, -12.191, -9.756, 81.061, 114.863, np.nan, -19.401, 5.235, 1.16, -1.77, 27.768,
+               4.47, 177.539]  # fmt: skip
+    width = [55.131, 51.499, 14.037, 10.828, 55.017, 10.278, 45.675, 19.439, 22.31, 33.67, 55.632, 1.121, 10.575,
+             43.492, 24.274, 17.981, 57.811, 16.578, 43.136, 57.889, 46.003, 42.855, np.nan, 48.508, 17.002, 37.975,
+             48.37, 53.406, 54.444, 54.33, 6.76, 23.208, 27.927, 53.609, 25.736, 16.63, 2.172, 18.037, 47.063, 2.19,
+             10.735, 19.347, 32.389, 22.42, 53.076, np.nan, 34.136, 46.891, 55.847, 52.535, 8.996, 47.716,
+             40.845]  # fmt: skip
+    net.gen["max_q_mvar"] = highest
+    net.gen["min_q_mvar"] = net.gen.max_q_mvar - np.array(width)
+    import pandapower.pf.run_newton_raphson_pf as loop
+
+    rounds, solve = [], loop._run_ac_pf_without_qlims_enforced
+
+    def watched(ppci, options):
+        out = solve(ppci, options)
+        rounds.append(bool(out[1]))
+        return out
+
+    loop._run_ac_pf_without_qlims_enforced = watched
+    try:
+        assert_same_results(net, enforce_q_lims=True, tolerance=1e-5)
+    finally:
+        loop._run_ac_pf_without_qlims_enforced = solve
+    assert False in rounds[:-1] and rounds[-1], rounds  # the case is what it is meant to be
+
+
+def test_the_fast_decoupled_method_takes_both_directions_of_an_impedance():
+    for shift in (False, True):
+        net = feeder(shift)
+        pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0, rtf_pu=0.03, xtf_pu=0.12)
+        expected = copy.deepcopy(net)
+        perunit.runpp(expected)
+        for algorithm in ("fdxb", "fdbx"):
+            ours = copy.deepcopy(net)
+            perunit.runpp(ours, algorithm=algorithm, max_iteration=12)  # 53 before
+            assert np.allclose(ours.res_bus.vm_pu, expected.res_bus.vm_pu, atol=1e-7)
+    # the same number of iterations as pandapower needs, where it converges on the same quantity
+    net = feeder(False)
+    pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0, rtf_pu=0.03, xtf_pu=0.12)
+    theirs = copy.deepcopy(net)
+    pp.runpp(theirs, algorithm="fdxb")
+    perunit.runpp(net, algorithm="fdxb", max_iteration=theirs._ppc["iterations"])
+
+
+def test_a_switch_that_belongs_to_nothing_is_an_error():
+    net = feeder()
+    pp.create_switch(net, 3, 2, "l", closed=False)
+    net.switch["bus"] = 0  # not an end of line 2
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.bus is not a bus of the line or transformer"):
+        perunit.runpp(net)
+    net.switch["bus"] = 3
+    net.switch["element"] = 77
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element is not the index of a line"):
+        perunit.runpp(net)
+    net.switch["et"] = "t"
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element is not the index of a transformer"):
+        perunit.rundcpp(net)
+
+
+def test_a_switch_with_an_impedance_between_buses_without_supply():
+    net = feeder()
+    a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)
+    pp.create_switch(net, a, b, "b", closed=True, z_ohm=0.3)
+    assert_same_results(net)
+    assert_same_dc_results(net)
+
+
+def test_values_that_are_not_usable_are_errors_that_name_them():
+    def refused(change, message, run=perunit.runpp):
+        net = feeder()
+        pp.create_bus(net, 10.0)
+        pp.create_transformer3w(net, 1, 2, 5, "63/25/38 MVA 110/20/10 kV")
+        change(net)
+        with pytest.raises(perunit.NetworkError, match=message):
+            run(net)
+
+    refused(lambda net: net.trafo3w.__setitem__("vkr_hv_percent", 11.0), r"trafo3w\[0\]\.vkr_hv_percent exceeds")
+    refused(lambda net: net.trafo.__setitem__("df", 0.0), r"trafo\[0\]\.df has to be positive")
+    refused(lambda net: net.trafo.__setitem__("tap_pos", np.inf), r"trafo\[0\]\.tap_changer_type belongs to a tap changer with an infinite")
+    refused(lambda net: net.trafo3w.__setitem__("tap_step_percent", np.inf), r"trafo3w\[0\]\.tap_changer_type belongs to")
+
+    def infinite_shunt(net):
+        pp.create_shunt(net, 3, 1.0)
+        net.shunt["vn_kv"] = np.inf
+
+    refused(infinite_shunt, r"shunt\[0\]\.vn_kv has to be positive")
+
+    def table(net, **columns):
+        net.trafo["tap_dependency_table"] = True
+        net.trafo["id_characteristic_table"] = 0
+        net.trafo["tap_pos"] = 1
+        rows = {"id_characteristic": [0, 0], "step": [0, 1], "voltage_ratio": [1.0, 1.02], "angle_deg": [0.0, 0.0],
+                "vk_percent": [12.0, 12.0], "vkr_percent": [0.4, 0.4]}  # fmt: skip
+        rows.update(columns)
+        net["trafo_characteristic_table"] = pd.DataFrame(rows)
+
+    refused(lambda net: table(net, step=[1, 1]), r"have more than one row in trafo_characteristic_table")
+    refused(lambda net: table(net, angle_deg=[0.0, np.nan]), r"without a voltage_ratio or an angle_deg")
+    refused(lambda net: table(net, voltage_ratio=[1.0, np.nan]), r"without a voltage_ratio or an angle_deg", perunit.rundcpp)
+
+
+def test_a_tabular_tap_changer_without_its_table_does_nothing():
+    net = feeder()
+    net.trafo["tap_changer_type"] = "Tabular"
+    net.trafo["tap_dependency_table"] = False
+    net.trafo["tap_pos"] = 2
+    assert_same_results(net)
+
+
+def test_columns_of_older_formats_that_pandapower_still_applies_are_refused():
+    net = feeder()
+    del net.trafo["tap_dependency_table"]
+    net.trafo["tap_dependent_impedance"] = True
+    with pytest.raises(perunit.NetworkError, match="net.trafo uses tap_dependent_impedance"):
+        perunit.runpp(net)
+    net = feeder()
+    del net.trafo["tap_changer_type"]
+    net.trafo["tap_phase_shifter"] = True
+    with pytest.raises(perunit.NetworkError, match="net.trafo has tap_phase_shifter and no tap_changer_type"):
+        perunit.rundcpp(net)
+
+
+def test_only_numbers_are_numbers_and_only_flags_are_flags():
+    for column, values, shown in [
+        ("p_mw", ["4.0"], "'4.0'"),
+        ("bus", ["4"], "'4'"),
+    ]:
+        net = feeder()
+        net.load[column] = values
+        with pytest.raises(perunit.NetworkError, match=rf"load\[0\]\.{column} is {shown}, not a number"):
+            perunit.runpp(net)
+    net = feeder()
+    net.load["p_mw"] = pd.to_datetime([1])
+    with pytest.raises(perunit.NetworkError, match="column load.p_mw holds datetime64"):
+        perunit.runpp(net)
+    net.load["p_mw"] = pd.Categorical([1.0])
+    with pytest.raises(perunit.NetworkError, match="column load.p_mw holds category"):
+        perunit.runpp(net)
+
+    net = feeder()
+    with pytest.raises(TypeError, match="enforce_q_lims has to be True or False"):
+        perunit.runpp(net, enforce_q_lims="no")
+    with pytest.raises(TypeError, match="max_iteration has to be an integer"):
+        perunit.runpp(net, max_iteration=True)
+    assert "res_bus" not in net or net.res_bus.empty
+
+    nothing = {}
+    with pytest.raises(perunit.NetworkError):
+        perunit.runpp(nothing)
+    assert nothing == {}

@@ -505,6 +505,8 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
                 i,
                 &[current, current / sw.in_ka[i] * 100.0, nan, nan, nan, nan],
             );
+        } else if crate::results::without_voltage(compiled, sw, i) {
+            switches.set(i, &[nan, nan, 0.0, 0.0, 0.0, 0.0]);
         }
     }
 
