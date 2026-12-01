@@ -1,21 +1,14 @@
 # Roadmap
 
-Status as of **2026-11-30**: M0 and M1 are complete and await the project
-lead's review and merge, as does the first prototype of the exploration line.
-Three branches, each building on the one before: `m0-foundation`,
-`exp-diagnostics` (explainable diagnostics), `m1-power-flow`. `main` still
-holds only the repository's initial commit. **The work of M2 is done** on the
-branch `m2-real-networks` (plan and state [below](#m2-plan-and-state),
-[report](reports/M2.md)); it has been reviewed independently (2026-12-01) and the
-signature features are chosen ([ADR-0007](adr/0007-signature-features.md)). The M1 code
-has been through an independent review; its findings are fixed on
-`m1-power-flow` ([M1 report, Review](reports/M1.md#review)). The prototype
-of direction 4 (differentiable power flow) is done on a fourth branch,
-`exp-differentiable`, on top of `m1-power-flow`
-([write-up](../experiments/differentiable/README.md)). Both exploration
-prototypes are written up; their decision is due at the end of M2. The one
-question of direction 4 that could not wait is decided (ADR-0006) and
-carried out on a fifth branch, `m2-generic-elements`.
+Status as of **2026-12-01**: M0, M1 and M2 are complete, each reviewed
+independently, and merged into `main` (pull requests 1 to 3; reports
+[M0](reports/M0.md), [M1](reports/M1.md), [M2](reports/M2.md)). The two
+exploration prototypes are written up and the signature features are chosen
+([ADR-0007](adr/0007-signature-features.md)), but M3 to M5 are **not
+scheduled**: the project lead has decided to add three-phase short-circuit
+currents now (**M2S**, [ADR-0008](adr/0008-short-circuit-before-archiving.md),
+branch `m2s-short-circuit`) and to archive the project when that is
+accepted.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
@@ -27,6 +20,7 @@ at the end of every working session.
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **work done and reviewed, awaiting the project lead** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
+| M2S | Three-phase short-circuit currents, IEC 60909-0:2016 ([ADR-0008](adr/0008-short-circuit-before-archiving.md)) | equal to `pandapower.shortcircuit.calc_sc` on networks built for it and on random networks | **in progress** ([plan](#m2s-plan-and-state)); the project is archived when it is accepted |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -92,6 +86,22 @@ Risks known today:
   pandapower models something inside its iteration (voltage-dependent loads,
   SVC, reactive limits); ADR-0005 says for each of these that it is not in
   version 1, and which milestone brings it in.
+
+### M2S: plan and state
+
+Decided 2026-12-01: short circuit now, then the archive. Work is on
+`m2s-short-circuit`, from `main`.
+
+| # | Package | State |
+|---|---|---|
+| 1 | Model and reader: the columns short circuit needs (`s_sc_max_mva`, `rx_max`, `xdss_pu`, `k`, `lrc_pu`, `endtemp_degree`, ...); networks built for the purpose, with pandapower's results | |
+| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current | |
+| 3 | Solve: a complex solve on the real LU backends; equivalent impedance and `I"k` at every bus; `perunit.calc_sc` writing `res_bus_sc` | |
+| 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` | |
+| 5 | Converters as current sources; asynchronous machines; the minimum case | |
+| 6 | Branch results for a fault (`res_line_sc`, `res_trafo_sc`, ...) | |
+| 7 | Random networks against pandapower, in the test suite; a worked example of IEC TR 60909-4 if its data can be had | |
+| 8 | Report `docs/reports/M2S.md`; README and roadmap for the archive | |
 
 ### M2: plan and state
 
