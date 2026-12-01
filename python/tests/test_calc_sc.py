@@ -79,3 +79,329 @@ def test_the_feeder_alone_gives_its_short_circuit_power():
     assert net.res_bus_sc.ikss_ka[0] == pytest.approx(5000.0 / (np.sqrt(3) * 110.0), rel=1e-12)
     perunit.calc_sc(net, bus=0, case="min")
     assert net.res_bus_sc.skss_mw[0] == pytest.approx(3000.0, rel=1e-12)
+
+
+# --- what feeds a fault ---------------------------------------------------------
+
+
+def gen(net, bus=3, **values):
+    data = dict(vn_kv=21.0, sn_mva=10.0, xdss_pu=0.2, rdss_ohm=0.05, cos_phi=0.85)
+    data.update(values)
+    return pp.create_gen(net, bus, p_mw=5.0, vm_pu=1.0, **data)
+
+
+def motor(net, bus=4, **values):
+    data = dict(pn_mech_mw=0.5, cos_phi=0.9, cos_phi_n=0.88, efficiency_n_percent=95.0, lrc_pu=5.5, rx=0.42, vn_kv=20.0)
+    data.update(values)
+    return pp.create_motor(net, bus, **data)
+
+
+def converter(net, bus=6, **values):
+    data = dict(p_mw=2.0, sn_mva=2.5, k=1.2)
+    data.update(values)
+    return pp.create_sgen(net, bus, **data)
+
+
+def three_winding(net):
+    bus = pp.create_bus(net, 10.0)
+    pp.create_transformer3w(net, 1, 2, bus, "63/25/38 MVA 110/20/10 kV")
+    return bus
+
+
+def island(net, source):
+    a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)
+    pp.create_line(net, a, b, 1.0, CABLE)
+    net.line["endtemp_degree"] = 80.0
+    source(net, a)
+
+
+def characteristic(net):
+    import pandas as pd
+
+    net.trafo["tap_dependency_table"] = [True, False]
+    net.trafo["id_characteristic_table"] = [0, np.nan]
+    net.trafo["tap_pos"] = [1, 0]
+    net["trafo_characteristic_table"] = pd.DataFrame(
+        {"id_characteristic": [0, 0], "step": [0, 1], "voltage_ratio": [1.0, 1.02], "angle_deg": [0.0, 0.0],
+         "vk_percent": [12.0, 13.0], "vkr_percent": [0.4, 0.5]}  # fmt: skip
+    )
+
+
+SITUATIONS = {
+    "a generator": lambda net: gen(net),
+    "a low-voltage generator": lambda net: gen(net, 5, vn_kv=0.4, sn_mva=0.3, rdss_ohm=0.001),
+    "a large generator with a regulation range": lambda net: gen(net, 1, vn_kv=110.0, sn_mva=150.0, rdss_ohm=0.5, pg_percent=5.0),
+    "a generator out of service": lambda net: gen(net, in_service=False),
+    "a motor": lambda net: motor(net),
+    "a low-voltage motor": lambda net: motor(net, 5, vn_kv=0.4, pn_mech_mw=0.05),
+    "a converter": lambda net: converter(net),
+    "two converters": lambda net: (converter(net), converter(net, 3, k=1.0, sn_mva=1.0)),
+    "a converter with a given angle": lambda net: (converter(net), net.sgen.__setitem__("current_angle_degree", -70.0)),
+    "a converter at low voltage": lambda net: converter(net, 5, sn_mva=0.2),
+    "a static generator that is no current source": lambda net: converter(net, current_source=False),
+    "an asynchronous generator": lambda net: converter(net, generator_type="async", lrc_pu=5.0, rx=0.3, current_source=False),
+    "a doubly-fed generator": lambda net: converter(net, generator_type="async_doubly_fed", kappa=1.7, max_ik_ka=0.6, rx=0.1, current_source=False),
+    "a converter, a generator and a motor": lambda net: (converter(net), gen(net), motor(net)),
+    "a second feeder": lambda net: pp.create_ext_grid(net, 6, s_sc_max_mva=300.0, rx_max=0.3, s_sc_min_mva=200.0, rx_min=0.4),
+    "a three-winding transformer": three_winding,
+    "a generator behind a three-winding transformer": lambda net: gen(net, three_winding(net), vn_kv=10.5),
+    "a tap position at a three-winding transformer": lambda net: (three_winding(net), net.trafo3w.__setitem__("tap_pos", 3)),
+    "an impedance": lambda net: pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0),
+    "an impedance with parts to earth": lambda net: pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0, gf_pu=0.01, bf_pu=0.05, gt_pu=0.02, bt_pu=-0.03),
+    "an open switch at a line": lambda net: pp.create_switch(net, 3, 1, "l", closed=False),
+    "an open switch at a transformer": lambda net: pp.create_switch(net, 4, 1, "t", closed=False),
+    "buses joined by a switch": lambda net: (pp.create_bus(net, 20.0), pp.create_switch(net, 4, 7, "b", closed=True)),
+    "a switch with an impedance": lambda net: (pp.create_bus(net, 20.0), pp.create_switch(net, 4, 7, "b", closed=True, z_ohm=0.3)),
+    "a line out of service": lambda net: net.line.__setitem__("in_service", [True, True, False, True, True]),
+    "a bus out of service": lambda net: net.bus.__setitem__("in_service", [True] * 6 + [False]),
+    "an island with a generator": lambda net: island(net, gen),
+    "an island with a motor only": lambda net: island(net, motor),
+    "parallel lines and transformers": lambda net: (net.line.__setitem__("parallel", 2), net.trafo.__setitem__("parallel", 2)),
+    "tap positions, which do not count": lambda net: net.trafo.__setitem__("tap_pos", [3, -1]),
+    "rated voltages that are not the buses'": lambda net: net.trafo.__setitem__("vn_hv_kv", [115.0, 21.0]),
+    "iron losses, which do not count": lambda net: (net.trafo.__setitem__("pfe_kw", 50.0), net.trafo.__setitem__("i0_percent", 2.0)),
+    "a characteristic of the short-circuit voltage": characteristic,
+    "a shunt and a storage, which do not count": lambda net: (pp.create_shunt(net, 3, 5.0), pp.create_storage(net, 3, 1.0, 5.0)),
+    "another base power": lambda net: net.__setitem__("sn_mva", 1.0),
+}
+
+
+@pytest.mark.parametrize("case", ["max", "min"])
+@pytest.mark.parametrize("situation", list(SITUATIONS))
+def test_what_feeds_a_fault_and_what_carries_it(situation, case):
+    for options in ({"ip": True, "ith": True}, {"ip": True, "topology": "radial"}, {"r_fault_ohm": 0.05, "bus": [2, 4, 5]}):
+        net = grid()
+        SITUATIONS[situation](net)
+        assert_same_currents(net, case=case, **options)
+
+
+# --- where perunit differs from pandapower, on purpose --------------------------
+
+
+def currents(net, **options):
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.calc_sc(ours, **options)
+    sc.calc_sc(theirs, **options)
+    return ours.res_bus_sc, theirs.res_bus_sc
+
+
+def test_two_generators_at_one_bus_each_have_their_own_correction_factor():
+    # pandapower applies the factor K_G of the last generator of a bus to all of them
+    net = grid()
+    gen(net)
+    gen(net, xdss_pu=0.15, sn_mva=5.0)
+    ours, theirs = currents(net, bus=3)
+    assert abs(ours.ikss_ka[3] / theirs.ikss_ka[3] - 1) > 1e-3
+    # each generator alone is pandapower's, and for a fault at their bus the
+    # currents of sources in parallel add up
+    alone = []
+    for values in ({}, {"xdss_pu": 0.15, "sn_mva": 5.0}):
+        one = grid()
+        gen(one, **values)
+        alone.append(assert_same_currents(one, bus=3).res_bus_sc)
+    without = grid()
+    perunit.calc_sc(without, bus=3)
+
+    def current(table):
+        z = complex(table.rk_ohm[3], table.xk_ohm[3])
+        return 1.1 * 20.0 / np.sqrt(3) / z
+
+    expected = current(alone[0]) + current(alone[1]) - current(without.res_bus_sc)
+    assert abs(current(ours)) == pytest.approx(abs(expected), rel=1e-12)
+
+
+def test_method_c_scales_every_source_by_itself():
+    # At a bus with a generator pandapower's method C keeps the generator
+    # only (with its fictitious resistance) and drops what else is there.
+    net = grid()
+    gen(net, 0, vn_kv=110.0, sn_mva=50.0, rdss_ohm=0.5)
+    ours, theirs = currents(net, ip=True)
+    for column in ("ikss_ka", "rk_ohm", "xk_ohm"):
+        assert np.allclose(ours[column], theirs[column], rtol=1e-12)
+    assert abs(ours.ip_ka[1] / theirs.ip_ka[1] - 1) > 0.05
+    # radial, where no second matrix is involved, they agree
+    assert_same_currents(net, ip=True, topology="radial")
+
+
+def test_ward_equivalents_are_left_out_like_other_shunts():
+    net = grid()
+    pp.create_ward(net, 3, 1.0, 0.5, 2.0, 1.0)
+    pp.create_xward(net, 3, 1.0, 0.5, 2.0, 1.0, 0.1, 0.5, 1.0)
+    plain = grid()
+    perunit.calc_sc(net, ip=True)
+    perunit.calc_sc(plain, ip=True)
+    assert np.allclose(net.res_bus_sc, plain.res_bus_sc, rtol=1e-12, atol=0.0)
+    theirs = copy.deepcopy(net)
+    sc.calc_sc(theirs, ip=True)
+    assert abs(theirs.res_bus_sc.rk_ohm[3] / net.res_bus_sc.rk_ohm[3] - 1) > 0.01
+
+
+def test_the_thermal_current_follows_the_frequency():
+    # pandapower's factor m is that of 50 Hz whatever the network's frequency
+    net = grid()
+    net.f_hz = 60.0
+    ours, theirs = currents(net, ith=True, ip=True)
+    assert np.allclose(ours.ip_ka, theirs.ip_ka, rtol=1e-12)
+    assert (ours.ith_ka < theirs.ith_ka).all()
+    fifty = grid()
+    assert_same_currents(fifty, ith=True, tk_s=0.2)
+
+
+# --- branches during a fault ----------------------------------------------------
+
+BRANCH_TABLES = ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
+
+
+def branch_difference(net, options):
+    """None if perunit's tables of a fault equal pandapower's, else what differs."""
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    try:
+        sc.calc_sc(theirs, **options)
+    except Exception as error:  # pandapower's branch results fail on some networks
+        return f"pandapower fails: {type(error).__name__}"
+    perunit.calc_sc(ours, **options)
+    for table in ("res_bus_sc", *BRANCH_TABLES):
+        b = theirs[table]
+        if len(b) == 0:
+            continue  # pandapower's empty tables have no columns
+        a = ours[table]
+        if list(a.columns) != list(b.columns) or list(a.index) != list(b.index):
+            return f"{table}: other columns or rows"
+        # pandapower writes 1e10 for the lowest of no current
+        b = b.where(~(b.abs() >= 1e9), 0.0)
+        for column in b.columns:
+            x, y = a[column].to_numpy(dtype=float), b[column].to_numpy(dtype=float)
+            if "degree" in column:
+                # the angle of nothing is anything, and 180 is -180
+                size = column.replace("_degree", "_ka") if "ikss" in column else column.replace("va_", "vm_").replace("_degree", "_pu")
+                turn = np.abs(np.angle(np.exp(1j * np.deg2rad(x - y))))
+                turn[(np.isnan(x) & np.isnan(y)) | (np.nan_to_num(b[size].to_numpy(dtype=float)) < 1e-9)] = 0.0
+                if np.isnan(turn).any() or turn.max(initial=0.0) > 1e-7:
+                    return f"{table}.{column}: angles differ"
+                continue
+            if not np.array_equal(np.isnan(x), np.isnan(y)):
+                return f"{table}.{column}: NaN in other rows"
+            if np.isfinite(y).any() and np.nanmax(np.abs(x - y) / np.maximum(np.abs(y), 1.0)) > 1e-8:
+                return f"{table}.{column}: {x} against {y}"
+    return None
+
+
+@pytest.mark.parametrize("case", ["max", "min"])
+@pytest.mark.parametrize("bus", [0, 2, 4, 5])
+def test_branches_during_a_fault(case, bus):
+    net = grid()
+    three_winding(net)
+    converter(net)
+    gen(net)
+    net.line.loc[4, "in_service"] = False
+    assert branch_difference(net, dict(bus=bus, case=case, branch_results=True, ip=True, ith=True)) is None
+
+
+def test_voltages_and_powers_only_where_every_ratio_is_nominal():
+    net = grid()
+    net.trafo.loc[0, "vn_hv_kv"] = 115.0
+    assert branch_difference(net, dict(bus=4, branch_results=True)) is None
+    perunit.calc_sc(net, bus=4, branch_results=True)
+    assert net.res_line_sc.ikss_ka.notna().all() and net.res_line_sc.vm_from_pu.isna().all()
+    # at the fault the voltage is zero, and what flows towards it adds up to the fault current
+    net = grid()
+    perunit.calc_sc(net, bus=4, branch_results=True)
+    assert net.res_line_sc.vm_to_pu[2] == 0.0 and net.res_line_sc.vm_to_pu[4] == 0.0
+    into = net.res_line_sc.ikss_to_ka[2] * np.exp(1j * np.deg2rad(net.res_line_sc.ikss_to_degree[2]))
+    into += net.res_line_sc.ikss_to_ka[4] * np.exp(1j * np.deg2rad(net.res_line_sc.ikss_to_degree[4]))
+    assert abs(into) == pytest.approx(net.res_bus_sc.ikss_ka[4], rel=1e-9)
+
+
+def test_branch_results_are_for_one_fault():
+    net = grid()
+    with pytest.raises(NotImplementedError, match="branch results are written for a fault at one bus"):
+        perunit.calc_sc(net, branch_results=True)
+    perunit.calc_sc(net, bus=4, branch_results=True)
+    assert "res_line_sc" in net
+    perunit.calc_sc(net)  # those of the fault at bus 4 do not stay
+    assert "res_line_sc" not in net
+
+
+# --- random networks ------------------------------------------------------------
+
+
+def test_random_networks_give_pandapowers_currents():
+    from random_sc_networks import random_net
+
+    for seed in range(60):
+        net, options = random_net(seed)
+        assert_same_currents(net, **options)
+
+
+def test_random_networks_give_pandapowers_branch_results():
+    from random_sc_networks import random_net
+
+    compared = 0
+    for seed in range(60):
+        net, options = random_net(seed)
+        fault_at = int(np.random.default_rng(seed + 10**6).choice(net.bus.index))
+        difference = branch_difference(net, dict(options, bus=fault_at, branch_results=True))
+        if difference is not None and difference.startswith("pandapower fails"):
+            continue
+        assert difference is None, f"seed {seed}: {difference}"
+        compared += 1
+    assert compared >= 40
+
+
+# --- what is refused ------------------------------------------------------------
+
+
+def test_what_is_missing_or_not_modelled_is_named():
+    def refused(change, message, **options):
+        net = grid()
+        change(net)
+        with pytest.raises(perunit.NetworkError, match=message):
+            perunit.calc_sc(net, **options)
+
+    refused(lambda net: net.ext_grid.__setitem__("s_sc_max_mva", np.nan), r"ext_grid\[0\]\.s_sc_max_mva has no usable value")
+    refused(lambda net: net.ext_grid.__setitem__("rx_min", np.nan), r"ext_grid\[0\]\.rx_min has no usable value", case="min")
+    refused(lambda net: net.ext_grid.__setitem__("s_sc_max_mva", -1.0), r"ext_grid\[0\]\.s_sc_max_mva has to be positive")
+    refused(lambda net: net.line.__setitem__("endtemp_degree", np.nan), r"line\[0\]\.endtemp_degree has no usable value", case="min")
+    refused(lambda net: pp.create_gen(net, 3, 1.0), r"gen\[0\]\.vn_kv has no usable value")
+    refused(lambda net: gen(net, cos_phi=1.2), r"gen\[0\]\.cos_phi has to be between 0 and 1")
+    refused(lambda net: pp.create_motor(net, 3, 0.5, 0.9), r"motor\[0\]\.vn_kv has no usable value")
+    refused(lambda net: pp.create_sgen(net, 3, 1.0), r"sgen\[0\]\.sn_mva has no usable value")
+    refused(lambda net: pp.create_sgen(net, 3, 1.0, sn_mva=2.0), r"sgen\[0\]\.k has no usable value")
+    refused(lambda net: (converter(net), net.sgen.__setitem__("generator_type", "synchronous")), r"sgen\[0\]\.generator_type has to be")
+    refused(lambda net: gen(net, power_station_trafo=0), r"gen\[0\] uses a power station unit")
+    refused(lambda net: net.trafo.__setitem__("power_station_unit", True), r"trafo\[0\] uses a power station unit")
+    refused(lambda net: pp.create_dcline(net, 3, 6, 1.0, 1.0, 0.1, 1.0, 1.0), r"dcline\[0\] uses a DC line")
+    # what is not needed is not asked for: no minimum data for the highest currents, no motor data for the lowest
+    net = grid()
+    net.ext_grid["s_sc_min_mva"] = np.nan
+    del net.line["endtemp_degree"]
+    perunit.calc_sc(net)
+    net = grid()
+    pp.create_motor(net, 3, 0.5, 0.9)
+    perunit.calc_sc(net, case="min")
+    # a network nothing feeds
+    net = grid()
+    net.ext_grid["in_service"] = False
+    with pytest.raises(perunit.NetworkError, match="no reference|nothing"):
+        perunit.calc_sc(net)
+
+
+def test_options_that_are_not_offered():
+    net = grid()
+    for options, error, message in [
+        ({"fault": "1ph"}, NotImplementedError, "only three-phase faults"),
+        ({"case": "mean"}, ValueError, 'case has to be "max" or "min"'),
+        ({"lv_tol_percent": 5}, ValueError, "lv_tol_percent has to be 6 or 10"),
+        ({"topology": "ring"}, ValueError, "topology has to be"),
+        ({"kappa_method": "A"}, ValueError, "kappa_method has to be"),
+        ({"kappa_method": "B", "ip": True}, NotImplementedError, "searches the paths"),
+        ({"ip": "yes"}, TypeError, "ip has to be True or False"),
+        ({"tk_s": 0.0, "ith": True}, ValueError, "tk_s has to be positive"),
+        ({"r_fault_ohm": -1.0}, ValueError, "r_fault_ohm has to be zero or positive"),
+        ({"bus": 99}, ValueError, "bus 99 is not in net.bus"),
+    ]:
+        with pytest.raises(error, match=message):
+            perunit.calc_sc(net, **options)
+    with pytest.raises(TypeError):
+        perunit.calc_sc(net, use_pre_fault_voltage=True)
+    assert "res_bus_sc" not in net or net.res_bus_sc.empty

@@ -106,6 +106,9 @@ pub struct ShortCircuit {
     /// Rows at which a machine prescribes the factor for the peak current
     /// of a fault there (a doubly-fed asynchronous generator).
     pub peak_factor: Vec<Option<f64>>,
+    /// For every three-winding transformer, the positions in `branches` of
+    /// its parts at the high-, medium- and low-voltage side.
+    pub(crate) trafo3w_parts: Vec<Option<[Option<usize>; 3]>>,
 }
 
 /// An impedance to earth that feeds the fault, and the one that takes its
@@ -193,7 +196,13 @@ pub fn compile_short_circuit(
         enforce_q_limits: false,
         fault: Some(fault),
     };
-    let branches = assemble(net, &topology, &mut rows)?.branches;
+    let assembled = assemble(net, &topology, &mut rows)?;
+    let trafo3w_parts = assembled
+        .trafo3w_parts
+        .iter()
+        .map(|parts| parts.map(|(positions, _)| positions))
+        .collect();
+    let branches = assembled.branches;
 
     // What feeds a fault.
     let mut feeds: Vec<Feed> = Vec::new();
@@ -391,6 +400,17 @@ pub fn compile_short_circuit(
         }
     }
 
+    // What a converter station of a DC line feeds into a fault is not
+    // modelled, and leaving it out would not show.
+    for i in 0..net.dclines.len() {
+        if net.dclines.in_service[i] {
+            return Err(CompileError::Unsupported {
+                element: ElementRef::new(Kind::Dcline, net.dclines.index[i]),
+                what: "a DC line in a short-circuit calculation",
+            });
+        }
+    }
+
     // The two matrices: the network as it is, and at the equivalent
     // frequency of method C, where every reactance is scaled.
     let scale = equivalent_frequency_ratio(net.f_hz);
@@ -457,6 +477,7 @@ pub fn compile_short_circuit(
         options: *options,
         vn_kv,
         peak_factor,
+        trafo3w_parts,
     })
 }
 
@@ -554,34 +575,274 @@ impl ShortCircuit {
             let second = fault.from_current_sources.norm() * base_ka;
             let initial = first + second;
             let z = fault.impedance;
-            let kappa = |r_over_x: f64| 1.02 + 0.98 * (-3.0 * r_over_x).exp();
-            let factor = self.peak_factor[row].unwrap_or_else(|| match currents.method {
-                PeakMethod::Radial => kappa(z.re / z.im),
-                PeakMethod::MeshedB => {
-                    let highest = if vn < 1.0 { 1.8 } else { 2.0 };
-                    (1.15 * kappa(z.re / z.im)).clamp(1.0, highest)
-                }
-                PeakMethod::EquivalentFrequency => kappa(fault.r_over_x_equivalent_frequency),
-            });
+            let factor = self.peak_factor_at(row, &fault, currents.method);
             let mut values = vec![initial, sqrt3 * initial * vn];
             if currents.peak {
                 values.push(2.0_f64.sqrt() * (factor * first + second));
             }
             if let Some(duration) = currents.thermal_s {
-                // m of IEC 60909-0, equation 105; n = 1 far from generators
-                let m = if factor > 1.99 {
-                    0.0
-                } else {
-                    let ln = (factor - 1.0).ln();
-                    let x = 2.0 * net.f_hz * duration * ln;
-                    ((2.0 * x).exp() - 1.0) / x
-                };
-                values.push(initial * (m + 1.0).sqrt());
+                values.push(initial * (thermal_m(factor, net.f_hz, duration) + 1.0).sqrt());
             }
             let base_z = vn * vn / sn;
             values.extend([z.re * base_z, z.im * base_z]);
             table.set(k, &values);
         }
         table
+    }
+}
+
+/// The factor `m` for the heat of the decaying component of the current
+/// (IEC 60909-0, equation 105), from the peak factor, the frequency and the
+/// duration of the fault. `n` is 1 far from generators.
+fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
+    if peak_factor > 1.99 {
+        return 0.0;
+    }
+    let x = 2.0 * f_hz * duration_s * (peak_factor - 1.0).ln();
+    ((2.0 * x).exp() - 1.0) / x
+}
+
+/// A fault at one row, with what is needed for the currents in the branches.
+#[derive(Debug, Clone, Copy)]
+pub struct BranchFault<'a> {
+    /// The row of the fault.
+    pub row: usize,
+    /// The currents at the fault.
+    pub values: FaultValues,
+    /// The column of the impedance matrix for the row, per unit.
+    pub transfer: &'a [Complex64],
+    /// The voltages the current sources alone raise at every row, per unit.
+    pub source_voltages: &'a [Complex64],
+}
+
+/// `res_line_sc`, `res_trafo_sc` and `res_trafo3w_sc` for one fault.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BranchResults {
+    /// Currents, powers and voltages at both ends of every line.
+    pub lines: crate::ResultTable,
+    /// The same at both sides of every transformer.
+    pub trafos: crate::ResultTable,
+    /// The currents at the three sides of every three-winding transformer.
+    pub trafo3ws: crate::ResultTable,
+}
+
+impl ShortCircuit {
+    /// The factor of the peak current for a fault at `row`.
+    fn peak_factor_at(&self, row: usize, fault: &FaultValues, method: PeakMethod) -> f64 {
+        let kappa = |r_over_x: f64| 1.02 + 0.98 * (-3.0 * r_over_x).exp();
+        let z = fault.impedance;
+        self.peak_factor[row].unwrap_or_else(|| match method {
+            PeakMethod::Radial => kappa(z.re / z.im),
+            PeakMethod::MeshedB => {
+                let highest = if self.vn_kv[row] < 1.0 { 1.8 } else { 2.0 };
+                (1.15 * kappa(z.re / z.im)).clamp(1.0, highest)
+            }
+            PeakMethod::EquivalentFrequency => kappa(fault.r_over_x_equivalent_frequency),
+        })
+    }
+
+    /// What flows in the branches during one fault.
+    ///
+    /// The currents are those the fault draws through the passive network,
+    /// with what the current sources feed in superposed. Voltages and
+    /// powers are written only if every branch has its nominal ratio:
+    /// otherwise the one voltage factor of the method does not describe
+    /// the voltages before the fault, and pandapower leaves them out too.
+    ///
+    /// A branch that is not part of the network that was solved (out of
+    /// service, open at both ends, in a part without supply) holds NaN.
+    pub fn branch_results(
+        &self,
+        net: &Network,
+        fault: &BranchFault<'_>,
+        currents: &Currents,
+    ) -> BranchResults {
+        let sn = net.sn_mva;
+        let sqrt3 = 3.0_f64.sqrt();
+        let n = self.problem.n_bus();
+        // What the equivalent voltage source drives, and what the current
+        // sources add: the peak factor applies to the first only.
+        let (first, second) = (
+            fault.values.from_voltage_source,
+            fault.values.from_current_sources,
+        );
+        let small = |v: Complex64| if v.norm() < 1e-10 { Complex64::ZERO } else { v };
+        let v1: Vec<Complex64> = fault.transfer.iter().map(|&z| small(-z * first)).collect();
+        let v2: Vec<Complex64> = (0..n)
+            .map(|row| small(fault.source_voltages[row] - fault.transfer[row] * second))
+            .collect();
+        let c = self.problem.voltage_factor[fault.row];
+        let nominal = self.branches.iter().all(|branch| branch.ratio == 1.0);
+        let voltage = |row: usize| small(c + v1[row]) + v2[row];
+        let factor = self.peak_factor_at(fault.row, &fault.values, currents.method);
+        let m = currents
+            .thermal_s
+            .map(|duration| thermal_m(factor, net.f_hz, duration));
+        let position: HashMap<ElementRef, usize> = self
+            .branches
+            .iter()
+            .enumerate()
+            .map(|(k, branch)| (branch.element, k))
+            .collect();
+        // Both ends of a branch: current of each part in per unit, and the row.
+        let ends = |branch: &Branch| {
+            let (f, t) = (branch.from, branch.to);
+            let through = |v: &[Complex64]| {
+                [
+                    small(branch.y[0] * v[f] + branch.y[1] * v[t]),
+                    small(branch.y[2] * v[f] + branch.y[3] * v[t]),
+                ]
+            };
+            (through(&v1), through(&v2), [f, t])
+        };
+        let ka = |row: usize| sn / (sqrt3 * self.vn_kv[row]);
+        let degrees = |z: Complex64| z.arg().to_degrees();
+
+        let mut line_columns = vec![
+            "ikss_ka",
+            "ikss_from_ka",
+            "ikss_from_degree",
+            "ikss_to_ka",
+            "ikss_to_degree",
+            "p_from_mw",
+            "q_from_mvar",
+            "p_to_mw",
+            "q_to_mvar",
+            "vm_from_pu",
+            "va_from_degree",
+            "vm_to_pu",
+            "va_to_degree",
+        ];
+        if currents.peak {
+            line_columns.push("ip_ka");
+        }
+        if m.is_some() {
+            line_columns.push("ith_ka");
+        }
+        // currents, then powers and voltages, of the two ends
+        let two_ends = |branch: &Branch| {
+            let (i1, i2, rows) = ends(branch);
+            let mut values = Vec::with_capacity(12);
+            let mut rest = Vec::with_capacity(8);
+            for side in 0..2 {
+                let current = i1[side] + i2[side];
+                values.extend([current.norm() * ka(rows[side]), degrees(current)]);
+                if nominal {
+                    let v = voltage(rows[side]);
+                    let s = v * current.conj() * sn;
+                    rest.push([s.re, s.im, v.norm(), degrees(v)]);
+                } else {
+                    rest.push([f64::NAN; 4]);
+                }
+            }
+            values.extend([rest[0][0], rest[0][1], rest[1][0], rest[1][1]]);
+            values.extend([rest[0][2], rest[0][3], rest[1][2], rest[1][3]]);
+            let peak = (0..2)
+                .map(|side| 2.0_f64.sqrt() * (i1[side] * factor + i2[side]).norm() * ka(rows[side]))
+                .fold(0.0, f64::max);
+            (values, peak)
+        };
+
+        let mut lines =
+            crate::ResultTable::with_columns("res_line_sc", &net.lines.index, &line_columns);
+        for i in 0..net.lines.len() {
+            let element = ElementRef::new(Kind::Line, net.lines.index[i]);
+            let Some(&k) = position.get(&element) else {
+                continue;
+            };
+            let (ends, peak) = two_ends(&self.branches[k]);
+            let largest = ends[0].max(ends[2]);
+            let mut values = vec![largest];
+            values.extend(ends);
+            if currents.peak {
+                values.push(peak);
+            }
+            if let Some(m) = m {
+                values.push(largest * (m + 1.0).sqrt());
+            }
+            lines.set(i, &values);
+        }
+
+        let trafo_columns = [
+            "ikss_hv_ka",
+            "ikss_hv_degree",
+            "ikss_lv_ka",
+            "ikss_lv_degree",
+            "p_hv_mw",
+            "q_hv_mvar",
+            "p_lv_mw",
+            "q_lv_mvar",
+            "vm_hv_pu",
+            "va_hv_degree",
+            "vm_lv_pu",
+            "va_lv_degree",
+        ];
+        let mut trafos =
+            crate::ResultTable::with_columns("res_trafo_sc", &net.trafos.index, &trafo_columns);
+        for i in 0..net.trafos.len() {
+            let element = ElementRef::new(Kind::Trafo, net.trafos.index[i]);
+            let Some(&k) = position.get(&element) else {
+                continue;
+            };
+            trafos.set(i, &two_ends(&self.branches[k]).0);
+        }
+
+        let mut trafo3ws = crate::ResultTable::with_columns(
+            "res_trafo3w_sc",
+            &net.trafo3ws.index,
+            &["ikss_hv_ka", "ikss_mv_ka", "ikss_lv_ka"],
+        );
+        for i in 0..net.trafo3ws.len() {
+            let Some(parts) = self.trafo3w_parts[i] else {
+                continue;
+            };
+            let mut values = [0.0; 3];
+            for (side, part) in parts.iter().enumerate() {
+                let Some(k) = *part else { continue };
+                let (i1, i2, rows) = ends(&self.branches[k]);
+                // the high-voltage side is the from end of its part, the
+                // others the to end of theirs
+                let end = usize::from(side != 0);
+                values[side] = (i1[end] + i2[end]).norm() * ka(rows[end]);
+            }
+            trafo3ws.set(i, &values);
+        }
+        BranchResults {
+            lines,
+            trafos,
+            trafo3ws,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn voltage_and_correction_factors_are_the_standards() {
+        let ten = Fault {
+            maximum: true,
+            lv_tolerance_percent: 10,
+        };
+        let six = Fault {
+            maximum: false,
+            lv_tolerance_percent: 6,
+        };
+        // IEC 60909-0, table 1
+        assert_eq!((ten.c(20.0), ten.c(0.4)), (1.1, 1.1));
+        assert_eq!((six.c(20.0), six.c(0.4)), (1.0, 0.95));
+        assert_eq!((six.c_max(0.4), ten.c_min(0.4)), (1.05, 0.9));
+        // K_T = 0.95 c_max / (1 + 0.6 x_T): a transformer of 12 % with 0.5 % losses
+        let x = (0.12_f64 * 0.12 - 0.005 * 0.005).sqrt();
+        let expected = 0.95 * 1.1 / (1.0 + 0.6 * x);
+        assert!((ten.transformer_correction(12.0, 0.5, 20.0) - expected).abs() < 1e-15);
+        // none for the lowest currents
+        assert_eq!(six.transformer_correction(12.0, 0.5, 20.0), 1.0);
+        // m of a fault of one second at a peak factor of 1.8 and 50 Hz
+        // (IEC 60909-0, figure 18, reads about 0.05)
+        let m = thermal_m(1.8, 50.0, 1.0);
+        assert!((0.04..0.06).contains(&m), "{m}");
+        assert_eq!(thermal_m(1.995, 50.0, 1.0), 0.0);
     }
 }

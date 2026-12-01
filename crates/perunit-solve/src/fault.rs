@@ -152,14 +152,17 @@ pub struct FaultCurrent {
     /// `R/X` at the fault as method C takes it for the peak current: of the
     /// network at the equivalent frequency, times `fc / f`.
     pub r_over_x_equivalent_frequency: f64,
-    /// The change of every row's voltage that the fault current of the
-    /// equivalent voltage source causes, per unit: the column of the
-    /// impedance matrix times that current, with a negative sign. Adding the
-    /// voltage factor gives the voltages during the fault.
-    pub voltage_change: Vec<Complex64>,
+    /// The column of the impedance matrix for the row of the fault, per
+    /// unit, if it was asked for: the voltage a current of 1 p.u. fed in at
+    /// the fault raises at every row. A current `I` drawn by the fault
+    /// changes the voltages by this times `-I`.
+    pub transfer: Option<Vec<Complex64>>,
 }
 
 /// The fault currents of `problem`, each row of `rows` faulted on its own.
+/// With `keep_transfer` every fault keeps its column of the impedance
+/// matrix, which the currents in the branches are found from: one entry per
+/// row of the problem for every fault.
 ///
 /// # Errors
 ///
@@ -168,6 +171,7 @@ pub struct FaultCurrent {
 pub fn solve_faults<L: SparseLu>(
     problem: &FaultProblem,
     rows: &[usize],
+    keep_transfer: bool,
 ) -> Result<FaultStudy, FaultError> {
     let n = problem.n_bus();
     let square = |m: &CscMatrix<Complex64>| m.nrows() == n && m.ncols() == n;
@@ -242,23 +246,20 @@ pub fn solve_faults<L: SparseLu>(
 
     let mut faults = Vec::with_capacity(rows.len());
     for &row in rows {
-        let mut column = lu.inverse_column(row).map_err(FaultError::Singular)?;
+        let column = lu.inverse_column(row).map_err(FaultError::Singular)?;
         let impedance = column[row] + problem.fault_impedance[row];
         let current = Complex64::new(problem.voltage_factor[row], 0.0) / impedance;
         let other = at_equivalent_frequency
             .inverse_column(row)
             .map_err(FaultError::Singular)?[row]
             + problem.fault_impedance[row];
-        for value in &mut column {
-            *value = -(*value * current);
-        }
         faults.push(FaultCurrent {
             row,
             impedance,
             from_voltage_source: current,
             from_current_sources: injected[row] / impedance,
             r_over_x_equivalent_frequency: other.re / other.im * problem.frequency_ratio,
-            voltage_change: column,
+            transfer: keep_transfer.then_some(column),
         });
     }
     Ok(FaultStudy {
@@ -312,7 +313,7 @@ mod tests {
     fn a_fault_sees_the_impedances_in_series() {
         let (zq, zl) = (Complex64::new(0.002, 0.02), Complex64::new(0.05, 0.04));
         let problem = feeder(zq, zl, 0.4);
-        let study = solve_faults::<DefaultLu>(&problem, &[0, 1]).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1], true).unwrap();
         let [near, far] = &study.faults[..] else {
             panic!()
         };
@@ -324,14 +325,20 @@ mod tests {
         assert!((far.r_over_x_equivalent_frequency - z.re / z.im).abs() < 1e-12);
         // during the fault the voltage at the fault is zero, and nearer the
         // feeder what the line's impedance holds
-        let v: Vec<Complex64> = far.voltage_change.iter().map(|dv| 1.1 + dv).collect();
+        let v: Vec<Complex64> = far
+            .transfer
+            .as_ref()
+            .unwrap()
+            .iter()
+            .map(|z| 1.1 - z * far.from_voltage_source)
+            .collect();
         assert!(v[1].norm() < 1e-12);
         assert!((v[0] - far.from_voltage_source * zl).norm() < 1e-12);
 
         // an impedance of the fault itself is in series too
         let mut problem = problem;
         problem.fault_impedance[1] = Complex64::new(0.01, 0.0);
-        let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[1], false).unwrap();
         assert!((study.faults[0].impedance - (zq + zl + 0.01)).norm() < 1e-15);
     }
 
@@ -344,14 +351,14 @@ mod tests {
             magnitude: 0.3,
             angle: None,
         }];
-        let study = solve_faults::<DefaultLu>(&problem, &[0, 1]).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1], false).unwrap();
         // at its own row all of it; at the feeder what the divider leaves
         assert!((study.faults[1].from_current_sources.norm() - 0.3).abs() < 1e-12);
         assert!((study.faults[0].from_current_sources.norm() - 0.3).abs() < 1e-12);
         // its angle is the negative of the impedance's at its row
         assert!((study.source_currents[1].arg() + (zq + zl).arg()).abs() < 1e-12);
         problem.current_sources[0].angle = Some(-0.5);
-        let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[1], false).unwrap();
         assert!((study.source_currents[1].arg() + 0.5).abs() < 1e-12);
     }
 
@@ -360,13 +367,13 @@ mod tests {
         let (zq, zl) = (Complex64::new(0.002, 0.02), Complex64::new(0.05, 0.04));
         let problem = feeder(zq, zl, 0.4);
         assert_eq!(
-            solve_faults::<DefaultLu>(&problem, &[2]).unwrap_err(),
+            solve_faults::<DefaultLu>(&problem, &[2], false).unwrap_err(),
             FaultError::NoSuchRow { row: 2 }
         );
         let mut bad = problem.clone();
         bad.voltage_factor[0] = f64::NAN;
         assert_eq!(
-            solve_faults::<DefaultLu>(&bad, &[0]).unwrap_err(),
+            solve_faults::<DefaultLu>(&bad, &[0], false).unwrap_err(),
             FaultError::NonFinite {
                 field: "voltage_factor"
             }
@@ -374,7 +381,7 @@ mod tests {
         let mut bad = problem.clone();
         bad.fault_impedance.pop();
         assert_eq!(
-            solve_faults::<DefaultLu>(&bad, &[0]).unwrap_err(),
+            solve_faults::<DefaultLu>(&bad, &[0], false).unwrap_err(),
             FaultError::Shape
         );
         // nothing feeds the network
@@ -383,7 +390,7 @@ mod tests {
         bad.ybus =
             CscMatrix::from_triplets(2, 2, &[(0, 0, yl), (1, 0, -yl), (0, 1, -yl), (1, 1, yl)]);
         assert!(matches!(
-            solve_faults::<DefaultLu>(&bad, &[0]),
+            solve_faults::<DefaultLu>(&bad, &[0], false),
             Err(FaultError::Singular(_))
         ));
     }

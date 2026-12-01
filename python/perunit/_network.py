@@ -451,6 +451,7 @@ def calc_sc(
     kappa_method: str = "C",
     r_fault_ohm: float = 0.0,
     x_fault_ohm: float = 0.0,
+    branch_results: bool = False,
 ) -> None:
     """Three-phase short-circuit currents by IEC 60909-0:2016.
 
@@ -487,6 +488,14 @@ def calc_sc(
         frequency) or ``"B"`` with ``topology="meshed"``.
     r_fault_ohm, x_fault_ohm
         The impedance of the fault itself.
+    branch_results
+        For a fault at one bus (``bus`` has to name it): what flows in every
+        line and transformer during that fault, in ``res_line_sc``,
+        ``res_trafo_sc`` and ``res_trafo3w_sc``. Voltages and powers are
+        written only where every transformer has its nominal ratio. For
+        faults at several buses pandapower writes, per branch and per
+        column, the largest value over all faults, which mixes faults in
+        one row; perunit does not: run it per fault.
 
     Not modelled, refused: unbalanced faults; power station units; the
     superposition method (``use_pre_fault_voltage``); method B with
@@ -516,7 +525,7 @@ def calc_sc(
         raise ValueError(f'topology has to be "auto", "radial" or "meshed", not {topology!r}')
     if kappa_method not in ("B", "C"):
         raise ValueError(f'kappa_method has to be "B" or "C", not {kappa_method!r}')
-    for name, flag in (("ip", ip), ("ith", ith)):
+    for name, flag in (("ip", ip), ("ith", ith), ("branch_results", branch_results)):
         if not isinstance(flag, (bool, np.bool_)):
             raise TypeError(f"{name} has to be True or False, not {flag!r}")
     for name, value, least in (("tk_s", tk_s, 0.0), ("r_fault_ohm", r_fault_ohm, None), ("x_fault_ohm", x_fault_ohm, None)):
@@ -544,6 +553,11 @@ def calc_sc(
         unknown = [label for label in buses if label not in net["bus"].index]
         if unknown:
             raise ValueError(f"bus {unknown[0]} is not in net.bus")
+    if branch_results and len(buses) != 1:
+        raise NotImplementedError(
+            "branch results are written for a fault at one bus: name it with bus=...; "
+            "for several faults, run calc_sc for each"
+        )
     _refuse_what_is_not_modelled(net)
     if net.f_hz not in (50, 60) and (ip or ith) and peak == "c":
         raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net.f_hz,))
@@ -559,6 +573,12 @@ def calc_sc(
         peak,
         bool(ip),
         float(tk_s) if ith else None,
+        bool(branch_results),
     )
+    if not branch_results:
+        # those of an earlier call would belong to another fault
+        for name in ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc"):
+            if name in net:
+                del net[name]
     for name, table in out.items():
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))

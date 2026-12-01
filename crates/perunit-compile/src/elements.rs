@@ -319,8 +319,10 @@ pub(crate) fn trafo(
         }
         // For a fault a transformer is its short-circuit impedance at the
         // principal tap, without magnetising branch and vector group, times
-        // the correction factor K_T for the highest currents.
-        let factor = fault.transformer_correction(vk, vkr, vn_lv_bus);
+        // the correction factor K_T for the highest currents. K_T is that
+        // of the rated values, also where a characteristic gives others
+        // for the tap position, as in pandapower.
+        let factor = fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus);
         parameters.vk_percent *= factor;
         parameters.vkr_percent *= factor;
         parameters.pfe_kw = 0.0;
