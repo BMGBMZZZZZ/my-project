@@ -315,13 +315,14 @@ pub enum Decoupling {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum NoLoadCurrent {
     /// As pandapower does: the sign is not applied, the magnetising branch is
-    /// inductive whatever the sign. The default, so that results can be
-    /// compared with pandapower's.
-    #[default]
+    /// inductive whatever the sign. For comparing results with pandapower's.
     Magnitude,
     /// A negative value is a capacitance. Networks converted from MATPOWER by
     /// older versions of pandapower carry the line charging of a branch
-    /// between two voltage levels this way.
+    /// between two voltage levels this way. The default, decided by the
+    /// project lead on 2026-12-01: perunit follows the physics and offers
+    /// pandapower's reading as the option.
+    #[default]
     Signed,
 }
 
@@ -360,7 +361,23 @@ pub struct CompileOptions {
     pub enforce_q_limits: bool,
 }
 
-/// Compiles a network into a power-flow problem, reading it as pandapower does.
+impl CompileOptions {
+    /// The readings in which results equal pandapower's, where perunit's
+    /// defaults follow the physics instead: the sign of a negative
+    /// `i0_percent` is not applied, and the voltage-dependent shares of
+    /// loads apply per bus.
+    pub fn pandapower() -> Self {
+        Self {
+            no_load_current: NoLoadCurrent::Magnitude,
+            load_shares: LoadShares::PerBus,
+            ..Self::default()
+        }
+    }
+}
+
+/// Compiles a network into a power-flow problem with the default readings.
+/// [`CompileOptions::pandapower`] gives those in which results equal
+/// pandapower's.
 pub fn compile(net: &Network) -> Result<Compiled, CompileError> {
     compile_with(net, &CompileOptions::default())
 }
@@ -781,14 +798,18 @@ mod tests {
 
         // pandapower does not apply the sign of the no-load current.
         net.trafos.i0_percent = vec![-0.4];
-        assert_eq!(compile(&net).unwrap().branches[1], trafo);
+        let as_pandapower = CompileOptions::pandapower();
+        assert_eq!(as_pandapower.no_load_current, NoLoadCurrent::Magnitude);
+        assert_eq!(
+            compile_with(&net, &as_pandapower).unwrap().branches[1],
+            trafo
+        );
 
-        // Read with its sign, a negative no-load current is a capacitance.
-        let signed = CompileOptions {
-            no_load_current: NoLoadCurrent::Signed,
-            ..CompileOptions::default()
-        };
-        let capacitive = compile_with(&net, &signed).unwrap().branches[1].clone();
+        // Read with its sign, which is the default, a negative no-load
+        // current is a capacitance.
+        let signed = CompileOptions::default();
+        assert_eq!(signed.no_load_current, NoLoadCurrent::Signed);
+        let capacitive = compile(&net).unwrap().branches[1].clone();
         let zc = Complex64::new(g, (y * y - g * g).sqrt()).inv();
         let sum = half * half + half * zc * 2.0;
         assert!(

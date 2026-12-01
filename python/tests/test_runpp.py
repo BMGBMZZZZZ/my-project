@@ -39,8 +39,8 @@ def assert_same_results(net, *, tolerance=1e-6, context="", **options):
     columns and their order, row labels, dtypes, where NaN stands, values."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     pp.runpp(theirs, **options)
-    # in pandapower's reading of voltage-dependent loads, which is not perunit's default
-    perunit.runpp(ours, voltage_dependent_loads="pandapower", **options)
+    # in pandapower's readings, which are not perunit's defaults
+    perunit.runpp(ours, voltage_dependent_loads="pandapower", negative_i0="pandapower", **options)
     assert ours.converged is True
     compared = 0
     for table in TABLES:
@@ -330,20 +330,20 @@ def test_options_are_checked():
         perunit.runpp(None)
 
 
-def test_a_negative_no_load_current_can_be_read_as_a_capacitance():
+def test_a_negative_no_load_current_is_a_capacitance_unless_pandapowers_reading_is_asked_for():
     # case118 of pandapower's library has four transformers with a negative
     # i0_percent: line charging, written by an old MATPOWER conversion.
     net, physical = pn.case118(), pn.case118()
     assert (net.trafo.i0_percent < 0).sum() == 4
-    perunit.runpp(net)
-    perunit.runpp(physical, negative_i0="capacitive")
+    perunit.runpp(net, negative_i0="pandapower")
+    perunit.runpp(physical)  # the default
     difference = (physical.res_bus.vm_pu - net.res_bus.vm_pu).abs().max()
     assert 0.005 < difference < 0.03
     # with positive values only, the option changes nothing
     a, b = pn.case14(), pn.case14()
     assert len(a.trafo) and (a.trafo.i0_percent >= 0).all()
-    perunit.runpp(a)
-    perunit.runpp(b, negative_i0="capacitive")
+    perunit.runpp(a, negative_i0="pandapower")
+    perunit.runpp(b)
     assert a.res_bus.equals(b.res_bus)
     with pytest.raises(ValueError, match="negative_i0 has to be"):
         perunit.runpp(pn.case9(), negative_i0="physical")
@@ -769,7 +769,7 @@ def assert_same_dc_results(net, *, context=""):
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     pp.toolbox.clear_result_tables(theirs)
     pp.rundcpp(theirs)
-    perunit.rundcpp(ours)
+    perunit.rundcpp(ours, negative_i0="pandapower")
     assert ours.converged is True
     for table in TABLES:
         a, b = ours[table], theirs[table]

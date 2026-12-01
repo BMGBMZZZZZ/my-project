@@ -23,7 +23,7 @@ def runpp(
     init: str = "dc",
     tolerance_mva: float = 1e-8,
     max_iteration: int | str = "auto",
-    negative_i0: str = "pandapower",
+    negative_i0: str = "capacitive",
     voltage_dependent_loads: str = "per_load",
     enforce_q_lims: bool = False,
     algorithm: str = "nr",
@@ -72,12 +72,13 @@ def runpp(
         Largest number of steps; ``"auto"`` is 10 for Newton's method and
         30 for the fast-decoupled one, as in pandapower.
     negative_i0
-        How a negative ``trafo.i0_percent`` is read. ``"pandapower"`` (the
-        default): as pandapower does, the sign is not applied and the
-        magnetising branch is inductive. ``"capacitive"``: as a capacitance,
-        which is what older MATPOWER conversions meant by it (``case118``,
-        ``case145`` and ``case300`` of pandapower's library carry such
-        values). With the default, results can be compared with pandapower's.
+        How a negative ``trafo.i0_percent`` is read. ``"capacitive"`` (the
+        default): as a capacitance, which is what older MATPOWER
+        conversions meant by it (``case118``, ``case145`` and ``case300`` of
+        pandapower's library carry such values). ``"pandapower"``: as
+        pandapower does, the sign is not applied and the magnetising branch
+        is inductive; use it to compare results with pandapower's. The two
+        agree where no transformer has a negative value.
 
     voltage_dependent_loads
         To what the shares of a load that follow the voltage
@@ -193,7 +194,7 @@ def runpp(
     net["converged"] = True
 
 
-def rundcpp(net: Any) -> None:
+def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
     """Run a DC power flow on a pandapower network.
 
     The linear approximation of the power flow: voltage angles from active
@@ -203,10 +204,15 @@ def rundcpp(net: Any) -> None:
     for what sits at a bus and zero for branches, branches have no losses,
     and loads, shunts and wards count with what they take at rated voltage.
 
-    What is covered and what is refused is as for :func:`runpp`.
+    What is covered and what is refused is as for :func:`runpp`, and so is
+    ``negative_i0``: the magnetising branch enters the reactance of a
+    transformer, so the reading of a negative ``i0_percent`` changes the
+    angles slightly (1e-4 degrees in case118).
 
     Raises
     ------
+    ValueError
+        An option has a value that is not offered.
     NetworkError
         The network cannot be turned into a power-flow problem.
     SolverError
@@ -215,9 +221,13 @@ def rundcpp(net: Any) -> None:
     """
     import pandas as pd
 
+    if negative_i0 not in ("pandapower", "capacitive"):
+        raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
     try:
         _refuse_what_is_not_modelled(net)
-        tables = _native.run_dc(_tables(net), _base(net, "f_hz"), _base(net, "sn_mva"))
+        tables = _native.run_dc(
+            _tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), negative_i0 == "capacitive"
+        )
     except Exception:
         _forget_results(net)
         raise

@@ -113,7 +113,7 @@ refused except on purpose.
 | 8 | Fast-decoupled and DC power flow | **done**. `perunit.rundcpp(net)`: all 57 library networks equal `pandapower.rundcpp` (`library_sweep.py --dc`). `runpp(algorithm="fdxb" or "fdbx")`: a solver in the solve layer steered by two constant matrices the compile layer builds (`DecoupledMatrices` joins the numeric contract); it reaches Newton's result on the reference cases in 9 to 19 iterations, and does not converge on two small networks on which pandapower's does not either. Reactive limits are enforced with Newton's method only |
 | 9 | A damped Newton step and a continuation in the load level | **done**, with a sober result. `NewtonSolver::solve_damped` halves a step that does not bring the mismatch down; `solve_by_continuation` raises all injections from nothing, each level from the solution before. In Python: `algorithm="nr_damped"`, `init="continuation"`. **The damped iteration solved nothing that the plain one did not** in 48 trials (12 networks, loads scaled, flat starts); it stops where the plain one wanders, which is its use. **The continuation** found the solution of case1888rte from a flat start, where both iterations fail, and for a network without a solution it says how far one was found (`solved up to 46.0 % of the scheduled injections`). `case11_iwamoto` is not solved: the continuation reaches 99.8 % of its injections, which suggests the case has no solution at full load; pandapower's `nr` and `iwamoto_nr` do not solve it either. The level is where this path ends, not a proof that nothing lies beyond |
 | 10 | A MATPOWER reader, checked against MATPOWER's model | **done** (`perunit_io::matpower`, `examples/matpower.rs`). A branch without ratio or shift between buses of one voltage becomes a line; any other becomes an impedance element that holds the branch's four admittances exactly, so that what is compiled is MATPOWER's model. A test compares the admittance matrix of a case written for it with MATPOWER's formulas, entry by entry. On 24 case files of MATPOWER, from 4 to 9 241 buses, the voltages agree with an independent implementation of MATPOWER's model (`experiments/diagnostics/upstream_cases.py`) to 5e-10 p.u. and 5e-8 degrees. A file that computes its data with statements (`case33bw`) is refused with the reason. Not read: costs, DC lines (reported). The case files themselves are not in the repository; no Python entry point yet |
-| 11 | `docs/reports/M2.md`; decision on the signature features | report **written** ([M2 report](reports/M2.md)); the decision is with the project lead |
+| 11 | `docs/reports/M2.md`; decision on the signature features | **done**: [report](reports/M2.md); directions 2 and 4 chosen ([ADR-0007](adr/0007-signature-features.md)) |
 
 The sweep on 2026-11-30, pandapower 3.5.6, 57 networks (every constructor of
 `pandapower.networks` that returns a balanced network, with the variants
@@ -230,9 +230,19 @@ Taken by the project lead on 2026-11-29:
 
 Taken by the project lead on 2026-11-30:
 
-- The sign of `i0_percent`: perunit reads it as pandapower does by default
-  (the sign is not applied) and offers the capacitive reading as an option
-  ([M1 report](reports/M1.md)).
+- The sign of `i0_percent`: first (2026-11-30) read as pandapower does by
+  default, the capacitive reading as an option ([M1 report](reports/M1.md));
+  **since 2026-12-01 the other way round**: a negative value is a
+  capacitance by default, `negative_i0="pandapower"`
+  (`NoLoadCurrent::Magnitude`) reproduces pandapower. With
+  voltage-dependent loads this makes two places where the default follows
+  the physics; `CompileOptions::pandapower()` sets both to pandapower's
+  reading, and the conformance tests and the library sweep use it.
+- **Signature features** (2026-12-01,
+  [ADR-0007](adr/0007-signature-features.md)): directions 2 (diagnostics)
+  and 4 (sensitivities), for M4, direction 2 first. Direction 6 is not
+  chosen.
+- An independent review of the M2 code before it is merged (2026-12-01).
 - The table of pandapower's library networks against the MATPOWER originals
   is not passed on to pandapower's maintainers for now.
 - Order of work: an independent review of the M1 code (done), then the

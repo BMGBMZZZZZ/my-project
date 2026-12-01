@@ -364,7 +364,7 @@ fn tables_to_python<'py>(
     Ok(written)
 }
 
-/// run_dc(tables, f_hz, sn_mva)
+/// run_dc(tables, f_hz, sn_mva, signed_i0)
 ///
 /// Low-level entry point; use `perunit.rundcpp`.
 #[pyfunction]
@@ -373,10 +373,19 @@ fn run_dc<'py>(
     tables: &Bound<'py, PyDict>,
     f_hz: f64,
     sn_mva: f64,
+    signed_i0: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     let net = network_from(tables, f_hz, sn_mva)?;
+    let options = CompileOptions {
+        no_load_current: if signed_i0 {
+            NoLoadCurrent::Signed
+        } else {
+            NoLoadCurrent::Magnitude
+        },
+        ..CompileOptions::default()
+    };
     let outcome = py.detach(|| {
-        let compiled = compile_with(&net, &CompileOptions::default())?;
+        let compiled = compile_with(&net, &options)?;
         let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
         Ok::<_, RunError>(dc_results(&net, &compiled, &angles))
     });

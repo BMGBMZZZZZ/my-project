@@ -3,7 +3,7 @@
 
 #![cfg(any(feature = "faer", feature = "klu"))]
 
-use perunit::compile::{compile, results};
+use perunit::compile::{CompileOptions, compile_with, results};
 use perunit::io::pandapower::read_file;
 use perunit::solve::dc::solve_dc;
 use perunit::solve::linear::DefaultLu;
@@ -33,7 +33,7 @@ fn largest_differences() -> Vec<(String, f64, String)> {
     let mut worst: Vec<(String, f64, String)> = Vec::new();
     for case in CASES {
         let (net, _) = read_file(reference_dir().join(case).join("net.json")).unwrap();
-        let mut compiled = compile(&net).unwrap();
+        let mut compiled = compile_with(&net, &CompileOptions::pandapower()).unwrap();
         let angles = solve_dc::<DefaultLu>(&compiled.dc_problem().unwrap()).unwrap();
         compiled.set_start_angles(&angles);
         let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem).unwrap();

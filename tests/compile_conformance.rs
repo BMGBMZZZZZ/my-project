@@ -4,7 +4,7 @@
 
 #![cfg(any(feature = "faer", feature = "klu"))]
 
-use perunit::compile::{Compiled, Decoupling, compile};
+use perunit::compile::{CompileOptions, Compiled, Decoupling, compile_with};
 use perunit::io::pandapower::read_file;
 use perunit::numeric::{BusType, Complex64, CscMatrix};
 use perunit::solve::dc::solve_dc;
@@ -44,7 +44,8 @@ fn compiled(case: &str) -> (Compiled, ReferenceCase) {
         .check_supported()
         .unwrap_or_else(|error| panic!("{case}: {error}"));
     (
-        compile(&net).unwrap_or_else(|error| panic!("{case}: {error}")),
+        compile_with(&net, &CompileOptions::pandapower())
+            .unwrap_or_else(|error| panic!("{case}: {error}")),
         load_case(case),
     )
 }
