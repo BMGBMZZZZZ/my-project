@@ -6,17 +6,22 @@ gradients next.
 
 English | [简体中文](README.zh-CN.md)
 
-> **Status: pre-alpha, milestones M0 and M1 of 5 done, M2 reviewed and awaiting the project lead.**
+> **Status: archived on 2026-12-01 after milestones M0 to M2 and M2S.**
+> No further work is planned; the code is on `main` and can be picked up
+> from where it stands ([what is and is not there](#where-it-stands)).
+> Pre-alpha; nothing is published on crates.io or PyPI.
+>
 > `perunit.runpp(net)` runs an AC power flow on a pandapower network and
 > writes pandapower's result tables, for networks of switches, lines,
 > two- and three-winding transformers, impedances, voltage-dependent loads,
 > static generators, storages, motors, generators, external grids, DC lines,
-> shunts and ward equivalents. It is checked against pandapower on every
-> commit; in pandapower's readings 56 of the 57 networks of its library that
-> were tried give pandapower's results, and the last is one neither
-> solves. Reactive limits of generators can be enforced; `perunit.rundcpp`
-> runs a DC power flow; the fast-decoupled method is an option. Nothing
-> is published on crates.io or PyPI yet.
+> shunts and ward equivalents; reactive limits, a DC power flow and the
+> fast-decoupled method are there. `perunit.calc_sc(net)` computes
+> three-phase short-circuit currents by IEC 60909-0:2016. Both were checked
+> against pandapower 3.5.6: in pandapower's readings 56 of the 57 networks
+> of its library that were tried give its power-flow results (the last is
+> one neither solves), and the short-circuit currents equal its on every
+> network compared, some 700 of them random.
 
 <!-- First-screen slots, to be filled when there is something true to show:
      demo recording (`pu.runpp(net)` on a pandapower network: possible since M1),
@@ -101,6 +106,21 @@ KLU backend closes that gap at the price of a C toolchain and an LGPL
 dependency. Host, versions, all seven cases and the commands are in the
 [M0 report](docs/reports/M0.md).
 
+## Where it stands
+
+| | |
+|---|---|
+| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files |
+| Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
+| Not there | unbalanced faults (no zero-sequence data); power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
+| Planned and not started | the batch engine (M3), explainable diagnostics and sensitivities (M4, [ADR-0007](docs/adr/0007-signature-features.md), with prototypes in `experiments/`), a release (M5) |
+| Open questions | seven places in the short-circuit calculation where perunit does what pandapower does and it is doubted that the standard says so ([M2S report](docs/reports/M2S.md#open-against-the-standard)) |
+
+It is not an engineering tool: use pandapower, PowerFactory or ETAP for
+work that has to be signed. What it is: a power-flow and short-circuit
+kernel in Rust whose results have been compared with pandapower's column
+by column, with the differences written down.
+
 ## Why
 
 There are fast power-flow kernels already, in C++ and in Rust. Speed alone is
@@ -164,10 +184,11 @@ login).
 |---|---|---|
 | M0 | Foundation: repository, CI, conformance and benchmark framework | done ([report](docs/reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | done ([report](docs/reports/M1.md)) |
-| M2 | Real networks: switches, islands, fast-decoupled and DC | work done, not yet reviewed ([report](docs/reports/M2.md)) |
-| M3 | Batch engine: time series, N-1, scenarios | |
-| M4 | Signature features | |
-| M5 | Release: PyPI, docs site, tutorials | |
+| M2 | Real networks: switches, islands, fast-decoupled and DC | done ([report](docs/reports/M2.md)) |
+| M2S | Three-phase short-circuit currents, IEC 60909-0:2016 | done ([report](docs/reports/M2S.md)) |
+| M3 | Batch engine: time series, N-1, scenarios | not started; the project is archived |
+| M4 | Signature features: diagnostics, sensitivities | not started |
+| M5 | Release: PyPI, docs site, tutorials | not started |
 
 Details: [docs/ROADMAP.md](docs/ROADMAP.md).
 

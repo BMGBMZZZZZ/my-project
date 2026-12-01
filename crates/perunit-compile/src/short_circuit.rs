@@ -15,6 +15,11 @@ pub struct Fault {
     /// including 1 kV), which decides their voltage factor (IEC 60909-0,
     /// table 1): 6 percent; any other value is taken as 10 percent.
     pub lv_tolerance_percent: u8,
+    /// Whether the correction factor `K_T` of network transformers applies
+    /// to the lowest currents too. pandapower applies it to the highest
+    /// only (`false`); whether IEC 60909-0, 6.3.3, suspends it for the
+    /// lowest is not settled here, hence the choice.
+    pub correct_transformers_at_minimum: bool,
 }
 
 impl Fault {
@@ -48,10 +53,10 @@ impl Fault {
     /// The impedance correction factor of a network transformer,
     /// `K_T = 0.95 c_max / (1 + 0.6 x_T)` (IEC 60909-0, equation 12a), from
     /// its short-circuit voltages in percent and the nominal voltage of the
-    /// system at its low-voltage side. 1 for the lowest currents, as in
-    /// pandapower.
+    /// system at its low-voltage side. For the lowest currents it is 1
+    /// unless `correct_transformers_at_minimum` is set.
     pub fn transformer_correction(&self, vk_percent: f64, vkr_percent: f64, vn_lv_kv: f64) -> f64 {
-        if !self.maximum {
+        if !(self.maximum || self.correct_transformers_at_minimum) {
             return 1.0;
         }
         let x = (vk_percent * vk_percent - vkr_percent * vkr_percent).sqrt() / 100.0;
@@ -84,6 +89,7 @@ impl Default for ShortCircuitOptions {
             fault: Fault {
                 maximum: true,
                 lv_tolerance_percent: 10,
+                correct_transformers_at_minimum: false,
             },
             r_fault_ohm: 0.0,
             x_fault_ohm: 0.0,
@@ -897,10 +903,12 @@ mod tests {
         let ten = Fault {
             maximum: true,
             lv_tolerance_percent: 10,
+            correct_transformers_at_minimum: false,
         };
         let six = Fault {
             maximum: false,
             lv_tolerance_percent: 6,
+            correct_transformers_at_minimum: false,
         };
         // IEC 60909-0, table 1
         assert_eq!((ten.c(20.0), ten.c(0.4)), (1.1, 1.1));
@@ -910,8 +918,17 @@ mod tests {
         let x = (0.12_f64 * 0.12 - 0.005 * 0.005).sqrt();
         let expected = 0.95 * 1.1 / (1.0 + 0.6 * x);
         assert!((ten.transformer_correction(12.0, 0.5, 20.0) - expected).abs() < 1e-15);
-        // none for the lowest currents
+        // none for the lowest currents, unless asked for; then with c_max
         assert_eq!(six.transformer_correction(12.0, 0.5, 20.0), 1.0);
+        let corrected = Fault {
+            correct_transformers_at_minimum: true,
+            ..six
+        };
+        assert!((corrected.transformer_correction(12.0, 0.5, 20.0) - expected).abs() < 1e-15);
+        assert!(
+            (corrected.transformer_correction(12.0, 0.5, 0.4) - expected * 1.05 / 1.1).abs()
+                < 1e-15
+        );
         // m of a fault of one second at a peak factor of 1.8 and 50 Hz
         // (IEC 60909-0, figure 18, reads about 0.05)
         let m = thermal_m(1.8, 50.0, 1.0);

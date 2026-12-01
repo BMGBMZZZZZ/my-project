@@ -177,14 +177,19 @@ service.
 | The feeder alone | its own short-circuit power | exact |
 | A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |
 
-Tests: `python/tests/test_calc_sc.py`, 112 tests, 60 of the random
+Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 114 tests, 60 of the random
 networks for buses and 60 for branches among them; unit tests of the
 solver and of the standard's factors in the crates.
 
-The check against PowerFactory's values is not in the test suite: the
-network is written out in pandapower's test file
-(`test_iec60909_4.py`, BSD-3-Clause), and taking it over is a port that
-the project lead decides on. The script is kept outside the repository.
+The check against PowerFactory's values is in the test suite since the
+project lead decided on the port: `python/tests/test_iec60909_4.py`, with
+the network taken from pandapower's `test_iec60909_4.py` (BSD-3-Clause,
+licence beside the test) at the commit and file hash that the lead's
+collection of cases (`BMGBMZZZZZ/cases`, `public/iec60909`) pins. That
+collection holds no network data of its own for IEC 60909: it runs
+pandapower's tests on the full network, with power station units and a
+line-to-line fault, which perunit does not model. Of the upstream tests
+only the one without generators can be run here.
 
 What the evidence does not cover: no result was compared with a hand
 calculation from the standard itself or with its worked examples directly;
@@ -200,7 +205,7 @@ questions for someone with the standard open, not established defects.
 
 | # | What both do | Doubt | Size |
 |---|---|---|---|
-| 1 | `K_T = 1` for the lowest currents | medium: no sentence is known that suspends the factor for the minimum; `K_G` keeps `c_max` there | 2.2 % lower at 20 kV in the test network, 0.8 % higher at 0.4 kV, which is not the safe side for a minimum |
+| 1 | `K_T = 1` for the lowest currents (the default; `kt_at_min=True` applies it, see below) | medium: no sentence is known that suspends the factor for the minimum; `K_G` keeps `c_max` there | 2.2 % lower at 20 kV in the test network, 0.8 % higher at 0.4 kV, which is not the safe side for a minimum |
 | 2 | The fictitious resistance of a generator is used in method C only; the radial factor and method B take the real resistance | high that the standard gives it for the peak current whatever the method | small unless the real resistance is far from 0.05 to 0.15 `X"d` |
 | 3 | With a fault impedance, method C does not scale the fault's reactance to the equivalent frequency | the standard knows no fault impedance; the extension is inconsistent | peak factor 1.795 against 1.746 in a case with `R/X = 0.1` throughout |
 | 4 | The currents of converters add as phasors among themselves, and by magnitude to the current of the voltage source | medium: the formula may be meant with absolute values throughout | 6e-5 with default angles; more with given angles |
@@ -251,12 +256,15 @@ nothing that differs. Their tolerance is absolute below 1, so a resistance
 of 0.003 ohm is held to 3e-7 relative. Networks on which pandapower fails
 are skipped in the comparison of branches (9 of the 60 seeds).
 
-## For the project lead
+## Decided by the project lead (2026-12-01)
 
-1. **Acceptance of M2S**, after which the project is archived as decided.
-2. **The network of IEC TR 60909-4** from pandapower's tests: whether to
-   take it over into the test suite (a port of BSD-3-Clause test data).
-3. **The table "Open against the standard".** Row 1 is the one with a
-   visible effect on results. If you have IEC 60909-0:2016 at hand, what
-   6.3.3 says about the minimum case settles it; if it applies `K_T`
-   there, the change is one line and makes perunit differ from pandapower.
+1. **`K_T` for the lowest currents is an option**: `calc_sc(...,
+   kt_at_min=True)` applies the correction factor in both cases; the
+   default stays pandapower's, since the text of the standard was not
+   checked. In the test network the option raises the lowest current at
+   the 20 kV busbar by 2.2 % and lowers it at 0.4 kV by 0.8 %.
+2. **The network of IEC TR 60909-4 is ported** from pandapower's tests.
+3. **M2S is accepted**; the project is archived with it.
+
+Left open, for whoever picks this up: rows 2 to 7 of "Open against the
+standard", and row 1's default.

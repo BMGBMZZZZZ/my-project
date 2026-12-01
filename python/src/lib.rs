@@ -397,7 +397,7 @@ fn run_dc<'py>(
     }
 }
 
-/// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
+/// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
 ///
 /// Low-level entry point; use `perunit.calc_sc`.
 #[pyfunction]
@@ -410,6 +410,7 @@ fn run_short_circuit<'py>(
     buses: Vec<i64>,
     maximum: bool,
     lv_tol_percent: u8,
+    kt_at_minimum: bool,
     r_fault_ohm: f64,
     x_fault_ohm: f64,
     method: &str,
@@ -428,6 +429,7 @@ fn run_short_circuit<'py>(
         fault: Fault {
             maximum,
             lv_tolerance_percent: lv_tol_percent,
+            correct_transformers_at_minimum: kt_at_minimum,
         },
         r_fault_ohm,
         x_fault_ohm,

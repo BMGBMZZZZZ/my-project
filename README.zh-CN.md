@@ -5,11 +5,15 @@
 
 [English](README.md) | 简体中文
 
-> **状态：pre-alpha，五个里程碑中的 M0、M1 已完成，M2 已独立评审、待项目负责人确认。** `perunit.runpp(net)` 已能对 pandapower
-> 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、双绕组与三绕组变压器、阻抗元件、电压相关负荷、
-> 静态发电机（sgen）、储能、电动机、发电机、外部电网、直流线路、并联元件和 ward 等值；每次提交都与
-> pandapower 对拍；按 pandapower 的读法，其网络库中试过的 57 个网络有 56 个结果一致，剩下一个两者都不收敛。
-> 发电机无功限值可按需强制执行；`perunit.rundcpp` 做直流潮流；可选用快速解耦法。目前尚未发布到 crates.io 或 PyPI。
+> **状态：已于 2026-12-01 归档，完成里程碑 M0–M2 与 M2S。** 不再计划后续开发；代码在 `main` 上，
+> 可从现状继续（见[现状](#现状)）。pre-alpha，未发布到 crates.io 或 PyPI。
+>
+> `perunit.runpp(net)` 对 pandapower 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、
+> 双绕组与三绕组变压器、阻抗元件、电压相关负荷、静态发电机、储能、电动机、发电机、外部电网、直流线路、
+> 并联元件和 ward 等值；支持无功限值、直流潮流和快速解耦法。`perunit.calc_sc(net)` 按
+> IEC 60909-0:2016 计算三相短路电流。两者都与 pandapower 3.5.6 对拍过：按 pandapower 的读法，
+> 其网络库中试过的 57 个网络有 56 个潮流结果一致（剩下一个两者都不收敛）；短路电流在所有比较过的网络上
+> 一致，其中约 700 个是随机网络。
 
 <!-- 首屏预留位，等有真实内容再填：
      演示动图（对 pandapower 网络执行 `pu.runpp(net)`：M1 起已可录制），
@@ -85,6 +89,19 @@ case118: 118 buses, 181 unknowns
 纯 Rust 的 faer 对 KLU。可选的 KLU 后端可以补上这个差距，代价是需要 C 工具链并引入
 LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告](docs/reports/M0.md)。
 
+## 现状
+
+| | |
+|---|---|
+| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取 |
+| 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
+| 没有做 | 不对称短路（缺零序数据）；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
+| 有计划但未开始 | 批量引擎（M3）；可解释诊断与灵敏度（M4，[ADR-0007](docs/adr/0007-signature-features.md)，原型在 `experiments/`）；发布（M5） |
+| 遗留问题 | 短路计算中有七处与 pandapower 做法一致、但是否符合标准存疑（[M2S 报告](docs/reports/M2S.md#open-against-the-standard)） |
+
+它不是工程工具：需要签字负责的计算请用 pandapower、PowerFactory 或 ETAP。它是一个 Rust 写的潮流与短路
+计算内核，结果与 pandapower 逐列对拍过，差异都写了下来。
+
 ## 为什么做这个
 
 C++ 和 Rust 的快速潮流内核都已经有了，"更快"本身不是这个项目存在的理由。它承诺的是：
@@ -141,10 +158,11 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 |---|---|---|
 | M0 | 地基：仓库、CI、对拍与基准框架 | 已完成（[报告](docs/reports/M0.md)） |
 | M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 已完成（[报告](docs/reports/M1.md)） |
-| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 工作已完成，尚未评审（[报告](docs/reports/M2.md)）（[进度](docs/ROADMAP.md#m2-plan-and-state)） |
-| M3 | 批量引擎：时序、N-1、多场景 | |
-| M4 | 签名特性 | |
-| M5 | 发布：PyPI、文档站、教程 | |
+| M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 已完成（[报告](docs/reports/M2.md)） |
+| M2S | 三相短路电流，IEC 60909-0:2016 | 已完成（[报告](docs/reports/M2S.md)） |
+| M3 | 批量引擎：时序、N-1、多场景 | 未开始；项目已归档 |
+| M4 | 签名特性：诊断、灵敏度 | 未开始 |
+| M5 | 发布：PyPI、文档站、教程 | 未开始 |
 
 详见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 

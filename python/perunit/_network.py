@@ -456,6 +456,7 @@ def calc_sc(
     r_fault_ohm: float = 0.0,
     x_fault_ohm: float = 0.0,
     branch_results: bool = False,
+    kt_at_min: bool = False,
 ) -> None:
     """Three-phase short-circuit currents by IEC 60909-0:2016.
 
@@ -492,6 +493,14 @@ def calc_sc(
         frequency) or ``"B"`` with ``topology="meshed"``.
     r_fault_ohm, x_fault_ohm
         The impedance of the fault itself.
+    kt_at_min
+        Whether the impedance correction factor ``K_T`` of network
+        transformers is applied to the lowest currents too. ``False`` (the
+        default) is what pandapower does: ``K_T`` for the highest currents
+        only. Whether IEC 60909-0:2016, 6.3.3, exempts the lowest currents
+        has not been checked against the text of the standard; with ``True``
+        the factor applies in both cases. It changes nothing for
+        ``case="max"``.
     branch_results
         For a fault at one bus (``bus`` has to name it): what flows in every
         line and transformer during that fault, in ``res_line_sc``,
@@ -529,7 +538,7 @@ def calc_sc(
         raise ValueError(f'topology has to be "auto", "radial" or "meshed", not {topology!r}')
     if kappa_method not in ("B", "C"):
         raise ValueError(f'kappa_method has to be "B" or "C", not {kappa_method!r}')
-    for name, flag in (("ip", ip), ("ith", ith), ("branch_results", branch_results)):
+    for name, flag in (("ip", ip), ("ith", ith), ("branch_results", branch_results), ("kt_at_min", kt_at_min)):
         if not isinstance(flag, (bool, np.bool_)):
             raise TypeError(f"{name} has to be True or False, not {flag!r}")
     for name, value, least in (("tk_s", tk_s, 0.0), ("r_fault_ohm", r_fault_ohm, None), ("x_fault_ohm", x_fault_ohm, None)):
@@ -579,6 +588,7 @@ def calc_sc(
         buses,
         case == "max",
         int(lv_tol_percent),
+        bool(kt_at_min),
         float(r_fault_ohm),
         float(x_fault_ohm),
         peak,

@@ -514,3 +514,32 @@ def test_method_c_on_a_chain_is_the_radial_factor_also_without_resistance():
     theirs = copy.deepcopy(net)
     sc.calc_sc(theirs, ip=True)
     assert abs(theirs.res_bus_sc.ip_ka[1] / by_c.res_bus_sc.ip_ka[1] - 1) > 0.05
+
+
+# --- the correction factor of transformers for the lowest currents --------------
+
+
+def test_the_transformer_correction_for_the_lowest_currents_is_a_choice():
+    net = grid()
+    # off, the default, is pandapower's; for the highest currents the option changes nothing
+    assert_same_currents(net, case="min")
+    default, on, highest, highest_on = (copy.deepcopy(net) for _ in range(4))
+    perunit.calc_sc(default, case="min")
+    perunit.calc_sc(on, case="min", kt_at_min=True)
+    perunit.calc_sc(highest)
+    perunit.calc_sc(highest_on, kt_at_min=True)
+    assert highest.res_bus_sc.equals(highest_on.res_bus_sc)
+    # before the first transformer nothing changes
+    assert np.allclose(default.res_bus_sc.ikss_ka[:2], on.res_bus_sc.ikss_ka[:2], rtol=1e-12)
+    # behind the 25 MVA transformer K_T = 0.95 * 1.1 / (1 + 0.6 x_T) is below 1: more current
+    x = np.sqrt(12.0**2 - 0.41**2) / 100
+    k = 0.95 * 1.1 / (1 + 0.6 * x)
+    assert k < 1 and on.res_bus_sc.ikss_ka[2] > default.res_bus_sc.ikss_ka[2]
+    # the impedance at the 20 kV busbar: feeder and line as they were, the transformer times K_T
+    without = grid()
+    without.trafo.loc[0, ["vk_percent", "vkr_percent"]] *= k
+    perunit.calc_sc(without, case="min", bus=2)
+    assert on.res_bus_sc.xk_ohm[2] == pytest.approx(without.res_bus_sc.xk_ohm[2], rel=1e-12)
+    assert on.res_bus_sc.rk_ohm[2] == pytest.approx(without.res_bus_sc.rk_ohm[2], rel=1e-12)
+    with pytest.raises(TypeError, match="kt_at_min has to be True or False"):
+        perunit.calc_sc(net, kt_at_min="yes")
