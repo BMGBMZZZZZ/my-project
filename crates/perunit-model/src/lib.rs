@@ -189,6 +189,12 @@ table! {
         /// Short circuit: conductor temperature at the end of the fault in
         /// degrees Celsius, for the lowest currents.
         endtemp_degree: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: zero-sequence resistance in ohm per km.
+        r0_ohm_per_km: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: zero-sequence reactance in ohm per km.
+        x0_ohm_per_km: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: zero-sequence capacitance to earth in nF per km.
+        c0_nf_per_km: Float = Fill::Float(f64::NAN),
         /// Whether the line is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -265,6 +271,27 @@ table! {
         /// Short circuit: whether the transformer forms a power station
         /// unit with a generator.
         power_station_unit: Bool = Fill::Bool(false),
+        /// Unbalanced faults: the vector group without its clock number,
+        /// upper case for the high-voltage side (`"Dyn"`, `"YNd"`, `"YNyn"`, ...).
+        vector_group: Text = Fill::NoText,
+        /// Unbalanced faults: zero-sequence short-circuit voltage in percent.
+        vk0_percent: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: resistive part of `vk0_percent` in percent.
+        vkr0_percent: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: zero-sequence magnetising impedance in percent
+        /// of the zero-sequence short-circuit impedance.
+        mag0_percent: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: R/X of the zero-sequence magnetising impedance.
+        mag0_rx: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: share of the zero-sequence short-circuit
+        /// impedance on the high-voltage side.
+        si0_hv_partial: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: reactance of the impedance between the star
+        /// point and earth in ohm; none (NaN) is a solid connection.
+        xn_ohm: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: resistance of the impedance between the star
+        /// point and earth in ohm; none (NaN) is a solid connection.
+        rn_ohm: Float = Fill::Float(f64::NAN),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -405,6 +432,16 @@ table! {
         rx_max: Float = Fill::Float(f64::NAN),
         /// Short circuit: R/X of the feeder for the lowest currents.
         rx_min: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: R0/X0 of the feeder for the highest currents.
+        r0x0_max: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: X0/X1 of the feeder for the highest currents;
+        /// infinite for a feeder without a zero-sequence path.
+        x0x_max: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: R0/X0 of the feeder for the lowest currents.
+        r0x0_min: Float = Fill::Float(f64::NAN),
+        /// Unbalanced faults: X0/X1 of the feeder for the lowest currents;
+        /// infinite for a feeder without a zero-sequence path.
+        x0x_min: Float = Fill::Float(f64::NAN),
         /// Weight with which the external grid shares the slack power of its bus.
         slack_weight: Float = Fill::Float(1.0),
         /// Whether the external grid is in service.
