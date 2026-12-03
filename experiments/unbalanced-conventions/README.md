@@ -1,0 +1,62 @@
+# How pandapower computes unbalanced faults
+
+Groundwork for S2 ([ADR-0009](../../docs/adr/0009-unbalanced-faults-and-converter-models.md)),
+2026-12-03.
+
+## Question
+
+`pandapower.shortcircuit.calc_sc(fault="1ph" | "2ph")` is the reference for
+perunit's unbalanced faults. Which models and conventions does it use, element
+by element, where they are not the obvious reading of IEC 60909-0:2016?
+
+## Method
+
+Outputs only. [`probe.py`](probe.py) builds a small network per question, runs
+pandapower 3.5.6 and compares what it writes with a closed form; a closed form
+that agrees to 1e-9 is taken as the convention. pandapower's source was not
+read. The documentation pages were not reachable from the sandbox in which this
+was done.
+
+```bash
+python experiments/unbalanced-conventions/probe.py   # 43 checks, exits with 1 if one fails
+```
+
+## Conclusion
+
+The fault currents, `Z2 = Z1` for every element:
+
+| | pandapower 3.5.6 |
+|---|---|
+| line-to-line | `Ik2 = c Un / |Z1 + Z2|`; `skss_mw = Un Ik2 / sqrt(3)`; `ip` and `ith` by the three-phase formulas with `Ik2` |
+| line-to-earth | `Ik1 = sqrt(3) c Un / |Z1 + Z2 + Z0|`; `rk0_ohm`, `xk0_ohm` written; no `skss`, `ip`, `ith` (NaN) |
+| fault impedance `Zf` | added to every sequence impedance at the fault: `3 Zf` in a line-to-earth fault, **`2 Zf` in a line-to-line fault** (the physics of one impedance between two phases gives `Zf`); `rk`, `xk`, `rk0`, `xk0` include it once |
+| full-size converters | `|sum_j Z1_kj I_j / Z1_kk|` added to every fault type, as in the three-phase fault, for the highest currents only |
+| voltage factor | as for three-phase faults |
+
+The zero-sequence network (`K_T` from the positive-sequence data, `z0` from
+`vk0_percent` and `vkr0_percent` on the transformer's rating,
+`Zm0 = mag0_percent/100 |z0| (mag0_rx + j)/sqrt(1 + mag0_rx^2)`, `ZN = rn_ohm + j xn_ohm`):
+
+| Element | Zero sequence |
+|---|---|
+| external grid | `X0 = x0x X1`, `R0 = r0x0 X0`; `x0x_max`, `r0x0_max`, and `x0x_min`, `r0x0_min` in the minimum case (pandapower raises without them) |
+| line | `(r0 + j x0) L / parallel`, `R0` corrected for temperature in the minimum case as `R1` is; `c0` as a pi section, half at each end, while the positive-sequence capacitance is left out; `g0_us_per_km` is not used |
+| `YNd` / `Dyn` | `K_T z0 + 3 ZN` to earth at the star side |
+| `YNy` / `Yyn` | `K_T z0 + Zm0 + 3 ZN` to earth at the earthed side; `si0_hv_partial` not used |
+| `YNyn` | a T: `si0 (K_T z0 + 3 ZN/Zb_hv)` at the high-voltage side, `(1 - si0)(...)` at the low-voltage side, `Zm0` across; `ZN` taken on the base of the high-voltage side and split as the leakage is |
+| `ZNd` | `si0 K_T z0 + 3 ZN` at the high-voltage side |
+| `Yy`, `Yd`, `Dy`, `Dd` | no path; a fault behind them has `Z0` infinite and no line-to-earth current |
+| `Yzn` | accepted by pandapower; no closed form found, so perunit refuses it |
+| vector group with a clock number (`Dyn11`) | refused by pandapower |
+| synchronous generator | `(1 + j) 1000 Un^2` ohm to earth at its bus, whatever the base power of the network: an open path in effect, which shows in the sixth digit |
+| asynchronous machines | open |
+| loads, shunts | left out |
+
+Missing data: a transformer without `vk0_percent`, `vkr0_percent`,
+`mag0_percent`, `mag0_rx` or `si0_hv_partial` is refused with the column
+named; one without `vector_group` gives nonsense (a negative `xk0`); an
+external grid with `x0x_max` infinite is refused (NaN in the matrix).
+
+pandapower's branch results for unbalanced faults are marked beta. They carry
+no angles, and on the high-voltage side of a `Dyn` transformer they show the
+current of the low-voltage side. They are not a reference.
