@@ -195,6 +195,113 @@ def sources() -> None:
     check("motor: Z2 = Z1, zero sequence open", r.ikss_ka, SQ3 * 1.1 * 10 / abs(2 * zm1 + z0))
 
 
+def converters_in_phase() -> None:
+    """Two converters: in a three-phase fault each current has the angle
+    -arg Z_jj (or current_angle_degree); in an unbalanced one they are in
+    phase, the given angles left aside."""
+    def net_with(angles=None):
+        net = pp.create_empty_network(sn_mva=100)
+        b = [pp.create_bus(net, 10) for _ in range(4)]
+        pp.create_ext_grid(net, b[0], s_sc_max_mva=200, rx_max=0.1, r0x0_max=0.2, x0x_max=1.5)
+        for f, t, length, r, x, r0, x0 in ((0, 1, 2, 0.2, 0.35, 0.6, 1.2), (1, 2, 3, 0.6, 0.1, 0.9, 1.0), (1, 3, 4, 0.05, 0.6, 0.3, 2.5)):
+            pp.create_line_from_parameters(net, b[f], b[t], length, r, x, 0, 0.5, r0_ohm_per_km=r0, x0_ohm_per_km=x0, c0_nf_per_km=0)
+        pp.create_sgen(net, b[2], 5, sn_mva=10, k=1.2, generator_type="current_source")
+        pp.create_sgen(net, b[3], 5, sn_mva=20, k=1.1, generator_type="current_source")
+        if angles is not None:
+            net.sgen["current_angle_degree"] = list(angles)
+        return net, b
+
+    g1, g0 = feeder(10, 200, 0.1, 1.5, 0.2)
+    common1, common0 = g1 + complex(0.4, 0.7), g0 + complex(1.2, 2.4)
+    z1 = {2: common1 + complex(1.8, 0.3), 3: common1 + complex(0.2, 2.4)}
+    z0 = common0 + complex(2.7, 3.0)
+    current = {2: 1.2 * 10 / (SQ3 * 10), 3: 1.1 * 20 / (SQ3 * 10)}
+    transfer = {2: z1[2], 3: common1}  # Z_2j
+    zf = complex(0.7, 0.4)
+    for angles in (None, (0.0, -90.0)):
+        net, b = net_with(angles)
+        own = {j: -math.atan2(z1[j].imag, z1[j].real) for j in (2, 3)} if angles is None else \
+              {j: math.radians(a) for j, a in zip((2, 3), angles)}
+        given = abs(sum(transfer[j] * current[j] * complex(math.cos(own[j]), math.sin(own[j])) for j in (2, 3))) / abs(z1[2] + zf)
+        in_phase = abs(sum(transfer[j] * current[j] for j in (2, 3))) / abs(z1[2] + zf)
+        zk = z1[2] + zf
+        label = "own angles" if angles is None else "current_angle_degree"
+        check(f"two converters, 3ph, {label}", bus_sc(net, b[2], "3ph", r_fault_ohm=0.7, x_fault_ohm=0.4).ikss_ka,
+              1.1 * 10 / SQ3 / abs(zk) + given)
+        check(f"two converters, 2ph: in phase, {label} left aside", bus_sc(net, b[2], "2ph", r_fault_ohm=0.7, x_fault_ohm=0.4).ikss_ka,
+              1.1 * 10 / abs(2 * zk) + in_phase)
+        check(f"two converters, 1ph: in phase, {label} left aside", bus_sc(net, b[2], "1ph", r_fault_ohm=0.7, x_fault_ohm=0.4).ikss_ka,
+              SQ3 * 1.1 * 10 / abs(2 * zk + z0 + zf) + in_phase)
+
+
+def edges() -> None:
+    """What the other checks leave open."""
+    kt = 0.95 * 1.1 / (1 + 0.6 * math.sqrt(0.12**2 - 0.005**2))
+    z0 = complex(0.006, math.sqrt(0.11**2 - 0.006**2))
+    _, g0 = feeder(110, 2000, 0.1, 1.5, 0.2)
+    zn = complex(20.0, 5.0)
+
+    def network(group, vhr=110.0, vlr=20.0, parallel=1, **kw):
+        net = pp.create_empty_network(sn_mva=100)
+        hv, lv = pp.create_bus(net, 110), pp.create_bus(net, 20)
+        pp.create_ext_grid(net, hv, s_sc_max_mva=2000, rx_max=0.1, r0x0_max=0.2, x0x_max=1.5, s_sc_min_mva=1500, rx_min=0.1)
+        net.ext_grid["x0x_min"], net.ext_grid["r0x0_min"] = 1.5, 0.2
+        pp.create_transformer_from_parameters(net, hv, lv, 40, vhr, vlr, 0.5, 12.0, 30, 0.1, vector_group=group, vk0_percent=11.0,
+                                              vkr0_percent=0.6, mag0_percent=100, mag0_rx=0, si0_hv_partial=0.9, parallel=parallel, **kw)
+        return net, hv, lv
+
+    def z0_at(net, bus, **kw):
+        r = bus_sc(net, bus, "1ph", **kw)
+        return complex(r.rk0_ohm, r.xk0_ohm)
+
+    # transformers in parallel: z0 and Zm0 divided, the neutral impedance not
+    net, hv, lv = network("Dyn", parallel=2, xn_ohm=5, rn_ohm=20)
+    check("Dyn, two in parallel: K_T z0 / 2 + 3 ZN", z0_at(net, lv), kt * z0 * 10 / 2 + 3 * zn)
+    net, hv, lv = network("YNyn", parallel=2, xn_ohm=5, rn_ohm=20)
+    legs = (kt * z0 / 2 + 3 * zn / (110**2 / 40))
+    check("YNyn, two in parallel: legs K_T z0 / 2 + 3 ZN / Zb, Zm0 / 2", z0_at(net, lv) / 10,
+          0.1 * legs + par(abs(z0) * 0.5j, 0.9 * legs + g0 / (110**2 / 40)))
+    # ZNd with rated voltages off the nominal ones: the leakage on the base of the low-voltage side
+    net, hv, lv = network("ZNd", 115, 21, xn_ohm=5, rn_ohm=20)
+    check("ZNd 115/21 kV: si0 K_T z0 (Ur_lv/Un_lv)^2 Un_hv^2 / Sr + 3 ZN", z0_at(net, hv),
+          par(g0, 0.9 * kt * z0 * (21 / 20) ** 2 * 110**2 / 40 + 3 * zn))
+    # the lowest currents: K_T not on z0, as not on z1
+    net, hv, lv = network("Dyn")
+    check("Dyn, lowest currents: z0 without K_T", z0_at(net, lv, case="min"), z0 * 10)
+    # a generator: the nominal voltage of its bus, not its own
+    net, hv, lv = network("Dyn")
+    pp.create_gen(net, lv, p_mw=10, vn_kv=21.0, sn_mva=20, xdss_pu=0.2, rdss_ohm=0.05, cos_phi=0.85)
+    check("generator rated 21 kV at a 20 kV bus: (1 + j) 1000 (20 kV)^2", z0_at(net, lv), par(kt * z0 * 10, complex(4e5, 4e5)))
+    # a part without a path to earth, with a converter in it
+    net, hv, lv = network("YNd")
+    passive = bus_sc(net, lv, "1ph")
+    check("behind YNd: Z0 infinite", float(passive.rk0_ohm == math.inf and passive.xk0_ohm == math.inf), 1.0)
+    check("behind YNd: no current from the voltage source", passive.ikss_ka, 0.0)
+    pp.create_sgen(net, lv, 5, sn_mva=10, k=1.2, generator_type="current_source")
+    check("behind YNd, a converter at the fault: its own current", bus_sc(net, lv, "1ph").ikss_ka, 10 * 1.2 / (SQ3 * 20))
+    # lines: c0 times the number of systems; a switch impedance as in the positive sequence;
+    # an open end keeps its half of c0
+    net = pp.create_empty_network(sn_mva=100)
+    a, b, c = pp.create_bus(net, 20), pp.create_bus(net, 20), pp.create_bus(net, 20)
+    pp.create_ext_grid(net, a, s_sc_max_mva=300, rx_max=0.1, r0x0_max=0.2, x0x_max=1.5)
+    pp.create_line_from_parameters(net, a, b, 10, 0.2, 0.35, 10, 0.5, r0_ohm_per_km=0.6, x0_ohm_per_km=1.2, c0_nf_per_km=300, parallel=2)
+    _, q0 = feeder(20, 300, 0.1, 1.5, 0.2)
+    y = 2j * math.pi * 50 * 300e-9 * 10 / 2 * 2
+    seen = par(par(q0, 1 / y) + complex(6, 12) / 2, 1 / y)
+    check("line, two systems: c0 doubled, z0 halved", z0_at(net, b), seen)
+    spur = pp.create_line_from_parameters(net, b, c, 5, 0.2, 0.35, 10, 0.5, r0_ohm_per_km=0.6, x0_ohm_per_km=1.2, c0_nf_per_km=300)
+    pp.create_switch(net, c, spur, et="l", closed=False)
+    half = 2j * math.pi * 50 * 300e-9 * 5 / 2
+    check("line open at one end: its half of c0 there, behind z0", z0_at(net, b),
+          1 / (1 / seen + half + 1 / (complex(3, 6) + 1 / half)))
+    net = pp.create_empty_network(sn_mva=100)
+    a, b = pp.create_bus(net, 20), pp.create_bus(net, 20)
+    pp.create_ext_grid(net, a, s_sc_max_mva=300, rx_max=0.1, r0x0_max=0.2, x0x_max=1.5)
+    pp.create_switch(net, a, b, et="b", z_ohm=0.5)
+    switch = 0.5 * complex(2, 1) / math.sqrt(5)  # R/X = 2
+    check("switch with an impedance: the same in the zero sequence", z0_at(net, b), q0 + switch)
+
+
 def fault_impedance() -> None:
     net = pp.create_empty_network(sn_mva=100)
     hv, lv = pp.create_bus(net, 110), pp.create_bus(net, 20)
@@ -213,7 +320,7 @@ def fault_impedance() -> None:
 
 if __name__ == "__main__":
     print(f"pandapower {pp.__version__}")
-    for probe in (external_grid, lines, transformers, off_nominal_ratings, sources, fault_impedance):
+    for probe in (external_grid, lines, transformers, off_nominal_ratings, sources, converters_in_phase, edges, fault_impedance):
         probe()
     print(f"{len(FAILED)} failed" if FAILED else "all checks pass")
     sys.exit(1 if FAILED else 0)

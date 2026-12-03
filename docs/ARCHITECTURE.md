@@ -142,6 +142,8 @@ ours unless an ADR says otherwise. What has been pinned down so far:
 | Islands without a reference | should not reach the solver, and the kernel refuses them by name (`IslandWithoutReference`, `IsolatedBus`). Without that check a floating island whose start satisfies its equations looks converged | `crates/perunit-solve/src/newton.rs`, `python/tests/test_kernel.py` |
 | Open line switches | pandapower inserts auxiliary buses (`mv_oberrhein`: 179 buses become 185 matrix rows) | `kernel.json` of that case |
 | Voltage angles | degrees in tables, radians inside; `calculate_voltage_angles=True` (pandapower 3.x default) | `runpp` signature |
+| Short circuit | the conventions of `calc_sc` for three-phase faults | [M2S report](reports/M2S.md) |
+| Unbalanced faults | `Z2 = Z1`; `2 Zf` in a line-to-line fault; converters added in phase; the zero-sequence models by vector group with `K_T`, the neutral impedance not divided among transformers in parallel, `t^2 Z_N` for `YNyn` off the nominal ratio, `ZNd` on the base of its low-voltage side, generators as `(1 + j) 1000 Un^2` ohm | `experiments/unbalanced-conventions/`, 68 checks; [ADR-0009](adr/0009-unbalanced-faults-and-converter-models.md) |
 
 Still to be pinned down in M1, each with a conformance test: the T-equivalent
 transformer model and where the tap changer sits in it, tap side and neutral

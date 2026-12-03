@@ -1,5 +1,9 @@
 # Roadmap
 
+**Reopened on 2026-12-03 for S2**, unbalanced faults and converter models
+([ADR-0009](adr/0009-unbalanced-faults-and-converter-models.md)); see
+[S2: plan and state](#s2-plan-and-state). Before that:
+
 **Archived on 2026-12-01.** M0, M1, M2 and M2S are complete, each reviewed
 independently, and merged into `main` (reports [M0](reports/M0.md),
 [M1](reports/M1.md), [M2](reports/M2.md), [M2S](reports/M2S.md)). The
@@ -24,6 +28,7 @@ at the end of every working session.
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
 | M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **work done and reviewed, awaiting the project lead** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
 | M2S | Three-phase short-circuit currents, IEC 60909-0:2016 ([ADR-0008](adr/0008-short-circuit-before-archiving.md)) | equal to `pandapower.shortcircuit.calc_sc` on networks built for it and on random networks | **done and accepted** ([report](reports/M2S.md), [plan](#m2s-plan-and-state)); the project is archived |
+| S2 | Unbalanced faults: by IEC 60909 as pandapower computes them, and a model of the behaviour of networks with converters ([ADR-0009](adr/0009-unbalanced-faults-and-converter-models.md)) | line-to-line and line-to-earth currents equal to `pandapower.shortcircuit.calc_sc`; the model of the behaviour checked by closed forms, an independent implementation and the project that asked for it | in progress ([plan](#s2-plan-and-state)) |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
@@ -89,6 +94,21 @@ Risks known today:
   pandapower models something inside its iteration (voltage-dependent loads,
   SVC, reactive limits); ADR-0005 says for each of these that it is not in
   version 1, and which milestone brings it in.
+
+### S2: plan and state
+
+Decided 2026-12-03: the lead needs unbalanced faults for the protection of
+microgrids and data-centre networks, some of them without any voltage
+source. Work is on `claude/wonderful-cray-1trpgw`, from `main`.
+
+| # | Package | State |
+|---|---|---|
+| 1 | pandapower's conventions for `fault="1ph"` and `"2ph"`, from its outputs only (`experiments/unbalanced-conventions/`) | **done**: 68 checks |
+| 2 | Model: the zero-sequence columns of lines, transformers and external grids | **done** |
+| 3 | The IEC calculation: the zero-sequence network, `Z0` at every bus, `res_bus_sc` for line-to-line and line-to-earth faults (`perunit.calc_sc(fault=...)`) | **done**: equal to pandapower on networks built for it (every vector group, ratings off the nominal voltages, transformers in parallel, every kind of source) and on 40 + 40 random networks, to 1e-9 |
+| 4 | The model of the behaviour: sequence networks with phase shifts, sources behind their internal voltages, converters with current limits and a strategy for the negative sequence, solved by iteration; line-to-line-to-earth faults; voltages and currents everywhere | open |
+| 5 | Earth-fault current of resonant-earthed and isolated systems | open |
+| 6 | Report; README and roadmap | open |
 
 ### M2S: plan and state
 

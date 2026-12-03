@@ -6,9 +6,11 @@ gradients next.
 
 English | [简体中文](README.zh-CN.md)
 
-> **Status: archived on 2026-12-01 after milestones M0 to M2 and M2S.**
-> No further work is planned; the code is on `main` and can be picked up
-> from where it stands ([what is and is not there](#where-it-stands)).
+> **Status: archived on 2026-12-01 after milestones M0 to M2 and M2S;
+> reopened on 2026-12-03 for one more stage, S2: unbalanced faults
+> ([ADR-0009](docs/adr/0009-unbalanced-faults-and-converter-models.md)).**
+> The code is on `main` and can be picked up from where it stands
+> ([what is and is not there](#where-it-stands)); S2 is on its branch.
 > Pre-alpha; nothing is published on crates.io or PyPI.
 >
 > `perunit.runpp(net)` runs an AC power flow on a pandapower network and
@@ -17,7 +19,8 @@ English | [简体中文](README.zh-CN.md)
 > static generators, storages, motors, generators, external grids, DC lines,
 > shunts and ward equivalents; reactive limits, a DC power flow and the
 > fast-decoupled method are there. `perunit.calc_sc(net)` computes
-> three-phase short-circuit currents by IEC 60909-0:2016. Both were checked
+> short-circuit currents by IEC 60909-0:2016, three-phase and, with S2,
+> line-to-line and line-to-earth (`fault="2ph"`, `"1ph"`). Both were checked
 > against pandapower 3.5.6: in pandapower's readings 56 of the 57 networks
 > of its library that were tried give its power-flow results (the last is
 > one neither solves), and the short-circuit currents equal its on every
@@ -110,9 +113,9 @@ dependency. Host, versions, all seven cases and the commands are in the
 
 | | |
 |---|---|
-| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files |
+| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; line-to-line and line-to-earth fault currents at buses (S2, on its branch); a reader for MATPOWER case files |
 | Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
-| Not there | unbalanced faults (no zero-sequence data); power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
+| Not there | in a fault to earth, three-winding transformers, impedance elements and the vector group `Yzn`; branch results of unbalanced faults; power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
 | Planned and not started | the batch engine (M3), explainable diagnostics and sensitivities (M4, [ADR-0007](docs/adr/0007-signature-features.md), with prototypes in `experiments/`), a release (M5) |
 | Open questions | seven places in the short-circuit calculation where perunit does what pandapower does and it is doubted that the standard says so ([M2S report](docs/reports/M2S.md#open-against-the-standard)) |
 

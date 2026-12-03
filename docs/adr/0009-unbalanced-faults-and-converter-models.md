@@ -52,8 +52,10 @@ comparing outputs only (`experiments/unbalanced-conventions/`):
   for every element pandapower models. The fault impedance is added to
   every sequence impedance at the fault, which makes `2 Zf` for a
   line-to-line fault.
-- Full-size converters add `|sum Z1_kj I_j / Z1_kk|` to every fault type,
-  for the highest currents only, as in the three-phase fault.
+- Full-size converters add `|sum Z1_kj I_j| / |Z1_kk + Zf|` to every fault
+  type, for the highest currents only, as in the three-phase fault; but
+  where a three-phase fault gives every current its own angle, an
+  unbalanced fault adds them in phase.
 - The zero-sequence network: external grids by `x0x` and `r0x0` (`_max`,
   `_min`); lines with `r0`, `x0` and their zero-sequence capacitance `c0`
   as a pi section (the positive-sequence capacitance stays out); `R0`
@@ -63,7 +65,9 @@ comparing outputs only (`experiments/unbalanced-conventions/`):
   impedance nor on `3 Z_N`; generators as `(1 + j) 1000 Un^2` ohm to earth;
   machines open. With rated voltages other than the nominal ones, the
   neutral impedance of a `YNyn` transformer counts as `t^2 Z_N`, `t` the
-  off-nominal ratio of the branch.
+  off-nominal ratio of the branch, and the leakage of a `ZNd` transformer
+  is taken on the base of its low-voltage side; transformers in parallel
+  share one neutral impedance.
 - Not modelled, refused by name: the vector group `Yzn` (its model could
   not be established from pandapower's outputs), three-winding
   transformers and impedance elements in a line-to-earth fault, branch

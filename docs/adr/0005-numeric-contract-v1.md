@@ -121,3 +121,17 @@ the fault impedance of every row, and sources of current. As with the
 power-flow problem, the solve layer learns nothing of what a row or an
 admittance stands for. The correction factors of IEC 60909 are applied by
 the compile layer before the problem exists.
+
+## Amendment 4 (2026-12-03): the zero sequence of `FaultProblem`
+
+For faults to earth ([ADR-0009](0009-unbalanced-faults-and-converter-models.md))
+`FaultProblem` gains `zero_sequence: Option<ZeroSequence>`: the
+zero-sequence admittance matrix, and for every row whether its part of that
+network has a path to earth. Where it has none the matrix is singular and
+the fault draws no current from the equivalent voltage source; what a path
+to earth is, only the compile layer knows, so it says so rather than the
+solve layer guessing from the matrix (a transformer's off-nominal ratio
+leaves its rows' sums nonzero without any path to earth). The solve layer
+returns the zero-sequence impedance at every fault, infinite where there
+is no path; which kind of fault draws what from the impedances is the
+caller's to say.

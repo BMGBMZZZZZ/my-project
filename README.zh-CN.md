@@ -5,13 +5,15 @@
 
 [English](README.md) | 简体中文
 
-> **状态：已于 2026-12-01 归档，完成里程碑 M0–M2 与 M2S。** 不再计划后续开发；代码在 `main` 上，
-> 可从现状继续（见[现状](#现状)）。pre-alpha，未发布到 crates.io 或 PyPI。
+> **状态：已于 2026-12-01 归档，完成里程碑 M0–M2 与 M2S；2026-12-03 为不对称故障重新开启一个阶段 S2
+> （[ADR-0009](docs/adr/0009-unbalanced-faults-and-converter-models.md)）。** 代码在 `main` 上，
+> 可从现状继续（见[现状](#现状)）；S2 在其分支上。pre-alpha，未发布到 crates.io 或 PyPI。
 >
 > `perunit.runpp(net)` 对 pandapower 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、
 > 双绕组与三绕组变压器、阻抗元件、电压相关负荷、静态发电机、储能、电动机、发电机、外部电网、直流线路、
 > 并联元件和 ward 等值；支持无功限值、直流潮流和快速解耦法。`perunit.calc_sc(net)` 按
-> IEC 60909-0:2016 计算三相短路电流。两者都与 pandapower 3.5.6 对拍过：按 pandapower 的读法，
+> IEC 60909-0:2016 计算短路电流：三相，以及 S2 起的两相短路和单相接地（`fault="2ph"`、`"1ph"`）。
+> 两者都与 pandapower 3.5.6 对拍过：按 pandapower 的读法，
 > 其网络库中试过的 57 个网络有 56 个潮流结果一致（剩下一个两者都不收敛）；短路电流在所有比较过的网络上
 > 一致，其中约 700 个是随机网络。
 
@@ -93,9 +95,9 @@ LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告]
 
 | | |
 |---|---|
-| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取 |
+| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；两相短路和单相接地的母线短路电流（S2，在其分支上）；MATPOWER 算例读取 |
 | 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
-| 没有做 | 不对称短路（缺零序数据）；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
+| 没有做 | 接地故障中的三绕组变压器、阻抗元件和 `Yzn` 联结组；不对称故障的支路结果；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
 | 有计划但未开始 | 批量引擎（M3）；可解释诊断与灵敏度（M4，[ADR-0007](docs/adr/0007-signature-features.md)，原型在 `experiments/`）；发布（M5） |
 | 遗留问题 | 短路计算中有七处与 pandapower 做法一致、但是否符合标准存疑（[M2S 报告](docs/reports/M2S.md#open-against-the-standard)） |
 
