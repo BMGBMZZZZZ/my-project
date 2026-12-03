@@ -61,7 +61,9 @@ comparing outputs only (`experiments/unbalanced-conventions/`):
   by vector group (`YNd`, `Dyn`, `YNyn`, `YNy`, `Yyn`, `ZNd`; `Yy`, `Yd`,
   `Dy`, `Dd` block it) with `K_T` on `z0` but not on the magnetising
   impedance nor on `3 Z_N`; generators as `(1 + j) 1000 Un^2` ohm to earth;
-  machines open.
+  machines open. With rated voltages other than the nominal ones, the
+  neutral impedance of a `YNyn` transformer counts as `t^2 Z_N`, `t` the
+  off-nominal ratio of the branch.
 - Not modelled, refused by name: the vector group `Yzn` (its model could
   not be established from pandapower's outputs), three-winding
   transformers and impedance elements in a line-to-earth fault, branch

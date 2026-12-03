@@ -18,7 +18,7 @@ read. The documentation pages were not reachable from the sandbox in which this
 was done.
 
 ```bash
-python experiments/unbalanced-conventions/probe.py   # 43 checks, exits with 1 if one fails
+python experiments/unbalanced-conventions/probe.py   # 51 checks, exits with 1 if one fails
 ```
 
 ## Conclusion
@@ -43,7 +43,7 @@ The zero-sequence network (`K_T` from the positive-sequence data, `z0` from
 | line | `(r0 + j x0) L / parallel`, `R0` corrected for temperature in the minimum case as `R1` is; `c0` as a pi section, half at each end, while the positive-sequence capacitance is left out; `g0_us_per_km` is not used |
 | `YNd` / `Dyn` | `K_T z0 + 3 ZN` to earth at the star side |
 | `YNy` / `Yyn` | `K_T z0 + Zm0 + 3 ZN` to earth at the earthed side; `si0_hv_partial` not used |
-| `YNyn` | a T: `si0 (K_T z0 + 3 ZN/Zb_hv)` at the high-voltage side, `(1 - si0)(...)` at the low-voltage side, `Zm0` across; `ZN` taken on the base of the high-voltage side and split as the leakage is |
+| `YNyn` | a T: `si0 (K_T z0 + 3 ZN/Zb_hv)` at the high-voltage side, `(1 - si0)(...)` at the low-voltage side, `Zm0` across; `ZN` taken on the base of the high-voltage side and split as the leakage is; with rated voltages other than the nominal ones, `3 ZN t^2` (see below) |
 | `ZNd` | `si0 K_T z0 + 3 ZN` at the high-voltage side |
 | `Yy`, `Yd`, `Dy`, `Dd` | no path; a fault behind them has `Z0` infinite and no line-to-earth current |
 | `Yzn` | accepted by pandapower; no closed form found, so perunit refuses it |
@@ -51,6 +51,16 @@ The zero-sequence network (`K_T` from the positive-sequence data, `z0` from
 | synchronous generator | `(1 + j) 1000 Un^2` ohm to earth at its bus, whatever the base power of the network: an open path in effect, which shows in the sixth digit |
 | asynchronous machines | open |
 | loads, shunts | left out |
+
+Rated voltages other than the buses' nominal voltages: the shunt of `YNd`,
+`Dyn`, `YNy`, `Yyn` and `ZNd` is `K_T z0` on the rating of its own side
+(`Ur^2 / Sr`) plus `3 ZN` in ohm. `YNyn` is the T on the rating with the ideal
+transformer at the rated ratio, but its neutral impedance counts as
+`3 ZN t^2`, with `t = (Ur_hv / Un_hv) / (Ur_lv / Un_lv)` the off-nominal ratio
+of the branch: in the network's per unit, `3 ZN / Zb_hv` (on the nominal
+voltage of the high-voltage bus) is added to legs that are referred to the
+low-voltage side, inside the ideal transformer. Physically the neutral
+impedance is `ZN` whatever the ratings; the factor is pandapower's.
 
 Missing data: a transformer without `vk0_percent`, `vkr0_percent`,
 `mag0_percent`, `mag0_rx` or `si0_hv_partial` is refused with the column

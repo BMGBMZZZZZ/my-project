@@ -83,12 +83,12 @@ def lines() -> None:
 
 
 def transformer(vector_group: str, bus: str, xn: float = 0.0, rn: float = 0.0, si0: float = 0.9,
-                mag0: float = 100.0, mag0_rx: float = 0.0) -> complex:
-    """Z0 in ohm that pandapower sees at the HV or LV bus of a 110/20 kV, 40 MVA transformer."""
+                mag0: float = 100.0, mag0_rx: float = 0.0, vhr: float = 110.0, vlr: float = 20.0) -> complex:
+    """Z0 in ohm that pandapower sees at the HV or LV bus of a 40 MVA transformer between 110 and 20 kV buses."""
     net = pp.create_empty_network(sn_mva=100)
     hv, lv = pp.create_bus(net, 110), pp.create_bus(net, 20)
     pp.create_ext_grid(net, hv, s_sc_max_mva=2000, rx_max=0.1, r0x0_max=0.2, x0x_max=1.5)
-    pp.create_transformer_from_parameters(net, hv, lv, 40, 110, 20, 0.5, 12.0, 30, 0.1, vector_group=vector_group,
+    pp.create_transformer_from_parameters(net, hv, lv, 40, vhr, vlr, 0.5, 12.0, 30, 0.1, vector_group=vector_group,
                                           vk0_percent=11.0, vkr0_percent=0.6, mag0_percent=mag0, mag0_rx=mag0_rx,
                                           si0_hv_partial=si0, xn_ohm=xn, rn_ohm=rn)
     r = bus_sc(net, hv if bus == "hv" else lv, "1ph")
@@ -123,6 +123,32 @@ def transformers() -> None:
           transformer("Yyn", "lv", mag0=50.0, mag0_rx=0.5) / zb_lv, zk + zm)
     for group in ("Yy", "Yd", "Dy", "Dd", "YNd"):
         check(f"{group} LV: no zero-sequence path", float(abs(transformer(group, "lv")) == math.inf), 1.0)
+
+
+def off_nominal_ratings() -> None:
+    """Rated voltages other than the buses' nominal ones (110/20 kV)."""
+    kt = 0.95 * 1.1 / (1 + 0.6 * math.sqrt(0.12**2 - 0.005**2))
+    z0 = complex(0.006, math.sqrt(0.11**2 - 0.006**2))
+    zk = kt * z0
+    zm = abs(z0) * 1j
+    _, g0 = feeder(110, 2000, 0.1, 1.5, 0.2)  # ohm
+    zn = complex(20.0, 5.0)
+    for vhr, vlr in ((115.0, 21.0), (121.0, 19.0)):
+        zb_hv, zb_lv = vhr**2 / 40, vlr**2 / 40  # bases of the rating
+        check(f"YNd {vhr:g}/{vlr:g} kV HV: K_T z0 on the rating of its side, 3 ZN in ohm",
+              transformer("YNd", "hv", zn.imag, zn.real, vhr=vhr, vlr=vlr), par(g0, zk * zb_hv + 3 * zn))
+        check(f"Dyn {vhr:g}/{vlr:g} kV LV: K_T z0 on the rating of its side, 3 ZN in ohm",
+              transformer("Dyn", "lv", zn.imag, zn.real, vhr=vhr, vlr=vlr), zk * zb_lv + 3 * zn)
+        # YNyn: the T on the rating, the ideal transformer at the rated ratio; 3 ZN counts as 3 ZN t^2
+        # with t = (vhr/110)/(vlr/20), the ratio pandapower puts on the branch
+        t2 = ((vhr / 110) / (vlr / 20)) ** 2
+        legs = zk + 3 * zn * t2 / zb_hv
+        g = g0 / zb_hv
+        check(f"YNyn {vhr:g}/{vlr:g} kV HV: 3 ZN t^2 in the legs",
+              transformer("YNyn", "hv", zn.imag, zn.real, vhr=vhr, vlr=vlr) / zb_hv, par(g, 0.9 * legs + zm))
+        check(f"YNyn {vhr:g}/{vlr:g} kV LV: 3 ZN t^2 in the legs",
+              transformer("YNyn", "lv", zn.imag, zn.real, vhr=vhr, vlr=vlr) / zb_lv,
+              0.1 * legs + par(zm, 0.9 * legs + g))
 
 
 def sources() -> None:
@@ -187,7 +213,7 @@ def fault_impedance() -> None:
 
 if __name__ == "__main__":
     print(f"pandapower {pp.__version__}")
-    for probe in (external_grid, lines, transformers, sources, fault_impedance):
+    for probe in (external_grid, lines, transformers, off_nominal_ratings, sources, fault_impedance):
         probe()
     print(f"{len(FAILED)} failed" if FAILED else "all checks pass")
     sys.exit(1 if FAILED else 0)
