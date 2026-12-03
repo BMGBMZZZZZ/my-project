@@ -24,7 +24,14 @@ English | [简体中文](README.zh-CN.md)
 > against pandapower 3.5.6: in pandapower's readings 56 of the 57 networks
 > of its library that were tried give its power-flow results (the last is
 > one neither solves), and the short-circuit currents equal its on every
-> network compared, some 700 of them random.
+> network compared, some 700 of them random. `perunit.fault_study(net)`
+> (S2) is perunit's own model of a network in a fault, which no pandapower
+> function computes: every source behind its own voltage, converters
+> (grid-forming, grid-following) by models the caller chooses and cut to
+> their current limits, loads, capacitances to earth and arc-suppression
+> coils, voltages and currents by sequence and phase at every bus and
+> branch; checked by closed forms, against the IEC calculation where the
+> two must agree, and against an independent implementation.
 
 <!-- First-screen slots, to be filled when there is something true to show:
      demo recording (`pu.runpp(net)` on a pandapower network: possible since M1),
@@ -114,6 +121,7 @@ dependency. Host, versions, all seven cases and the commands are in the
 | | |
 |---|---|
 | Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; line-to-line and line-to-earth fault currents at buses (S2, on its branch); a reader for MATPOWER case files |
+| Works, perunit's own model (S2, on its branch) | faults of four kinds in networks with converters and without any voltage source: `perunit.fault_study`, [ADR-0009](docs/adr/0009-unbalanced-faults-and-converter-models.md); its converter models are assumptions, so results meant for settings are ranges over them |
 | Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
 | Not there | in a fault to earth, three-winding transformers, impedance elements and the vector group `Yzn`; branch results of unbalanced faults; power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
 | Planned and not started | the batch engine (M3), explainable diagnostics and sensitivities (M4, [ADR-0007](docs/adr/0007-signature-features.md), with prototypes in `experiments/`), a release (M5) |

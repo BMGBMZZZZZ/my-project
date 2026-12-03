@@ -106,9 +106,9 @@ source. Work is on `claude/wonderful-cray-1trpgw`, from `main`.
 | 1 | pandapower's conventions for `fault="1ph"` and `"2ph"`, from its outputs only (`experiments/unbalanced-conventions/`) | **done**: 68 checks |
 | 2 | Model: the zero-sequence columns of lines, transformers and external grids | **done** |
 | 3 | The IEC calculation: the zero-sequence network, `Z0` at every bus, `res_bus_sc` for line-to-line and line-to-earth faults (`perunit.calc_sc(fault=...)`) | **done**: equal to pandapower on networks built for it (every vector group, ratings off the nominal voltages, transformers in parallel, every kind of source) and on 40 + 40 random networks, to 1e-9 |
-| 4 | The model of the behaviour: sequence networks with phase shifts, sources behind their internal voltages, converters with current limits and a strategy for the negative sequence, solved by iteration; line-to-line-to-earth faults; voltages and currents everywhere | open |
-| 5 | Earth-fault current of resonant-earthed and isolated systems | open |
-| 6 | Report; README and roadmap | open |
+| 4 | The model of the behaviour: sequence networks with phase shifts, sources behind their internal voltages, converters with current limits and a strategy for the negative sequence, solved by iteration; line-to-line-to-earth faults; voltages and currents everywhere | **done** (`compile_study`, `solve_sequence_faults`, `perunit.fault_study`; ADR-0009 Amendment 1): equal to the IEC calculation where the two must agree (25 random networks, `3ph`, `2ph`, `1ph`, 1e-9) and to an independent numpy model of an island with converters (12 cases, 1e-7) |
+| 5 | Earth-fault current of resonant-earthed and isolated systems | **done**: capacitances at buses, tuned coils at earthing transformers, `res_bus_earth`; the closed form within 2 percent of the study's fault current |
+| 6 | Report; README and roadmap | README and roadmap **done**; the report waits for the comparison with the project that asked for it |
 
 ### M2S: plan and state
 

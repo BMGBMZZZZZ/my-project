@@ -140,3 +140,66 @@ study, not columns: they are assumptions, varied from one run to the next.
 - A three-winding transformer, an impedance element and the `Yzn` group
   in a line-to-earth fault, and pandapower's branch results for unbalanced
   faults, remain to be done.
+
+## Amendment 1 (2026-12-03): the model of the behaviour as built
+
+Where the decision above left a choice open, or the implementation
+differs from it:
+
+- **Solution.** One factorisation per sequence network; per fault, the
+  converters' currents are the unknowns (two complex values each) and the
+  rest follows from the columns of the impedance matrices at the fault
+  and at the converters. A damped fixed-point iteration first, then
+  Newton's method with a finite-difference Jacobian and a backtracking
+  step, then a fixed point with smaller damping for whatever budget is
+  left. Tolerance and budget are options; a fault that does not converge
+  is reported with `converged` false and its residual.
+- **Before the fault.** No load flow: every internal voltage is `c` at the
+  angle the network has without load, from the external grids'
+  `va_degree` carried through the transformers' phase shifts (zero at the
+  first row of an island without an external grid). A loop whose phase
+  shifts do not add up to a whole turn is refused, since the sources then
+  have no common angle; phase shifters in loops are therefore not covered.
+- **Branches** are those of IEC 60909 (no capacitance of lines and no
+  magnetising branch in the positive and negative sequence), with the
+  phase shifts; `K_T` only if asked for. In the zero sequence the
+  conventions are perunit's, not pandapower's: `ZNd` on the rating of its
+  high-voltage side, the neutral impedance of `YNyn` inside the ideal
+  transformer, generators with isolated star points.
+- **Machines.** Generators behind `R + j X"d` without `K_G`; motors and
+  asynchronous generators behind their locked-rotor impedance; the
+  negative-sequence impedance of every machine is its positive-sequence
+  one. Which sources are in service is the network's, in both cases.
+- **Converters** are static generators, with a model per label or a
+  default; a full-size converter in service without one is an error, so is
+  a doubly-fed generator without one. Grid-forming converters supply the
+  part of the network they are in, as external grids do; a part with only
+  grid-following converters is not supplied. A grid-following converter
+  whose terminal voltage falls below 0.02 p.u. keeps the angle it had.
+  Storages, ward equivalents and DC lines in service are refused: their
+  behaviour in a fault is not modelled.
+- **Earthing.** Capacitances to earth at buses, in nF per phase, are an
+  option. An arc-suppression coil sits at the star point of a two-winding
+  transformer earthed at one side (an earthing transformer), takes the
+  place of the transformer's path to earth and is tuned to the capacitance
+  of its part of the zero-sequence network by a detuning and a damping;
+  two coils in one part are refused, and so is a coil without detuning and
+  without damping (resonance without loss). The table of earth-fault
+  currents gives, per bus, the capacitive current of its part at nominal
+  voltage, the coil's currents and the residual current, series
+  impedances neglected; NaN where the part is earthed otherwise.
+- **An unbalanced fault where nothing carries negative-sequence current**
+  (only suppressed converters, no load, no machine) is refused as
+  undetermined rather than given a current of zero.
+
+Checks in the test suite: closed forms of the four kinds of fault on a
+feeder, KCL at every row with converters at their limits (Rust); the
+compile layer's matrices, angles, coils and refusals (Rust); against the
+IEC calculation on 25 random networks for `3ph`, `2ph` and `1ph` at 1e-9,
+with every source at `c` and no load, generators and converters removed
+and phase shifts set to zero; against a model of an island with a
+grid-forming and a grid-following converter written independently with
+numpy and solved simultaneously by `scipy.optimize.fsolve`, 12 cases at
+1e-7; residual earth-fault currents of a compensated and an isolated
+system against the closed form within 2 percent; the 2-1-1 distribution
+of a line-to-line fault behind a `Dyn` transformer (Python).

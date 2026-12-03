@@ -135,3 +135,23 @@ leaves its rows' sums nonzero without any path to earth). The solve layer
 returns the zero-sequence impedance at every fault, infinite where there
 is no path; which kind of fault draws what from the impedances is the
 caller's to say.
+
+## Amendment 5 (2026-12-03): `SequenceProblem`
+
+For the model of the behaviour of a network in a fault
+([ADR-0009](0009-unbalanced-faults-and-converter-models.md)) the contract
+gains a problem of its own, `SequenceProblem`: the zero-, positive- and
+negative-sequence admittance matrices, which hold every linear part (the
+impedances of sources, the internal admittance of grid-forming converters,
+negative-sequence admittances, loads); for every sequence and row whether
+its part of that network is tied to the reference; the currents the
+internal voltages feed in; and the converters, each with its row, its
+current limit, how its positive-sequence current comes about (grid-forming,
+grid-following, fixed) and how it answers a negative-sequence voltage. A
+fault is `SequenceFault`: a row, one of four kinds, and the impedance in
+every faulted phase. As with Amendment 4, whether a part is tied to the
+reference is said by the compile layer, which knows what each admittance
+stands for, and not guessed from the matrices by the solve layer. The
+converters' laws are part of the contract, since the solve layer has to
+evaluate them: what they are is documented on the types, not on the
+components behind them.
