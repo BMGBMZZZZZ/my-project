@@ -57,3 +57,4 @@ pub mod decoupled;
 pub mod fault;
 pub mod linear;
 pub mod newton;
+pub mod sequence;

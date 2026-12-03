@@ -18,6 +18,7 @@ mod dc;
 mod decoupled;
 mod fault;
 mod problem;
+mod sequence;
 
 pub use csc::{CscError, CscMatrix};
 pub use dc::DcProblem;
@@ -25,3 +26,4 @@ pub use decoupled::DecoupledMatrices;
 pub use fault::{CurrentSource, FaultProblem, ZeroSequence};
 pub use num_complex::Complex64;
 pub use problem::{BusType, PfProblem, ProblemError};
+pub use sequence::{Converter, FaultType, Negative, Positive, SequenceFault, SequenceProblem};
