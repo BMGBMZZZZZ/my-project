@@ -22,6 +22,6 @@ mod problem;
 pub use csc::{CscError, CscMatrix};
 pub use dc::DcProblem;
 pub use decoupled::DecoupledMatrices;
-pub use fault::{CurrentSource, FaultProblem};
+pub use fault::{CurrentSource, FaultProblem, ZeroSequence};
 pub use num_complex::Complex64;
 pub use problem::{BusType, PfProblem, ProblemError};

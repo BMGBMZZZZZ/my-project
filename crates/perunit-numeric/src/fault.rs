@@ -40,6 +40,27 @@ pub struct FaultProblem {
     pub fault_impedance: Vec<Complex64>,
     /// Sources of current.
     pub current_sources: Vec<CurrentSource>,
+    /// The zero-sequence network, for faults to earth; `None` for faults
+    /// that do not involve earth.
+    pub zero_sequence: Option<ZeroSequence>,
+}
+
+/// The zero-sequence network of a fault problem.
+///
+/// Parts of it may have no path to earth (behind a transformer whose
+/// windings on that side are not earthed, in a network whose star points
+/// are isolated): the matrix is singular there, and a fault to earth in
+/// such a part draws no current from the equivalent voltage source. The
+/// compile layer, which knows what is a path to earth, says which rows are
+/// in such a part; the matrix restricted to the other rows is regular.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ZeroSequence {
+    /// Admittance matrix, per unit, `n x n`. No entry couples a row that is
+    /// earthed with one that is not.
+    pub ybus: CscMatrix<Complex64>,
+    /// For every row, whether its part of the zero-sequence network has a
+    /// path to earth.
+    pub earthed: Vec<bool>,
 }
 
 impl FaultProblem {

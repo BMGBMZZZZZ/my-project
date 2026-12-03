@@ -397,7 +397,7 @@ fn run_dc<'py>(
     }
 }
 
-/// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
+/// run_short_circuit(tables, f_hz, sn_mva, fault, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
 ///
 /// Low-level entry point; use `perunit.calc_sc`.
 #[pyfunction]
@@ -407,6 +407,7 @@ fn run_short_circuit<'py>(
     tables: &Bound<'py, PyDict>,
     f_hz: f64,
     sn_mva: f64,
+    fault: &str,
     buses: Vec<i64>,
     maximum: bool,
     lv_tol_percent: u8,
@@ -419,13 +420,29 @@ fn run_short_circuit<'py>(
     branch_results: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     use perunit::compile::short_circuit::{
-        BranchFault, BranchResults, Currents, Fault, FaultValues, PeakMethod, ShortCircuitOptions,
-        compile_short_circuit,
+        BranchFault, BranchResults, Currents, Fault, FaultKind, FaultValues, PeakMethod,
+        ShortCircuitOptions, compile_short_circuit,
     };
     use perunit::solve::fault::{FaultError, solve_faults};
 
+    let kind = match fault {
+        "3ph" => FaultKind::ThreePhase,
+        "2ph" => FaultKind::LineToLine,
+        "1ph" => FaultKind::LineToEarth,
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "unknown kind of fault {other:?}"
+            )));
+        }
+    };
+    if branch_results && kind != FaultKind::ThreePhase {
+        return Err(PyValueError::new_err(
+            "branch results are computed for three-phase faults only",
+        ));
+    }
     let net = network_from(tables, f_hz, sn_mva)?;
     let options = ShortCircuitOptions {
+        kind,
         fault: Fault {
             maximum,
             lv_tolerance_percent: lv_tol_percent,
@@ -465,6 +482,7 @@ fn run_short_circuit<'py>(
                 from_voltage_source: fault.from_voltage_source,
                 from_current_sources: fault.from_current_sources,
                 r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
+                impedance_zero: fault.impedance_zero,
             })
         };
         let mut tables = vec![compiled.bus_results(&net, &buses, &at_row, &currents)];

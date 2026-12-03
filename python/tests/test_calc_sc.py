@@ -37,18 +37,34 @@ def grid():
 
 def assert_same_currents(net, *, tolerance=1e-9, **options):
     """Runs both on copies of ``net`` and compares ``res_bus_sc``: columns
-    and their order, row labels, where NaN stands, values."""
+    and their order, row labels, where NaN and infinity stand, values. The
+    parts of an impedance are compared as the one complex number they are:
+    the resistance of a large capacitive zero-sequence impedance is the
+    difference of large numbers, which no two solvers give to 1e-9."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     sc.calc_sc(theirs, **options)
     perunit.calc_sc(ours, **options)
     a, b = ours.res_bus_sc, theirs.res_bus_sc
     assert list(a.columns) == list(b.columns) and list(a.index) == list(b.index), options
     assert len(b) > 0
+    for r, x in (("rk_ohm", "xk_ohm"), ("rk0_ohm", "xk0_ohm")):
+        if r in b.columns:
+            z_ours = a[r].to_numpy(dtype=float) + 1j * a[x].to_numpy(dtype=float)
+            z_theirs = b[r].to_numpy(dtype=float) + 1j * b[x].to_numpy(dtype=float)
+            assert np.array_equal(np.isinf(z_ours), np.isinf(z_theirs)), f"{r}, {x}: {z_ours} against {z_theirs}"
+            finite = np.isfinite(z_theirs)
+            if finite.any():
+                difference = np.max(np.abs(z_ours[finite] - z_theirs[finite]) / np.maximum(np.abs(z_theirs[finite]), 1.0))
+                assert difference < tolerance, f"{options} {r} + j {x} differs by {difference:.2e}:\n{z_ours}\n{z_theirs}"
     for column in b.columns:
+        if column in ("rk_ohm", "xk_ohm", "rk0_ohm", "xk0_ohm"):
+            continue
         x, y = a[column].to_numpy(dtype=float), b[column].to_numpy(dtype=float)
         assert np.array_equal(np.isnan(x), np.isnan(y)), f"{column}: {x} against {y}"
-        if np.isfinite(y).any():
-            difference = np.nanmax(np.abs(x - y) / np.maximum(np.abs(y), 1.0))
+        assert np.array_equal(np.isinf(x), np.isinf(y)), f"{column}: {x} against {y}"
+        finite = np.isfinite(y)
+        if finite.any():
+            difference = np.max(np.abs(x[finite] - y[finite]) / np.maximum(np.abs(y[finite]), 1.0))
             assert difference < tolerance, f"{options} {column} differs by {difference:.2e}:\n{x}\n{y}"
     return ours
 
@@ -389,7 +405,8 @@ def test_what_is_missing_or_not_modelled_is_named():
 def test_options_that_are_not_offered():
     net = grid()
     for options, error, message in [
-        ({"fault": "1ph"}, NotImplementedError, "only three-phase faults"),
+        ({"fault": "2phg"}, ValueError, 'fault has to be "3ph", "2ph" or "1ph"'),
+        ({"fault": "2ph", "bus": 4, "branch_results": True}, NotImplementedError, "three-phase faults only"),
         ({"case": "mean"}, ValueError, 'case has to be "max" or "min"'),
         ({"lv_tol_percent": 5}, ValueError, "lv_tol_percent has to be 6 or 10"),
         ({"topology": "ring"}, ValueError, "topology has to be"),
@@ -543,3 +560,143 @@ def test_the_transformer_correction_for_the_lowest_currents_is_a_choice():
     assert on.res_bus_sc.rk_ohm[2] == pytest.approx(without.res_bus_sc.rk_ohm[2], rel=1e-12)
     with pytest.raises(TypeError, match="kt_at_min has to be True or False"):
         perunit.calc_sc(net, kt_at_min="yes")
+
+
+# --- unbalanced faults (S2, ADR-0009) -----------------------------------------------
+
+
+def earthed_grid(groups=("YNd", "Dyn"), *, neutral=(0.0, 0.0), c0=True):
+    """grid() with zero-sequence data; ``groups`` for the 110/20 kV and the 20/0.4 kV transformer."""
+    net = grid()
+    net.ext_grid["x0x_max"], net.ext_grid["r0x0_max"] = 1.5, 0.2
+    net.ext_grid["x0x_min"], net.ext_grid["r0x0_min"] = 2.0, 0.3
+    net.line["r0_ohm_per_km"] = net.line.r_ohm_per_km * 3.0
+    net.line["x0_ohm_per_km"] = net.line.x_ohm_per_km * 3.5
+    net.line["c0_nf_per_km"] = net.line.c_nf_per_km * 0.8 if c0 else 0.0
+    net.trafo["vector_group"] = list(groups)
+    net.trafo["vk0_percent"] = net.trafo.vk_percent * 0.9
+    net.trafo["vkr0_percent"] = net.trafo.vkr_percent
+    net.trafo["mag0_percent"] = 100.0
+    net.trafo["mag0_rx"] = 0.1
+    net.trafo["si0_hv_partial"] = 0.8
+    net.trafo["xn_ohm"], net.trafo["rn_ohm"] = neutral
+    return net
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph"])
+@pytest.mark.parametrize("case", ["max", "min"])
+@pytest.mark.parametrize("groups", [("YNd", "Dyn"), ("YNyn", "Yyn"), ("YNy", "YNyn"), ("ZNd", "Dyn"), ("Yd", "Dy")])
+def test_unbalanced_faults_by_vector_group(fault, case, groups):
+    for neutral in [(0.0, 0.0), (3.0, 12.0)]:
+        net = earthed_grid(groups, neutral=neutral)
+        assert_same_currents(net, fault=fault, case=case, ip=True, ith=True)
+        # rated voltages off the nominal ones, transformers in parallel
+        net.trafo["vn_hv_kv"] *= 1.04
+        net.trafo["vn_lv_kv"] *= 0.97
+        net.trafo["parallel"] = 2
+        assert_same_currents(net, fault=fault, case=case)
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph"])
+def test_unbalanced_faults_with_every_source(fault):
+    net = earthed_grid()
+    gen(net)
+    motor(net)
+    converter(net)
+    converter(net, bus=5, sn_mva=0.2)
+    for options in [{}, {"ip": True, "ith": True}, {"r_fault_ohm": 0.3, "x_fault_ohm": 0.4, "ip": True}, {"lv_tol_percent": 6}]:
+        assert_same_currents(net, fault=fault, **options)
+        assert_same_currents(net, fault=fault, case="min", **options)
+
+
+def test_a_fault_to_earth_by_hand():
+    """A feeder and a Dyn transformer: Ik1 = sqrt(3) c Un / |2 Z1 + Z0| at the low-voltage side."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    hv, lv = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, hv, s_sc_max_mva=2000.0, rx_max=0.1, x0x_max=1.5, r0x0_max=0.2)
+    pp.create_transformer_from_parameters(net, hv, lv, 40.0, 110.0, 20.0, 0.5, 12.0, 30.0, 0.1, vector_group="Dyn",
+                                          vk0_percent=11.0, vkr0_percent=0.6, mag0_percent=100.0, mag0_rx=0.0,
+                                          si0_hv_partial=0.9, xn_ohm=5.0, rn_ohm=20.0)
+    perunit.calc_sc(net, fault="1ph", bus=lv)
+    # the feeder seen from 20 kV, the transformer with K_T on both sequences
+    zq = 1.1 * 20.0**2 / 2000.0 / np.hypot(1.0, 0.1) * complex(0.1, 1.0)
+    k_t = 0.95 * 1.1 / (1.0 + 0.6 * np.sqrt(0.12**2 - 0.005**2))
+    zt = k_t * complex(0.005, np.sqrt(0.12**2 - 0.005**2)) * 20.0**2 / 40.0
+    z0 = k_t * complex(0.006, np.sqrt(0.11**2 - 0.006**2)) * 20.0**2 / 40.0 + 3.0 * complex(20.0, 5.0)
+    row = net.res_bus_sc.loc[lv]
+    assert row.ikss_ka == pytest.approx(np.sqrt(3) * 1.1 * 20.0 / abs(2.0 * (zq + zt) + z0), rel=1e-12)
+    assert complex(row.rk0_ohm, row.xk0_ohm) == pytest.approx(z0, rel=1e-12)
+    assert complex(row.rk_ohm, row.xk_ohm) == pytest.approx(zq + zt, rel=1e-12)
+    # line to line: c Un / |2 Z1|
+    perunit.calc_sc(net, fault="2ph", bus=lv)
+    assert net.res_bus_sc.ikss_ka[lv] == pytest.approx(1.1 * 20.0 / abs(2.0 * (zq + zt)), rel=1e-12)
+
+
+def test_where_the_zero_sequence_has_no_path_to_earth():
+    """Behind a Yd transformer without capacitances the voltage source drives no current
+    to earth; a converter still adds its own, as in pandapower."""
+    net = earthed_grid(("Yd", "Dyn"), c0=False)
+    assert_same_currents(net, fault="1ph")
+    perunit.calc_sc(net, fault="1ph", bus=[3, 5])
+    assert np.isinf(net.res_bus_sc.rk0_ohm[3]) and np.isinf(net.res_bus_sc.xk0_ohm[3])
+    assert net.res_bus_sc.ikss_ka[3] == 0.0
+    assert np.isfinite(net.res_bus_sc.xk0_ohm[5])  # earthed by the Dyn transformer
+    converter(net, bus=3, sn_mva=2.0, k=1.2)
+    assert_same_currents(net, fault="1ph")
+    perunit.calc_sc(net, fault="1ph", bus=3)
+    assert net.res_bus_sc.ikss_ka[3] == pytest.approx(2.0 * 1.2 / (np.sqrt(3) * 20.0), rel=1e-12)
+    # an external grid with no zero-sequence path: x0x infinite, which pandapower does not accept
+    net = earthed_grid(("YNd", "Dyn"), c0=False)
+    net.ext_grid["x0x_max"] = np.inf
+    perunit.calc_sc(net, fault="1ph", bus=0)
+    assert net.res_bus_sc.xk0_ohm[0] > 0  # earthed by the YNd transformer alone
+    net.trafo.loc[0, "vector_group"] = "Yd"
+    perunit.calc_sc(net, fault="1ph", bus=0)
+    assert np.isinf(net.res_bus_sc.xk0_ohm[0])
+    # the capacitance of the 110 kV line to earth is a path too
+    net.line["c0_nf_per_km"] = 10.0
+    perunit.calc_sc(net, fault="1ph", bus=0)
+    assert net.res_bus_sc.xk0_ohm[0] < 0
+
+
+def test_random_networks_give_pandapowers_unbalanced_currents():
+    from random_sc_networks import random_net, with_zero_sequence
+
+    for seed in range(40):
+        for fault in ("1ph", "2ph"):
+            net, options = random_net(seed)
+            with_zero_sequence(net, seed, earth=fault == "1ph")
+            assert_same_currents(net, fault=fault, **options)
+
+
+def test_what_a_fault_to_earth_needs_is_named():
+    def refused(change, message, **options):
+        net = earthed_grid()
+        change(net)
+        with pytest.raises(perunit.NetworkError, match=message):
+            perunit.calc_sc(net, fault="1ph", **options)
+
+    refused(lambda net: net.ext_grid.__setitem__("x0x_max", np.nan), r"ext_grid\[0\]\.x0x_max has no usable value")
+    refused(lambda net: net.ext_grid.__setitem__("r0x0_min", np.nan), r"ext_grid\[0\]\.r0x0_min has no usable value", case="min")
+    refused(lambda net: net.ext_grid.__setitem__("x0x_max", 0.0), r"ext_grid\[0\]\.x0x_max has to be positive, or infinite")
+    refused(lambda net: net.line.__setitem__("c0_nf_per_km", np.nan), r"line\[0\]\.c0_nf_per_km has no usable value")
+    refused(lambda net: net.line.__setitem__("r0_ohm_per_km", np.nan), r"line\[0\]\.r0_ohm_per_km has no usable value")
+    refused(lambda net: net.trafo.__setitem__("vector_group", None), r"trafo\[0\]\.vector_group has no usable value")
+    refused(lambda net: net.trafo.__setitem__("vector_group", "Dyn11"), r"trafo\[0\]\.vector_group has to be one of")
+    refused(lambda net: net.trafo.__setitem__("vector_group", "Yzn"), r"trafo\[0\] uses the vector group Yzn")
+    refused(lambda net: net.trafo.__setitem__("vk0_percent", np.nan), r"trafo\[0\]\.vk0_percent has no usable value")
+    refused(lambda net: net.trafo.__setitem__("vkr0_percent", 50.0), r"trafo\[0\]\.vkr0_percent exceeds vk0_percent")
+    refused(lambda net: (net.trafo.__setitem__("vector_group", "YNyn"), net.trafo.__setitem__("si0_hv_partial", np.nan)),
+            r"trafo\[0\]\.si0_hv_partial has no usable value")
+    refused(lambda net: (net.trafo.__setitem__("vector_group", "Yyn"), net.trafo.__setitem__("mag0_percent", np.nan)),
+            r"trafo\[0\]\.mag0_percent has no usable value")
+    refused(three_winding, r"trafo3w\[0\] uses a three-winding transformer in a fault to earth")
+    refused(lambda net: pp.create_impedance(net, 3, 6, 0.01, 0.02, 10.0), r"impedance\[0\] uses an impedance element in a fault to earth")
+    # what a group does not use is not asked for, and a line-to-line fault asks for nothing of it
+    net = earthed_grid()
+    net.trafo["mag0_percent"] = np.nan
+    net.trafo["si0_hv_partial"] = np.nan
+    perunit.calc_sc(net, fault="1ph")
+    net = grid()
+    three_winding(net)
+    perunit.calc_sc(net, fault="2ph")

@@ -81,3 +81,44 @@ def random_net(seed):
     if rng.random() < 0.3: options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
     if rng.random() < 0.2: options["bus"] = [int(b) for b in rng.choice(net.bus.index, 3, replace=False)]
     return net, options
+
+
+GROUPS = ["Dyn", "YNd", "YNy", "Yyn", "YNyn", "ZNd", "Yd", "Dy", "Yy", "Dd"]
+
+
+def with_zero_sequence(net, seed, *, earth=True):
+    """Adds zero-sequence data at random to a network of ``random_net``.
+
+    External grids get ``x0x`` and ``r0x0``, lines ``r0``, ``x0``, ``c0``
+    (a third of them none), transformers a vector group, the
+    zero-sequence data it needs, a neutral impedance or none, and at times
+    rated voltages off the nominal ones. With ``earth``, for a fault to
+    earth, three-winding transformers are removed: their zero-sequence
+    model is not established (pandapower wants zero-sequence data even for
+    one out of service).
+    """
+    rng = np.random.default_rng(seed + 2 * 10**6)
+    for case in ("max", "min"):
+        net.ext_grid[f"x0x_{case}"] = rng.uniform(0.5, 3.0, len(net.ext_grid))
+        net.ext_grid[f"r0x0_{case}"] = rng.uniform(0.05, 0.5, len(net.ext_grid))
+    n = len(net.line)
+    net.line["r0_ohm_per_km"] = net.line.r_ohm_per_km * rng.uniform(2.0, 4.0, n)
+    net.line["x0_ohm_per_km"] = net.line.x_ohm_per_km * rng.uniform(2.5, 4.0, n)
+    net.line["c0_nf_per_km"] = net.line.c_nf_per_km * rng.uniform(0.5, 1.0, n) * (rng.random(n) < 0.67)
+    n = len(net.trafo)
+    net.trafo["vector_group"] = rng.choice(GROUPS, n)
+    net.trafo["vk0_percent"] = net.trafo.vk_percent * rng.uniform(0.8, 1.0, n)
+    net.trafo["vkr0_percent"] = net.trafo.vkr_percent * rng.uniform(0.8, 1.2, n)
+    net.trafo["mag0_percent"] = rng.uniform(20.0, 200.0, n)
+    net.trafo["mag0_rx"] = rng.uniform(0.0, 0.5, n)
+    net.trafo["si0_hv_partial"] = rng.uniform(0.3, 0.9, n)
+    neutral = rng.random(n) < 0.5
+    net.trafo["xn_ohm"] = np.where(neutral, rng.uniform(0.0, 30.0, n), np.nan)
+    net.trafo["rn_ohm"] = np.where(neutral, rng.uniform(0.0, 30.0, n), np.nan)
+    off = rng.random(n) < 0.3
+    net.trafo.loc[off, "vn_hv_kv"] *= rng.uniform(0.95, 1.05, int(off.sum()))
+    net.trafo.loc[off, "vn_lv_kv"] *= rng.uniform(0.95, 1.05, int(off.sum()))
+    net.trafo["parallel"] = rng.choice([1, 1, 2], n)
+    if earth and len(net.trafo3w):
+        net.trafo3w.drop(net.trafo3w.index, inplace=True)
+    return net

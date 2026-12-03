@@ -458,13 +458,14 @@ def calc_sc(
     branch_results: bool = False,
     kt_at_min: bool = False,
 ) -> None:
-    """Three-phase short-circuit currents by IEC 60909-0:2016.
+    """Short-circuit currents by IEC 60909-0:2016.
 
     The method of the equivalent voltage source at the fault location: a
     fault at every bus (or at ``bus``, one label or several), each on its
     own. Writes ``net.res_bus_sc`` as ``pandapower.shortcircuit.calc_sc``
     does: ``ikss_ka``, ``skss_mw``, ``ip_ka`` and ``ith_ka`` if asked for,
-    ``rk_ohm``, ``xk_ohm``.
+    ``rk_ohm``, ``xk_ohm``; for a line-to-earth fault ``rk0_ohm`` and
+    ``xk0_ohm`` instead of ``skss_mw``, and ``ip_ka``, ``ith_ka`` NaN.
 
     What feeds a fault: external grids (``s_sc_max_mva``, ``rx_max`` or
     their ``_min``), generators (``vn_kv``, ``sn_mva``, ``xdss_pu``,
@@ -477,6 +478,19 @@ def calc_sc(
 
     Parameters
     ----------
+    fault
+        ``"3ph"``, ``"2ph"`` (line to line) or ``"1ph"`` (line to earth).
+        The negative-sequence network is the positive-sequence one. For a
+        fault to earth the zero-sequence network comes from the external
+        grids (``x0x_max``, ``r0x0_max``, or their ``_min``; an infinite
+        ``x0x`` has no path to earth), lines (``r0_ohm_per_km``,
+        ``x0_ohm_per_km``, ``c0_nf_per_km``) and two-winding transformers
+        (``vector_group`` without clock number, ``vk0_percent``,
+        ``vkr0_percent``, ``mag0_percent``, ``mag0_rx``, ``si0_hv_partial``,
+        ``xn_ohm``, ``rn_ohm`` as their group needs them), with pandapower's
+        conventions, listed in ADR-0009. A bus whose part of the
+        zero-sequence network has no path to earth draws nothing from the
+        equivalent voltage source (``rk0_ohm`` and ``xk0_ohm`` infinite).
     case
         ``"max"`` or ``"min"``: the highest or the lowest currents (voltage
         factor, conductor temperature ``endtemp_degree``, motors).
@@ -510,9 +524,11 @@ def calc_sc(
         column, the largest value over all faults, which mixes faults in
         one row; perunit does not: run it per fault.
 
-    Not modelled, refused: unbalanced faults; power station units; the
-    superposition method (``use_pre_fault_voltage``); method B with
-    ``topology="auto"``, which needs a search of paths.
+    Not modelled, refused: power station units; the superposition method
+    (``use_pre_fault_voltage``); method B with ``topology="auto"``, which
+    needs a search of paths; branch results of unbalanced faults (which
+    pandapower marks as beta); in a fault to earth, three-winding
+    transformers, impedance elements and the vector group ``Yzn``.
 
     Differences from pandapower are listed in ``docs/reports/M2S.md``.
 
@@ -528,8 +544,8 @@ def calc_sc(
     """
     import pandas as pd
 
-    if fault != "3ph":
-        raise NotImplementedError(f'only three-phase faults (fault="3ph") are modelled, not {fault!r}')
+    if fault not in ("3ph", "2ph", "1ph"):
+        raise ValueError(f'fault has to be "3ph", "2ph" or "1ph", not {fault!r}')
     if case not in ("max", "min"):
         raise ValueError(f'case has to be "max" or "min", not {case!r}')
     if lv_tol_percent not in (6, 10) or isinstance(lv_tol_percent, bool):
@@ -569,6 +585,12 @@ def calc_sc(
         unknown = [label for label in buses if label not in net["bus"].index]
         if unknown:
             raise ValueError(f"bus {unknown[0]} is not in net.bus")
+    if branch_results and fault != "3ph":
+        raise NotImplementedError(
+            "branch results are computed for three-phase faults only; pandapower marks its own "
+            "for unbalanced faults as beta (magnitudes only, and on the high-voltage side of a Dyn "
+            "transformer the current of the low-voltage side)"
+        )
     if branch_results and len(buses) != 1:
         raise NotImplementedError(
             "branch results are written for a fault at one bus: name it with bus=...; "
@@ -585,6 +607,7 @@ def calc_sc(
         _tables(net),
         _base(net, "f_hz"),
         _base(net, "sn_mva"),
+        fault,
         buses,
         case == "max",
         int(lv_tol_percent),

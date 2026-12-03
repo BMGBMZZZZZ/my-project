@@ -1,10 +1,12 @@
-//! The network as IEC 60909-0:2016 sees it for a three-phase fault.
+//! The network as IEC 60909-0:2016 sees it for a fault.
 //!
 //! The method of the equivalent voltage source at the fault location: every
 //! source is short-circuited behind its impedance, the network is passive,
 //! and one voltage `c Un / sqrt(3)` at the fault drives the current. What
 //! the compile layer hands on is therefore an admittance matrix that holds
-//! the sources' impedances, and the voltage factor `c` of every row.
+//! the sources' impedances, and the voltage factor `c` of every row; for a
+//! fault to earth, the zero-sequence matrix besides. The negative-sequence
+//! network is the positive-sequence one, as in pandapower.
 
 /// Which currents are asked for, and what that says about the network.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -72,9 +74,23 @@ use perunit_numeric::{Complex64, CscMatrix, CurrentSource, FaultProblem};
 use crate::elements::{self, Branch, active, finite};
 use crate::{CompileError, Provenance, assemble, topology};
 
+/// The kind of fault, as pandapower names them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum FaultKind {
+    /// Three-phase (`"3ph"`).
+    #[default]
+    ThreePhase,
+    /// Line-to-line, without earth (`"2ph"`).
+    LineToLine,
+    /// Line-to-earth (`"1ph"`).
+    LineToEarth,
+}
+
 /// What a short-circuit calculation is asked for.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ShortCircuitOptions {
+    /// The kind of fault.
+    pub kind: FaultKind,
     /// The currents asked for.
     pub fault: Fault,
     /// Resistance of the fault itself in ohm.
@@ -86,6 +102,7 @@ pub struct ShortCircuitOptions {
 impl Default for ShortCircuitOptions {
     fn default() -> Self {
         Self {
+            kind: FaultKind::ThreePhase,
             fault: Fault {
                 maximum: true,
                 lv_tolerance_percent: 10,
@@ -97,7 +114,7 @@ impl Default for ShortCircuitOptions {
     }
 }
 
-/// A network compiled for three-phase faults.
+/// A network compiled for faults.
 #[derive(Debug, Clone)]
 pub struct ShortCircuit {
     /// The numeric problem.
@@ -129,12 +146,13 @@ struct Feed {
 }
 
 /// `|z|` split by `R/X`.
-fn with_ratio(magnitude: f64, r_over_x: f64) -> Complex64 {
+pub(crate) fn with_ratio(magnitude: f64, r_over_x: f64) -> Complex64 {
     let x = magnitude / 1.0_f64.hypot(r_over_x);
     Complex64::new(r_over_x * x, x)
 }
 
-/// Compiles `net` for three-phase faults by IEC 60909-0:2016.
+/// Compiles `net` for faults by IEC 60909-0:2016, as pandapower 3.5.6
+/// computes them.
 ///
 /// Network feeders, synchronous generators, asynchronous machines and
 /// doubly-fed generators feed a fault through their impedances; full-size
@@ -144,11 +162,19 @@ fn with_ratio(magnitude: f64, r_over_x: f64) -> Complex64 {
 /// neglects them in the positive-sequence system. Every generator supplies
 /// the part of the network it is in.
 ///
+/// For a fault to earth the zero-sequence network is compiled too, with
+/// pandapower's conventions (ADR-0009): external grids by `x0x` and
+/// `r0x0`, lines by `r0`, `x0` and `c0`, two-winding transformers by vector
+/// group and neutral impedance, `K_T` on their zero-sequence impedance as
+/// on the positive-sequence one, generators as `(1 + j) 1000 Un^2` ohm to
+/// earth.
+///
 /// # Errors
 ///
 /// Data that is missing for a source in service, named; a power station
-/// unit; whatever [`compile`](crate::compile) reports for the network
-/// itself.
+/// unit; for a fault to earth, zero-sequence data missing, a three-winding
+/// transformer, an impedance element or the vector group `Yzn`; whatever
+/// [`compile`](crate::compile) reports for the network itself.
 pub fn compile_short_circuit(
     net: &Network,
     options: &ShortCircuitOptions,
@@ -419,11 +445,17 @@ pub fn compile_short_circuit(
                         problem: "gives a current that is not usable",
                     });
                 }
+                let angle = match options.kind {
+                    FaultKind::ThreePhase => (!t.current_angle_degree[i].is_nan())
+                        .then(|| t.current_angle_degree[i].to_radians()),
+                    // in an unbalanced fault pandapower adds the currents of
+                    // all converters in phase, whatever their angle
+                    FaultKind::LineToLine | FaultKind::LineToEarth => Some(0.0),
+                };
                 current_sources.push(CurrentSource {
                     row,
                     magnitude: rated_mva / sn * k,
-                    angle: (!t.current_angle_degree[i].is_nan())
-                        .then(|| t.current_angle_degree[i].to_radians()),
+                    angle,
                 });
             }
             Some(_) => {
@@ -499,6 +531,20 @@ pub fn compile_short_circuit(
             at_equivalent_frequency(feed.for_peak.unwrap_or(feed.z)).inv(),
         ));
     }
+    let zero_sequence = match options.kind {
+        FaultKind::LineToEarth => Some(crate::zero_sequence::zero_sequence(
+            net,
+            &topology,
+            &rows,
+            n,
+            &crate::zero_sequence::Conventions {
+                fault,
+                correct_transformers: true,
+                as_pandapower: true,
+            },
+        )?),
+        FaultKind::ThreePhase | FaultKind::LineToLine => None,
+    };
     let fault_z = Complex64::new(options.r_fault_ohm, options.x_fault_ohm);
     let problem = FaultProblem {
         base_mva: sn,
@@ -508,6 +554,7 @@ pub fn compile_short_circuit(
         voltage_factor: vn_kv.iter().map(|&vn| fault.c(vn)).collect(),
         fault_impedance: vn_kv.iter().map(|&vn| fault_z * sn / (vn * vn)).collect(),
         current_sources,
+        zero_sequence,
     };
     Ok(ShortCircuit {
         problem,
@@ -563,6 +610,10 @@ pub struct FaultValues {
     pub from_current_sources: Complex64,
     /// `R/X` by method C.
     pub r_over_x_equivalent_frequency: f64,
+    /// For a fault to earth: the zero-sequence impedance at the fault, the
+    /// fault's own included, per unit; infinite where there is no path to
+    /// earth.
+    pub impedance_zero: Option<Complex64>,
 }
 
 impl ShortCircuit {
@@ -578,13 +629,24 @@ impl ShortCircuit {
         rows
     }
 
-    /// `res_bus_sc`, pandapower's table of fault currents, for `buses`:
-    /// `ikss_ka`, `skss_mw`, `ip_ka` and `ith_ka` if asked for, `rk_ohm`,
-    /// `xk_ohm`. `at_row` gives the fault at a row; a bus whose row it does
-    /// not know, or that has none, holds NaN.
+    /// `res_bus_sc`, pandapower's table of fault currents, for `buses`.
+    /// `at_row` gives the fault at a row; a bus whose row it does not know,
+    /// or that has none, holds NaN.
+    ///
+    /// - Three-phase faults: `ikss_ka`, `skss_mw`, `ip_ka` and `ith_ka` if
+    ///   asked for, `rk_ohm`, `xk_ohm`.
+    /// - Line-to-line faults, the same: `Ik2 = c Un / |2 (Z1 + Zf)|`, the
+    ///   fault impedance in both sequences as pandapower has it;
+    ///   `skss_mw = Un Ik2 / sqrt(3)`; `ip` and `ith` by the formulas of the
+    ///   three-phase fault.
+    /// - Line-to-earth faults: `ikss_ka`, `rk0_ohm`, `xk0_ohm`, `ip_ka` and
+    ///   `ith_ka` if asked for but NaN, `rk_ohm`, `xk_ohm`:
+    ///   `Ik1 = sqrt(3) c Un / |2 (Z1 + Zf) + Z0 + Zf|`, none where the
+    ///   zero sequence has no path to earth.
     ///
     /// As in pandapower, what current sources add is added by magnitude,
-    /// and it adds to the peak current without the peak factor.
+    /// the same for every kind of fault, and it adds to the peak current
+    /// without the peak factor.
     pub fn bus_results(
         &self,
         net: &Network,
@@ -592,7 +654,12 @@ impl ShortCircuit {
         at_row: &dyn Fn(usize) -> Option<FaultValues>,
         currents: &Currents,
     ) -> crate::ResultTable {
-        let mut columns = vec!["ikss_ka", "skss_mw"];
+        let kind = self.options.kind;
+        let mut columns = vec!["ikss_ka"];
+        match kind {
+            FaultKind::ThreePhase | FaultKind::LineToLine => columns.push("skss_mw"),
+            FaultKind::LineToEarth => columns.extend(["rk0_ohm", "xk0_ohm"]),
+        }
         if currents.peak {
             columns.push("ip_ka");
         }
@@ -610,19 +677,51 @@ impl ShortCircuit {
             let Some(fault) = at_row(row) else { continue };
             let vn = self.vn_kv[row];
             let base_ka = sn / (sqrt3 * vn);
-            let first = fault.from_voltage_source.norm() * base_ka;
+            let base_z = vn * vn / sn;
+            let z = fault.impedance;
+            let c = self.problem.voltage_factor[row];
+            // the current the equivalent voltage source drives, in per unit
+            // of the current base
+            let driven = match kind {
+                FaultKind::ThreePhase => fault.from_voltage_source.norm(),
+                FaultKind::LineToLine => sqrt3 * c / (2.0 * z).norm(),
+                FaultKind::LineToEarth => {
+                    let z0 = fault
+                        .impedance_zero
+                        .unwrap_or(Complex64::new(f64::NAN, f64::NAN));
+                    3.0 * c / (2.0 * z + z0).norm()
+                }
+            };
+            let first = driven * base_ka;
             let second = fault.from_current_sources.norm() * base_ka;
             let initial = first + second;
-            let z = fault.impedance;
+            let mut values = vec![initial];
+            match kind {
+                FaultKind::ThreePhase => values.push(sqrt3 * initial * vn),
+                FaultKind::LineToLine => values.push(initial * vn / sqrt3),
+                FaultKind::LineToEarth => {
+                    let z0 = fault
+                        .impedance_zero
+                        .unwrap_or(Complex64::new(f64::NAN, f64::NAN));
+                    values.extend([z0.re * base_z, z0.im * base_z]);
+                }
+            }
             let factor = self.peak_factor_at(row, &fault, currents.method);
-            let mut values = vec![initial, sqrt3 * initial * vn];
+            let earth = kind == FaultKind::LineToEarth;
             if currents.peak {
-                values.push(2.0_f64.sqrt() * (factor * first + second));
+                values.push(if earth {
+                    f64::NAN
+                } else {
+                    2.0_f64.sqrt() * (factor * first + second)
+                });
             }
             if let Some(duration) = currents.thermal_s {
-                values.push(initial * (thermal_m(factor, net.f_hz, duration) + 1.0).sqrt());
+                values.push(if earth {
+                    f64::NAN
+                } else {
+                    initial * (thermal_m(factor, net.f_hz, duration) + 1.0).sqrt()
+                });
             }
-            let base_z = vn * vn / sn;
             values.extend([z.re * base_z, z.im * base_z]);
             table.set(k, &values);
         }
@@ -738,7 +837,10 @@ impl ShortCircuit {
         })
     }
 
-    /// What flows in the branches during one fault.
+    /// What flows in the branches during one three-phase fault. For a
+    /// network compiled for another kind of fault the values would be
+    /// those of a three-phase fault: callers refuse to ask (pandapower's
+    /// own branch results for unbalanced faults are marked beta).
     ///
     /// The currents are those the fault draws through the passive network,
     /// with what the current sources feed in superposed. Voltages and

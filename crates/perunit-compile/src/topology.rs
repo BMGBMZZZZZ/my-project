@@ -81,10 +81,10 @@ enum End {
     Gone,
 }
 
-struct UnionFind(Vec<usize>);
+pub(crate) struct UnionFind(pub(crate) Vec<usize>);
 
 impl UnionFind {
-    fn find(&mut self, mut x: usize) -> usize {
+    pub(crate) fn find(&mut self, mut x: usize) -> usize {
         while self.0[x] != x {
             self.0[x] = self.0[self.0[x]];
             x = self.0[x];
@@ -92,7 +92,7 @@ impl UnionFind {
         x
     }
 
-    fn union(&mut self, a: usize, b: usize) {
+    pub(crate) fn union(&mut self, a: usize, b: usize) {
         let (a, b) = (self.find(a), self.find(b));
         // the smaller position stays the root, so that a group is named
         // after its first bus in table order
