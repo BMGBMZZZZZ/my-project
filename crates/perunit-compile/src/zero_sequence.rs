@@ -12,7 +12,9 @@
 //! with an impedance, as in the positive sequence; with pandapower's
 //! conventions, synchronous generators as a large impedance to earth.
 //! Machines, converters, loads, shunts and ward equivalents carry no
-//! zero-sequence current.
+//! zero-sequence current. For the model of the behaviour, besides:
+//! capacitances to earth at buses, and arc-suppression coils tuned to the
+//! capacitance of the part of the network they are in.
 
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, CscMatrix, ZeroSequence};
@@ -39,6 +41,57 @@ pub(crate) struct Conventions {
     /// of its high-voltage side, the neutral impedance as it is, generators
     /// with their star points isolated.
     pub as_pandapower: bool,
+    /// The voltage factor in the impedance of external grids, where it is
+    /// not that of `fault`.
+    pub voltage_factor: Option<f64>,
+}
+
+/// An arc-suppression coil at the neutral of a transformer that tracks the
+/// capacitance of the part of the network it is in.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Coil {
+    /// `v = (I_C - I_L) / I_C`: negative for a coil that overcompensates.
+    pub detuning: f64,
+    /// The current through its resistance, in units of the capacitive
+    /// current `I_C`.
+    pub damping: f64,
+}
+
+/// What the model of the behaviour adds to the zero-sequence network.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct Extras<'a> {
+    /// Capacitances to earth: row and susceptance, per unit.
+    pub capacitance: &'a [(ElementRef, usize, f64)],
+    /// Transformers whose neutral holds a tuned coil, by position in the
+    /// table.
+    pub coils: &'a [(usize, Coil)],
+}
+
+/// What an element puts into the zero-sequence network.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) enum Contribution {
+    /// An admittance to earth at a row, per unit.
+    Shunt { row: usize, y: Complex64 },
+    /// A two-port `[Yff, Yft, Ytf, Ytt]` between two rows, per unit.
+    TwoPort {
+        from: usize,
+        to: usize,
+        y: [Complex64; 4],
+    },
+}
+
+/// The zero-sequence network and how it came about.
+#[derive(Debug, Clone)]
+pub(crate) struct ZeroNetwork {
+    pub sequence: ZeroSequence,
+    /// Element by element.
+    pub contributions: Vec<(ElementRef, Contribution)>,
+    /// For every row, its part of the network: rows joined by two-ports
+    /// share it.
+    pub part: Vec<usize>,
+    /// For every row, the capacitive susceptance to earth of its part, per
+    /// unit.
+    pub capacitance: Vec<f64>,
 }
 
 /// A two-winding transformer's vector group, as far as the zero sequence
@@ -91,6 +144,8 @@ struct Builder {
     triplets: Vec<(usize, usize, Complex64)>,
     joined: UnionFind,
     to_earth: Vec<bool>,
+    contributions: Vec<(ElementRef, Contribution)>,
+    capacitance: Vec<f64>,
 }
 
 impl Builder {
@@ -100,18 +155,29 @@ impl Builder {
             triplets: (0..n).map(|row| (row, row, Complex64::ZERO)).collect(),
             joined: UnionFind((0..n).collect()),
             to_earth: vec![false; n],
+            contributions: Vec::new(),
+            capacitance: vec![0.0; n],
         }
     }
 
     /// An admittance to earth at `row`.
-    fn shunt(&mut self, row: usize, y: Complex64) {
+    fn shunt(&mut self, element: ElementRef, row: usize, y: Complex64) {
         self.triplets.push((row, row, y));
         self.to_earth[row] = true;
+        self.contributions
+            .push((element, Contribution::Shunt { row, y }));
     }
 
     /// A two-port `[Yff, Yft, Ytf, Ytt]`; `earthed` if it has a path to
     /// earth of its own.
-    fn two_port(&mut self, from: usize, to: usize, y: [Complex64; 4], earthed: bool) {
+    fn two_port(
+        &mut self,
+        element: ElementRef,
+        from: usize,
+        to: usize,
+        y: [Complex64; 4],
+        earthed: bool,
+    ) {
         self.triplets.extend([
             (from, from, y[0]),
             (from, to, y[1]),
@@ -123,23 +189,40 @@ impl Builder {
             self.to_earth[from] = true;
             self.to_earth[to] = true;
         }
+        self.contributions
+            .push((element, Contribution::TwoPort { from, to, y }));
     }
 
-    fn finish(mut self) -> ZeroSequence {
+    /// The capacitive susceptance of every row's part.
+    fn capacitance_of_parts(&mut self) -> (Vec<usize>, Vec<f64>) {
         let n = self.to_earth.len();
+        let part: Vec<usize> = (0..n).map(|row| self.joined.find(row)).collect();
+        let mut sum = vec![0.0; n];
+        for row in 0..n {
+            sum[part[row]] += self.capacitance[row];
+        }
+        let capacitance = (0..n).map(|row| sum[part[row]]).collect();
+        (part, capacitance)
+    }
+
+    fn finish(mut self) -> ZeroNetwork {
+        let n = self.to_earth.len();
+        let (part, capacitance) = self.capacitance_of_parts();
         let mut root_earthed = vec![false; n];
         for row in 0..n {
             if self.to_earth[row] {
-                let root = self.joined.find(row);
-                root_earthed[root] = true;
+                root_earthed[part[row]] = true;
             }
         }
-        let earthed = (0..n)
-            .map(|row| root_earthed[self.joined.find(row)])
-            .collect();
-        ZeroSequence {
-            ybus: CscMatrix::from_triplets(n, n, &self.triplets),
-            earthed,
+        let earthed = (0..n).map(|row| root_earthed[part[row]]).collect();
+        ZeroNetwork {
+            sequence: ZeroSequence {
+                ybus: CscMatrix::from_triplets(n, n, &self.triplets),
+                earthed,
+            },
+            contributions: self.contributions,
+            part,
+            capacitance,
         }
     }
 }
@@ -192,9 +275,30 @@ pub(crate) fn zero_sequence(
     n: usize,
     conventions: &Conventions,
 ) -> Result<ZeroSequence, CompileError> {
+    zero_network(net, topology, rows, n, conventions, &Extras::default())
+        .map(|network| network.sequence)
+}
+
+/// The zero-sequence network of `net` between the rows of `topology`, with
+/// the additions of the model of the behaviour, element by element.
+///
+/// # Errors
+///
+/// As [`zero_sequence`]; a coil at a transformer that is not earthed at
+/// one side only.
+pub(crate) fn zero_network(
+    net: &Network,
+    topology: &Topology,
+    rows: &Rows<'_>,
+    n: usize,
+    conventions: &Conventions,
+    extras: &Extras<'_>,
+) -> Result<ZeroNetwork, CompileError> {
     let sn = net.sn_mva;
     let fault = conventions.fault;
     let mut builder = Builder::new(n);
+    // (element, row) of the coils, put in once the capacitances are known
+    let mut coils: Vec<(ElementRef, usize, Coil)> = Vec::new();
 
     // External grids: X0 = x0x X1, R0 = r0x0 X0; an infinite x0x is no path.
     for i in 0..net.ext_grids.len() {
@@ -241,9 +345,10 @@ pub(crate) fn zero_sequence(
             });
         }
         let r0x0 = not_negative(r0x0, element, columns[1])?;
-        let x1 = with_ratio(fault.c(vn) * sn / power, r_over_x).im;
+        let c = conventions.voltage_factor.unwrap_or_else(|| fault.c(vn));
+        let x1 = with_ratio(c * sn / power, r_over_x).im;
         let z0 = Complex64::new(r0x0 * x0x * x1, x0x * x1);
-        builder.shunt(row, z0.inv());
+        builder.shunt(element, row, z0.inv());
     }
 
     // Synchronous generators: pandapower puts (1 + j) 1000 Un^2 ohm to
@@ -254,7 +359,7 @@ pub(crate) fn zero_sequence(
             let element = ElementRef::new(Kind::Gen, t.index[i]);
             let (_, row) = rows.bus(element, "bus", t.bus[i])?;
             if let (true, Some(row)) = (t.in_service[i], row) {
-                builder.shunt(row, Complex64::new(1000.0 * sn, 1000.0 * sn).inv());
+                builder.shunt(element, row, Complex64::new(1000.0 * sn, 1000.0 * sn).inv());
             }
         }
     }
@@ -284,7 +389,10 @@ pub(crate) fn zero_sequence(
         let ys = z.inv();
         let half = Complex64::new(0.0, c0 * 2.0 * std::f64::consts::PI * net.f_hz * 1e-9)
             * (length * parallel * base / 2.0);
+        builder.capacitance[from] += half.im;
+        builder.capacitance[to] += half.im;
         builder.two_port(
+            element,
             from,
             to,
             [ys + half, -ys, -ys, ys + half],
@@ -302,6 +410,13 @@ pub(crate) fn zero_sequence(
         let element = ElementRef::new(Kind::Trafo, t.index[i]);
         let group = group(t.vector_group[i].as_deref(), element)?;
         if group == Group::Blocks {
+            if extras.coils.iter().any(|(position, _)| *position == i) {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: "vector_group",
+                    problem: "has no earthed star point for a tuned coil",
+                });
+            }
             continue;
         }
         let (vn_hv, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
@@ -354,15 +469,32 @@ pub(crate) fn zero_sequence(
         // An impedance to earth at a side, in ohm: the windings' (on the
         // given base, shared by the transformers in parallel) and three
         // times the neutral's (one for all of them, as pandapower has it).
+        let coil = extras
+            .coils
+            .iter()
+            .find(|(position, _)| *position == i)
+            .map(|(_, coil)| *coil);
         let mut to_earth = |row: usize, vn_bus: f64, windings: Complex64, base_kv2: f64| {
+            if let Some(coil) = coil {
+                // the coil takes the place of the transformer's path to earth
+                coils.push((element, row, coil));
+                return Ok(());
+            }
             let ohm = windings * (base_kv2 / rated_mva / parallel) + neutral * 3.0;
             let z = ohm * (sn / (vn_bus * vn_bus));
             if z == Complex64::ZERO {
                 return Err(CompileError::ZeroImpedance { element });
             }
-            builder.shunt(row, z.inv());
+            builder.shunt(element, row, z.inv());
             Ok(())
         };
+        if coil.is_some() && group == Group::YNyn {
+            return Err(CompileError::BadValue {
+                element,
+                column: "vector_group",
+                problem: "has to be earthed at one side only for a tuned coil at its neutral",
+            });
+        }
         match group {
             Group::YNd => to_earth(from, vn_hv, leakage, rated_hv * rated_hv)?,
             Group::Dyn => to_earth(to, vn_lv, leakage, rated_lv * rated_lv)?,
@@ -408,7 +540,7 @@ pub(crate) fn zero_sequence(
                     -ys / ratio,
                     ys + y_to,
                 ];
-                builder.two_port(from, to, y, true);
+                builder.two_port(element, from, to, y, true);
             }
             Group::Blocks => unreachable!("skipped above"),
         }
@@ -418,7 +550,15 @@ pub(crate) fn zero_sequence(
     for i in 0..net.switches.len() {
         if let Some(rows_of_switch) = topology.switches[i] {
             let branch = elements::switch(rows, i, rows_of_switch)?;
-            builder.two_port(branch.from, branch.to, branch.y, false);
+            builder.two_port(branch.element, branch.from, branch.to, branch.y, false);
+        }
+    }
+
+    // Capacitances to earth at buses.
+    for &(element, row, susceptance) in extras.capacitance {
+        if susceptance != 0.0 {
+            builder.capacitance[row] += susceptance;
+            builder.shunt(element, row, Complex64::new(0.0, susceptance));
         }
     }
 
@@ -439,6 +579,25 @@ pub(crate) fn zero_sequence(
                 element: ElementRef::new(Kind::Trafo3w, net.trafo3ws.index[i]),
                 what: "a three-winding transformer in a fault to earth",
             });
+        }
+    }
+    // Coils, tuned to the capacitance of their part: I_L = (1 - v) I_C
+    // through the inductance, d I_C through the resistance.
+    let (part, capacitance) = builder.capacitance_of_parts();
+    let mut compensated: Vec<usize> = Vec::new();
+    for (element, row, coil) in coils {
+        if compensated.contains(&part[row]) {
+            return Err(CompileError::BadOption {
+                option: "coils",
+                problem: format!(
+                    "puts a second tuned coil, at {element}, into a part of the zero-sequence network that one coil compensates"
+                ),
+            });
+        }
+        compensated.push(part[row]);
+        let y = Complex64::new(coil.damping, -(1.0 - coil.detuning)) * capacitance[row];
+        if y != Complex64::ZERO {
+            builder.shunt(element, row, y);
         }
     }
     Ok(builder.finish())

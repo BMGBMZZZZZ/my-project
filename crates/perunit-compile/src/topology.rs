@@ -104,6 +104,17 @@ pub(crate) fn topology(
     net: &Network,
     every_generator_supplies: bool,
 ) -> Result<Topology, CompileError> {
+    topology_with(net, every_generator_supplies, &[])
+}
+
+/// As [`topology`], with more elements that supply the part of the network
+/// they are in, by the label of their bus: grid-forming converters in a
+/// study of faults.
+pub(crate) fn topology_with(
+    net: &Network,
+    every_generator_supplies: bool,
+    also: &[(ElementRef, i64)],
+) -> Result<Topology, CompileError> {
     let buses = &net.buses;
     let position_of: HashMap<i64, usize> = buses
         .index
@@ -394,6 +405,9 @@ pub(crate) fn topology(
                 net.gens.bus[i],
             )?;
         }
+    }
+    for &(element, bus) in also {
+        reference(element, bus)?;
     }
     let mut neighbours = vec![Vec::new(); n_nodes];
     for &(a, b) in &edges {

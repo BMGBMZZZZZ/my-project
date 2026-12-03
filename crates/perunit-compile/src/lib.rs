@@ -29,6 +29,7 @@
 mod dc_results;
 mod elements;
 mod error;
+pub mod fault_study;
 pub mod models;
 mod results;
 pub mod scalar;
@@ -528,6 +529,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         load_shares: options.load_shares,
         enforce_q_limits: options.enforce_q_limits,
         fault: None,
+        fault_model: elements::FaultModel::IEC,
     };
 
     let Assembled {

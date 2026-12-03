@@ -80,6 +80,21 @@ pub enum CompileError {
     NoReference,
     /// For a fault: nothing in service feeds one.
     NoSource,
+    /// A study of faults needs to know how the element behaves, and was
+    /// not told.
+    NoModel {
+        /// The element.
+        element: ElementRef,
+        /// What it needs.
+        what: &'static str,
+    },
+    /// An option of a study cannot be what it is.
+    BadOption {
+        /// The option.
+        option: &'static str,
+        /// What is wrong with it.
+        problem: String,
+    },
     /// The compiled problem is not well formed. This is a defect of the
     /// compile layer, not of the network.
     Problem(ProblemError),
@@ -139,6 +154,8 @@ impl fmt::Display for CompileError {
                 f,
                 "nothing feeds a fault: no external grid and no generator is in service"
             ),
+            CompileError::NoModel { element, what } => write!(f, "{element} needs {what}"),
+            CompileError::BadOption { option, problem } => write!(f, "{option} {problem}"),
             CompileError::NoReference => {
                 write!(
                     f,

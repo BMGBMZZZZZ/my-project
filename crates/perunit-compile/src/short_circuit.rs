@@ -229,6 +229,7 @@ pub fn compile_short_circuit(
         load_shares: crate::LoadShares::default(),
         enforce_q_limits: false,
         fault: Some(fault),
+        fault_model: elements::FaultModel::IEC,
     };
     let assembled = assemble(net, &topology, &mut rows)?;
     let trafo3w_parts = assembled
@@ -541,6 +542,7 @@ pub fn compile_short_circuit(
                 fault,
                 correct_transformers: true,
                 as_pandapower: true,
+                voltage_factor: None,
             },
         )?),
         FaultKind::ThreePhase | FaultKind::LineToLine => None,

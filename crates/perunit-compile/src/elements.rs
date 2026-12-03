@@ -39,6 +39,24 @@ pub struct Branch {
     pub shift: f64,
 }
 
+/// How transformers are modelled for a fault.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FaultModel {
+    /// The correction factor `K_T` of IEC 60909 on network transformers.
+    pub correct_transformers: bool,
+    /// The phase shifts of transformers, which sequence networks need and
+    /// IEC 60909 leaves out.
+    pub phase_shifts: bool,
+}
+
+impl FaultModel {
+    /// As IEC 60909 and pandapower have it.
+    pub(crate) const IEC: Self = Self {
+        correct_transformers: true,
+        phase_shifts: false,
+    };
+}
+
 /// The network and where its buses went.
 pub(crate) struct Rows<'a> {
     pub net: &'a Network,
@@ -49,8 +67,11 @@ pub(crate) struct Rows<'a> {
     pub load_shares: crate::LoadShares,
     pub enforce_q_limits: bool,
     /// Set when the network is compiled for a fault: branches are then the
-    /// impedances IEC 60909 prescribes.
+    /// impedances IEC 60909 prescribes, as far as `fault_model` says.
     pub fault: Option<crate::short_circuit::Fault>,
+    /// For a fault: whether transformers keep their phase shifts and take
+    /// the correction factor `K_T`.
+    pub fault_model: FaultModel,
     /// With [`LoadShares::PerBus`](crate::LoadShares::PerBus): for every row
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
@@ -340,12 +361,18 @@ pub(crate) fn trafo(
         // the correction factor K_T for the highest currents. K_T is that
         // of the rated values, also where a characteristic gives others
         // for the tap position, as in pandapower.
-        let factor = fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus);
+        let factor = if rows.fault_model.correct_transformers {
+            fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus)
+        } else {
+            1.0
+        };
         parameters.vk_percent *= factor;
         parameters.vkr_percent *= factor;
         parameters.pfe_kw = 0.0;
         parameters.i0_percent = 0.0;
-        parameters.shift_degree = 0.0;
+        if !rows.fault_model.phase_shifts {
+            parameters.shift_degree = 0.0;
+        }
         parameters.taps = [TapParameters::none(), TapParameters::none()];
         setting.taps = [None, None];
     }
@@ -1084,17 +1111,23 @@ pub(crate) fn trafo3w(
         for k in 0..3 {
             // pandapower takes the voltage factor of high voltage for all
             // three pairs of windings
-            let factor = fault.transformer_correction(
-                parameters.vk_percent[k],
-                parameters.vkr_percent[k],
-                f64::INFINITY,
-            );
+            let factor = if rows.fault_model.correct_transformers {
+                fault.transformer_correction(
+                    parameters.vk_percent[k],
+                    parameters.vkr_percent[k],
+                    f64::INFINITY,
+                )
+            } else {
+                1.0
+            };
             parameters.vk_percent[k] *= factor;
             parameters.vkr_percent[k] *= factor;
         }
         parameters.pfe_kw = 0.0;
         parameters.i0_percent = 0.0;
-        parameters.shift_degree = [0.0, 0.0];
+        if !rows.fault_model.phase_shifts {
+            parameters.shift_degree = [0.0, 0.0];
+        }
         parameters.tap = TapParameters::none();
         tap = None;
     }

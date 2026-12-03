@@ -511,8 +511,16 @@ fn run_short_circuit<'py>(
         Err(Failure::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
         Err(Failure::Fault(err)) => return Err(SolverError::new_err(err.to_string())),
     };
+    written_tables(py, &tables)
+}
+
+/// Result tables as `{name: {"index": array, "columns": {name: array}}}`.
+fn written_tables<'py>(
+    py: Python<'py>,
+    tables: &[perunit::compile::ResultTable],
+) -> PyResult<Bound<'py, PyDict>> {
     let written = PyDict::new(py);
-    for table in &tables {
+    for table in tables {
         let columns = PyDict::new(py);
         for name in table.column_names() {
             let values = table
@@ -527,6 +535,160 @@ fn run_short_circuit<'py>(
         written.set_item(table.name, entry)?;
     }
     Ok(written)
+}
+
+/// A converter model as the Python wrapper hands it over: the kind, four
+/// numbers whose meaning the kind gives, and the negative sequence as a
+/// kind and three numbers.
+type ModelSpec = (String, f64, f64, f64, f64, String, f64, f64, f64);
+
+fn converter_model(spec: &ModelSpec) -> PyResult<perunit::compile::fault_study::ConverterModel> {
+    use perunit::compile::fault_study::{ConverterModel, NegativeModel};
+    let (kind, a, b, c, d, negative, re, im, share) = spec;
+    let negative = match negative.as_str() {
+        "suppressed" => NegativeModel::Suppressed,
+        "admittance" => NegativeModel::Admittance {
+            admittance: Complex64::new(*re, *im),
+            share: *share,
+        },
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "unknown negative-sequence model {other:?}"
+            )));
+        }
+    };
+    Ok(match kind.as_str() {
+        "forming" => ConverterModel::GridForming {
+            impedance: Complex64::new(*a, *b),
+            limit: *c,
+            negative,
+        },
+        "following" => ConverterModel::GridFollowing {
+            limit: *a,
+            gain: *b,
+            threshold: *c,
+            active: (!d.is_nan()).then_some(*d),
+            negative,
+        },
+        "current" => ConverterModel::CurrentSource {
+            current: *a,
+            angle_degree: *b,
+            negative,
+        },
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "unknown converter model {other:?}"
+            )));
+        }
+    })
+}
+
+/// run_fault_study(tables, f_hz, sn_mva, fault, buses, maximum, lv_tol_percent, voltage_factor, correct_transformers, loads, shunts, converters, default_converter, earth_capacitance_nf, coils, r_fault_ohm, x_fault_ohm, tolerance, max_iterations)
+///
+/// Low-level entry point; use `perunit.fault_study`.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+fn run_fault_study<'py>(
+    py: Python<'py>,
+    tables: &Bound<'py, PyDict>,
+    f_hz: f64,
+    sn_mva: f64,
+    fault: &str,
+    buses: Vec<i64>,
+    maximum: bool,
+    lv_tol_percent: u8,
+    voltage_factor: Option<f64>,
+    correct_transformers: bool,
+    loads: bool,
+    shunts: bool,
+    converters: Vec<(i64, ModelSpec)>,
+    default_converter: Option<ModelSpec>,
+    earth_capacitance_nf: Vec<(i64, f64)>,
+    coils: Vec<(i64, f64, f64)>,
+    r_fault_ohm: f64,
+    x_fault_ohm: f64,
+    tolerance: f64,
+    max_iterations: usize,
+) -> PyResult<Bound<'py, PyDict>> {
+    use perunit::compile::fault_study::{Coil, StudyOptions, StudyValues, compile_study};
+    use perunit::compile::short_circuit::Fault;
+    use perunit::numeric::FaultType;
+    use perunit::solve::sequence::{SequenceError, SequenceOptions, solve_sequence_faults};
+
+    let kind = match fault {
+        "3ph" => FaultType::ThreePhase,
+        "2ph" => FaultType::LineToLine,
+        "2phg" => FaultType::LineToLineToEarth,
+        "1ph" => FaultType::LineToEarth,
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "unknown kind of fault {other:?}"
+            )));
+        }
+    };
+    let net = network_from(tables, f_hz, sn_mva)?;
+    let options = StudyOptions {
+        fault: Fault {
+            maximum,
+            lv_tolerance_percent: lv_tol_percent,
+            correct_transformers_at_minimum: correct_transformers,
+        },
+        voltage_factor,
+        correct_transformers,
+        loads,
+        shunts,
+        converters: converters
+            .iter()
+            .map(|(label, spec)| Ok((*label, converter_model(spec)?)))
+            .collect::<PyResult<_>>()?,
+        default_converter: default_converter
+            .as_ref()
+            .map(converter_model)
+            .transpose()?,
+        earth_capacitance_nf,
+        coils: coils
+            .iter()
+            .map(|&(label, detuning, damping)| (label, Coil { detuning, damping }))
+            .collect(),
+        to_earth: matches!(kind, FaultType::LineToEarth | FaultType::LineToLineToEarth),
+    };
+    let solve_options = SequenceOptions {
+        tolerance,
+        max_iterations,
+    };
+    enum Failure {
+        Compile(CompileError),
+        Solve(SequenceError),
+    }
+    let outcome = py.detach(|| {
+        let study = compile_study(&net, &options).map_err(Failure::Compile)?;
+        let rows = study.rows_of(&buses);
+        let faults = study.faults(&rows, kind, r_fault_ohm, x_fault_ohm);
+        let solutions = solve_sequence_faults::<DefaultLu>(&study.problem, &faults, &solve_options)
+            .map_err(Failure::Solve)?;
+        let at_row = |row: usize| {
+            let k = rows.binary_search(&row).ok()?;
+            let solution = &solutions[k];
+            Some(StudyValues {
+                voltages: &solution.voltages,
+                fault_currents: solution.fault_currents,
+                converter_currents: &solution.converter_currents,
+                limited: &solution.limited,
+                converged: solution.converged,
+                iterations: solution.iterations,
+                residual: solution.residual,
+            })
+        };
+        let mut tables = study.results(&net, &buses, &at_row);
+        tables.extend(study.earth_results(&net));
+        Ok(tables)
+    });
+    let tables = match outcome {
+        Ok(tables) => tables,
+        Err(Failure::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
+        Err(Failure::Solve(err)) => return Err(SolverError::new_err(err.to_string())),
+    };
+    written_tables(py, &tables)
 }
 
 /// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, enforce_q_lims, algorithm)
@@ -707,5 +869,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(run_network, module)?)?;
     module.add_function(wrap_pyfunction!(run_dc, module)?)?;
     module.add_function(wrap_pyfunction!(run_short_circuit, module)?)?;
+    module.add_function(wrap_pyfunction!(run_fault_study, module)?)?;
     Ok(())
 }
