@@ -13,6 +13,9 @@ from .topology import Contingency
 TOPOLOGIES = ("T1", "T2", "T3", "T4")
 TOPOLOGY_DIR = Path("projects/tr4/topology-study/topologies")
 SECTIONS_FILE = Path("projects/tr4/out/tr4_element_P.csv")
+START_SECTIONS_FILE = Path("projects/tr4/out/tr4_motor_start.csv")
+WEIGHTS_FILE = Path("projects/tr4/out/tr4_sections.csv")
+_START_META = ("base_section", "motor_started", "motor_P_after_MW", "balanced_by")
 _SECTION_META = ("section_id", "kind", "group", "t_start_h", "dt_h", "state", "hour_used", "operation_state")
 
 
@@ -60,6 +63,20 @@ def read_sections(path: str | Path) -> list[Section]:
     if len({s.id for s in sections}) != len(sections):
         raise ValueError(f"{path}: section IDs repeat")
     return sections
+
+
+def read_start_sections(path: str | Path) -> list[tuple[Section, str]]:
+    """The states before a motor start, each with the motor that starts (framework 4.4)."""
+    out = []
+    for row in _rows(path):
+        dispatch = {k: float(v) for k, v in row.items() if k not in _SECTION_META and k not in _START_META}
+        out.append((Section(row["section_id"], row["state"], row["kind"], dispatch), row["motor_started"]))
+    return out
+
+
+def read_weights(path: str | Path) -> dict[str, float]:
+    """Hours of the year each section stands for (``weight_h``); 0 for an extreme section."""
+    return {row["section_id"]: float(row["weight_h"]) for row in _rows(path)}
 
 
 def read_modes(path: str | Path, pcc_switches: Mapping[str, str], *, legal_only: bool = False) -> list[Mode]:

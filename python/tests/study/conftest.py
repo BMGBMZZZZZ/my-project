@@ -56,6 +56,13 @@ def kernel(cases_root: Path) -> Kernel:
 
 @pytest.fixture()
 def cfg() -> dict:
+    """The configuration without controls: the baseline of E2."""
+    return config_module.without_controls(config_module.load())
+
+
+@pytest.fixture()
+def cfg_controls() -> dict:
+    """The configuration as packaged, with the controls of E3."""
     return config_module.load()
 
 

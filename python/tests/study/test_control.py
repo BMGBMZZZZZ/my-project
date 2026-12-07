@@ -1,0 +1,174 @@
+"""The control loops: capacitors, tap changers, and the hand-worked cases of framework 10."""
+
+from __future__ import annotations
+
+import math
+
+import pytest
+
+import mini
+from perunit_study.control import pcc_reactive_limit, solve_with_controls, tap_groups
+from perunit_study.model import NetworkModel
+from perunit_study.solve import solve
+from perunit_study.topology import Contingency
+
+ONE_SIDE = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}  # each main transformer on its own
+
+
+@pytest.fixture()
+def network(cfg_controls):
+    return NetworkModel(mini.mini_model(), cfg_controls)
+
+
+def test_without_controls_nothing_moves(cfg, kernel):
+    network = NetworkModel(mini.mini_model(), cfg)
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg)
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -20.0}, config=cfg, kernel=kernel)
+    plain, _ = solve(network, state, {"LOAD_I_IMPORTANT": -20.0}, config=cfg, kernel=kernel)
+    assert result.bus_vm_pu == plain.bus_vm_pu and (log.rounds, log.solves) == (0, 1)
+    assert out.taps == state.taps and out.capacitors == state.capacitors
+
+
+def test_tap_changer_by_hand(network, cfg_controls, kernel):
+    """One transformer, one load of 10 + j4 MVA behind a slack at 1.0 p.u.
+
+    At the rated position the 10 kV voltage is 0.985382 p.u. (the case of
+    the E2 tests): 1.46 % low, outside the dead band of 1.25 %. One step
+    down on the high-voltage side makes the ratio 0.975, which is a source
+    of 1/0.975 p.u. behind the same impedance:
+    u^2 + (2 (P r + Q x) - E^2) u + |S|^2 |z|^2 = 0 with u = V^2 gives
+    1.011421 p.u., inside the band. One step, and the changer rests.
+    """
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+
+    r, x = 0.5 / 100 * 4, math.sqrt(7.5**2 - 0.5**2) / 100 * 4
+    p, q, e = 0.10, 0.04, 1 / 0.975
+    a = e * e - 2 * (p * r + q * x)
+    v = math.sqrt((a + math.sqrt(a * a - 4 * (p * p + q * q) * (r * r + x * x))) / 2)
+    assert v == pytest.approx(1.011421, abs=1e-6)  # the number worked out on paper
+    assert result.bus_vm_pu["BUS_LOAD_10_I"] == pytest.approx(v, abs=1e-9)
+    assert log.before.bus_vm_pu["BUS_LOAD_10_I"] == pytest.approx(0.985382, abs=1e-6)  # the voltage before the controls (framework 5.2)
+    assert (out.taps["TR_MAIN_I"], out.taps["TR_MAIN_II"]) == (-1, 0)  # the unloaded transformer sits at 1.0 p.u. and stays
+    assert (log.tap_changes, log.capacitor_changes, log.converged) == (1, 0, True)
+    assert out.taps["TR_BESS_A"] == 0  # transformers without a changer never move
+
+
+def test_inside_the_dead_band_the_changer_rests(network, cfg_controls, kernel):
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    _, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -5.0}, config=cfg_controls, kernel=kernel)
+    assert out.taps["TR_MAIN_I"] == 0 and log.tap_changes == 0
+
+
+def test_the_changer_stops_at_its_last_position(network, cfg_controls, kernel):
+    cfg_controls["tap_control"]["target_vm_pu"] = 1.2  # out of reach
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    _, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert out.taps["TR_MAIN_I"] == -3 and out.taps["TR_MAIN_II"] == -3
+
+
+def test_transformers_in_parallel_step_together(network, cfg_controls, kernel):
+    cfg_controls["capacitor_control"]["grid_connected"] = "none"
+    state = network.initial_state({**mini.ALL_TIES, **mini.MINE}, config=cfg_controls)
+    dispatch = {"LOAD_I_IMPORTANT": -22.0, "LOAD_II_IMPORTANT": -4.0}
+    result, out, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
+    assert tap_groups(network, result, cfg_controls) == [["TR_MAIN_I", "TR_MAIN_II"]]
+    assert out.taps["TR_MAIN_I"] == out.taps["TR_MAIN_II"] == -1
+    assert abs(result.bus_vm_pu["BUS_LOAD_10_I"] - 1.0) <= 0.0125
+    # equal positions, equal transformers: no circulating current, the load is shared evenly
+    assert result.trafo_loading_percent["TR_MAIN_I"] == pytest.approx(result.trafo_loading_percent["TR_MAIN_II"], abs=1e-6)
+
+
+def test_the_changer_is_blocked_while_a_generator_forms_the_10kv(network, cfg_controls, kernel):
+    cfg_controls["station_separation"]["enabled"] = False  # keep the transformer in, so that there is something to block
+    state = network.initial_state({**mini.SPLIT, **mini.ISLAND}, config=cfg_controls)
+    event = Contingency("O", "元件N-1", outages=frozenset({"LINE_STATION_I"}))
+    result, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0, "LOAD_II_IMPORTANT": -10.0}, event, config=cfg_controls, kernel=kernel)
+    island = result.topology.island_of("BUS_LOAD_10_I")
+    assert island.reference == ("generator", "GEN_A")
+    assert tap_groups(network, result, cfg_controls) == [["TR_MAIN_II"]]  # only the side a converter forms
+    assert out.taps["TR_MAIN_I"] == 0
+
+
+def test_capacitor_grid_connected_by_hand(network, cfg_controls, kernel):
+    """Power factor target 0.95: Q may be up to P tan(acos 0.95) = 0.3287 P.
+
+    Load 20 + j8 MVA: 9.48 Mvar are drawn at the PCC against 6.61 allowed, so
+    the 5 Mvar step goes in; 4.08 Mvar remain, which is within the target.
+    Load 10 + j4 MVA: 4.36 Mvar against 3.29 allowed, but the step would
+    send about 0.7 Mvar back to the grid, so it is not taken.
+    """
+    cfg_controls["tap_control"]["transformers"] = []  # the capacitor rule on its own
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    assert pcc_reactive_limit(20.0, cfg_controls) == pytest.approx(20.0 * math.tan(math.acos(0.95))) == pytest.approx(6.5737, abs=1e-4)
+
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -20.0}, config=cfg_controls, kernel=kernel)
+    p0, q0 = log.before.grid_pq["GRID_35_MINE"]
+    p1, q1 = result.grid_pq["GRID_35_MINE"]
+    assert q0 > pcc_reactive_limit(p0, cfg_controls) and out.capacitors["CAP_LOAD_I"] is True and log.capacitor_changes == 1
+    assert 0.0 <= q1 <= pcc_reactive_limit(p1, cfg_controls)
+    # the step is 5 Mvar at rated voltage; it gives V^2 times that, and the reactive loss of the transformer falls with the current
+    v = result.bus_vm_pu["BUS_LOAD_10_I"]
+    x = math.sqrt(7.5**2 - 0.5**2) / 100 * 4
+    loss = lambda p, q, vm: 100 * (p * p + q * q) / 1e4 / (vm * vm) * x  # noqa: E731
+    assert q1 == pytest.approx(8.0 - 5.0 * v * v + loss(20.0, 8.0 - 5.0 * v * v, v), abs=1e-6)
+
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    p, q = result.grid_pq["GRID_35_MINE"]
+    assert q > pcc_reactive_limit(p, cfg_controls) and out.capacitors["CAP_LOAD_I"] is False and log.capacitor_changes == 0
+    assert log.solves == 2  # the start and the trial with the step in, which was dropped
+
+
+def test_a_capacitor_that_sends_reactive_power_back_is_switched_out(network, cfg_controls, kernel):
+    cfg_controls["tap_control"]["transformers"] = []
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    state = type(state)(state.taps, {"CAP_LOAD_I": True}, state.switches)
+    result, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -5.0}, config=cfg_controls, kernel=kernel)
+    assert out.capacitors["CAP_LOAD_I"] is False and result.grid_pq["GRID_35_MINE"][1] > 0.0
+
+
+def test_capacitor_enumeration_off_grid_by_hand(network, cfg_controls, kernel):
+    """Off grid every combination is solved; with one capacitor there are two.
+
+    Load 10 + j4 MVA: without the step the storage converters give
+    2.10 + 2.63 = 4.73 Mvar, with it |-0.44| + 0.08 = 0.52 Mvar. Both keep
+    the voltages in band, so the step goes in. Load 1 + j0.4 MVA: 0.41 Mvar
+    without, about 4.6 Mvar absorbed with it: it stays out.
+    """
+    state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+
+    def bess_q(result):
+        return sum(abs(q) for s, (_, q) in result.source_pq.items() if s.startswith("BESS"))
+
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert out.capacitors["CAP_LOAD_I"] is True and log.capacitor_changes == 1
+    assert bess_q(log.before) == pytest.approx(4.728, abs=1e-3) and bess_q(result) == pytest.approx(0.519, abs=1e-3)
+    assert log.solves == 2 and log.converged  # the start and the one other combination; an enumeration is not repeated
+
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -1.0}, config=cfg_controls, kernel=kernel)
+    assert out.capacitors["CAP_LOAD_I"] is False and bess_q(result) == pytest.approx(0.407, abs=1e-3)
+
+
+def test_a_combination_outside_the_voltage_band_is_not_taken(network, cfg_controls, kernel):
+    state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+    cfg_controls["tap_control"]["transformers"] = []
+    free, out_free, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert out_free.capacitors["CAP_LOAD_I"] is True
+    # forbid any voltage above what the combination with the step in reaches: the other one is taken, whatever it costs
+    v_in = max(v for b, v in free.bus_vm_pu.items() if network.vn_kv[b] in (35.0, 10.0))
+    for level in ("35", "10"):
+        cfg_controls["voltage"]["normal"][level]["upper"] = v_in - 1.0 - 1e-6
+    _, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert out.capacitors["CAP_LOAD_I"] is False
+
+
+def test_other_storage_converters_are_held_at_their_reactive_limit(network, cfg_controls, kernel):
+    for item in network.data["converters"]:
+        if item["id"] == "BESS_C":
+            item["q_max_mvar_source"] = 1.0
+    cfg_controls["capacitor_control"]["island"] = "none"
+    state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+    result, _, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert result.source_pq["BESS_C"][1] == pytest.approx(1.0, abs=1e-6)  # 2.6 Mvar wanted, 1.0 allowed
+    assert result.bus_vm_pu["BUS_BESS_C_LV"] < 1.0  # at the limit it no longer holds its voltage
+    assert result.bus_vm_pu["BUS_BESS_A_LV"] == pytest.approx(1.0, abs=1e-12)  # the balancing converter does

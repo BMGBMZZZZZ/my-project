@@ -1,23 +1,28 @@
 {
  "config": {
-  "sha256": "c87f1fdab9a4f4eef604343393fe3b795fe3fcdba87df7408bf8e32e50c21a0e",
+  "sha256": "183f0b49ed69fb3ad0131bdd739014f903e525c46894d1d6919dcae1603a74bc",
   "values": {
    "binding_order": [
     "interlock",
     "power_flow",
     "supply",
-    "grounding"
+    "grounding",
+    "short_circuit"
    ],
    "capacitor_control": {
     "grid_connected": "pcc_power_factor",
+    "grid_connected_order": "lowest_bus_voltage_first",
     "island": "enumerate_min_abs_bess_q",
-    "stage": "reserved"
+    "island_no_feasible_combination": "largest_voltage_margin"
+   },
+   "controls": {
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
+    "enabled": true,
+    "island_bess": "pv_with_q_limits",
+    "max_rounds": 10
    },
    "converter_short_circuit": {
-    "current_multiple_pu": {
-     "bess": 1.5,
-     "pv": 1.2
-    },
+    "current_multiple_pu": "network_sc_reference",
     "duration_s": 0.2,
     "include_in_min_current": true,
     "min_voltage_pu": {
@@ -25,9 +30,17 @@
      "pv": 0.9
     },
     "negative_sequence_injection": false,
-    "stage": "reserved"
+    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数"
    },
-   "description": "研究层配置：判据阈值、求解规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。stage 为 reserved 的键本阶段只读入，不参与计算。",
+   "cover": {
+    "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
+    "island_mode_when_grid_available": "allowed",
+    "margin": "mean_of_best_margin_per_covered_scenario",
+    "switch_count": "sum_of_differences_to_mode_1",
+    "switching_sequence": "open_before_close",
+    "weights": "weight_h"
+   },
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
    "e1": {
     "published_vm_tol_pu": 1e-06,
     "va_tol_degree": 0.0001,
@@ -65,8 +78,18 @@
     "line_max_percent": 100.0,
     "trafo_max_percent": 100.0
    },
+   "motor_start": {
+    "basis": "框架正文 6.5、4.4",
+    "converter_current_limit": "network_sc_reference",
+    "current_multiple": "lrc_pu",
+    "events": [
+     "NONE"
+    ],
+    "over_limit": "needs_transient_review",
+    "power_factor": 0.2
+   },
    "pcc_power_factor_min": {
-    "stage": "reserved",
+    "allow_reverse_reactive_power": false,
     "value": 0.95
    },
    "scenario": {
@@ -82,12 +105,20 @@
     "mode_columns": "all_combinations"
    },
    "short_circuit": {
-    "basis": "assumed_pending_equipment_data",
+    "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
+    "case": "max",
+    "converter_only_island": "not_evaluated_needs_k4",
     "ik_max_ka": {
      "10": 31.5,
      "35": 31.5
     },
-    "stage": "reserved"
+    "sources": {
+     "converters": "all_in_service",
+     "generators_grid_connected": "out",
+     "generators_island": "all_in_service",
+     "grid": "s_sc_max_mva",
+     "motors": "all_in_service"
+    }
    },
    "solve": {
     "capacitors_in_service": false,
@@ -138,9 +169,12 @@
    "tap_control": {
     "block_when_10kv_formed_by_generator": true,
     "controlled": "lv_bus_voltage",
-    "stage": "reserved",
+    "deadband_pu": 0.0125,
+    "parallel": "synchronous",
+    "side": "hv",
     "step_percent": 2.5,
     "steps_each_side": 3,
+    "target_vm_pu": 1.0,
     "transformers": [
      "TR_MAIN_I",
      "TR_MAIN_II"
@@ -170,7 +204,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.3-E2c",
+   "version": "1.3-E4",
    "voltage": {
     "basis": "框架正文 5.1、5.3",
     "judged_levels_kv": [
@@ -180,8 +214,7 @@
     "motor_start": {
      "10": {
       "lower": -0.15
-     },
-     "stage": "reserved"
+     }
     },
     "normal": {
      "10": {

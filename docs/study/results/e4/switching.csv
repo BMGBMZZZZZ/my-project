@@ -1,0 +1,5 @@
+from,to,sequence,switches,transient_check
+T4-M03,T4-M15,合 SW_TIE_NEW_35,1,待校核
+T4-M03,T4-M16,合 SW_PCC_MINE_35 → 合 SW_TIE_LOAD_10 → 合 SW_TIE_NEW_35,3,待校核
+T4-M03,T4-M17,合 SW_PCC_NEW_35 → 合 SW_TIE_LOAD_10 → 合 SW_TIE_NEW_35,3,待校核
+T4-M03,T4-M19,合 SW_PCC_MINE_35 → 合 SW_TIE_LOAD_35 → 合 SW_TIE_NEW_35,3,待校核

@@ -69,7 +69,8 @@ published TR4 sections) found no such gap.
   side keeps its own kind of evidence: conformance for the kernel, hand
   calculations and comparison runs for the study.
 - Batch loops and control loops are written in Python first (framework 9.1).
-  One solve takes about 5 ms; the 50 000 cases of E2 take minutes. A batch
+  One solve takes about 5 ms; the 50 000 cases of E2 take minutes, the
+  600 000 power flows of E3 under half an hour on four cores. A batch
   layer in Rust (the M3 that ADR-0008 left unstarted) is not needed yet.
 - Shipping the package in the same wheel lets `cargo xtask python` test it
   against the built wheel with no new step and no change to any crate.
@@ -95,5 +96,10 @@ published TR4 sections) found no such gap.
   the study layer builds once per set of balancing converters and rewrites
   tables after that. A test compares the rewritten network with a freshly
   built one; that test is what keeps the shortcut honest.
-- Delivered: E1 and E2. Declared and refused by name
-  (`perunit_study.interfaces`): E3 to E6 and K1 to K4 of the framework.
+- Delivered: E1 to E4. The controls of E3 (tap changers, capacitors) are an
+  outer loop in the study layer around the unchanged solve function; the
+  kernel still solves one power flow per call. Declared and refused by name
+  (`perunit_study.interfaces`): E5, E6 and K1 to K4 of the framework. The
+  short circuit of an island fed by converters alone (framework 7.2) is the
+  first thing the study needs that the kernel lacks; it is left unevaluated
+  and recorded, not worked around.

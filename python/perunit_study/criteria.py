@@ -25,6 +25,7 @@ class Case:
     result: Result
     config: Mapping[str, Any]
     voltage_tier: str = "normal"  # a key of config["voltage"]
+    short_circuit: Any = None  # the Ik max of the mode after the event (perunit_study.sc.ShortCircuit), if scanned
 
 
 Criterion = Callable[[Case], Verdict]
@@ -145,7 +146,15 @@ def voltage(case: Case) -> Verdict:
     return Verdict("voltage", margin >= 0.0, margin, f"{case.voltage_tier}: {who}")
 
 
+def short_circuit(case: Case) -> Verdict:
+    """Ik max of the mode after the event against the rated current of the level."""
+    from . import sc
+
+    return sc.verdict(case.network, case.short_circuit, case.config)
+
+
 E2_CRITERIA: Sequence[Criterion] = (interlock, power_flow, supply, grounding, source_capacity, line_loading, trafo_loading, voltage)
+E3_CRITERIA: Sequence[Criterion] = (*E2_CRITERIA, short_circuit)
 
 
 def judge(case: Case, criteria: Sequence[Criterion] = E2_CRITERIA) -> list[Verdict]:

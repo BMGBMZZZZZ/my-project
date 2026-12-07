@@ -22,8 +22,8 @@ class Kernel:
 
     ``realise`` is ``build_network`` plus branch outages, with a cache: the
     builder takes most of a second, so a network is built once per set of
-    balancing converters and its tables are rewritten for every case after
-    that. A test holds the rewritten network against a freshly built one.
+    balancing and voltage-holding converters and its tables are rewritten
+    for every case after that. A test holds the rewritten network against a freshly built one.
     """
 
     def __init__(self, builder_path: str | Path, *, cache: bool = True) -> None:
@@ -35,6 +35,7 @@ class Kernel:
         self._builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self._builder)
         self._cache: dict[tuple, Any] | None = {} if cache else None
+        self._last: dict[tuple, tuple] = {}  # what the cached network was last rewritten for
 
     @classmethod
     def from_cases(cls, cases_root: str | Path, **kwargs: Any) -> "Kernel":
@@ -42,7 +43,9 @@ class Kernel:
 
     # --- entry 1: build -------------------------------------------------
     def build_network(self, model: Mapping[str, Any], scenario: Mapping[str, Any], out_of_service: Iterable[str] = ()) -> Any:
-        net = self._builder.build_network(model, dict(scenario))
+        net = self._builder.build_network(model, _for_builder(scenario))
+        _extend(net, model)
+        _apply(net, scenario)
         _set_branches(net, out_of_service)
         return net
 
@@ -51,25 +54,32 @@ class Kernel:
             return self.build_network(model, scenario, out_of_service)
         sources = scenario.get("sources", {})
         converters = {c["id"] for c in model["converters"]}
-        if any(s["mode"] == "pv" for cid, s in sources.items() if cid in converters):
-            return self.build_network(model, scenario, out_of_service)
         slack = frozenset(cid for cid, s in sources.items() if cid in converters and s["mode"] == "slack")
-        key = (id(model), slack)
+        pv = frozenset(cid for cid, s in sources.items() if cid in converters and s["mode"] == "pv")
+        key = (id(model), slack, pv)
         if key not in self._cache:
-            self._cache[key] = self._builder.build_network(model, _template(model, slack))
+            net = self._builder.build_network(model, _template(model, slack, pv))
+            _extend(net, model)
+            self._cache[key] = net
         net = self._cache[key]
-        _rewrite(net, model, scenario, out_of_service)
+        core = (scenario.get("switches"), scenario.get("sources"), scenario.get("loads"), scenario.get("motors"), frozenset(out_of_service))
+        if self._last.get(key) == core:
+            _set_capacitors(net, model, scenario)  # a control step: only capacitors and taps differ
+        else:
+            _rewrite(net, model, scenario, out_of_service)
+            self._last[key] = core
+        _apply(net, scenario)
         return net
 
     # --- entry 2: power flow --------------------------------------------
-    def run_power_flow(self, net: Any, *, init: str = "dc", algorithm: str = "nr", max_iteration: int | str = "auto", tolerance_mva: float = 1e-8) -> bool:
+    def run_power_flow(self, net: Any, *, init: str = "dc", algorithm: str = "nr", max_iteration: int | str = "auto", tolerance_mva: float = 1e-8, enforce_q_lims: bool = False) -> bool:
         """Solve with perunit; ``False`` if there is no solution to be had."""
         import perunit
 
         try:
             perunit.runpp(
                 net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva,
-                negative_i0="pandapower", voltage_dependent_loads="pandapower",
+                negative_i0="pandapower", voltage_dependent_loads="per_load", enforce_q_lims=enforce_q_lims,
             )
         except perunit.SolverError:
             return False
@@ -77,22 +87,98 @@ class Kernel:
 
     # --- entry 3: short circuit -----------------------------------------
     def short_circuit(self, net: Any, **options: Any) -> None:
-        """Three-phase short-circuit currents by perunit (``perunit.calc_sc``).
+        """Three-phase short-circuit currents by perunit (``perunit.calc_sc``), IEC 60909-0:2016.
 
-        The entry exists so that E3 has its place; no stage delivered so far
-        calls it.
+        Writes ``net.res_bus_sc``. Converters in the ``sgen`` table are
+        current sources of ``k`` times their rated current.
         """
         import perunit
 
         perunit.calc_sc(net, **options)
 
 
-def _template(model: Mapping[str, Any], slack: frozenset[str]) -> dict[str, Any]:
+BUILDER_KEYS = ("switches", "sources", "loads", "motors", "capacitors")
+
+
+def _for_builder(scenario: Mapping[str, Any]) -> dict[str, Any]:
+    """The part of a scenario the builder script knows."""
+    return {k: scenario[k] for k in BUILDER_KEYS if k in scenario}
+
+
+def _extend(net: Any, model: Mapping[str, Any]) -> None:
+    """What the builder leaves out and later stages need, added once per built network.
+
+    A constant-impedance load per motor, out of service, that stands for the
+    locked rotor during a start (framework 6.5); and the columns the
+    short-circuit calculation reads: rated power factor of the generators,
+    rated efficiency and power factor of the motors, the current multiple
+    ``k`` of the converters. All values are those of the network file.
+    """
+    import pandapower as pp
+
+    meta = net.tr4_metadata
+    where = meta["equipment_indices"]
+    starts = {}
+    for item in model["motors"]:
+        bus = int(net.motor.at[where[item["id"]][1], "bus"])
+        starts[item["id"]] = int(pp.create_load(
+            net, bus, p_mw=0.0, q_mvar=0.0, const_z_p_percent=100.0, const_z_q_percent=100.0,
+            name=f"START_{item['id']}", in_service=False,
+        ))
+        net.motor.at[where[item["id"]][1], "efficiency_n_percent"] = float(item["efficiency_percent"])
+        net.motor.at[where[item["id"]][1], "cos_phi_n"] = float(item["cos_phi"])
+    meta["start_indices"] = starts
+    for item in model["generators"]:
+        net.gen.at[where[item["id"]][1], "cos_phi"] = float(item["cos_phi"])
+    for item in model["converters"]:
+        table, index = where[item["id"]]
+        if table == "sgen":
+            net.sgen.at[index, "k"] = float(item["sc_reference"]["current_multiple_pu"])
+
+
+def _apply(net: Any, scenario: Mapping[str, Any]) -> None:
+    """The parts of a scenario the builder does not know: taps, reactive limits, a starting motor."""
+    meta = net.tr4_metadata
+    where = meta["equipment_indices"]
+    changer = scenario.get("tap_changer")
+    if changer is not None:
+        for trafo, position in scenario.get("taps", {}).items():
+            index = where[trafo][1]
+            controlled = trafo in changer["transformers"]
+            if not controlled and position != 0:
+                raise ValueError(f"{trafo} has no tap changer; its position cannot be {position}")
+            if controlled:
+                net.trafo.at[index, "tap_side"] = changer["side"]
+                net.trafo.at[index, "tap_neutral"] = 0
+                net.trafo.at[index, "tap_min"] = -int(changer["steps_each_side"])
+                net.trafo.at[index, "tap_max"] = int(changer["steps_each_side"])
+                net.trafo.at[index, "tap_step_percent"] = float(changer["step_percent"])
+                net.trafo.at[index, "tap_pos"] = int(position)
+                net.trafo.at[index, "tap_changer_type"] = "Ratio"
+    limits = scenario.get("q_limits", {})
+    for asset, (table, index) in where.items():
+        if table == "gen":
+            low, high = limits.get(asset, (float("nan"), float("nan")))
+            net.gen.at[index, "min_q_mvar"] = low
+            net.gen.at[index, "max_q_mvar"] = high
+    for motor, index in meta["start_indices"].items():
+        p, q = scenario.get("motor_starts", {}).get(motor, (None, None))
+        net.load.at[index, "in_service"] = p is not None
+        net.load.at[index, "p_mw"] = float(p or 0.0)
+        net.load.at[index, "q_mvar"] = float(q or 0.0)
+
+
+def _template(model: Mapping[str, Any], slack: frozenset[str], pv: frozenset[str] = frozenset()) -> dict[str, Any]:
     """A scenario with every element present and in the table it will stay in."""
     pcc = {g["switch_id"] for g in model.get("external_grids", [])}
     sources: dict[str, dict[str, Any]] = {g["id"]: {"mode": "pv", "p_mw": 0.0, "vm_pu": 1.0} for g in model["generators"]}
     for c in model["converters"]:
-        sources[c["id"]] = {"mode": "slack", "vm_pu": 1.0} if c["id"] in slack else {"mode": "pq", "p_mw": 0.0, "q_mvar": 0.0}
+        if c["id"] in slack:
+            sources[c["id"]] = {"mode": "slack", "vm_pu": 1.0}
+        elif c["id"] in pv:
+            sources[c["id"]] = {"mode": "pv", "p_mw": 0.0, "vm_pu": 1.0}
+        else:
+            sources[c["id"]] = {"mode": "pq", "p_mw": 0.0, "q_mvar": 0.0}
     return {
         "switches": {s["id"]: s["id"] not in pcc for s in model["switches"]},
         "sources": sources,
@@ -144,6 +230,11 @@ def _rewrite(net: Any, model: Mapping[str, Any], scenario: Mapping[str, Any], ou
         index = where[item["id"]][1]
         net.motor.at[index, "in_service"] = bool(setting["in_service"])
         net.motor.at[index, "loading_percent"] = float(setting.get("loading_percent", 100.0))
+    _set_capacitors(net, model, scenario)
+    _set_branches(net, out_of_service)
+
+
+def _set_capacitors(net: Any, model: Mapping[str, Any], scenario: Mapping[str, Any]) -> None:
+    where = net.tr4_metadata["equipment_indices"]
     for item in model["capacitors"]:
         net.shunt.at[where[item["id"]][1], "in_service"] = bool(scenario.get("capacitors", {}).get(item["id"], False))
-    _set_branches(net, out_of_service)

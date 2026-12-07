@@ -5,7 +5,6 @@ from __future__ import annotations
 import pytest
 
 import mini
-from perunit_study import interfaces
 from perunit_study.solve import solve
 from perunit_study.state import State
 from perunit_study.topology import Contingency
@@ -44,7 +43,8 @@ def test_scenario_follows_the_rules_of_the_stage(model, cfg):
     assert scenario["motors"]["MOTOR_I"]["loading_percent"] == pytest.approx(100 * 1.5 / (2.5 / 0.91))
     assert scenario["capacitors"] == {"CAP_LOAD_I": False}
     assert set(scenario["switches"]) == set(model.switch_items)  # pseudo switches are not the builder's
-    assert kernel.options == cfg["solve"]["power_flow"]
+    assert kernel.options == {**cfg["solve"]["power_flow"], "enforce_q_lims": False}
+    assert scenario["taps"] == state.taps and scenario["q_limits"] == {} and scenario["motor_starts"] == {}
     # the output state: switch positions after the automatic actions, taps and capacitors as they went in
     assert state_out.switches["SW_ZIG_I"] and not state_out.switches["SW_ZIG_II"]
     assert not state.switches["SW_ZIG_I"] and state.switches["SW_ZIG_II"]
@@ -77,12 +77,43 @@ def test_no_power_flow_where_an_interlock_is_violated(model, cfg):
     assert not result.solved and kernel.built == [] and result.topology.violations
 
 
-def test_taps_and_capacitor_steps_are_inputs_this_stage_refuses_to_move(model, cfg):
+def test_taps_and_capacitor_steps_go_to_the_kernel_as_the_state_says(model, cfg):
+    kernel = FakeKernel(converged=False)
     state = model.initial_state({**mini.ALL_TIES, **mini.MINE}, config=cfg)
-    with pytest.raises(interfaces.NotInThisStage, match="oltc"):
-        solve(model, State({**state.taps, "TR_MAIN_I": 1}, state.capacitors, state.switches), DISPATCH, config=cfg, kernel=FakeKernel())
-    with pytest.raises(interfaces.NotInThisStage, match="capacitor_switching"):
-        solve(model, State(state.taps, {"CAP_LOAD_I": True}, state.switches), DISPATCH, config=cfg, kernel=FakeKernel())
+    moved = State({**state.taps, "TR_MAIN_I": 1}, {"CAP_LOAD_I": True}, state.switches)
+    _, state_out = solve(model, moved, DISPATCH, config=cfg, kernel=kernel)
+    scenario = kernel.built[0][0]
+    assert scenario["taps"]["TR_MAIN_I"] == 1 and scenario["taps"]["TR_MAIN_II"] == 0
+    assert scenario["tap_changer"] == {"transformers": ["TR_MAIN_I", "TR_MAIN_II"], "side": "hv", "steps_each_side": 3, "step_percent": 2.5}
+    assert scenario["capacitors"] == {"CAP_LOAD_I": True}
+    assert state_out.taps == moved.taps and state_out.capacitors == moved.capacitors  # the solve moves neither
+
+
+def test_with_controls_the_other_storage_converters_of_an_island_hold_their_voltage(model, cfg_controls):
+    kernel = FakeKernel(converged=False)
+    state = model.initial_state({**mini.ALL_TIES, **mini.ISLAND}, config=cfg_controls)
+    solve(model, state, {**DISPATCH, "BESS_C": 0.0}, config=cfg_controls, kernel=kernel)
+    scenario = kernel.built[0][0]
+    assert scenario["sources"]["BESS_A"] == {"mode": "slack", "vm_pu": 1.0}
+    assert scenario["sources"]["BESS_C"] == {"mode": "pv", "p_mw": 0.0, "vm_pu": 1.0}  # in service without active power
+    assert scenario["q_limits"] == {"BESS_C": (pytest.approx(-5.04), pytest.approx(5.04))}  # of the network file
+    assert scenario["sources"]["PV_A"] == {"mode": "pq", "p_mw": 8.0, "q_mvar": 0.0}  # grid following: unity power factor
+    assert kernel.options["enforce_q_lims"] is True
+    # grid connected, every converter runs at unity power factor
+    kernel = FakeKernel(converged=False)
+    solve(model, model.initial_state({**mini.ALL_TIES, **mini.MINE}, config=cfg_controls), DISPATCH, config=cfg_controls, kernel=kernel)
+    assert kernel.built[0][0]["sources"]["BESS_C"] == {"mode": "pq", "p_mw": -3.0, "q_mvar": 0.0} and kernel.built[0][0]["q_limits"] == {}
+
+
+def test_a_starting_motor_becomes_its_locked_rotor_impedance(model, cfg):
+    kernel = FakeKernel(converged=False)
+    state = model.initial_state({**mini.ALL_TIES, **mini.MINE}, config=cfg)
+    solve(model, state, {**DISPATCH, "MOTOR_I": 0.0}, config=cfg, kernel=kernel, motor_start="MOTOR_I")
+    p, q = kernel.built[0][0]["motor_starts"]["MOTOR_I"]
+    s = 6.0 * 2.5 / (0.91 * 0.82)  # six times the rated apparent power
+    assert (p, q) == (pytest.approx(0.2 * s), pytest.approx(s * (1 - 0.04) ** 0.5))
+    with pytest.raises(ValueError, match="cannot start"):
+        solve(model, state, DISPATCH, config=cfg, kernel=FakeKernel(), motor_start="MOTOR_I")
 
 
 def test_a_load_that_generates_is_refused(model, cfg):

@@ -33,7 +33,11 @@ def _switch(i, bus, *, other=None, element=None, closed=True):
 
 
 def _converter(i, kind, bus, sn):
-    return {"id": i, "name": i, "kind": kind, "ac_bus": bus, "sn_mva": sn, "vm_pu_source": 1.0}
+    return {
+        "id": i, "name": i, "kind": kind, "ac_bus": bus, "sn_mva": sn, "vm_pu_source": 1.0,
+        "q_min_mvar_source": -0.2 * sn, "q_max_mvar_source": 0.2 * sn,
+        "sc_reference": {"current_multiple_pu": 1.5 if kind == "bess" else 1.2},
+    }
 
 
 def mini_model() -> dict:
@@ -98,7 +102,7 @@ def mini_model() -> dict:
         ],
         "capacitors": [{"id": "CAP_LOAD_I", "name": "C1", "bus": "BUS_LOAD_10_I", "q_mvar_injected": 5.0, "vn_kv": 10.0}],
         "generators": [
-            {"id": g, "name": g, "bus": bus, "sn_mva": 33.75, "vn_kv": 10.0, "xdss_pu": 0.15, "rdss_pu": 0.0075, "vm_pu_source": 1.0}
+            {"id": g, "name": g, "bus": bus, "sn_mva": 33.75, "vn_kv": 10.0, "cos_phi": 0.8, "xdss_pu": 0.15, "rdss_pu": 0.0075, "vm_pu_source": 1.0}
             for g, bus in (("GEN_A", "BUS_LOAD_10_I"), ("GEN_B", "BUS_LOAD_10_II"))
         ],
         "converters": [

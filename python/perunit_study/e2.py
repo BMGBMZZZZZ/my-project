@@ -29,9 +29,8 @@ from .inputs import (
 from .kernel import BUILDER_RELATIVE, Kernel
 from .matrix import Cell, Matrix, cell_from_verdicts
 from .model import NetworkModel
-from .solve import solve
+from .control import solve_with_controls
 
-CRITERIA = tuple(c.__name__ for c in criteria.E2_CRITERIA)
 MISMATCH = "事故后未再调度"
 MATCH = "匹配"
 
@@ -43,21 +42,29 @@ def voltage_tier(scenario: Scenario, matched: bool, config: Mapping[str, Any]) -
     return "post_contingency" if post else "normal"
 
 
-def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any], judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA):
-    """The judge of E2: solve the case from the initial state, apply the criteria."""
+def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any], judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA, short_circuit: Mapping[tuple[str, str], Any] | None = None):
+    """The judge of a survival matrix: solve the case from the initial state, apply the criteria.
+
+    With ``controls.enabled`` the control loops act before the criteria are
+    applied, and what they did is recorded. ``short_circuit`` is an Ik max
+    scan by (mode ID, event ID), for the short-circuit criterion.
+    """
+    controlled = bool(config["controls"]["enabled"])
+    levels = {float(x) for x in config["voltage"]["judged_levels_kv"]}
+
+    def extremes(vm: Mapping[str, float]) -> tuple[float | None, float | None]:
+        judged_vm = [v for b, v in vm.items() if network.vn_kv[b] in levels and b not in network.grid_buses]
+        return (min(judged_vm), max(judged_vm)) if judged_vm else (None, None)
 
     def judge(scenario: Scenario, mode: Mode) -> Cell:
         matched = dispatch_matches(scenario.section, scenario.availability, config)
         tier = voltage_tier(scenario, matched, config)
         state = network.initial_state(mode.switches, config=config)
-        result, state_out = solve(network, state, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel)
-        verdicts = criteria.judge(criteria.Case(network, result, config, tier), judged)
+        result, state_out, log = solve_with_controls(network, state, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel, voltage_tier=tier)
+        found = None if short_circuit is None else short_circuit[(mode.id, scenario.event.id)]
+        verdicts = criteria.judge(criteria.Case(network, result, config, tier, found), judged)
         topology = result.topology
-        vm = result.bus_vm_pu
-        judged_vm = [
-            v for b, v in vm.items()
-            if network.vn_kv[b] in {float(x) for x in config["voltage"]["judged_levels_kv"]} and b not in network.grid_buses
-        ]
+        low, high = extremes(result.bus_vm_pu)
         record = {
             "voltage_tier": tier,
             "islands": sum(i.energized for i in topology.islands),
@@ -66,8 +73,8 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
             "separated": ";".join(topology.separated),
             "started": ";".join(topology.started),
             "unserved": ";".join(sorted(k for k, on in result.served.items() if not on)),
-            "vm_min_pu": min(judged_vm) if judged_vm else None,
-            "vm_max_pu": max(judged_vm) if judged_vm else None,
+            "vm_min_pu": low,
+            "vm_max_pu": high,
             "line_loading_max_percent": max(result.line_loading_percent.values(), default=None),
             "trafo_loading_max_percent": max((v for t, v in result.trafo_loading_percent.items() if t in config["loading"]["judged_transformers"]), default=None),
             "loss_mw": result.loss_mw,
@@ -75,12 +82,31 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
             "grid_q_mvar": sum(q for _, q in result.grid_pq.values()) if result.grid_pq else None,
             "switches_changed": ";".join(f"{k}={int(v)}" for k, v in sorted(state_out.switches.items()) if state.switches.get(k) != v),
         }
+        if controlled:
+            low0, high0 = extremes(log.before.bus_vm_pu)
+            p, q = record["grid_p_mw"], record["grid_q_mvar"]
+            record.update({
+                "vm_min_before_control_pu": low0,  # framework 5.2: the voltage before the controls act
+                "vm_max_before_control_pu": high0,
+                "capacitors_in": ";".join(sorted(c for c, on in state_out.capacitors.items() if on and c in result.capacitors_available)),
+                "taps": ";".join(f"{t}={state_out.taps[t]}" for t in config["tap_control"]["transformers"] if state_out.taps.get(t)),
+                "control_rounds": log.rounds,
+                "control_solves": log.solves,
+                "control_at_rest": log.converged,
+                "control_notes": ";".join(log.notes),
+                "pcc_power_factor": None if p is None or (p == 0.0 and q == 0.0) else abs(p) / (p * p + q * q) ** 0.5,
+                "ik_max_ka": None if found is None else max(found.ik_ka.values(), default=None),
+            })
         return cell_from_verdicts(verdicts, config["binding_order"], record)
 
     return judge
 
 
-def build_matrix(topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *, sections: Sequence[str] | None = None, kernel: Kernel | None = None) -> Matrix[Scenario, Mode]:
+def build_matrix(
+    topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *,
+    sections: Sequence[str] | None = None, kernel: Kernel | None = None,
+    judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA, short_circuit: Mapping[tuple[str, str], Any] | None = None,
+) -> Matrix[Scenario, Mode]:
     """The survival matrix of one topology, not yet evaluated."""
     base = Path(cases_root) / TOPOLOGY_DIR
     network = NetworkModel(read_json(base / topology / "network.json"), config)
@@ -97,7 +123,7 @@ def build_matrix(topology: str, cases_root: str | Path, sections_root: str | Pat
     return Matrix(
         scenarios(all_sections, availability, events),
         modes,
-        make_judge(network, kernel, config),
+        make_judge(network, kernel, config, judged, short_circuit),
         applies=lambda scenario, mode: mode.pcc in availability[scenario.availability],
         key=lambda item: item.id,
     )
@@ -164,14 +190,16 @@ def write(matrix: Matrix[Scenario, Mode], directory: str | Path, config: Mapping
             matched = dispatch_matches(s.section, s.availability, config)
             out.writerow([s.id, s.section.id, s.availability, s.event.id, MATCH if matched else MISMATCH, int(matrix.row_covered(s)), *[cell_text(matrix.cell(s, m)) for m in matrix.columns]])
     record_keys: list[str] = []
+    names: list[str] = []
     for cell in matrix.cells.values():
         record_keys = list(cell.record)
+        names = [v.criterion for v in cell.verdicts]
         break
     with open(directory / "cells.csv", "w", encoding="utf-8", newline="") as stream:
         out = csv.writer(stream, lineterminator="\n")
         out.writerow(
             ["scenario", "section", "availability", "event", "dispatch", "mode", "pcc", "passed", "binding", "margin", "failed", *record_keys]
-            + [f"{c}_{part}" for c in CRITERIA for part in ("margin", "detail")]
+            + [f"{c}_{part}" for c in names for part in ("margin", "detail")]
         )
         for s in matrix.rows:
             matched = dispatch_matches(s.section, s.availability, config)
@@ -183,7 +211,7 @@ def write(matrix: Matrix[Scenario, Mode], directory: str | Path, config: Mapping
                 out.writerow(
                     [s.id, s.section.id, s.availability, s.event.id, MATCH if matched else MISMATCH, m.id, m.pcc, int(cell.passed), cell.binding or "", _fmt(cell.margin), ";".join(cell.failed)]
                     + [_fmt(cell.record.get(k)) for k in record_keys]
-                    + [x for c in CRITERIA for x in (_fmt(by_name[c].margin), by_name[c].detail if by_name[c].evaluated else f"({by_name[c].detail})")]
+                    + [x for c in names for x in (_fmt(by_name[c].margin), by_name[c].detail if by_name[c].evaluated else f"({by_name[c].detail})")]
                 )
 
 
@@ -204,7 +232,7 @@ def _one(args: tuple) -> tuple[str, dict[str, Any]]:
 
 def run(cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any] | None = None, topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1) -> dict[str, Any]:
     """Evaluate the matrices, write them under ``out`` and return the summary."""
-    config = config_module.load() if config is None else config
+    config = config_module.without_controls(config_module.load() if config is None else dict(config))
     jobs = [(t, str(cases_root), str(sections_root), config, sections, None if out is None else str(out)) for t in topologies]
     if processes > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=min(processes, len(jobs))) as pool:

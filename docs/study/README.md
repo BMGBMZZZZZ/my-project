@@ -9,7 +9,9 @@ TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源
 | --- | --- | --- |
 | E1 | 用 perunit 复算 TR4 已发布的 54 个断面，与 pandapower 3.5.6 逐母线比较 | 完成，结果见 [results/e1.json](results/e1.json) |
 | E2 | 四套拓扑的存活矩阵，不带控制 | 完成，结果见 [results/e2/](results/e2/) |
-| E3–E6、K1–K4 | OLTC、电容器投切、短路扫描、最少方式覆盖、双指标、敏感性、下垂潮流、序网等 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
+| E3 | 带控制重算矩阵（主变 OLTC、电容器投切、离网储能定电压带无功限值），Ik max 扫描 | 完成，结果见 [results/e3/](results/e3/) |
+| E4 | 最少方式覆盖、判据表、双指标与排序、电动机起动校核 | 完成，结果见 [results/e4/](results/e4/)；交付稿 [STEP3.md](STEP3.md)、[STEP4.md](STEP4.md) |
+| E5、E6、K1–K4 | 敏感性重算、下垂潮流、电压稳定裕度、序网与不对称短路、变流器电流源迭代、时序 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
 
 ## 输入
 
@@ -38,7 +40,15 @@ python -m perunit_study e1 --cases <cases 检出目录> --out docs/study/results
 python -m perunit_study e2 --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录> --processes 4
 ```
 
-E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解潮流，其余因闭锁不通过而不解）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
+```bash
+python -m perunit_study e3 --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <E3 输出目录> --processes 4
+```
+
+```bash
+python -m perunit_study e4 --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录>
+```
+
+E4 读 E3 的 `cells.csv`，所以要先在本机跑 E3。E3 四核约 25 min（约 61 万次潮流），E4 约 1 min。E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解潮流，其余因闭锁不通过而不解）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
 
 ## 输出
 
@@ -48,7 +58,26 @@ E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解�
 | `<T>/cells.csv` | 每个格子一行：通过与否、全部不通过的判据、每条判据的裕度和明细、平衡点、最低/最高电压、最大负载率、网损、自动动作后变位的开关。约 20 MB，不入库，可由上面的命令重新生成 |
 | `summary.json` | 各拓扑的规模、通过率、按判据的不通过格子数、按“事故类 × 有无外网”的覆盖情况；输入文件的 SHA-256 和提交号；配置全文快照及其哈希；软件版本。不带时间戳，同样的输入和配置逐字节相同 |
 
-入库的结果在 [results/](results/)：`e1.json`、`e2/summary.json`、`e2/<T>/matrix.csv`。
+E3 在同样三个文件之外多出：
+
+| 文件 | 内容 |
+| --- | --- |
+| `<T>/ik_max.csv` | Ik max 扫描：一行一个“事故 × 方式”，35 kV、10 kV 的最大 Ik″、最严母线、是否超过额定值、未评估的母线数（只有变流器的岛）及其 Σk·In 上界 |
+| `<T>/control_effect.csv` | 控制前后判定不同的格子：前后结论、最低/最高电压、投入的电容器、档位 |
+| `summary.json` | 另含控制统计（动了档位、投了电容器、未静止的格子数）、控制前后对比、短路扫描统计 |
+
+E4：
+
+| 文件 | 内容 |
+| --- | --- |
+| `ranking.csv` | 四套拓扑的五级排序和双指标 |
+| `criteria_table.csv` | 判据表：每个“外网状态 × 事故”用哪个方式、适用于哪些断面、不用基准方式的原因 |
+| `switching.csv` | 基准方式到各覆盖方式的倒闸顺序（先分后合） |
+| `<T>/cover.csv` | 最少方式集合：每个方式的开关位、与基准方式差几个开关、覆盖多少场景 |
+| `<T>/uncovered.csv` | 没有任何方式通过的场景及原因 |
+| `<T>/motor_start.csv` | 电动机起动校核：起动前后 10 kV 电压、档位、电容器、离网时储能电流与限流倍数之比 |
+
+入库的结果在 [results/](results/)：`e1.json`、`e2/`、`e3/`、`e4/` 中除 `cells.csv` 以外的全部文件。
 
 ## 结构
 
@@ -59,7 +88,11 @@ E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解�
 | `topology` | 事故后的连通关系与自动动作：母线故障跳闸、柴发开关跟随出力、负荷站单独成岛、接地变联锁 |
 | `criteria` | 框架 5.1 的判据，每条一个函数，阈值全部读配置 |
 | `kernel` | 调用内核的三个入口：建网、解潮流、算短路。研究层只经这里碰内核 |
-| `e1`、`e2` | 两段交付 |
+| `control` | 框架第 6 节的控制外环：电容器投切、主变档位，求解函数外面再包一层迭代 |
+| `sc` | Ik max 扫描（IEC 60909-0:2016），变流器按电流源 |
+| `cover` | 最少方式覆盖的精确枚举 |
+| `motor` | 电动机起动校核 |
+| `e1`–`e4` | 四段交付 |
 | `inputs`、`config`、`provenance` | 读输入、读配置、记哈希 |
 | `interfaces` | 后续阶段的接口占位 |
 
@@ -69,7 +102,7 @@ E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解�
 cargo xtask python
 ```
 
-研究层的测试在 `python/tests/study/`，随上面这一步一起跑。不依赖外部数据的单元测试直接运行；E1 对拍、E2 小算例（T1、三张断面、528 个格子）、T4 站间线路停运后合两台母联的算例、缓存建网与逐次建网的一致性、手算算例需要两个检出目录：
+研究层的测试在 `python/tests/study/`，随上面这一步一起跑。不依赖外部数据的单元测试直接运行；E1 对拍、E2 小算例（T1、三张断面、528 个格子）、E3 与 E4 的小算例（同样的三张断面）、短路与 pandapower 的对拍、T4 站间线路停运后合两台母联的算例、缓存建网与逐次建网的一致性、手算算例需要两个检出目录：
 
 ```bash
 export PERUNIT_STUDY_CASES=<cases 检出目录> PERUNIT_STUDY_SECTIONS=<typical-operation-section 检出目录>

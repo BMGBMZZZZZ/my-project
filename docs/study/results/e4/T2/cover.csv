@@ -1,0 +1,6 @@
+mode,pcc,legal_before_contingency,switches_from_base,scenarios_covered,SW_PCC_MINE_35,SW_PCC_NEW_35,SW_TIE_LOAD_10,SW_TIE_NEW_35
+T2-M07,MINE,True,0,588,1,0,0,1
+T2-M03,ISLAND,True,2,1632,0,0,0,0
+T2-M08,NEW,True,2,504,0,1,0,1
+T2-M10,MINE,True,1,504,1,0,1,1
+T2-M11,NEW,True,3,420,0,1,1,1

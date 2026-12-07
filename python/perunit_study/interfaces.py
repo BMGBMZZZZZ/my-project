@@ -1,4 +1,4 @@
-"""What the framework plans and this stage does not deliver.
+"""What the framework plans and no stage so far delivers.
 
 Each entry is the agreed place of a later stage (framework 9.2 and 9.4). It
 is declared so that callers and configuration can refer to it, and it
@@ -12,13 +12,6 @@ from typing import Any, Protocol
 from .state import State
 
 PLANNED = {
-    "oltc": ("E3", "on-load tap changing of the main transformers (framework 6.3)"),
-    "capacitor_switching": ("E3", "automatic capacitor switching (framework 6.2)"),
-    "converter_reactive_modes": ("E3", "reactive-power modes of the converters (framework 6.1)"),
-    "short_circuit_scan": ("E3", "Ik max scan, converters as current sources (framework 4.3, 7.1)"),
-    "motor_start": ("E4", "static motor starting (framework 6.5)"),
-    "minimum_mode_cover": ("E4", "smallest set of modes that covers the scenarios (framework 8.1)"),
-    "dual_index": ("E4", "equal-weight coverage and weighted exposure hours (framework 5.4)"),
     "sensitivity_rerun": ("E5", "re-run per assumption (framework 11)"),
     "droop_power_flow": ("E6", "droop power flow off grid (framework 6.1)"),
     "voltage_stability_margin": ("E6", "static voltage stability margin (framework 5.2)"),
@@ -39,11 +32,12 @@ def refuse(name: str) -> NotInThisStage:
 
 
 class Controller(Protocol):
-    """A control loop around the solve (E3): reads a result, proposes a state.
+    """A control loop around the solve: reads a result, proposes a state.
 
     ``step`` returns the state to solve next, or ``None`` once it has nothing
-    to change. The solve function already takes and returns the state such a
-    controller acts on.
+    to change. The loops of :mod:`perunit_study.control` (capacitors, tap
+    changers) are of this kind; a further one, a droop power flow for
+    instance, takes the same place.
     """
 
     def step(self, result: Any, state: State) -> State | None: ...
@@ -58,13 +52,6 @@ def _planned(name: str):
     return entry
 
 
-oltc = _planned("oltc")
-capacitor_switching = _planned("capacitor_switching")
-converter_reactive_modes = _planned("converter_reactive_modes")
-short_circuit_scan = _planned("short_circuit_scan")
-motor_start = _planned("motor_start")
-minimum_mode_cover = _planned("minimum_mode_cover")
-dual_index = _planned("dual_index")
 sensitivity_rerun = _planned("sensitivity_rerun")
 droop_power_flow = _planned("droop_power_flow")
 voltage_stability_margin = _planned("voltage_stability_margin")
