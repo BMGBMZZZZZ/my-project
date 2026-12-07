@@ -24,6 +24,9 @@ classifiers = [
 
 [project.optional-dependencies]
 test = ["pytest>=8", "scipy>=1.11"]
+# What perunit_study needs on top: the network builder of the TR4 cases
+# creates pandapower tables.
+study = ["pandapower==3.5.6"]
 
 [project.urls]
 Repository = "https://github.com/BMGBMZZZZZ/my-project"
@@ -32,6 +35,9 @@ Repository = "https://github.com/BMGBMZZZZZ/my-project"
 module-name = "perunit._native"
 python-source = "."
 include = [{ path = "perunit/py.typed", format = ["sdist", "wheel"] }]
+# The study layer (docs/adr/0009): a package of its own beside the kernel's,
+# shipped in the same wheel. It imports perunit; perunit does not import it.
+python-packages = ["perunit_study"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

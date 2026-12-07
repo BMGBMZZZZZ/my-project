@@ -1,0 +1,218 @@
+"""E2: the survival matrix of each topology, without controls (framework 9.4).
+
+Rows are scenarios (section x grid availability x event), columns are the
+legal modes of the topology, and a cell says whether the mode survives the
+scenario, which criterion decides if it does not, and with what margin.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+from typing import Any, Mapping, Sequence
+
+from . import config as config_module
+from . import criteria, provenance
+from .inputs import (
+    SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, Mode, Scenario, Section, dispatch_matches,
+    read_availability, read_events, read_json, read_modes, read_sections, scenarios,
+)
+from .kernel import BUILDER_RELATIVE, Kernel
+from .matrix import Cell, Matrix, cell_from_verdicts
+from .model import NetworkModel
+from .solve import solve
+
+CRITERIA = tuple(c.__name__ for c in criteria.E2_CRITERIA)
+MISMATCH = "事故后未再调度"
+MATCH = "匹配"
+
+
+def voltage_tier(scenario: Scenario, matched: bool, config: Mapping[str, Any]) -> str:
+    """Which voltage band a scenario is judged by."""
+    when = config["voltage"]["post_contingency_applies_when"]
+    post = ("event_not_none" in when and scenario.event.id != "NONE") or ("dispatch_mismatch" in when and not matched)
+    return "post_contingency" if post else "normal"
+
+
+def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any], judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA):
+    """The judge of E2: solve the case from the initial state, apply the criteria."""
+
+    def judge(scenario: Scenario, mode: Mode) -> Cell:
+        matched = dispatch_matches(scenario.section, scenario.availability, config)
+        tier = voltage_tier(scenario, matched, config)
+        state = network.initial_state(mode.switches, config=config)
+        result, state_out = solve(network, state, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel)
+        verdicts = criteria.judge(criteria.Case(network, result, config, tier), judged)
+        topology = result.topology
+        vm = result.bus_vm_pu
+        judged_vm = [
+            v for b, v in vm.items()
+            if network.vn_kv[b] in {float(x) for x in config["voltage"]["judged_levels_kv"]} and b not in network.grid_buses
+        ]
+        record = {
+            "voltage_tier": tier,
+            "islands": sum(i.energized for i in topology.islands),
+            "references": ";".join(f"{i.reference[1]}" for i in topology.islands if i.reference),
+            "earthing_in_service": ";".join(z for i in topology.islands for z in i.earthing_in_service),
+            "separated": ";".join(topology.separated),
+            "started": ";".join(topology.started),
+            "unserved": ";".join(sorted(k for k, on in result.served.items() if not on)),
+            "vm_min_pu": min(judged_vm) if judged_vm else None,
+            "vm_max_pu": max(judged_vm) if judged_vm else None,
+            "line_loading_max_percent": max(result.line_loading_percent.values(), default=None),
+            "trafo_loading_max_percent": max((v for t, v in result.trafo_loading_percent.items() if t in config["loading"]["judged_transformers"]), default=None),
+            "loss_mw": result.loss_mw,
+            "grid_p_mw": sum(p for p, _ in result.grid_pq.values()) if result.grid_pq else None,
+            "grid_q_mvar": sum(q for _, q in result.grid_pq.values()) if result.grid_pq else None,
+            "switches_changed": ";".join(f"{k}={int(v)}" for k, v in sorted(state_out.switches.items()) if state.switches.get(k) != v),
+        }
+        return cell_from_verdicts(verdicts, config["binding_order"], record)
+
+    return judge
+
+
+def build_matrix(topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *, sections: Sequence[str] | None = None, kernel: Kernel | None = None) -> Matrix[Scenario, Mode]:
+    """The survival matrix of one topology, not yet evaluated."""
+    base = Path(cases_root) / TOPOLOGY_DIR
+    network = NetworkModel(read_json(base / topology / "network.json"), config)
+    modes = read_modes(base / topology / "modes.csv", network.pcc_switches)
+    events = read_events(base / topology / "n1.csv")
+    availability = read_availability(base / "grid_availability.json")
+    all_sections = read_sections(Path(sections_root) / SECTIONS_FILE)
+    if sections is not None:
+        chosen = [s for s in all_sections if s.id in set(sections)]
+        if len(chosen) != len(set(sections)):
+            raise KeyError(f"unknown sections among {sorted(sections)}")
+        all_sections = chosen
+    kernel = kernel or Kernel.from_cases(cases_root)
+    return Matrix(
+        scenarios(all_sections, availability, events),
+        modes,
+        make_judge(network, kernel, config),
+        applies=lambda scenario, mode: mode.pcc in availability[scenario.availability],
+        key=lambda item: item.id,
+    )
+
+
+def _fmt(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "1" if value else "0"
+    if isinstance(value, float):
+        return f"{value:.6f}"
+    return str(value)
+
+
+def cell_text(cell: Cell | None) -> str:
+    """A cell in the wide table: ``P|margin`` or ``F:criterion|margin``; empty where the mode is not allowed."""
+    if cell is None:
+        return ""
+    head = "P" if cell.passed else f"F:{cell.binding}"
+    return f"{head}|{_fmt(cell.margin)}"
+
+
+def summarise(matrix: Matrix[Scenario, Mode], config: Mapping[str, Any]) -> dict[str, Any]:
+    cells = list(matrix.cells.values())
+    counts = matrix.counts()
+    failing = [c for c in cells if not c.passed]
+    by_class: dict[str, dict[str, int]] = {}
+    for scenario in matrix.rows:
+        grid = "无外网" if scenario.availability in config["scenario"]["island_availability"] else "有外网"
+        entry = by_class.setdefault(f"{scenario.event.category}|{grid}", {"scenarios": 0, "covered": 0})
+        entry["scenarios"] += 1
+        entry["covered"] += matrix.row_covered(scenario)
+    return {
+        "scenarios": counts["rows"],
+        "modes": counts["columns"],
+        "cells": counts["cells"],
+        "cells_passed": counts["passed"],
+        "cell_pass_rate": counts["passed"] / counts["cells"] if counts["cells"] else None,
+        "scenarios_covered": counts["rows_covered"],
+        "scenario_coverage": counts["rows_covered"] / counts["rows"] if counts["rows"] else None,
+        "scenarios_mismatched": sum(not dispatch_matches(s.section, s.availability, config) for s in matrix.rows),
+        "failed_cells_by_binding_criterion": dict(sorted(Counter(c.binding for c in failing).items())),
+        "failed_cells_by_criterion": dict(sorted(Counter(name for c in failing for name in c.failed).items())),
+        "cells_failing_grounding": sum("grounding" in c.failed for c in cells),
+        "coverage_by_class": dict(sorted(by_class.items())),
+    }
+
+
+def write(matrix: Matrix[Scenario, Mode], directory: str | Path, config: Mapping[str, Any]) -> None:
+    """``matrix.csv`` (one row per scenario, one column per mode) and ``cells.csv`` (one row per cell)."""
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    with open(directory / "matrix.csv", "w", encoding="utf-8", newline="") as stream:
+        out = csv.writer(stream, lineterminator="\n")
+        out.writerow(["scenario", "section", "availability", "event", "dispatch", "covered", *[m.id for m in matrix.columns]])
+        for s in matrix.rows:
+            matched = dispatch_matches(s.section, s.availability, config)
+            out.writerow([s.id, s.section.id, s.availability, s.event.id, MATCH if matched else MISMATCH, int(matrix.row_covered(s)), *[cell_text(matrix.cell(s, m)) for m in matrix.columns]])
+    record_keys: list[str] = []
+    for cell in matrix.cells.values():
+        record_keys = list(cell.record)
+        break
+    with open(directory / "cells.csv", "w", encoding="utf-8", newline="") as stream:
+        out = csv.writer(stream, lineterminator="\n")
+        out.writerow(
+            ["scenario", "section", "availability", "event", "dispatch", "mode", "pcc", "passed", "binding", "margin", "failed", *record_keys]
+            + [f"{c}_{part}" for c in CRITERIA for part in ("margin", "detail")]
+        )
+        for s in matrix.rows:
+            matched = dispatch_matches(s.section, s.availability, config)
+            for m in matrix.columns:
+                cell = matrix.cell(s, m)
+                if cell is None:
+                    continue
+                by_name = {v.criterion: v for v in cell.verdicts}
+                out.writerow(
+                    [s.id, s.section.id, s.availability, s.event.id, MATCH if matched else MISMATCH, m.id, m.pcc, int(cell.passed), cell.binding or "", _fmt(cell.margin), ";".join(cell.failed)]
+                    + [_fmt(cell.record.get(k)) for k in record_keys]
+                    + [x for c in CRITERIA for x in (_fmt(by_name[c].margin), by_name[c].detail if by_name[c].evaluated else f"({by_name[c].detail})")]
+                )
+
+
+def input_files(cases_root: str | Path, sections_root: str | Path, topologies: Sequence[str]) -> tuple[list[Path], list[Path]]:
+    base = Path(cases_root) / TOPOLOGY_DIR
+    cases = [Path(cases_root) / BUILDER_RELATIVE, base / "grid_availability.json"]
+    cases += [base / t / name for t in topologies for name in ("network.json", "modes.csv", "n1.csv")]
+    return cases, [Path(sections_root) / SECTIONS_FILE]
+
+
+def _one(args: tuple) -> tuple[str, dict[str, Any]]:
+    topology, cases_root, sections_root, config, sections, out = args
+    matrix = build_matrix(topology, cases_root, sections_root, config, sections=sections).evaluate()
+    if out is not None:
+        write(matrix, Path(out) / topology, config)
+    return topology, summarise(matrix, config)
+
+
+def run(cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any] | None = None, topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1) -> dict[str, Any]:
+    """Evaluate the matrices, write them under ``out`` and return the summary."""
+    config = config_module.load() if config is None else config
+    jobs = [(t, str(cases_root), str(sections_root), config, sections, None if out is None else str(out)) for t in topologies]
+    if processes > 1 and len(jobs) > 1:
+        with ProcessPoolExecutor(max_workers=min(processes, len(jobs))) as pool:
+            results = dict(pool.map(_one, jobs))
+    else:
+        results = dict(map(_one, jobs))
+    case_files, section_files = input_files(cases_root, sections_root, topologies)
+    summary = {
+        "study": "E2 survival matrix, no controls",
+        "topologies": {t: results[t] for t in topologies},
+        "sections": "all" if sections is None else sorted(sections),
+        **provenance.manifest(
+            inputs={
+                "cases": {"commit": provenance.git_commit(cases_root), "files": provenance.hash_files(cases_root, case_files)},
+                "sections": {"commit": provenance.git_commit(sections_root), "files": provenance.hash_files(sections_root, section_files)},
+            },
+            config_snapshot=config_module.snapshot(dict(config)),
+        ),
+    }
+    if out is not None:
+        Path(out).mkdir(parents=True, exist_ok=True)
+        (Path(out) / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return summary
