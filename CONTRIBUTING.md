@@ -64,6 +64,15 @@ lead's sign-off.
    benchmark behind it. Benchmarks state hardware, versions and the command
    to reproduce them, and include the cases where we are slower.
 
+## The study layer
+
+`python/perunit_study/` is a package of its own on top of the kernel
+([ADR-0009](docs/adr/0009-study-layer.md)); what it computes and how to run
+it is in [`docs/study/`](docs/study/README.md). Its tests are in
+`python/tests/study/` and run with `cargo xtask python`. Those that need the
+published TR4 inputs read two checkouts named by `PERUNIT_STUDY_CASES` and
+`PERUNIT_STUDY_SECTIONS` and are skipped without them; CI sets both.
+
 ## Working on the code
 
 - Code, comments and commit messages are in English.
