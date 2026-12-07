@@ -1,0 +1,782 @@
+{
+ "config": {
+  "sha256": "183f0b49ed69fb3ad0131bdd739014f903e525c46894d1d6919dcae1603a74bc",
+  "values": {
+   "binding_order": [
+    "interlock",
+    "power_flow",
+    "supply",
+    "grounding",
+    "short_circuit"
+   ],
+   "capacitor_control": {
+    "grid_connected": "pcc_power_factor",
+    "grid_connected_order": "lowest_bus_voltage_first",
+    "island": "enumerate_min_abs_bess_q",
+    "island_no_feasible_combination": "largest_voltage_margin"
+   },
+   "controls": {
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
+    "enabled": true,
+    "island_bess": "pv_with_q_limits",
+    "max_rounds": 10
+   },
+   "converter_short_circuit": {
+    "current_multiple_pu": "network_sc_reference",
+    "duration_s": 0.2,
+    "include_in_min_current": true,
+    "min_voltage_pu": {
+     "bess": 0.3,
+     "pv": 0.9
+    },
+    "negative_sequence_injection": false,
+    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数"
+   },
+   "cover": {
+    "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
+    "island_mode_when_grid_available": "allowed",
+    "margin": "mean_of_best_margin_per_covered_scenario",
+    "switch_count": "sum_of_differences_to_mode_1",
+    "switching_sequence": "open_before_close",
+    "weights": "weight_h"
+   },
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
+   "e1": {
+    "published_vm_tol_pu": 1e-06,
+    "va_tol_degree": 0.0001,
+    "vm_tol_pu": 1e-06
+   },
+   "grounding": {
+    "basis": "框架正文 7.4",
+    "generator_neutral": "isolated",
+    "grid_connected_max_in_service": 0,
+    "interlock": {
+     "choice": "lowest_id",
+     "grid_connected": "all_open",
+     "island": "one_per_island"
+    },
+    "island_in_service_per_island": 1,
+    "neutral_resistance_ohm": 50.5,
+    "voltage_level_kv": 35
+   },
+   "interlocks": {
+    "basis": "README v1.6 第 5.1 节；按事故后的网络判（框架 5.1“事故后闭锁”，2026-12-07 确认扩到环网规则）",
+    "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
+    "forbid_dead_island": true,
+    "forbid_em_ring_35_10": true,
+    "forbid_station_ring_via_both_ties": true,
+    "split_islands": {
+     "grid_connected": "forbid",
+     "island": "allow_if_each_island_grid_forming"
+    }
+   },
+   "loading": {
+    "judged_transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ],
+    "line_max_percent": 100.0,
+    "trafo_max_percent": 100.0
+   },
+   "motor_start": {
+    "basis": "框架正文 6.5、4.4",
+    "converter_current_limit": "network_sc_reference",
+    "current_multiple": "lrc_pu",
+    "events": [
+     "NONE"
+    ],
+    "over_limit": "needs_transient_review",
+    "power_factor": 0.2
+   },
+   "pcc_power_factor_min": {
+    "allow_reverse_reactive_power": false,
+    "value": 0.95
+   },
+   "scenario": {
+    "grid_connected_states": [
+     "G"
+    ],
+    "island_availability": [
+     "NONE"
+    ],
+    "island_states": [
+     "I"
+    ],
+    "mode_columns": "all_combinations"
+   },
+   "short_circuit": {
+    "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
+    "case": "max",
+    "converter_only_island": "not_evaluated_needs_k4",
+    "ik_max_ka": {
+     "10": 31.5,
+     "35": 31.5
+    },
+    "sources": {
+     "converters": "all_in_service",
+     "generators_grid_connected": "out",
+     "generators_island": "all_in_service",
+     "grid": "s_sc_max_mva",
+     "motors": "all_in_service"
+    }
+   },
+   "solve": {
+    "capacitors_in_service": false,
+    "converter_cos_phi": 1.0,
+    "load_q": "network_pq_ratio",
+    "non_slack_generator": "pv_without_q_limits",
+    "power_flow": {
+     "algorithm": "nr",
+     "init": "dc",
+     "max_iteration": 20,
+     "tolerance_mva": 1e-08
+    },
+    "slack": {
+     "choice": "lowest_id",
+     "priority": [
+      "grid",
+      "bess",
+      "generator"
+     ],
+     "vm_pu": "network_vm_pu_source"
+    },
+    "tap_position": 0
+   },
+   "source_capacity": {
+    "applies_when": "island",
+    "judged_kinds": [
+     "bess",
+     "generator"
+    ],
+    "max_percent_of_sn": 100.0
+   },
+   "station_separation": {
+    "action": "open_both_sides",
+    "basis": "框架正文 7.4 第 5 条",
+    "enabled": true,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "supply": {
+    "critical_loads": [
+     "LOAD_I_IMPORTANT",
+     "LOAD_II_IMPORTANT"
+    ],
+    "exclude_loads_on_faulted_bus": true
+   },
+   "tap_control": {
+    "block_when_10kv_formed_by_generator": true,
+    "controlled": "lv_bus_voltage",
+    "deadband_pu": 0.0125,
+    "parallel": "synchronous",
+    "side": "hv",
+    "step_percent": 2.5,
+    "steps_each_side": 3,
+    "target_vm_pu": 1.0,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "topology": {
+    "main_transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ],
+    "pcc_switches": {
+     "MINE": "SW_PCC_MINE_35",
+     "NEW": "SW_PCC_NEW_35"
+    },
+    "station_bus_prefixes": [
+     "BUS_NEW_35",
+     "BUS_LOAD_35",
+     "BUS_LOAD_10"
+    ],
+    "station_lines": [
+     "LINE_STATION_I",
+     "LINE_STATION_II"
+    ],
+    "ties": {
+     "load_10": "SW_TIE_LOAD_10",
+     "load_35": "SW_TIE_LOAD_35",
+     "new_35": "SW_TIE_NEW_35"
+    }
+   },
+   "version": "1.3-E4",
+   "voltage": {
+    "basis": "框架正文 5.1、5.3",
+    "judged_levels_kv": [
+     35,
+     10
+    ],
+    "motor_start": {
+     "10": {
+      "lower": -0.15
+     }
+    },
+    "normal": {
+     "10": {
+      "lower": -0.07,
+      "upper": 0.07
+     },
+     "35": {
+      "lower": -0.03,
+      "upper": 0.07
+     }
+    },
+    "post_contingency": {
+     "10": {
+      "lower": -0.1,
+      "upper": 0.1
+     },
+     "35": {
+      "lower": -0.1,
+      "upper": 0.1
+     }
+    },
+    "post_contingency_applies_when": [
+     "event_not_none",
+     "dispatch_mismatch"
+    ]
+   }
+  }
+ },
+ "inputs": {
+  "cases": {
+   "commit": "ae237e120fd27dd0e6d13cf647b3695f3f7ff212",
+   "files": {
+    "projects/tr4/solvers/tr4-phase2/build_pandapower.py": "81f13c02012a0e4610392d86f7e868b5ad2a5e6bae51a4f8d7bc7171b92d26d5",
+    "projects/tr4/topology-study/topologies/T1/modes.csv": "641dd969c2057ab3955fd65bbad47c7808186cb9ce535ca77ae308f282de66a5",
+    "projects/tr4/topology-study/topologies/T1/n1.csv": "4807a0dc9d0b696befd12723acddd7f07f4eeadf1b1f4a978dd4b6ef8c1d0e50",
+    "projects/tr4/topology-study/topologies/T1/network.json": "70bdac8b455b621d56e3a58a0ca995ba94ce4e431123df51b2d01f1c0940e22c",
+    "projects/tr4/topology-study/topologies/T2/modes.csv": "06df220a6391e8e7b919b4e344d1c2d4b517514f533304e6b459298e374f27d7",
+    "projects/tr4/topology-study/topologies/T2/n1.csv": "f8bf82f2641e2bcef5e815270592b6c55141d0feb7847d0bb4450a5686616cfc",
+    "projects/tr4/topology-study/topologies/T2/network.json": "7c87f744b7fb136e442303992c82238ee1d960638799cd2e69d778dc1bde5379",
+    "projects/tr4/topology-study/topologies/T3/modes.csv": "4ab82bc381d4eba8b476301227ef6bc0067d506c79d9fc8bd42a02a337f22a1a",
+    "projects/tr4/topology-study/topologies/T3/n1.csv": "afce9707010eff88fef43dfab90d8bc28129fd9d2f34f1756ff9f2fa85835b39",
+    "projects/tr4/topology-study/topologies/T3/network.json": "0edaa486a401300ca39c22f0a49c46117cfdbbaa366614ad1e4b55f85bb03a9e",
+    "projects/tr4/topology-study/topologies/T4/modes.csv": "5b4a61d3a4cdb00a620567dfe63896d1f8da8c889a55dbf9222511254d339bbf",
+    "projects/tr4/topology-study/topologies/T4/n1.csv": "aeb47e064558bedc803d076d00fba64f6ae03139741ef2a664d209b8c1f122c5",
+    "projects/tr4/topology-study/topologies/T4/network.json": "2ed53695ffde422c54a71d2758136b4b32cd904d752cc83e292b9029332a0991",
+    "projects/tr4/topology-study/topologies/grid_availability.json": "682ff25b581dbf10f1cf157dd5d3d523fcd0df152e9220eef8bd1dcf59accf48"
+   }
+  },
+  "sections": {
+   "commit": "538d1bdfebd2bce95655e2a036b4b73dfe12cc0f",
+   "files": {
+    "projects/tr4/out/tr4_element_P.csv": "06434661b0cf03f68f94cfe0b8c69aec38cb5258b0c0b30be22eace0c381e0ab"
+   }
+  }
+ },
+ "sections": "all",
+ "study": "E3 survival matrix with controls, Ik max scan",
+ "topologies": {
+  "T1": {
+   "baseline_without_controls": {
+    "cells_passed": 5332,
+    "coverage_by_class": {
+     "元件N-1|无外网": {
+      "covered": 150,
+      "scenarios": 168
+     },
+     "元件N-1|有外网": {
+      "covered": 504,
+      "scenarios": 504
+     },
+     "正常|无外网": {
+      "covered": 33,
+      "scenarios": 42
+     },
+     "正常|有外网": {
+      "covered": 126,
+      "scenarios": 126
+     },
+     "母线故障|无外网": {
+      "covered": 222,
+      "scenarios": 252
+     },
+     "母线故障|有外网": {
+      "covered": 702,
+      "scenarios": 756
+     }
+    },
+    "failed_cells_by_binding_criterion": {
+     "interlock": 1344,
+     "source_capacity": 384,
+     "trafo_loading": 176,
+     "voltage": 156
+    },
+    "scenarios_covered": 1737
+   },
+   "cell_pass_rate": 0.5454545454545454,
+   "cells": 7392,
+   "cells_failing_grounding": 0,
+   "cells_in_modes_legal_before_contingency": 7392,
+   "cells_passed": 4032,
+   "cells_passed_in_modes_legal_before_contingency": 4032,
+   "control": {
+    "cells_not_at_rest": 56,
+    "cells_with_capacitors_in": 4348,
+    "cells_with_control": 6048,
+    "cells_with_taps_moved": 1452,
+    "notes": {
+     "tap changer between two positions": 300,
+     "the control loops did not come to rest": 56
+    },
+    "power_flows": 68664
+   },
+   "control_effect": {
+    "cells": {
+     "fail_to_fail": 1552,
+     "fail_to_pass": 508,
+     "pass_to_pass": 5332
+    },
+    "cells_failing_short_circuit_only": 1808,
+    "fail_to_pass_by_baseline_binding_criterion": {
+     "source_capacity": 216,
+     "trafo_loading": 136,
+     "voltage": 156
+    },
+    "pass_to_fail_by_criterion": {},
+    "scenarios_covered_baseline": 1737,
+    "scenarios_covered_with_controls": 1646,
+    "scenarios_covered_with_controls_without_short_circuit": 1774
+   },
+   "coverage_by_class": {
+    "元件N-1|无外网": {
+     "covered": 82,
+     "scenarios": 168
+    },
+    "元件N-1|有外网": {
+     "covered": 504,
+     "scenarios": 504
+    },
+    "正常|无外网": {
+     "covered": 0,
+     "scenarios": 42
+    },
+    "正常|有外网": {
+     "covered": 126,
+     "scenarios": 126
+    },
+    "母线故障|无外网": {
+     "covered": 232,
+     "scenarios": 252
+    },
+    "母线故障|有外网": {
+     "covered": 702,
+     "scenarios": 756
+    }
+   },
+   "failed_cells_by_binding_criterion": {
+    "interlock": 1344,
+    "short_circuit": 1848,
+    "source_capacity": 168
+   },
+   "failed_cells_by_criterion": {
+    "interlock": 1344,
+    "line_loading": 32,
+    "short_circuit": 1848,
+    "source_capacity": 168,
+    "trafo_loading": 40
+   },
+   "modes": 6,
+   "modes_legal_before_contingency": 6,
+   "scenario_coverage": 0.8906926406926406,
+   "scenarios": 1848,
+   "scenarios_covered": 1646,
+   "scenarios_covered_by_modes_legal_before_contingency": 1646,
+   "scenarios_mismatched": 660,
+   "short_circuit_scan": {
+    "cases": 66,
+    "failing": 14,
+    "highest_ik_max_10kv_ka": 45.98432344152076,
+    "highest_ik_max_35kv_ka": 21.968338727098445,
+    "not_allowed": 16,
+    "with_buses_not_evaluated": 4
+   }
+  },
+  "T2": {
+   "baseline_without_controls": {
+    "cells_passed": 10376,
+    "coverage_by_class": {
+     "元件N-1|无外网": {
+      "covered": 150,
+      "scenarios": 168
+     },
+     "元件N-1|有外网": {
+      "covered": 504,
+      "scenarios": 504
+     },
+     "正常|无外网": {
+      "covered": 33,
+      "scenarios": 42
+     },
+     "正常|有外网": {
+      "covered": 126,
+      "scenarios": 126
+     },
+     "母线故障|无外网": {
+      "covered": 232,
+      "scenarios": 252
+     },
+     "母线故障|有外网": {
+      "covered": 737,
+      "scenarios": 756
+     }
+    },
+    "failed_cells_by_binding_criterion": {
+     "interlock": 3024,
+     "source_capacity": 720,
+     "trafo_loading": 352,
+     "voltage": 312
+    },
+    "scenarios_covered": 1782
+   },
+   "cell_pass_rate": 0.5292207792207793,
+   "cells": 14784,
+   "cells_failing_grounding": 0,
+   "cells_in_modes_legal_before_contingency": 14784,
+   "cells_passed": 7824,
+   "cells_passed_in_modes_legal_before_contingency": 7824,
+   "control": {
+    "cells_not_at_rest": 312,
+    "cells_with_capacitors_in": 9668,
+    "cells_with_control": 11760,
+    "cells_with_taps_moved": 2824,
+    "notes": {
+     "tap changer between two positions": 640,
+     "the control loops did not come to rest": 312
+    },
+    "power_flows": 144478
+   },
+   "control_effect": {
+    "cells": {
+     "fail_to_fail": 3360,
+     "fail_to_pass": 1048,
+     "pass_to_pass": 10376
+    },
+    "cells_failing_short_circuit_only": 3600,
+    "fail_to_pass_by_baseline_binding_criterion": {
+     "source_capacity": 464,
+     "trafo_loading": 272,
+     "voltage": 312
+    },
+    "pass_to_fail_by_criterion": {},
+    "scenarios_covered_baseline": 1782,
+    "scenarios_covered_with_controls": 1782,
+    "scenarios_covered_with_controls_without_short_circuit": 1830
+   },
+   "coverage_by_class": {
+    "元件N-1|无外网": {
+     "covered": 162,
+     "scenarios": 168
+    },
+    "元件N-1|有外网": {
+     "covered": 504,
+     "scenarios": 504
+    },
+    "正常|无外网": {
+     "covered": 0,
+     "scenarios": 42
+    },
+    "正常|有外网": {
+     "covered": 126,
+     "scenarios": 126
+    },
+    "母线故障|无外网": {
+     "covered": 246,
+     "scenarios": 252
+    },
+    "母线故障|有外网": {
+     "covered": 744,
+     "scenarios": 756
+    }
+   },
+   "failed_cells_by_binding_criterion": {
+    "interlock": 3024,
+    "short_circuit": 3696,
+    "source_capacity": 240
+   },
+   "failed_cells_by_criterion": {
+    "interlock": 3024,
+    "line_loading": 32,
+    "short_circuit": 3696,
+    "source_capacity": 256,
+    "trafo_loading": 80
+   },
+   "modes": 12,
+   "modes_legal_before_contingency": 12,
+   "scenario_coverage": 0.9642857142857143,
+   "scenarios": 1848,
+   "scenarios_covered": 1782,
+   "scenarios_covered_by_modes_legal_before_contingency": 1782,
+   "scenarios_mismatched": 660,
+   "short_circuit_scan": {
+    "cases": 132,
+    "failing": 26,
+    "highest_ik_max_10kv_ka": 45.98432344152076,
+    "highest_ik_max_35kv_ka": 21.968338727098608,
+    "not_allowed": 36,
+    "with_buses_not_evaluated": 12
+   }
+  },
+  "T3": {
+   "baseline_without_controls": {
+    "cells_passed": 9920,
+    "coverage_by_class": {
+     "元件N-1|无外网": {
+      "covered": 152,
+      "scenarios": 168
+     },
+     "元件N-1|有外网": {
+      "covered": 504,
+      "scenarios": 504
+     },
+     "正常|无外网": {
+      "covered": 33,
+      "scenarios": 42
+     },
+     "正常|有外网": {
+      "covered": 126,
+      "scenarios": 126
+     },
+     "母线故障|无外网": {
+      "covered": 228,
+      "scenarios": 252
+     },
+     "母线故障|有外网": {
+      "covered": 750,
+      "scenarios": 756
+     }
+    },
+    "failed_cells_by_binding_criterion": {
+     "interlock": 3108,
+     "source_capacity": 636,
+     "trafo_loading": 886,
+     "voltage": 234
+    },
+    "scenarios_covered": 1793
+   },
+   "cell_pass_rate": 0.5576298701298701,
+   "cells": 14784,
+   "cells_failing_grounding": 0,
+   "cells_in_modes_legal_before_contingency": 11088,
+   "cells_passed": 8244,
+   "cells_passed_in_modes_legal_before_contingency": 6236,
+   "control": {
+    "cells_not_at_rest": 124,
+    "cells_with_capacitors_in": 9248,
+    "cells_with_control": 11676,
+    "cells_with_taps_moved": 3636,
+    "notes": {
+     "tap changer between two positions": 856,
+     "the control loops did not come to rest": 124
+    },
+    "power_flows": 144592
+   },
+   "control_effect": {
+    "cells": {
+     "fail_to_fail": 3380,
+     "fail_to_pass": 1484,
+     "pass_to_pass": 9920
+    },
+    "cells_failing_short_circuit_only": 3160,
+    "fail_to_pass_by_baseline_binding_criterion": {
+     "source_capacity": 564,
+     "trafo_loading": 686,
+     "voltage": 234
+    },
+    "pass_to_fail_by_criterion": {},
+    "scenarios_covered_baseline": 1793,
+    "scenarios_covered_with_controls": 1797,
+    "scenarios_covered_with_controls_without_short_circuit": 1846
+   },
+   "coverage_by_class": {
+    "元件N-1|无外网": {
+     "covered": 164,
+     "scenarios": 168
+    },
+    "元件N-1|有外网": {
+     "covered": 504,
+     "scenarios": 504
+    },
+    "正常|无外网": {
+     "covered": 0,
+     "scenarios": 42
+    },
+    "正常|有外网": {
+     "covered": 126,
+     "scenarios": 126
+    },
+    "母线故障|无外网": {
+     "covered": 248,
+     "scenarios": 252
+    },
+    "母线故障|有外网": {
+     "covered": 755,
+     "scenarios": 756
+    }
+   },
+   "failed_cells_by_binding_criterion": {
+    "interlock": 3108,
+    "short_circuit": 3360,
+    "source_capacity": 72
+   },
+   "failed_cells_by_criterion": {
+    "interlock": 3108,
+    "short_circuit": 3360,
+    "source_capacity": 72,
+    "trafo_loading": 200
+   },
+   "modes": 12,
+   "modes_legal_before_contingency": 9,
+   "scenario_coverage": 0.9724025974025974,
+   "scenarios": 1848,
+   "scenarios_covered": 1797,
+   "scenarios_covered_by_modes_legal_before_contingency": 1797,
+   "scenarios_mismatched": 660,
+   "short_circuit_scan": {
+    "cases": 132,
+    "failing": 23,
+    "highest_ik_max_10kv_ka": 45.98432344152076,
+    "highest_ik_max_35kv_ka": 21.968338727098445,
+    "not_allowed": 36,
+    "with_buses_not_evaluated": 0
+   }
+  },
+  "T4": {
+   "baseline_without_controls": {
+    "cells_passed": 15548,
+    "coverage_by_class": {
+     "元件N-1|无外网": {
+      "covered": 158,
+      "scenarios": 168
+     },
+     "元件N-1|有外网": {
+      "covered": 504,
+      "scenarios": 504
+     },
+     "正常|无外网": {
+      "covered": 41,
+      "scenarios": 42
+     },
+     "正常|有外网": {
+      "covered": 126,
+      "scenarios": 126
+     },
+     "母线故障|无外网": {
+      "covered": 240,
+      "scenarios": 252
+     },
+     "母线故障|有外网": {
+      "covered": 753,
+      "scenarios": 756
+     }
+    },
+    "failed_cells_by_binding_criterion": {
+     "interlock": 11172,
+     "source_capacity": 993,
+     "trafo_loading": 1426,
+     "voltage": 429
+    },
+    "scenarios_covered": 1822
+   },
+   "cell_pass_rate": 0.3943452380952381,
+   "cells": 29568,
+   "cells_failing_grounding": 0,
+   "cells_in_modes_legal_before_contingency": 16632,
+   "cells_passed": 11660,
+   "cells_passed_in_modes_legal_before_contingency": 8232,
+   "control": {
+    "cells_not_at_rest": 348,
+    "cells_with_capacitors_in": 17076,
+    "cells_with_control": 18396,
+    "cells_with_taps_moved": 4904,
+    "notes": {
+     "tap changer between two positions": 1460,
+     "the control loops did not come to rest": 348
+    },
+    "power_flows": 255936
+   },
+   "control_effect": {
+    "cells": {
+     "fail_to_fail": 11636,
+     "fail_to_pass": 2384,
+     "pass_to_pass": 15548
+    },
+    "cells_failing_short_circuit_only": 6272,
+    "fail_to_pass_by_baseline_binding_criterion": {
+     "source_capacity": 729,
+     "trafo_loading": 1226,
+     "voltage": 429
+    },
+    "pass_to_fail_by_criterion": {},
+    "scenarios_covered_baseline": 1822,
+    "scenarios_covered_with_controls": 1839,
+    "scenarios_covered_with_controls_without_short_circuit": 1846
+   },
+   "coverage_by_class": {
+    "元件N-1|无外网": {
+     "covered": 164,
+     "scenarios": 168
+    },
+    "元件N-1|有外网": {
+     "covered": 504,
+     "scenarios": 504
+    },
+    "正常|无外网": {
+     "covered": 42,
+     "scenarios": 42
+    },
+    "正常|有外网": {
+     "covered": 126,
+     "scenarios": 126
+    },
+    "母线故障|无外网": {
+     "covered": 248,
+     "scenarios": 252
+    },
+    "母线故障|有外网": {
+     "covered": 755,
+     "scenarios": 756
+    }
+   },
+   "failed_cells_by_binding_criterion": {
+    "interlock": 11172,
+    "short_circuit": 6552,
+    "source_capacity": 184
+   },
+   "failed_cells_by_criterion": {
+    "interlock": 11172,
+    "short_circuit": 6552,
+    "source_capacity": 264,
+    "trafo_loading": 200
+   },
+   "modes": 24,
+   "modes_legal_before_contingency": 13,
+   "scenario_coverage": 0.9951298701298701,
+   "scenarios": 1848,
+   "scenarios_covered": 1839,
+   "scenarios_covered_by_modes_legal_before_contingency": 1828,
+   "scenarios_mismatched": 660,
+   "short_circuit_scan": {
+    "cases": 264,
+    "failing": 42,
+    "highest_ik_max_10kv_ka": 45.98432274883379,
+    "highest_ik_max_35kv_ka": 21.968338727098608,
+    "not_allowed": 122,
+    "with_buses_not_evaluated": 24
+   }
+  }
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "pandapower": "3.5.6",
+  "pandas": "2.3.3",
+  "perunit": "0.0.0",
+  "python": "3.13.18"
+ }
+}

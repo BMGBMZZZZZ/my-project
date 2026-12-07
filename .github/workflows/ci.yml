@@ -87,9 +87,28 @@ jobs:
           .venv/bin/python -m pip install -r validation/requirements.lock
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$PWD/.venv" >> "$GITHUB_ENV"
+      # The inputs of the study layer (docs/study/README.md), pinned by commit.
+      # The tests of python/tests/study read them and fail if they are absent.
+      - uses: actions/checkout@v6
+        with:
+          repository: BMGBMZZZZZ/cases
+          ref: ae237e120fd27dd0e6d13cf647b3695f3f7ff212
+          path: .study-inputs/cases
+      - uses: actions/checkout@v6
+        with:
+          repository: BMGBMZZZZZ/typical-operation-section
+          ref: 538d1bdfebd2bce95655e2a036b4b73dfe12cc0f
+          path: .study-inputs/sections
+      - name: Unpack the published TR4 data (checks every SHA-256)
+        run: python -X utf8 projects/tr4/local_case.py unpack
+        working-directory: .study-inputs/cases
       # `python` builds the wheel, installs that file and tests it;
       # `reference` regenerates the pandapower reference and fails on drift.
       - run: cargo xtask python reference
+        env:
+          PERUNIT_STUDY_CASES: ${{ github.workspace }}/.study-inputs/cases
+          PERUNIT_STUDY_SECTIONS: ${{ github.workspace }}/.study-inputs/sections
+          PERUNIT_STUDY_REQUIRE_DATA: "1"
       - uses: actions/upload-artifact@v6
         with:
           name: wheel-linux-x86_64

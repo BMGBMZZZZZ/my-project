@@ -1,0 +1,107 @@
+"""E4 on the published inputs: cover, ranking, criteria table and motor starting of a small case."""
+
+from __future__ import annotations
+
+import csv
+
+import pytest
+
+from perunit_study import config as config_module
+from perunit_study import e4, inputs
+
+from test_e3 import small_e3  # noqa: F401  (the E3 run this stage reads)
+
+
+@pytest.fixture(scope="module")
+def small(small_e3, cases_root, sections_root, tmp_path_factory):  # noqa: F811
+    e3_out, _ = small_e3
+    out = tmp_path_factory.mktemp("e4")
+    return e3_out, out, e4.run(e3_out, cases_root, sections_root, out, topologies=("T1",))
+
+
+def test_the_stored_matrix_is_read_back_whole(small):
+    e3_out, _, _ = small
+    stored = e4.Stored(e3_out / "T1" / "matrix.csv")
+    assert len(stored.scenarios) == 88 and stored.modes == [f"T1-M0{i}" for i in range(1, 7)]
+    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 200
+    assert stored.binding[("S001|BOTH|NONE", "T1-M04")] == "short_circuit"
+    assert stored.margins[("S001|BOTH|NONE", "T1-M01")] > 0
+
+
+def test_small_cover_has_the_recorded_outcome(small):
+    """A change here is a change of results: explain it."""
+    _, _, summary = small
+    t1 = summary["topologies"]["T1"]
+    assert [m["mode"] for m in t1["modes"]] == ["T1-M01", "T1-M02", "T1-M03"] and t1["base_mode"] == "T1-M01"
+    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (3, 1, 3)  # M01 -> M02: both PCC breakers; M01 -> M03: one
+    assert (t1["scenarios"], t1["scenarios_covered"], t1["uncovered_scenarios"]) == (88, 82, 6)
+    assert t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == pytest.approx(34 / 40)
+    assert t1["coverage_by_class"]["正常|无外网"]["covered"] == 0  # off grid with both generators the 10 kV current is above the rating
+    assert t1["weighted_exposure_h"] == 0.0  # both sections are extreme ones: weight 0 (framework 5.4)
+    assert summary["best_topology"] == "T1" and summary["ranking"][0]["rank"] == 1
+
+
+def test_files_of_the_two_deliverables(small):
+    _, out, _ = small
+    read = lambda name: list(csv.DictReader(open(out / name, encoding="utf-8", newline="")))  # noqa: E731
+    table = read("criteria_table.csv")
+    assert {r["availability"] for r in table} == {"BOTH", "MINE_ONLY", "NEW_ONLY", "NONE"} and len({(r["availability"], r["event"]) for r in table}) == 44
+    first = table[0]
+    assert (first["availability"], first["event"], first["mode"], first["pcc"], first["SW_TIE_LOAD_10"], first["reason"]) == ("BOTH", "NONE", "T1-M01", "MINE", "0", "基准方式")
+    none = [r for r in table if r["availability"] == "NONE" and r["event"] == "NONE"]
+    assert [r["order"] for r in none] == ["无方式可覆盖"] and none[0]["section_ids"] == "S001;S004"
+    switching = read("switching.csv")
+    assert {r["to"]: r["sequence"] for r in switching} == {"T1-M02": "分 SW_PCC_MINE_35 → 合 SW_PCC_NEW_35", "T1-M03": "分 SW_PCC_MINE_35"}
+    uncovered = read("T1/uncovered.csv")
+    assert len(uncovered) == 6 and all("short_circuit" in r["binding"] for r in uncovered)
+    assert [r["mode"] for r in read("T1/cover.csv")] == ["T1-M01", "T1-M02", "T1-M03"]
+    assert read("ranking.csv")[0]["topology"] == "T1"
+
+
+def test_motor_start_check(small):
+    _, out, summary = small
+    motor = summary["topologies"]["T1"]["motor_start"]
+    assert (motor["scenarios"], motor["scenarios_with_a_passing_cover_mode"]) == (12, 12)  # 2 grid-connected states x 3 grid states + 6 islanded ones
+    with open(out / "T1" / "motor_start.csv", encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 2 * (6 + 4 + 4) + 6 * 2  # every mode the grid state allows
+    cell = next(r for r in rows if r["scenario"] == "S001-MS-MOTOR_I|BOTH|NONE" and r["mode"] == "T1-M01")
+    assert cell["passed"] == "1" and float(cell["vm_during_pu"]) == pytest.approx(0.9423, abs=1e-4) and float(cell["vm_before_pu"]) == pytest.approx(1.0005, abs=1e-4)
+    assert not any("needs_transient_review" in r["detail"] for r in rows)
+
+
+def test_the_decision_is_reproduced_from_the_stored_matrix_alone(small, cases_root, sections_root, tmp_path):
+    e3_out, out, _ = small
+    e4.run(e3_out, cases_root, sections_root, tmp_path, topologies=("T1",), with_motor_start=False)
+    for name in ("ranking.csv", "criteria_table.csv", "switching.csv", "T1/cover.csv", "T1/uncovered.csv"):
+        assert (tmp_path / name).read_bytes() == (out / name).read_bytes(), name
+
+
+def test_off_grid_modes_can_be_left_out_where_a_grid_is_available(small, cases_root, sections_root):
+    e3_out, _, summary = small
+    cfg = config_module.load()
+    cfg["cover"]["island_mode_when_grid_available"] = "excluded"
+    other = e4.run(e3_out, cases_root, sections_root, None, config=cfg, topologies=("T1",), with_motor_start=False)["topologies"]["T1"]
+    stored = e4.Stored(e3_out / "T1" / "matrix.csv", e4.cell_filter("T1", cases_root, cfg))
+    assert ("S001|BOTH|NONE", "T1-M03") not in stored.passes and ("S001|NONE|NONE", "T1-M03") in stored.passes
+    assert other["scenarios_covered"] <= summary["topologies"]["T1"]["scenarios_covered"]
+
+
+def test_ranking_orders_by_the_five_levels():
+    def result(fault, other, modes, switches, margin):
+        return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "margin": margin, "weighted_exposure_h": 0.0}
+
+    ranking = e4.rank({
+        "A": result(0.9, 1.0, 2, 1, 0.5), "B": result(1.0, 0.8, 5, 9, 0.0), "C": result(1.0, 0.8, 4, 9, 0.0),
+        "D": result(1.0, 0.8, 4, 7, 0.0), "E": result(1.0, 0.8, 4, 7, 0.1), "F": result(1.0, 0.9, 9, 9, 0.0),
+    })
+    assert [r["topology"] for r in ranking] == ["F", "E", "D", "C", "B", "A"]
+    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+
+
+def test_start_states_and_weights_are_read(sections_root):
+    starts = inputs.read_start_sections(sections_root / inputs.START_SECTIONS_FILE)
+    assert len(starts) == 8 and starts[0][1] == "MOTOR_I" and starts[0][0].dispatch_mw["MOTOR_I"] == 0.0  # 4.4: eight states
+    assert "base_section" not in starts[0][0].dispatch_mw
+    weights = inputs.read_weights(sections_root / inputs.WEIGHTS_FILE)
+    assert len(weights) == 42 and weights["S001"] == 0.0 and sum(weights.values()) == pytest.approx(17520.0)

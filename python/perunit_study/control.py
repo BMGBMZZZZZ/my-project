@@ -1,0 +1,237 @@
+"""The control loops around a solve: capacitors first, tap changers second (framework 6.2 to 6.4).
+
+A controller reads a result and changes the state: capacitor steps and tap
+positions. The solve itself controls nothing, so the same solve serves a
+scan (every case from the initial state) and, later, a time series.
+
+Capacitors, grid connected: steps go in while the reactive power drawn at
+the PCC is above what the power factor target allows, and a step that would
+send reactive power back to the grid is not taken. Capacitors, off grid:
+every combination is solved, and of those that keep the voltages within
+their band the one with the least reactive power from the storage converters
+is taken; an enumeration cannot oscillate. Tap changers: the 10 kV voltage
+is brought into a dead band around its target, one step at a time, both
+transformers together when they run in parallel, not at all while a
+generator forms the 10 kV.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+from dataclasses import dataclass, field
+from typing import Any, Mapping
+
+from . import criteria
+from .kernel import Kernel
+from .model import NetworkModel
+from .solve import Result, solve
+from .state import State
+from .topology import NO_EVENT, Contingency
+
+
+@dataclass
+class ControlLog:
+    """What the control loops did to one case."""
+
+    before: Result  # the solve from the input state, before any control
+    rounds: int = 0
+    converged: bool = True  # False if the loops still wanted to act when the rounds ran out
+    solves: int = 1
+    capacitor_changes: int = 0
+    tap_changes: int = 0
+    notes: list[str] = field(default_factory=list)
+
+
+def solve_with_controls(
+    network: NetworkModel,
+    state: State,
+    dispatch_mw: Mapping[str, float],
+    contingency: Contingency = NO_EVENT,
+    *,
+    config: Mapping[str, Any],
+    kernel: Kernel,
+    voltage_tier: str = "normal",
+) -> tuple[Result, State, ControlLog]:
+    """Solve a case, let the controllers act until they rest, and return the last solve.
+
+    The switch positions of the input state are kept for every solve, so the
+    automatic actions are found afresh each time; the state that comes back
+    holds the taps and capacitor steps the controllers settled on.
+    """
+
+    def run(candidate: State) -> tuple[Result, State]:
+        log.solves += 1
+        return solve(network, candidate, dispatch_mw, contingency, config=config, kernel=kernel)
+
+    result, out = solve(network, state, dispatch_mw, contingency, config=config, kernel=kernel)
+    log = ControlLog(before=result)
+    if not config["controls"]["enabled"] or not result.solved:
+        return result, out, log
+
+    current = state
+    seen = {_key(current)}
+    for _ in range(int(config["controls"]["max_rounds"])):
+        log.rounds += 1
+        current, result, out = _capacitors(network, current, result, out, run, config, voltage_tier, log)
+        taps_before = dict(current.taps)
+        current, result, out = _taps(network, current, result, out, run, config, log)
+        if dict(current.taps) == taps_before:
+            return result, out, log  # the capacitors are settled for these taps, and the taps rest
+        if _key(current) in seen:
+            break  # capacitors and taps chase each other
+        seen.add(_key(current))
+    log.converged = False
+    log.notes.append("the control loops did not come to rest")
+    return result, out, log
+
+
+def _key(state: State) -> tuple:
+    return tuple(sorted(state.capacitors.items())), tuple(sorted(state.taps.items()))
+
+
+# --- capacitors -------------------------------------------------------------
+
+def _with_capacitors(state: State, capacitors: Mapping[str, bool]) -> State:
+    return State(dict(state.taps), {**state.capacitors, **capacitors}, dict(state.switches))
+
+
+def _capacitors(network, state, result, out, run, config, tier, log):
+    rule = config["capacitor_control"]
+    if not result.converged and result.topology.pcc != "ISLAND":
+        return state, result, out
+    if result.topology.pcc != "ISLAND":
+        if rule["grid_connected"] == "none":
+            return state, result, out
+        return _capacitors_grid(network, state, result, out, run, config, log)
+    if rule["island"] == "none":
+        return state, result, out
+    return _capacitors_island(network, state, result, out, run, config, tier, log)
+
+
+def pcc_reactive_limit(p_mw: float, config: Mapping[str, Any]) -> float:
+    """The reactive power that may be drawn at the PCC for the power factor target."""
+    pf = float(config["pcc_power_factor_min"]["value"])
+    return abs(p_mw) * math.tan(math.acos(pf))
+
+
+def _capacitors_grid(network, state, result, out, run, config, log):
+    def exchange(r: Result) -> tuple[float, float]:
+        return sum(p for p, _ in r.grid_pq.values()), sum(q for _, q in r.grid_pq.values())
+
+    def by_voltage(ids, r, lowest_first):
+        return sorted(ids, key=lambda c: (r.bus_vm_pu[network.equipment[c].bus] * (1 if lowest_first else -1), c))
+
+    allow_reverse = bool(config["pcc_power_factor_min"]["allow_reverse_reactive_power"])
+    for _ in range(2 * len(result.capacitors_available) + 1):
+        p, q = exchange(result)
+        on = [c for c in result.capacitors_available if state.capacitors.get(c)]
+        off = [c for c in result.capacitors_available if not state.capacitors.get(c)]
+        if q < 0.0 and on and not allow_reverse:
+            trial = _with_capacitors(state, {by_voltage(on, result, False)[0]: False})  # highest voltage first out
+            r, o = run(trial)
+            if not r.converged:
+                break
+            state, result, out = trial, r, o
+            log.capacitor_changes += 1
+            continue
+        if q > pcc_reactive_limit(p, config) and off:
+            trial = _with_capacitors(state, {by_voltage(off, result, True)[0]: True})  # lowest voltage first in
+            r, o = run(trial)
+            if not r.converged or (exchange(r)[1] < 0.0 and not allow_reverse):
+                break  # the step would send reactive power back: it is not taken
+            state, result, out = trial, r, o
+            log.capacitor_changes += 1
+            continue
+        break
+    return state, result, out
+
+
+def _capacitors_island(network, state, result, out, run, config, tier, log):
+    available = result.capacitors_available
+    if not available:
+        return state, result, out
+    start = tuple(bool(state.capacitors.get(c)) for c in available)
+    found = []  # (feasible first, objective, steps in, pattern), with what was solved
+    for pattern in itertools.product((False, True), repeat=len(available)):
+        if pattern == start:
+            trial, r, o = state, result, out
+        else:
+            trial = _with_capacitors(state, dict(zip(available, pattern)))
+            r, o = run(trial)
+        if not r.converged:
+            continue
+        verdict = criteria.voltage(criteria.Case(network, r, config, tier))
+        bess_q = sum(abs(q) for s, (_, q) in r.source_pq.items() if network.equipment[s].kind == "bess")
+        feasible = verdict.passed
+        key = (0, round(bess_q, 9), sum(pattern), pattern) if feasible else (1, -round(verdict.margin or 0.0, 12), sum(pattern), pattern)
+        found.append((key, trial, r, o))
+    if not found:
+        return state, result, out
+    key, trial, r, o = min(found, key=lambda item: item[0])
+    if key[0] == 1:
+        log.notes.append("no capacitor combination keeps the voltages within the band")
+    if key[3] != start:
+        log.capacitor_changes += sum(a != b for a, b in zip(key[3], start))
+    return trial, r, o
+
+
+# --- tap changers -----------------------------------------------------------
+
+def tap_groups(network: NetworkModel, result: Result, config: Mapping[str, Any]) -> list[list[str]]:
+    """The controlled transformers that act, those in parallel in one group."""
+    rule = config["tap_control"]
+    topology = result.topology
+    acting = []
+    for t in rule["transformers"]:
+        if t not in network.branches or t in topology.out_of_service or t not in result.trafo_loading_percent:
+            continue
+        island = topology.island_of(network.branches[t].b)
+        if island is None or not island.energized:
+            continue
+        if rule["block_when_10kv_formed_by_generator"] and island.reference[0] == "generator":
+            continue
+        acting.append(t)
+    tie = network.ties.get("load_10")
+    joined = tie is not None and (tie in network.removed_switches or bool(topology.switches.get(tie)))
+    if len(acting) == 2 and joined:
+        return [acting]
+    return [[t] for t in acting]
+
+
+def _taps(network, state, result, out, run, config, log):
+    rule = config["tap_control"]
+    if not result.converged:
+        return state, result, out
+    target, band, limit = float(rule["target_vm_pu"]), float(rule["deadband_pu"]), int(rule["steps_each_side"])
+
+    def deviation(r: Result, group: list[str]) -> float:
+        return sum(r.bus_vm_pu[network.branches[t].b] for t in group) / len(group) - target
+
+    seen = {tuple(sorted(state.taps.items()))}
+    for _ in range(2 * limit * len(rule["transformers"]) + 1):
+        taps = dict(state.taps)
+        for group in tap_groups(network, result, config):
+            d = deviation(result, group)
+            # the changer is on the high-voltage side: a lower position raises the 10 kV voltage
+            step = -1 if d < -band else 1 if d > band else 0
+            if step and all(-limit <= taps[t] + step <= limit for t in group):
+                for t in group:
+                    taps[t] += step
+        if taps == dict(state.taps):
+            break
+        trial = State(taps, dict(state.capacitors), dict(state.switches))
+        key = tuple(sorted(taps.items()))
+        r, o = run(trial)
+        if not r.converged:
+            break
+        if key in seen:  # hunting between two positions: keep the one that is closer to the target
+            log.notes.append("tap changer between two positions")
+            worst = lambda res: max((abs(deviation(res, g)) for g in tap_groups(network, res, config)), default=0.0)  # noqa: E731
+            if worst(r) < worst(result):
+                state, result, out = trial, r, o
+            break
+        seen.add(key)
+        log.tap_changes += sum(abs(taps[t] - state.taps[t]) for t in taps)
+        state, result, out = trial, r, o
+    return state, result, out
