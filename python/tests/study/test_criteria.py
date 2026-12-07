@@ -1,0 +1,135 @@
+"""The criteria of framework 5.1, on results built by hand."""
+
+from __future__ import annotations
+
+import pytest
+
+import mini
+from perunit_study import criteria
+from perunit_study.solve import Result
+from perunit_study.topology import NO_EVENT, Contingency, analyse
+
+
+def case(model, cfg, ties, pcc, *, event=NO_EVENT, tier="normal", **fields):
+    state = model.initial_state({**ties, **pcc}, config=cfg)
+    topology = analyse(model, state.switches, {}, event, cfg)
+    result = Result(topology, solved=True, converged=True, **fields)
+    return criteria.Case(model, result, cfg, tier)
+
+
+@pytest.mark.parametrize(
+    "tier, bus, vm, passes",
+    [
+        ("normal", "BUS_NEW_35_I", 0.971, True),  # 35 kV normal: -3 % .. +7 %
+        ("normal", "BUS_NEW_35_I", 0.969, False),
+        ("normal", "BUS_NEW_35_I", 1.069, True),
+        ("normal", "BUS_NEW_35_I", 1.071, False),
+        ("normal", "BUS_LOAD_10_I", 0.931, True),  # 10 kV normal: +-7 %
+        ("normal", "BUS_LOAD_10_I", 0.929, False),
+        ("post_contingency", "BUS_NEW_35_I", 0.901, True),  # after a contingency: +-10 %
+        ("post_contingency", "BUS_NEW_35_I", 0.899, False),
+        ("post_contingency", "BUS_LOAD_10_I", 1.101, False),
+        ("post_contingency", "BUS_LOAD_10_I", 1.099, True),
+    ],
+)
+def test_voltage_bands_by_level_and_tier(model, cfg, tier, bus, vm, passes):
+    v = criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, tier=tier, bus_vm_pu={bus: vm}))
+    assert v.passed is passes and (v.margin >= 0) is passes and bus in v.detail
+
+
+def test_voltage_margin_is_the_distance_to_the_nearer_limit(model, cfg):
+    v = criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, bus_vm_pu={"BUS_NEW_35_I": 1.0, "BUS_LOAD_10_I": 0.95}))
+    assert v.margin == pytest.approx(0.02) and "BUS_LOAD_10_I" in v.detail  # 10 kV: -5 % against -7 %; 35 kV has 3 %
+
+
+def test_voltage_limits_come_from_the_configuration(model, cfg):
+    vm = {"BUS_NEW_35_I": 0.96}
+    assert not criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, bus_vm_pu=vm)).passed
+    cfg["voltage"]["normal"]["35"]["lower"] = -0.05
+    assert criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, bus_vm_pu=vm)).passed
+
+
+def test_voltage_ignores_low_voltage_terminals_and_the_grid_equivalent(model, cfg):
+    vm = {"BUS_BESS_A_LV": 0.5, "BUS_GRID_35_MINE": 1.5}
+    assert not criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, bus_vm_pu=vm)).evaluated
+
+
+def test_loading_limits(model, cfg):
+    c = case(model, cfg, mini.ALL_TIES, mini.MINE, line_loading_percent={"LINE_STATION_I": 100.0, "LINE_PV_A": 40.0},
+             trafo_loading_percent={"TR_MAIN_I": 100.1, "TR_PV_A": 140.0})
+    line, trafo = criteria.line_loading(c), criteria.trafo_loading(c)
+    assert line.passed and line.margin == 0.0
+    assert not trafo.passed and trafo.margin == pytest.approx(-0.001) and "TR_MAIN_I" in trafo.detail  # unit transformers are recorded, not judged
+    cfg["loading"]["trafo_max_percent"] = 110.0
+    assert criteria.trafo_loading(c).passed
+
+
+def test_source_capacity_judges_grid_forming_sources_when_islanded(model, cfg):
+    pq = {"BESS_A": (20.0, 16.0), "PV_A": (26.0, 0.0), "GEN_A": (10.0, 0.0)}  # BESS_A: 25.6 MVA on 25.2
+    v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.ISLAND, source_pq=pq))
+    assert not v.passed and "BESS_A" in v.detail and v.margin == pytest.approx((100 - 100 * 25.612 / 25.2) / 100, abs=1e-4)
+    assert not criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq=pq)).evaluated
+    cfg["source_capacity"]["max_percent_of_sn"] = 105.0
+    assert criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.ISLAND, source_pq=pq)).passed
+
+
+def test_supply_counts_critical_loads_but_not_those_at_the_faulted_bus(model, cfg):
+    fault = Contingency("F", "母线故障", dead_buses=frozenset({"BUS_LOAD_10_I"}))
+    served = {"LOAD_I_IMPORTANT": False, "LOAD_II_IMPORTANT": True, "MOTOR_I": False}
+    assert criteria.supply(case(model, cfg, mini.SPLIT, mini.ISLAND, event=fault, served=served)).passed
+    v = criteria.supply(case(model, cfg, mini.SPLIT, mini.ISLAND, served={"LOAD_I_IMPORTANT": True, "LOAD_II_IMPORTANT": False}))
+    assert not v.passed and v.detail == "LOAD_II_IMPORTANT"
+    cfg["supply"]["exclude_loads_on_faulted_bus"] = False
+    assert not criteria.supply(case(model, cfg, mini.SPLIT, mini.ISLAND, event=fault, served=served)).passed
+
+
+def test_interlock_and_power_flow(model, cfg):
+    c = case(model, cfg, mini.SPLIT, mini.MINE)
+    assert not criteria.interlock(c).passed and "SPLIT_WHEN_GRID_CONNECTED" in criteria.interlock(c).detail
+    c.result.converged = False
+    assert not criteria.power_flow(c).passed
+    c.result.solved = False
+    assert not criteria.power_flow(c).evaluated and not criteria.voltage(c).evaluated
+
+
+class TestGrounding:
+    """Framework 7.4: 35 kV only; none when grid connected, exactly one per island when islanded."""
+
+    def test_the_interlock_satisfies_it(self, model, cfg):
+        for ties in (mini.ALL_TIES, mini.SPLIT):
+            assert criteria.grounding(case(model, cfg, ties, mini.ISLAND)).passed
+        assert criteria.grounding(case(model, cfg, mini.ALL_TIES, mini.MINE)).passed
+
+    def test_grid_connected_with_an_earthing_transformer_in_service_fails(self, model, cfg):
+        cfg["grounding"]["interlock"]["grid_connected"] = "as_given"  # default position: ZIG_II closed
+        v = criteria.grounding(case(model, cfg, mini.ALL_TIES, mini.MINE))
+        assert not v.passed and "ZIG_II" in v.detail
+
+    def test_an_island_without_one_fails(self, model, cfg):
+        cfg["grounding"]["interlock"]["island"] = "as_given"  # ZIG_I open, ZIG_II closed
+        v = criteria.grounding(case(model, cfg, mini.SPLIT, mini.ISLAND))
+        assert not v.passed and v.detail == "0 in the island of BUS_LOAD_10_I"
+
+    def test_an_island_with_two_fails(self, model, cfg):
+        cfg["grounding"]["interlock"]["island"] = "as_given"
+        c = case(model, cfg, mini.ALL_TIES, mini.ISLAND)
+        assert criteria.grounding(c).passed  # one island, ZIG_II alone
+        c.result.topology.islands[[i.energized for i in c.result.topology.islands].index(True)].earthing_in_service = ["ZIG_I", "ZIG_II"]
+        v = criteria.grounding(c)
+        assert not v.passed and v.detail.startswith("2 in the island")
+
+    def test_a_part_whose_35kv_was_taken_out_is_not_judged(self, model, cfg):
+        fault = Contingency("F", "母线故障", dead_buses=frozenset({"BUS_NEW_35_I"}))
+        c = case(model, cfg, mini.SPLIT, mini.ISLAND, event=fault)
+        assert c.result.topology.island_of("BUS_LOAD_10_I").earthing_in_service == []
+        assert criteria.grounding(c).passed
+
+    def test_without_the_separation_the_generator_fed_35kv_has_no_earthing_source(self, model, cfg):
+        cfg["station_separation"]["enabled"] = False
+        fault = Contingency("F", "母线故障", dead_buses=frozenset({"BUS_NEW_35_I"}))
+        assert not criteria.grounding(case(model, cfg, mini.SPLIT, mini.ISLAND, event=fault)).passed
+
+    def test_the_level_is_configured_and_10kv_is_not_judged(self, model, cfg):
+        cfg["grounding"]["voltage_level_kv"] = 110  # no bus of that level: nothing to judge
+        cfg["grounding"]["interlock"]["island"] = "as_given"
+        assert criteria.grounding(case(model, cfg, mini.SPLIT, mini.ISLAND)).passed
