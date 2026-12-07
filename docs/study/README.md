@@ -1,0 +1,78 @@
+# 研究层（perunit_study）
+
+TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源只有一份：[FRAMEWORK.md](FRAMEWORK.md)（框架正文 v1.3，原样存放）。
+假设值登记在 [ASSUMPTIONS.md](ASSUMPTIONS.md)，与内核的分工见 [ADR-0009](../adr/0009-study-layer.md)。
+
+## 交付状态
+
+| 段 | 内容 | 状态 |
+| --- | --- | --- |
+| E1 | 用 perunit 复算 TR4 已发布的 54 个断面，与 pandapower 3.5.6 逐母线比较 | 完成，结果见 [results/e1.json](results/e1.json) |
+| E2 | 四套拓扑的存活矩阵，不带控制 | 完成，结果见 [results/e2/](results/e2/) |
+| E3–E6、K1–K4 | OLTC、电容器投切、短路扫描、最少方式覆盖、双指标、敏感性、下垂潮流、序网等 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
+
+## 输入
+
+两个仓库的检出目录，本仓库不复制其中的文件，只在输出里记录提交号和文件哈希。
+
+| 输入 | 仓库 / 分支 | 提交 |
+| --- | --- | --- |
+| 四套拓扑、合法方式、事故、外网可用状态、建网脚本、54 个已发布断面 | `BMGBMZZZZZ/cases`，`claude/friendly-keller-iu0mbm` | `ae237e120fd27dd0e6d13cf647b3695f3f7ff212` |
+| 42 张典型断面的元件级有功 | `BMGBMZZZZZ/typical-operation-section`，`claude/modest-franklin-xdqzri` | `538d1bdfebd2bce95655e2a036b4b73dfe12cc0f` |
+
+E1 需要先在 cases 检出目录里解包发布数据：
+
+```bash
+python -X utf8 projects/tr4/local_case.py unpack
+```
+
+## 运行
+
+环境按 `validation/requirements.lock` 建（含 pandapower 3.5.6），再装本仓库的 wheel（`cargo xtask python` 会构建并安装）。
+
+```bash
+python -m perunit_study e1 --cases <cases 检出目录> --out docs/study/results/e1.json
+```
+
+```bash
+python -m perunit_study e2 --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录> --processes 4
+```
+
+E1 约 2 min，E2 四核约 5 min（49,896 次判定，其中约四分之三解潮流，其余因闭锁不通过而不解）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
+
+## 输出
+
+| 文件 | 内容 |
+| --- | --- |
+| `<T>/matrix.csv` | 存活矩阵：一行一个场景（断面 × 外网可用状态 × 事故），一列一个合法方式。格子写作 `P\|裕度` 或 `F:起约束作用的判据\|裕度`；该外网状态不允许的方式留空。另有 `dispatch` 列（匹配 / 事故后未再调度）和 `covered` 列（是否至少有一个方式通过） |
+| `<T>/cells.csv` | 每个格子一行：通过与否、全部不通过的判据、每条判据的裕度和明细、平衡点、最低/最高电压、最大负载率、网损、自动动作后变位的开关。约 20 MB，不入库，可由上面的命令重新生成 |
+| `summary.json` | 各拓扑的规模、通过率、按判据的不通过格子数、按“事故类 × 有无外网”的覆盖情况；输入文件的 SHA-256 和提交号；配置全文快照及其哈希；软件版本。不带时间戳，同样的输入和配置逐字节相同 |
+
+入库的结果在 [results/](results/)：`e1.json`、`e2/summary.json`、`e2/<T>/matrix.csv`。
+
+## 结构
+
+| 模块 | 作用 |
+| --- | --- |
+| `matrix` | 框架 8.4 的通用结构：行、列、判定函数都可替换。E2 的行是场景、列是方式；第 5–8 步换行、列、判定函数即可 |
+| `state`、`solve` | 框架 9.3 的求解函数：网络 + 输入状态 → 结果 + 输出状态。状态 = 档位、电容器投切状态、开关位（含接地变开关和主变两侧的虚拟开关）。场景扫描每次从初始状态出发；时序潮流把输出状态接到下一步输入即可，本阶段不做 |
+| `topology` | 事故后的连通关系与自动动作：母线故障跳闸、柴发开关跟随出力、负荷站单独成岛、接地变联锁 |
+| `criteria` | 框架 5.1 的判据，每条一个函数，阈值全部读配置 |
+| `kernel` | 调用内核的三个入口：建网、解潮流、算短路。研究层只经这里碰内核 |
+| `e1`、`e2` | 两段交付 |
+| `inputs`、`config`、`provenance` | 读输入、读配置、记哈希 |
+| `interfaces` | 后续阶段的接口占位 |
+
+## 测试
+
+```bash
+cargo xtask python
+```
+
+研究层的测试在 `python/tests/study/`，随上面这一步一起跑。不依赖外部数据的单元测试直接运行；E1 对拍、E2 小算例（T1、三张断面、528 个格子）、缓存建网与逐次建网的一致性、手算算例需要两个检出目录：
+
+```bash
+export PERUNIT_STUDY_CASES=<cases 检出目录> PERUNIT_STUDY_SECTIONS=<typical-operation-section 检出目录>
+```
+
+没有设置时这些测试跳过；CI 里设了 `PERUNIT_STUDY_REQUIRE_DATA=1`，缺数据即失败。

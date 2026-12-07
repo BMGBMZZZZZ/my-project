@@ -15,6 +15,7 @@ a later decision supersedes an earlier one and says so.
 | [0006](0006-generic-element-models.md) | Element models are written once, over any number type, so that they can be differentiated | Accepted |
 | [0007](0007-signature-features.md) | Signature features: diagnostics and sensitivities | Accepted |
 | [0008](0008-short-circuit-before-archiving.md) | Short-circuit currents before the project is archived | Accepted |
+| [0009](0009-study-layer.md) | A study layer in Python, apart from the kernel | Proposed |
 
 To add one: copy [`0000-template.md`](0000-template.md), take the next number,
 open a pull request. Decisions that change one of the fixed rules of the

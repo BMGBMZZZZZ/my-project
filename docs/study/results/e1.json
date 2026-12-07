@@ -1,0 +1,519 @@
+{
+ "config": {
+  "sha256": "a8d36e6ed2a834dbe598bff3e548f3e4968567b7dbd811f9e3ae8cf32233eb33",
+  "values": {
+   "binding_order": [
+    "interlock",
+    "power_flow",
+    "supply",
+    "grounding"
+   ],
+   "capacitor_control": {
+    "grid_connected": "pcc_power_factor",
+    "island": "enumerate_min_abs_bess_q",
+    "stage": "reserved"
+   },
+   "converter_short_circuit": {
+    "current_multiple_pu": {
+     "bess": 1.5,
+     "pv": 1.2
+    },
+    "duration_s": 0.2,
+    "include_in_min_current": true,
+    "min_voltage_pu": {
+     "bess": 0.3,
+     "pv": 0.9
+    },
+    "negative_sequence_injection": false,
+    "stage": "reserved"
+   },
+   "description": "研究层配置：判据阈值、求解规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。stage 为 reserved 的键本阶段只读入，不参与计算。",
+   "e1": {
+    "published_vm_tol_pu": 1e-06,
+    "va_tol_degree": 0.0001,
+    "vm_tol_pu": 1e-06
+   },
+   "grounding": {
+    "basis": "框架正文 7.4",
+    "generator_neutral": "isolated",
+    "grid_connected_max_in_service": 0,
+    "interlock": {
+     "choice": "lowest_id",
+     "grid_connected": "all_open",
+     "island": "one_per_island"
+    },
+    "island_in_service_per_island": 1,
+    "neutral_resistance_ohm": 50.5,
+    "voltage_level_kv": 35
+   },
+   "interlocks": {
+    "forbid_dead_island": true,
+    "split_islands": {
+     "grid_connected": "forbid",
+     "island": "allow_if_each_island_grid_forming"
+    }
+   },
+   "loading": {
+    "judged_transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ],
+    "line_max_percent": 100.0,
+    "trafo_max_percent": 100.0
+   },
+   "pcc_power_factor_min": {
+    "stage": "reserved",
+    "value": 0.95
+   },
+   "scenario": {
+    "grid_connected_states": [
+     "G"
+    ],
+    "island_availability": [
+     "NONE"
+    ],
+    "island_states": [
+     "I"
+    ]
+   },
+   "short_circuit": {
+    "basis": "assumed_pending_equipment_data",
+    "ik_max_ka": {
+     "10": 31.5,
+     "35": 31.5
+    },
+    "stage": "reserved"
+   },
+   "solve": {
+    "capacitors_in_service": false,
+    "converter_cos_phi": 1.0,
+    "load_q": "network_pq_ratio",
+    "non_slack_generator": "pv_without_q_limits",
+    "power_flow": {
+     "algorithm": "nr",
+     "init": "dc",
+     "max_iteration": 20,
+     "tolerance_mva": 1e-08
+    },
+    "slack": {
+     "choice": "lowest_id",
+     "priority": [
+      "grid",
+      "bess",
+      "generator"
+     ],
+     "vm_pu": "network_vm_pu_source"
+    },
+    "tap_position": 0
+   },
+   "source_capacity": {
+    "applies_when": "island",
+    "judged_kinds": [
+     "bess",
+     "generator"
+    ],
+    "max_percent_of_sn": 100.0
+   },
+   "station_separation": {
+    "action": "open_both_sides",
+    "basis": "框架正文 7.4 第 5 条",
+    "enabled": true,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "supply": {
+    "critical_loads": [
+     "LOAD_I_IMPORTANT",
+     "LOAD_II_IMPORTANT"
+    ],
+    "exclude_loads_on_faulted_bus": true
+   },
+   "tap_control": {
+    "block_when_10kv_formed_by_generator": true,
+    "controlled": "lv_bus_voltage",
+    "stage": "reserved",
+    "step_percent": 2.5,
+    "steps_each_side": 3,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "topology": {
+    "pcc_switches": {
+     "MINE": "SW_PCC_MINE_35",
+     "NEW": "SW_PCC_NEW_35"
+    },
+    "station_bus_prefixes": [
+     "BUS_NEW_35",
+     "BUS_LOAD_35",
+     "BUS_LOAD_10"
+    ]
+   },
+   "version": "1.3-E2",
+   "voltage": {
+    "basis": "框架正文 5.1、5.3",
+    "judged_levels_kv": [
+     35,
+     10
+    ],
+    "motor_start": {
+     "10": {
+      "lower": -0.15
+     },
+     "stage": "reserved"
+    },
+    "normal": {
+     "10": {
+      "lower": -0.07,
+      "upper": 0.07
+     },
+     "35": {
+      "lower": -0.03,
+      "upper": 0.07
+     }
+    },
+    "post_contingency": {
+     "10": {
+      "lower": -0.1,
+      "upper": 0.1
+     },
+     "35": {
+      "lower": -0.1,
+      "upper": 0.1
+     }
+    },
+    "post_contingency_applies_when": [
+     "event_not_none",
+     "dispatch_mismatch"
+    ]
+   }
+  }
+ },
+ "inputs": {
+  "cases": {
+   "commit": "ae237e120fd27dd0e6d13cf647b3695f3f7ff212",
+   "files": {
+    "projects/tr4/data/phase2/mapped_inputs/cases.json": "ae168c37f129a87b6acc763c89377740cfe60048979ffeed11c3bb7ebd4eb272",
+    "projects/tr4/data/phase2/power_flow/buses_results.csv": "3da562936b2a4aa2f4a5e76e0ce4fdb0c1e0aa00fe8767f555fdb6036e98b789",
+    "projects/tr4/data/phase2/topology/tr4_network.json": "0d8599c1ed8c9db695af08cc0d0982ef362e281164dc12575ffd50de0ba3c300",
+    "projects/tr4/solvers/tr4-phase2/build_pandapower.py": "81f13c02012a0e4610392d86f7e868b5ad2a5e6bae51a4f8d7bc7171b92d26d5",
+    "projects/tr4/solvers/tr4-phase2/power_flow.py": "173bcaa63c163784201e9c65d7ed845dff333bf3c79e016e15440589c7d11f4b",
+    "projects/tr4/topology-study/topologies/T1/network.json": "70bdac8b455b621d56e3a58a0ca995ba94ce4e431123df51b2d01f1c0940e22c",
+    "projects/tr4/topology-study/topologies/T2/network.json": "7c87f744b7fb136e442303992c82238ee1d960638799cd2e69d778dc1bde5379",
+    "projects/tr4/topology-study/topologies/T3/network.json": "0edaa486a401300ca39c22f0a49c46117cfdbbaa366614ad1e4b55f85bb03a9e",
+    "projects/tr4/topology-study/topologies/T4/network.json": "2ed53695ffde422c54a71d2758136b4b32cd904d752cc83e292b9029332a0991"
+   }
+  }
+ },
+ "networks": {
+  "T1": {
+   "max_abs_difference": {
+    "res_bus": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10,
+     "va_degree": 4.295230837669806e-12,
+     "vm_pu": 2.349231920106831e-13
+    },
+    "res_ext_grid": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10
+    },
+    "res_gen": {
+     "p_mw": 2.5068835896036035e-11,
+     "q_mvar": 7.149836278586008e-11,
+     "vm_pu": 0.0
+    },
+    "res_line": {
+     "i_ka": 1.2011225347663412e-12,
+     "loading_percent": 2.1642065917149012e-10,
+     "p_from_mw": 2.984279490192421e-11,
+     "p_to_mw": 2.915534480507631e-11,
+     "q_from_mvar": 7.105427357601002e-11,
+     "q_to_mvar": 6.963579712859769e-11
+    },
+    "res_load": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_motor": {
+     "p_mw": 4.440892098500626e-16,
+     "q_mvar": 6.661338147750939e-16
+    },
+    "res_sgen": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_shunt": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_trafo": {
+     "loading_percent": 2.7973356964139384e-10,
+     "p_hv_mw": 2.4726012903819594e-11,
+     "p_lv_mw": 2.5068835896036035e-11,
+     "q_hv_mvar": 6.697931098642584e-11,
+     "q_lv_mvar": 7.149836278586008e-11
+    }
+   },
+   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.295230837669806e-12,
+   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.349231920106831e-13,
+   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "passed": true,
+   "published_bus_values_compared": 1238,
+   "sections_compared": 54
+  },
+  "T2": {
+   "max_abs_difference": {
+    "res_bus": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10,
+     "va_degree": 4.295230837669806e-12,
+     "vm_pu": 2.349231920106831e-13
+    },
+    "res_ext_grid": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10
+    },
+    "res_gen": {
+     "p_mw": 2.5068835896036035e-11,
+     "q_mvar": 7.149836278586008e-11,
+     "vm_pu": 0.0
+    },
+    "res_line": {
+     "i_ka": 1.2011225347663412e-12,
+     "loading_percent": 2.1642065917149012e-10,
+     "p_from_mw": 2.984279490192421e-11,
+     "p_to_mw": 2.915534480507631e-11,
+     "q_from_mvar": 7.105427357601002e-11,
+     "q_to_mvar": 6.963579712859769e-11
+    },
+    "res_load": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_motor": {
+     "p_mw": 4.440892098500626e-16,
+     "q_mvar": 6.661338147750939e-16
+    },
+    "res_sgen": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_shunt": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_trafo": {
+     "loading_percent": 2.7973356964139384e-10,
+     "p_hv_mw": 2.4726012903819594e-11,
+     "p_lv_mw": 2.5068835896036035e-11,
+     "q_hv_mvar": 6.697931098642584e-11,
+     "q_lv_mvar": 7.149836278586008e-11
+    }
+   },
+   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.295230837669806e-12,
+   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.349231920106831e-13,
+   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "passed": true,
+   "published_bus_values_compared": 1238,
+   "sections_compared": 54
+  },
+  "T3": {
+   "max_abs_difference": {
+    "res_bus": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10,
+     "va_degree": 4.295230837669806e-12,
+     "vm_pu": 2.349231920106831e-13
+    },
+    "res_ext_grid": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10
+    },
+    "res_gen": {
+     "p_mw": 2.5068835896036035e-11,
+     "q_mvar": 7.149836278586008e-11,
+     "vm_pu": 0.0
+    },
+    "res_line": {
+     "i_ka": 1.2011225347663412e-12,
+     "loading_percent": 2.1642065917149012e-10,
+     "p_from_mw": 2.984279490192421e-11,
+     "p_to_mw": 2.915534480507631e-11,
+     "q_from_mvar": 7.105427357601002e-11,
+     "q_to_mvar": 6.963579712859769e-11
+    },
+    "res_load": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_motor": {
+     "p_mw": 4.440892098500626e-16,
+     "q_mvar": 6.661338147750939e-16
+    },
+    "res_sgen": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_shunt": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_trafo": {
+     "loading_percent": 2.7973356964139384e-10,
+     "p_hv_mw": 2.4726012903819594e-11,
+     "p_lv_mw": 2.5068835896036035e-11,
+     "q_hv_mvar": 6.697931098642584e-11,
+     "q_lv_mvar": 7.149836278586008e-11
+    }
+   },
+   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.295230837669806e-12,
+   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.349231920106831e-13,
+   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "passed": true,
+   "published_bus_values_compared": 1238,
+   "sections_compared": 54
+  },
+  "T4": {
+   "max_abs_difference": {
+    "res_bus": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10,
+     "va_degree": 4.295230837669806e-12,
+     "vm_pu": 2.349231920106831e-13
+    },
+    "res_ext_grid": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10
+    },
+    "res_gen": {
+     "p_mw": 2.5068835896036035e-11,
+     "q_mvar": 7.149836278586008e-11,
+     "vm_pu": 0.0
+    },
+    "res_line": {
+     "i_ka": 1.2011225347663412e-12,
+     "loading_percent": 2.1642065917149012e-10,
+     "p_from_mw": 2.984279490192421e-11,
+     "p_to_mw": 2.915534480507631e-11,
+     "q_from_mvar": 7.105427357601002e-11,
+     "q_to_mvar": 6.963579712859769e-11
+    },
+    "res_load": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_motor": {
+     "p_mw": 4.440892098500626e-16,
+     "q_mvar": 6.661338147750939e-16
+    },
+    "res_sgen": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_shunt": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_trafo": {
+     "loading_percent": 2.7973356964139384e-10,
+     "p_hv_mw": 2.4726012903819594e-11,
+     "p_lv_mw": 2.5068835896036035e-11,
+     "q_hv_mvar": 6.697931098642584e-11,
+     "q_lv_mvar": 7.149836278586008e-11
+    }
+   },
+   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.295230837669806e-12,
+   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.349231920106831e-13,
+   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "passed": true,
+   "published_bus_values_compared": 1238,
+   "sections_compared": 54
+  },
+  "mother": {
+   "max_abs_difference": {
+    "res_bus": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10,
+     "va_degree": 4.295230837669806e-12,
+     "vm_pu": 2.349231920106831e-13
+    },
+    "res_ext_grid": {
+     "p_mw": 6.110667527536862e-11,
+     "q_mvar": 1.4432899320127035e-10
+    },
+    "res_gen": {
+     "p_mw": 2.5068835896036035e-11,
+     "q_mvar": 7.149836278586008e-11,
+     "vm_pu": 0.0
+    },
+    "res_line": {
+     "i_ka": 1.2011225347663412e-12,
+     "loading_percent": 2.1642065917149012e-10,
+     "p_from_mw": 2.984279490192421e-11,
+     "p_to_mw": 2.915534480507631e-11,
+     "q_from_mvar": 7.105427357601002e-11,
+     "q_to_mvar": 6.963579712859769e-11
+    },
+    "res_load": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_motor": {
+     "p_mw": 4.440892098500626e-16,
+     "q_mvar": 6.661338147750939e-16
+    },
+    "res_sgen": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_shunt": {
+     "p_mw": 0.0,
+     "q_mvar": 0.0
+    },
+    "res_trafo": {
+     "loading_percent": 2.7973356964139384e-10,
+     "p_hv_mw": 2.4726012903819594e-11,
+     "p_lv_mw": 2.5068835896036035e-11,
+     "q_hv_mvar": 6.697931098642584e-11,
+     "q_lv_mvar": 7.149836278586008e-11
+    }
+   },
+   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.295230837669806e-12,
+   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.349231920106831e-13,
+   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "passed": true,
+   "published_bus_values_compared": 1238,
+   "sections_compared": 54
+  }
+ },
+ "not_converged": [],
+ "passed": true,
+ "refused": [],
+ "sections": 54,
+ "tolerances": {
+  "published_vm_tol_pu": 1e-06,
+  "va_tol_degree": 0.0001,
+  "vm_tol_pu": 1e-06
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "pandapower": "3.5.6",
+  "pandas": "2.3.3",
+  "perunit": "0.0.0",
+  "python": "3.13.18"
+ }
+}
