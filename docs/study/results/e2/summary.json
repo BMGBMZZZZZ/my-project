@@ -1,6 +1,6 @@
 {
  "config": {
-  "sha256": "973de0fed2441aed51ac6800804124c7ce46bb83d7963747bf066828a9fdc73a",
+  "sha256": "c87f1fdab9a4f4eef604343393fe3b795fe3fcdba87df7408bf8e32e50c21a0e",
   "values": {
    "binding_order": [
     "interlock",
@@ -48,6 +48,7 @@
    },
    "interlocks": {
     "basis": "README v1.6 第 5.1 节；按事故后的网络判（框架 5.1“事故后闭锁”，2026-12-07 确认扩到环网规则）",
+    "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
     "forbid_dead_island": true,
     "forbid_em_ring_35_10": true,
     "forbid_station_ring_via_both_ties": true,
@@ -169,7 +170,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.3-E2b",
+   "version": "1.3-E2c",
    "voltage": {
     "basis": "框架正文 5.1、5.3",
     "judged_levels_kv": [
@@ -348,11 +349,11 @@
    "scenarios_mismatched": 660
   },
   "T3": {
-   "cell_pass_rate": 0.676271645021645,
+   "cell_pass_rate": 0.670995670995671,
    "cells": 14784,
    "cells_failing_grounding": 0,
    "cells_in_modes_legal_before_contingency": 11088,
-   "cells_passed": 9998,
+   "cells_passed": 9920,
    "cells_passed_in_modes_legal_before_contingency": 7560,
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -381,17 +382,17 @@
     }
    },
    "failed_cells_by_binding_criterion": {
-    "interlock": 3024,
+    "interlock": 3108,
     "source_capacity": 636,
-    "trafo_loading": 890,
-    "voltage": 236
+    "trafo_loading": 886,
+    "voltage": 234
    },
    "failed_cells_by_criterion": {
-    "interlock": 3024,
+    "interlock": 3108,
     "line_loading": 36,
     "source_capacity": 676,
-    "trafo_loading": 930,
-    "voltage": 603
+    "trafo_loading": 926,
+    "voltage": 599
    },
    "modes": 12,
    "modes_legal_before_contingency": 9,
@@ -402,12 +403,12 @@
    "scenarios_mismatched": 660
   },
   "T4": {
-   "cell_pass_rate": 0.5340232683982684,
+   "cell_pass_rate": 0.5258387445887446,
    "cells": 29568,
    "cells_failing_grounding": 0,
    "cells_in_modes_legal_before_contingency": 16632,
-   "cells_passed": 15790,
-   "cells_passed_in_modes_legal_before_contingency": 10216,
+   "cells_passed": 15548,
+   "cells_passed_in_modes_legal_before_contingency": 10134,
    "coverage_by_class": {
     "元件N-1|无外网": {
      "covered": 158,
@@ -435,17 +436,17 @@
     }
    },
    "failed_cells_by_binding_criterion": {
-    "interlock": 10920,
+    "interlock": 11172,
     "source_capacity": 993,
-    "trafo_loading": 1434,
-    "voltage": 431
+    "trafo_loading": 1426,
+    "voltage": 429
    },
    "failed_cells_by_criterion": {
-    "interlock": 10920,
+    "interlock": 11172,
     "line_loading": 40,
     "source_capacity": 1092,
-    "trafo_loading": 1506,
-    "voltage": 1111
+    "trafo_loading": 1498,
+    "voltage": 1107
    },
    "modes": 24,
    "modes_legal_before_contingency": 13,

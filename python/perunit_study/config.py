@@ -19,7 +19,7 @@ _REQUIRED = {
     "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers"),
     "supply": ("critical_loads", "exclude_loads_on_faulted_bus"),
     "source_capacity": ("max_percent_of_sn", "applies_when", "judged_kinds"),
-    "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10"),
+    "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10", "forbid_35kv_transfer_via_10kv_tie"),
     "grounding": ("voltage_level_kv", "grid_connected_max_in_service", "island_in_service_per_island", "interlock"),
     "station_separation": ("enabled", "transformers"),
     "solve": ("load_q", "converter_cos_phi", "capacitors_in_service", "tap_position", "slack", "non_slack_generator", "power_flow"),

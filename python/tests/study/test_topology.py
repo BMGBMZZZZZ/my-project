@@ -161,3 +161,41 @@ class TestRings:
         cfg["interlocks"]["forbid_em_ring_35_10"] = False
         assert run(model, cfg, mini.BOTH_35, mini.MINE)[0].violations == []
         assert run(model, cfg, mini.EM_RING, mini.ISLAND)[0].violations == []
+
+
+class TestTransferThroughThe10kvTie:
+    """35 kV power between the stations must not pass through the 10 kV tie (confirmed 2026-12-07)."""
+
+    @staticmethod
+    def out(line):
+        return Contingency("O", "元件N-1", outages=frozenset({line}))
+
+    def test_grid_and_new_energy_station_joined_only_through_the_10kv_side(self, model, cfg):
+        # grid - load 35 I - TR I - 10 kV tie - TR II - load 35 II - line II - new-energy station
+        topo, _ = run(model, cfg, mini.EM_RING, mini.MINE, self.out("LINE_STATION_I"))
+        assert topo.violations == ["TRANSFER_35_VIA_10_TIE"]
+
+    def test_a_section_that_is_only_energized_backwards_transfers_nothing(self, model, cfg):
+        # supply at the new-energy station: load 35 I hangs on TR I with nothing behind it
+        assert run(model, cfg, mini.EM_RING, mini.NEW, self.out("LINE_STATION_I"))[0].violations == []
+        # supply at load 35 I, line II out: the same for load 35 II
+        assert run(model, cfg, mini.EM_RING, mini.MINE, self.out("LINE_STATION_II"))[0].violations == []
+
+    def test_a_10kv_tie_that_only_carries_10kv_load_is_allowed(self, model, cfg):
+        topo, _ = run(model, cfg, mini.EM_RING, mini.MINE, self.out("TR_MAIN_II"))
+        assert topo.violations == []
+
+    def test_without_an_event_the_mode_table_decides(self, model, cfg):
+        # two halves joined at 10 kV only is a legal mode of the tables (T4-M04 to M06)
+        assert run(model, cfg, mini.COUPLED_AT_10, mini.MINE)[0].violations == []
+        cfg["interlocks"]["forbid_35kv_transfer_via_10kv_tie"] = "always"
+        assert run(model, cfg, mini.COUPLED_AT_10, mini.MINE)[0].violations == ["TRANSFER_35_VIA_10_TIE"]
+
+    def test_the_rule_can_be_switched_off(self, model, cfg):
+        cfg["interlocks"]["forbid_35kv_transfer_via_10kv_tie"] = "never"
+        assert run(model, cfg, mini.EM_RING, mini.MINE, self.out("LINE_STATION_I"))[0].violations == []
+
+    def test_an_unknown_scope_is_refused(self, model, cfg):
+        cfg["interlocks"]["forbid_35kv_transfer_via_10kv_tie"] = True
+        with pytest.raises(ValueError):
+            run(model, cfg, mini.EM_RING, mini.MINE)

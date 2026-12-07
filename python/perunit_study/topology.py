@@ -100,7 +100,7 @@ def branch_connected(model: NetworkModel, branch_id: str, switches: Mapping[str,
 
 
 def ring_violations(model: NetworkModel, switches: Mapping[str, bool], outages, dead_buses, rules: Mapping[str, Any]) -> list[str]:
-    """The two ring rules of the mode tables, on the network as it is after the event.
+    """The ring and transfer rules, on the network as it is after the event.
 
     A station ring: both 35 kV ties closed while both station lines carry.
     An electromagnetic ring across the voltage levels: both station lines and
@@ -109,6 +109,11 @@ def ring_violations(model: NetworkModel, switches: Mapping[str, bool], outages, 
     line or transformer that the event has taken out no longer closes a
     ring, so a tie position that is forbidden before the event can be
     allowed after it.
+
+    Power transfer between two 35 kV parts through the 10 kV tie
+    (:func:`transfer_via_10kv`) is forbidden in the configured scope:
+    ``never``, ``post_contingency`` (only when the event took something
+    out; without an event the mode tables decide) or ``always``.
     """
 
     def carries(branches) -> bool:
@@ -128,7 +133,41 @@ def ring_violations(model: NetworkModel, switches: Mapping[str, bool], outages, 
         found.append("STATION_RING_VIA_BOTH_TIES")
     if rules["forbid_em_ring_35_10"] and lines and trafos and joined("new_35") and not joined("load_35") and joined("load_10"):
         found.append("EM_RING_35_10")
+    scope = rules["forbid_35kv_transfer_via_10kv_tie"]
+    if scope not in ("never", "post_contingency", "always"):
+        raise ValueError(f"unknown scope {scope!r} of forbid_35kv_transfer_via_10kv_tie")
+    after_event = bool(outages or dead_buses)
+    if (scope == "always" or (scope == "post_contingency" and after_event)) and transfer_via_10kv(model, switches, outages, dead_buses):
+        found.append("TRANSFER_35_VIA_10_TIE")
     return found
+
+
+def transfer_via_10kv(model: NetworkModel, switches: Mapping[str, bool], outages, dead_buses) -> bool:
+    """Two 35 kV parts that exchange power only through the 10 kV side.
+
+    Both main transformers carry and their 10 kV sides are joined, while
+    without the two transformers their 35 kV sides are not connected, and
+    each of those 35 kV parts holds a grid or a source. A 35 kV section
+    that is only energized backwards through its transformer, with nothing
+    else on it, transfers nothing and is allowed.
+    """
+    trafos = model.main_transformers
+    if len(trafos) != 2 or not all(branch_connected(model, t, switches, outages, dead_buses) for t in trafos):
+        return False
+    parts = components(model, switches, frozenset(outages) | frozenset(trafos), dead_buses)
+
+    def part(bus: str) -> frozenset[str]:
+        return next(p for p in parts if bus in p)
+
+    first, second = (model.branches[t] for t in trafos)
+    if part(first.a) == part(second.a) or part(first.b) != part(second.b):
+        return False
+
+    def feeds(buses: frozenset[str]) -> bool:
+        island = _classify(model, buses, switches)
+        return bool(island.grids or island.bess or any(e.bus in buses for e in model.of_kind("pv")))
+
+    return feeds(part(first.a)) and feeds(part(second.a))
 
 
 def _classify(model: NetworkModel, buses: frozenset[str], switches: Mapping[str, bool]) -> Island:

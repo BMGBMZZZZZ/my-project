@@ -95,8 +95,11 @@ def test_a_station_line_outage_lets_t4_close_both_ties_and_stay_on_the_grid(case
         # ... both 35 kV ties closed does (M19, M20, M22, M23), and passes
         assert all(cells[i].passed for i in ("T4-M19", "T4-M20", "T4-M22", "T4-M23")), event
         # the tie pattern that is a ring across 35 and 10 kV while both lines carry (M16, M17) is no ring
-        # either with one line out; whether it passes is then a matter of loading, not of the interlock
-        assert all("interlock" not in cells[i].failed for i in ("T4-M16", "T4-M17")), event
+        # with one line out, but M16 with line I out would carry the exchange between the grid at load
+        # 35 I and the new-energy station through the 10 kV tie, which is forbidden
+        transfer = {"T4-M16"} if event == "OUT_LINE_STATION_I" else set()
+        assert {i for i in ("T4-M16", "T4-M17") if "interlock" in cells[i].failed} == transfer, event
+        assert all("TRANSFER_35_VIA_10_TIE" in cells[i].verdicts[0].detail for i in transfer)
     # with both lines in service the same modes are the forbidden ring
     none = inputs.Scenario(section, "BOTH", events["NONE"])
     assert all(judge(none, m).binding == "interlock" for m in grid if m.id in ("T4-M19", "T4-M20", "T4-M22", "T4-M23"))

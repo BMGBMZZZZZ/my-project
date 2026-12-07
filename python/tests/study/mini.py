@@ -122,6 +122,7 @@ def mini_model() -> dict:
 ALL_TIES = {"SW_TIE_NEW_35": False, "SW_TIE_LOAD_35": True, "SW_TIE_LOAD_10": True}  # one island, no ring
 BOTH_35 = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": True, "SW_TIE_LOAD_10": False}  # a station ring
 EM_RING = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": True}  # a ring across 35 and 10 kV
+COUPLED_AT_10 = {"SW_TIE_NEW_35": False, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": True}  # two halves joined at 10 kV only
 SPLIT = {"SW_TIE_NEW_35": False, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}
 MINE = {"SW_PCC_MINE_35": True, "SW_PCC_NEW_35": False}
 NEW = {"SW_PCC_MINE_35": False, "SW_PCC_NEW_35": True}
