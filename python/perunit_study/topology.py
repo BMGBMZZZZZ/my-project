@@ -99,6 +99,38 @@ def branch_connected(model: NetworkModel, branch_id: str, switches: Mapping[str,
     return all(switches[sid] for sid, (tr, _) in model.pseudo_switches.items() if tr == branch_id)
 
 
+def ring_violations(model: NetworkModel, switches: Mapping[str, bool], outages, dead_buses, rules: Mapping[str, Any]) -> list[str]:
+    """The two ring rules of the mode tables, on the network as it is after the event.
+
+    A station ring: both 35 kV ties closed while both station lines carry.
+    An electromagnetic ring across the voltage levels: both station lines and
+    both main transformers carry, the new-energy side is joined, the 10 kV
+    tie is closed and the 35 kV side of the load station is not joined. A
+    line or transformer that the event has taken out no longer closes a
+    ring, so a tie position that is forbidden before the event can be
+    allowed after it.
+    """
+
+    def carries(branches) -> bool:
+        return len(branches) == 2 and all(branch_connected(model, b, switches, outages, dead_buses) for b in branches)
+
+    def joined(name: str) -> bool:  # the buses are merged, or the tie is closed
+        tie = model.ties[name]
+        return tie in model.removed_switches or bool(switches.get(tie))
+
+    def closed(name: str) -> bool:  # a tie that exists and is closed
+        tie = model.ties[name]
+        return tie not in model.removed_switches and bool(switches.get(tie))
+
+    lines, trafos = carries(model.station_lines), carries(model.main_transformers)
+    found = []
+    if rules["forbid_station_ring_via_both_ties"] and lines and closed("new_35") and closed("load_35"):
+        found.append("STATION_RING_VIA_BOTH_TIES")
+    if rules["forbid_em_ring_35_10"] and lines and trafos and joined("new_35") and not joined("load_35") and joined("load_10"):
+        found.append("EM_RING_35_10")
+    return found
+
+
 def _classify(model: NetworkModel, buses: frozenset[str], switches: Mapping[str, bool]) -> Island:
     grids = sorted(g["id"] for g in model.grids.values() if g["bus"] in buses and g["pcc_bus"] in buses and switches[g["switch_id"]])
     bess = [e.id for e in model.of_kind("bess") if e.bus in buses]
@@ -142,6 +174,8 @@ def analyse(model: NetworkModel, switches_in: Mapping[str, bool], dispatch_mw: M
             violations.append("SPLIT_ISLANDS")
         if rules["forbid_dead_island"] and any(not (i.bess or i.generators) for i in islands):
             violations.append("DEAD_ISLAND")
+
+    violations += ring_violations(model, switches, event.outages, dead, rules)
 
     # A part with generators only: open both sides of its main transformers,
     # its 35 kV goes out of operation, the generators carry the 10 kV.
@@ -207,4 +241,4 @@ def analyse(model: NetworkModel, switches_in: Mapping[str, bool], dispatch_mw: M
         if b in event.outages or model.branches[b].a in dead or model.branches[b].b in dead or b in separated
         or any(not switches[sid] for sid, (tr, _) in model.pseudo_switches.items() if tr == b)
     }
-    return Topology(pcc, switches, out, dead, islands, violations, sorted(set(separated)), intentionally_dead, started)
+    return Topology(pcc, switches, out, dead, islands, sorted(violations), sorted(set(separated)), intentionally_dead, started)

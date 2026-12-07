@@ -1,8 +1,14 @@
 """E2: the survival matrix of each topology, without controls (framework 9.4).
 
 Rows are scenarios (section x grid availability x event), columns are the
-legal modes of the topology, and a cell says whether the mode survives the
+modes of the topology, and a cell says whether the mode survives the
 scenario, which criterion decides if it does not, and with what margin.
+
+The columns are every combination of ties and PCC state. Whether a
+combination is allowed is judged on the network after the event, by the
+interlock criterion: a combination that is forbidden with everything in
+service fails every scenario without an event, and may pass one whose event
+breaks the ring that forbids it.
 """
 
 from __future__ import annotations
@@ -78,7 +84,7 @@ def build_matrix(topology: str, cases_root: str | Path, sections_root: str | Pat
     """The survival matrix of one topology, not yet evaluated."""
     base = Path(cases_root) / TOPOLOGY_DIR
     network = NetworkModel(read_json(base / topology / "network.json"), config)
-    modes = read_modes(base / topology / "modes.csv", network.pcc_switches)
+    modes = read_modes(base / topology / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
     events = read_events(base / topology / "n1.csv")
     availability = read_availability(base / "grid_availability.json")
     all_sections = read_sections(Path(sections_root) / SECTIONS_FILE)
@@ -119,6 +125,7 @@ def summarise(matrix: Matrix[Scenario, Mode], config: Mapping[str, Any]) -> dict
     cells = list(matrix.cells.values())
     counts = matrix.counts()
     failing = [c for c in cells if not c.passed]
+    legal = [m for m in matrix.columns if m.legal_before_contingency]
     by_class: dict[str, dict[str, int]] = {}
     for scenario in matrix.rows:
         grid = "无外网" if scenario.availability in config["scenario"]["island_availability"] else "有外网"
@@ -131,6 +138,10 @@ def summarise(matrix: Matrix[Scenario, Mode], config: Mapping[str, Any]) -> dict
         "cells": counts["cells"],
         "cells_passed": counts["passed"],
         "cell_pass_rate": counts["passed"] / counts["cells"] if counts["cells"] else None,
+        "modes_legal_before_contingency": sum(m.legal_before_contingency for m in matrix.columns),
+        "cells_in_modes_legal_before_contingency": sum(matrix.cell(s, m) is not None for s in matrix.rows for m in legal),
+        "cells_passed_in_modes_legal_before_contingency": sum((c := matrix.cell(s, m)) is not None and c.passed for s in matrix.rows for m in legal),
+        "scenarios_covered_by_modes_legal_before_contingency": sum(any((c := matrix.cell(s, m)) is not None and c.passed for m in legal) for s in matrix.rows),
         "scenarios_covered": counts["rows_covered"],
         "scenario_coverage": counts["rows_covered"] / counts["rows"] if counts["rows"] else None,
         "scenarios_mismatched": sum(not dispatch_matches(s.section, s.availability, config) for s in matrix.rows),
@@ -147,7 +158,8 @@ def write(matrix: Matrix[Scenario, Mode], directory: str | Path, config: Mapping
     directory.mkdir(parents=True, exist_ok=True)
     with open(directory / "matrix.csv", "w", encoding="utf-8", newline="") as stream:
         out = csv.writer(stream, lineterminator="\n")
-        out.writerow(["scenario", "section", "availability", "event", "dispatch", "covered", *[m.id for m in matrix.columns]])
+        # a column marked * is a mode that is not legal with everything in service
+        out.writerow(["scenario", "section", "availability", "event", "dispatch", "covered", *[m.id if m.legal_before_contingency else m.id + "*" for m in matrix.columns]])
         for s in matrix.rows:
             matched = dispatch_matches(s.section, s.availability, config)
             out.writerow([s.id, s.section.id, s.availability, s.event.id, MATCH if matched else MISMATCH, int(matrix.row_covered(s)), *[cell_text(matrix.cell(s, m)) for m in matrix.columns]])

@@ -33,9 +33,10 @@ def test_sections_modes_events_availability(files):
     assert sections[0].dispatch_mw == {"PV_A": 26.0, "LOAD_I_IMPORTANT": -2.7}
 
     modes = inputs.read_modes(files / "modes.csv", PCC)
-    assert [m.id for m in modes] == ["M1", "M3"]  # only the legal ones
+    assert [(m.id, m.legal_before_contingency) for m in modes] == [("M1", True), ("M2", False), ("M3", True)]  # every combination
     assert modes[0].switches == {"SW_TIE_LOAD_10": False, "SW_PCC_MINE_35": True, "SW_PCC_NEW_35": False}
-    assert modes[1].switches == {"SW_TIE_LOAD_10": True, "SW_PCC_MINE_35": False, "SW_PCC_NEW_35": False}
+    assert modes[2].switches == {"SW_TIE_LOAD_10": True, "SW_PCC_MINE_35": False, "SW_PCC_NEW_35": False}
+    assert [m.id for m in inputs.read_modes(files / "modes.csv", PCC, legal_only=True)] == ["M1", "M3"]
 
     events = inputs.read_events(files / "n1.csv")
     assert [e.id for e in events] == ["NONE", "OUT_L", "OUT_T", "BF"]

@@ -61,20 +61,45 @@ def test_a_second_run_writes_the_same_bytes(small, cases_root, sections_root, tm
 
 @pytest.mark.parametrize("topology", inputs.TOPOLOGIES)
 def test_interlocks_agree_with_the_published_mode_tables(cases_root, cfg, topology):
-    """Before any contingency, the split and dead-island rules give what modes.csv says."""
+    """Before any contingency the interlocks give what modes.csv says, combination by combination."""
     base = cases_root / inputs.TOPOLOGY_DIR / topology
     network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
     with open(base / "modes.csv", encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert sum(r["legal"] == "1" for r in rows) == {"T1": 6, "T2": 12, "T3": 9, "T4": 13}[topology]
+    assert (len(rows), sum(r["legal"] == "1" for r in rows)) == {"T1": (6, 6), "T2": (12, 12), "T3": (12, 9), "T4": (24, 13)}[topology]
     for row in rows:
         switches = {k: v == "1" for k, v in row.items() if k.startswith("SW_")}
         switches.update({sid: name == row["pcc"] for name, sid in network.pcc_switches.items()})
         topo = analyse(network, network.initial_state(switches, config=cfg).switches, {}, NO_EVENT, cfg)
-        published = set(row["violations"].split(";")) & {"SPLIT_WHEN_GRID_CONNECTED", "DEAD_ISLAND"}
-        assert set(topo.violations) == published, row["mode_id"]
+        assert topo.violations == sorted(v for v in row["violations"].split(";") if v), row["mode_id"]
+        assert (not topo.violations) == (row["legal"] == "1"), row["mode_id"]
         if row["pcc"] == "ISLAND":
             assert len(topo.islands) == int(row["n_islands"]), row["mode_id"]
+
+
+def test_a_station_line_outage_lets_t4_close_both_ties_and_stay_on_the_grid(cases_root, sections_root, cfg, kernel):
+    """Decided 2026-12-07: a mode is judged on the network after the event, not on the list of modes legal before it."""
+    base = cases_root / inputs.TOPOLOGY_DIR / "T4"
+    network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
+    modes = inputs.read_modes(base / "modes.csv", network.pcc_switches)
+    assert (len(modes), sum(m.legal_before_contingency for m in modes)) == (24, 13)
+    events = {e.id: e for e in inputs.read_events(base / "n1.csv")}
+    section = next(s for s in inputs.read_sections(sections_root / inputs.SECTIONS_FILE) if s.id == "S001")
+    judge = e2.make_judge(network, kernel, cfg)
+    grid = [m for m in modes if m.pcc != "ISLAND"]
+    for event in ("OUT_LINE_STATION_I", "OUT_LINE_STATION_II"):
+        scenario = inputs.Scenario(section, "BOTH", events[event])
+        cells = {m.id: judge(scenario, m) for m in grid}
+        # none of the modes that are legal with both lines in service keeps the station in one piece ...
+        assert all(cells[m.id].binding == "interlock" for m in grid if m.legal_before_contingency)
+        # ... both 35 kV ties closed does (M19, M20, M22, M23), and passes
+        assert all(cells[i].passed for i in ("T4-M19", "T4-M20", "T4-M22", "T4-M23")), event
+        # the tie pattern that is a ring across 35 and 10 kV while both lines carry (M16, M17) is no ring
+        # either with one line out; whether it passes is then a matter of loading, not of the interlock
+        assert all("interlock" not in cells[i].failed for i in ("T4-M16", "T4-M17")), event
+    # with both lines in service the same modes are the forbidden ring
+    none = inputs.Scenario(section, "BOTH", events["NONE"])
+    assert all(judge(none, m).binding == "interlock" for m in grid if m.id in ("T4-M19", "T4-M20", "T4-M22", "T4-M23"))
 
 
 def test_the_two_examples_of_the_topology_readme(cases_root, cfg):
@@ -126,7 +151,7 @@ def test_one_transformer_one_load_by_hand(cfg, kernel):
     With u = V^2: u^2 + (2 (P r + Q x) - 1) u + |S|^2 |z|^2 = 0.
     """
     network = NetworkModel(mini.mini_model(), cfg)
-    ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": True, "SW_TIE_LOAD_10": False}
+    ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}
     state = network.initial_state({**ties, **mini.MINE}, config=cfg)
     result, _ = solve(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg, kernel=kernel)
 
@@ -157,7 +182,7 @@ def test_one_transformer_one_load_by_hand(cfg, kernel):
 def test_islanded_storage_balances_the_island_by_hand(cfg, kernel):
     """Islanded: BESS_A holds 1.0 p.u. at its terminal and carries load plus losses; nothing else feeds in."""
     network = NetworkModel(mini.mini_model(), cfg)
-    ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": True, "SW_TIE_LOAD_10": False}
+    ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}
     state = network.initial_state({**ties, **mini.ISLAND}, config=cfg)
     result, state_out = solve(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg, kernel=kernel)
     assert result.converged and result.bus_vm_pu["BUS_BESS_A_LV"] == pytest.approx(1.0, abs=1e-12)

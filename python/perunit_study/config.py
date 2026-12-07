@@ -19,12 +19,12 @@ _REQUIRED = {
     "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers"),
     "supply": ("critical_loads", "exclude_loads_on_faulted_bus"),
     "source_capacity": ("max_percent_of_sn", "applies_when", "judged_kinds"),
-    "interlocks": ("split_islands", "forbid_dead_island"),
+    "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10"),
     "grounding": ("voltage_level_kv", "grid_connected_max_in_service", "island_in_service_per_island", "interlock"),
     "station_separation": ("enabled", "transformers"),
     "solve": ("load_q", "converter_cos_phi", "capacitors_in_service", "tap_position", "slack", "non_slack_generator", "power_flow"),
-    "scenario": ("grid_connected_states", "island_states", "island_availability"),
-    "topology": ("station_bus_prefixes", "pcc_switches"),
+    "scenario": ("grid_connected_states", "island_states", "island_availability", "mode_columns"),
+    "topology": ("station_bus_prefixes", "pcc_switches", "station_lines", "main_transformers", "ties"),
     "e1": ("vm_tol_pu", "va_tol_degree", "published_vm_tol_pu"),
 }
 
@@ -36,6 +36,7 @@ _SUPPORTED = {
     ("solve", "tap_position"): {0},
     ("solve", "non_slack_generator"): {"pv_without_q_limits"},
     ("source_capacity", "applies_when"): {"island", "always"},
+    ("scenario", "mode_columns"): {"all_combinations", "legal_before_contingency"},
 }
 
 

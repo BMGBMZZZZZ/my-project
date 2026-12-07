@@ -73,6 +73,10 @@ class NetworkModel:
         prefixes = tuple(config["topology"]["station_bus_prefixes"])
         self.station_buses = {b for b in self.vn_kv if b.startswith(prefixes)}
         self.pcc_switches: dict[str, str] = dict(config["topology"]["pcc_switches"])
+        self.removed_switches = set(data.get("topology_variant", {}).get("removed_switches", ()))
+        self.ties: dict[str, str] = dict(config["topology"]["ties"])
+        self.station_lines = [b for b in config["topology"]["station_lines"] if b in self.branches]
+        self.main_transformers = [b for b in config["topology"]["main_transformers"] if b in self.branches]
         self.separation_transformers = [t for t in config["station_separation"]["transformers"] if t in self.branches]
         self.pseudo_switches = {
             f"{t}:{side}": (t, bus)

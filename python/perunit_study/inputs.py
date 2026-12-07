@@ -29,6 +29,7 @@ class Mode:
     id: str
     pcc: str
     switches: Mapping[str, bool]  # ties and PCC breakers
+    legal_before_contingency: bool = True  # what the mode table says, with everything in service
 
 
 @dataclass(frozen=True)
@@ -61,17 +62,23 @@ def read_sections(path: str | Path) -> list[Section]:
     return sections
 
 
-def read_modes(path: str | Path, pcc_switches: Mapping[str, str]) -> list[Mode]:
-    """The legal modes of a ``modes.csv``."""
+def read_modes(path: str | Path, pcc_switches: Mapping[str, str], *, legal_only: bool = False) -> list[Mode]:
+    """The modes of a ``modes.csv``: every combination of ties and PCC state.
+
+    A mode the table calls illegal is illegal with everything in service; an
+    event can make it legal (one station line out, and both 35 kV ties may
+    be closed). ``legal_only`` keeps the modes that are legal before any event.
+    """
     modes = []
     for row in _rows(path):
-        if row["legal"] != "1":
+        legal = row["legal"] == "1"
+        if legal_only and not legal:
             continue
         switches = {k: v == "1" for k, v in row.items() if k.startswith("SW_")}
         switches.update({sid: name == row["pcc"] for name, sid in pcc_switches.items()})
         if row["pcc"] != "ISLAND" and row["pcc"] not in pcc_switches:
             raise ValueError(f"{path}: unknown PCC state {row['pcc']!r}")
-        modes.append(Mode(row["mode_id"], row["pcc"], switches))
+        modes.append(Mode(row["mode_id"], row["pcc"], switches, legal))
     return modes
 
 
