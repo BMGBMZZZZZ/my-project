@@ -96,6 +96,8 @@ def test_values_confirmed_on_2026_12_08_for_version_1_6(cfg_controls):
                     "max_abs_dv_pu": 0.04, "grid_connected_correction": "q_step_over_grid_short_circuit_power", "grid_short_circuit_power": "s_sc_min_mva"}
     assert cfg_controls["voltage"]["judged_buses"] == "station_buses" and cfg_controls["loading"]["judged_transformers"] == "all"
     assert cfg_controls["source_capacity"]["applies_when"] == "always" and cfg_controls["source_capacity"]["judged_kinds"] == ["bess", "generator", "pv"]
+    assert cfg_controls["controls"]["island_bess"] == "regulate_section_bus"
+    assert cfg_controls["controls"]["island_bess_regulation"] == {**cfg_controls["controls"]["island_bess_regulation"], "target_vm_pu": 1.0, "sharing": "proportional_to_sn", "tolerance_mva": 1e-4, "max_iterations": 30}
     assert cfg_controls["binding_order"][-2:] == ["short_circuit", "peak_current"] and cfg_controls["cover"]["criteria_table_order"] == "grid_connected_first"
     for key, wrong in ((("loading", "judged_transformers"), "main"), (("short_circuit", "kappa_method"), "B"), (("capacitor_step", "max_abs_dv_pu"), 4.0), (("voltage", "judged_buses"), "some")):
         broken = copy.deepcopy(cfg_controls)

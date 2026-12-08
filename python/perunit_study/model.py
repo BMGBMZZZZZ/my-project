@@ -91,6 +91,23 @@ class NetworkModel:
             self.pseudo_switches.update({f"{t}:HV": (t, branch.a), f"{t}:LV": (t, branch.b)})
             self.separation_switches[t] = (f"{t}:HV", f"{t}:LV")
 
+    def section_bus(self, equipment_id: str) -> str | None:
+        """The station bus a source hangs on: the nearest one along lines and transformers, whatever the switches."""
+        start = self.equipment[equipment_id].bus
+        seen, front = {start}, [start]
+        while front:
+            here = sorted(b for b in front if b in self.station_buses)
+            if here:
+                return here[0]
+            reached = set()
+            for branch in self.branches.values():
+                for a, b in ((branch.a, branch.b), (branch.b, branch.a)):
+                    if a in front and b not in seen:
+                        reached.add(b)
+            seen |= reached
+            front = sorted(reached)
+        return None
+
     def of_kind(self, *kinds: str) -> list[Equipment]:
         return sorted((e for e in self.equipment.values() if e.kind in kinds), key=lambda e: e.id)
 

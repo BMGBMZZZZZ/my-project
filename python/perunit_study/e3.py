@@ -107,7 +107,10 @@ def control_statistics(controlled: Matrix[Scenario, Mode]) -> dict[str, Any]:
         "cells_not_at_rest": sum(not c.record["control_at_rest"] for c in solved),
         "cells_with_capacitors_in": sum(bool(c.record["capacitors_in"]) for c in solved),
         "cells_with_taps_moved": sum(bool(c.record["taps"]) for c in solved),
-        "power_flows": sum(c.record["control_solves"] for c in controlled.cells.values()),
+        "solves": sum(c.record["control_solves"] for c in controlled.cells.values()),
+        "cells_with_bess_regulation": sum(bool(c.record["bess_regulation"]) for c in solved),
+        "cells_with_a_bess_at_its_reactive_limit": sum("at limit" in c.record["bess_regulation"] for c in solved),
+        "cells_with_a_bus_not_held": sum("not held" in c.record["bess_regulation"] for c in solved),
         "notes": dict(sorted(Counter(n for c in solved for n in set(filter(None, c.record["control_notes"].split(";")))).items())),
     }
 

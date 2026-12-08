@@ -134,8 +134,10 @@ def test_capacitor_enumeration_off_grid_by_hand(network, cfg_controls, kernel):
     Load 10 + j4 MVA: without the step the storage converters give
     2.10 + 2.63 = 4.73 Mvar, with it |-0.44| + 0.08 = 0.52 Mvar. Both keep
     the voltages in band, so the step goes in. Load 1 + j0.4 MVA: 0.41 Mvar
-    without, about 4.6 Mvar absorbed with it: it stays out.
+    without, about 4.6 Mvar absorbed with it: it stays out. The numbers are
+    those of converters that hold their own terminals (``pv_with_q_limits``).
     """
+    cfg_controls["controls"]["island_bess"] = "pv_with_q_limits"
     state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
 
     def bess_q(result):
@@ -168,6 +170,7 @@ def test_other_storage_converters_are_held_at_their_reactive_limit(network, cfg_
         if item["id"] == "BESS_C":
             item["q_max_mvar_source"] = 1.0
     cfg_controls["capacitor_control"]["island"] = "none"
+    cfg_controls["controls"]["island_bess"] = "pv_with_q_limits"  # each converter holds its own terminal
     state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
     result, _, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
     assert result.source_pq["BESS_C"][1] == pytest.approx(1.0, abs=1e-6)  # 2.6 Mvar wanted, 1.0 allowed
@@ -256,3 +259,18 @@ def test_capacitor_step_off_grid_is_judged_as_solved(network, cfg_controls, kern
     result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
     effect = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
     assert effect["correction_pu"] == 0.0 and effect["dv_judged_pu"] == effect["dv_max_pu"]  # no grid: nothing to correct
+
+
+def test_capacitor_enumeration_off_grid_with_the_converters_regulating_their_bus(network, cfg_controls, kernel):
+    """The rule of the packaged configuration: the same choice, by the same objective.
+
+    Load 10 + j4 MVA: without the step the two converters share 4.72 Mvar, with it they absorb 0.5 Mvar: it goes in.
+    """
+    assert cfg_controls["controls"]["island_bess"] == "regulate_section_bus"
+    state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    bess_q = lambda r: sum(abs(q) for s, (_, q) in r.source_pq.items() if s.startswith("BESS"))  # noqa: E731
+    assert out.capacitors["CAP_LOAD_I"] is True and log.capacitor_changes == 1 and log.solves == 2
+    assert bess_q(log.before) == pytest.approx(4.715, abs=1e-3) and bess_q(result) < 0.6
+    assert result.bus_vm_pu["BUS_NEW_35_I"] == pytest.approx(1.0, abs=1e-9)
+

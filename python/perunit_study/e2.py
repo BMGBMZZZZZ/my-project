@@ -101,6 +101,8 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
                 "control_solves": log.solves,
                 "control_at_rest": log.converged,
                 "control_notes": ";".join(log.notes),
+                # storage converters regulating their 35 kV bus: per group whether the bus is held, and who is at a reactive limit
+                "bess_regulation": ";".join(f"{g['bus']}:{'held' if g['held'] else 'not held'}" + (f"({','.join(g['at_limit'])} at limit)" if g["at_limit"] else "") for g in result.regulation),
                 "pcc_power_factor": None if p is None or (p == 0.0 and q == 0.0) else abs(p) / (p * p + q * q) ** 0.5,
                 "ik_max_ka": None if found is None else max(found.ik_ka.values(), default=None),
                 "ip_max_ka": None if found is None else max(found.ip_ka.values(), default=None),

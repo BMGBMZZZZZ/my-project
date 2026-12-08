@@ -52,6 +52,9 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     assert alone["failed_cells_by_binding_criterion"] == baseline["failed_cells_by_binding_criterion"]
     control = summary["topologies"]["T1"]["control"]
     assert (control["cells_with_control"], control["cells_not_at_rest"], control["cells_with_capacitors_in"], control["cells_with_taps_moved"]) == (288, 12, 164, 52)
+    # 2026-12-08: off grid the storage converters hold the 35 kV bus of their section, not their terminals. In these two
+    # sections that moves the voltages by 2e-4 to 4e-4 p.u. and changes no verdict; no converter reaches a reactive limit
+    assert (control["cells_with_bess_regulation"], control["cells_with_a_bess_at_its_reactive_limit"], control["cells_with_a_bus_not_held"]) == (144, 0, 0)
 
 
 def test_outputs_and_their_provenance(small_e3):
@@ -61,7 +64,7 @@ def test_outputs_and_their_provenance(small_e3):
     assert len(cells) == 352
     for column in ("vm_min_before_control_pu", "capacitors_in", "taps", "control_at_rest", "pcc_power_factor", "ik_max_ka", "short_circuit_margin", "short_circuit_detail",
                    "cap_step_dv_max_pu", "cap_step_dv_own_bus_max_pu", "cap_steps", "cap_step_dv_judged_pu", "cap_step_correction_pu", "capacitor_step_margin",
-                   "ip_max_ka", "peak_current_margin", "vm_min_not_judged_pu", "vm_max_not_judged_pu"):
+                   "ip_max_ka", "peak_current_margin", "vm_min_not_judged_pu", "vm_max_not_judged_pu", "bess_regulation"):
         assert column in cells[0], column
     with open(out / "T1" / "control_effect.csv", encoding="utf-8", newline="") as stream:
         changed = list(csv.DictReader(stream))
@@ -69,6 +72,8 @@ def test_outputs_and_their_provenance(small_e3):
     first = changed[0]  # an islanded mode in the grid-connected peak section: 0.931 p.u. before the controls
     assert first["scenario"] == "S001|BOTH|NONE" and first["mode"] == "T1-M03" and first["before"] == "F:voltage"
     assert float(first["vm_min_before_pu"]) < 0.97 < float(first["vm_min_after_pu"])
+    held = {c["bess_regulation"] for c in cells if c["pcc"] == "ISLAND" and c["bess_regulation"]}
+    assert held == {"BUS_NEW_35:held"} and not any(c["bess_regulation"] for c in cells if c["pcc"] != "ISLAND")
     # framework 5.2: the voltage change of one capacitor step, recorded for grid-connected and off-grid cells alike
     steps = summary["topologies"]["T1"]["capacitor_step"]
     recorded = [c for c in cells if c["cap_steps"]]

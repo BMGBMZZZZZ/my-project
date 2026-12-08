@@ -62,6 +62,7 @@ class Kernel:
             _extend(net, model)
             self._cache[key] = net
         net = self._cache[key]
+        net.tr4_metadata["cache_key"] = key
         core = (scenario.get("switches"), scenario.get("sources"), scenario.get("loads"), scenario.get("motors"), frozenset(out_of_service))
         if self._last.get(key) == core:
             _set_capacitors(net, model, scenario)  # a control step: only capacitors and taps differ
@@ -70,6 +71,24 @@ class Kernel:
             self._last[key] = core
         _apply(net, scenario)
         return net
+
+    def set_converters(self, net: Any, scenario: Mapping[str, Any], converters: Iterable[str]) -> None:
+        """Write the power of some converters and the bus regulators of a scenario into a realised network.
+
+        For a loop that solves one case again and again with nothing else
+        changed (solve._regulate). The network no longer holds the scenario
+        it was realised for, so the next ``realise`` writes every table.
+        """
+        where = net.tr4_metadata["equipment_indices"]
+        for cid in converters:
+            table, index = where[cid]
+            if table != "sgen":
+                raise ValueError(f"{cid} is not a converter in the static-generator table of this network")
+            setting = scenario["sources"][cid]
+            net.sgen.at[index, "p_mw"] = float(setting.get("p_mw", 0.0))
+            net.sgen.at[index, "q_mvar"] = float(setting.get("q_mvar", 0.0))
+        _regulators(net, scenario)
+        self._last.pop(net.tr4_metadata.get("cache_key"), None)
 
     # --- entry 2: power flow --------------------------------------------
     def run_power_flow(self, net: Any, *, init: str = "dc", algorithm: str = "nr", max_iteration: int | str = "auto", tolerance_mva: float = 1e-8, enforce_q_lims: bool = False) -> bool:
@@ -155,6 +174,7 @@ def _apply(net: Any, scenario: Mapping[str, Any]) -> None:
                 net.trafo.at[index, "tap_step_percent"] = float(changer["step_percent"])
                 net.trafo.at[index, "tap_pos"] = int(position)
                 net.trafo.at[index, "tap_changer_type"] = "Ratio"
+    _regulators(net, scenario)
     limits = scenario.get("q_limits", {})
     for asset, (table, index) in where.items():
         if table == "gen":
@@ -166,6 +186,29 @@ def _apply(net: Any, scenario: Mapping[str, Any]) -> None:
         net.load.at[index, "in_service"] = p is not None
         net.load.at[index, "p_mw"] = float(p or 0.0)
         net.load.at[index, "q_mvar"] = float(q or 0.0)
+
+
+def _regulators(net: Any, scenario: Mapping[str, Any]) -> None:
+    """A voltage source at a bus, standing for the converters that regulate it (solve._regulate); out of service otherwise."""
+    meta = net.tr4_metadata
+    regulators = scenario.get("bus_regulators", {})
+    have = meta.setdefault("regulator_indices", {})
+    for bus in regulators:
+        if bus not in have:
+            import pandapower as pp
+
+            index = meta["ac_bus_indices"][bus]
+            have[bus] = int(pp.create_gen(
+                net, index, p_mw=0.0, vm_pu=1.0, name=f"VREG_{bus}", in_service=False,
+                vn_kv=float(net.bus.at[index, "vn_kv"]), sn_mva=1.0, xdss_pu=0.2, rdss_ohm=0.0, cos_phi=0.8,
+            ))
+    for bus, index in have.items():
+        setting = regulators.get(bus)
+        net.gen.at[index, "in_service"] = setting is not None
+        net.gen.at[index, "slack"] = bool(setting and setting["slack"])
+        net.gen.at[index, "slack_weight"] = float(bool(setting and setting["slack"]))
+        net.gen.at[index, "vm_pu"] = float(setting["vm_pu"]) if setting else 1.0
+        net.gen.at[index, "p_mw"] = 0.0
 
 
 def _template(model: Mapping[str, Any], slack: frozenset[str], pv: frozenset[str] = frozenset()) -> dict[str, Any]:

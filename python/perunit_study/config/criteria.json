@@ -274,9 +274,17 @@
     "no_solution": "recorded_not_judged"
   },
   "controls": {
-    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认",
     "enabled": true,
-    "island_bess": "pv_with_q_limits",
+    "island_bess": "regulate_section_bus",
+    "island_bess_note": "2026-12-08 确认：离网时储能控制所在母线段的 35 kV 母线电压到目标值；同一段（或经合上的母联连成一体的几段）上的多台储能按额定容量比例分担无功，各自受无功上下限约束（输入数据 ±5.04 Mvar），平衡节点那台不设限；一组储能全部到限后不再保证该母线电压。有功：平衡节点那台承担不平衡量，其余按断面。只用于带控制的 E3；E2 无控制基线仍是平衡节点保持机端 1.0 p.u.、其余变流器功率因数 1。\"pv_with_q_limits\" 即 v1.5 的做法（各自保持机端电压）",
+    "island_bess_regulation": {
+      "target_vm_pu": 1.0,
+      "sharing": "proportional_to_sn",
+      "tolerance_mva": 0.0001,
+      "max_iterations": 30,
+      "method_note": "研究层外层不动点迭代，不改内核：被控母线上放一个替身电压源保持目标电压，把它发出的有功、无功转给该组储能后重算，直到替身源出力小于 tolerance_mva（此时储能自身出力即可保持母线电压）"
+    },
     "max_rounds": 10
   },
   "motor_start": {

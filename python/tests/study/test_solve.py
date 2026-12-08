@@ -90,6 +90,7 @@ def test_taps_and_capacitor_steps_go_to_the_kernel_as_the_state_says(model, cfg)
 
 
 def test_with_controls_the_other_storage_converters_of_an_island_hold_their_voltage(model, cfg_controls):
+    cfg_controls["controls"]["island_bess"] = "pv_with_q_limits"  # the rule of configuration 1.5: each holds its own terminal
     kernel = FakeKernel(converged=False)
     state = model.initial_state({**mini.ALL_TIES, **mini.ISLAND}, config=cfg_controls)
     solve(model, state, {**DISPATCH, "BESS_C": 0.0}, config=cfg_controls, kernel=kernel)
@@ -120,3 +121,107 @@ def test_a_load_that_generates_is_refused(model, cfg):
     state = model.initial_state({**mini.ALL_TIES, **mini.MINE}, config=cfg)
     with pytest.raises(ValueError, match="cannot generate"):
         solve(model, state, {"LOAD_I_IMPORTANT": 1.0}, config=cfg, kernel=FakeKernel())
+
+
+# --- storage converters regulate the 35 kV bus of their section (confirmed 2026-12-08) ---
+
+def test_reactive_power_is_shared_in_proportion_to_the_ratings_within_the_limits():
+    from perunit_study.solve import share
+
+    sn = {"A": 25.2, "B": 25.2, "C": 12.6}
+    limits = {m: (-5.04, 5.04) for m in sn}
+    # 5 Mvar on 63 MVA: 2 + 2 + 1
+    assert share(5.0, ["A", "B", "C"], sn, limits, None) == ({"A": pytest.approx(2.0), "B": pytest.approx(2.0), "C": pytest.approx(1.0)}, [], True)
+    # 14 Mvar: A and B would take 5.6 each and stop at 5.04; C takes what is left, 3.92, within its limit
+    split, at_limit, placed = share(14.0, ["A", "B", "C"], sn, limits, None)
+    assert split == {"A": 5.04, "B": 5.04, "C": pytest.approx(3.92)} and at_limit == ["A", "B"] and placed
+    # 16 Mvar is more than the three may give: all at their limit, not placed
+    split, at_limit, placed = share(16.0, ["A", "B", "C"], sn, limits, None)
+    assert split == {"A": 5.04, "B": 5.04, "C": 5.04} and at_limit == ["A", "B", "C"] and not placed
+    # the balancing converter has no limit: B stops at 5.04 (6.4 wanted), A and C share the other 10.96 as 2 to 1
+    split, at_limit, placed = share(16.0, ["A", "B", "C"], sn, limits, "A")
+    assert split == {"A": pytest.approx(10.96 * 2 / 3), "B": 5.04, "C": pytest.approx(10.96 / 3)} and at_limit == ["B"] and placed
+    # 30 Mvar: B and C at their limit, the balancing converter carries the rest alone
+    split, at_limit, placed = share(30.0, ["A", "B", "C"], sn, limits, "A")
+    assert split == {"A": pytest.approx(30.0 - 10.08), "B": 5.04, "C": 5.04} and at_limit == ["B", "C"] and placed
+    assert share(-16.0, ["A", "B", "C"], sn, limits, None)[0] == {"A": -5.04, "B": -5.04, "C": -5.04}
+
+
+def test_groups_follow_the_sections_and_the_ties(model, cfg_controls):
+    from perunit_study.solve import regulation_groups
+    from perunit_study.topology import NO_EVENT, analyse
+
+    def groups(ties, pcc, config=cfg_controls):
+        state = model.initial_state({**ties, **pcc}, config=config)
+        return [(g.bus, g.members, g.reference) for g in regulation_groups(model, analyse(model, state.switches, {}, NO_EVENT, config), config)]
+
+    assert model.section_bus("BESS_A") == "BUS_NEW_35_I" and model.section_bus("BESS_C") == "BUS_NEW_35_II"
+    # the tie of the new-energy station closed: one group at the bus of the lowest ID, the balancing converter in it
+    assert groups({"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}, mini.ISLAND) == [("BUS_NEW_35_I", ["BESS_A", "BESS_C"], "BESS_A")]
+    # open: a group per section; one island, so only the first has the balancing converter
+    assert groups(mini.ALL_TIES, mini.ISLAND) == [("BUS_NEW_35_I", ["BESS_A"], "BESS_A"), ("BUS_NEW_35_II", ["BESS_C"], None)]
+    # two islands: each group has its own
+    assert groups(mini.SPLIT, mini.ISLAND) == [("BUS_NEW_35_I", ["BESS_A"], "BESS_A"), ("BUS_NEW_35_II", ["BESS_C"], "BESS_C")]
+    assert groups(mini.ALL_TIES, mini.MINE) == []  # grid connected: nothing to regulate
+    for other in ("pv_with_q_limits", "pq_unity"):
+        cfg_controls["controls"]["island_bess"] = other
+        assert groups(mini.ALL_TIES, mini.ISLAND) == []
+    cfg_controls["controls"].update(island_bess="regulate_section_bus", enabled=False)
+    assert groups(mini.ALL_TIES, mini.ISLAND) == []  # the baseline of E2 regulates nothing
+
+
+def test_storage_converters_hold_the_bus_of_their_section_against_pandapower(model, cfg_controls, kernel):
+    """One group of two equal converters, the tie closed: the bus at 1.0 p.u., the reactive power in halves.
+
+    Checked with pandapower 3.5.6: the converters as plain PQ sources with the power found, the balancing one
+    as the slack at the terminal voltage found. The same state has to come back, with the bus at its target.
+    """
+    import pandapower as pp
+
+    ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}
+    dispatch = {"LOAD_I_IMPORTANT": -10.0, "LOAD_II_IMPORTANT": -10.0, "BESS_C": 5.0, "PV_A": 3.0}
+    state = model.initial_state({**ties, **mini.ISLAND}, config=cfg_controls)
+    result, _ = solve(model, state, dispatch, config=cfg_controls, kernel=kernel)
+    assert result.converged and 2 <= result.power_flows <= 8
+    assert result.bus_vm_pu["BUS_NEW_35_I"] == pytest.approx(1.0, abs=1e-9) and result.bus_vm_pu["BUS_BESS_A_LV"] > 1.0  # the terminals sit above the bus
+    (p_a, q_a), (p_c, q_c) = result.source_pq["BESS_A"], result.source_pq["BESS_C"]
+    assert p_c == 5.0 and q_a == pytest.approx(q_c, abs=1e-9) and 0.0 < q_c < 5.04  # equal ratings: equal shares
+    assert result.regulation == [{"bus": "BUS_NEW_35_I", "members": ["BESS_A", "BESS_C"], "held": True, "at_limit": []}]
+    assert max(abs(x) for pq in result.regulator_pq.values() for x in pq) <= 1e-4  # nothing is left at the stand-in source
+    # pandapower, without the stand-in source
+    scenario = {k: v for k, v in result.scenario.items() if k != "bus_regulators"}
+    scenario["sources"] = {**scenario["sources"], "BESS_A": {"mode": "slack", "vm_pu": result.bus_vm_pu["BUS_BESS_A_LV"]}}
+    net = kernel.build_network(model.data, scenario, result.topology.out_of_service)
+    pp.runpp(net, init="dc", tolerance_mva=1e-8, numba=False)
+    bus = net.tr4_metadata["ac_bus_indices"]
+    assert float(net.res_bus.vm_pu.at[bus["BUS_NEW_35_I"]]) == pytest.approx(1.0, abs=1e-6)
+    table, index = net.tr4_metadata["equipment_indices"]["BESS_A"]
+    assert float(net[f"res_{table}"].p_mw.at[index]) == pytest.approx(p_a, abs=1e-4) and float(net[f"res_{table}"].q_mvar.at[index]) == pytest.approx(q_a, abs=1e-4)
+    for name, vm in result.bus_vm_pu.items():
+        assert float(net.res_bus.vm_pu.at[bus[name]]) == pytest.approx(vm, abs=1e-6), name
+
+
+def test_a_group_at_its_limits_no_longer_holds_its_bus(model, cfg_controls, kernel):
+    """Two sections joined at 10 kV only: section II has one converter and no balancing one.
+
+    Heavy load on side II: BESS_C stops at 5.04 Mvar and its bus falls below the target; the group of the
+    balancing converter, which has no limit, still holds its own.
+    """
+    state = model.initial_state({**mini.COUPLED_AT_10, **mini.ISLAND}, config=cfg_controls)
+    result, _ = solve(model, state, {"LOAD_I_IMPORTANT": -10.0, "LOAD_II_IMPORTANT": -22.0}, config=cfg_controls, kernel=kernel)
+    assert result.converged
+    by_bus = {g["bus"]: g for g in result.regulation}
+    assert by_bus["BUS_NEW_35_I"]["held"] and not by_bus["BUS_NEW_35_II"]["held"] and by_bus["BUS_NEW_35_II"]["at_limit"] == ["BESS_C"]
+    assert result.source_pq["BESS_C"][1] == pytest.approx(5.04) and result.source_pq["BESS_A"][1] > 5.04  # the balancing one is not limited
+    assert result.bus_vm_pu["BUS_NEW_35_I"] == pytest.approx(1.0, abs=1e-9) and result.bus_vm_pu["BUS_NEW_35_II"] < 0.99
+    # light load: both hold
+    result, _ = solve(model, state, {"LOAD_I_IMPORTANT": -5.0, "LOAD_II_IMPORTANT": -5.0}, config=cfg_controls, kernel=kernel)
+    assert all(g["held"] for g in result.regulation) and result.bus_vm_pu["BUS_NEW_35_II"] == pytest.approx(1.0, abs=1e-9)
+
+
+def test_the_baseline_without_controls_is_untouched_by_the_regulation(model, cfg, cfg_controls, kernel):
+    state = model.initial_state({**mini.ALL_TIES, **mini.ISLAND}, config=cfg)
+    result, _ = solve(model, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg, kernel=kernel)
+    assert result.power_flows == 1 and result.regulation == [] and result.bus_vm_pu["BUS_BESS_A_LV"] == pytest.approx(1.0, abs=1e-12)
+    assert result.scenario["sources"]["BESS_A"] == {"mode": "slack", "vm_pu": 1.0} and "bus_regulators" not in result.scenario
+
