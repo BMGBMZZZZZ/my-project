@@ -1,7 +1,7 @@
 # 第 4 步交付稿：最少方式覆盖、判据表与拓扑排序
 
-> 中间成果，Markdown。数字全部取自 [results/e4/](results/e4/)，由 `python -m perunit_study e4` 在 E3 的矩阵上生成。
-> 算法依据 README v1.6 第 5.4、6、7 节和框架正文 5.4、8；确认事项和实现约定见 [ASSUMPTIONS.md](ASSUMPTIONS.md) 第 7a、8 节。
+> 最终成果，Markdown（格式 2026-12-08 确认）。数字全部取自 [results/e4/](results/e4/)，由 `python -m perunit_study e4` 在 E3 的矩阵上生成。
+> 算法依据 README v1.6 第 5.4、6、7 节和框架正文 v1.4 第 5.4、8 节；确认事项和实现约定见 [ASSUMPTIONS.md](ASSUMPTIONS.md) 第 7a、8 节。
 > 配置版本 1.3-E4c。**T3 与 T4 的两级覆盖率相同，名次由方式数分开，见第 5 节。**
 
 ## 1 结论

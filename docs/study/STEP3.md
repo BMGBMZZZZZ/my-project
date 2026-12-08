@@ -1,6 +1,6 @@
 # 第 3 步交付稿：四套拓扑的存活矩阵（带控制、含短路）
 
-> 中间成果，Markdown。数字全部取自 [results/e2/](results/e2/)、[results/e3/](results/e3/)，由 `python -m perunit_study e2 / e3` 生成；
+> 最终成果，Markdown（格式 2026-12-08 确认）。数字全部取自 [results/e2/](results/e2/)、[results/e3/](results/e3/)，由 `python -m perunit_study e2 / e3` 生成；
 > 输入的提交号、文件哈希和配置全文快照在各自的 `summary.json` 里。假设和实现约定见 [ASSUMPTIONS.md](ASSUMPTIONS.md)，本文不重复。
 > 配置版本 1.3-E4c（2026-12-08：额定短路电流 31.5 kA 确认；同一电气岛只允许一台柴发；柴发额定电压统一为 10.5 kV）。
 > **本文的结论对变流器短路贡献的算法敏感：现在按 k·In 算术相加，偏保守。**
