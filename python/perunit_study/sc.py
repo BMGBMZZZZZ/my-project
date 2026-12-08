@@ -15,6 +15,7 @@ needs the kernel stage K4; such a part is not evaluated here.
 from __future__ import annotations
 
 import csv
+import itertools
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -27,6 +28,9 @@ from .model import NetworkModel
 from .solve import Result, _scenario
 from .state import State
 from .topology import Contingency, analyse
+
+
+ONE_PER_ISLAND = "one_per_island_envelope"
 
 
 @dataclass
@@ -44,9 +48,9 @@ def sources_in_service(network: NetworkModel, pcc: str, config: Mapping[str, Any
     rule = config["short_circuit"]["sources"]
     wanted = {"converters": rule["converters"], "motors": rule["motors"], "generators": rule["generators_island" if pcc == "ISLAND" else "generators_grid_connected"]}
     for what, value in wanted.items():
-        if value not in ("all_in_service", "out"):
+        if value not in ("all_in_service", "out") and (what, value) != ("generators", ONE_PER_ISLAND):
             raise ValueError(f"short_circuit.sources: {what} are 'all_in_service' or 'out', not {value!r}")
-    on = {what: value == "all_in_service" for what, value in wanted.items()}
+    on = {what: value == "all_in_service" for what, value in wanted.items()}  # one per island: none here, ik_max adds them
     dispatch = {eq.id: float(on["converters"]) for eq in network.of_kind("bess", "pv")}
     dispatch.update({eq.id: float(on["generators"]) for eq in network.of_kind("generator")})
     for eq in network.of_kind("motor"):
@@ -56,8 +60,37 @@ def sources_in_service(network: NetworkModel, pcc: str, config: Mapping[str, Any
 
 
 def ik_max(network: NetworkModel, state: State, event: Contingency, *, config: Mapping[str, Any], kernel: Kernel) -> ShortCircuit:
+    """Ik max of one mode after one event.
+
+    With one generator per island (two are not run in parallel) either may
+    be the one that runs: every choice is computed and the highest current
+    of each bus is kept.
+    """
     pcc = network.pcc_mode(state.switches)
     dispatch = sources_in_service(network, pcc, config)
+    rule = config["short_circuit"]["sources"]["generators_island" if pcc == "ISLAND" else "generators_grid_connected"]
+    if rule != ONE_PER_ISLAND:
+        return _ik_max(network, state, event, dispatch, config, kernel)
+    topology = analyse(network, state.switches, dispatch, event, config)  # no generator runs: the islands as the switches make them
+    if topology.violations:
+        return ShortCircuit(violations=list(topology.violations))
+    dead = set(event.dead_buses)
+    choices = [[g for g in island.generators if network.equipment[g].bus not in dead] for island in topology.islands]
+    out: ShortCircuit | None = None
+    for chosen in itertools.product(*[c for c in choices if c]):
+        found = _ik_max(network, state, event, {**dispatch, **{g: 1.0 for g in chosen}}, config, kernel)
+        if out is None:
+            out = found
+            continue
+        out.violations = sorted(set(out.violations) | set(found.violations))
+        for bus, value in found.ik_ka.items():
+            out.ik_ka[bus] = max(value, out.ik_ka.get(bus, value))
+        out.not_evaluated = sorted(set(out.not_evaluated) & set(found.not_evaluated))
+        out.converter_bound_ka = {b: v for b, v in out.converter_bound_ka.items() if b in out.not_evaluated}
+    return out
+
+
+def _ik_max(network: NetworkModel, state: State, event: Contingency, dispatch: Mapping[str, float], config: Mapping[str, Any], kernel: Kernel) -> ShortCircuit:
     topology = analyse(network, state.switches, dispatch, event, config)
     if topology.violations:
         return ShortCircuit(violations=list(topology.violations))
@@ -96,6 +129,12 @@ def ik_max(network: NetworkModel, state: State, event: Contingency, *, config: M
     if not with_source:
         return out
     net = kernel.realise(network.data, scenario, topology.out_of_service)
+    # the rated voltage of the generators only enters the short circuit; the network is a cached one, so both ways are set
+    # the resistance is held in ohms, so it follows the square of the voltage: the per-unit value stays what the data give
+    as_built = net.tr4_metadata.setdefault("generators_as_built", (net.gen["vn_kv"].copy(), net.gen["rdss_ohm"].copy()))
+    rated = config["short_circuit"]["generator_vn_kv"]
+    net.gen["vn_kv"] = as_built[0] if rated == "network" else float(rated)
+    net.gen["rdss_ohm"] = as_built[1] * (net.gen["vn_kv"] / as_built[0]) ** 2
     kernel.short_circuit(net, case=config["short_circuit"]["case"])
     ikss = net.res_bus_sc["ikss_ka"]
     for bus, index in net.tr4_metadata["ac_bus_indices"].items():

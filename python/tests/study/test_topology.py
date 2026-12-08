@@ -199,3 +199,26 @@ class TestTransferThroughThe10kvTie:
         cfg["interlocks"]["forbid_35kv_transfer_via_10kv_tie"] = True
         with pytest.raises(ValueError):
             run(model, cfg, mini.EM_RING, mini.MINE)
+
+
+class TestGeneratorsAreNotRunInParallel:
+    """Confirmed 2026-12-08: one generator per electrical island, whichever way the two would be joined."""
+
+    BOTH = {"GEN_A": 10.0, "GEN_B": 10.0}
+
+    def test_on_one_10kv_section(self, model, cfg):
+        assert "GENERATORS_IN_PARALLEL" in run(model, cfg, mini.COUPLED_AT_10, mini.ISLAND, dispatch=self.BOTH)[0].violations
+
+    def test_through_the_35kv_with_the_10kv_tie_open(self, model, cfg):
+        ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": True, "SW_TIE_LOAD_10": False}
+        assert "GENERATORS_IN_PARALLEL" in run(model, cfg, ties, mini.ISLAND, dispatch=self.BOTH)[0].violations
+
+    def test_each_in_an_island_of_its_own_is_allowed(self, model, cfg):
+        assert "GENERATORS_IN_PARALLEL" not in run(model, cfg, mini.SPLIT, mini.ISLAND, dispatch=self.BOTH)[0].violations
+
+    def test_one_alone_is_allowed(self, model, cfg):
+        assert "GENERATORS_IN_PARALLEL" not in run(model, cfg, mini.COUPLED_AT_10, mini.ISLAND, dispatch={"GEN_B": 10.0})[0].violations
+
+    def test_the_rule_can_be_switched_off(self, model, cfg):
+        cfg["interlocks"]["forbid_parallel_generators"] = False
+        assert "GENERATORS_IN_PARALLEL" not in run(model, cfg, mini.COUPLED_AT_10, mini.ISLAND, dispatch=self.BOTH)[0].violations
