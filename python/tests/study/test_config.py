@@ -91,7 +91,7 @@ def test_level_key():
 
 
 def test_values_confirmed_on_2026_12_08_for_version_1_6(cfg_controls):
-    assert cfg_controls["version"] == "1.6"
+    assert cfg_controls["version"] == "1.6-E6"  # 1.6 plus the sections of E5 and E6; nothing of E1 to E4 moved
     sc = cfg_controls["short_circuit"]
     assert sc["generator_xdss_pu"] == sc["generator_vn_kv"] == "network"  # the corrected inputs hold 0.18 p.u. and 10.5 kV
     assert sc["ip_max_ka"] == {"35": 80.0, "10": 80.0} and sc["kappa_method"] == "C" and sc["converter_only_island"] == "sum_of_k_in_bound"

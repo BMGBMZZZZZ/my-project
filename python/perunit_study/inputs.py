@@ -50,6 +50,29 @@ def read_json(path: str | Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+def read_network(path: str | Path, config: Mapping[str, Any]) -> Any:
+    """A ``network.json``, with the values a sensitivity variant replaces (``input_overrides`` of the configuration).
+
+    The file is not changed. Without the key this is :func:`read_json`.
+    ``grid_short_circuit_power_mva`` sets the lowest and the highest
+    short-circuit power of every external grid to one value;
+    ``converter_current_multiple_pu`` sets the current multiple ``k`` of the
+    converters of a kind (``bess``, ``pv``).
+    """
+    data = read_json(path)
+    for key, value in (config.get("input_overrides") or {}).items():
+        if key == "grid_short_circuit_power_mva":
+            for grid in data.get("external_grids", []):
+                grid["s_sc_min_mva"] = grid["s_sc_max_mva"] = float(value)
+        elif key == "converter_current_multiple_pu":
+            for converter in data["converters"]:
+                if converter["kind"] in value:
+                    converter["sc_reference"]["current_multiple_pu"] = float(value[converter["kind"]])
+        else:
+            raise ValueError(f"unknown input override {key!r}")
+    return data
+
+
 def _rows(path: str | Path) -> list[dict[str, str]]:
     with open(path, encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))

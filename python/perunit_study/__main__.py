@@ -1,4 +1,4 @@
-"""``python -m perunit_study e1|e2|e3|e4|sc-factor``: run a stage and write its outputs."""
+"""``python -m perunit_study e1|e2|e3|e4|sc-factor|e5|e6-droop|e6-margin``: run a stage and write its outputs."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import config as config_module
-from . import e1, e2, e3, e4, sc_factor
+from . import e1, e2, e3, e4, e6, sc_factor, sensitivity
 from .inputs import TOPOLOGIES
 
 
@@ -46,8 +46,43 @@ def main(argv: list[str] | None = None) -> int:
     p5.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
     p5.add_argument("--out", type=Path, required=True, help="output directory")
     p5.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
+    later = {
+        "e5": sub.add_parser("e5", help="sensitivity: ranking and minimum cover against each assumption, one at a time"),
+        "e6-droop": sub.add_parser("e6-droop", help="droop power flow off grid: frequency deviation and shares, against the balancing source of E3"),
+        "e6-margin": sub.add_parser("e6-margin", help="static voltage stability margin of the best topology in the modes of its cover"),
+    }
+    for p in later.values():
+        p.add_argument("--e3", type=Path, required=True, help="output directory of the e3 stage, cells.csv included")
+        p.add_argument("--cases", type=Path, required=True, help="checkout of the cases repository")
+        p.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
+        p.add_argument("--out", type=Path, required=True, help="output directory")
+        p.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
+        p.add_argument("--only-sections", nargs="+", default=None, help="section IDs, for a partial run (those of the e3 run)")
+        p.add_argument("--processes", type=int, default=1)
+    later["e5"].add_argument("--work", type=Path, required=True, help="directory for the matrices of the variants (large, not kept with the results)")
+    later["e5"].add_argument("--only", nargs="+", default=None, help="names of cases of sensitivity.cases")
+    later["e6-droop"].add_argument("--work", type=Path, default=None, help="directory for the matrices with the island modes as the droop power flow has them")
+    later["e6-droop"].add_argument("--percent", type=float, default=None, help="a common droop in percent in place of droop.droop_percent.default")
     args = parser.parse_args(argv)
     cfg = config_module.load(args.config)
+
+    if args.stage == "e5":
+        summary = sensitivity.run(args.e3, args.cases, args.sections, args.out, args.work, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, only=args.only)
+        for name, case in summary["cases"].items():
+            print(f"{name} (assumption {case['assumption']}, {case['method']}): {case['verdict'] or 'recorded'}")
+        return 0
+
+    if args.stage == "e6-droop":
+        summary = e6.run_droop(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, percent=args.percent, work=args.work)
+        found = summary["all"]
+        print(f"droop {summary['droop_percent']['default']:g} %: {found['cells_with_islands_sharing']} cells with islands sharing, largest |df| {found['largest_abs_df_hz']} Hz at {found['largest_abs_df_at']}, "
+              f"{found['cells_flagged']} flagged, {found['cells_whose_verdict_differs']} verdicts differ from the balancing source")
+        return 0
+
+    if args.stage == "e6-margin":
+        summary = e6.run_margin(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes)
+        print(f"{summary['topology']} {', '.join(summary['modes'])}: {summary['cells_with_a_margin']} cells with a margin, {summary['cells_at_the_cap']} at the cap, lowest {summary['lowest_margin_percent']} %")
+        return 0
 
     if args.stage == "sc-factor":
         summary = sc_factor.run(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies)

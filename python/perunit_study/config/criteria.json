@@ -1,6 +1,6 @@
 {
-  "version": "1.6",
-  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
+  "version": "1.6-E6",
+  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
   "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_levels_kv": [
@@ -273,7 +273,167 @@
       0.9,
       0.8,
       0.7
-    ]
+    ],
+    "cases": {
+      "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+      "grid_short_circuit_power": {
+        "assumption": "1",
+        "method": "rescan",
+        "variants": {
+          "only_711.2_mva": {
+            "input_overrides": {
+              "grid_short_circuit_power_mva": 711.2
+            }
+          },
+          "only_1016_mva": {
+            "input_overrides": {
+              "grid_short_circuit_power_mva": 1016.0
+            }
+          }
+        }
+      },
+      "rated_short_circuit_current": {
+        "assumption": "2",
+        "method": "rejudge",
+        "variants": {
+          "25_ka": {
+            "set": {
+              "short_circuit.ik_max_ka": {
+                "35": 25.0,
+                "10": 25.0
+              }
+            }
+          },
+          "40_ka": {
+            "set": {
+              "short_circuit.ik_max_ka": {
+                "35": 40.0,
+                "10": 40.0
+              }
+            }
+          }
+        }
+      },
+      "tap_range": {
+        "assumption": "3",
+        "method": "recompute",
+        "variants": {
+          "2_steps_each_side": {
+            "set": {
+              "tap_control.steps_each_side": 2
+            }
+          },
+          "4_steps_each_side": {
+            "set": {
+              "tap_control.steps_each_side": 4
+            }
+          }
+        }
+      },
+      "motor_start_power_factor": {
+        "assumption": "4",
+        "method": "motor",
+        "variants": {
+          "0.15": {
+            "set": {
+              "motor_start.power_factor": 0.15
+            }
+          },
+          "0.30": {
+            "set": {
+              "motor_start.power_factor": 0.3
+            }
+          }
+        }
+      },
+      "bess_current_multiple": {
+        "assumption": "5",
+        "method": "rescan",
+        "motor": true,
+        "variants": {
+          "1.2": {
+            "input_overrides": {
+              "converter_current_multiple_pu": {
+                "bess": 1.2
+              }
+            }
+          },
+          "2.0": {
+            "input_overrides": {
+              "converter_current_multiple_pu": {
+                "bess": 2.0
+              }
+            }
+          }
+        }
+      },
+      "pv_current_multiple": {
+        "assumption": "5",
+        "method": "rescan",
+        "variants": {
+          "1.1": {
+            "input_overrides": {
+              "converter_current_multiple_pu": {
+                "pv": 1.1
+              }
+            }
+          },
+          "1.5": {
+            "input_overrides": {
+              "converter_current_multiple_pu": {
+                "pv": 1.5
+              }
+            }
+          }
+        }
+      },
+      "pcc_power_factor": {
+        "assumption": "10",
+        "method": "recompute",
+        "variants": {
+          "0.90": {
+            "set": {
+              "pcc_power_factor_min.value": 0.9
+            }
+          },
+          "0.98": {
+            "set": {
+              "pcc_power_factor_min.value": 0.98
+            }
+          }
+        }
+      },
+      "voltage_35kv_normal": {
+        "assumption": "9",
+        "method": "recompute",
+        "variants": {
+          "plus_minus_5_percent": {
+            "set": {
+              "voltage.normal.35": {
+                "upper": 0.05,
+                "lower": -0.05
+              }
+            }
+          }
+        }
+      },
+      "droop": {
+        "assumption": "27",
+        "method": "droop",
+        "variants": {
+          "2_percent": {
+            "set": {
+              "droop.droop_percent.default": 2.0
+            }
+          },
+          "5_percent": {
+            "set": {
+              "droop.droop_percent.default": 5.0
+            }
+          }
+        }
+      }
+    }
   },
   "capacitor_step": {
     "basis": "框架正文 5.1、5.2（v1.6）：电容器单组投切引起的电压变化量。2026-12-08 确认设判据 ±4%（凭记忆对应 GB/T 12326-2008 变动频度 r≤1 次/h 的限值，条文未核对）；全网 35 kV、10 kV 母线取最大变化量，并网、离网都判",
@@ -331,7 +491,11 @@
     "margin": "mean_of_best_margin_per_covered_scenario",
     "retained_source_capacity": {
       "basis": "2026-12-08 确认新增的一级排序指标，排在切换开关数之后、裕度之前。起因：新能源站 35 kV 母线故障时 T3（单母线）整站退出、T4 保住一段，原五级排序看不到这个差别，而裕度反而偏向丢设备多的一方",
-      "kinds": ["pv", "bess", "generator"],
+      "kinds": [
+        "pv",
+        "bess",
+        "generator"
+      ],
       "quantity": "rated_power_on_live_buses_over_rated_power_of_all",
       "scenarios": "covered_with_an_event",
       "per_scenario": "best_of_passing_cover_modes",
@@ -344,5 +508,44 @@
     "bus_fault_class": "with_grid_only",
     "criteria_table_order": "grid_connected_first",
     "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变"
+  },
+  "droop": {
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
+    "enabled": false,
+    "rated_frequency_hz": 50.0,
+    "droop_percent": {
+      "default": 4.0,
+      "by_source": {}
+    },
+    "droop_percent_note": "下垂系数 R（%）：频率偏差 R·fn 对应出力变化一个 Pn；default 为各台同一百分数，by_source 可逐台覆盖（键为电源 ID）",
+    "participants": "bess_in_service_and_running_generators",
+    "participants_note": "岛内全部在运储能；柴发只在它是岛内唯一构网电源或断面里已带出力时参与",
+    "setpoint": "section_dispatch",
+    "p_limits": {
+      "bess": "plus_minus_sn",
+      "generator": "zero_to_sn_cos_phi"
+    },
+    "p_limits_note": "network.json 没有有功限值字段：储能取 ±Sn（充放对称），下垂基准 Pn = Sn；柴发取 0 至 Sn·cosφ，Pn = Sn·cosφ。到限后保持限值，其余电源沿各自下垂继续分摊",
+    "single_source_island": "no_limit_same_as_balancing_node",
+    "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
+    "network_frequency_dependence": "none",
+    "tolerance_mw": 1e-06,
+    "max_iterations": 20,
+    "flag_abs_df_hz": 0.5,
+    "flag_note": "对照 ±0.5 Hz 只做标注，不参与通过与否的判定"
+  },
+  "voltage_stability": {
+    "basis": "框架正文 5.2、9.4（E6）：静态电压稳定裕度，只记录。2026-12-08 确认按方案 A：内核的延拓潮流是把全部注入从 0 升到 1 的求解用同伦，给不出负荷裕度，所以在研究层对负荷倍数做二分，每一步用现有求解入口",
+    "method": "bisection_on_load_factor",
+    "load_growth": "all_loads_same_factor_constant_power_factor",
+    "sources": "as_in_the_case",
+    "controls": "frozen_at_base_state",
+    "max_factor": 5.0,
+    "resolution": 0.01,
+    "retry_init": "continuation",
+    "retry_max_iteration": 30,
+    "retry_note": "某个倍数下直接求解不收敛时，用内核的延拓潮流（init = continuation）再试一次，仍无解才算无解；无功限值的转换沿用该工况原规则",
+    "scope": "best_topology_x_cover_modes_x_all_scenarios",
+    "report_lowest": 10
   }
 }

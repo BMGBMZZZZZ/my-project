@@ -26,12 +26,12 @@ from typing import Any, Mapping, Sequence
 
 from . import config as config_module
 from . import criteria, e2, e3, e4, provenance, sc
-from .inputs import TOPOLOGIES, TOPOLOGY_DIR, read_json
+from .inputs import TOPOLOGIES, TOPOLOGY_DIR, read_json, read_network
 from .matrix import Verdict, cell_from_verdicts
 from .model import NetworkModel
 
 META = 6  # columns of matrix.csv before the modes
-NOT_SCANNED = ("sensitivity",)  # sections of the configuration no result of E3 depends on
+NOT_SCANNED = ("sensitivity", "voltage_stability", "version", "description")  # parts of the configuration no result of E3 depends on
 
 
 def with_factor(config: Mapping[str, Any], factor: float) -> dict[str, Any]:
@@ -51,6 +51,8 @@ def _comparable(values: Mapping[str, Any]) -> dict[str, Any]:
     body = copy.deepcopy(dict(values))
     for section in NOT_SCANNED:
         body.pop(section, None)
+    if not body.get("droop", {}).get("enabled"):
+        body.pop("droop", None)  # off, or a run from before the droop power flow existed: the same results
     body["converter_short_circuit"] = {k: v for k, v in body["converter_short_circuit"].items() if not k.startswith("contribution_factor")}
     return body
 
@@ -149,7 +151,7 @@ def run(
     e3_directory, out = Path(e3_directory), Path(out)
     factors = [float(f) for f in config["sensitivity"]["converter_contribution_factors"]]
     base_factor = factor_of_run(e3_directory, config)
-    networks = {t: NetworkModel(read_json(Path(cases_root) / TOPOLOGY_DIR / t / "network.json"), config) for t in topologies}
+    networks = {t: NetworkModel(read_network(Path(cases_root) / TOPOLOGY_DIR / t / "network.json", config), config) for t in topologies}
     by_factor: dict[str, Any] = {}
     scans: dict[float, dict[str, Any]] = {}
     for factor in factors:

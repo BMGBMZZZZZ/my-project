@@ -18,7 +18,7 @@ from . import motor, provenance
 from .cover import Cover, greedy_assignment, minimum_cover
 from .inputs import (
     START_SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, WEIGHTS_FILE, Mode, Scenario, dispatch_matches,
-    read_availability, read_events, read_json, read_modes, read_start_sections, read_weights,
+    read_availability, read_events, read_json, read_modes, read_network, read_start_sections, read_weights,
 )
 from .kernel import Kernel
 from .matrix import Matrix
@@ -74,7 +74,7 @@ def cell_filter(topology: str, cases_root: str | Path, config: Mapping[str, Any]
     if config["cover"]["island_mode_when_grid_available"] == "allowed":
         return lambda row, mode: True
     base = Path(cases_root) / TOPOLOGY_DIR / topology
-    network = NetworkModel(read_json(base / "network.json"), config)
+    network = NetworkModel(read_network(base / "network.json", config), config)
     pcc = {m.id: m.pcc for m in read_modes(base / "modes.csv", network.pcc_switches)}
     island = set(config["scenario"]["island_availability"])
     return lambda row, mode: pcc[mode] != "ISLAND" or row["availability"] in island
@@ -83,7 +83,7 @@ def cell_filter(topology: str, cases_root: str | Path, config: Mapping[str, Any]
 def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapping[str, float], config: Mapping[str, Any]) -> dict[str, Any]:
     """Cover, coverage by class, both indices and the inherent gaps of one topology."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
-    network = NetworkModel(read_json(base / "network.json"), config)
+    network = NetworkModel(read_network(base / "network.json", config), config)
     modes = {m.id: m for m in read_modes(base / "modes.csv", network.pcc_switches)}
     category = {e.id: e.category for e in read_events(base / "n1.csv")}
     info = {r["scenario"]: r for r in stored.rows}
@@ -281,7 +281,7 @@ def switching(result: Mapping[str, Any], config: Mapping[str, Any]) -> list[dict
 def motor_start(topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], kernel: Kernel | None = None) -> Matrix[Scenario, Mode]:
     """The motor-start matrix: state before the start x matching grid availability, no event (framework 4.4)."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
-    network = NetworkModel(read_json(base / "network.json"), config)
+    network = NetworkModel(read_network(base / "network.json", config), config)
     modes = read_modes(base / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
     events = [e for e in read_events(base / "n1.csv") if e.id in config["motor_start"]["events"]]
     availability = read_availability(base.parent / "grid_availability.json")

@@ -18,7 +18,7 @@ from typing import Any, Mapping, Sequence
 
 from . import config as config_module
 from . import criteria, e2, provenance, sc
-from .inputs import SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, Mode, Scenario, read_events, read_json, read_modes, read_sections
+from .inputs import SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, Mode, Scenario, read_events, read_json, read_network, read_modes, read_sections
 from .kernel import Kernel
 from .matrix import Cell, Matrix
 from .model import NetworkModel
@@ -35,7 +35,7 @@ def _chunk(args: tuple) -> tuple[dict, dict]:
 def short_circuit_scan(topology: str, cases_root: str | Path, config: Mapping[str, Any], kernel: Kernel | None = None):
     """The Ik max scan of one topology: its matrix (events x modes) and the raw results."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
-    network = NetworkModel(read_json(base / "network.json"), config)
+    network = NetworkModel(read_network(base / "network.json", config), config)
     modes = read_modes(base / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
     events = read_events(base / "n1.csv")
     found = sc.scan(network, modes, events, config=config, kernel=kernel or Kernel.from_cases(cases_root))
@@ -195,7 +195,7 @@ def short_circuit_statistics(matrix: Matrix) -> dict[str, Any]:
 def min_scan(topology: str, cases_root: str | Path, config: Mapping[str, Any], kernel: Kernel | None = None) -> list[dict[str, Any]]:
     """The scan of the lowest currents of one topology (:func:`perunit_study.sc.min_rows`). Recorded, not judged."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
-    network = NetworkModel(read_json(base / "network.json"), config)
+    network = NetworkModel(read_network(base / "network.json", config), config)
     modes = read_modes(base / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
     events = read_events(base / "n1.csv")
     found = sc.scan_min(network, modes, events, config=config, kernel=kernel or Kernel.from_cases(cases_root))
