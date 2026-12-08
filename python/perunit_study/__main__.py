@@ -1,4 +1,4 @@
-"""``python -m perunit_study e1|e2|e3|e4``: run a stage and write its outputs."""
+"""``python -m perunit_study e1|e2|e3|e4|sc-factor``: run a stage and write its outputs."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import config as config_module
-from . import e1, e2, e3, e4
+from . import e1, e2, e3, e4, sc_factor
 from .inputs import TOPOLOGIES
 
 
@@ -40,8 +40,21 @@ def main(argv: list[str] | None = None) -> int:
     p4.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
     p4.add_argument("--out", type=Path, required=True, help="output directory")
     p4.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
+    p5 = sub.add_parser("sc-factor", help="sensitivity: the ranking against the converter contribution to Ik max")
+    p5.add_argument("--e3", type=Path, required=True, help="output directory of the e3 stage, cells.csv included")
+    p5.add_argument("--cases", type=Path, required=True, help="checkout of the cases repository")
+    p5.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
+    p5.add_argument("--out", type=Path, required=True, help="output directory")
+    p5.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
     args = parser.parse_args(argv)
     cfg = config_module.load(args.config)
+
+    if args.stage == "sc-factor":
+        summary = sc_factor.run(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies)
+        for name, item in summary["by_factor"].items():
+            sets = ", ".join(f"{t} {s['mode_count']} modes, {s['scenarios_covered']} covered" for t, s in item["topologies"].items())
+            print(f"factor {item['factor']:g}: {item['order_and_levels']} ({sets})")
+        return 0
 
     if args.stage == "e1":
         report = {**e1.recompute(args.cases, cfg), **e1.manifest(args.cases, config_module.snapshot(cfg))}

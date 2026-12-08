@@ -11,7 +11,8 @@ TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源
 | E2 | 四套拓扑的存活矩阵，不带控制 | 完成，结果见 [results/e2/](results/e2/) |
 | E3 | 带控制重算矩阵（主变 OLTC、电容器投切、离网储能定电压带无功限值），Ik max 扫描 | 完成，结果见 [results/e3/](results/e3/) |
 | E4 | 最少方式覆盖、判据表、双指标与排序、电动机起动校核 | 完成，结果见 [results/e4/](results/e4/)；交付稿 [STEP3.md](STEP3.md)、[STEP4.md](STEP4.md) |
-| E5、E6、K1–K4 | 敏感性重算、下垂潮流、电压稳定裕度、序网与不对称短路、变流器电流源迭代、时序 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
+| 敏感性：变流器短路贡献系数 | E5 中提前做的一项：系数 1.0、0.9、0.8、0.7 下重做 Ik max 扫描、并入矩阵、重做 E4 的覆盖与排序 | 完成，结果见 [results/sc_factor/](results/sc_factor/)；基准结论仍按系数 1.0 |
+| E5（其余）、E6、K1–K4 | 敏感性重算、下垂潮流、电压稳定裕度、序网与不对称短路、变流器电流源迭代、时序 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
 
 ## 输入
 
@@ -48,7 +49,11 @@ python -m perunit_study e3 --cases <cases 检出目录> --sections <typical-oper
 python -m perunit_study e4 --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录>
 ```
 
-E4 读 E3 的 `cells.csv`，所以要先在本机跑 E3。E3 四核约 25 min（约 61 万次潮流），E4 约 1 min。E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解潮流，其余因闭锁不通过而不解）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
+```bash
+python -m perunit_study sc-factor --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录>
+```
+
+E4 读 E3 的 `matrix.csv`；`sc-factor` 还要读 E3 的 `cells.csv`（没有入库），所以要先在本机跑 E3。`sc-factor` 约 3 min：每个系数一次 Ik max 扫描（594 个“方式 × 事故”）和一次 E4，不重解潮流。E3 四核约 25 min（约 61 万次潮流），E4 约 1 min。E1 约 2 min，E2 四核约 6 min（66,528 次判定，其中约三分之二解潮流，其余因闭锁不通过而不解）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
 
 ## 输出
 
@@ -77,7 +82,18 @@ E4：
 | `<T>/uncovered.csv` | 没有任何方式通过的场景及原因 |
 | `<T>/motor_start.csv` | 电动机起动校核：起动前后 10 kV 电压、档位、电容器、离网时储能电流与限流倍数之比 |
 
-入库的结果在 [results/](results/)：`e1.json`、`e2/`、`e3/`、`e4/` 中除 `cells.csv` 以外的全部文件。
+`sc-factor`（变流器短路贡献系数的敏感性，系数取 `sensitivity.converter_contribution_factors`）：
+
+| 文件 | 内容 |
+| --- | --- |
+| `ranking.csv` | 每个系数下四套拓扑的五级排序、方式集合 |
+| `thresholds.csv` | 在某个系数下超过额定短路电流的“方式 × 事故”：各系数下的 10 kV 最大 Ik″、是否通过、按相邻两个系数线性插值得到的过限系数（估计值） |
+| `summary.json` | 每个系数的排序、各拓扑的方式集合、覆盖情况、短路扫描统计；名次在哪两个系数之间变化；E3 输入（`matrix.csv`、`cells.csv`）的哈希和配置快照 |
+| `factor_<系数>/e3/<T>/ik_max.csv` | 该系数下的 Ik max 扫描，格式同 E3 |
+| `factor_<系数>/e3/<T>/matrix.csv` | 该系数下的存活矩阵，格式同 E3。不入库，哈希记在 `summary.json` 的 `matrix_sha256` |
+| `factor_<系数>/e4/` | 该系数下的 E4 输出（不含电动机起动校核） |
+
+入库的结果在 [results/](results/)：`e1.json`、`e2/`、`e3/`、`e4/` 中除 `cells.csv` 以外的全部文件；`sc_factor/` 中除各系数的 `matrix.csv` 以外的全部文件。
 
 ## 结构
 
@@ -91,6 +107,7 @@ E4：
 | `control` | 框架第 6 节的控制外环：电容器投切、主变档位，求解函数外面再包一层迭代 |
 | `sc` | Ik max 扫描（IEC 60909-0:2016），变流器按电流源 |
 | `cover` | 最少方式覆盖的精确枚举 |
+| `sc_factor` | 变流器短路贡献系数的敏感性扫描：只换短路判据重判 E3 的矩阵，再做 E4 的覆盖与排序 |
 | `motor` | 电动机起动校核 |
 | `e1`–`e4` | 四段交付 |
 | `inputs`、`config`、`provenance` | 读输入、读配置、记哈希 |
@@ -102,7 +119,7 @@ E4：
 cargo xtask python
 ```
 
-研究层的测试在 `python/tests/study/`，随上面这一步一起跑。不依赖外部数据的单元测试直接运行；E1 对拍、E2 小算例（T1、三张断面、528 个格子）、E3 与 E4 的小算例（同样的三张断面）、短路与 pandapower 的对拍、T4 站间线路停运后合两台母联的算例、缓存建网与逐次建网的一致性、手算算例需要两个检出目录：
+研究层的测试在 `python/tests/study/`，随上面这一步一起跑。不依赖外部数据的单元测试直接运行；E1 对拍、E2 小算例（T1、三张断面、528 个格子）、E3 与 E4 的小算例（同样的三张断面）、系数扫描的小算例（重判的矩阵与整套重算逐字节相同）、短路与 pandapower 的对拍、T4 站间线路停运后合两台母联的算例、缓存建网与逐次建网的一致性、手算算例需要两个检出目录：
 
 ```bash
 export PERUNIT_STUDY_CASES=<cases 检出目录> PERUNIT_STUDY_SECTIONS=<typical-operation-section 检出目录>

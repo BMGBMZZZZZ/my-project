@@ -32,6 +32,8 @@ _REQUIRED = {
     "capacitor_control": ("grid_connected", "grid_connected_order", "island", "island_no_feasible_combination"),
     "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island", "generator_vn_kv"),
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
+    "converter_short_circuit": ("current_multiple_pu", "contribution_factor"),
+    "sensitivity": ("converter_contribution_factors",),
     "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class"),
 }
 
@@ -85,6 +87,13 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
             raise ConfigError(
                 f"{section}.{key} = {cfg[section][key]!r} is not implemented in this stage; supported: {sorted(allowed, key=str)}"
             )
+    factors = [cfg["converter_short_circuit"]["contribution_factor"], *cfg["sensitivity"]["converter_contribution_factors"]]
+    for factor in factors:
+        # a sensitivity parameter on the arithmetic sum, which is an upper bound: it can only take the contribution down
+        if isinstance(factor, bool) or not isinstance(factor, (int, float)) or not 0.0 < factor <= 1.0:
+            raise ConfigError(f"a converter contribution factor is a number in (0, 1], not {factor!r}")
+    if len(factors) == 1 or len(set(factors[1:])) != len(factors) - 1:
+        raise ConfigError("sensitivity.converter_contribution_factors needs at least one factor and no factor twice")
     if "10" not in cfg["voltage"].get("motor_start", {}):
         raise ConfigError("configuration lacks voltage.motor_start for 10 kV")
     for tier in ("normal", "post_contingency"):

@@ -214,7 +214,18 @@
       "bess": 0.3,
       "pv": 0.9
     },
-    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数"
+    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数",
+    "contribution_factor": 1.0,
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）"
+  },
+  "sensitivity": {
+    "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "converter_contribution_factors": [
+      1.0,
+      0.9,
+      0.8,
+      0.7
+    ]
   },
   "controls": {
     "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",

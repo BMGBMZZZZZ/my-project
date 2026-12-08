@@ -105,6 +105,8 @@ def _ik_max(network: NetworkModel, state: State, event: Contingency, dispatch: M
         elif eq.kind != "generator":
             scenario["sources"][eq.id] = {"mode": "pq", "p_mw": 0.0, "q_mvar": 0.0}
     levels = {float(v) for v in config["short_circuit"]["ik_max_ka"]}
+    # a sensitivity parameter, not a model: every converter feeds k x factor times its rated current (1.0: the arithmetic sum)
+    factor = float(config["converter_short_circuit"]["contribution_factor"])
     out = ShortCircuit()
     with_source: set[str] = set()
     for island in topology.islands:
@@ -122,7 +124,7 @@ def _ik_max(network: NetworkModel, state: State, event: Contingency, dispatch: M
                 float(network.items[eq.id]["sc_reference"]["current_multiple_pu"]) * eq.sn_mva
                 for eq in network.of_kind("bess", "pv") if eq.bus in island.buses and scenario["sources"][eq.id]["mode"] != "off"
             )
-            out.converter_bound_ka[bus] = total_mva / (math.sqrt(3.0) * network.vn_kv[bus])
+            out.converter_bound_ka[bus] = total_mva / (math.sqrt(3.0) * network.vn_kv[bus]) * factor
         for eq in network.of_kind("bess", "pv"):
             if eq.bus in island.buses:
                 scenario["sources"][eq.id] = {"mode": "off"}
@@ -135,6 +137,7 @@ def _ik_max(network: NetworkModel, state: State, event: Contingency, dispatch: M
     rated = config["short_circuit"]["generator_vn_kv"]
     net.gen["vn_kv"] = as_built[0] if rated == "network" else float(rated)
     net.gen["rdss_ohm"] = as_built[1] * (net.gen["vn_kv"] / as_built[0]) ** 2
+    net.sgen["k"] = net.tr4_metadata.setdefault("converter_k_as_built", net.sgen["k"].copy()) * factor
     kernel.short_circuit(net, case=config["short_circuit"]["case"])
     ikss = net.res_bus_sc["ikss_ka"]
     for bus, index in net.tr4_metadata["ac_bus_indices"].items():
