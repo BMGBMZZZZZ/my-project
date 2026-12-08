@@ -21,6 +21,8 @@ class Cover:
     margin: float | None  # mean over the covered rows of the best margin within the set
     covered: frozenset[Hashable]  # rows the set covers: every row that can be covered at all
     optimal_sets: int  # how many sets of this size cover as much
+    bases: tuple[tuple[str, Hashable | None], ...] = ()  # with groups of rows: the base column of each group
+    switches_by_group: tuple[tuple[str, int], ...] = ()
 
 
 def minimum_cover(
@@ -31,6 +33,7 @@ def minimum_cover(
     normal_rows: frozenset[Hashable] = frozenset(),
     distance: Callable[[Hashable, Hashable], int] = lambda a, b: 0,
     margins: Mapping[tuple[Hashable, Hashable], float | None] | None = None,
+    groups: Sequence[tuple[str, frozenset[Hashable], frozenset[Hashable]]] | None = None,
 ) -> Cover:
     """The smallest set of columns that covers every row any column covers, by exact enumeration.
 
@@ -38,6 +41,14 @@ def minimum_cover(
     whose base column, the column of the set that covers most normal rows,
     covers most of them; then the fewest switches between the base column
     and the others; then the largest margin; then the order of ``columns``.
+
+    ``groups`` gives every group of rows a base column of its own: ``(name,
+    rows, columns that may be its base)``. The base of a group is the column
+    of the set, among those that may be, that covers most normal rows of the
+    group, and it must cover one at least where any column that may be the
+    base does: a set without such a column is not taken, even if that makes
+    the set larger. Switches are counted per group, from its base to the
+    other columns of the set that cover a row of the group, and summed.
     """
     index = {r: i for i, r in enumerate(rows)}
     masks = {c: sum(1 << index[r] for r in rows if passes.get((r, c))) for c in columns}
@@ -58,6 +69,17 @@ def minimum_cover(
     for c in forced:
         base_mask |= masks[c]
     rest = [c for c in useful if c not in forced]
+    normal_mask = sum(1 << index[r] for r in normal_rows if r in index)
+    order = {c: i for i, c in enumerate(columns)}
+    group_masks = [(name, sum(1 << index[r] for r in members if r in index), frozenset(may)) for name, members, may in groups or ()]
+
+    def admissible(chosen: tuple[Hashable, ...]) -> bool:
+        for _, mask, may in group_masks:
+            wanted = mask & normal_mask
+            if any(masks[c] & wanted for c in useful if c in may) and not any(masks[c] & wanted for c in chosen if c in may):
+                return False
+        return True
+
     best: list[tuple[Hashable, ...]] = []
     for size in range(0, len(rest) + 1):
         for extra in combinations(rest, size):
@@ -65,17 +87,30 @@ def minimum_cover(
             for c in extra:
                 mask |= masks[c]
             if mask == target:
-                best.append(tuple(c for c in columns if c in forced or c in extra))
+                chosen = tuple(c for c in columns if c in forced or c in extra)
+                if admissible(chosen):
+                    best.append(chosen)
         if best:
             break
 
-    normal_mask = sum(1 << index[r] for r in normal_rows if r in index)
-    order = {c: i for i, c in enumerate(columns)}
-
     def describe(chosen: tuple[Hashable, ...]) -> tuple:
-        base = max(chosen, key=lambda c: (bin(masks[c] & normal_mask).count("1"), -order[c]))
-        normal = bin(masks[base] & normal_mask).count("1")
-        switches = sum(distance(base, c) for c in chosen if c != base)
+        if groups is None:
+            base = max(chosen, key=lambda c: (bin(masks[c] & normal_mask).count("1"), -order[c]))
+            normal = bin(masks[base] & normal_mask).count("1")
+            switches = sum(distance(base, c) for c in chosen if c != base)
+            found, per_group = (), ()
+        else:
+            found, per_group, normal = [], [], 0
+            for name, mask, may in group_masks:
+                able = [c for c in chosen if c in may]
+                here = max(able, key=lambda c: (bin(masks[c] & mask & normal_mask).count("1"), -order[c])) if able else None
+                if here is not None and not masks[here] & mask & normal_mask:
+                    here = None  # a column that serves no normal row of the group is not its base
+                found.append((name, here))
+                normal += bin(masks[here] & mask & normal_mask).count("1") if here is not None else 0
+                per_group.append((name, sum(distance(here, c) for c in chosen if c != here and masks[c] & mask) if here is not None else 0))
+            base = found[0][1] if found else None
+            switches = sum(n for _, n in per_group)
         margin = None
         if margins is not None:
             values = []
@@ -84,16 +119,18 @@ def minimum_cover(
                 if here:
                     values.append(max(here))
             margin = sum(values) / len(values) if values else None
-        return base, normal, switches, margin
+        return base, normal, switches, margin, tuple(found), tuple(per_group)
 
     def rank(chosen: tuple[Hashable, ...]) -> tuple:
-        base, normal, switches, margin = describe(chosen)
+        base, normal, switches, margin, _, _ = describe(chosen)
         return (-normal, switches, -(margin if margin is not None else float("-inf")), tuple(order[c] for c in chosen))
 
     chosen = min(best, key=rank)
-    base, normal, switches, margin = describe(chosen)
-    ordered = (base, *[c for c in chosen if c != base])
-    return Cover(ordered, base, normal, switches, margin, frozenset(r for r in rows if target >> index[r] & 1), len(best))
+    base, normal, switches, margin, found, per_group = describe(chosen)
+    first = [base] if base is not None else []
+    first += [c for _, c in found if c is not None and c not in first]
+    ordered = (*first, *[c for c in chosen if c not in first])
+    return Cover(ordered, base, normal, switches, margin, frozenset(r for r in rows if target >> index[r] & 1), len(best), found, per_group)
 
 
 def greedy_assignment(rows: Sequence[Hashable], columns: Sequence[Hashable], passes: Mapping[tuple[Hashable, Hashable], bool]) -> list[tuple[Hashable, list[Hashable]]]:

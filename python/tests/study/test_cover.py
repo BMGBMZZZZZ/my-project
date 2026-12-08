@@ -71,3 +71,24 @@ def test_the_column_that_covers_most_takes_its_rows_first():
     rows, columns, passes = table({"A": "110", "B": "011"})
     assert greedy_assignment(rows, ["A", "B"], passes) == [("A", ["r0", "r1"]), ("B", ["r2"])]
     assert greedy_assignment(rows, [], passes) == []
+
+
+def test_a_base_column_for_every_group_of_rows():
+    # rows r0, r1 with a grid, r2, r3 without; I serves everything, G only the rows with a grid
+    rows, columns, passes = table({"I": "1111", "G": "1100", "J": "0001"})
+    normal = frozenset({"r0", "r2"})
+    groups = [("with", frozenset({"r0", "r1"}), frozenset({"G"})), ("without", frozenset({"r2", "r3"}), frozenset({"I", "J"}))]
+    alone = minimum_cover(rows, columns, passes, normal_rows=normal)
+    assert alone.columns == ("I",)
+    # I alone covers every row, but it may not be the base where there is a grid: G comes in
+    cover = minimum_cover(rows, columns, passes, normal_rows=normal, groups=groups, distance=lambda a, b: 2)
+    assert set(cover.columns) == {"G", "I"} and dict(cover.bases) == {"with": "G", "without": "I"}
+    assert cover.base == "G" and cover.columns[0] == "G"
+    assert dict(cover.switches_by_group) == {"with": 2, "without": 0} and cover.switch_count == 2  # G covers no row without a grid
+
+
+def test_a_group_nobody_can_serve_in_normal_operation_has_no_base():
+    rows, columns, passes = table({"G": "1100", "J": "0001"})
+    groups = [("with", frozenset({"r0", "r1"}), frozenset({"G"})), ("without", frozenset({"r2", "r3"}), frozenset({"J"}))]
+    cover = minimum_cover(rows, columns, passes, normal_rows=frozenset({"r0", "r2"}), groups=groups)
+    assert dict(cover.bases) == {"with": "G", "without": None} and set(cover.columns) == {"G", "J"}

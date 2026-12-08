@@ -35,7 +35,10 @@ def test_small_cover_has_the_recorded_outcome(small):
     assert [m["mode"] for m in t1["modes"]] == ["T1-M01", "T1-M02", "T1-M03"] and t1["base_mode"] == "T1-M01"
     assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (3, 1, 3)  # M01 -> M02: both PCC breakers; M01 -> M03: one
     assert (t1["scenarios"], t1["scenarios_covered"], t1["uncovered_scenarios"]) == (88, 82, 6)
-    assert t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == pytest.approx(34 / 40)
+    # bus faults with a grid available (36 scenarios) against the other three classes (52), confirmed 2026-12-08
+    assert t1["scenarios_bus_fault_class"] == 36 and t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == pytest.approx(46 / 52)
+    # a base mode per grid state; off grid nothing passes in normal operation, so there is none
+    assert t1["base_modes"] == {"有外网": "T1-M01", "无外网": None} and t1["switch_count_by_grid_state"] == {"有外网": 3, "无外网": 0}
     assert t1["coverage_by_class"]["正常|无外网"]["covered"] == 0  # off grid with both generators the 10 kV current is above the rating
     assert t1["weighted_exposure_h"] == 0.0  # both sections are extreme ones: weight 0 (framework 5.4)
     assert summary["best_topology"] == "T1" and summary["ranking"][0]["rank"] == 1

@@ -32,7 +32,7 @@ _REQUIRED = {
     "capacitor_control": ("grid_connected", "grid_connected_order", "island", "island_no_feasible_combination"),
     "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island"),
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
-    "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available"),
+    "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class"),
 }
 
 # What is implemented; any other value of these keys is refused.
@@ -56,6 +56,8 @@ _SUPPORTED = {
     ("cover", "margin"): {"mean_of_best_margin_per_covered_scenario"},
     ("cover", "switching_sequence"): {"open_before_close"},
     ("cover", "island_mode_when_grid_available"): {"allowed", "excluded"},
+    ("cover", "base_mode"): {"single", "per_grid_state"},
+    ("cover", "bus_fault_class"): {"with_grid_only", "any_grid_state"},
 }
 
 

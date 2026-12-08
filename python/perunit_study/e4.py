@@ -26,6 +26,8 @@ from .model import NetworkModel
 
 BUS_FAULT = "母线故障"
 NORMAL = "正常"
+WITH_GRID = "有外网"
+WITHOUT_GRID = "无外网"
 
 
 class Stored:
@@ -89,7 +91,15 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
         return sum(modes[a].switches[s] != modes[b].switches[s] for s in modes[a].switches)
 
     normal = frozenset(s for s in stored.scenarios if category[info[s]["event"]] == NORMAL)
-    cover = minimum_cover(stored.scenarios, stored.modes, stored.passes, normal_rows=normal, distance=distance, margins=stored.margins)
+    off_grid = set(config["scenario"]["island_availability"])
+    without = frozenset(s for s in stored.scenarios if info[s]["availability"] in off_grid)
+    groups = None
+    if config["cover"]["base_mode"] == "per_grid_state":
+        # with a grid the base mode is a grid-connected one; without, an off-grid one (confirmed 2026-12-08)
+        groups = [(WITH_GRID, frozenset(stored.scenarios) - without, frozenset(m for m in stored.modes if modes[m].pcc != "ISLAND")),
+                  (WITHOUT_GRID, without, frozenset(m for m in stored.modes if modes[m].pcc == "ISLAND"))]
+    cover = minimum_cover(stored.scenarios, stored.modes, stored.passes, normal_rows=normal, distance=distance, margins=stored.margins, groups=groups)
+    bases = dict(cover.bases) if groups else {WITH_GRID: cover.base, WITHOUT_GRID: cover.base}
 
     classes: dict[str, dict[str, Any]] = {}
     exposure = 0.0
@@ -110,17 +120,24 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
                               "dispatch": row["dispatch"], "weight_h": hours, "binding": ";".join(f"{k}:{v}" for k, v in sorted(binding.items()))})
     for entry in classes.values():
         entry["coverage"] = entry["covered"] / entry["scenarios"]
-    fault = [s for s in stored.scenarios if category[info[s]["event"]] == BUS_FAULT]
-    rest = [s for s in stored.scenarios if category[info[s]["event"]] != BUS_FAULT]
+    # level 1 of the ranking: bus faults, with a grid only or in any grid state (``cover.bus_fault_class``)
+    any_grid = config["cover"]["bus_fault_class"] == "any_grid_state"
+    fault = [s for s in stored.scenarios if category[info[s]["event"]] == BUS_FAULT and (any_grid or s not in without)]
+    rest = [s for s in stored.scenarios if s not in set(fault)]
     return {
         "modes": [
             {"mode": m, "pcc": modes[m].pcc, "legal_before_contingency": modes[m].legal_before_contingency,
              "switches": {k: int(v) for k, v in sorted(modes[m].switches.items())},
-             "switches_from_base": distance(cover.base, m),
+             "base_of": ";".join(g for g, b in bases.items() if b == m),
+             "switches_from_base_with_grid": distance(bases[WITH_GRID], m) if bases[WITH_GRID] is not None else "",
+             "switches_from_base_without_grid": distance(bases[WITHOUT_GRID], m) if bases[WITHOUT_GRID] is not None else "",
              "scenarios_covered": sum(bool(stored.passes.get((s, m))) for s in stored.scenarios)}
             for m in cover.columns
         ],
-        "base_mode": cover.base,
+        "base_mode": bases[WITH_GRID],
+        "base_modes": bases,
+        "switch_count_by_grid_state": dict(cover.switches_by_group),
+        "scenarios_bus_fault_class": len(fault),
         "mode_count": len(cover.columns),
         "optimal_sets_of_this_size": cover.optimal_sets,
         "base_mode_normal_scenarios": cover.base_normal_rows,
@@ -180,9 +197,11 @@ def criteria_table(topology: str, stored: Stored, result: Mapping[str, Any], cas
         taken = greedy_assignment(scenarios, allowed, stored.passes)
         first = True
         for mode, covered in taken:
-            reason = "基准方式" if mode == result["base_mode"] else ""
-            if not reason:
-                base_mode = result["base_mode"]
+            base_mode = result["base_modes"][WITHOUT_GRID if state in config["scenario"]["island_availability"] else WITH_GRID]
+            reason = "基准方式" if mode == base_mode else ""
+            if not reason and base_mode is None:
+                reason = "该外网状态没有基准方式"
+            elif not reason:
                 why = Counter(stored.binding.get((s, base_mode), "PCC 不可用" if (s, base_mode) not in stored.passes else "") for s in covered)
                 why.pop("", None)
                 reason = "基准方式不通过：" + "、".join(f"{k}×{v}" for k, v in why.most_common()) if why else "基准方式也通过，覆盖断面较少"
@@ -200,14 +219,15 @@ def criteria_table(topology: str, stored: Stored, result: Mapping[str, Any], cas
 def switching(result: Mapping[str, Any], config: Mapping[str, Any]) -> list[dict[str, Any]]:
     """From the base mode to every other mode of the cover: what opens, then what closes."""
     modes = {m["mode"]: m for m in result["modes"]}
-    start = modes[result["base_mode"]]["switches"]
     out = []
-    for name, m in modes.items():
-        if name == result["base_mode"]:
-            continue
-        opens = sorted(s for s, v in m["switches"].items() if start[s] and not v)
-        closes = sorted(s for s, v in m["switches"].items() if not start[s] and v)
-        out.append({"from": result["base_mode"], "to": name, "sequence": " → ".join([f"分 {s}" for s in opens] + [f"合 {s}" for s in closes]), "switches": len(opens) + len(closes), "transient_check": "待校核"})
+    for base in dict.fromkeys(b for b in result["base_modes"].values() if b is not None):
+        start = modes[base]["switches"]
+        for name, m in modes.items():
+            if name == base:
+                continue
+            opens = sorted(s for s, v in m["switches"].items() if start[s] and not v)
+            closes = sorted(s for s, v in m["switches"].items() if not start[s] and v)
+            out.append({"from": base, "to": name, "sequence": " → ".join([f"分 {s}" for s in opens] + [f"合 {s}" for s in closes]), "switches": len(opens) + len(closes), "transient_check": "待校核"})
     return out
 
 
