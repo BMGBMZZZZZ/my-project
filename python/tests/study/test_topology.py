@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 import mini
+from perunit_study.model import NetworkModel
 from perunit_study.topology import NO_EVENT, Contingency, analyse, components
 
 
@@ -131,18 +132,25 @@ def test_unknown_elements_are_refused(model, cfg):
 class TestRings:
     """The ring rules of the mode tables, judged on the network after the event."""
 
-    def test_both_35kv_ties_with_both_station_lines_is_a_station_ring(self, model, cfg):
+    def test_both_35kv_ties_may_be_closed(self, model, cfg):
+        # the same network as a single bus with the other tie closed, which was always allowed
+        assert run(model, cfg, mini.BOTH_35, mini.MINE)[0].violations == []
+
+    def test_the_station_ring_rule_when_switched_on(self, model, cfg):
+        cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
         topo, _ = run(model, cfg, mini.BOTH_35, mini.MINE)
         assert topo.violations == ["STATION_RING_VIA_BOTH_TIES"]
 
     @pytest.mark.parametrize("line", ["LINE_STATION_I", "LINE_STATION_II"])
     def test_with_one_station_line_out_both_ties_may_be_closed(self, model, cfg, line):
+        cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
         topo, _ = run(model, cfg, mini.BOTH_35, mini.MINE, Contingency("O", "元件N-1", outages=frozenset({line})))
         assert topo.violations == []
         (island,) = [i for i in topo.islands if i.energized]
         assert {"BUS_NEW_35_I", "BUS_NEW_35_II", "BUS_LOAD_10_I", "BUS_LOAD_10_II"} <= island.buses  # nothing is cut off
 
     def test_a_bus_fault_that_takes_a_station_line_breaks_the_ring_too(self, model, cfg):
+        cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
         # the fault opens the tie at the dead bus, so this is no longer "both ties closed"
         topo, _ = run(model, cfg, mini.BOTH_35, mini.MINE, Contingency("F", "母线故障", dead_buses=frozenset({"BUS_NEW_35_II"})))
         assert "STATION_RING_VIA_BOTH_TIES" not in topo.violations
@@ -222,3 +230,23 @@ class TestGeneratorsAreNotRunInParallel:
     def test_the_rule_can_be_switched_off(self, model, cfg):
         cfg["interlocks"]["forbid_parallel_generators"] = False
         assert "GENERATORS_IN_PARALLEL" not in run(model, cfg, mini.COUPLED_AT_10, mini.ISLAND, dispatch=self.BOTH)[0].violations
+
+
+def test_real_transformer_breakers_take_the_place_of_the_pseudo_switches(cfg):
+    """The corrected TR4 inputs give each main transformer a breaker per side: those are what trips and separates."""
+    real = NetworkModel(mini.with_transformer_breakers(mini.mini_model()), cfg)
+    assert real.pseudo_switches == {} and real.separation_switches["TR_MAIN_I"] == ("SW_TR_MAIN_I_HV", "SW_TR_MAIN_I_LV")
+    fault = Contingency("BUSFAULT", "母线故障", dead_buses=frozenset({"BUS_NEW_35_I"}))
+    topo, _ = run(real, cfg, mini.SPLIT, mini.ISLAND, fault)
+    assert topo.separated == ["TR_MAIN_I"] and "TR_MAIN_I" in topo.out_of_service
+    assert not topo.switches["SW_TR_MAIN_I_HV"] and not topo.switches["SW_TR_MAIN_I_LV"] and topo.switches["SW_TR_MAIN_II_HV"]
+    assert topo.island_of("BUS_LOAD_10_I").reference == ("generator", "GEN_A")
+    # the same islands, references and dead buses as with the pseudo switches
+    pseudo = NetworkModel(mini.mini_model(), cfg)
+    other, _ = run(pseudo, cfg, mini.SPLIT, mini.ISLAND, fault)
+    assert [(sorted(i.buses), i.reference) for i in topo.islands] == [(sorted(i.buses), i.reference) for i in other.islands]
+    assert topo.out_of_service == other.out_of_service and topo.intentionally_dead == other.intentionally_dead
+    # a fault at the 10 kV bus trips the breaker at that side only
+    fault = Contingency("BUSFAULT", "母线故障", dead_buses=frozenset({"BUS_LOAD_10_I"}))
+    topo, _ = run(real, cfg, mini.ALL_TIES, mini.MINE, fault)
+    assert not topo.switches["SW_TR_MAIN_I_LV"] and topo.switches["SW_TR_MAIN_I_HV"] and "TR_MAIN_I" in topo.out_of_service

@@ -76,7 +76,7 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
         if not before.converged:
             verdicts = [interlock, Verdict("power_flow", not before.solved, None, "state before the start: " + ("not solved" if not before.solved else "not converged"), evaluated=before.solved)]
             return cell_from_verdicts(verdicts, config["binding_order"], record)
-        frozen = State(dict(settled.taps), dict(settled.capacitors), dict(state.switches))  # taps and capacitors stay
+        frozen = State(dict(settled.taps), dict(settled.capacitors), dict(state.switches), dict(settled.converter_q))  # taps, capacitors and converter set-points stay
         during, _ = solve(network, frozen, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel, motor_start=motor)
         bus = network.equipment[motor].bus
         record.update({

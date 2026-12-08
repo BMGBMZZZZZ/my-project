@@ -1,13 +1,14 @@
 {
  "config": {
-  "sha256": "647c22962255a24efc73993ad2c46efc4212bcc2b31aa9e220f2afb91ea1bddb",
+  "sha256": "2d7324bdb2dc3cac96b76afc06b2a64b384df1c321a47d1be6a16539dc2a89cb",
   "values": {
    "binding_order": [
     "interlock",
     "power_flow",
     "supply",
     "grounding",
-    "short_circuit"
+    "short_circuit",
+    "peak_current"
    ],
    "capacitor_control": {
     "grid_connected": "pcc_power_factor",
@@ -15,11 +16,16 @@
     "island": "enumerate_min_abs_bess_q",
     "island_no_feasible_combination": "largest_voltage_margin"
    },
-   "capacitor_step_record": {
+   "capacitor_step": {
     "applies_when": "always",
-    "basis": "框架正文 5.2（v1.5）：电容器单组投切引起的电压变化量，只记录不判定；口径 2026-12-08 确认",
+    "basis": "框架正文 5.1、5.2（v1.6）：电容器单组投切引起的电压变化量。2026-12-08 确认设判据 ±4%（凭记忆对应 GB/T 12326-2008 变动频度 r≤1 次/h 的限值，条文未核对）；全网 35 kV、10 kV 母线取最大变化量，并网、离网都判",
     "enabled": true,
     "frozen": "taps_and_other_capacitors",
+    "grid_connected_correction": "q_step_over_grid_short_circuit_power",
+    "grid_connected_correction_note": "潮流里外网是理想电压源，并网时算出的变化量偏小。修正值 = 算出值 ± 单组额定无功 ÷ 外网最小短路容量（5 Mvar ÷ 711.2 MVA = 0.70%，投入为正、切除为负），各母线同一修正量；并网按修正值判，离网按算出值判。潮流模型不改",
+    "grid_short_circuit_power": "s_sc_min_mva",
+    "max_abs_dv_pu": 0.04,
+    "no_solution": "recorded_not_judged",
     "recorded_levels_kv": [
      35,
      10
@@ -27,9 +33,27 @@
     "state": "after_controls"
    },
    "controls": {
-    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认；并网储能补无功 2026-12-08 确认",
     "enabled": true,
-    "island_bess": "pv_with_q_limits",
+    "grid_bess": "compensate_to_power_factor",
+    "grid_bess_compensation": {
+     "max_iterations": 10,
+     "method_note": "每一轮控制里先把储能无功清零，按原规则定电容器，再迭代储能总无功使 PCC 吸收的无功落在允许值的 ±tolerance_mvar 内（或储能到限、或不需要储能）",
+     "q_max_mvar": "network",
+     "q_min_mvar": 0.0,
+     "sharing": "proportional_to_sn",
+     "tolerance_mvar": 0.002
+    },
+    "grid_bess_note": "2026-12-08 确认：并网时电容器作基本补偿（规则不变：PCC 无功超过功率因数目标的允许值就逐组投，再投一组会倒送的不投），剩余缺额由并网在运的储能发无功补到功率因数目标为止；储能按额定容量比例分担，只发不吸（下限 0），上限取输入数据（5.04 Mvar）；有功为 0 但开关合上的储能也参与；光伏仍按 cosφ = 1。只用于带控制的 E3",
+    "island_bess": "regulate_section_bus",
+    "island_bess_note": "2026-12-08 确认：离网时储能控制所在母线段的 35 kV 母线电压到目标值；同一段（或经合上的母联连成一体的几段）上的多台储能按额定容量比例分担无功，各自受无功上下限约束（输入数据 ±5.04 Mvar），平衡节点那台不设限；一组储能全部到限后不再保证该母线电压。有功：平衡节点那台承担不平衡量，其余按断面。只用于带控制的 E3；E2 无控制基线仍是平衡节点保持机端 1.0 p.u.、其余变流器功率因数 1。\"pv_with_q_limits\" 即 v1.5 的做法（各自保持机端电压）",
+    "island_bess_regulation": {
+     "max_iterations": 30,
+     "method_note": "研究层外层不动点迭代，不改内核：被控母线上放一个替身电压源保持目标电压，把它发出的有功、无功转给该组储能后重算，直到替身源出力小于 tolerance_mva（此时储能自身出力即可保持母线电压）",
+     "sharing": "proportional_to_sn",
+     "target_vm_pu": 1.0,
+     "tolerance_mva": 0.0001
+    },
     "max_rounds": 10
    },
    "converter_short_circuit": {
@@ -38,6 +62,7 @@
     "current_multiple_pu": "network_sc_reference",
     "duration_s": 0.2,
     "include_in_min_current": true,
+    "min_voltage_note": "光伏 0.9 p.u. 是进入低电压穿越的门槛，不是闭锁电压；本阶段计算不使用（2026-12-08 登记）",
     "min_voltage_pu": {
      "bess": 0.3,
      "pv": 0.9
@@ -49,13 +74,27 @@
     "base_mode": "per_grid_state",
     "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
     "bus_fault_class": "with_grid_only",
+    "criteria_table_order": "grid_connected_first",
+    "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变",
     "island_mode_when_grid_available": "allowed",
     "margin": "mean_of_best_margin_per_covered_scenario",
+    "retained_source_capacity": {
+     "aggregate": "mean",
+     "basis": "2026-12-08 确认新增的一级排序指标，排在切换开关数之后、裕度之前。起因：新能源站 35 kV 母线故障时 T3（单母线）整站退出、T4 保住一段，原五级排序看不到这个差别，而裕度反而偏向丢设备多的一方",
+     "kinds": [
+      "pv",
+      "bess",
+      "generator"
+     ],
+     "per_scenario": "best_of_passing_cover_modes",
+     "quantity": "rated_power_on_live_buses_over_rated_power_of_all",
+     "scenarios": "covered_with_an_event"
+    },
     "switch_count": "sum_of_differences_to_mode_1",
     "switching_sequence": "open_before_close",
     "weights": "weight_h"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
    "e1": {
     "published_vm_tol_pu": 1e-06,
     "va_tol_degree": 0.0001,
@@ -80,19 +119,27 @@
     "forbid_dead_island": true,
     "forbid_em_ring_35_10": true,
     "forbid_parallel_generators": true,
-    "forbid_station_ring_via_both_ties": true,
+    "forbid_station_ring_via_both_ties": false,
     "split_islands": {
      "grid_connected": "forbid",
      "island": "allow_if_each_island_grid_forming"
-    }
+    },
+    "station_ring_note": "2026-12-08 确认放开：T4 两台 35 kV 母联同合与 T3 负荷站母联合（新能源站单母线）是同一张网，两回站间线并列在 T1～T3 一直允许；保护支持合环（用户确认）。合环冲击、保护配合不在本层校核"
    },
    "loading": {
-    "judged_transformers": [
-     "TR_MAIN_I",
-     "TR_MAIN_II"
-    ],
+    "basis": "框架正文 5.1；2026-12-08 确认箱变也按 100% 判（\"all\" 即全部变压器）",
+    "judged_transformers": "all",
     "line_max_percent": 100.0,
-    "trafo_max_percent": 100.0
+    "trafo_max_percent": 100.0,
+    "trafo_post_contingency": {
+     "applies_when": "any_contingency",
+     "basis": "2026-12-08 确认：有事故（元件 N−1 或母线故障）的场景里两台主变按短时过载 130% 判，无事故仍按 100%；箱变任何时候 100%。130% 为假设值（凭记忆对应油浸式变压器短时急救负载的量级，GB/T 1094.7-2008、DL/T 572-2021 的条文和允许时间未核对），待主变厂家过载曲线核对",
+     "max_percent": 130.0,
+     "transformers": [
+      "TR_MAIN_I",
+      "TR_MAIN_II"
+     ]
+    }
    },
    "motor_start": {
     "basis": "框架正文 6.5、4.4",
@@ -106,6 +153,9 @@
    },
    "pcc_power_factor_min": {
     "allow_reverse_reactive_power": false,
+    "basis": "框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判",
+    "judged": true,
+    "tolerance_mvar": 0.01,
     "value": 0.95
    },
    "scenario": {
@@ -130,15 +180,40 @@
     ]
    },
    "short_circuit": {
-    "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
+    "basis": "IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对",
     "case": "max",
-    "converter_only_island": "not_evaluated_needs_k4",
-    "generator_vn_kv": 10.5,
-    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）；network.json 中为 0.15，输入文件不改。r 的标幺值不变。\"network\" 即按输入文件",
-    "generator_xdss_pu": 0.18,
+    "converter_only_island": "sum_of_k_in_bound",
+    "converter_only_island_note": "2026-12-08 确认：纯变流器供电的孤岛（无电压源）按 Σk·In 上界判 Ik，ip 取 √2×该上界；\"not_evaluated_needs_k4\" 即不判",
+    "generator_vn_kv": "network",
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）。cases 研究用更正（build_topologies.apply_study_corrections）已把 T1–T4 输入写成 10.5 kV、0.18 p.u.，这里取 \"network\" 即按输入文件；也可写数值覆盖",
+    "generator_xdss_pu": "network",
     "ik_max_ka": {
      "10": 31.5,
      "35": 31.5
+    },
+    "ip_max_ka": {
+     "10": 80.0,
+     "35": 80.0
+    },
+    "ip_max_note": "2026-12-08 确认：35 kV、10 kV 额定峰值耐受电流都按 80 kA（2.5×31.5 kA，凭记忆对应 IEC 62271-1:2017 / GB/T 11022-2020 的 50 Hz 优选值，条文未核对）；假设值，待设备铭牌核对",
+    "kappa_method": "C",
+    "kappa_note": "峰值系数 κ 按 IEC 60909-0:2016 方法 c（等效频率法）；内核按远离发电机故障处理，柴发近端故障的直流分量衰减不在本阶段",
+    "min": {
+     "basis": "2026-12-08 确认：Ik min 扫描只记录不判。IEC 60909-0:2016 最小短路电流：c_min、外网最小短路容量、不计电动机、导体取短路终了温度；变流器按 k·In 算术相加另列",
+     "capacitive_current_note": "单相接地电容电流（只记录）：√3·ω·C0·Un，按线路零序电容，取电气上连通（变压器隔开）的最大一片；没有零序电容数据的电压等级记“no data”，不是 0；不含上级电网的贡献",
+     "case": "min",
+     "converters": "k_in_arithmetic_listed_beside",
+     "generators_island_note": "孤岛每岛一台柴发，两台分别算，逐母线取较小值",
+     "record_only": true,
+     "scr_level_kv": 35,
+     "scr_note": "短路比（只记录）：场站 35 kV 主母线的最小短路容量（只计电压源，不含变流器）÷ 电气上接在该母线的全部变流器的额定容量之和（不跨主变能连到该母线、开关合上的变流器）",
+     "sources": {
+      "converters": "all_in_service",
+      "generators_grid_connected": "out",
+      "generators_island": "one_per_island_envelope",
+      "grid": "s_sc_min_mva",
+      "motors": "out"
+     }
     },
     "sources": {
      "converters": "all_in_service",
@@ -151,6 +226,7 @@
    "solve": {
     "capacitors_in_service": false,
     "converter_cos_phi": 1.0,
+    "converter_cos_phi_note": "并网储能的无功由 controls.grid_bess 给出（只在带控制时）；其余变流器、无控制基线按 cosφ = 1",
     "load_q": "network_pq_ratio",
     "non_slack_generator": "pv_without_q_limits",
     "power_flow": {
@@ -171,12 +247,18 @@
     "tap_position": 0
    },
    "source_capacity": {
-    "applies_when": "island",
+    "applies_when": "always",
+    "basis": "框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）",
     "judged_kinds": [
      "bess",
-     "generator"
+     "generator",
+     "pv"
     ],
-    "max_percent_of_sn": 100.0
+    "max_percent_of_sn": {
+     "bess": 100.0,
+     "generator": 100.0,
+     "pv": 110.0
+    }
    },
    "station_separation": {
     "action": "open_both_sides",
@@ -232,9 +314,10 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.5",
+   "version": "1.6",
    "voltage": {
-    "basis": "框架正文 5.1、5.3",
+    "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
+    "judged_buses": "station_buses",
     "judged_levels_kv": [
      35,
      10
@@ -273,21 +356,21 @@
  },
  "inputs": {
   "cases": {
-   "commit": "ae237e120fd27dd0e6d13cf647b3695f3f7ff212",
+   "commit": "7777b9c655ad84718b68429df16ac50fad60288b",
    "files": {
     "projects/tr4/solvers/tr4-phase2/build_pandapower.py": "81f13c02012a0e4610392d86f7e868b5ad2a5e6bae51a4f8d7bc7171b92d26d5",
     "projects/tr4/topology-study/topologies/T1/modes.csv": "641dd969c2057ab3955fd65bbad47c7808186cb9ce535ca77ae308f282de66a5",
-    "projects/tr4/topology-study/topologies/T1/n1.csv": "4807a0dc9d0b696befd12723acddd7f07f4eeadf1b1f4a978dd4b6ef8c1d0e50",
-    "projects/tr4/topology-study/topologies/T1/network.json": "70bdac8b455b621d56e3a58a0ca995ba94ce4e431123df51b2d01f1c0940e22c",
+    "projects/tr4/topology-study/topologies/T1/n1.csv": "3d22cd2cade3d6b9a0aa7c7840f6627fc8a11ff4cf3e0064ca73d40325492c09",
+    "projects/tr4/topology-study/topologies/T1/network.json": "b6f1e88d5d8f7657500931505a9c1ea15e3de06ab279937015e63bb522e1ae9a",
     "projects/tr4/topology-study/topologies/T2/modes.csv": "06df220a6391e8e7b919b4e344d1c2d4b517514f533304e6b459298e374f27d7",
-    "projects/tr4/topology-study/topologies/T2/n1.csv": "f8bf82f2641e2bcef5e815270592b6c55141d0feb7847d0bb4450a5686616cfc",
-    "projects/tr4/topology-study/topologies/T2/network.json": "7c87f744b7fb136e442303992c82238ee1d960638799cd2e69d778dc1bde5379",
+    "projects/tr4/topology-study/topologies/T2/n1.csv": "532446dee8142c191032ee5a7679f9d01ee09f85ca842a463471d6a0a31910b8",
+    "projects/tr4/topology-study/topologies/T2/network.json": "899f7faaca40af0a04407134f7400a89d02424fdac1f3173fd63459df792a7f5",
     "projects/tr4/topology-study/topologies/T3/modes.csv": "4ab82bc381d4eba8b476301227ef6bc0067d506c79d9fc8bd42a02a337f22a1a",
-    "projects/tr4/topology-study/topologies/T3/n1.csv": "afce9707010eff88fef43dfab90d8bc28129fd9d2f34f1756ff9f2fa85835b39",
-    "projects/tr4/topology-study/topologies/T3/network.json": "0edaa486a401300ca39c22f0a49c46117cfdbbaa366614ad1e4b55f85bb03a9e",
-    "projects/tr4/topology-study/topologies/T4/modes.csv": "5b4a61d3a4cdb00a620567dfe63896d1f8da8c889a55dbf9222511254d339bbf",
-    "projects/tr4/topology-study/topologies/T4/n1.csv": "aeb47e064558bedc803d076d00fba64f6ae03139741ef2a664d209b8c1f122c5",
-    "projects/tr4/topology-study/topologies/T4/network.json": "2ed53695ffde422c54a71d2758136b4b32cd904d752cc83e292b9029332a0991",
+    "projects/tr4/topology-study/topologies/T3/n1.csv": "88c81703efbd6c8a492216ed1423f97d42b6fcd18304ae114ed479f24181a6c0",
+    "projects/tr4/topology-study/topologies/T3/network.json": "b29f6fad485556a5a5e70df8e221c3870f0e937f096e0f464cd3352516ee563b",
+    "projects/tr4/topology-study/topologies/T4/modes.csv": "548401ddac5caed25afe39c76284857e7cdbee7c187323086174d49cbc86f598",
+    "projects/tr4/topology-study/topologies/T4/n1.csv": "acf0901603f4593b39c131b4a9d93066e7b03943df9c8e24e959c2115414cca5",
+    "projects/tr4/topology-study/topologies/T4/network.json": "92a6a73f70d13fa0964acacd43e8f71bff221d47221d1e0dbe16654d94b74dea",
     "projects/tr4/topology-study/topologies/grid_availability.json": "682ff25b581dbf10f1cf157dd5d3d523fcd0df152e9220eef8bd1dcf59accf48"
    }
   },
@@ -303,10 +386,10 @@
  "topologies": {
   "T1": {
    "baseline_without_controls": {
-    "cells_passed": 5332,
+    "cells_passed": 5484,
     "coverage_by_class": {
      "元件N-1|无外网": {
-      "covered": 150,
+      "covered": 152,
       "scenarios": 168
      },
      "元件N-1|有外网": {
@@ -332,11 +415,10 @@
     },
     "failed_cells_by_binding_criterion": {
      "interlock": 1344,
-     "source_capacity": 384,
-     "trafo_loading": 176,
-     "voltage": 156
+     "source_capacity": 392,
+     "voltage": 172
     },
-    "scenarios_covered": 1737
+    "scenarios_covered": 1739
    },
    "capacitor_step": {
     "grid_connected": {
@@ -349,49 +431,66 @@
      "without_solution": 0
     },
     "island": {
-     "largest_change_at": "S038|BOTH|OUT_TR_MAIN_I T1-M06 CAP_LOAD_I:in@BUS_LOAD_10_I",
-     "largest_change_at_own_bus_at": "S038|BOTH|OUT_TR_MAIN_I T1-M06 CAP_LOAD_I:in",
-     "largest_change_at_own_bus_pu": 0.021348,
-     "largest_change_pu": 0.021348,
-     "median_abs_change_at_own_bus_pu": 0.003962,
+     "largest_change_at": "S001|BOTH|OUT_TR_MAIN_I T1-M06 CAP_LOAD_I:in@BUS_LOAD_10_I",
+     "largest_change_at_own_bus_at": "S001|BOTH|OUT_TR_MAIN_I T1-M06 CAP_LOAD_I:in",
+     "largest_change_at_own_bus_pu": 0.01638,
+     "largest_change_pu": 0.01638,
+     "median_abs_change_at_own_bus_pu": 0.0,
      "steps": 12768,
      "without_solution": 0
     },
     "power_flows": 20832
    },
-   "cell_pass_rate": 0.7218614718614719,
+   "cell_pass_rate": 0.7256493506493507,
    "cells": 7392,
    "cells_failing_grounding": 0,
    "cells_in_modes_legal_before_contingency": 7392,
-   "cells_passed": 5336,
-   "cells_passed_in_modes_legal_before_contingency": 5336,
+   "cells_passed": 5364,
+   "cells_passed_in_modes_legal_before_contingency": 5364,
    "control": {
-    "cells_not_at_rest": 56,
-    "cells_with_capacitors_in": 4348,
+    "cells_not_at_rest": 44,
+    "cells_with_a_bess_at_its_reactive_limit": 0,
+    "cells_with_a_bus_not_held": 0,
+    "cells_with_bess_regulation": 3024,
+    "cells_with_capacitors_in": 4364,
     "cells_with_control": 6048,
-    "cells_with_taps_moved": 1452,
+    "cells_with_grid_bess_reactive_power": 1388,
+    "cells_with_taps_moved": 1496,
+    "largest_grid_bess_reactive_power_mvar": 4.7816487260441995,
     "notes": {
-     "tap changer between two positions": 300,
-     "the control loops did not come to rest": 56
+     "no storage converter for reactive power": 12,
+     "tap changer between two positions": 96,
+     "the control loops did not come to rest": 44
     },
-    "power_flows": 68664
+    "solves": 71880
    },
    "control_effect": {
     "cells": {
-     "fail_to_fail": 1552,
-     "fail_to_pass": 508,
-     "pass_to_pass": 5332
+     "fail_to_fail": 1512,
+     "fail_to_pass": 396,
+     "pass_to_pass": 5484
     },
+    "cells_failing_added_criteria_only": 516,
+    "cells_failing_capacitor_step": 0,
+    "cells_failing_capacitor_step_only": 0,
+    "cells_failing_pcc_power_factor": 12,
+    "cells_failing_pcc_power_factor_only": 12,
+    "cells_failing_peak_current": 0,
+    "cells_failing_peak_current_only": 0,
+    "cells_failing_short_circuit": 504,
     "cells_failing_short_circuit_only": 504,
     "fail_to_pass_by_baseline_binding_criterion": {
-     "source_capacity": 216,
-     "trafo_loading": 136,
-     "voltage": 156
+     "source_capacity": 224,
+     "voltage": 172
     },
     "pass_to_fail_by_criterion": {},
-    "scenarios_covered_baseline": 1737,
+    "scenarios_covered_baseline": 1739,
     "scenarios_covered_with_controls": 1774,
-    "scenarios_covered_with_controls_without_short_circuit": 1774
+    "scenarios_covered_with_controls_without_added_criteria": 1774,
+    "scenarios_covered_without_capacitor_step": 1774,
+    "scenarios_covered_without_pcc_power_factor": 1774,
+    "scenarios_covered_without_peak_current": 1774,
+    "scenarios_covered_without_short_circuit": 1774
    },
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -421,19 +520,74 @@
    },
    "failed_cells_by_binding_criterion": {
     "interlock": 1344,
+    "pcc_power_factor": 12,
     "short_circuit": 504,
-    "source_capacity": 168,
-    "trafo_loading": 40
+    "source_capacity": 168
    },
    "failed_cells_by_criterion": {
     "interlock": 1344,
-    "line_loading": 32,
+    "line_loading": 64,
+    "pcc_power_factor": 12,
     "short_circuit": 504,
     "source_capacity": 168,
-    "trafo_loading": 40
+    "trafo_loading": 152
+   },
+   "min_short_circuit_scan": {
+    "grid_connected": {
+     "cases": 28,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 12.827149005192245,
+     "lowest_ik_min_sources_10kv_ka_at": "T1-M02 OUT_LINE_STATION_I",
+     "lowest_ik_min_sources_35kv_ka": 9.464614584476188,
+     "lowest_ik_min_sources_35kv_ka_at": "T1-M01 OUT_LINE_STATION_I",
+     "lowest_scr_min": 3.2682050685979855,
+     "lowest_scr_min_at": "T1-M02 OUT_LINE_STATION_I"
+    },
+    "island": {
+     "cases": 22,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 4.992483364309816,
+     "lowest_ik_min_sources_10kv_ka_at": "T1-M03 NONE",
+     "lowest_ik_min_sources_35kv_ka": 1.85946722077566,
+     "lowest_ik_min_sources_35kv_ka_at": "T1-M03 OUT_LINE_STATION_I",
+     "lowest_scr_min": 0.5683025447558061,
+     "lowest_scr_min_at": "T1-M03 OUT_LINE_STATION_I"
+    },
+    "record_only": true
    },
    "modes": 6,
    "modes_legal_before_contingency": 6,
+   "pcc_power_factor": {
+    "below_target_by_abs_p_mw": {
+     "1-5": 104,
+     "10-20": 16,
+     "5-10": 288,
+     "<1": 888,
+     ">=20": 0
+    },
+    "below_target_drawing_q": 1276,
+    "below_target_exporting_p": 216,
+    "below_target_returning_q": 20,
+    "below_target_that_pass_by_abs_p_mw": {
+     "1-5": 80,
+     "10-20": 4,
+     "5-10": 288,
+     "<1": 556,
+     ">=20": 0
+    },
+    "cells_below_target": 1296,
+    "cells_below_target_that_pass": 928,
+    "cells_failing_the_criterion": 12,
+    "cells_grid_connected_with_solution": 2352,
+    "judged": true,
+    "largest_shortfall_mvar": 2.4393644583156826,
+    "lowest_power_factor": 3.817705082995732e-06,
+    "target": 0.95
+   },
    "scenario_coverage": 0.95995670995671,
    "scenarios": 1848,
    "scenarios_covered": 1774,
@@ -442,18 +596,20 @@
    "short_circuit_scan": {
     "cases": 66,
     "failing": 6,
+    "failing_peak_current": 0,
+    "highest_converter_bound_ka": 4.521147479414075,
     "highest_ik_max_10kv_ka": 33.78722031130402,
     "highest_ik_max_35kv_ka": 21.968338727098445,
     "not_allowed": 16,
-    "with_buses_not_evaluated": 4
+    "with_converter_fed_buses": 4
    }
   },
   "T2": {
    "baseline_without_controls": {
-    "cells_passed": 10376,
+    "cells_passed": 10672,
     "coverage_by_class": {
      "元件N-1|无外网": {
-      "covered": 150,
+      "covered": 152,
       "scenarios": 168
      },
      "元件N-1|有外网": {
@@ -479,66 +635,81 @@
     },
     "failed_cells_by_binding_criterion": {
      "interlock": 3024,
-     "source_capacity": 720,
-     "trafo_loading": 352,
-     "voltage": 312
+     "source_capacity": 736,
+     "voltage": 352
     },
-    "scenarios_covered": 1782
+    "scenarios_covered": 1784
    },
    "capacitor_step": {
     "grid_connected": {
      "largest_change_at": "S001|BOTH|OUT_TR_MAIN_I T2-M05 CAP_LOAD_I:out@BUS_LOAD_10_I",
      "largest_change_at_own_bus_at": "S001|BOTH|OUT_TR_MAIN_I T2-M05 CAP_LOAD_I:out",
-     "largest_change_at_own_bus_pu": -0.016656,
-     "largest_change_pu": -0.016656,
+     "largest_change_at_own_bus_pu": -0.016659,
+     "largest_change_pu": -0.016659,
      "median_abs_change_at_own_bus_pu": 0.000923,
      "steps": 15120,
      "without_solution": 0
     },
     "island": {
-     "largest_change_at": "S030|BOTH|OUT_LINE_STATION_I T2-M03 CAP_LOAD_I:in@BUS_LOAD_10_I",
-     "largest_change_at_own_bus_at": "S030|BOTH|OUT_LINE_STATION_I T2-M03 CAP_LOAD_I:in",
-     "largest_change_at_own_bus_pu": 0.025364,
-     "largest_change_pu": 0.025364,
-     "median_abs_change_at_own_bus_pu": 0.007879,
+     "largest_change_at": "S001|BOTH|OUT_TR_MAIN_I T2-M06 CAP_LOAD_I:in@BUS_LOAD_10_I",
+     "largest_change_at_own_bus_at": "S001|BOTH|OUT_TR_MAIN_I T2-M06 CAP_LOAD_I:in",
+     "largest_change_at_own_bus_pu": 0.01638,
+     "largest_change_pu": 0.01638,
+     "median_abs_change_at_own_bus_pu": 0.0,
      "steps": 26880,
      "without_solution": 0
     },
     "power_flows": 42000
    },
-   "cell_pass_rate": 0.7272727272727273,
+   "cell_pass_rate": 0.7326839826839827,
    "cells": 14784,
    "cells_failing_grounding": 0,
    "cells_in_modes_legal_before_contingency": 14784,
-   "cells_passed": 10752,
-   "cells_passed_in_modes_legal_before_contingency": 10752,
+   "cells_passed": 10832,
+   "cells_passed_in_modes_legal_before_contingency": 10832,
    "control": {
-    "cells_not_at_rest": 312,
-    "cells_with_capacitors_in": 9668,
+    "cells_not_at_rest": 112,
+    "cells_with_a_bess_at_its_reactive_limit": 0,
+    "cells_with_a_bus_not_held": 0,
+    "cells_with_bess_regulation": 7392,
+    "cells_with_capacitors_in": 9696,
     "cells_with_control": 11760,
-    "cells_with_taps_moved": 2824,
+    "cells_with_grid_bess_reactive_power": 2636,
+    "cells_with_taps_moved": 3036,
+    "largest_grid_bess_reactive_power_mvar": 4.781800591174964,
     "notes": {
-     "tap changer between two positions": 640,
-     "the control loops did not come to rest": 312
+     "tap changer between two positions": 180,
+     "the control loops did not come to rest": 112
     },
-    "power_flows": 144478
+    "solves": 149644
    },
    "control_effect": {
     "cells": {
-     "fail_to_fail": 3360,
-     "fail_to_pass": 1048,
-     "pass_to_pass": 10376
+     "fail_to_fail": 3280,
+     "fail_to_pass": 832,
+     "pass_to_pass": 10672
     },
+    "cells_failing_added_criteria_only": 672,
+    "cells_failing_capacitor_step": 0,
+    "cells_failing_capacitor_step_only": 0,
+    "cells_failing_pcc_power_factor": 0,
+    "cells_failing_pcc_power_factor_only": 0,
+    "cells_failing_peak_current": 0,
+    "cells_failing_peak_current_only": 0,
+    "cells_failing_short_circuit": 672,
     "cells_failing_short_circuit_only": 672,
     "fail_to_pass_by_baseline_binding_criterion": {
-     "source_capacity": 464,
-     "trafo_loading": 272,
-     "voltage": 312
+     "source_capacity": 480,
+     "voltage": 352
     },
     "pass_to_fail_by_criterion": {},
-    "scenarios_covered_baseline": 1782,
+    "scenarios_covered_baseline": 1784,
     "scenarios_covered_with_controls": 1830,
-    "scenarios_covered_with_controls_without_short_circuit": 1830
+    "scenarios_covered_with_controls_without_added_criteria": 1830,
+    "scenarios_covered_without_capacitor_step": 1830,
+    "scenarios_covered_without_pcc_power_factor": 1830,
+    "scenarios_covered_without_peak_current": 1830,
+    "scenarios_covered_without_short_circuit": 1830
    },
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -569,18 +740,71 @@
    "failed_cells_by_binding_criterion": {
     "interlock": 3024,
     "short_circuit": 672,
-    "source_capacity": 256,
-    "trafo_loading": 80
+    "source_capacity": 256
    },
    "failed_cells_by_criterion": {
     "interlock": 3024,
-    "line_loading": 32,
+    "line_loading": 64,
     "short_circuit": 672,
     "source_capacity": 256,
-    "trafo_loading": 80
+    "trafo_loading": 240
+   },
+   "min_short_circuit_scan": {
+    "grid_connected": {
+     "cases": 52,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 12.82714900519209,
+     "lowest_ik_min_sources_10kv_ka_at": "T2-M05 OUT_TR_MAIN_I",
+     "lowest_ik_min_sources_35kv_ka": 8.918566383839062,
+     "lowest_ik_min_sources_35kv_ka_at": "T2-M05 NONE",
+     "lowest_scr_min": 3.0613085973867973,
+     "lowest_scr_min_at": "T2-M05 NONE"
+    },
+    "island": {
+     "cases": 44,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 4.992483364309501,
+     "lowest_ik_min_sources_10kv_ka_at": "T2-M03 NONE",
+     "lowest_ik_min_sources_35kv_ka": 1.8594672207753689,
+     "lowest_ik_min_sources_35kv_ka_at": "T2-M03 NONE",
+     "lowest_scr_min": 0.5683025447557154,
+     "lowest_scr_min_at": "T2-M03 NONE"
+    },
+    "record_only": true
    },
    "modes": 12,
    "modes_legal_before_contingency": 12,
+   "pcc_power_factor": {
+    "below_target_by_abs_p_mw": {
+     "1-5": 176,
+     "10-20": 100,
+     "5-10": 832,
+     "<1": 1308,
+     ">=20": 0
+    },
+    "below_target_drawing_q": 2372,
+    "below_target_exporting_p": 432,
+    "below_target_returning_q": 44,
+    "below_target_that_pass_by_abs_p_mw": {
+     "1-5": 144,
+     "10-20": 94,
+     "5-10": 832,
+     "<1": 882,
+     ">=20": 0
+    },
+    "cells_below_target": 2416,
+    "cells_below_target_that_pass": 1952,
+    "cells_failing_the_criterion": 0,
+    "cells_grid_connected_with_solution": 4368,
+    "judged": true,
+    "largest_shortfall_mvar": null,
+    "lowest_power_factor": 3.817705082995732e-06,
+    "target": 0.95
+   },
    "scenario_coverage": 0.9902597402597403,
    "scenarios": 1848,
    "scenarios_covered": 1830,
@@ -589,18 +813,20 @@
    "short_circuit_scan": {
     "cases": 132,
     "failing": 8,
+    "failing_peak_current": 0,
+    "highest_converter_bound_ka": 4.521147479414075,
     "highest_ik_max_10kv_ka": 33.78722031130403,
     "highest_ik_max_35kv_ka": 21.968338727098608,
     "not_allowed": 36,
-    "with_buses_not_evaluated": 12
+    "with_converter_fed_buses": 12
    }
   },
   "T3": {
    "baseline_without_controls": {
-    "cells_passed": 9920,
+    "cells_passed": 10502,
     "coverage_by_class": {
      "元件N-1|无外网": {
-      "covered": 152,
+      "covered": 154,
       "scenarios": 168
      },
      "元件N-1|有外网": {
@@ -626,66 +852,82 @@
     },
     "failed_cells_by_binding_criterion": {
      "interlock": 3108,
-     "source_capacity": 636,
-     "trafo_loading": 886,
-     "voltage": 234
+     "source_capacity": 676,
+     "voltage": 498
     },
-    "scenarios_covered": 1793
+    "scenarios_covered": 1795
    },
    "capacitor_step": {
     "grid_connected": {
      "largest_change_at": "S001|BOTH|OUT_TR_MAIN_I T3-M04 CAP_LOAD_I:out@BUS_LOAD_10_I",
      "largest_change_at_own_bus_at": "S001|BOTH|OUT_TR_MAIN_I T3-M04 CAP_LOAD_I:out",
-     "largest_change_at_own_bus_pu": -0.017203,
-     "largest_change_pu": -0.017203,
+     "largest_change_at_own_bus_pu": -0.017208,
+     "largest_change_pu": -0.017208,
      "median_abs_change_at_own_bus_pu": 0.000462,
      "steps": 15456,
      "without_solution": 0
     },
     "island": {
-     "largest_change_at": "S038|BOTH|OUT_TR_MAIN_I T3-M06 CAP_LOAD_I:in@BUS_LOAD_10_I",
-     "largest_change_at_own_bus_at": "S038|BOTH|OUT_TR_MAIN_I T3-M06 CAP_LOAD_I:in",
-     "largest_change_at_own_bus_pu": 0.021626,
-     "largest_change_pu": 0.021626,
-     "median_abs_change_at_own_bus_pu": 0.003996,
+     "largest_change_at": "S001|BOTH|OUT_LINE_STATION_I T3-M06 CAP_LOAD_I:in@BUS_LOAD_10_I",
+     "largest_change_at_own_bus_at": "S001|BOTH|OUT_LINE_STATION_I T3-M06 CAP_LOAD_I:in",
+     "largest_change_at_own_bus_pu": 0.016649,
+     "largest_change_pu": 0.016649,
+     "median_abs_change_at_own_bus_pu": 0.0,
      "steps": 24864,
      "without_solution": 0
     },
     "power_flows": 40320
    },
-   "cell_pass_rate": 0.7372835497835498,
+   "cell_pass_rate": 0.75,
    "cells": 14784,
    "cells_failing_grounding": 0,
    "cells_in_modes_legal_before_contingency": 11088,
-   "cells_passed": 10900,
-   "cells_passed_in_modes_legal_before_contingency": 8004,
+   "cells_passed": 11088,
+   "cells_passed_in_modes_legal_before_contingency": 8072,
    "control": {
-    "cells_not_at_rest": 124,
+    "cells_not_at_rest": 164,
+    "cells_with_a_bess_at_its_reactive_limit": 0,
+    "cells_with_a_bus_not_held": 0,
+    "cells_with_bess_regulation": 5880,
     "cells_with_capacitors_in": 9248,
     "cells_with_control": 11676,
-    "cells_with_taps_moved": 3636,
+    "cells_with_grid_bess_reactive_power": 2718,
+    "cells_with_taps_moved": 3664,
+    "largest_grid_bess_reactive_power_mvar": 4.819859487682083,
     "notes": {
-     "tap changer between two positions": 856,
-     "the control loops did not come to rest": 124
+     "no storage converter for reactive power": 12,
+     "tap changer between two positions": 294,
+     "the control loops did not come to rest": 164
     },
-    "power_flows": 144592
+    "solves": 151554
    },
    "control_effect": {
     "cells": {
-     "fail_to_fail": 3380,
-     "fail_to_pass": 1484,
-     "pass_to_pass": 9920
+     "fail_to_fail": 3180,
+     "fail_to_pass": 1102,
+     "pass_to_pass": 10502
     },
+    "cells_failing_added_criteria_only": 516,
+    "cells_failing_capacitor_step": 0,
+    "cells_failing_capacitor_step_only": 0,
+    "cells_failing_pcc_power_factor": 12,
+    "cells_failing_pcc_power_factor_only": 12,
+    "cells_failing_peak_current": 0,
+    "cells_failing_peak_current_only": 0,
+    "cells_failing_short_circuit": 504,
     "cells_failing_short_circuit_only": 504,
     "fail_to_pass_by_baseline_binding_criterion": {
-     "source_capacity": 564,
-     "trafo_loading": 686,
-     "voltage": 234
+     "source_capacity": 604,
+     "voltage": 498
     },
     "pass_to_fail_by_criterion": {},
-    "scenarios_covered_baseline": 1793,
+    "scenarios_covered_baseline": 1795,
     "scenarios_covered_with_controls": 1846,
-    "scenarios_covered_with_controls_without_short_circuit": 1846
+    "scenarios_covered_with_controls_without_added_criteria": 1846,
+    "scenarios_covered_without_capacitor_step": 1846,
+    "scenarios_covered_without_pcc_power_factor": 1846,
+    "scenarios_covered_without_peak_current": 1846,
+    "scenarios_covered_without_short_circuit": 1846
    },
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -715,18 +957,73 @@
    },
    "failed_cells_by_binding_criterion": {
     "interlock": 3108,
+    "pcc_power_factor": 12,
     "short_circuit": 504,
-    "source_capacity": 72,
-    "trafo_loading": 200
+    "source_capacity": 72
    },
    "failed_cells_by_criterion": {
     "interlock": 3108,
+    "pcc_power_factor": 12,
     "short_circuit": 504,
     "source_capacity": 72,
-    "trafo_loading": 200
+    "trafo_loading": 72
+   },
+   "min_short_circuit_scan": {
+    "grid_connected": {
+     "cases": 53,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 12.555419963587065,
+     "lowest_ik_min_sources_10kv_ka_at": "T3-M01 NONE",
+     "lowest_ik_min_sources_35kv_ka": 2.199417622399646,
+     "lowest_ik_min_sources_35kv_ka_at": "T3-M05 OUT_LINE_STATION_I",
+     "lowest_scr_min": 3.0613085973869025,
+     "lowest_scr_min_at": "T3-M04 OUT_TR_MAIN_II"
+    },
+    "island": {
+     "cases": 43,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 4.911535451432251,
+     "lowest_ik_min_sources_10kv_ka_at": "T3-M03 NONE",
+     "lowest_ik_min_sources_35kv_ka": 1.859467220775511,
+     "lowest_ik_min_sources_35kv_ka_at": "T3-M06 OUT_LINE_STATION_I",
+     "lowest_scr_min": 0.5620930697521025,
+     "lowest_scr_min_at": "T3-M03 OUT_TR_MAIN_II"
+    },
+    "record_only": true
    },
    "modes": 12,
    "modes_legal_before_contingency": 9,
+   "pcc_power_factor": {
+    "below_target_by_abs_p_mw": {
+     "1-5": 204,
+     "10-20": 18,
+     "5-10": 558,
+     "<1": 1654,
+     ">=20": 0
+    },
+    "below_target_drawing_q": 2388,
+    "below_target_exporting_p": 392,
+    "below_target_returning_q": 46,
+    "below_target_that_pass_by_abs_p_mw": {
+     "1-5": 180,
+     "10-20": 6,
+     "5-10": 558,
+     "<1": 1322,
+     ">=20": 0
+    },
+    "cells_below_target": 2434,
+    "cells_below_target_that_pass": 2066,
+    "cells_failing_the_criterion": 12,
+    "cells_grid_connected_with_solution": 4452,
+    "judged": true,
+    "largest_shortfall_mvar": 2.4393644583156826,
+    "lowest_power_factor": 3.817705082995732e-06,
+    "target": 0.95
+   },
    "scenario_coverage": 0.9989177489177489,
    "scenarios": 1848,
    "scenarios_covered": 1846,
@@ -735,15 +1032,17 @@
    "short_circuit_scan": {
     "cases": 132,
     "failing": 6,
+    "failing_peak_current": 0,
+    "highest_converter_bound_ka": null,
     "highest_ik_max_10kv_ka": 33.78722031130402,
     "highest_ik_max_35kv_ka": 21.968338727098445,
     "not_allowed": 36,
-    "with_buses_not_evaluated": 0
+    "with_converter_fed_buses": 0
    }
   },
   "T4": {
    "baseline_without_controls": {
-    "cells_passed": 15548,
+    "cells_passed": 19018,
     "coverage_by_class": {
      "元件N-1|无外网": {
       "covered": 158,
@@ -771,10 +1070,10 @@
      }
     },
     "failed_cells_by_binding_criterion": {
-     "interlock": 11172,
-     "source_capacity": 993,
-     "trafo_loading": 1426,
-     "voltage": 429
+     "interlock": 8148,
+     "source_capacity": 1281,
+     "trafo_loading": 8,
+     "voltage": 1113
     },
     "scenarios_covered": 1822
    },
@@ -782,56 +1081,73 @@
     "grid_connected": {
      "largest_change_at": "S002|BOTH|NONE T4-M05 CAP_NEW_II:out@BUS_BESS_C_HV",
      "largest_change_at_own_bus_at": "S002|BOTH|NONE T4-M05 CAP_NEW_II:out",
-     "largest_change_at_own_bus_pu": -0.037273,
-     "largest_change_pu": -0.037287,
-     "median_abs_change_at_own_bus_pu": 0.000926,
-     "steps": 19152,
+     "largest_change_at_own_bus_pu": -0.036928,
+     "largest_change_pu": -0.036941,
+     "median_abs_change_at_own_bus_pu": 0.000923,
+     "steps": 23856,
      "without_solution": 0
     },
     "island": {
-     "largest_change_at": "S034|BOTH|OUT_LINE_STATION_I T4-M06 CAP_LOAD_I:out@BUS_LOAD_10_I",
-     "largest_change_at_own_bus_at": "S034|BOTH|OUT_LINE_STATION_I T4-M06 CAP_LOAD_I:out",
-     "largest_change_at_own_bus_pu": -0.026567,
-     "largest_change_pu": -0.026567,
-     "median_abs_change_at_own_bus_pu": 0.00805,
-     "steps": 47040,
+     "largest_change_at": "S001|BOTH|OUT_LINE_STATION_I T4-M06 CAP_LOAD_I:out@BUS_LOAD_10_I",
+     "largest_change_at_own_bus_at": "S001|BOTH|OUT_LINE_STATION_I T4-M06 CAP_LOAD_I:out",
+     "largest_change_at_own_bus_pu": -0.016649,
+     "largest_change_pu": -0.016649,
+     "median_abs_change_at_own_bus_pu": 0.0,
+     "steps": 53088,
      "without_solution": 0
     },
-    "power_flows": 66192
+    "power_flows": 76944
    },
-   "cell_pass_rate": 0.5894209956709957,
+   "cell_pass_rate": 0.6898674242424242,
    "cells": 29568,
    "cells_failing_grounding": 0,
-   "cells_in_modes_legal_before_contingency": 16632,
-   "cells_passed": 17428,
-   "cells_passed_in_modes_legal_before_contingency": 11472,
+   "cells_in_modes_legal_before_contingency": 24024,
+   "cells_passed": 20398,
+   "cells_passed_in_modes_legal_before_contingency": 17382,
    "control": {
-    "cells_not_at_rest": 348,
-    "cells_with_capacitors_in": 17076,
-    "cells_with_control": 18396,
-    "cells_with_taps_moved": 4904,
+    "cells_not_at_rest": 232,
+    "cells_with_a_bess_at_its_reactive_limit": 0,
+    "cells_with_a_bus_not_held": 0,
+    "cells_with_bess_regulation": 14616,
+    "cells_with_capacitors_in": 19668,
+    "cells_with_control": 21420,
+    "cells_with_grid_bess_reactive_power": 4182,
+    "cells_with_taps_moved": 6524,
+    "largest_grid_bess_reactive_power_mvar": 4.819859487682083,
     "notes": {
-     "tap changer between two positions": 1460,
-     "the control loops did not come to rest": 348
+     "tap changer between two positions": 532,
+     "the control loops did not come to rest": 232
     },
-    "power_flows": 255936
+    "solves": 302412
    },
    "control_effect": {
     "cells": {
-     "fail_to_fail": 11636,
-     "fail_to_pass": 2384,
-     "pass_to_pass": 15548
+     "fail_to_fail": 8436,
+     "fail_to_pass": 2114,
+     "pass_to_pass": 19018
     },
-    "cells_failing_short_circuit_only": 504,
+    "cells_failing_added_criteria_only": 734,
+    "cells_failing_capacitor_step": 62,
+    "cells_failing_capacitor_step_only": 62,
+    "cells_failing_pcc_power_factor": 0,
+    "cells_failing_pcc_power_factor_only": 0,
+    "cells_failing_peak_current": 0,
+    "cells_failing_peak_current_only": 0,
+    "cells_failing_short_circuit": 672,
+    "cells_failing_short_circuit_only": 672,
     "fail_to_pass_by_baseline_binding_criterion": {
-     "source_capacity": 729,
-     "trafo_loading": 1226,
-     "voltage": 429
+     "source_capacity": 993,
+     "trafo_loading": 8,
+     "voltage": 1113
     },
     "pass_to_fail_by_criterion": {},
     "scenarios_covered_baseline": 1822,
     "scenarios_covered_with_controls": 1846,
-    "scenarios_covered_with_controls_without_short_circuit": 1846
+    "scenarios_covered_with_controls_without_added_criteria": 1846,
+    "scenarios_covered_without_capacitor_step": 1846,
+    "scenarios_covered_without_pcc_power_factor": 1846,
+    "scenarios_covered_without_peak_current": 1846,
+    "scenarios_covered_without_short_circuit": 1846
    },
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -860,31 +1176,88 @@
     }
    },
    "failed_cells_by_binding_criterion": {
-    "interlock": 11172,
-    "short_circuit": 504,
-    "source_capacity": 264,
-    "trafo_loading": 200
+    "capacitor_step": 62,
+    "interlock": 8148,
+    "short_circuit": 672,
+    "source_capacity": 288
    },
    "failed_cells_by_criterion": {
-    "interlock": 11172,
-    "short_circuit": 504,
-    "source_capacity": 264,
-    "trafo_loading": 200
+    "capacitor_step": 62,
+    "interlock": 8148,
+    "short_circuit": 672,
+    "source_capacity": 288,
+    "trafo_loading": 288
+   },
+   "min_short_circuit_scan": {
+    "grid_connected": {
+     "cases": 81,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 12.555419963587065,
+     "lowest_ik_min_sources_10kv_ka_at": "T4-M13 NONE",
+     "lowest_ik_min_sources_35kv_ka": 2.1114639075910215,
+     "lowest_ik_min_sources_35kv_ka_at": "T4-M05 NONE",
+     "lowest_scr_min": 1.2956678831120598,
+     "lowest_scr_min_at": "T4-M05 NONE"
+    },
+    "island": {
+     "cases": 87,
+     "cases_without_voltage_source": 0,
+     "highest_capacitive_current_10kv_a": "no data",
+     "highest_capacitive_current_35kv_a": 49.075181315194335,
+     "lowest_ik_min_sources_10kv_ka": 4.911535451432251,
+     "lowest_ik_min_sources_10kv_ka_at": "T4-M15 NONE",
+     "lowest_ik_min_sources_35kv_ka": 1.8594672207753689,
+     "lowest_ik_min_sources_35kv_ka_at": "T4-M09 NONE",
+     "lowest_scr_min": 0.5620930697521025,
+     "lowest_scr_min_at": "T4-M15 OUT_TR_MAIN_II"
+    },
+    "record_only": true
    },
    "modes": 24,
-   "modes_legal_before_contingency": 13,
+   "modes_legal_before_contingency": 19,
+   "pcc_power_factor": {
+    "below_target_by_abs_p_mw": {
+     "1-5": 280,
+     "10-20": 110,
+     "5-10": 1166,
+     "<1": 2136,
+     ">=20": 0
+    },
+    "below_target_drawing_q": 3610,
+    "below_target_exporting_p": 608,
+    "below_target_returning_q": 82,
+    "below_target_that_pass_by_abs_p_mw": {
+     "1-5": 244,
+     "10-20": 104,
+     "5-10": 1166,
+     "<1": 1702,
+     ">=20": 0
+    },
+    "cells_below_target": 3692,
+    "cells_below_target_that_pass": 3216,
+    "cells_failing_the_criterion": 0,
+    "cells_grid_connected_with_solution": 6804,
+    "judged": true,
+    "largest_shortfall_mvar": null,
+    "lowest_power_factor": 3.817705082995732e-06,
+    "target": 0.95
+   },
    "scenario_coverage": 0.9989177489177489,
    "scenarios": 1848,
    "scenarios_covered": 1846,
-   "scenarios_covered_by_modes_legal_before_contingency": 1830,
+   "scenarios_covered_by_modes_legal_before_contingency": 1846,
    "scenarios_mismatched": 660,
    "short_circuit_scan": {
     "cases": 264,
-    "failing": 6,
+    "failing": 8,
+    "failing_peak_current": 0,
+    "highest_converter_bound_ka": 2.2605737397070373,
     "highest_ik_max_10kv_ka": 33.78722031130403,
     "highest_ik_max_35kv_ka": 21.968338727098608,
-    "not_allowed": 122,
-    "with_buses_not_evaluated": 24
+    "not_allowed": 96,
+    "with_converter_fed_buses": 24
    }
   }
  },

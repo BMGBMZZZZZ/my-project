@@ -52,9 +52,11 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
     controlled = bool(config["controls"]["enabled"])
     levels = {float(x) for x in config["voltage"]["judged_levels_kv"]}
 
-    def extremes(vm: Mapping[str, float]) -> tuple[float | None, float | None]:
-        judged_vm = [v for b, v in vm.items() if network.vn_kv[b] in levels and b not in network.grid_buses]
-        return (min(judged_vm), max(judged_vm)) if judged_vm else (None, None)
+    def extremes(vm: Mapping[str, float], judged_only: bool = True) -> tuple[float | None, float | None]:
+        """Lowest and highest voltage: of the judged buses, or of the buses of the judged levels that are not judged."""
+        here = [v for b, v in vm.items() if network.vn_kv[b] in levels and b not in network.grid_buses
+                and criteria.voltage_judged(network, b, config) == judged_only]
+        return (min(here), max(here)) if here else (None, None)
 
     def judge(scenario: Scenario, mode: Mode) -> Cell:
         matched = dispatch_matches(scenario.section, scenario.availability, config)
@@ -62,9 +64,12 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
         state = network.initial_state(mode.switches, config=config)
         result, state_out, log = solve_with_controls(network, state, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel, voltage_tier=tier)
         found = None if short_circuit is None else short_circuit[(mode.id, scenario.event.id)]
-        verdicts = criteria.judge(criteria.Case(network, result, config, tier, found), judged)
+        # framework 5.1 and 5.2: what switching one capacitor group does to the voltages
+        effect = capacitor_step_effect(network, state, state_out, result, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel) if controlled else None
+        verdicts = criteria.judge(criteria.Case(network, result, config, tier, found, effect), judged)
         topology = result.topology
         low, high = extremes(result.bus_vm_pu)
+        low_other, high_other = extremes(result.bus_vm_pu, judged_only=False)
         record = {
             "voltage_tier": tier,
             "islands": sum(i.energized for i in topology.islands),
@@ -75,8 +80,10 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
             "unserved": ";".join(sorted(k for k, on in result.served.items() if not on)),
             "vm_min_pu": low,
             "vm_max_pu": high,
+            "vm_min_not_judged_pu": low_other,  # buses of the judged levels the criterion leaves out (ends of collector lines)
+            "vm_max_not_judged_pu": high_other,
             "line_loading_max_percent": max(result.line_loading_percent.values(), default=None),
-            "trafo_loading_max_percent": max((v for t, v in result.trafo_loading_percent.items() if t in config["loading"]["judged_transformers"]), default=None),
+            "trafo_loading_max_percent": max(criteria.judged_transformers(config, result.trafo_loading_percent).values(), default=None),
             "loss_mw": result.loss_mw,
             "grid_p_mw": sum(p for p, _ in result.grid_pq.values()) if result.grid_pq else None,
             "grid_q_mvar": sum(q for _, q in result.grid_pq.values()) if result.grid_pq else None,
@@ -94,15 +101,22 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
                 "control_solves": log.solves,
                 "control_at_rest": log.converged,
                 "control_notes": ";".join(log.notes),
+                # storage converters regulating their 35 kV bus: per group whether the bus is held, and who is at a reactive limit
+                "bess_regulation": ";".join(f"{g['bus']}:{'held' if g['held'] else 'not held'}" + (f"({','.join(g['at_limit'])} at limit)" if g["at_limit"] else "") for g in result.regulation),
+                # grid connected: reactive power the storage converters feed in to make up what the capacitors leave
+                "grid_bess_q_mvar": sum(state_out.converter_q.values()) if result.grid_pq else None,
+                "pcc_q_allowed_mvar": None if p is None else criteria.pcc_reactive_limit(p, config),
                 "pcc_power_factor": None if p is None or (p == 0.0 and q == 0.0) else abs(p) / (p * p + q * q) ** 0.5,
                 "ik_max_ka": None if found is None else max(found.ik_ka.values(), default=None),
+                "ip_max_ka": None if found is None else max(found.ip_ka.values(), default=None),
             })
-            # framework 5.2: what switching one capacitor group does to the voltages; recorded, not judged
-            effect = capacitor_step_effect(network, state, state_out, result, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel)
             fmt = lambda x: "" if x is None else f"{x:+.6f}"  # noqa: E731
             record.update({
                 "cap_step_dv_max_pu": None if effect is None else effect["dv_max_pu"],
                 "cap_step_dv_max_step": "" if effect is None else effect["dv_max_step"],
+                "cap_step_dv_judged_pu": None if effect is None else effect["dv_judged_pu"],  # grid connected: corrected for the grid's impedance
+                "cap_step_dv_judged_step": "" if effect is None else effect["dv_judged_step"],
+                "cap_step_correction_pu": None if effect is None else effect["correction_pu"],
                 "cap_step_dv_own_bus_max_pu": None if effect is None else effect["dv_own_bus_max_pu"],
                 "cap_step_dv_own_bus_max_step": "" if effect is None else effect["dv_own_bus_max_step"],
                 "cap_step_solves": 0 if effect is None else effect["solves"],

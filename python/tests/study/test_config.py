@@ -17,7 +17,12 @@ def test_packaged_values_are_those_of_the_framework(cfg):
     assert v["post_contingency"]["35"] == v["post_contingency"]["10"] == {"upper": 0.10, "lower": -0.10}
     assert v["motor_start"]["10"]["lower"] == -0.15  # 5.1: 85 %
     assert cfg["loading"]["line_max_percent"] == cfg["loading"]["trafo_max_percent"] == 100.0
-    assert cfg["source_capacity"]["max_percent_of_sn"] == 100.0
+    assert cfg["loading"]["trafo_post_contingency"]["max_percent"] == 130.0 and cfg["loading"]["trafo_post_contingency"]["transformers"] == ["TR_MAIN_I", "TR_MAIN_II"]
+    assert cfg["source_capacity"]["max_percent_of_sn"] == {"bess": 100.0, "generator": 100.0, "pv": 110.0}  # PV: confirmed 2026-12-08, assumed
+    pf = cfg["pcc_power_factor_min"]
+    assert (pf["value"], pf["judged"], pf["tolerance_mvar"], pf["allow_reverse_reactive_power"]) == (0.95, True, 0.01, False)
+    comp = cfg["controls"]["grid_bess_compensation"]
+    assert cfg["controls"]["grid_bess"] == "compensate_to_power_factor" and (comp["q_min_mvar"], comp["q_max_mvar"], comp["sharing"]) == (0.0, "network", "proportional_to_sn")
     assert cfg["short_circuit"]["ik_max_ka"] == {"35": 31.5, "10": 31.5}
     g = cfg["grounding"]
     assert (g["voltage_level_kv"], g["grid_connected_max_in_service"], g["island_in_service_per_island"]) == (35, 0, 1)
@@ -27,7 +32,7 @@ def test_packaged_values_are_those_of_the_framework(cfg):
 def test_control_values_are_those_of_the_framework_and_the_confirmed_ones(cfg_controls):
     cfg = cfg_controls
     assert cfg["controls"]["enabled"] is True and cfg["controls"]["max_rounds"] == 10
-    assert cfg["pcc_power_factor_min"] == {"value": 0.95, "allow_reverse_reactive_power": False}  # 6.2
+    assert (cfg["pcc_power_factor_min"]["value"], cfg["pcc_power_factor_min"]["allow_reverse_reactive_power"]) == (0.95, False)  # 6.2
     t = cfg["tap_control"]
     assert (t["steps_each_side"], t["step_percent"], t["target_vm_pu"], t["deadband_pu"]) == (3, 2.5, 1.0, 0.0125)  # 6.3; target and band confirmed
     assert t["block_when_10kv_formed_by_generator"] is True and t["parallel"] == "synchronous"
@@ -85,15 +90,34 @@ def test_level_key():
     assert config_module.level_key(35.0) == "35" and config_module.level_key(10) == "10" and config_module.level_key(0.69) == "0.69"
 
 
-def test_values_confirmed_on_2026_12_08_for_version_1_5(cfg_controls):
-    assert cfg_controls["version"] == "1.5"
-    assert cfg_controls["short_circuit"]["generator_xdss_pu"] == 0.18  # required of the generators; 0.15 in the network file
-    assert cfg_controls["capacitor_step_record"] == {**cfg_controls["capacitor_step_record"], "enabled": True, "applies_when": "always", "state": "after_controls", "frozen": "taps_and_other_capacitors", "recorded_levels_kv": [35, 10]}
+def test_values_confirmed_on_2026_12_08_for_version_1_6(cfg_controls):
+    assert cfg_controls["version"] == "1.6"
+    sc = cfg_controls["short_circuit"]
+    assert sc["generator_xdss_pu"] == sc["generator_vn_kv"] == "network"  # the corrected inputs hold 0.18 p.u. and 10.5 kV
+    assert sc["ip_max_ka"] == {"35": 80.0, "10": 80.0} and sc["kappa_method"] == "C" and sc["converter_only_island"] == "sum_of_k_in_bound"
+    assert sc["min"]["record_only"] is True and sc["min"]["sources"]["motors"] == "out" and sc["min"]["sources"]["grid"] == "s_sc_min_mva"
+    step = cfg_controls["capacitor_step"]
+    assert step == {**step, "enabled": True, "applies_when": "always", "state": "after_controls", "frozen": "taps_and_other_capacitors", "recorded_levels_kv": [35, 10],
+                    "max_abs_dv_pu": 0.04, "grid_connected_correction": "q_step_over_grid_short_circuit_power", "grid_short_circuit_power": "s_sc_min_mva"}
+    assert cfg_controls["voltage"]["judged_buses"] == "station_buses" and cfg_controls["loading"]["judged_transformers"] == "all"
+    assert cfg_controls["source_capacity"]["applies_when"] == "always" and cfg_controls["source_capacity"]["judged_kinds"] == ["bess", "generator", "pv"]
+    assert cfg_controls["controls"]["island_bess"] == "regulate_section_bus"
+    assert cfg_controls["controls"]["island_bess_regulation"] == {**cfg_controls["controls"]["island_bess_regulation"], "target_vm_pu": 1.0, "sharing": "proportional_to_sn", "tolerance_mva": 1e-4, "max_iterations": 30}
+    assert cfg_controls["binding_order"][-2:] == ["short_circuit", "peak_current"] and cfg_controls["cover"]["criteria_table_order"] == "grid_connected_first"
+    for key, wrong in ((("loading", "judged_transformers"), "main"), (("short_circuit", "kappa_method"), "B"), (("capacitor_step", "max_abs_dv_pu"), 4.0), (("voltage", "judged_buses"), "some")):
+        broken = copy.deepcopy(cfg_controls)
+        broken[key[0]][key[1]] = wrong
+        with pytest.raises(config_module.ConfigError, match=key[1]):
+            config_module.check(broken)
+    broken = copy.deepcopy(cfg_controls)
+    del broken["short_circuit"]["ip_max_ka"]["10"]
+    with pytest.raises(config_module.ConfigError, match="same voltage levels"):
+        config_module.check(broken)
     for wrong in (0.0, 1.0, "0.18", True):
         broken = copy.deepcopy(cfg_controls)
         broken["short_circuit"]["generator_xdss_pu"] = wrong
         with pytest.raises(config_module.ConfigError, match="generator_xdss_pu"):
             config_module.check(broken)
     broken = copy.deepcopy(cfg_controls)
-    broken["short_circuit"]["generator_xdss_pu"] = "network"
+    broken["short_circuit"]["generator_xdss_pu"] = 0.18
     config_module.check(broken)

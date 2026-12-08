@@ -8,6 +8,7 @@ import pytest
 
 from perunit_study import config as config_module
 from perunit_study import e4, inputs
+from perunit_study.model import NetworkModel
 
 from test_e3 import small_e3  # noqa: F401  (the E3 run this stage reads)
 
@@ -23,7 +24,7 @@ def test_the_stored_matrix_is_read_back_whole(small):
     e3_out, _, _ = small
     stored = e4.Stored(e3_out / "T1" / "matrix.csv")
     assert len(stored.scenarios) == 88 and stored.modes == [f"T1-M0{i}" for i in range(1, 7)]
-    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 256
+    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 260
     assert stored.binding[("S001|BOTH|NONE", "T1-M04")] == "short_circuit"
     assert stored.margins[("S001|BOTH|NONE", "T1-M01")] > 0
 
@@ -34,7 +35,7 @@ def test_small_cover_has_the_recorded_outcome(small):
     t1 = summary["topologies"]["T1"]
     # the off-grid mode serves every scenario of these two sections; the grid-connected base mode comes on top of it
     assert [m["mode"] for m in t1["modes"]] == ["T1-M01", "T1-M03"] and t1["base_mode"] == "T1-M01"
-    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (2, 2, 1)  # M01 -> M03: the PCC breaker
+    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (2, 4, 1)  # M01 -> M03: the PCC breaker
     assert (t1["scenarios"], t1["scenarios_covered"], t1["uncovered_scenarios"]) == (88, 88, 0)
     # bus faults with a grid available (36 scenarios) against the other three classes (52), confirmed 2026-12-08
     assert t1["scenarios_bus_fault_class"] == 36 and t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == 1.0
@@ -93,16 +94,68 @@ def test_off_grid_modes_can_be_left_out_where_a_grid_is_available(small, cases_r
     assert other["scenarios_covered"] <= summary["topologies"]["T1"]["scenarios_covered"]
 
 
-def test_ranking_orders_by_the_five_levels():
-    def result(fault, other, modes, switches, margin):
-        return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "margin": margin, "weighted_exposure_h": 0.0}
+def test_the_criteria_table_names_grid_connected_modes_first(small, cases_root):
+    """Confirmed 2026-12-08: with a grid, an off-grid mode only takes the sections no grid-connected mode covers."""
+    e3_out, out, summary = small
+    result = summary["topologies"]["T1"]
+    stored = e4.Stored(e3_out / "T1" / "matrix.csv")
+    cfg = config_module.load()
+    assert cfg["cover"]["criteria_table_order"] == "grid_connected_first"
+    table = e4.criteria_table("T1", stored, result, cases_root, cfg)
+    pcc = {m["mode"]: m["pcc"] for m in result["modes"]}
+    for row in table:
+        if row["mode"] and row["pcc"] == "ISLAND" and row["availability"] != "NONE":
+            sections = set(row["section_ids"].split(";")) if row["section_ids"] != "全部" else None
+            for mode in (m for m in pcc if pcc[m] != "ISLAND"):
+                covered = {s.split("|")[0] for s in stored.scenarios if stored.passes.get((s, mode)) and s.split("|")[1:] == [row["availability"], row["event"]]}
+                assert not covered if sections is None else not covered & sections
+    # the other order lets the mode that covers most sections come first, whatever its PCC state
+    cfg["cover"]["criteria_table_order"] = "most_sections_first"
+    other = e4.criteria_table("T1", stored, result, cases_root, cfg)
+    assert {(r["availability"], r["event"]) for r in other} == {(r["availability"], r["event"]) for r in table}
+
+
+def test_grid_connected_first_by_a_made_up_matrix():
+    """Two sections, one grid state; the off-grid mode covers both, the grid-connected one covers one."""
+    from perunit_study.cover import greedy_assignment
+
+    passes = {("a", "GRID"): True, ("a", "OFF"): True, ("b", "OFF"): True}
+    assert greedy_assignment(["a", "b"], ["GRID", "OFF"], passes) == [("OFF", ["a", "b"])]  # most sections first
+    first = greedy_assignment(["a", "b"], ["GRID"], passes)
+    rest = greedy_assignment([s for s in ["a", "b"] if not any(s in c for _, c in first)], ["OFF"], passes)
+    assert first + rest == [("GRID", ["a"]), ("OFF", ["b"])]  # what criteria_table does with grid_connected_first
+
+
+def test_ranking_orders_by_the_six_levels():
+    def result(fault, other, modes, switches, kept, margin):
+        return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "retained_source_capacity": kept, "margin": margin, "weighted_exposure_h": 0.0}
 
     ranking = e4.rank({
-        "A": result(0.9, 1.0, 2, 1, 0.5), "B": result(1.0, 0.8, 5, 9, 0.0), "C": result(1.0, 0.8, 4, 9, 0.0),
-        "D": result(1.0, 0.8, 4, 7, 0.0), "E": result(1.0, 0.8, 4, 7, 0.1), "F": result(1.0, 0.9, 9, 9, 0.0),
+        "A": result(0.9, 1.0, 2, 1, 1.0, 0.5), "B": result(1.0, 0.8, 5, 9, 0.8, 0.0), "C": result(1.0, 0.8, 4, 9, 0.8, 0.0),
+        "D": result(1.0, 0.8, 4, 7, 0.8, 0.0), "E": result(1.0, 0.8, 4, 7, 0.8, 0.1), "F": result(1.0, 0.9, 9, 9, 0.8, 0.0),
+        "G": result(1.0, 0.8, 4, 7, 0.9, 0.0),  # keeps more of the sources than D and E: before both, whatever the margin
     })
-    assert [r["topology"] for r in ranking] == ["F", "E", "D", "C", "B", "A"]
-    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+    assert [r["topology"] for r in ranking] == ["F", "G", "E", "D", "C", "B", "A"]
+    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "事故后保留电源容量", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+
+
+def test_retained_source_capacity_is_the_share_of_the_ratings_left_on_live_buses(cases_root, cfg):
+    # T3 has one new-energy 35 kV bus: its fault takes PV A-D and BESS A-D, and the two generators are what is left.
+    # T4 loses one section: half of the PV and of the storage stays.
+    kinds = cfg["cover"]["retained_source_capacity"]["kinds"]
+    for topology, mode_id in (("T3", "T3-M12"), ("T4", "T4-M24")):
+        base = cases_root / inputs.TOPOLOGY_DIR / topology
+        network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
+        mode = next(m for m in inputs.read_modes(base / "modes.csv", network.pcc_switches) if m.id == mode_id)
+        events = {e.id: e for e in inputs.read_events(base / "n1.csv")}
+        sources = network.of_kind(*kinds)
+        total = sum(e.sn_mva for e in sources)
+        generators = sum(e.sn_mva for e in sources if e.kind == "generator")
+        one = lambda event: e4.retained_source_capacity(network, [mode], events, [{"scenario": "s", "event": event}], {("s", mode_id): True}, cfg)
+        assert one("OUT_LINE_STATION_I") == pytest.approx(1.0)
+        expected = generators / total if topology == "T3" else (generators + (total - generators) / 2) / total
+        assert one("BUSFAULT_BUS_NEW_35_I") == pytest.approx(expected, abs=1e-12), topology
+    assert e4.retained_source_capacity(network, [mode], events, [], {}, cfg) is None
 
 
 def test_start_states_and_weights_are_read(sections_root):

@@ -81,7 +81,7 @@ def rejudge(
     with open(Path(e3_directory) / "cells.csv", encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream):
             cells[(row["scenario"], row["mode"])] = row
-    counts = {"cells": 0, "cells_passed": 0, "cells_failing_short_circuit": 0, "cells_failing_short_circuit_only": 0, "scenarios": 0, "scenarios_covered": 0}
+    counts = {"cells": 0, "cells_passed": 0, "cells_failing_short_circuit": 0, "cells_failing_short_circuit_only": 0, "cells_failing_peak_current": 0, "scenarios": 0, "scenarios_covered": 0}
     out_directory = Path(out_directory)
     out_directory.mkdir(parents=True, exist_ok=True)
     with open(Path(e3_directory) / "matrix.csv", encoding="utf-8", newline="") as source, open(out_directory / "matrix.csv", "w", encoding="utf-8", newline="") as target:
@@ -102,6 +102,8 @@ def rejudge(
                 for name in names:
                     if name == "short_circuit":
                         verdicts.append(sc.verdict(network, found[(mode, line[event_at])], config))
+                    elif name == "peak_current":
+                        verdicts.append(sc.peak_verdict(network, found[(mode, line[event_at])], config))
                     else:
                         margin = row[f"{name}_margin"]
                         verdicts.append(Verdict(name, name not in failed, float(margin) if margin else None))
@@ -112,6 +114,7 @@ def rejudge(
                 counts["cells_passed"] += cell.passed
                 counts["cells_failing_short_circuit"] += "short_circuit" in cell.failed
                 counts["cells_failing_short_circuit_only"] += cell.failed == ("short_circuit",)
+                counts["cells_failing_peak_current"] += "peak_current" in cell.failed
             counts["scenarios"] += 1
             counts["scenarios_covered"] += covered
             out.writerow([*line[:META - 1], int(covered), *texts])
@@ -212,7 +215,7 @@ def thresholds(factors: Sequence[float], scans: Mapping[float, Mapping[str, Any]
         for event in first.rows:
             for mode in first.columns:
                 cells = [scans[f][t].cell(event, mode) for f in factors]
-                if not any("short_circuit" in c.failed for c in cells):
+                if not any({"short_circuit", "peak_current"} & set(c.failed) for c in cells):
                     continue
                 margins = [next(v.margin for v in c.verdicts if v.criterion == "short_circuit") for c in cells]
                 at, note = crossing(factors, margins)
@@ -220,6 +223,7 @@ def thresholds(factors: Sequence[float], scans: Mapping[float, Mapping[str, Any]
                     "topology": t, "event": event.id, "mode": mode.id, "pcc": mode.pcc, "worst_bus": cells[0].record["worst_bus"],
                     **{f"ik_max_10kv_ka_at_{f:g}": c.record["ik_max_10kv_ka"] for f, c in zip(factors, cells)},
                     **{f"passed_at_{f:g}": int("short_circuit" not in c.failed) for f, c in zip(factors, cells)},
+                    **{f"peak_passed_at_{f:g}": int("peak_current" not in c.failed) for f, c in zip(factors, cells)},
                     "factor_at_the_rating": "" if at is None else f"{at:.4f}", "note": note,
                 })
     return rows

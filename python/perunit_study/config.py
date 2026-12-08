@@ -15,8 +15,8 @@ from typing import Any
 DEFAULT_PATH = Path(__file__).resolve().parent / "config" / "criteria.json"
 
 _REQUIRED = {
-    "voltage": ("judged_levels_kv", "normal", "post_contingency", "post_contingency_applies_when"),
-    "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers"),
+    "voltage": ("judged_levels_kv", "judged_buses", "normal", "post_contingency", "post_contingency_applies_when"),
+    "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers", "trafo_post_contingency"),
     "supply": ("critical_loads", "exclude_loads_on_faulted_bus"),
     "source_capacity": ("max_percent_of_sn", "applies_when", "judged_kinds"),
     "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10", "forbid_35kv_transfer_via_10kv_tie", "forbid_parallel_generators"),
@@ -26,16 +26,16 @@ _REQUIRED = {
     "scenario": ("grid_connected_states", "island_states", "island_availability", "mode_columns"),
     "topology": ("station_bus_prefixes", "pcc_switches", "station_lines", "main_transformers", "ties"),
     "e1": ("vm_tol_pu", "va_tol_degree", "published_vm_tol_pu"),
-    "controls": ("enabled", "island_bess", "max_rounds"),
-    "pcc_power_factor_min": ("value", "allow_reverse_reactive_power"),
+    "controls": ("enabled", "island_bess", "island_bess_regulation", "grid_bess", "grid_bess_compensation", "max_rounds"),
+    "pcc_power_factor_min": ("value", "allow_reverse_reactive_power", "judged", "tolerance_mvar"),
     "tap_control": ("transformers", "side", "steps_each_side", "step_percent", "target_vm_pu", "deadband_pu", "parallel", "block_when_10kv_formed_by_generator"),
     "capacitor_control": ("grid_connected", "grid_connected_order", "island", "island_no_feasible_combination"),
-    "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island", "generator_vn_kv", "generator_xdss_pu"),
-    "capacitor_step_record": ("enabled", "applies_when", "state", "frozen", "recorded_levels_kv"),
+    "short_circuit": ("ik_max_ka", "ip_max_ka", "kappa_method", "case", "sources", "converter_only_island", "generator_vn_kv", "generator_xdss_pu", "min"),
+    "capacitor_step": ("enabled", "applies_when", "state", "frozen", "recorded_levels_kv", "max_abs_dv_pu", "grid_connected_correction", "grid_short_circuit_power"),
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
     "converter_short_circuit": ("current_multiple_pu", "contribution_factor"),
     "sensitivity": ("converter_contribution_factors",),
-    "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class"),
+    "cover": ("switch_count", "margin", "retained_source_capacity", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
 
 # What is implemented; any other value of these keys is refused.
@@ -45,7 +45,8 @@ _SUPPORTED = {
     ("solve", "non_slack_generator"): {"pv_without_q_limits"},
     ("source_capacity", "applies_when"): {"island", "always"},
     ("scenario", "mode_columns"): {"all_combinations", "legal_before_contingency"},
-    ("controls", "island_bess"): {"pv_with_q_limits", "pq_unity"},
+    ("controls", "island_bess"): {"regulate_section_bus", "pv_with_q_limits", "pq_unity"},
+    ("controls", "grid_bess"): {"compensate_to_power_factor", "none"},
     ("tap_control", "side"): {"hv"},
     ("tap_control", "parallel"): {"synchronous"},
     ("capacitor_control", "grid_connected"): {"pcc_power_factor", "none"},
@@ -53,10 +54,15 @@ _SUPPORTED = {
     ("capacitor_control", "island"): {"enumerate_min_abs_bess_q", "none"},
     ("capacitor_control", "island_no_feasible_combination"): {"largest_voltage_margin"},
     ("short_circuit", "case"): {"max"},
-    ("capacitor_step_record", "applies_when"): {"always", "island"},
-    ("capacitor_step_record", "state"): {"after_controls"},
-    ("capacitor_step_record", "frozen"): {"taps_and_other_capacitors"},
-    ("short_circuit", "converter_only_island"): {"not_evaluated_needs_k4"},
+    ("short_circuit", "kappa_method"): {"C"},
+    ("capacitor_step", "applies_when"): {"always", "island"},
+    ("capacitor_step", "state"): {"after_controls"},
+    ("capacitor_step", "frozen"): {"taps_and_other_capacitors"},
+    ("capacitor_step", "grid_connected_correction"): {"q_step_over_grid_short_circuit_power", "none"},
+    ("capacitor_step", "grid_short_circuit_power"): {"s_sc_min_mva", "s_sc_max_mva"},
+    ("short_circuit", "converter_only_island"): {"sum_of_k_in_bound", "not_evaluated_needs_k4"},
+    ("voltage", "judged_buses"): {"station_buses", "all"},
+    ("cover", "criteria_table_order"): {"grid_connected_first", "most_sections_first"},
     ("motor_start", "over_limit"): {"needs_transient_review"},
     ("cover", "switch_count"): {"sum_of_differences_to_mode_1"},
     ("cover", "margin"): {"mean_of_best_margin_per_covered_scenario"},
@@ -94,6 +100,36 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
     xdss = cfg["short_circuit"]["generator_xdss_pu"]
     if xdss != "network" and (isinstance(xdss, bool) or not isinstance(xdss, (int, float)) or not 0.0 < xdss < 1.0):
         raise ConfigError(f"short_circuit.generator_xdss_pu is \"network\" or a reactance in per unit between 0 and 1, not {xdss!r}")
+    for key in ("target_vm_pu", "tolerance_mva", "max_iterations", "sharing"):
+        if key not in cfg["controls"]["island_bess_regulation"]:
+            raise ConfigError(f"configuration lacks controls.island_bess_regulation.{key}")
+    if cfg["controls"]["island_bess_regulation"]["sharing"] != "proportional_to_sn":
+        raise ConfigError("controls.island_bess_regulation.sharing: only 'proportional_to_sn' is implemented in this stage")
+    comp = cfg["controls"]["grid_bess_compensation"]
+    for key in ("q_min_mvar", "q_max_mvar", "sharing", "tolerance_mvar", "max_iterations"):
+        if key not in comp:
+            raise ConfigError(f"configuration lacks controls.grid_bess_compensation.{key}")
+    if comp["sharing"] != "proportional_to_sn" or comp["q_max_mvar"] != "network" or float(comp["q_min_mvar"]) != 0.0:
+        raise ConfigError("controls.grid_bess_compensation: only sharing 'proportional_to_sn', q_max_mvar 'network' and q_min_mvar 0 are implemented in this stage")
+    limit = cfg["source_capacity"]["max_percent_of_sn"]
+    if not isinstance(limit, dict) or set(limit) != set(cfg["source_capacity"]["judged_kinds"]):
+        raise ConfigError("source_capacity.max_percent_of_sn gives one limit for each of source_capacity.judged_kinds")
+    post = cfg["loading"]["trafo_post_contingency"]
+    if set(post) < {"max_percent", "transformers"} or float(post["max_percent"]) < float(cfg["loading"]["trafo_max_percent"]):
+        raise ConfigError("loading.trafo_post_contingency needs max_percent, not below loading.trafo_max_percent, and transformers")
+    judged = cfg["loading"]["judged_transformers"]
+    if judged != "all" and not (isinstance(judged, list) and all(isinstance(t, str) for t in judged)):
+        raise ConfigError(f"loading.judged_transformers is \"all\" or a list of transformer IDs, not {judged!r}")
+    low = cfg["short_circuit"]["min"]
+    for key in ("case", "sources", "scr_level_kv"):
+        if key not in low:
+            raise ConfigError(f"configuration lacks short_circuit.min.{key}")
+    if low["case"] != "min":
+        raise ConfigError(f"short_circuit.min.case = {low['case']!r} is not implemented in this stage; supported: ['min']")
+    if set(cfg["short_circuit"]["ip_max_ka"]) != set(cfg["short_circuit"]["ik_max_ka"]):
+        raise ConfigError("short_circuit.ip_max_ka and short_circuit.ik_max_ka need the same voltage levels")
+    if not 0.0 < float(cfg["capacitor_step"]["max_abs_dv_pu"]) < 1.0:
+        raise ConfigError("capacitor_step.max_abs_dv_pu is a voltage change in per unit between 0 and 1")
     factors = [cfg["converter_short_circuit"]["contribution_factor"], *cfg["sensitivity"]["converter_contribution_factors"]]
     for factor in factors:
         # a sensitivity parameter on the arithmetic sum, which is an upper bound: it can only take the contribution down

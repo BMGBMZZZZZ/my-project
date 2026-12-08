@@ -1,12 +1,13 @@
 {
-  "version": "1.5",
-  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
+  "version": "1.6",
+  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
   "voltage": {
-    "basis": "框架正文 5.1、5.3",
+    "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_levels_kv": [
       35,
       10
     ],
+    "judged_buses": "station_buses",
     "normal": {
       "35": {
         "upper": 0.07,
@@ -40,17 +41,31 @@
   "loading": {
     "line_max_percent": 100.0,
     "trafo_max_percent": 100.0,
-    "judged_transformers": [
-      "TR_MAIN_I",
-      "TR_MAIN_II"
-    ]
+    "judged_transformers": "all",
+    "basis": "框架正文 5.1；2026-12-08 确认箱变也按 100% 判（\"all\" 即全部变压器）",
+    "trafo_post_contingency": {
+      "max_percent": 130.0,
+      "transformers": [
+        "TR_MAIN_I",
+        "TR_MAIN_II"
+      ],
+      "applies_when": "any_contingency",
+      "basis": "2026-12-08 确认：有事故（元件 N−1 或母线故障）的场景里两台主变按短时过载 130% 判，无事故仍按 100%；箱变任何时候 100%。130% 为假设值（凭记忆对应油浸式变压器短时急救负载的量级，GB/T 1094.7-2008、DL/T 572-2021 的条文和允许时间未核对），待主变厂家过载曲线核对"
+    }
   },
   "short_circuit": {
-    "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
+    "basis": "IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对",
     "ik_max_ka": {
       "35": 31.5,
       "10": 31.5
     },
+    "ip_max_ka": {
+      "35": 80.0,
+      "10": 80.0
+    },
+    "ip_max_note": "2026-12-08 确认：35 kV、10 kV 额定峰值耐受电流都按 80 kA（2.5×31.5 kA，凭记忆对应 IEC 62271-1:2017 / GB/T 11022-2020 的 50 Hz 优选值，条文未核对）；假设值，待设备铭牌核对",
+    "kappa_method": "C",
+    "kappa_note": "峰值系数 κ 按 IEC 60909-0:2016 方法 c（等效频率法）；内核按远离发电机故障处理，柴发近端故障的直流分量衰减不在本阶段",
     "case": "max",
     "sources": {
       "converters": "all_in_service",
@@ -59,10 +74,28 @@
       "generators_island": "one_per_island_envelope",
       "grid": "s_sc_max_mva"
     },
-    "converter_only_island": "not_evaluated_needs_k4",
-    "generator_vn_kv": 10.5,
-    "generator_xdss_pu": 0.18,
-    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）；network.json 中为 0.15，输入文件不改。r 的标幺值不变。\"network\" 即按输入文件"
+    "converter_only_island": "sum_of_k_in_bound",
+    "converter_only_island_note": "2026-12-08 确认：纯变流器供电的孤岛（无电压源）按 Σk·In 上界判 Ik，ip 取 √2×该上界；\"not_evaluated_needs_k4\" 即不判",
+    "generator_vn_kv": "network",
+    "generator_xdss_pu": "network",
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）。cases 研究用更正（build_topologies.apply_study_corrections）已把 T1–T4 输入写成 10.5 kV、0.18 p.u.，这里取 \"network\" 即按输入文件；也可写数值覆盖",
+    "min": {
+      "basis": "2026-12-08 确认：Ik min 扫描只记录不判。IEC 60909-0:2016 最小短路电流：c_min、外网最小短路容量、不计电动机、导体取短路终了温度；变流器按 k·In 算术相加另列",
+      "record_only": true,
+      "case": "min",
+      "sources": {
+        "converters": "all_in_service",
+        "motors": "out",
+        "generators_grid_connected": "out",
+        "generators_island": "one_per_island_envelope",
+        "grid": "s_sc_min_mva"
+      },
+      "generators_island_note": "孤岛每岛一台柴发，两台分别算，逐母线取较小值",
+      "converters": "k_in_arithmetic_listed_beside",
+      "scr_level_kv": 35,
+      "scr_note": "短路比（只记录）：场站 35 kV 主母线的最小短路容量（只计电压源，不含变流器）÷ 电气上接在该母线的全部变流器的额定容量之和（不跨主变能连到该母线、开关合上的变流器）",
+      "capacitive_current_note": "单相接地电容电流（只记录）：√3·ω·C0·Un，按线路零序电容，取电气上连通（变压器隔开）的最大一片；没有零序电容数据的电压等级记“no data”，不是 0；不含上级电网的贡献"
+    }
   },
   "supply": {
     "critical_loads": [
@@ -72,11 +105,17 @@
     "exclude_loads_on_faulted_bus": true
   },
   "source_capacity": {
-    "max_percent_of_sn": 100.0,
-    "applies_when": "island",
+    "basis": "框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）",
+    "max_percent_of_sn": {
+      "bess": 100.0,
+      "generator": 100.0,
+      "pv": 110.0
+    },
+    "applies_when": "always",
     "judged_kinds": [
       "bess",
-      "generator"
+      "generator",
+      "pv"
     ]
   },
   "interlocks": {
@@ -86,7 +125,8 @@
       "island": "allow_if_each_island_grid_forming"
     },
     "forbid_dead_island": true,
-    "forbid_station_ring_via_both_ties": true,
+    "forbid_station_ring_via_both_ties": false,
+    "station_ring_note": "2026-12-08 确认放开：T4 两台 35 kV 母联同合与 T3 负荷站母联合（新能源站单母线）是同一张网，两回站间线并列在 T1～T3 一直允许；保护支持合环（用户确认）。合环冲击、保护配合不在本层校核",
     "forbid_em_ring_35_10": true,
     "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
     "forbid_parallel_generators": true
@@ -133,7 +173,8 @@
       "algorithm": "nr",
       "max_iteration": 20,
       "tolerance_mva": 1e-08
-    }
+    },
+    "converter_cos_phi_note": "并网储能的无功由 controls.grid_bess 给出（只在带控制时）；其余变流器、无控制基线按 cosφ = 1"
   },
   "scenario": {
     "grid_connected_states": [
@@ -176,7 +217,8 @@
     "power_flow",
     "supply",
     "grounding",
-    "short_circuit"
+    "short_circuit",
+    "peak_current"
   ],
   "e1": {
     "vm_tol_pu": 1e-06,
@@ -185,7 +227,10 @@
   },
   "pcc_power_factor_min": {
     "value": 0.95,
-    "allow_reverse_reactive_power": false
+    "allow_reverse_reactive_power": false,
+    "basis": "框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判",
+    "judged": true,
+    "tolerance_mvar": 0.01
   },
   "tap_control": {
     "transformers": [
@@ -218,7 +263,8 @@
     },
     "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数",
     "contribution_factor": 1.0,
-    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）"
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）",
+    "min_voltage_note": "光伏 0.9 p.u. 是进入低电压穿越的门槛，不是闭锁电压；本阶段计算不使用（2026-12-08 登记）"
   },
   "sensitivity": {
     "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
@@ -229,8 +275,8 @@
       0.7
     ]
   },
-  "capacitor_step_record": {
-    "basis": "框架正文 5.2（v1.5）：电容器单组投切引起的电压变化量，只记录不判定；口径 2026-12-08 确认",
+  "capacitor_step": {
+    "basis": "框架正文 5.1、5.2（v1.6）：电容器单组投切引起的电压变化量。2026-12-08 确认设判据 ±4%（凭记忆对应 GB/T 12326-2008 变动频度 r≤1 次/h 的限值，条文未核对）；全网 35 kV、10 kV 母线取最大变化量，并网、离网都判",
     "enabled": true,
     "applies_when": "always",
     "state": "after_controls",
@@ -238,12 +284,35 @@
     "recorded_levels_kv": [
       35,
       10
-    ]
+    ],
+    "max_abs_dv_pu": 0.04,
+    "grid_connected_correction": "q_step_over_grid_short_circuit_power",
+    "grid_short_circuit_power": "s_sc_min_mva",
+    "grid_connected_correction_note": "潮流里外网是理想电压源，并网时算出的变化量偏小。修正值 = 算出值 ± 单组额定无功 ÷ 外网最小短路容量（5 Mvar ÷ 711.2 MVA = 0.70%，投入为正、切除为负），各母线同一修正量；并网按修正值判，离网按算出值判。潮流模型不改",
+    "no_solution": "recorded_not_judged"
   },
   "controls": {
-    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认；并网储能补无功 2026-12-08 确认",
     "enabled": true,
-    "island_bess": "pv_with_q_limits",
+    "island_bess": "regulate_section_bus",
+    "island_bess_note": "2026-12-08 确认：离网时储能控制所在母线段的 35 kV 母线电压到目标值；同一段（或经合上的母联连成一体的几段）上的多台储能按额定容量比例分担无功，各自受无功上下限约束（输入数据 ±5.04 Mvar），平衡节点那台不设限；一组储能全部到限后不再保证该母线电压。有功：平衡节点那台承担不平衡量，其余按断面。只用于带控制的 E3；E2 无控制基线仍是平衡节点保持机端 1.0 p.u.、其余变流器功率因数 1。\"pv_with_q_limits\" 即 v1.5 的做法（各自保持机端电压）",
+    "island_bess_regulation": {
+      "target_vm_pu": 1.0,
+      "sharing": "proportional_to_sn",
+      "tolerance_mva": 0.0001,
+      "max_iterations": 30,
+      "method_note": "研究层外层不动点迭代，不改内核：被控母线上放一个替身电压源保持目标电压，把它发出的有功、无功转给该组储能后重算，直到替身源出力小于 tolerance_mva（此时储能自身出力即可保持母线电压）"
+    },
+    "grid_bess": "compensate_to_power_factor",
+    "grid_bess_note": "2026-12-08 确认：并网时电容器作基本补偿（规则不变：PCC 无功超过功率因数目标的允许值就逐组投，再投一组会倒送的不投），剩余缺额由并网在运的储能发无功补到功率因数目标为止；储能按额定容量比例分担，只发不吸（下限 0），上限取输入数据（5.04 Mvar）；有功为 0 但开关合上的储能也参与；光伏仍按 cosφ = 1。只用于带控制的 E3",
+    "grid_bess_compensation": {
+      "q_min_mvar": 0.0,
+      "q_max_mvar": "network",
+      "sharing": "proportional_to_sn",
+      "tolerance_mvar": 0.002,
+      "max_iterations": 10,
+      "method_note": "每一轮控制里先把储能无功清零，按原规则定电容器，再迭代储能总无功使 PCC 吸收的无功落在允许值的 ±tolerance_mvar 内（或储能到限、或不需要储能）"
+    },
     "max_rounds": 10
   },
   "motor_start": {
@@ -260,10 +329,20 @@
     "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
     "switch_count": "sum_of_differences_to_mode_1",
     "margin": "mean_of_best_margin_per_covered_scenario",
+    "retained_source_capacity": {
+      "basis": "2026-12-08 确认新增的一级排序指标，排在切换开关数之后、裕度之前。起因：新能源站 35 kV 母线故障时 T3（单母线）整站退出、T4 保住一段，原五级排序看不到这个差别，而裕度反而偏向丢设备多的一方",
+      "kinds": ["pv", "bess", "generator"],
+      "quantity": "rated_power_on_live_buses_over_rated_power_of_all",
+      "scenarios": "covered_with_an_event",
+      "per_scenario": "best_of_passing_cover_modes",
+      "aggregate": "mean"
+    },
     "weights": "weight_h",
     "switching_sequence": "open_before_close",
     "island_mode_when_grid_available": "allowed",
     "base_mode": "per_grid_state",
-    "bus_fault_class": "with_grid_only"
+    "bus_fault_class": "with_grid_only",
+    "criteria_table_order": "grid_connected_first",
+    "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变"
   }
 }

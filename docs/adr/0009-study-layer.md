@@ -1,6 +1,6 @@
 # ADR-0009: A study layer in Python, apart from the kernel
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-07
 - Deciders: project lead
 

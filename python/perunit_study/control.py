@@ -6,7 +6,9 @@ scan (every case from the initial state) and, later, a time series.
 
 Capacitors, grid connected: steps go in while the reactive power drawn at
 the PCC is above what the power factor target allows, and a step that would
-send reactive power back to the grid is not taken. Capacitors, off grid:
+send reactive power back to the grid is not taken. What they leave, the
+grid-connected storage converters feed in, up to the target and no further
+(``controls.grid_bess``). Capacitors, off grid:
 every combination is solved, and of those that keep the voltages within
 their band the one with the least reactive power from the storage converters
 is taken; an enumeration cannot oscillate. Tap changers: the 10 kV voltage
@@ -25,7 +27,7 @@ from typing import Any, Mapping
 from . import criteria
 from .kernel import Kernel
 from .model import NetworkModel
-from .solve import Result, solve
+from .solve import Result, share, solve
 from .state import State
 from .topology import NO_EVENT, Contingency
 
@@ -40,6 +42,7 @@ class ControlLog:
     solves: int = 1
     capacitor_changes: int = 0
     tap_changes: int = 0
+    converter_q_changes: int = 0  # power flows that moved the reactive power of grid-connected storage converters
     notes: list[str] = field(default_factory=list)
 
 
@@ -93,7 +96,7 @@ def _key(state: State) -> tuple:
 # --- capacitors -------------------------------------------------------------
 
 def _with_capacitors(state: State, capacitors: Mapping[str, bool]) -> State:
-    return State(dict(state.taps), {**state.capacitors, **capacitors}, dict(state.switches))
+    return State(dict(state.taps), {**state.capacitors, **capacitors}, dict(state.switches), dict(state.converter_q))
 
 
 def _capacitors(network, state, result, out, run, config, tier, log):
@@ -101,23 +104,84 @@ def _capacitors(network, state, result, out, run, config, tier, log):
     if not result.converged and result.topology.pcc != "ISLAND":
         return state, result, out
     if result.topology.pcc != "ISLAND":
-        if rule["grid_connected"] == "none":
-            return state, result, out
-        return _capacitors_grid(network, state, result, out, run, config, log)
+        if state.converter_q:
+            # the capacitors are the base compensation: they are settled with the storage converters at no reactive power
+            trial = _with_converter_q(state, {})
+            r, o = run(trial)
+            if not r.converged:
+                return state, result, out
+            state, result, out = trial, r, o
+        if rule["grid_connected"] != "none":
+            state, result, out = _capacitors_grid(network, state, result, out, run, config, log)
+        return _bess_grid(network, state, result, out, run, config, log)
     if rule["island"] == "none":
         return state, result, out
     return _capacitors_island(network, state, result, out, run, config, tier, log)
 
 
-def pcc_reactive_limit(p_mw: float, config: Mapping[str, Any]) -> float:
-    """The reactive power that may be drawn at the PCC for the power factor target."""
-    pf = float(config["pcc_power_factor_min"]["value"])
-    return abs(p_mw) * math.tan(math.acos(pf))
+pcc_reactive_limit = criteria.pcc_reactive_limit
+
+
+def _exchange(r: Result) -> tuple[float, float]:
+    """Active and reactive power drawn from the grids in service."""
+    return sum(p for p, _ in r.grid_pq.values()), sum(q for _, q in r.grid_pq.values())
+
+
+def _with_converter_q(state: State, converter_q: Mapping[str, float]) -> State:
+    return State(dict(state.taps), dict(state.capacitors), dict(state.switches), dict(converter_q))
+
+
+def grid_bess(network: NetworkModel, result: Result) -> list[str]:
+    """The storage converters that can feed reactive power to the grid-connected part: energized, switch closed."""
+    topology = result.topology
+    found = []
+    for eq in network.of_kind("bess"):
+        if not topology.energized(eq.bus) or (eq.switch is not None and not topology.switches[eq.switch]):
+            continue
+        island = topology.island_of(eq.bus)
+        if island is not None and island.reference and island.reference[0] == "grid":
+            found.append(eq.id)
+    return sorted(found)
+
+
+def _bess_grid(network, state, result, out, run, config, log):
+    """Storage converters make up what the capacitors leave: reactive power up to the power factor target, no further.
+
+    The total is moved by what the PCC draws beyond (or below) the allowed
+    reactive power and shared in proportion to the ratings, each converter
+    within its limits; it ends when the PCC is at the limit, when no
+    converter is needed, or when all are at their limit.
+    """
+    rule = config["controls"]["grid_bess_compensation"]
+    if config["controls"]["grid_bess"] == "none" or not result.converged:
+        return state, result, out
+    members = grid_bess(network, result)
+    sn = {m: network.equipment[m].sn_mva for m in members}
+    limits = {m: (float(rule["q_min_mvar"]), float(network.items[m]["q_max_mvar_source"])) for m in members}
+    low, high = sum(a for a, _ in limits.values()), sum(b for _, b in limits.values())
+    tolerance = float(rule["tolerance_mvar"])
+    total = sum(state.converter_q.values())
+    for _ in range(int(rule["max_iterations"])):
+        p, q = _exchange(result)
+        excess = q - pcc_reactive_limit(p, config)
+        if abs(excess) <= tolerance or (excess < 0.0 and total <= low) or (excess > 0.0 and total >= high):
+            break
+        total = min(max(total + excess, low), high)
+        split, _, _ = share(total, members, sn, limits, None)
+        trial = _with_converter_q(state, {m: v for m, v in split.items() if v != 0.0})
+        r, o = run(trial)
+        if not r.converged:
+            break
+        state, result, out = trial, r, o
+        log.converter_q_changes += 1
+    p, q = _exchange(result)
+    if q - pcc_reactive_limit(p, config) > float(config["pcc_power_factor_min"]["tolerance_mvar"]):
+        log.notes.append("storage converters at their reactive limit" if members else "no storage converter for reactive power")
+    return state, result, out
 
 
 def _capacitors_grid(network, state, result, out, run, config, log):
-    def exchange(r: Result) -> tuple[float, float]:
-        return sum(p for p, _ in r.grid_pq.values()), sum(q for _, q in r.grid_pq.values())
+    exchange = _exchange
 
     def by_voltage(ids, r, lowest_first):
         return sorted(ids, key=lambda c: (r.bus_vm_pu[network.equipment[c].bus] * (1 if lowest_first else -1), c))
@@ -220,7 +284,7 @@ def _taps(network, state, result, out, run, config, log):
                     taps[t] += step
         if taps == dict(state.taps):
             break
-        trial = State(taps, dict(state.capacitors), dict(state.switches))
+        trial = State(taps, dict(state.capacitors), dict(state.switches), dict(state.converter_q))
         key = tuple(sorted(taps.items()))
         r, o = run(trial)
         if not r.converged:
@@ -255,35 +319,56 @@ def capacitor_step_effect(
     terminal voltages in the solve after the step, so this is the change
     once they have answered, not the instant of switching.
 
+    Grid connected the grid is an ideal source in the power flow, so the
+    solved change lacks what the grid's own impedance adds. The corrected
+    change adds the step's rated reactive power over the lowest
+    short-circuit power of the grid in service, with the sign of the step
+    (in: up, out: down), the same at every bus (``capacitor_step.grid_connected_correction``).
+    The judged change is the corrected one where a grid is in service and
+    the solved one off grid.
+
     Returns ``None`` where nothing is recorded (rule off, no solution, no
     group connected), else the steps, the largest change at a group's own
     bus and the largest change anywhere, and the number of power flows.
     """
-    rule = config["capacitor_step_record"]
+    rule = config["capacitor_step"]
     if not rule["enabled"] or not result.converged or not result.capacitors_available:
         return None
     if rule["applies_when"] == "island" and result.topology.pcc != "ISLAND":
         return None
     levels = {float(x) for x in rule["recorded_levels_kv"]}
+    grids = [network.grids[g] for g in result.grid_pq]
+    s_grid = sum(float(g[rule["grid_short_circuit_power"]]) for g in grids)
     steps = []
     for capacitor in result.capacitors_available:
         was_in = bool(settled.capacitors.get(capacitor))
-        trial = State(dict(settled.taps), {**settled.capacitors, capacitor: not was_in}, dict(state.switches))
+        trial = State(dict(settled.taps), {**settled.capacitors, capacitor: not was_in}, dict(state.switches), dict(settled.converter_q))
         after, _ = solve(network, trial, dispatch_mw, contingency, config=config, kernel=kernel)
         step = {"capacitor": capacitor, "direction": "out" if was_in else "in", "bus": network.equipment[capacitor].bus, "converged": after.converged}
+        # what the grid's impedance adds to the change at every bus; nothing off grid
+        correction = 0.0
+        if grids and rule["grid_connected_correction"] == "q_step_over_grid_short_circuit_power":
+            correction = (-1.0 if was_in else 1.0) * float(network.items[capacitor]["q_mvar_injected"]) / s_grid
+        step["correction_pu"] = correction
         if after.converged:
             change = {b: after.bus_vm_pu[b] - v for b, v in result.bus_vm_pu.items()
                       if b in after.bus_vm_pu and network.vn_kv[b] in levels and b not in network.grid_buses}
             where = max(sorted(change), key=lambda b: abs(change[b]), default=None)
             step.update({"dv_own_bus_pu": change.get(step["bus"]), "dv_max_pu": None if where is None else change[where], "dv_max_bus": where or ""})
+            judged = max(sorted(change), key=lambda b: abs(change[b] + correction), default=None)
+            step.update({"dv_judged_pu": None if judged is None else change[judged] + correction, "dv_judged_bus": judged or ""})
         steps.append(step)
     solved = [s for s in steps if s["converged"] and s["dv_max_pu"] is not None]
     worst = max(solved, key=lambda s: abs(s["dv_max_pu"]), default=None)
+    binding = max(solved, key=lambda s: abs(s["dv_judged_pu"]), default=None)
     own = max((s for s in solved if s["dv_own_bus_pu"] is not None), key=lambda s: abs(s["dv_own_bus_pu"]), default=None)
     return {
         "steps": steps, "solves": len(steps), "not_converged": sum(not s["converged"] for s in steps),
         "dv_max_pu": None if worst is None else worst["dv_max_pu"],
         "dv_max_step": "" if worst is None else f"{worst['capacitor']}:{worst['direction']}@{worst['dv_max_bus']}",
+        "dv_judged_pu": None if binding is None else binding["dv_judged_pu"],
+        "dv_judged_step": "" if binding is None else f"{binding['capacitor']}:{binding['direction']}@{binding['dv_judged_bus']}",
+        "correction_pu": None if binding is None else binding["correction_pu"],
         "dv_own_bus_max_pu": None if own is None else own["dv_own_bus_pu"],
         "dv_own_bus_max_step": "" if own is None else f"{own['capacitor']}:{own['direction']}",
     }

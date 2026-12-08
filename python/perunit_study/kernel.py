@@ -26,7 +26,7 @@ class Kernel:
     for every case after that. A test holds the rewritten network against a freshly built one.
     """
 
-    def __init__(self, builder_path: str | Path, *, cache: bool = True) -> None:
+    def __init__(self, builder_path: str | Path, *, cache: bool = True, fast: bool = True) -> None:
         os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
         self.builder_path = Path(builder_path)
         spec = importlib.util.spec_from_file_location("perunit_study_tr4_builder", self.builder_path)
@@ -34,6 +34,7 @@ class Kernel:
             raise FileNotFoundError(f"no builder script at {self.builder_path}")
         self._builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self._builder)
+        self.fast = fast  # solve without the round trip through pandas (run_power_flow)
         self._cache: dict[tuple, Any] | None = {} if cache else None
         self._last: dict[tuple, tuple] = {}  # what the cached network was last rewritten for
 
@@ -62,6 +63,7 @@ class Kernel:
             _extend(net, model)
             self._cache[key] = net
         net = self._cache[key]
+        net.tr4_metadata["cache_key"] = key
         core = (scenario.get("switches"), scenario.get("sources"), scenario.get("loads"), scenario.get("motors"), frozenset(out_of_service))
         if self._last.get(key) == core:
             _set_capacitors(net, model, scenario)  # a control step: only capacitors and taps differ
@@ -71,19 +73,77 @@ class Kernel:
         _apply(net, scenario)
         return net
 
+    def set_converters(self, net: Any, scenario: Mapping[str, Any], converters: Iterable[str]) -> None:
+        """Write the power of some converters and the bus regulators of a scenario into a realised network.
+
+        For a loop that solves one case again and again with nothing else
+        changed (solve._regulate). The network no longer holds the scenario
+        it was realised for, so the next ``realise`` writes every table.
+        """
+        where = net.tr4_metadata["equipment_indices"]
+        for cid in converters:
+            table, index = where[cid]
+            if table != "sgen":
+                raise ValueError(f"{cid} is not a converter in the static-generator table of this network")
+            setting = scenario["sources"][cid]
+            _put(net, "sgen", index, "p_mw", float(setting.get("p_mw", 0.0)))
+            _put(net, "sgen", index, "q_mvar", float(setting.get("q_mvar", 0.0)))
+        _regulators(net, scenario)
+        self._last.pop(net.tr4_metadata.get("cache_key"), None)
+
     # --- entry 2: power flow --------------------------------------------
     def run_power_flow(self, net: Any, *, init: str = "dc", algorithm: str = "nr", max_iteration: int | str = "auto", tolerance_mva: float = 1e-8, enforce_q_lims: bool = False) -> bool:
-        """Solve with perunit; ``False`` if there is no solution to be had."""
-        import perunit
+        """Solve with perunit; ``False`` if there is no solution to be had.
 
+        A network of this layer (one with ``tr4_metadata``) takes the short
+        way: its tables are turned into the solver's arrays once and kept in
+        step by ``_put``, and the result tables are held as the solver
+        returned them (:class:`ResultTable`). The solver and its options are
+        those of ``perunit.runpp``; only the conversion to and from pandas is
+        left out, which took nearly all of the time. ``PERUNIT_STUDY_CHECK_TABLES=1``
+        holds the kept arrays against a fresh conversion before every solve.
+        """
+        import perunit
+        from perunit import _native, _network
+
+        if not self.fast or "tr4_metadata" not in net:
+            try:
+                perunit.runpp(
+                    net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva,
+                    negative_i0="pandapower", voltage_dependent_loads="per_load", enforce_q_lims=enforce_q_lims,
+                )
+            except perunit.SolverError:
+                return False
+            return bool(net.converged)
+        meta = net.tr4_metadata
+        if max_iteration == "auto":
+            max_iteration = 30 if algorithm.startswith("fd") else 10
         try:
-            perunit.runpp(
-                net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva,
-                negative_i0="pandapower", voltage_dependent_loads="per_load", enforce_q_lims=enforce_q_lims,
+            tables = meta.get("native_tables")
+            if tables is None or enforce_q_lims not in meta["native_checked"]:
+                _network._refuse_what_is_not_modelled(net, bool(enforce_q_lims))
+                if tables is None:
+                    tables = _mirror(net)
+                meta["native_checked"].add(enforce_q_lims)
+            if os.environ.get("PERUNIT_STUDY_CHECK_TABLES") == "1":
+                _same_tables(tables, _network._tables(net))
+            out = _native.run_network(
+                tables, float(net["f_hz"]), float(net["sn_mva"]), init, float(tolerance_mva), int(max_iteration),
+                False, False, bool(enforce_q_lims), algorithm,
             )
         except perunit.SolverError:
+            _network._forget_results(net)
             return False
-        return bool(net.converged)
+        except Exception:
+            _network._forget_results(net)
+            raise
+        if not out["converged"]:
+            _network._forget_results(net)
+            return False
+        for name, table in out["tables"].items():
+            net[name] = ResultTable(table)
+        net["converged"] = True
+        return True
 
     # --- entry 3: short circuit -----------------------------------------
     def short_circuit(self, net: Any, **options: Any) -> None:
@@ -133,7 +193,106 @@ def _extend(net: Any, model: Mapping[str, Any]) -> None:
     for item in model["converters"]:
         table, index = where[item["id"]]
         if table == "sgen":
-            net.sgen.at[index, "k"] = float(item["sc_reference"]["current_multiple_pu"])
+            _put(net, "sgen", index, "k", float(item["sc_reference"]["current_multiple_pu"]))
+
+
+class ResultTable:
+    """A result table as the solver returned it: columns of numbers and the row labels.
+
+    ``value`` reads one number. Anything else is asked of the DataFrame that
+    ``perunit.runpp`` would have written, which is built at that moment.
+    """
+
+    __slots__ = ("columns", "index", "_rows", "_frame")
+
+    def __init__(self, table: Mapping[str, Any]) -> None:
+        self.columns, self.index = table["columns"], table["index"]
+        self._rows: dict[int, int] | None = None
+        self._frame: Any = None
+
+    def value(self, index: int, column: str) -> float:
+        if self._rows is None:
+            self._rows = {int(label): row for row, label in enumerate(self.index)}
+        return float(self.columns[column][self._rows[index]])
+
+    @property
+    def frame(self) -> Any:
+        if self._frame is None:
+            import pandas as pd
+
+            self._frame = pd.DataFrame(self.columns, index=pd.Index(self.index))
+        return self._frame
+
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return getattr(self.frame, name)
+
+    def __getitem__(self, key: Any) -> Any:
+        return self.frame[key]
+
+    def __len__(self) -> int:
+        return len(self.index)
+
+
+def value(net: Any, table: str, index: int, column: str) -> float:
+    """One number of a result table, whichever way the table is held."""
+    held = net[table]
+    return held.value(index, column) if isinstance(held, ResultTable) else float(held.at[index, column])
+
+
+def stale(net: Any) -> None:
+    """The tables of ``net`` were written past ``_put``: the solver's arrays are made anew at the next solve."""
+    net.tr4_metadata["native_tables"] = None
+
+
+def _mirror(net: Any) -> dict[str, dict[str, Any]]:
+    """The solver's arrays of a network, as copies of their own, and where each row label sits."""
+    import numpy as np
+    from perunit import _native, _network
+
+    tables = {
+        name: {column: list(held) if isinstance(held, list) else np.array(held) for column, held in entry.items()}
+        for name, entry in _network._tables(net).items()
+    }
+    meta = net.tr4_metadata
+    meta["native_tables"] = tables
+    meta["native_rows"] = {name: {int(label): row for row, label in enumerate(entry["index"])} for name, entry in tables.items()}
+    meta["native_schema"] = {name: {column for column, _, _ in columns} for name, columns in _native.schema().items()}
+    meta["native_checked"] = set()
+    return tables
+
+
+def _put(net: Any, table: str, index: int, column: str, new: Any) -> None:
+    """Write one cell of a table, into the DataFrame and into the solver's arrays; nothing if it holds the value already."""
+    meta = net.tr4_metadata
+    tables = meta.get("native_tables")
+    if tables is not None:
+        held = tables.get(table, {}).get(column)
+        if held is not None:
+            row = meta["native_rows"][table][index]
+            old = held[row]
+            if old == new or (old != old and new != new):
+                return
+            held[row] = new
+        elif column in meta["native_schema"].get(table, ()):
+            stale(net)  # a column the solver reads and the table did not have
+    net[table].at[index, column] = new
+
+
+def _same_tables(kept: Mapping[str, Mapping[str, Any]], fresh: Mapping[str, Mapping[str, Any]]) -> None:
+    import numpy as np
+
+    if kept.keys() != fresh.keys():
+        raise AssertionError(f"kept tables {sorted(kept)} differ from {sorted(fresh)}")
+    for name, entry in fresh.items():
+        if kept[name].keys() != entry.keys():
+            raise AssertionError(f"table {name}: kept columns {sorted(kept[name])} differ from {sorted(entry)}")
+        for column, values in entry.items():
+            mine = kept[name][column]
+            same = list(mine) == list(values) if isinstance(values, list) else np.array_equal(mine, values, equal_nan=np.asarray(values).dtype.kind == "f")
+            if not same:
+                raise AssertionError(f"{name}.{column}: the kept array differs from the table")
 
 
 def _apply(net: Any, scenario: Mapping[str, Any]) -> None:
@@ -148,24 +307,49 @@ def _apply(net: Any, scenario: Mapping[str, Any]) -> None:
             if not controlled and position != 0:
                 raise ValueError(f"{trafo} has no tap changer; its position cannot be {position}")
             if controlled:
-                net.trafo.at[index, "tap_side"] = changer["side"]
-                net.trafo.at[index, "tap_neutral"] = 0
-                net.trafo.at[index, "tap_min"] = -int(changer["steps_each_side"])
-                net.trafo.at[index, "tap_max"] = int(changer["steps_each_side"])
-                net.trafo.at[index, "tap_step_percent"] = float(changer["step_percent"])
-                net.trafo.at[index, "tap_pos"] = int(position)
-                net.trafo.at[index, "tap_changer_type"] = "Ratio"
+                _put(net, "trafo", index, "tap_side", changer["side"])
+                _put(net, "trafo", index, "tap_neutral", 0)
+                _put(net, "trafo", index, "tap_min", -int(changer["steps_each_side"]))
+                _put(net, "trafo", index, "tap_max", int(changer["steps_each_side"]))
+                _put(net, "trafo", index, "tap_step_percent", float(changer["step_percent"]))
+                _put(net, "trafo", index, "tap_pos", int(position))
+                _put(net, "trafo", index, "tap_changer_type", "Ratio")
+    _regulators(net, scenario)
     limits = scenario.get("q_limits", {})
     for asset, (table, index) in where.items():
         if table == "gen":
             low, high = limits.get(asset, (float("nan"), float("nan")))
-            net.gen.at[index, "min_q_mvar"] = low
-            net.gen.at[index, "max_q_mvar"] = high
+            _put(net, "gen", index, "min_q_mvar", low)
+            _put(net, "gen", index, "max_q_mvar", high)
     for motor, index in meta["start_indices"].items():
         p, q = scenario.get("motor_starts", {}).get(motor, (None, None))
-        net.load.at[index, "in_service"] = p is not None
-        net.load.at[index, "p_mw"] = float(p or 0.0)
-        net.load.at[index, "q_mvar"] = float(q or 0.0)
+        _put(net, "load", index, "in_service", p is not None)
+        _put(net, "load", index, "p_mw", float(p or 0.0))
+        _put(net, "load", index, "q_mvar", float(q or 0.0))
+
+
+def _regulators(net: Any, scenario: Mapping[str, Any]) -> None:
+    """A voltage source at a bus, standing for the converters that regulate it (solve._regulate); out of service otherwise."""
+    meta = net.tr4_metadata
+    regulators = scenario.get("bus_regulators", {})
+    have = meta.setdefault("regulator_indices", {})
+    for bus in regulators:
+        if bus not in have:
+            import pandapower as pp
+
+            index = meta["ac_bus_indices"][bus]
+            have[bus] = int(pp.create_gen(
+                net, index, p_mw=0.0, vm_pu=1.0, name=f"VREG_{bus}", in_service=False,
+                vn_kv=float(net.bus.at[index, "vn_kv"]), sn_mva=1.0, xdss_pu=0.2, rdss_ohm=0.0, cos_phi=0.8,
+            ))
+            stale(net)
+    for bus, index in have.items():
+        setting = regulators.get(bus)
+        _put(net, "gen", index, "in_service", setting is not None)
+        _put(net, "gen", index, "slack", bool(setting and setting["slack"]))
+        _put(net, "gen", index, "slack_weight", float(bool(setting and setting["slack"])))
+        _put(net, "gen", index, "vm_pu", float(setting["vm_pu"]) if setting else 1.0)
+        _put(net, "gen", index, "p_mw", 0.0)
 
 
 def _template(model: Mapping[str, Any], slack: frozenset[str], pv: frozenset[str] = frozenset()) -> dict[str, Any]:
@@ -192,7 +376,7 @@ def _set_branches(net: Any, out_of_service: Iterable[str]) -> None:
     out = set(out_of_service)
     for asset, (table, index) in net.tr4_metadata["equipment_indices"].items():
         if table in ("line", "trafo"):
-            net[table].at[index, "in_service"] = asset not in out
+            _put(net, table, index, "in_service", asset not in out)
 
 
 def _rewrite(net: Any, model: Mapping[str, Any], scenario: Mapping[str, Any], out_of_service: Iterable[str]) -> None:
@@ -201,35 +385,35 @@ def _rewrite(net: Any, model: Mapping[str, Any], scenario: Mapping[str, Any], ou
     where = meta["equipment_indices"]
     switches = scenario.get("switches", {})
     for item in model["switches"]:
-        net.switch.at[meta["switch_indices"][item["id"]], "closed"] = bool(switches.get(item["id"], item["default_closed"]))
+        _put(net, "switch", meta["switch_indices"][item["id"]], "closed", bool(switches.get(item["id"], item["default_closed"])))
     for grid in model.get("external_grids", []):
-        net.ext_grid.at[where[grid["id"]][1], "in_service"] = bool(switches.get(grid["switch_id"], False))
+        _put(net, "ext_grid", where[grid["id"]][1], "in_service", bool(switches.get(grid["switch_id"], False)))
     for table in ("generators", "converters"):
         for item in model[table]:
             setting = scenario.get("sources", {}).get(item["id"], {"mode": "off"})
             kind, index = where[item["id"]]
             mode = setting["mode"]
             if kind == "gen":
-                net.gen.at[index, "in_service"] = mode != "off"
-                net.gen.at[index, "p_mw"] = float(setting.get("p_mw", 0.0))
-                net.gen.at[index, "vm_pu"] = float(setting.get("vm_pu", 1.0))
-                net.gen.at[index, "slack"] = mode == "slack"
-                net.gen.at[index, "slack_weight"] = float(mode == "slack")
+                _put(net, "gen", index, "in_service", mode != "off")
+                _put(net, "gen", index, "p_mw", float(setting.get("p_mw", 0.0)))
+                _put(net, "gen", index, "vm_pu", float(setting.get("vm_pu", 1.0)))
+                _put(net, "gen", index, "slack", mode == "slack")
+                _put(net, "gen", index, "slack_weight", float(mode == "slack"))
             else:
-                net.sgen.at[index, "in_service"] = mode != "off"
-                net.sgen.at[index, "p_mw"] = float(setting.get("p_mw", 0.0))
-                net.sgen.at[index, "q_mvar"] = float(setting.get("q_mvar", 0.0))
+                _put(net, "sgen", index, "in_service", mode != "off")
+                _put(net, "sgen", index, "p_mw", float(setting.get("p_mw", 0.0)))
+                _put(net, "sgen", index, "q_mvar", float(setting.get("q_mvar", 0.0)))
     for item in model["loads"]:
         setting = scenario.get("loads", {}).get(item["id"], {"in_service": False})
         index = where[item["id"]][1]
-        net.load.at[index, "in_service"] = bool(setting["in_service"])
-        net.load.at[index, "p_mw"] = float(setting.get("p_mw", item["p_mw"]))
-        net.load.at[index, "q_mvar"] = float(setting.get("q_mvar", item["q_mvar"]))
+        _put(net, "load", index, "in_service", bool(setting["in_service"]))
+        _put(net, "load", index, "p_mw", float(setting.get("p_mw", item["p_mw"])))
+        _put(net, "load", index, "q_mvar", float(setting.get("q_mvar", item["q_mvar"])))
     for item in model["motors"]:
         setting = scenario.get("motors", {}).get(item["id"], {"in_service": False})
         index = where[item["id"]][1]
-        net.motor.at[index, "in_service"] = bool(setting["in_service"])
-        net.motor.at[index, "loading_percent"] = float(setting.get("loading_percent", 100.0))
+        _put(net, "motor", index, "in_service", bool(setting["in_service"]))
+        _put(net, "motor", index, "loading_percent", float(setting.get("loading_percent", 100.0)))
     _set_capacitors(net, model, scenario)
     _set_branches(net, out_of_service)
 
@@ -237,4 +421,4 @@ def _rewrite(net: Any, model: Mapping[str, Any], scenario: Mapping[str, Any], ou
 def _set_capacitors(net: Any, model: Mapping[str, Any], scenario: Mapping[str, Any]) -> None:
     where = net.tr4_metadata["equipment_indices"]
     for item in model["capacitors"]:
-        net.shunt.at[where[item["id"]][1], "in_service"] = bool(scenario.get("capacitors", {}).get(item["id"], False))
+        _put(net, "shunt", where[item["id"]][1], "in_service", bool(scenario.get("capacitors", {}).get(item["id"], False)))
