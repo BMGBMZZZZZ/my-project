@@ -12,7 +12,9 @@ TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源
 | E3 | 带控制重算矩阵（主变 OLTC、电容器投切、离网储能控制所在段 35 kV 母线电压、并网储能补无功），Ik max 与 ip 扫描，Ik min 扫描（只记录） | 完成，结果见 [results/e3/](results/e3/) |
 | E4 | 最少方式覆盖、判据表、双指标与排序、电动机起动校核 | 完成，结果见 [results/e4/](results/e4/)；交付稿 [STEP3.md](STEP3.md)、[STEP4.md](STEP4.md) |
 | 敏感性：变流器短路贡献系数 | E5 中提前做的一项：系数 1.0、0.9、0.8、0.7 下重做 Ik max 扫描、并入矩阵、重做 E4 的覆盖与排序 | 完成，结果见 [results/sc_factor/](results/sc_factor/)；基准结论仍按系数 1.0 |
-| E5（其余）、E6、K1–K4 | 敏感性重算、下垂潮流、电压稳定裕度、序网与不对称短路、变流器电流源迭代、时序 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
+| E5 | 假设敏感性：框架第 11 节逐项、每次只改一项，看排序和最优拓扑的最少方式集合是否改变 | 完成，结果见 [results/e5/](results/e5/)；报告 [E5.md](E5.md) |
+| E6 | 离网下垂潮流（稳态频率偏差与分摊，记录项）；静态电压稳定裕度（记录项） | 完成，结果见 [results/e6/](results/e6/)；报告 [E6.md](E6.md)。**正式矩阵仍按指定平衡点**，是否切换由项目负责人决定 |
+| K1–K4 | 序网与不对称短路、变流器电流源迭代、时序 | 只留接口（`perunit_study.interfaces`），调用即报 `NotInThisStage` |
 
 ## 输入
 
@@ -20,7 +22,7 @@ TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源
 
 | 输入 | 仓库 / 分支 | 提交 |
 | --- | --- | --- |
-| 四套拓扑、合法方式、事故、外网可用状态、建网脚本、54 个已发布断面 | `BMGBMZZZZZ/cases`，`claude/vigilant-cerf-szirgg`（在 `ae237e1` 之上加"研究用更正"：柴发 10.5 kV、x″d 0.18 p.u.，主变有载调压和两侧断路器；尚未合并） | `7777b9c655ad84718b68429df16ac50fad60288b` |
+| 四套拓扑、合法方式、事故、外网可用状态、建网脚本、54 个已发布断面 | `BMGBMZZZZZ/cases`，`claude/vigilant-cerf-szirgg`（在 `ae237e1` 之上加"研究用更正"：柴发 10.5 kV、x″d 0.18 p.u.，主变有载调压和两侧断路器；已并入 main `d2032ed`，文件树与本提交相同） | `7777b9c655ad84718b68429df16ac50fad60288b` |
 | 42 张典型断面的元件级有功 | `BMGBMZZZZZ/typical-operation-section`，`claude/modest-franklin-xdqzri` | `538d1bdfebd2bce95655e2a036b4b73dfe12cc0f` |
 
 E1 需要先在 cases 检出目录里解包发布数据：
@@ -52,6 +54,20 @@ python -m perunit_study e4 --e3 <E3 输出目录> --cases <cases 检出目录> -
 ```bash
 python -m perunit_study sc-factor --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录>
 ```
+
+```bash
+python -m perunit_study e5 --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录> --work <临时目录> --processes 4
+```
+
+```bash
+python -m perunit_study e6-droop --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录> --work <临时目录> --processes 4
+```
+
+```bash
+python -m perunit_study e6-margin --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录> --processes 4
+```
+
+`e5`、`e6-droop`、`e6-margin` 都以一次 E3 运行为基准（要读 `cells.csv`，所以先在本机跑 E3），并核对该次运行的配置与当前配置一致。`e5 --only <项>` 只跑指定的项；`e6-droop --percent 2` 把各台下垂系数统一换成 2%。`--work` 下是各变体的矩阵，体积大，不入库。
 
 E4 读 E3 的 `matrix.csv`；`sc-factor` 还要读 E3 的 `cells.csv`（没有入库），所以要先在本机跑 E3。`sc-factor` 约 0.5 min：每个系数一次 Ik max 扫描（594 个“方式 × 事故”）和一次 E4，不重解潮流。四核实测（2026-12-08）：E3 约 10 min，E2 约 0.5 min，E4 约 10 s；E1 约 2 min。E3 此前约 78 min，其中 Rust 求解只占约 3%，其余是每次潮流把 pandapower 表转成求解器数组、再把结果写回 DataFrame 的开销；`kernel` 现在只转换一次、之后逐格同步，结果表按求解器返回的数组保存，输出与改动前逐字节相同（173 个文件比对）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
 
@@ -96,7 +112,30 @@ E4：
 | `factor_<系数>/e3/<T>/matrix.csv` | 该系数下的存活矩阵，格式同 E3。不入库，哈希记在 `summary.json` 的 `matrix_sha256` |
 | `factor_<系数>/e4/` | 该系数下的 E4 输出（不含电动机起动校核） |
 
-入库的结果在 [results/](results/)：`e1.json`、`e2/`、`e3/`、`e4/` 中除 `cells.csv` 以外的全部文件；`sc_factor/` 中除各系数的 `matrix.csv` 以外的全部文件。
+`e5`（假设敏感性，项目取 `sensitivity.cases`）：
+
+| 文件 | 内容 |
+| --- | --- |
+| `sensitivity.csv` | 一行一个“假设 × 备选值”：四套拓扑的名次及是否改变、基准最优拓扑的最少方式集合及是否改变、各拓扑覆盖场景数和加权暴露时长及其变化量、（涉及时）电动机起动校核的最低电压，结论“robust / sensitive” |
+| `summary.json` | 基准与每个备选值下的排序、各拓扑的方式集合和双指标；敏感、稳健的项目清单；E3 输入的哈希、配置快照、依据文件（框架正文、`criteria.json`）的版本号与提交号 |
+
+`e6-droop`（离网下垂潮流，记录项）：
+
+| 文件 | 内容 |
+| --- | --- |
+| `droop.csv` | 一行一个有潮流解的离网格子：电气岛数、其中多台分摊的岛数、各岛稳态频率偏差（Hz，“参考电源:偏差”）、最大偏差的绝对值、各构网电源的分摊（MW）与设定值、到限的电源、标注（超过 ±0.5 Hz 或无稳态频率）、有功平衡残差；两种平衡做法各自的通过与否和起约束作用的判据 |
+| `droop_differences.csv` | “指定平衡点”与“下垂分摊”通过与否不一致的格子，列同上 |
+| `droop_summary.json` | 汇总：最大频率偏差及所在工况、标注数、不一致格子数；若把离网列换成下垂结果，E4 的覆盖与排序会是什么（只作对比，正式矩阵不变）；哈希、配置快照、依据文件版本 |
+| `droop_<百分数>_percent_summary.json` | 下垂系数备选值（2%、5%）下的同一份汇总 |
+
+`e6-margin`（静态电压稳定裕度，记录项）：
+
+| 文件 | 内容 |
+| --- | --- |
+| `margin.csv` | 最优拓扑 × 最少方式集 × 全部场景，一行一个格子：有解的最大负荷倍数、负荷裕度（%）、是否到上限、该倍数下的最低电压及母线、求解次数、E3 是否通过 |
+| `margin_summary.json` | 裕度最小的 10 个格子（全部格子、E3 通过的格子各一份）、到上限的格子数、没有潮流解的格子数；哈希、配置快照、依据文件版本 |
+
+入库的结果在 [results/](results/)：`e1.json`、`e2/`、`e3/`、`e4/` 中除 `cells.csv` 以外的全部文件；`e5/`、`e6/` 的全部文件（`e6/droop.csv` 约 8 MB，以 `gzip -n -9` 压缩为 `droop.csv.gz` 入库，解压后与命令的输出逐字节相同）；`sc_factor/` 中除各系数的 `matrix.csv` 以外的全部文件。
 
 ## 结构
 
@@ -111,6 +150,9 @@ E4：
 | `sc` | Ik max 与 ip 扫描、Ik min 扫描（IEC 60909-0:2016），变流器按电流源；短路比、单相接地电容电流 |
 | `cover` | 最少方式覆盖的精确枚举 |
 | `e4` 中的排序 | 六级：两级覆盖率、方式数、开关次数、事故后保留电源容量、裕度 |
+| `sensitivity` | E5：逐项扰动假设，重判或重算矩阵，再做 E4 的覆盖与排序并与基准比较 |
+| `droop` | 有功—频率下垂的分摊：给定全岛构网电源的有功总量，解出频率和各台出力（含限幅） |
+| `e6` | 离网格子的下垂潮流与两种平衡做法的对比；负荷倍数二分求静态电压稳定裕度 |
 | `sc_factor` | 变流器短路贡献系数的敏感性扫描：只换短路判据重判 E3 的矩阵，再做 E4 的覆盖与排序 |
 | `motor` | 电动机起动校核 |
 | `e1`–`e4` | 四段交付 |
@@ -124,6 +166,8 @@ cargo xtask python
 ```
 
 研究层的测试在 `python/tests/study/`，随上面这一步一起跑。不依赖外部数据的单元测试直接运行；E1 对拍、E2 小算例（T1、三张断面、528 个格子）、E3 与 E4 的小算例（同样的三张断面）、系数扫描的小算例（重判的矩阵与整套重算逐字节相同）、短路与 pandapower 的对拍、T4 站间线路停运后合两台母联的算例、缓存建网与逐次建网的一致性、手算算例需要两个检出目录：
+
+E5、E6 的测试：下垂分摊的四个手算算例和小网络上的三条验收（单构网岛与指定平衡点逐位相同、有功平衡、到限后其余继续分摊）在 `test_droop.py`；两母线系统鼻点的手算算例和小算例上的裕度、下垂汇总在 `test_e6.py`；重判与整套重算的一致性在 `test_sensitivity.py`。
 
 ```bash
 export PERUNIT_STUDY_CASES=<cases 检出目录> PERUNIT_STUDY_SECTIONS=<typical-operation-section 检出目录>

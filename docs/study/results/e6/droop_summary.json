@@ -1,0 +1,889 @@
+{
+ "all": {
+  "cells_beyond_the_band_where_sources_share": 1008,
+  "cells_flagged": 10688,
+  "cells_whose_verdict_differs": 624,
+  "cells_with_a_source_at_its_limit": 160,
+  "cells_with_a_state": 32928,
+  "cells_with_islands_sharing": 30912,
+  "cells_with_single_source_islands_only": 2016,
+  "cells_without_a_frequency_within_the_limits": 160,
+  "fail_with_balancing_source_pass_with_droop": 624,
+  "flag_abs_df_hz": 0.5,
+  "largest_abs_balance_mw": 1.358890510250177e-05,
+  "largest_abs_df_at": "T1 S001|BOTH|BUSFAULT_BUS_NEW_35_I T1-M06 (GEN_A:-1.740000)",
+  "largest_abs_df_hz": 1.7399999999999998,
+  "largest_abs_df_hz_where_sources_share": 0.918808475961094,
+  "largest_abs_df_where_sources_share_at": "T4 S003|BOTH|OUT_TR_MAIN_I T4-M06 (BESS_A:+0.019642;BESS_C:-0.918808)",
+  "pass_with_balancing_source_fail_with_droop": 0,
+  "single_source_cells_with_another_verdict": 0,
+  "single_source_cells_with_the_state_of_e3": 2016
+ },
+ "basis": {
+  "criteria": {
+   "commit": "1f19547c9044e9fa14db5bda78162196ebccb449",
+   "path": "python/perunit_study/config/criteria.json",
+   "sha256": "619dc38ec993046590f5f076490955dec735011e8f06bdfdcd34a9e2323bea21",
+   "version": "1.6-E6"
+  },
+  "framework": {
+   "commit": "fb9e19097ec2520807125b9914835adf6031843e",
+   "path": "docs/study/FRAMEWORK.md",
+   "sha256": "b183f4d9466958b07f61cec04e1e72245af9f3ef5962c55094811ec20f8575b2",
+   "version": "v1.6"
+  },
+  "modified": [],
+  "repository_commit": "f6e941ea66aa233d6bd478540ed405db999ca0be"
+ },
+ "config": {
+  "sha256": "38e0e9075d8ef0a4caab359a4eed335f00aff93898fdf37aea135446135118b3",
+  "values": {
+   "binding_order": [
+    "interlock",
+    "power_flow",
+    "supply",
+    "grounding",
+    "short_circuit",
+    "peak_current"
+   ],
+   "capacitor_control": {
+    "grid_connected": "pcc_power_factor",
+    "grid_connected_order": "lowest_bus_voltage_first",
+    "island": "enumerate_min_abs_bess_q",
+    "island_no_feasible_combination": "largest_voltage_margin"
+   },
+   "capacitor_step": {
+    "applies_when": "always",
+    "basis": "框架正文 5.1、5.2（v1.6）：电容器单组投切引起的电压变化量。2026-12-08 确认设判据 ±4%（凭记忆对应 GB/T 12326-2008 变动频度 r≤1 次/h 的限值，条文未核对）；全网 35 kV、10 kV 母线取最大变化量，并网、离网都判",
+    "enabled": true,
+    "frozen": "taps_and_other_capacitors",
+    "grid_connected_correction": "q_step_over_grid_short_circuit_power",
+    "grid_connected_correction_note": "潮流里外网是理想电压源，并网时算出的变化量偏小。修正值 = 算出值 ± 单组额定无功 ÷ 外网最小短路容量（5 Mvar ÷ 711.2 MVA = 0.70%，投入为正、切除为负），各母线同一修正量；并网按修正值判，离网按算出值判。潮流模型不改",
+    "grid_short_circuit_power": "s_sc_min_mva",
+    "max_abs_dv_pu": 0.04,
+    "no_solution": "recorded_not_judged",
+    "recorded_levels_kv": [
+     35,
+     10
+    ],
+    "state": "after_controls"
+   },
+   "controls": {
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认；并网储能补无功 2026-12-08 确认",
+    "enabled": true,
+    "grid_bess": "compensate_to_power_factor",
+    "grid_bess_compensation": {
+     "max_iterations": 10,
+     "method_note": "每一轮控制里先把储能无功清零，按原规则定电容器，再迭代储能总无功使 PCC 吸收的无功落在允许值的 ±tolerance_mvar 内（或储能到限、或不需要储能）",
+     "q_max_mvar": "network",
+     "q_min_mvar": 0.0,
+     "sharing": "proportional_to_sn",
+     "tolerance_mvar": 0.002
+    },
+    "grid_bess_note": "2026-12-08 确认：并网时电容器作基本补偿（规则不变：PCC 无功超过功率因数目标的允许值就逐组投，再投一组会倒送的不投），剩余缺额由并网在运的储能发无功补到功率因数目标为止；储能按额定容量比例分担，只发不吸（下限 0），上限取输入数据（5.04 Mvar）；有功为 0 但开关合上的储能也参与；光伏仍按 cosφ = 1。只用于带控制的 E3",
+    "island_bess": "regulate_section_bus",
+    "island_bess_note": "2026-12-08 确认：离网时储能控制所在母线段的 35 kV 母线电压到目标值；同一段（或经合上的母联连成一体的几段）上的多台储能按额定容量比例分担无功，各自受无功上下限约束（输入数据 ±5.04 Mvar），平衡节点那台不设限；一组储能全部到限后不再保证该母线电压。有功：平衡节点那台承担不平衡量，其余按断面。只用于带控制的 E3；E2 无控制基线仍是平衡节点保持机端 1.0 p.u.、其余变流器功率因数 1。\"pv_with_q_limits\" 即 v1.5 的做法（各自保持机端电压）",
+    "island_bess_regulation": {
+     "max_iterations": 30,
+     "method_note": "研究层外层不动点迭代，不改内核：被控母线上放一个替身电压源保持目标电压，把它发出的有功、无功转给该组储能后重算，直到替身源出力小于 tolerance_mva（此时储能自身出力即可保持母线电压）",
+     "sharing": "proportional_to_sn",
+     "target_vm_pu": 1.0,
+     "tolerance_mva": 0.0001
+    },
+    "max_rounds": 10
+   },
+   "converter_short_circuit": {
+    "contribution_factor": 1.0,
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）",
+    "current_multiple_pu": "network_sc_reference",
+    "duration_s": 0.2,
+    "include_in_min_current": true,
+    "min_voltage_note": "光伏 0.9 p.u. 是进入低电压穿越的门槛，不是闭锁电压；本阶段计算不使用（2026-12-08 登记）",
+    "min_voltage_pu": {
+     "bess": 0.3,
+     "pv": 0.9
+    },
+    "negative_sequence_injection": false,
+    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数"
+   },
+   "cover": {
+    "base_mode": "per_grid_state",
+    "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
+    "bus_fault_class": "with_grid_only",
+    "criteria_table_order": "grid_connected_first",
+    "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变",
+    "island_mode_when_grid_available": "allowed",
+    "margin": "mean_of_best_margin_per_covered_scenario",
+    "retained_source_capacity": {
+     "aggregate": "mean",
+     "basis": "2026-12-08 确认新增的一级排序指标，排在切换开关数之后、裕度之前。起因：新能源站 35 kV 母线故障时 T3（单母线）整站退出、T4 保住一段，原五级排序看不到这个差别，而裕度反而偏向丢设备多的一方",
+     "kinds": [
+      "pv",
+      "bess",
+      "generator"
+     ],
+     "per_scenario": "best_of_passing_cover_modes",
+     "quantity": "rated_power_on_live_buses_over_rated_power_of_all",
+     "scenarios": "covered_with_an_event"
+    },
+    "switch_count": "sum_of_differences_to_mode_1",
+    "switching_sequence": "open_before_close",
+    "weights": "weight_h"
+   },
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
+   "droop": {
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
+    "droop_percent": {
+     "by_source": {},
+     "default": 4.0
+    },
+    "droop_percent_note": "下垂系数 R（%）：频率偏差 R·fn 对应出力变化一个 Pn；default 为各台同一百分数，by_source 可逐台覆盖（键为电源 ID）",
+    "enabled": true,
+    "flag_abs_df_hz": 0.5,
+    "flag_note": "对照 ±0.5 Hz 只做标注，不参与通过与否的判定",
+    "max_iterations": 20,
+    "network_frequency_dependence": "none",
+    "p_limits": {
+     "bess": "plus_minus_sn",
+     "generator": "zero_to_sn_cos_phi"
+    },
+    "p_limits_note": "network.json 没有有功限值字段：储能取 ±Sn（充放对称），下垂基准 Pn = Sn；柴发取 0 至 Sn·cosφ，Pn = Sn·cosφ。到限后保持限值，其余电源沿各自下垂继续分摊",
+    "participants": "bess_in_service_and_running_generators",
+    "participants_note": "岛内全部在运储能；柴发只在它是岛内唯一构网电源或断面里已带出力时参与",
+    "rated_frequency_hz": 50.0,
+    "setpoint": "section_dispatch",
+    "single_source_island": "no_limit_same_as_balancing_node",
+    "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
+    "tolerance_mw": 1e-06
+   },
+   "e1": {
+    "published_vm_tol_pu": 1e-06,
+    "va_tol_degree": 0.0001,
+    "vm_tol_pu": 1e-06
+   },
+   "grounding": {
+    "basis": "框架正文 7.4",
+    "generator_neutral": "isolated",
+    "grid_connected_max_in_service": 0,
+    "interlock": {
+     "choice": "lowest_id",
+     "grid_connected": "all_open",
+     "island": "one_per_island"
+    },
+    "island_in_service_per_island": 1,
+    "neutral_resistance_ohm": 50.5,
+    "voltage_level_kv": 35
+   },
+   "interlocks": {
+    "basis": "README v1.6 第 5.1 节；按事故后的网络判（框架 5.1“事故后闭锁”，2026-12-07 确认扩到环网规则）",
+    "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
+    "forbid_dead_island": true,
+    "forbid_em_ring_35_10": true,
+    "forbid_parallel_generators": true,
+    "forbid_station_ring_via_both_ties": false,
+    "split_islands": {
+     "grid_connected": "forbid",
+     "island": "allow_if_each_island_grid_forming"
+    },
+    "station_ring_note": "2026-12-08 确认放开：T4 两台 35 kV 母联同合与 T3 负荷站母联合（新能源站单母线）是同一张网，两回站间线并列在 T1～T3 一直允许；保护支持合环（用户确认）。合环冲击、保护配合不在本层校核"
+   },
+   "loading": {
+    "basis": "框架正文 5.1；2026-12-08 确认箱变也按 100% 判（\"all\" 即全部变压器）",
+    "judged_transformers": "all",
+    "line_max_percent": 100.0,
+    "trafo_max_percent": 100.0,
+    "trafo_post_contingency": {
+     "applies_when": "any_contingency",
+     "basis": "2026-12-08 确认：有事故（元件 N−1 或母线故障）的场景里两台主变按短时过载 130% 判，无事故仍按 100%；箱变任何时候 100%。130% 为假设值（凭记忆对应油浸式变压器短时急救负载的量级，GB/T 1094.7-2008、DL/T 572-2021 的条文和允许时间未核对），待主变厂家过载曲线核对",
+     "max_percent": 130.0,
+     "transformers": [
+      "TR_MAIN_I",
+      "TR_MAIN_II"
+     ]
+    }
+   },
+   "motor_start": {
+    "basis": "框架正文 6.5、4.4",
+    "converter_current_limit": "network_sc_reference",
+    "current_multiple": "lrc_pu",
+    "events": [
+     "NONE"
+    ],
+    "over_limit": "needs_transient_review",
+    "power_factor": 0.2
+   },
+   "pcc_power_factor_min": {
+    "allow_reverse_reactive_power": false,
+    "basis": "框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判",
+    "judged": true,
+    "tolerance_mvar": 0.01,
+    "value": 0.95
+   },
+   "scenario": {
+    "grid_connected_states": [
+     "G"
+    ],
+    "island_availability": [
+     "NONE"
+    ],
+    "island_states": [
+     "I"
+    ],
+    "mode_columns": "all_combinations"
+   },
+   "sensitivity": {
+    "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "cases": {
+     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+     "bess_current_multiple": {
+      "assumption": "5",
+      "method": "rescan",
+      "motor": true,
+      "variants": {
+       "1.2": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "bess": 1.2
+         }
+        }
+       },
+       "2.0": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "bess": 2.0
+         }
+        }
+       }
+      }
+     },
+     "droop": {
+      "assumption": "27",
+      "method": "droop",
+      "variants": {
+       "2_percent": {
+        "set": {
+         "droop.droop_percent.default": 2.0
+        }
+       },
+       "5_percent": {
+        "set": {
+         "droop.droop_percent.default": 5.0
+        }
+       }
+      }
+     },
+     "grid_short_circuit_power": {
+      "assumption": "1",
+      "method": "rescan",
+      "variants": {
+       "only_1016_mva": {
+        "input_overrides": {
+         "grid_short_circuit_power_mva": 1016.0
+        }
+       },
+       "only_711.2_mva": {
+        "input_overrides": {
+         "grid_short_circuit_power_mva": 711.2
+        }
+       }
+      }
+     },
+     "motor_start_power_factor": {
+      "assumption": "4",
+      "method": "motor",
+      "variants": {
+       "0.15": {
+        "set": {
+         "motor_start.power_factor": 0.15
+        }
+       },
+       "0.30": {
+        "set": {
+         "motor_start.power_factor": 0.3
+        }
+       }
+      }
+     },
+     "pcc_power_factor": {
+      "assumption": "10",
+      "method": "recompute",
+      "variants": {
+       "0.90": {
+        "set": {
+         "pcc_power_factor_min.value": 0.9
+        }
+       },
+       "0.98": {
+        "set": {
+         "pcc_power_factor_min.value": 0.98
+        }
+       }
+      }
+     },
+     "pv_current_multiple": {
+      "assumption": "5",
+      "method": "rescan",
+      "variants": {
+       "1.1": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "pv": 1.1
+         }
+        }
+       },
+       "1.5": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "pv": 1.5
+         }
+        }
+       }
+      }
+     },
+     "rated_short_circuit_current": {
+      "assumption": "2",
+      "method": "rejudge",
+      "variants": {
+       "25_ka": {
+        "set": {
+         "short_circuit.ik_max_ka": {
+          "10": 25.0,
+          "35": 25.0
+         }
+        }
+       },
+       "40_ka": {
+        "set": {
+         "short_circuit.ik_max_ka": {
+          "10": 40.0,
+          "35": 40.0
+         }
+        }
+       }
+      }
+     },
+     "tap_range": {
+      "assumption": "3",
+      "method": "recompute",
+      "variants": {
+       "2_steps_each_side": {
+        "set": {
+         "tap_control.steps_each_side": 2
+        }
+       },
+       "4_steps_each_side": {
+        "set": {
+         "tap_control.steps_each_side": 4
+        }
+       }
+      }
+     },
+     "voltage_35kv_normal": {
+      "assumption": "9",
+      "method": "recompute",
+      "variants": {
+       "plus_minus_5_percent": {
+        "set": {
+         "voltage.normal.35": {
+          "lower": -0.05,
+          "upper": 0.05
+         }
+        }
+       }
+      }
+     }
+    },
+    "converter_contribution_factors": [
+     1.0,
+     0.9,
+     0.8,
+     0.7
+    ]
+   },
+   "short_circuit": {
+    "basis": "IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对",
+    "case": "max",
+    "converter_only_island": "sum_of_k_in_bound",
+    "converter_only_island_note": "2026-12-08 确认：纯变流器供电的孤岛（无电压源）按 Σk·In 上界判 Ik，ip 取 √2×该上界；\"not_evaluated_needs_k4\" 即不判",
+    "generator_vn_kv": "network",
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）。cases 研究用更正（build_topologies.apply_study_corrections）已把 T1–T4 输入写成 10.5 kV、0.18 p.u.，这里取 \"network\" 即按输入文件；也可写数值覆盖",
+    "generator_xdss_pu": "network",
+    "ik_max_ka": {
+     "10": 31.5,
+     "35": 31.5
+    },
+    "ip_max_ka": {
+     "10": 80.0,
+     "35": 80.0
+    },
+    "ip_max_note": "2026-12-08 确认：35 kV、10 kV 额定峰值耐受电流都按 80 kA（2.5×31.5 kA，凭记忆对应 IEC 62271-1:2017 / GB/T 11022-2020 的 50 Hz 优选值，条文未核对）；假设值，待设备铭牌核对",
+    "kappa_method": "C",
+    "kappa_note": "峰值系数 κ 按 IEC 60909-0:2016 方法 c（等效频率法）；内核按远离发电机故障处理，柴发近端故障的直流分量衰减不在本阶段",
+    "min": {
+     "basis": "2026-12-08 确认：Ik min 扫描只记录不判。IEC 60909-0:2016 最小短路电流：c_min、外网最小短路容量、不计电动机、导体取短路终了温度；变流器按 k·In 算术相加另列",
+     "capacitive_current_note": "单相接地电容电流（只记录）：√3·ω·C0·Un，按线路零序电容，取电气上连通（变压器隔开）的最大一片；没有零序电容数据的电压等级记“no data”，不是 0；不含上级电网的贡献",
+     "case": "min",
+     "converters": "k_in_arithmetic_listed_beside",
+     "generators_island_note": "孤岛每岛一台柴发，两台分别算，逐母线取较小值",
+     "record_only": true,
+     "scr_level_kv": 35,
+     "scr_note": "短路比（只记录）：场站 35 kV 主母线的最小短路容量（只计电压源，不含变流器）÷ 电气上接在该母线的全部变流器的额定容量之和（不跨主变能连到该母线、开关合上的变流器）",
+     "sources": {
+      "converters": "all_in_service",
+      "generators_grid_connected": "out",
+      "generators_island": "one_per_island_envelope",
+      "grid": "s_sc_min_mva",
+      "motors": "out"
+     }
+    },
+    "sources": {
+     "converters": "all_in_service",
+     "generators_grid_connected": "out",
+     "generators_island": "one_per_island_envelope",
+     "grid": "s_sc_max_mva",
+     "motors": "all_in_service"
+    }
+   },
+   "solve": {
+    "capacitors_in_service": false,
+    "converter_cos_phi": 1.0,
+    "converter_cos_phi_note": "并网储能的无功由 controls.grid_bess 给出（只在带控制时）；其余变流器、无控制基线按 cosφ = 1",
+    "load_q": "network_pq_ratio",
+    "non_slack_generator": "pv_without_q_limits",
+    "power_flow": {
+     "algorithm": "nr",
+     "init": "dc",
+     "max_iteration": 20,
+     "tolerance_mva": 1e-08
+    },
+    "slack": {
+     "choice": "lowest_id",
+     "priority": [
+      "grid",
+      "bess",
+      "generator"
+     ],
+     "vm_pu": "network_vm_pu_source"
+    },
+    "tap_position": 0
+   },
+   "source_capacity": {
+    "applies_when": "always",
+    "basis": "框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）",
+    "judged_kinds": [
+     "bess",
+     "generator",
+     "pv"
+    ],
+    "max_percent_of_sn": {
+     "bess": 100.0,
+     "generator": 100.0,
+     "pv": 110.0
+    }
+   },
+   "station_separation": {
+    "action": "open_both_sides",
+    "basis": "框架正文 7.4 第 5 条",
+    "enabled": true,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "supply": {
+    "critical_loads": [
+     "LOAD_I_IMPORTANT",
+     "LOAD_II_IMPORTANT"
+    ],
+    "exclude_loads_on_faulted_bus": true
+   },
+   "tap_control": {
+    "block_when_10kv_formed_by_generator": true,
+    "controlled": "lv_bus_voltage",
+    "deadband_pu": 0.0125,
+    "parallel": "synchronous",
+    "side": "hv",
+    "step_percent": 2.5,
+    "steps_each_side": 3,
+    "target_vm_pu": 1.0,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "topology": {
+    "main_transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ],
+    "pcc_switches": {
+     "MINE": "SW_PCC_MINE_35",
+     "NEW": "SW_PCC_NEW_35"
+    },
+    "station_bus_prefixes": [
+     "BUS_NEW_35",
+     "BUS_LOAD_35",
+     "BUS_LOAD_10"
+    ],
+    "station_lines": [
+     "LINE_STATION_I",
+     "LINE_STATION_II"
+    ],
+    "ties": {
+     "load_10": "SW_TIE_LOAD_10",
+     "load_35": "SW_TIE_LOAD_35",
+     "new_35": "SW_TIE_NEW_35"
+    }
+   },
+   "version": "1.6-E6",
+   "voltage": {
+    "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
+    "judged_buses": "station_buses",
+    "judged_levels_kv": [
+     35,
+     10
+    ],
+    "motor_start": {
+     "10": {
+      "lower": -0.15
+     }
+    },
+    "normal": {
+     "10": {
+      "lower": -0.07,
+      "upper": 0.07
+     },
+     "35": {
+      "lower": -0.03,
+      "upper": 0.07
+     }
+    },
+    "post_contingency": {
+     "10": {
+      "lower": -0.1,
+      "upper": 0.1
+     },
+     "35": {
+      "lower": -0.1,
+      "upper": 0.1
+     }
+    },
+    "post_contingency_applies_when": [
+     "event_not_none",
+     "dispatch_mismatch"
+    ]
+   },
+   "voltage_stability": {
+    "basis": "框架正文 5.2、9.4（E6）：静态电压稳定裕度，只记录。2026-12-08 确认按方案 A：内核的延拓潮流是把全部注入从 0 升到 1 的求解用同伦，给不出负荷裕度，所以在研究层对负荷倍数做二分，每一步用现有求解入口",
+    "controls": "frozen_at_base_state",
+    "load_growth": "all_loads_same_factor_constant_power_factor",
+    "max_factor": 5.0,
+    "method": "bisection_on_load_factor",
+    "report_lowest": 10,
+    "resolution": 0.01,
+    "retry_init": "continuation",
+    "retry_max_iteration": 30,
+    "retry_note": "某个倍数下直接求解不收敛时，用内核的延拓潮流（init = continuation）再试一次，仍无解才算无解；无功限值的转换沿用该工况原规则",
+    "scope": "best_topology_x_cover_modes_x_all_scenarios",
+    "sources": "as_in_the_case"
+   }
+  }
+ },
+ "droop_percent": {
+  "by_source": {},
+  "default": 4.0
+ },
+ "if_the_matrix_were_switched": {
+  "cover_of_the_best_topology_changes": true,
+  "e3": {
+   "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+   "topologies": {
+    "T1": {
+     "mode_count": 3,
+     "modes": [
+      "T1-M01",
+      "T1-M06",
+      "T1-M02"
+     ],
+     "scenarios_covered": 1774,
+     "switch_count": 4,
+     "weighted_exposure_h": 19536.0
+    },
+    "T2": {
+     "mode_count": 4,
+     "modes": [
+      "T2-M07",
+      "T2-M03",
+      "T2-M08",
+      "T2-M12"
+     ],
+     "scenarios_covered": 1830,
+     "switch_count": 8,
+     "weighted_exposure_h": 0.0
+    },
+    "T3": {
+     "mode_count": 3,
+     "modes": [
+      "T3-M07",
+      "T3-M12",
+      "T3-M08"
+     ],
+     "scenarios_covered": 1846,
+     "switch_count": 4,
+     "weighted_exposure_h": 0.0
+    },
+    "T4": {
+     "mode_count": 3,
+     "modes": [
+      "T4-M19",
+      "T4-M24",
+      "T4-M20"
+     ],
+     "scenarios_covered": 1846,
+     "switch_count": 4,
+     "weighted_exposure_h": 0.0
+    }
+   }
+  },
+  "order_changes": false,
+  "with_droop": {
+   "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[事故后保留电源容量] T1",
+   "topologies": {
+    "T1": {
+     "mode_count": 2,
+     "modes": [
+      "T1-M01",
+      "T1-M03"
+     ],
+     "scenarios_covered": 1840,
+     "switch_count": 1,
+     "weighted_exposure_h": 0.0
+    },
+    "T2": {
+     "mode_count": 2,
+     "modes": [
+      "T2-M07",
+      "T2-M09"
+     ],
+     "scenarios_covered": 1840,
+     "switch_count": 1,
+     "weighted_exposure_h": 0.0
+    },
+    "T3": {
+     "mode_count": 2,
+     "modes": [
+      "T3-M07",
+      "T3-M09"
+     ],
+     "scenarios_covered": 1848,
+     "switch_count": 1,
+     "weighted_exposure_h": 0.0
+    },
+    "T4": {
+     "mode_count": 2,
+     "modes": [
+      "T4-M19",
+      "T4-M21"
+     ],
+     "scenarios_covered": 1848,
+     "switch_count": 1,
+     "weighted_exposure_h": 0.0
+    }
+   }
+  }
+ },
+ "inputs": {
+  "cases": {
+   "commit": "7777b9c655ad84718b68429df16ac50fad60288b",
+   "files": {
+    "projects/tr4/solvers/tr4-phase2/build_pandapower.py": "81f13c02012a0e4610392d86f7e868b5ad2a5e6bae51a4f8d7bc7171b92d26d5",
+    "projects/tr4/topology-study/topologies/T1/modes.csv": "641dd969c2057ab3955fd65bbad47c7808186cb9ce535ca77ae308f282de66a5",
+    "projects/tr4/topology-study/topologies/T1/n1.csv": "3d22cd2cade3d6b9a0aa7c7840f6627fc8a11ff4cf3e0064ca73d40325492c09",
+    "projects/tr4/topology-study/topologies/T1/network.json": "b6f1e88d5d8f7657500931505a9c1ea15e3de06ab279937015e63bb522e1ae9a",
+    "projects/tr4/topology-study/topologies/T2/modes.csv": "06df220a6391e8e7b919b4e344d1c2d4b517514f533304e6b459298e374f27d7",
+    "projects/tr4/topology-study/topologies/T2/n1.csv": "532446dee8142c191032ee5a7679f9d01ee09f85ca842a463471d6a0a31910b8",
+    "projects/tr4/topology-study/topologies/T2/network.json": "899f7faaca40af0a04407134f7400a89d02424fdac1f3173fd63459df792a7f5",
+    "projects/tr4/topology-study/topologies/T3/modes.csv": "4ab82bc381d4eba8b476301227ef6bc0067d506c79d9fc8bd42a02a337f22a1a",
+    "projects/tr4/topology-study/topologies/T3/n1.csv": "88c81703efbd6c8a492216ed1423f97d42b6fcd18304ae114ed479f24181a6c0",
+    "projects/tr4/topology-study/topologies/T3/network.json": "b29f6fad485556a5a5e70df8e221c3870f0e937f096e0f464cd3352516ee563b",
+    "projects/tr4/topology-study/topologies/T4/modes.csv": "548401ddac5caed25afe39c76284857e7cdbee7c187323086174d49cbc86f598",
+    "projects/tr4/topology-study/topologies/T4/n1.csv": "acf0901603f4593b39c131b4a9d93066e7b03943df9c8e24e959c2115414cca5",
+    "projects/tr4/topology-study/topologies/T4/network.json": "92a6a73f70d13fa0964acacd43e8f71bff221d47221d1e0dbe16654d94b74dea",
+    "projects/tr4/topology-study/topologies/grid_availability.json": "682ff25b581dbf10f1cf157dd5d3d523fcd0df152e9220eef8bd1dcf59accf48"
+   }
+  },
+  "e3": {
+   "files": {
+    "T1/cells.csv": "21da2752d640dcea16d7a62320212105265bce290da066065630688090127ca5",
+    "T1/matrix.csv": "9eb96347b2f7e9c454f64a0fbdcc5db5b32191bab699ea52b98bc00848d28a7c",
+    "T2/cells.csv": "8ff16baa6d86b625629dab28241982545f05324db71be9735644646ffb822419",
+    "T2/matrix.csv": "62c07da94023f8ab243bb37814c72820b2c004d60b2bbf7fe97ea722ba0f2918",
+    "T3/cells.csv": "10fa7b567b80acdc9a7da1dec40178710e928545f8a28573474f87a2d6879614",
+    "T3/matrix.csv": "0d437283a1ce9288e7cad90eb69cc01d8f8a4bd49999778c118baee14a72892b",
+    "T4/cells.csv": "60ab130b84ab9c47c44ea78d0939bc06890e2fcff64e64d768845a54af7f899a",
+    "T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f"
+   }
+  },
+  "sections": {
+   "commit": "538d1bdfebd2bce95655e2a036b4b73dfe12cc0f",
+   "files": {
+    "projects/tr4/out/tr4_element_P.csv": "06434661b0cf03f68f94cfe0b8c69aec38cb5258b0c0b30be22eace0c381e0ab",
+    "projects/tr4/out/tr4_sections.csv": "63e750f5cf5d913fcc8b3816cfaa357eaac51a6d6ff61d0c36826dc867c79ddf"
+   }
+  }
+ },
+ "sections": "all",
+ "study": "E6 droop power flow off grid: frequency deviation and shares (recorded), verdicts against the balancing source of E3",
+ "topologies": {
+  "T1": {
+   "cells_beyond_the_band_where_sources_share": 0,
+   "cells_flagged": 1540,
+   "cells_whose_verdict_differs": 152,
+   "cells_with_a_source_at_its_limit": 16,
+   "cells_with_a_state": 3696,
+   "cells_with_islands_sharing": 3024,
+   "cells_with_single_source_islands_only": 672,
+   "cells_without_a_frequency_within_the_limits": 16,
+   "cover_modes_e3": [
+    "T1-M01",
+    "T1-M06",
+    "T1-M02"
+   ],
+   "fail_with_balancing_source_pass_with_droop": 152,
+   "flag_abs_df_hz": 0.5,
+   "island_modes": [
+    "T1-M03",
+    "T1-M06"
+   ],
+   "largest_abs_balance_mw": 8.292621853200899e-06,
+   "largest_abs_df_at": "T1 S001|BOTH|BUSFAULT_BUS_NEW_35_I T1-M06 (GEN_A:-1.740000)",
+   "largest_abs_df_hz": 1.7399999999999998,
+   "largest_abs_df_hz_where_sources_share": 0.46607058041345656,
+   "largest_abs_df_where_sources_share_at": "T1 S001|BOTH|BUSFAULT_BUS_LOAD_35_I T1-M03 (BESS_A:+0.466071;GEN_A:-0.870000;GEN_B:-0.870000)",
+   "pass_with_balancing_source_fail_with_droop": 0,
+   "scenarios_covered_by_the_cover_e3": 1774,
+   "scenarios_covered_by_the_cover_with_droop": 1840,
+   "scenarios_covered_e3": 1774,
+   "scenarios_covered_with_droop_in_island_modes": 1840,
+   "single_source_cells_with_another_verdict": 0,
+   "single_source_cells_with_the_state_of_e3": 672
+  },
+  "T2": {
+   "cells_beyond_the_band_where_sources_share": 336,
+   "cells_flagged": 2184,
+   "cells_whose_verdict_differs": 208,
+   "cells_with_a_source_at_its_limit": 48,
+   "cells_with_a_state": 7392,
+   "cells_with_islands_sharing": 7392,
+   "cells_with_single_source_islands_only": 0,
+   "cells_without_a_frequency_within_the_limits": 48,
+   "cover_modes_e3": [
+    "T2-M07",
+    "T2-M03",
+    "T2-M08",
+    "T2-M12"
+   ],
+   "fail_with_balancing_source_pass_with_droop": 208,
+   "flag_abs_df_hz": 0.5,
+   "island_modes": [
+    "T2-M03",
+    "T2-M06",
+    "T2-M09",
+    "T2-M12"
+   ],
+   "largest_abs_balance_mw": 8.875121757220827e-06,
+   "largest_abs_df_at": "T2 S001|BOTH|BUSFAULT_BUS_LOAD_35_I T2-M06 (BESS_A:+0.466071;BESS_C:+0.466071;GEN_A:-1.740000)",
+   "largest_abs_df_hz": 1.7399999999999998,
+   "largest_abs_df_hz_where_sources_share": 0.9175263989714914,
+   "largest_abs_df_where_sources_share_at": "T2 S003|BOTH|OUT_LINE_STATION_I T2-M06 (BESS_A:+0.019642;BESS_C:-0.917526)",
+   "pass_with_balancing_source_fail_with_droop": 0,
+   "scenarios_covered_by_the_cover_e3": 1830,
+   "scenarios_covered_by_the_cover_with_droop": 1840,
+   "scenarios_covered_e3": 1830,
+   "scenarios_covered_with_droop_in_island_modes": 1840,
+   "single_source_cells_with_another_verdict": 0,
+   "single_source_cells_with_the_state_of_e3": 0
+  },
+  "T3": {
+   "cells_beyond_the_band_where_sources_share": 0,
+   "cells_flagged": 2708,
+   "cells_whose_verdict_differs": 72,
+   "cells_with_a_source_at_its_limit": 0,
+   "cells_with_a_state": 7224,
+   "cells_with_islands_sharing": 5880,
+   "cells_with_single_source_islands_only": 1344,
+   "cells_without_a_frequency_within_the_limits": 0,
+   "cover_modes_e3": [
+    "T3-M07",
+    "T3-M12",
+    "T3-M08"
+   ],
+   "fail_with_balancing_source_pass_with_droop": 72,
+   "flag_abs_df_hz": 0.5,
+   "island_modes": [
+    "T3-M03",
+    "T3-M06",
+    "T3-M09",
+    "T3-M12"
+   ],
+   "largest_abs_balance_mw": 8.292621853200899e-06,
+   "largest_abs_df_at": "T3 S001|BOTH|BUSFAULT_BUS_NEW_35_I T3-M06 (GEN_A:-1.740000)",
+   "largest_abs_df_hz": 1.7399999999999998,
+   "largest_abs_df_hz_where_sources_share": 0.4491031783256912,
+   "largest_abs_df_where_sources_share_at": "T3 S003|BOTH|OUT_TR_MAIN_I T3-M06 (BESS_A:-0.449103)",
+   "pass_with_balancing_source_fail_with_droop": 0,
+   "scenarios_covered_by_the_cover_e3": 1846,
+   "scenarios_covered_by_the_cover_with_droop": 1848,
+   "scenarios_covered_e3": 1846,
+   "scenarios_covered_with_droop_in_island_modes": 1848,
+   "single_source_cells_with_another_verdict": 0,
+   "single_source_cells_with_the_state_of_e3": 1344
+  },
+  "T4": {
+   "cells_beyond_the_band_where_sources_share": 672,
+   "cells_flagged": 4256,
+   "cells_whose_verdict_differs": 192,
+   "cells_with_a_source_at_its_limit": 96,
+   "cells_with_a_state": 14616,
+   "cells_with_islands_sharing": 14616,
+   "cells_with_single_source_islands_only": 0,
+   "cells_without_a_frequency_within_the_limits": 96,
+   "cover_modes_e3": [
+    "T4-M19",
+    "T4-M24",
+    "T4-M20"
+   ],
+   "fail_with_balancing_source_pass_with_droop": 192,
+   "flag_abs_df_hz": 0.5,
+   "island_modes": [
+    "T4-M03",
+    "T4-M06",
+    "T4-M09",
+    "T4-M12",
+    "T4-M15",
+    "T4-M18",
+    "T4-M21",
+    "T4-M24"
+   ],
+   "largest_abs_balance_mw": 1.358890510250177e-05,
+   "largest_abs_df_at": "T4 S003|BOTH|OUT_TR_MAIN_I T4-M06 (BESS_A:+0.019642;BESS_C:-0.918808)",
+   "largest_abs_df_hz": 0.918808475961094,
+   "largest_abs_df_hz_where_sources_share": 0.918808475961094,
+   "largest_abs_df_where_sources_share_at": "T4 S003|BOTH|OUT_TR_MAIN_I T4-M06 (BESS_A:+0.019642;BESS_C:-0.918808)",
+   "pass_with_balancing_source_fail_with_droop": 0,
+   "scenarios_covered_by_the_cover_e3": 1846,
+   "scenarios_covered_by_the_cover_with_droop": 1848,
+   "scenarios_covered_e3": 1846,
+   "scenarios_covered_with_droop_in_island_modes": 1848,
+   "single_source_cells_with_another_verdict": 0,
+   "single_source_cells_with_the_state_of_e3": 0
+  }
+ },
+ "versions": {
+  "numpy": "2.4.6",
+  "pandapower": "3.5.6",
+  "pandas": "2.3.3",
+  "perunit": "0.0.0",
+  "python": "3.13.18"
+ }
+}
