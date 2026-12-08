@@ -34,8 +34,8 @@ def test_small_matrix_has_the_recorded_outcome(small_e3):
     # 2026-12-08, later still: the power factor at the PCC is a criterion. 4 cells fail it and nothing else (it was 256 cells):
     # after a fault of the only 35 kV bus of the new-energy station no storage converter is left to feed in reactive power
     assert (t1["cells_passed"], t1["scenarios_covered"]) == (260, 88)  # 252 before the main transformers got 130 % after a contingency
-    # 32 cells are over the rating; 8 of them overload a transformer as well, which is the criterion named first
-    assert t1["failed_cells_by_binding_criterion"] == {"interlock": 64, "pcc_power_factor": 4, "short_circuit": 24, "trafo_loading": 8}
+    # 24 cells are over the rating. The 8 cells that loaded a main transformer above 100 % after an outage are within its 130 % now
+    assert t1["failed_cells_by_binding_criterion"] == {"interlock": 64, "pcc_power_factor": 4, "short_circuit": 24}
     assert "power_flow" not in t1["failed_cells_by_criterion"]
 
 
@@ -43,7 +43,7 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     _, summary = small_e3
     effect = summary["topologies"]["T1"]["control_effect"]
     assert effect["cells"] == {"fail_to_fail": 64, "fail_to_pass": 6, "pass_to_pass": 282}  # no cell is lost to the controls
-    assert effect["fail_to_pass_by_baseline_binding_criterion"] == {"trafo_loading": 8, "voltage": 6} and effect["pass_to_fail_by_criterion"] == {}
+    assert effect["fail_to_pass_by_baseline_binding_criterion"] == {"voltage": 6} and effect["pass_to_fail_by_criterion"] == {}
     assert (effect["scenarios_covered_baseline"], effect["scenarios_covered_with_controls_without_added_criteria"], effect["scenarios_covered_with_controls"]) == (88, 88, 88)
     assert (effect["cells_failing_short_circuit_only"], effect["cells_failing_peak_current"], effect["cells_failing_capacitor_step"]) == (24, 0, 0)
     assert (effect["cells_failing_pcc_power_factor"], effect["cells_failing_pcc_power_factor_only"], effect["scenarios_covered_without_pcc_power_factor"]) == (4, 4, 88)
@@ -51,7 +51,7 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     # the baseline inside the E3 run is the matrix E2 gives
     alone = e2.run(cases_root, sections_root, None, topologies=("T1",), sections=SMALL)["topologies"]["T1"]
     baseline = summary["topologies"]["T1"]["baseline_without_controls"]
-    assert (alone["cells_passed"], alone["scenarios_covered"]) == (baseline["cells_passed"], baseline["scenarios_covered"]) == (266, 88)
+    assert (alone["cells_passed"], alone["scenarios_covered"]) == (baseline["cells_passed"], baseline["scenarios_covered"]) == (282, 88)
     assert alone["failed_cells_by_binding_criterion"] == baseline["failed_cells_by_binding_criterion"]
     control = summary["topologies"]["T1"]["control"]
     assert (control["cells_with_control"], control["cells_not_at_rest"], control["cells_with_capacitors_in"], control["cells_with_taps_moved"]) == (288, 12, 164, 52)
