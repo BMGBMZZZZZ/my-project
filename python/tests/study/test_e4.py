@@ -8,6 +8,7 @@ import pytest
 
 from perunit_study import config as config_module
 from perunit_study import e4, inputs
+from perunit_study.model import NetworkModel
 
 from test_e3 import small_e3  # noqa: F401  (the E3 run this stage reads)
 
@@ -125,16 +126,36 @@ def test_grid_connected_first_by_a_made_up_matrix():
     assert first + rest == [("GRID", ["a"]), ("OFF", ["b"])]  # what criteria_table does with grid_connected_first
 
 
-def test_ranking_orders_by_the_five_levels():
-    def result(fault, other, modes, switches, margin):
-        return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "margin": margin, "weighted_exposure_h": 0.0}
+def test_ranking_orders_by_the_six_levels():
+    def result(fault, other, modes, switches, kept, margin):
+        return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "retained_source_capacity": kept, "margin": margin, "weighted_exposure_h": 0.0}
 
     ranking = e4.rank({
-        "A": result(0.9, 1.0, 2, 1, 0.5), "B": result(1.0, 0.8, 5, 9, 0.0), "C": result(1.0, 0.8, 4, 9, 0.0),
-        "D": result(1.0, 0.8, 4, 7, 0.0), "E": result(1.0, 0.8, 4, 7, 0.1), "F": result(1.0, 0.9, 9, 9, 0.0),
+        "A": result(0.9, 1.0, 2, 1, 1.0, 0.5), "B": result(1.0, 0.8, 5, 9, 0.8, 0.0), "C": result(1.0, 0.8, 4, 9, 0.8, 0.0),
+        "D": result(1.0, 0.8, 4, 7, 0.8, 0.0), "E": result(1.0, 0.8, 4, 7, 0.8, 0.1), "F": result(1.0, 0.9, 9, 9, 0.8, 0.0),
+        "G": result(1.0, 0.8, 4, 7, 0.9, 0.0),  # keeps more of the sources than D and E: before both, whatever the margin
     })
-    assert [r["topology"] for r in ranking] == ["F", "E", "D", "C", "B", "A"]
-    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+    assert [r["topology"] for r in ranking] == ["F", "G", "E", "D", "C", "B", "A"]
+    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "事故后保留电源容量", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+
+
+def test_retained_source_capacity_is_the_share_of_the_ratings_left_on_live_buses(cases_root, cfg):
+    # T3 has one new-energy 35 kV bus: its fault takes PV A-D and BESS A-D, and the two generators are what is left.
+    # T4 loses one section: half of the PV and of the storage stays.
+    kinds = cfg["cover"]["retained_source_capacity"]["kinds"]
+    for topology, mode_id in (("T3", "T3-M12"), ("T4", "T4-M24")):
+        base = cases_root / inputs.TOPOLOGY_DIR / topology
+        network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
+        mode = next(m for m in inputs.read_modes(base / "modes.csv", network.pcc_switches) if m.id == mode_id)
+        events = {e.id: e for e in inputs.read_events(base / "n1.csv")}
+        sources = network.of_kind(*kinds)
+        total = sum(e.sn_mva for e in sources)
+        generators = sum(e.sn_mva for e in sources if e.kind == "generator")
+        one = lambda event: e4.retained_source_capacity(network, [mode], events, [{"scenario": "s", "event": event}], {("s", mode_id): True}, cfg)
+        assert one("OUT_LINE_STATION_I") == pytest.approx(1.0)
+        expected = generators / total if topology == "T3" else (generators + (total - generators) / 2) / total
+        assert one("BUSFAULT_BUS_NEW_35_I") == pytest.approx(expected, abs=1e-12), topology
+    assert e4.retained_source_capacity(network, [mode], events, [], {}, cfg) is None
 
 
 def test_start_states_and_weights_are_read(sections_root):

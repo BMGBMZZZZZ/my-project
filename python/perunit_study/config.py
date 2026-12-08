@@ -35,7 +35,7 @@ _REQUIRED = {
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
     "converter_short_circuit": ("current_multiple_pu", "contribution_factor"),
     "sensitivity": ("converter_contribution_factors",),
-    "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
+    "cover": ("switch_count", "margin", "retained_source_capacity", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
 
 # What is implemented; any other value of these keys is refused.

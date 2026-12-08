@@ -329,6 +329,14 @@
     "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
     "switch_count": "sum_of_differences_to_mode_1",
     "margin": "mean_of_best_margin_per_covered_scenario",
+    "retained_source_capacity": {
+      "basis": "2026-12-08 确认新增的一级排序指标，排在切换开关数之后、裕度之前。起因：新能源站 35 kV 母线故障时 T3（单母线）整站退出、T4 保住一段，原五级排序看不到这个差别，而裕度反而偏向丢设备多的一方",
+      "kinds": ["pv", "bess", "generator"],
+      "quantity": "rated_power_on_live_buses_over_rated_power_of_all",
+      "scenarios": "covered_with_an_event",
+      "per_scenario": "best_of_passing_cover_modes",
+      "aggregate": "mean"
+    },
     "weights": "weight_h",
     "switching_sequence": "open_before_close",
     "island_mode_when_grid_available": "allowed",

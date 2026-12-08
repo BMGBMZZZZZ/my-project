@@ -23,6 +23,7 @@ from .inputs import (
 from .kernel import Kernel
 from .matrix import Matrix
 from .model import NetworkModel
+from .topology import analyse as topology_after
 
 BUS_FAULT = "母线故障"
 NORMAL = "正常"
@@ -100,6 +101,8 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
                   (WITHOUT_GRID, without, frozenset(m for m in stored.modes if modes[m].pcc == "ISLAND"))]
     cover = minimum_cover(stored.scenarios, stored.modes, stored.passes, normal_rows=normal, distance=distance, margins=stored.margins, groups=groups)
     bases = dict(cover.bases) if groups else {WITH_GRID: cover.base, WITHOUT_GRID: cover.base}
+    events = {e.id: e for e in read_events(base / "n1.csv")}
+    retained = retained_source_capacity(network, [modes[m] for m in cover.columns], events, [info[s] for s in stored.scenarios if s in cover.covered and s not in normal], stored.passes, config)
 
     classes: dict[str, dict[str, Any]] = {}
     exposure = 0.0
@@ -143,6 +146,7 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
         "base_mode_normal_scenarios": cover.base_normal_rows,
         "switch_count": cover.switch_count,
         "margin": cover.margin,
+        "retained_source_capacity": retained,
         "scenarios": len(stored.scenarios),
         "scenarios_covered": len(cover.covered),
         "coverage": len(cover.covered) / len(stored.scenarios),
@@ -154,11 +158,48 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
     }
 
 
+def retained_source_capacity(network: NetworkModel, cover_modes: Sequence[Any], events: Mapping[str, Any], rows: Sequence[Mapping[str, str]], passes: Mapping[tuple[str, str], bool], config: Mapping[str, Any]) -> float | None:
+    """How much of the sources is still on live buses after an event (``cover.retained_source_capacity``).
+
+    For a covered scenario with an event: the rated power of the sources of
+    the configured kinds whose bus has voltage after the event and its
+    automatic actions, as a share of the rated power of all of them, in the
+    mode of the cover that passes and keeps most. The mean over those
+    scenarios. It depends on the mode and the event, not on the section: a
+    source counts with its rating whether it is dispatched or not.
+    """
+    rule = config["cover"]["retained_source_capacity"]
+    sources = [e for e in network.of_kind(*rule["kinds"]) if e.sn_mva]
+    total = sum(e.sn_mva for e in sources)
+    share: dict[tuple[str, str], float] = {}
+
+    def kept(mode: Any, event: str) -> float:
+        if (mode.id, event) not in share:
+            topo = topology_after(network, network.initial_state(mode.switches, config=config).switches, {}, events[event], config)
+            share[mode.id, event] = sum(e.sn_mva for e in sources if topo.energized(e.bus)) / total
+        return share[mode.id, event]
+
+    values = []
+    for row in rows:
+        here = [kept(m, row["event"]) for m in cover_modes if passes.get((row["scenario"], m.id))]
+        if here:
+            values.append(max(here))
+    return sum(values) / len(values) if values else None
+
+
+LEVELS = ("母线故障类覆盖率", "其余场景覆盖率", "方式数", "切换开关数", "事故后保留电源容量", "裕度", "名称")
+
+
 def rank(results: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The five-level order of README v1.6, section 6, by equal-weight coverage."""
+    """The order of README v1.6, section 6, by equal-weight coverage, with the retained source capacity before the margin (decided 2026-12-08)."""
+    def high(value: float | None) -> float:
+        return -(value if value is not None else float("-inf"))
+
     def key(name: str) -> tuple:
         r = results[name]
-        return (-r["coverage_bus_fault"], -r["coverage_other"], r["mode_count"], r["switch_count"], -(r["margin"] if r["margin"] is not None else float("-inf")), name)
+        # compared to six decimals: the share is a ratio of sums of ratings, the same network must give the same number
+        kept = r.get("retained_source_capacity")
+        return (-r["coverage_bus_fault"], -r["coverage_other"], r["mode_count"], r["switch_count"], high(None if kept is None else round(kept, 6)), high(r["margin"]), name)
 
     ordered = sorted(results, key=key)
     out = []
@@ -168,9 +209,9 @@ def rank(results: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
         if position > 1:
             previous = key(ordered[position - 2])
             level = next(i for i, (a, b) in enumerate(zip(previous, key(name))) if a != b)
-            decided = ("母线故障类覆盖率", "其余场景覆盖率", "方式数", "切换开关数", "裕度", "名称")[level]
+            decided = LEVELS[level]
         out.append({"rank": position, "topology": name, "coverage_bus_fault": r["coverage_bus_fault"], "coverage_other": r["coverage_other"],
-                    "mode_count": r["mode_count"], "switch_count": r["switch_count"], "margin": r["margin"],
+                    "mode_count": r["mode_count"], "switch_count": r["switch_count"], "retained_source_capacity": r.get("retained_source_capacity"), "margin": r["margin"],
                     "weighted_exposure_h": r["weighted_exposure_h"], "separated_from_previous_by": decided})
     return out
 
