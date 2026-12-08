@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import platform
+import re
 import subprocess
 from importlib import metadata
 from pathlib import Path
@@ -33,6 +34,41 @@ def git_commit(directory: str | Path) -> str | None:
     except (OSError, subprocess.SubprocessError):
         return None
     return out.stdout.strip() or None
+
+
+REPOSITORY = Path(__file__).resolve().parents[2]
+FRAMEWORK = Path("docs/study/FRAMEWORK.md")
+CRITERIA = Path("python/perunit_study/config/criteria.json")
+
+
+def _git(root: Path, *args: str) -> str | None:
+    try:
+        out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() or None
+
+
+def basis(root: str | Path = REPOSITORY) -> dict[str, Any]:
+    """The documents a result rests on: the framework text and the criteria file, each with its version and commit.
+
+    ``commit`` is the last commit that changed the file, ``repository_commit``
+    the commit of the checkout the code ran from, and ``modified`` the files
+    of the study layer that differ from it (none for a result made from a
+    commit). Outside a checkout the commits are ``None``.
+    """
+    root = Path(root)
+    found: dict[str, Any] = {"repository_commit": _git(root, "rev-parse", "HEAD")}
+    changed = _git(root, "status", "--porcelain", "--", "python/perunit_study", str(FRAMEWORK))
+    found["modified"] = sorted(line.split(maxsplit=1)[1] for line in changed.splitlines()) if changed else []
+    for name, path in (("framework", FRAMEWORK), ("criteria", CRITERIA)):
+        entry: dict[str, Any] = {"path": path.as_posix(), "version": None, "sha256": None, "commit": None}
+        if (root / path).is_file():
+            text = (root / path).read_text(encoding="utf-8")
+            match = re.search(r"版本 (v[0-9.]+)" if name == "framework" else r'"version": "([^"]+)"', text)
+            entry.update({"version": match.group(1) if match else None, "sha256": sha256(root / path), "commit": _git(root, "log", "-1", "--format=%H", "--", str(path))})
+        found[name] = entry
+    return found
 
 
 def versions(packages: Iterable[str] = ("perunit", "pandapower", "numpy", "pandas")) -> dict[str, str]:

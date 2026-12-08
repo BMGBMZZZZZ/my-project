@@ -34,7 +34,9 @@ _REQUIRED = {
     "capacitor_step": ("enabled", "applies_when", "state", "frozen", "recorded_levels_kv", "max_abs_dv_pu", "grid_connected_correction", "grid_short_circuit_power"),
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
     "converter_short_circuit": ("current_multiple_pu", "contribution_factor"),
-    "sensitivity": ("converter_contribution_factors",),
+    "sensitivity": ("converter_contribution_factors", "cases"),
+    "droop": ("enabled", "rated_frequency_hz", "droop_percent", "participants", "setpoint", "p_limits", "single_source_island", "network_frequency_dependence", "tolerance_mw", "max_iterations", "flag_abs_df_hz"),
+    "voltage_stability": ("method", "load_growth", "sources", "controls", "max_factor", "resolution", "retry_init", "retry_max_iteration", "scope", "report_lowest"),
     "cover": ("switch_count", "margin", "retained_source_capacity", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
 
@@ -70,6 +72,16 @@ _SUPPORTED = {
     ("cover", "island_mode_when_grid_available"): {"allowed", "excluded"},
     ("cover", "base_mode"): {"single", "per_grid_state"},
     ("cover", "bus_fault_class"): {"with_grid_only", "any_grid_state"},
+    ("droop", "participants"): {"bess_in_service_and_running_generators"},
+    ("droop", "setpoint"): {"section_dispatch"},
+    ("droop", "single_source_island"): {"no_limit_same_as_balancing_node"},
+    ("droop", "network_frequency_dependence"): {"none"},
+    ("voltage_stability", "method"): {"bisection_on_load_factor"},
+    ("voltage_stability", "load_growth"): {"all_loads_same_factor_constant_power_factor"},
+    ("voltage_stability", "sources"): {"as_in_the_case"},
+    ("voltage_stability", "controls"): {"frozen_at_base_state"},
+    ("voltage_stability", "retry_init"): {"continuation", "none"},
+    ("voltage_stability", "scope"): {"best_topology_x_cover_modes_x_all_scenarios"},
 }
 
 
@@ -137,6 +149,19 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
             raise ConfigError(f"a converter contribution factor is a number in (0, 1], not {factor!r}")
     if len(factors) == 1 or len(set(factors[1:])) != len(factors) - 1:
         raise ConfigError("sensitivity.converter_contribution_factors needs at least one factor and no factor twice")
+    rule = cfg["droop"]
+    values = [rule["droop_percent"].get("default"), *rule["droop_percent"].get("by_source", {}).values()]
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0.0 < v <= 100.0 for v in values):
+        raise ConfigError("droop.droop_percent needs a default and, by source, droops in percent between 0 and 100")
+    if set(rule["p_limits"]) != {"bess", "generator"} or rule["p_limits"]["bess"] != "plus_minus_sn" or rule["p_limits"]["generator"] != "zero_to_sn_cos_phi":
+        raise ConfigError("droop.p_limits: only bess 'plus_minus_sn' and generator 'zero_to_sn_cos_phi' are implemented in this stage")
+    if not isinstance(rule["enabled"], bool) or float(rule["tolerance_mw"]) <= 0.0 or int(rule["max_iterations"]) < 1:
+        raise ConfigError("droop needs enabled true or false, a tolerance above 0 and at least one iteration")
+    margin = cfg["voltage_stability"]
+    if not float(margin["max_factor"]) > 1.0 or not 0.0 < float(margin["resolution"]) < float(margin["max_factor"]) - 1.0:
+        raise ConfigError("voltage_stability needs max_factor above 1 and a resolution between 0 and max_factor - 1")
+    if int(margin["report_lowest"]) < 1 or int(margin["retry_max_iteration"]) < 1:
+        raise ConfigError("voltage_stability needs report_lowest and retry_max_iteration of at least 1")
     if "10" not in cfg["voltage"].get("motor_start", {}):
         raise ConfigError("configuration lacks voltage.motor_start for 10 kV")
     for tier in ("normal", "post_contingency"):

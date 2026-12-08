@@ -30,6 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
+from . import droop
 from .kernel import Kernel, value
 from .model import NetworkModel
 from .state import State
@@ -53,6 +54,7 @@ class Result:
     power_flows: int = 0  # power flows this solve took
     regulation: list[dict[str, Any]] = field(default_factory=list)  # bus-voltage regulation by storage converters, one entry per group
     regulator_pq: dict[str, tuple[float, float]] = field(default_factory=dict)  # what is left at the stand-in sources: (MW, Mvar)
+    droop: list[dict[str, Any]] = field(default_factory=list)  # with droop.enabled: one entry per island off grid (frequency deviation, shares)
 
 
 @dataclass
@@ -89,23 +91,101 @@ def solve(
     """
     topology = analyse(network, state.switches, dispatch_mw, contingency, config)
     state_out = State(dict(state.taps), dict(state.capacitors), dict(topology.switches), dict(state.converter_q))
+    if not config["droop"]["enabled"]:
+        return _once(network, topology, state, dispatch_mw, config, kernel, motor_start, {}), state_out
+    return _with_droop(network, topology, state, dispatch_mw, config, kernel, motor_start), state_out
+
+
+def _once(network: NetworkModel, topology: Topology, state: State, dispatch_mw: Mapping[str, float], config: Mapping[str, Any], kernel: Kernel, motor_start: str | None, source_p: Mapping[str, float]) -> Result:
+    """One solve with a balancing source per island; ``source_p`` replaces the active set-points of the sources it names."""
     result = Result(topology, solved=False, converged=False)
     groups = regulation_groups(network, topology, config)
-    scenario = _scenario(network, topology, state, dispatch_mw, config, result, motor_start, groups)
+    scenario = _scenario(network, topology, state, dispatch_mw, config, result, motor_start, groups, source_p)
     result.scenario = scenario
     if topology.violations or not any(i.energized for i in topology.islands):
-        return result, state_out
+        return result
 
     result.solved = True
     if groups:
         _regulate(network, topology, scenario, groups, result, config, kernel)
-        return result, state_out
+        return result
     net = kernel.realise(network.data, scenario, topology.out_of_service)
     result.power_flows = 1
     result.converged = kernel.run_power_flow(net, enforce_q_lims=bool(scenario["q_limits"]), **config["solve"]["power_flow"])
     if result.converged:
         _read(net, network, topology, scenario, result)
-    return result, state_out
+    return result
+
+
+def droop_islands(network: NetworkModel, topology: Topology, scenario: Mapping[str, Any], dispatch_mw: Mapping[str, float], config: Mapping[str, Any]) -> list[tuple[str, list[droop.Unit]]]:
+    """The islands off grid with the sources on droop in each: (balancing source of the power flow, units).
+
+    On droop are the storage converters in service in the island and its
+    generators that run (``droop.participants``); the set-point of each is
+    its active power in the section.
+    """
+    found = []
+    for island in topology.islands:
+        if not island.reference or island.reference[0] == "grid":
+            continue
+        units = [
+            droop.unit(eq.id, eq.kind, network.items[eq.id], float(dispatch_mw.get(eq.id, 0.0)), config)
+            for eq in network.of_kind("bess", "generator")
+            if eq.bus in island.buses and scenario["sources"][eq.id]["mode"] != "off"
+        ]
+        found.append((island.reference[1], units))
+    return found
+
+
+def _with_droop(network: NetworkModel, topology: Topology, state: State, dispatch_mw: Mapping[str, float], config: Mapping[str, Any], kernel: Kernel, motor_start: str | None) -> Result:
+    """Solve with the sources of every island off grid sharing the active power by their droops (:mod:`perunit_study.droop`).
+
+    The first solve is the one with a balancing source. An island with one
+    source on droop is done with it. In the others the sum the sources feed
+    in is split along the droops, the shares of all but the balancing
+    source become set-points and the case is solved again, until every
+    source carries its share within ``droop.tolerance_mw``.
+    """
+    rule = config["droop"]
+    tolerance, rounds = float(rule["tolerance_mw"]), int(rule["max_iterations"])
+    result = _once(network, topology, state, dispatch_mw, config, kernel, motor_start, {})
+    islands = droop_islands(network, topology, result.scenario, dispatch_mw, config)
+    shares: dict[str, droop.Shares] = {}
+    at_rest = True
+    if result.converged:
+        for done in range(rounds + 1):
+            worst = 0.0
+            for reference, units in islands:
+                if len(units) < 2:
+                    continue
+                found = droop.share(sum(result.source_pq[u.id][0] for u in units), units)
+                shares[reference] = found
+                worst = max([worst] + [abs(result.source_pq[u.id][0] - found.p_mw[u.id]) for u in units if found.feasible or u.id != reference])
+            if worst <= tolerance:
+                break
+            if done == rounds:
+                at_rest = False
+                break
+            source_p = {u: p for reference, found in shares.items() for u, p in found.p_mw.items() if u != reference}
+            flows = result.power_flows
+            result = _once(network, topology, state, dispatch_mw, config, kernel, motor_start, source_p)
+            result.power_flows += flows
+            if not result.converged:
+                break
+    for reference, units in islands:
+        entry: dict[str, Any] = {"reference": reference, "units": [u.id for u in units], "p0_mw": {u.id: u.p0_mw for u in units}, "single": len(units) < 2}
+        if result.converged:
+            p = {u.id: result.source_pq[u.id][0] for u in units}
+            if len(units) < 2:
+                x, limited, feasible = (droop.single(units[0], p[units[0].id]) if units else None), [], True
+            else:
+                found = shares[reference]
+                x, limited, feasible = found.x, list(found.at_limit), found.feasible
+            entry.update({"p_mw": p, "df_hz": droop.deviation_hz(x, config), "at_limit": limited, "feasible": feasible, "at_rest": at_rest})
+        result.droop.append(entry)
+    if not at_rest:
+        result.converged = False  # the shares did not come to rest: no state to judge
+    return result
 
 
 def regulation_groups(network: NetworkModel, topology: Topology, config: Mapping[str, Any]) -> list[Group]:
@@ -234,7 +314,7 @@ def _regulate(network: NetworkModel, topology: Topology, scenario: dict[str, Any
     result.converged = False  # the regulation did not come to rest: no state to judge
 
 
-def _scenario(network: NetworkModel, topology: Topology, state: State, dispatch_mw: Mapping[str, float], config: Mapping[str, Any], result: Result, motor_start: str | None = None, groups: Sequence[Group] = ()) -> dict[str, Any]:
+def _scenario(network: NetworkModel, topology: Topology, state: State, dispatch_mw: Mapping[str, float], config: Mapping[str, Any], result: Result, motor_start: str | None = None, groups: Sequence[Group] = (), source_p: Mapping[str, float] | None = None) -> dict[str, Any]:
     """The kernel's scenario for a topology: who is connected, and with what."""
     switches = topology.switches
     served = result.served
@@ -248,8 +328,9 @@ def _scenario(network: NetworkModel, topology: Topology, state: State, dispatch_
     references = {i.reference[1] for i in topology.islands if i.reference and i.reference[0] != "grid"}
     regulating = {m: g for g in groups for m in g.members}
     sources: dict[str, dict[str, Any]] = {}
+    source_p = source_p or {}  # active set-points that replace those of the dispatch (droop shares)
     for eq in network.of_kind("generator", "bess", "pv"):
-        p = float(dispatch_mw.get(eq.id, 0.0))
+        p = float(source_p.get(eq.id, dispatch_mw.get(eq.id, 0.0)))
         vm = float(network.items[eq.id]["vm_pu_source"])
         if not live(eq.id):
             sources[eq.id] = {"mode": "off"}
@@ -265,7 +346,7 @@ def _scenario(network: NetworkModel, topology: Topology, state: State, dispatch_
         elif eq.kind == "bess" and state.converter_q.get(eq.id) and topology.island_of(eq.bus).reference[0] == "grid":
             # grid connected, asked for reactive power by the controller (controls.grid_bess); it may carry no active power
             sources[eq.id] = {"mode": "pq", "p_mw": p, "q_mvar": float(state.converter_q[eq.id])}
-        elif p == 0.0:
+        elif p == 0.0 and eq.id not in source_p:
             sources[eq.id] = {"mode": "off"}
         elif eq.kind == "generator":
             sources[eq.id] = {"mode": "pv", "p_mw": p, "vm_pu": vm}  # config: non_slack_generator

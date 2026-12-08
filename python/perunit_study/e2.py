@@ -24,7 +24,7 @@ from . import config as config_module
 from . import criteria, provenance
 from .inputs import (
     SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, Mode, Scenario, Section, dispatch_matches,
-    read_availability, read_events, read_json, read_modes, read_sections, scenarios,
+    read_availability, read_events, read_json, read_modes, read_network, read_sections, scenarios,
 )
 from .kernel import BUILDER_RELATIVE, Kernel
 from .matrix import Cell, Matrix, cell_from_verdicts
@@ -125,9 +125,45 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
                     f"{s['capacitor']}:{s['direction']}:{fmt(s.get('dv_own_bus_pu'))}:{fmt(s.get('dv_max_pu'))}@{s.get('dv_max_bus', '')}" if s["converged"] else f"{s['capacitor']}:{s['direction']}:no solution"
                     for s in effect["steps"]),
             })
+        if config["droop"]["enabled"]:
+            record.update(droop_record(result, scenario.section.dispatch_mw, config))
         return cell_from_verdicts(verdicts, config["binding_order"], record)
 
     return judge
+
+
+def droop_record(result: Any, dispatch_mw: Mapping[str, float], config: Mapping[str, Any]) -> dict[str, Any]:
+    """What the droop power flow leaves of a cell (framework 5.2): recorded, not judged.
+
+    One entry per island off grid, in the order of their balancing sources,
+    joined by ``;``: the steady-state frequency deviation in Hz and the
+    active power of every source on droop. ``droop_flag`` names the islands
+    whose deviation is beyond ``droop.flag_abs_df_hz`` or that have no
+    frequency within the limits of their sources. ``droop_balance_mw`` is
+    what the sources and grids feed in less the demand served and the
+    losses, which is zero up to the tolerance of the solve.
+    """
+    limit = float(config["droop"]["flag_abs_df_hz"])
+    solved = [d for d in result.droop if "p_mw" in d]
+    flags = [f"{d['reference']}:{'no frequency within the limits' if d['df_hz'] is None else 'beyond the band'}" for d in solved if d["df_hz"] is None or abs(d["df_hz"]) > limit]
+    deviations = [abs(d["df_hz"]) for d in solved if d["df_hz"] is not None]
+    shared = [abs(d["df_hz"]) for d in solved if d["df_hz"] is not None and not d["single"]]
+    balance = None
+    if result.converged:
+        demand = -sum(float(dispatch_mw.get(k, 0.0)) for k, on in result.served.items() if on)
+        balance = sum(p for p, _ in result.source_pq.values()) + sum(p for p, _ in result.grid_pq.values()) - demand - result.loss_mw
+    return {
+        "droop_islands": len(solved),
+        "droop_islands_sharing": sum(not d["single"] for d in solved),  # with two or more sources on droop
+        "droop_df_hz": ";".join(f"{d['reference']}:" + ("" if d["df_hz"] is None else f"{d['df_hz']:+.6f}") for d in solved),
+        "droop_abs_df_max_hz": max(deviations, default=None),
+        "droop_abs_df_max_sharing_hz": max(shared, default=None),  # over the islands with two or more sources on droop
+        "droop_p_mw": ";".join(",".join(f"{u}={d['p_mw'][u]:.6f}" for u in d["units"]) for d in solved),
+        "droop_p0_mw": ";".join(",".join(f"{u}={d['p0_mw'][u]:.6f}" for u in d["units"]) for d in solved),
+        "droop_at_limit": ";".join(",".join(d["at_limit"]) for d in solved),
+        "droop_flag": ";".join(flags),
+        "droop_balance_mw": balance,
+    }
 
 
 def build_matrix(
@@ -137,7 +173,7 @@ def build_matrix(
 ) -> Matrix[Scenario, Mode]:
     """The survival matrix of one topology, not yet evaluated."""
     base = Path(cases_root) / TOPOLOGY_DIR
-    network = NetworkModel(read_json(base / topology / "network.json"), config)
+    network = NetworkModel(read_network(base / topology / "network.json", config), config)
     modes = read_modes(base / topology / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
     events = read_events(base / topology / "n1.csv")
     availability = read_availability(base / "grid_availability.json")

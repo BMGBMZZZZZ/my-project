@@ -12,9 +12,6 @@ from typing import Any, Protocol
 from .state import State
 
 PLANNED = {
-    "sensitivity_rerun": ("E5", "re-run per assumption (framework 11)"),
-    "droop_power_flow": ("E6", "droop power flow off grid (framework 6.1)"),
-    "voltage_stability_margin": ("E6", "static voltage stability margin (framework 5.2)"),
     "sequence_networks": ("K1", "positive, negative and zero sequence matrices (framework 9.2)"),
     "asymmetric_short_circuit": ("K2", "line-to-earth and line-to-line faults (framework 7.3)"),
     "converter_current_source": ("K4", "current-limited converters, iteration off grid (framework 7.2)"),
@@ -36,8 +33,8 @@ class Controller(Protocol):
 
     ``step`` returns the state to solve next, or ``None`` once it has nothing
     to change. The loops of :mod:`perunit_study.control` (capacitors, tap
-    changers) are of this kind; a further one, a droop power flow for
-    instance, takes the same place.
+    changers) are of this kind. (The droop power flow of E6 is not one: it
+    shares active power inside the solve, :mod:`perunit_study.droop`.)
     """
 
     def step(self, result: Any, state: State) -> State | None: ...
@@ -52,9 +49,6 @@ def _planned(name: str):
     return entry
 
 
-sensitivity_rerun = _planned("sensitivity_rerun")
-droop_power_flow = _planned("droop_power_flow")
-voltage_stability_margin = _planned("voltage_stability_margin")
 sequence_networks = _planned("sequence_networks")
 asymmetric_short_circuit = _planned("asymmetric_short_circuit")
 converter_current_source = _planned("converter_current_source")
