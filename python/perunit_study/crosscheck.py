@@ -41,14 +41,18 @@ def _rows(path: Path, key: Sequence[str]) -> dict[tuple, dict[str, str]]:
         return {tuple(row[k] for k in key): row for row in csv.DictReader(stream)}
 
 
-def compare_tables(ours: Path, theirs: Path, key: Sequence[str], *, state: Sequence[str] = ()) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def compare_tables(ours: Path, theirs: Path, key: Sequence[str], *, state: Sequence[str] = (), part: bool = False) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """Two tables of the same layout: per column the rows that differ and the largest difference; and the differing entries.
 
     Numbers within :data:`TOLERANCE` are the same. A column whose name
     ends in ``detail`` is text made of numbers that are compared in their
-    own columns; it is counted and not listed.
+    own columns; it is counted and not listed. With ``part`` the second
+    table may hold some of the rows of the first only, and those are
+    compared.
     """
     a, b = _rows(ours, key), _rows(theirs, key)
+    if part and b.keys() <= a.keys():
+        a = {where: a[where] for where in b}
     if a.keys() != b.keys():
         raise RuntimeError(f"{ours.name}: the two runs do not have the same rows")
     columns: dict[str, dict[str, Any]] = {}
@@ -105,11 +109,12 @@ def run(
             scan_matrix, _ = e3.short_circuit_scan(t, cases_root, config)
             e2.write(controlled, out / t, config)
             sc.write(scan_matrix, out / t / "ik_max.csv")
-            cells, listed = compare_tables(e3_directory / t / "cells.csv", out / t / "cells.csv", ("scenario", "mode"), state=STATE)
+            cells, listed = compare_tables(e3_directory / t / "cells.csv", out / t / "cells.csv", ("scenario", "mode"), state=STATE, part=sections is not None)
             scan, listed_scan = compare_tables(e3_directory / t / "ik_max.csv", out / t / "ik_max.csv", _scan_key(e3_directory / t / "ik_max.csv"))
             differences += [{"topology": t, "table": "cells", "scenario": r["scenario"], "mode": r["mode"], **{k: r[k] for k in ("column", "perunit", "other", "abs_difference")}} for r in listed]
             differences += [{"topology": t, "table": "ik_max", "scenario": " ".join(str(v) for k, v in r.items() if k not in ("column", "perunit", "other", "abs_difference")), "mode": "", **{k: r[k] for k in ("column", "perunit", "other", "abs_difference")}} for r in listed_scan]
             per_topology[t] = {
+                # of a part of the sections the file is another one; the verdicts are compared in cells.csv either way
                 "matrix_is_the_same_file": (out / t / "matrix.csv").read_bytes() == (e3_directory / t / "matrix.csv").read_bytes(),
                 "cells": cells, "ik_max": scan,
                 "cells_solved": len({id(c) for c in controlled.cells.values()}),
