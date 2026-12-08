@@ -1,5 +1,5 @@
 {
-  "version": "1.3-E4c",
+  "version": "1.5",
   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.3 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
   "voltage": {
     "basis": "框架正文 5.1、5.3",
@@ -60,7 +60,9 @@
       "grid": "s_sc_max_mva"
     },
     "converter_only_island": "not_evaluated_needs_k4",
-    "generator_vn_kv": 10.5
+    "generator_vn_kv": 10.5,
+    "generator_xdss_pu": 0.18,
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）；network.json 中为 0.15，输入文件不改。r 的标幺值不变。\"network\" 即按输入文件"
   },
   "supply": {
     "critical_loads": [
@@ -214,7 +216,29 @@
       "bess": 0.3,
       "pv": 0.9
     },
-    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数"
+    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数",
+    "contribution_factor": 1.0,
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）"
+  },
+  "sensitivity": {
+    "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "converter_contribution_factors": [
+      1.0,
+      0.9,
+      0.8,
+      0.7
+    ]
+  },
+  "capacitor_step_record": {
+    "basis": "框架正文 5.2（v1.5）：电容器单组投切引起的电压变化量，只记录不判定；口径 2026-12-08 确认",
+    "enabled": true,
+    "applies_when": "always",
+    "state": "after_controls",
+    "frozen": "taps_and_other_capacitors",
+    "recorded_levels_kv": [
+      35,
+      10
+    ]
   },
   "controls": {
     "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",

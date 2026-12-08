@@ -23,7 +23,7 @@ def test_the_stored_matrix_is_read_back_whole(small):
     e3_out, _, _ = small
     stored = e4.Stored(e3_out / "T1" / "matrix.csv")
     assert len(stored.scenarios) == 88 and stored.modes == [f"T1-M0{i}" for i in range(1, 7)]
-    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 224
+    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 256
     assert stored.binding[("S001|BOTH|NONE", "T1-M04")] == "short_circuit"
     assert stored.margins[("S001|BOTH|NONE", "T1-M01")] > 0
 
@@ -56,6 +56,8 @@ def test_files_of_the_two_deliverables(small):
     assert [(r["order"], r["mode"], r["reason"]) for r in none] == [("首选", "T1-M03", "基准方式")]
     switching = read("switching.csv")
     assert {(r["from"], r["to"]): r["sequence"] for r in switching} == {("T1-M01", "T1-M03"): "分 SW_PCC_MINE_35", ("T1-M03", "T1-M01"): "合 SW_PCC_MINE_35"}
+    for name in ("criteria_table.csv", "switching.csv"):  # per topology too; for the first one they are the same files
+        assert (out / "T1" / name).read_bytes() == (out / name).read_bytes()
     uncovered = read("T1/uncovered.csv")
     assert uncovered == []
     assert [r["mode"] for r in read("T1/cover.csv")] == ["T1-M01", "T1-M03"]

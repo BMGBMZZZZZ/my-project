@@ -329,6 +329,9 @@ def run(
         for t in topologies:
             (out / t).mkdir(exist_ok=True)
             _write_rows(out / t / "uncovered.csv", results[t]["uncovered"])
+            # the table and the sequences of every topology, not of the first one alone: places can be shared
+            _write_rows(out / t / "criteria_table.csv", criteria_table(t, stored[t], results[t], cases_root, config))
+            _write_rows(out / t / "switching.csv", switching(results[t], config))
             _write_rows(out / t / "cover.csv", [{**{k: v for k, v in m.items() if k != "switches"}, **m["switches"]} for m in results[t]["modes"]])
             if t in motors:
                 write_motor(motors[t][0], out / t / "motor_start.csv")

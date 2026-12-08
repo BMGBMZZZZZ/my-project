@@ -106,6 +106,67 @@ def control_statistics(controlled: Matrix[Scenario, Mode]) -> dict[str, Any]:
     }
 
 
+def capacitor_steps(controlled: Matrix[Scenario, Mode]) -> list[dict[str, Any]]:
+    """Every recorded capacitor step of every cell (framework 5.2): the change at the group's own bus and the largest anywhere."""
+    out = []
+    for s in controlled.rows:
+        for m in controlled.columns:
+            cell = controlled.cell(s, m)
+            if cell is None or not cell.record.get("cap_steps"):
+                continue
+            for text in cell.record["cap_steps"].split(";"):
+                capacitor, direction, *rest = text.split(":")
+                if rest == ["no solution"]:
+                    out.append({"scenario": s.id, "mode": m.id, "pcc": m.pcc, "capacitor": capacitor, "direction": direction, "own": None, "any": None, "bus": ""})
+                    continue
+                own, largest = rest
+                value, _, bus = largest.partition("@")
+                out.append({"scenario": s.id, "mode": m.id, "pcc": m.pcc, "capacitor": capacitor, "direction": direction,
+                            "own": float(own) if own else None, "any": float(value) if value else None, "bus": bus})
+    return out
+
+
+def capacitor_step_statistics(steps: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """The largest voltage change of one capacitor step, grid connected and off grid. Recorded, not judged."""
+    def part(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+        solved = [r for r in rows if r["any"] is not None]
+        own = [r for r in solved if r["own"] is not None]
+        worst = max(solved, key=lambda r: abs(r["any"]), default=None)
+        worst_own = max(own, key=lambda r: abs(r["own"]), default=None)
+        ranked = sorted(abs(r["own"]) for r in own)
+        return {
+            "steps": len(rows), "without_solution": len(rows) - len(solved),
+            "largest_change_pu": None if worst is None else worst["any"],
+            "largest_change_at": "" if worst is None else f"{worst['scenario']} {worst['mode']} {worst['capacitor']}:{worst['direction']}@{worst['bus']}",
+            "largest_change_at_own_bus_pu": None if worst_own is None else worst_own["own"],
+            "largest_change_at_own_bus_at": "" if worst_own is None else f"{worst_own['scenario']} {worst_own['mode']} {worst_own['capacitor']}:{worst_own['direction']}",
+            "median_abs_change_at_own_bus_pu": ranked[len(ranked) // 2] if ranked else None,
+        }
+
+    return {"grid_connected": part([r for r in steps if r["pcc"] != "ISLAND"]), "island": part([r for r in steps if r["pcc"] == "ISLAND"]),
+            "power_flows": len(steps)}
+
+
+def write_capacitor_steps(steps: Sequence[Mapping[str, Any]], path: str | Path) -> None:
+    """One row per mode, capacitor group and direction: how many cells, and the largest changes with where they occur."""
+    groups: dict[tuple[str, str, str, str], list[Mapping[str, Any]]] = {}
+    for r in steps:
+        groups.setdefault((r["mode"], r["pcc"], r["capacitor"], r["direction"]), []).append(r)
+    with open(path, "w", encoding="utf-8", newline="") as stream:
+        out = csv.writer(stream, lineterminator="\n")
+        out.writerow(["mode", "pcc", "capacitor", "direction", "cells", "without_solution", "dv_own_bus_max_pu", "dv_own_bus_max_scenario",
+                      "dv_own_bus_median_abs_pu", "dv_max_pu", "dv_max_bus", "dv_max_scenario"])
+        for (mode, pcc, capacitor, direction), rows in groups.items():
+            solved = [r for r in rows if r["any"] is not None]
+            own = [r for r in solved if r["own"] is not None]
+            a = max(own, key=lambda r: abs(r["own"]), default=None)
+            b = max(solved, key=lambda r: abs(r["any"]), default=None)
+            ranked = sorted(abs(r["own"]) for r in own)
+            out.writerow([mode, pcc, capacitor, direction, len(rows), len(rows) - len(solved),
+                          "" if a is None else f"{a['own']:+.6f}", "" if a is None else a["scenario"], f"{ranked[len(ranked) // 2]:.6f}" if ranked else "",
+                          "" if b is None else f"{b['any']:+.6f}", "" if b is None else b["bus"], "" if b is None else b["scenario"]])
+
+
 def short_circuit_statistics(matrix: Matrix) -> dict[str, Any]:
     cells = list(matrix.cells.values())
     levels = sorted(k for k in (cells[0].record if cells else {}) if k.startswith("ik_max_"))
@@ -146,18 +207,21 @@ def run(
     for topology in topologies:
         controlled, baseline = evaluate(topology, cases_root, sections_root, config, sections=sections, processes=processes)
         scan_matrix, _ = short_circuit_scan(topology, cases_root, config)
+        steps = capacitor_steps(controlled)
         results[topology] = {
             **e2.summarise(controlled, config),
             "baseline_without_controls": {k: v for k, v in e2.summarise(baseline, config_module.without_controls(dict(config))).items() if k in ("cells_passed", "scenarios_covered", "failed_cells_by_binding_criterion", "coverage_by_class")},
             "control_effect": compare(controlled, baseline),
             "control": control_statistics(controlled),
             "short_circuit_scan": short_circuit_statistics(scan_matrix),
+            "capacitor_step": capacitor_step_statistics(steps),
         }
         if out is not None:
             directory = Path(out) / topology
             e2.write(controlled, directory, config)
             sc.write(scan_matrix, directory / "ik_max.csv")
             write_comparison(controlled, baseline, directory / "control_effect.csv")
+            write_capacitor_steps(steps, directory / "capacitor_step.csv")
     case_files, section_files = e2.input_files(cases_root, sections_root, topologies)
     summary = {
         "study": "E3 survival matrix with controls, Ik max scan",

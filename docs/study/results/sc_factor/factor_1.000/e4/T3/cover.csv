@@ -1,0 +1,5 @@
+mode,pcc,legal_before_contingency,base_of,switches_from_base_with_grid,switches_from_base_without_grid,scenarios_covered,SW_PCC_MINE_35,SW_PCC_NEW_35,SW_TIE_LOAD_10,SW_TIE_LOAD_35
+T3-M07,MINE,True,有外网,0,1,588,1,0,0,1
+T3-M09,ISLAND,True,无外网,1,0,1824,0,0,0,1
+T3-M08,NEW,True,,2,1,420,0,1,0,1
+T3-M12,ISLAND,True,,2,1,1760,0,0,1,1

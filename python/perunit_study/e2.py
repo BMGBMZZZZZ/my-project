@@ -29,7 +29,7 @@ from .inputs import (
 from .kernel import BUILDER_RELATIVE, Kernel
 from .matrix import Cell, Matrix, cell_from_verdicts
 from .model import NetworkModel
-from .control import solve_with_controls
+from .control import capacitor_step_effect, solve_with_controls
 
 MISMATCH = "事故后未再调度"
 MATCH = "匹配"
@@ -96,6 +96,20 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
                 "control_notes": ";".join(log.notes),
                 "pcc_power_factor": None if p is None or (p == 0.0 and q == 0.0) else abs(p) / (p * p + q * q) ** 0.5,
                 "ik_max_ka": None if found is None else max(found.ik_ka.values(), default=None),
+            })
+            # framework 5.2: what switching one capacitor group does to the voltages; recorded, not judged
+            effect = capacitor_step_effect(network, state, state_out, result, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel)
+            fmt = lambda x: "" if x is None else f"{x:+.6f}"  # noqa: E731
+            record.update({
+                "cap_step_dv_max_pu": None if effect is None else effect["dv_max_pu"],
+                "cap_step_dv_max_step": "" if effect is None else effect["dv_max_step"],
+                "cap_step_dv_own_bus_max_pu": None if effect is None else effect["dv_own_bus_max_pu"],
+                "cap_step_dv_own_bus_max_step": "" if effect is None else effect["dv_own_bus_max_step"],
+                "cap_step_solves": 0 if effect is None else effect["solves"],
+                "cap_step_not_converged": 0 if effect is None else effect["not_converged"],
+                "cap_steps": "" if effect is None else ";".join(
+                    f"{s['capacitor']}:{s['direction']}:{fmt(s.get('dv_own_bus_pu'))}:{fmt(s.get('dv_max_pu'))}@{s.get('dv_max_bus', '')}" if s["converged"] else f"{s['capacitor']}:{s['direction']}:no solution"
+                    for s in effect["steps"]),
             })
         return cell_from_verdicts(verdicts, config["binding_order"], record)
 

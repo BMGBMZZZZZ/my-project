@@ -1,6 +1,6 @@
 {
  "config": {
-  "sha256": "92dca2631fe5e6c3119d3adb2bed9a61f30e3f286e56d1ece56093995b7cef42",
+  "sha256": "647c22962255a24efc73993ad2c46efc4212bcc2b31aa9e220f2afb91ea1bddb",
   "values": {
    "binding_order": [
     "interlock",
@@ -15,6 +15,17 @@
     "island": "enumerate_min_abs_bess_q",
     "island_no_feasible_combination": "largest_voltage_margin"
    },
+   "capacitor_step_record": {
+    "applies_when": "always",
+    "basis": "框架正文 5.2（v1.5）：电容器单组投切引起的电压变化量，只记录不判定；口径 2026-12-08 确认",
+    "enabled": true,
+    "frozen": "taps_and_other_capacitors",
+    "recorded_levels_kv": [
+     35,
+     10
+    ],
+    "state": "after_controls"
+   },
    "controls": {
     "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
     "enabled": true,
@@ -22,6 +33,8 @@
     "max_rounds": 10
    },
    "converter_short_circuit": {
+    "contribution_factor": 1.0,
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）",
     "current_multiple_pu": "network_sc_reference",
     "duration_s": 0.2,
     "include_in_min_current": true,
@@ -107,11 +120,22 @@
     ],
     "mode_columns": "all_combinations"
    },
+   "sensitivity": {
+    "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "converter_contribution_factors": [
+     1.0,
+     0.9,
+     0.8,
+     0.7
+    ]
+   },
    "short_circuit": {
     "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
     "case": "max",
     "converter_only_island": "not_evaluated_needs_k4",
     "generator_vn_kv": 10.5,
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）；network.json 中为 0.15，输入文件不改。r 的标幺值不变。\"network\" 即按输入文件",
+    "generator_xdss_pu": 0.18,
     "ik_max_ka": {
      "10": 31.5,
      "35": 31.5
@@ -208,7 +232,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.3-E4c",
+   "version": "1.5",
    "voltage": {
     "basis": "框架正文 5.1、5.3",
     "judged_levels_kv": [

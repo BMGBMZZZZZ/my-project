@@ -30,8 +30,11 @@ _REQUIRED = {
     "pcc_power_factor_min": ("value", "allow_reverse_reactive_power"),
     "tap_control": ("transformers", "side", "steps_each_side", "step_percent", "target_vm_pu", "deadband_pu", "parallel", "block_when_10kv_formed_by_generator"),
     "capacitor_control": ("grid_connected", "grid_connected_order", "island", "island_no_feasible_combination"),
-    "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island", "generator_vn_kv"),
+    "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island", "generator_vn_kv", "generator_xdss_pu"),
+    "capacitor_step_record": ("enabled", "applies_when", "state", "frozen", "recorded_levels_kv"),
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
+    "converter_short_circuit": ("current_multiple_pu", "contribution_factor"),
+    "sensitivity": ("converter_contribution_factors",),
     "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class"),
 }
 
@@ -50,6 +53,9 @@ _SUPPORTED = {
     ("capacitor_control", "island"): {"enumerate_min_abs_bess_q", "none"},
     ("capacitor_control", "island_no_feasible_combination"): {"largest_voltage_margin"},
     ("short_circuit", "case"): {"max"},
+    ("capacitor_step_record", "applies_when"): {"always", "island"},
+    ("capacitor_step_record", "state"): {"after_controls"},
+    ("capacitor_step_record", "frozen"): {"taps_and_other_capacitors"},
     ("short_circuit", "converter_only_island"): {"not_evaluated_needs_k4"},
     ("motor_start", "over_limit"): {"needs_transient_review"},
     ("cover", "switch_count"): {"sum_of_differences_to_mode_1"},
@@ -85,6 +91,16 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
             raise ConfigError(
                 f"{section}.{key} = {cfg[section][key]!r} is not implemented in this stage; supported: {sorted(allowed, key=str)}"
             )
+    xdss = cfg["short_circuit"]["generator_xdss_pu"]
+    if xdss != "network" and (isinstance(xdss, bool) or not isinstance(xdss, (int, float)) or not 0.0 < xdss < 1.0):
+        raise ConfigError(f"short_circuit.generator_xdss_pu is \"network\" or a reactance in per unit between 0 and 1, not {xdss!r}")
+    factors = [cfg["converter_short_circuit"]["contribution_factor"], *cfg["sensitivity"]["converter_contribution_factors"]]
+    for factor in factors:
+        # a sensitivity parameter on the arithmetic sum, which is an upper bound: it can only take the contribution down
+        if isinstance(factor, bool) or not isinstance(factor, (int, float)) or not 0.0 < factor <= 1.0:
+            raise ConfigError(f"a converter contribution factor is a number in (0, 1], not {factor!r}")
+    if len(factors) == 1 or len(set(factors[1:])) != len(factors) - 1:
+        raise ConfigError("sensitivity.converter_contribution_factors needs at least one factor and no factor twice")
     if "10" not in cfg["voltage"].get("motor_start", {}):
         raise ConfigError("configuration lacks voltage.motor_start for 10 kV")
     for tier in ("normal", "post_contingency"):

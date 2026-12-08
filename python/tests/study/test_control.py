@@ -7,9 +7,10 @@ import math
 import pytest
 
 import mini
-from perunit_study.control import pcc_reactive_limit, solve_with_controls, tap_groups
+from perunit_study.control import capacitor_step_effect, pcc_reactive_limit, solve_with_controls, tap_groups
 from perunit_study.model import NetworkModel
 from perunit_study.solve import solve
+from perunit_study.state import State
 from perunit_study.topology import Contingency
 
 ONE_SIDE = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}  # each main transformer on its own
@@ -172,3 +173,57 @@ def test_other_storage_converters_are_held_at_their_reactive_limit(network, cfg_
     assert result.source_pq["BESS_C"][1] == pytest.approx(1.0, abs=1e-6)  # 2.6 Mvar wanted, 1.0 allowed
     assert result.bus_vm_pu["BUS_BESS_C_LV"] < 1.0  # at the limit it no longer holds its voltage
     assert result.bus_vm_pu["BUS_BESS_A_LV"] == pytest.approx(1.0, abs=1e-12)  # the balancing converter does
+
+
+# --- recorded, not judged: the voltage change of one capacitor step (framework 5.2) ---
+
+def test_capacitor_step_grid_connected_by_hand(network, cfg_controls, kernel):
+    """Load 20 + j8 MVA behind one 25 MVA transformer; the controls put the 5 Mvar group in.
+
+    Taking it out again with the tap frozen: the reactive power through the
+    transformer rises by about 5 Mvar x V^2, and the 10 kV voltage falls by
+    about X dQ / V with X = sqrt(7.5^2 - 0.5^2) % x 100 / 25 = 0.2993 p.u.
+    on 100 MVA, that is 0.2993 x 0.05 = 0.015 p.u. The 35 kV bus is held by
+    the grid, which is an ideal source in the power flow: no change there.
+    """
+    dispatch = {"LOAD_I_IMPORTANT": -20.0}
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
+    assert settled.capacitors["CAP_LOAD_I"] is True
+    effect = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
+    (step,) = effect["steps"]
+    assert (step["capacitor"], step["direction"], step["bus"], step["converged"]) == ("CAP_LOAD_I", "out", "BUS_LOAD_10_I", True)
+    assert step["dv_own_bus_pu"] == pytest.approx(-0.2993 * 0.05, rel=0.12) and step["dv_max_bus"] == "BUS_LOAD_10_I"
+    # exactly: the solve with the group out and everything else as the controls left it
+    frozen = State(dict(settled.taps), {**settled.capacitors, "CAP_LOAD_I": False}, dict(state.switches))
+    after, _ = solve(network, frozen, dispatch, config=cfg_controls, kernel=kernel)
+    assert step["dv_own_bus_pu"] == after.bus_vm_pu["BUS_LOAD_10_I"] - result.bus_vm_pu["BUS_LOAD_10_I"]
+    assert after.bus_vm_pu["BUS_LOAD_35_I"] == pytest.approx(result.bus_vm_pu["BUS_LOAD_35_I"], abs=1e-12)
+    assert (effect["dv_max_pu"], effect["dv_own_bus_max_pu"], effect["solves"], effect["not_converged"]) == (step["dv_max_pu"], step["dv_own_bus_pu"], 1, 0)
+    assert effect["dv_max_step"] == "CAP_LOAD_I:out@BUS_LOAD_10_I" and effect["dv_own_bus_max_step"] == "CAP_LOAD_I:out"
+
+
+def test_capacitor_step_off_grid_is_taken_after_the_grid_forming_sources_answered(network, cfg_controls, kernel):
+    dispatch = {"LOAD_I_IMPORTANT": -1.0}
+    state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+    result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
+    assert settled.capacitors["CAP_LOAD_I"] is False  # light load: the group stays out
+    effect = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
+    (step,) = effect["steps"]
+    assert step["direction"] == "in" and 0.0 < step["dv_own_bus_pu"] < 0.03  # the voltage rises; the converters hold their terminals
+    assert abs(step["dv_max_pu"]) >= abs(step["dv_own_bus_pu"])
+
+
+def test_capacitor_step_is_not_recorded_where_the_rule_says_so(network, cfg_controls, kernel):
+    dispatch = {"LOAD_I_IMPORTANT": -20.0}
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
+    cfg_controls["capacitor_step_record"]["applies_when"] = "island"
+    assert capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel) is None
+    cfg_controls["capacitor_step_record"].update(applies_when="always", enabled=False)
+    assert capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel) is None
+    # no group connected to an energized bus: nothing to switch
+    cfg_controls["capacitor_step_record"]["enabled"] = True
+    event = Contingency("BUSFAULT_BUS_LOAD_10_I", "母线故障", dead_buses=frozenset({"BUS_LOAD_10_I"}))
+    result, settled, _ = solve_with_controls(network, state, {"LOAD_II_IMPORTANT": -5.0}, event, config=cfg_controls, kernel=kernel)
+    assert capacitor_step_effect(network, state, settled, result, {"LOAD_II_IMPORTANT": -5.0}, event, config=cfg_controls, kernel=kernel) is None
