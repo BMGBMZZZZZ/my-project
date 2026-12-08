@@ -42,7 +42,16 @@
     "line_max_percent": 100.0,
     "trafo_max_percent": 100.0,
     "judged_transformers": "all",
-    "basis": "框架正文 5.1；2026-12-08 确认箱变也按 100% 判（\"all\" 即全部变压器）"
+    "basis": "框架正文 5.1；2026-12-08 确认箱变也按 100% 判（\"all\" 即全部变压器）",
+    "trafo_post_contingency": {
+      "max_percent": 130.0,
+      "transformers": [
+        "TR_MAIN_I",
+        "TR_MAIN_II"
+      ],
+      "applies_when": "any_contingency",
+      "basis": "2026-12-08 确认：有事故（元件 N−1 或母线故障）的场景里两台主变按短时过载 130% 判，无事故仍按 100%；箱变任何时候 100%。130% 为假设值（凭记忆对应油浸式变压器短时急救负载的量级，GB/T 1094.7-2008、DL/T 572-2021 的条文和允许时间未核对），待主变厂家过载曲线核对"
+    }
   },
   "short_circuit": {
     "basis": "IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对",

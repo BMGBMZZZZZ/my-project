@@ -17,6 +17,7 @@ def test_packaged_values_are_those_of_the_framework(cfg):
     assert v["post_contingency"]["35"] == v["post_contingency"]["10"] == {"upper": 0.10, "lower": -0.10}
     assert v["motor_start"]["10"]["lower"] == -0.15  # 5.1: 85 %
     assert cfg["loading"]["line_max_percent"] == cfg["loading"]["trafo_max_percent"] == 100.0
+    assert cfg["loading"]["trafo_post_contingency"]["max_percent"] == 130.0 and cfg["loading"]["trafo_post_contingency"]["transformers"] == ["TR_MAIN_I", "TR_MAIN_II"]
     assert cfg["source_capacity"]["max_percent_of_sn"] == {"bess": 100.0, "generator": 100.0, "pv": 110.0}  # PV: confirmed 2026-12-08, assumed
     pf = cfg["pcc_power_factor_min"]
     assert (pf["value"], pf["judged"], pf["tolerance_mvar"], pf["allow_reverse_reactive_power"]) == (0.95, True, 0.01, False)

@@ -28,8 +28,9 @@ def test_small_matrix_has_the_recorded_outcome(small):
     _, summary = small
     t1 = summary["topologies"]["T1"]
     assert (t1["scenarios"], t1["modes"], t1["cells"]) == (132, 6, 528)  # 3 * (6 + 4 + 4 + 2) * 11 cells
-    assert (t1["cells_passed"], t1["scenarios_covered"], t1["scenarios_mismatched"]) == (360, 119, 77)
-    assert t1["failed_cells_by_binding_criterion"] == {"interlock": 96, "source_capacity": 40, "trafo_loading": 24, "voltage": 8}
+    # 2026-12-08: after a contingency the main transformers are judged against 130 % (it was 360 cells and 119 scenarios at 100 %)
+    assert (t1["cells_passed"], t1["scenarios_covered"], t1["scenarios_mismatched"]) == (384, 121, 77)
+    assert t1["failed_cells_by_binding_criterion"] == {"interlock": 96, "source_capacity": 40, "voltage": 8}
     assert t1["cells_failing_grounding"] == 0
     assert "power_flow" not in t1["failed_cells_by_criterion"]  # every case converged
 

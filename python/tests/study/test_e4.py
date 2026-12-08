@@ -23,7 +23,7 @@ def test_the_stored_matrix_is_read_back_whole(small):
     e3_out, _, _ = small
     stored = e4.Stored(e3_out / "T1" / "matrix.csv")
     assert len(stored.scenarios) == 88 and stored.modes == [f"T1-M0{i}" for i in range(1, 7)]
-    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 252
+    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 260
     assert stored.binding[("S001|BOTH|NONE", "T1-M04")] == "short_circuit"
     assert stored.margins[("S001|BOTH|NONE", "T1-M01")] > 0
 
@@ -34,7 +34,7 @@ def test_small_cover_has_the_recorded_outcome(small):
     t1 = summary["topologies"]["T1"]
     # the off-grid mode serves every scenario of these two sections; the grid-connected base mode comes on top of it
     assert [m["mode"] for m in t1["modes"]] == ["T1-M01", "T1-M03"] and t1["base_mode"] == "T1-M01"
-    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (2, 2, 1)  # M01 -> M03: the PCC breaker
+    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (2, 4, 1)  # M01 -> M03: the PCC breaker
     assert (t1["scenarios"], t1["scenarios_covered"], t1["uncovered_scenarios"]) == (88, 88, 0)
     # bus faults with a grid available (36 scenarios) against the other three classes (52), confirmed 2026-12-08
     assert t1["scenarios_bus_fault_class"] == 36 and t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == 1.0

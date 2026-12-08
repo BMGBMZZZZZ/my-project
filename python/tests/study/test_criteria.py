@@ -67,6 +67,23 @@ def test_loading_limits(model, cfg):
     assert criteria.trafo_loading(c).passed
 
 
+def test_main_transformers_may_run_at_their_short_time_limit_after_a_contingency(model, cfg):
+    """Confirmed 2026-12-08: 130 % for the two main transformers in any case with a contingency (assumed value)."""
+    loading = {"TR_MAIN_I": 129.0, "TR_PV_A": 99.0}
+    outage = Contingency("O", "元件N-1", outages=frozenset({"TR_MAIN_II"}))
+    fault = Contingency("F", "母线故障", dead_buses=frozenset({"BUS_LOAD_10_II"}))
+    v = criteria.trafo_loading(case(model, cfg, mini.ALL_TIES, mini.MINE, trafo_loading_percent=loading))
+    assert not v.passed and v.margin == pytest.approx(-0.29) and v.detail == "TR_MAIN_I 129.0%"  # no contingency: 100 %
+    for event in (outage, fault):
+        v = criteria.trafo_loading(case(model, cfg, mini.ALL_TIES, mini.MINE, event=event, trafo_loading_percent=loading))
+        assert v.passed and v.margin == pytest.approx(0.01) and v.detail in ("TR_MAIN_I 129.0% of 130%", "TR_PV_A 99.0%")
+    v = criteria.trafo_loading(case(model, cfg, mini.ALL_TIES, mini.MINE, event=outage, trafo_loading_percent={"TR_MAIN_I": 131.0}))
+    assert not v.passed and v.margin == pytest.approx(-0.01)
+    # unit transformers keep 100 % after a contingency
+    v = criteria.trafo_loading(case(model, cfg, mini.ALL_TIES, mini.MINE, event=outage, trafo_loading_percent={"TR_MAIN_I": 120.0, "TR_PV_A": 101.0}))
+    assert not v.passed and v.detail == "TR_PV_A 101.0%"
+
+
 def test_source_capacity_judges_every_source_on_and_off_grid(model, cfg):
     pq = {"BESS_A": (20.0, 16.0), "PV_A": (25.0, 0.0), "GEN_A": (10.0, 0.0)}  # BESS_A: 25.6 MVA on 25.2
     for pcc in (mini.ISLAND, mini.MINE):  # grid connected as well

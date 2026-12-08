@@ -33,7 +33,7 @@ def test_small_matrix_has_the_recorded_outcome(small_e3):
     # with the 10 kV tie closed is within the rating too (it was 224 cells, 64 of them failing the short circuit)
     # 2026-12-08, later still: the power factor at the PCC is a criterion. 4 cells fail it and nothing else (it was 256 cells):
     # after a fault of the only 35 kV bus of the new-energy station no storage converter is left to feed in reactive power
-    assert (t1["cells_passed"], t1["scenarios_covered"]) == (252, 88)
+    assert (t1["cells_passed"], t1["scenarios_covered"]) == (260, 88)  # 252 before the main transformers got 130 % after a contingency
     # 32 cells are over the rating; 8 of them overload a transformer as well, which is the criterion named first
     assert t1["failed_cells_by_binding_criterion"] == {"interlock": 64, "pcc_power_factor": 4, "short_circuit": 24, "trafo_loading": 8}
     assert "power_flow" not in t1["failed_cells_by_criterion"]
@@ -42,7 +42,7 @@ def test_small_matrix_has_the_recorded_outcome(small_e3):
 def test_controls_before_and_after(small_e3, cases_root, sections_root):
     _, summary = small_e3
     effect = summary["topologies"]["T1"]["control_effect"]
-    assert effect["cells"] == {"fail_to_fail": 72, "fail_to_pass": 14, "pass_to_pass": 266}  # no cell is lost to the controls
+    assert effect["cells"] == {"fail_to_fail": 64, "fail_to_pass": 6, "pass_to_pass": 282}  # no cell is lost to the controls
     assert effect["fail_to_pass_by_baseline_binding_criterion"] == {"trafo_loading": 8, "voltage": 6} and effect["pass_to_fail_by_criterion"] == {}
     assert (effect["scenarios_covered_baseline"], effect["scenarios_covered_with_controls_without_added_criteria"], effect["scenarios_covered_with_controls"]) == (88, 88, 88)
     assert (effect["cells_failing_short_circuit_only"], effect["cells_failing_peak_current"], effect["cells_failing_capacitor_step"]) == (24, 0, 0)
@@ -74,7 +74,7 @@ def test_outputs_and_their_provenance(small_e3):
         assert column in cells[0], column
     with open(out / "T1" / "control_effect.csv", encoding="utf-8", newline="") as stream:
         changed = list(csv.DictReader(stream))
-    assert len(changed) == 14 and {r["after"] for r in changed} == {"P"}
+    assert len(changed) == 6 and {r["after"] for r in changed} == {"P"}
     first = changed[0]  # an islanded mode in the grid-connected peak section: 0.931 p.u. before the controls
     assert first["scenario"] == "S001|BOTH|NONE" and first["mode"] == "T1-M03" and first["before"] == "F:voltage"
     assert float(first["vm_min_before_pu"]) < 0.97 < float(first["vm_min_after_pu"])

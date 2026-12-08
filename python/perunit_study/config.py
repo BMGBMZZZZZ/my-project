@@ -16,7 +16,7 @@ DEFAULT_PATH = Path(__file__).resolve().parent / "config" / "criteria.json"
 
 _REQUIRED = {
     "voltage": ("judged_levels_kv", "judged_buses", "normal", "post_contingency", "post_contingency_applies_when"),
-    "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers"),
+    "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers", "trafo_post_contingency"),
     "supply": ("critical_loads", "exclude_loads_on_faulted_bus"),
     "source_capacity": ("max_percent_of_sn", "applies_when", "judged_kinds"),
     "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10", "forbid_35kv_transfer_via_10kv_tie", "forbid_parallel_generators"),
@@ -114,6 +114,9 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
     limit = cfg["source_capacity"]["max_percent_of_sn"]
     if not isinstance(limit, dict) or set(limit) != set(cfg["source_capacity"]["judged_kinds"]):
         raise ConfigError("source_capacity.max_percent_of_sn gives one limit for each of source_capacity.judged_kinds")
+    post = cfg["loading"]["trafo_post_contingency"]
+    if set(post) < {"max_percent", "transformers"} or float(post["max_percent"]) < float(cfg["loading"]["trafo_max_percent"]):
+        raise ConfigError("loading.trafo_post_contingency needs max_percent, not below loading.trafo_max_percent, and transformers")
     judged = cfg["loading"]["judged_transformers"]
     if judged != "all" and not (isinstance(judged, list) and all(isinstance(t, str) for t in judged)):
         raise ConfigError(f"loading.judged_transformers is \"all\" or a list of transformer IDs, not {judged!r}")

@@ -55,6 +55,7 @@ class Topology:
     separated: list[str]  # transformers opened on both sides by the station-separation action
     intentionally_dead: set[str]  # buses left without voltage by that action
     started: list[str]  # generators started as the reference of an island
+    after_contingency: bool = False  # an element is out or a bus was faulted and cleared
 
     def island_of(self, bus: str) -> Island | None:
         return next((i for i in self.islands if bus in i.buses), None)
@@ -290,4 +291,4 @@ def analyse(model: NetworkModel, switches_in: Mapping[str, bool], dispatch_mw: M
         if b in event.outages or model.branches[b].a in dead or model.branches[b].b in dead or b in separated
         or any(not switches[sid] for sid, (tr, _) in model.pseudo_switches.items() if tr == b)
     }
-    return Topology(pcc, switches, out, dead, islands, sorted(violations), sorted(set(separated)), intentionally_dead, started)
+    return Topology(pcc, switches, out, dead, islands, sorted(violations), sorted(set(separated)), intentionally_dead, started, bool(event.outages or event.dead_buses))

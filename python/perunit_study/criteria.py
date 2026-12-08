@@ -128,8 +128,20 @@ def judged_transformers(config: Mapping[str, Any], loading: Mapping[str, float])
 
 
 def trafo_loading(case: Case) -> Verdict:
-    values = judged_transformers(case.config, case.result.trafo_loading_percent)
-    return _loading("trafo_loading", values, case.config["loading"]["trafo_max_percent"], case.result.converged)
+    """Loading of the judged transformers; after a contingency the named ones may run at their short-time limit."""
+    if not case.result.converged:
+        return _not_evaluated("trafo_loading", "no solution")
+    rule = case.config["loading"]
+    relaxed = set(rule["trafo_post_contingency"]["transformers"]) if case.result.topology.after_contingency else set()
+    margin, who = math.inf, ""
+    for t, loading in judged_transformers(case.config, case.result.trafo_loading_percent).items():
+        limit = float(rule["trafo_post_contingency"]["max_percent"] if t in relaxed else rule["trafo_max_percent"])
+        m = (limit - loading) / 100.0
+        if m < margin:
+            margin, who = m, f"{t} {loading:.1f}%" + (f" of {limit:g}%" if t in relaxed else "")
+    if not who:
+        return Verdict("trafo_loading", True, float(rule["trafo_max_percent"]) / 100.0, "")  # nothing carries current
+    return Verdict("trafo_loading", margin >= 0.0, margin, who)
 
 
 def voltage_judged(network: NetworkModel, bus: str, config: Mapping[str, Any]) -> bool:
