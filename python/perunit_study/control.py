@@ -43,6 +43,10 @@ class ControlLog:
     capacitor_changes: int = 0
     tap_changes: int = 0
     converter_q_changes: int = 0  # power flows that moved the reactive power of grid-connected storage converters
+    # what another range of the tap changers would change (see e3.tap_range): nothing, unless one of these says so
+    tap_abs_max: int = 0  # the furthest position any tap changer was at or was tried at, in steps from the rated one
+    tap_rounds_max: int = 0  # the most passes one run of the tap control took; the range bounds them
+    tap_blocked: bool = False  # a step was wanted that the range does not have, or the passes the range allows ran out
     notes: list[str] = field(default_factory=list)
 
 
@@ -273,7 +277,9 @@ def _taps(network, state, result, out, run, config, log):
         return sum(r.bus_vm_pu[network.branches[t].b] for t in group) / len(group) - target
 
     seen = {tuple(sorted(state.taps.items()))}
-    for _ in range(2 * limit * len(rule["transformers"]) + 1):
+    log.tap_abs_max = max([log.tap_abs_max] + [abs(v) for v in state.taps.values()])
+    for passes in range(1, 2 * limit * len(rule["transformers"]) + 2):
+        log.tap_rounds_max = max(log.tap_rounds_max, passes)
         taps = dict(state.taps)
         for group in tap_groups(network, result, config):
             d = deviation(result, group)
@@ -282,8 +288,11 @@ def _taps(network, state, result, out, run, config, log):
             if step and all(-limit <= taps[t] + step <= limit for t in group):
                 for t in group:
                     taps[t] += step
+            elif step:
+                log.tap_blocked = True
         if taps == dict(state.taps):
             break
+        log.tap_abs_max = max([log.tap_abs_max] + [abs(v) for v in taps.values()])  # tried, whether it is kept or not
         trial = State(taps, dict(state.capacitors), dict(state.switches), dict(state.converter_q))
         key = tuple(sorted(taps.items()))
         r, o = run(trial)
@@ -298,6 +307,8 @@ def _taps(network, state, result, out, run, config, log):
         seen.add(key)
         log.tap_changes += sum(abs(taps[t] - state.taps[t]) for t in taps)
         state, result, out = trial, r, o
+    else:
+        log.tap_blocked = True  # every pass moved a tap: a wider range has more passes
     return state, result, out
 
 

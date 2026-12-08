@@ -25,10 +25,12 @@ from .model import NetworkModel
 
 
 def _chunk(args: tuple) -> tuple[dict, dict]:
-    topology, cases_root, sections_root, config, section_ids, found = args
+    topology, cases_root, sections_root, config, section_ids, found, reuse, scope, with_baseline = args
     kernel = Kernel.from_cases(cases_root)
-    controlled = e2.build_matrix(topology, cases_root, sections_root, config, sections=section_ids, kernel=kernel, judged=criteria.E3_CRITERIA, short_circuit=found).evaluate()
-    baseline = e2.build_matrix(topology, cases_root, sections_root, config_module.without_controls(dict(config)), sections=section_ids, kernel=kernel).evaluate()
+    controlled = e2.build_matrix(topology, cases_root, sections_root, config, sections=section_ids, kernel=kernel, judged=criteria.E3_CRITERIA, short_circuit=found, reuse=reuse, scope=scope).evaluate()
+    if not with_baseline:
+        return controlled.cells, {}
+    baseline = e2.build_matrix(topology, cases_root, sections_root, config_module.without_controls(dict(config)), sections=section_ids, kernel=kernel, reuse=reuse, scope=scope).evaluate()
     return controlled.cells, baseline.cells
 
 
@@ -44,20 +46,26 @@ def short_circuit_scan(topology: str, cases_root: str | Path, config: Mapping[st
 
 def evaluate(
     topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *,
-    sections: Sequence[str] | None = None, processes: int = 1, chunk: int = 3,
+    sections: Sequence[str] | None = None, processes: int = 1, chunk: int = 3, reuse: bool = False, scope: str = "all", with_baseline: bool = True,
 ) -> tuple[Matrix[Scenario, Mode], Matrix[Scenario, Mode]]:
-    """The controlled matrix and the baseline of one topology, evaluated section by section in parallel."""
+    """The controlled matrix and the baseline of one topology, evaluated section by section in parallel.
+
+    ``reuse`` and ``scope`` are those of :func:`e2.build_matrix`. The E3
+    stage itself solves every cell (both at their defaults); the stages
+    that solve the matrix again for a comparison (E5, E6) use them.
+    Without ``with_baseline`` the matrix without controls is left empty.
+    """
     ids = [s.id for s in read_sections(Path(sections_root) / SECTIONS_FILE)] if sections is None else list(sections)
     parts = [ids[i:i + chunk] for i in range(0, len(ids), chunk)]
     found = short_circuit_scan(topology, cases_root, config)[1]  # the same for every section: scanned once
-    jobs = [(topology, str(cases_root), str(sections_root), dict(config), part, found) for part in parts]
+    jobs = [(topology, str(cases_root), str(sections_root), dict(config), part, found, reuse, scope, with_baseline) for part in parts]
     if processes > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=processes) as pool:
             results = list(pool.map(_chunk, jobs))
     else:
         results = list(map(_chunk, jobs))
-    controlled = e2.build_matrix(topology, cases_root, sections_root, config, sections=sections, judged=criteria.E3_CRITERIA)
-    baseline = e2.build_matrix(topology, cases_root, sections_root, config_module.without_controls(dict(config)), sections=sections)
+    controlled = e2.build_matrix(topology, cases_root, sections_root, config, sections=sections, judged=criteria.E3_CRITERIA, scope=scope)
+    baseline = e2.build_matrix(topology, cases_root, sections_root, config_module.without_controls(dict(config)), sections=sections, scope=scope)
     for cells, base_cells in results:
         controlled.cells.update(cells)
         baseline.cells.update(base_cells)
@@ -221,6 +229,36 @@ def min_scan_statistics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     return {"grid_connected": part([r for r in allowed if r["pcc"] != "ISLAND"]), "island": part([r for r in allowed if r["pcc"] == "ISLAND"]), "record_only": True}
 
 
+TAP_RANGE_FILE = "tap_range.json"
+
+
+def tap_range(controlled: Matrix[Scenario, Mode], config: Mapping[str, Any]) -> dict[str, Any]:
+    """How far the tap control went in a matrix, for the question whether another range would change a cell.
+
+    The tap control reads the range in two places: a step beyond it is
+    refused, and the passes of one run are bounded by it. A run is the same
+    with a narrower range if no position beyond that range was tried and
+    the passes it took fit the bound of that range; it is the same with a
+    wider range if no step was refused and the passes did not run out.
+    """
+    cells = list(controlled.cells.values())
+    return {
+        "steps_each_side": int(config["tap_control"]["steps_each_side"]),
+        "transformers": len(config["tap_control"]["transformers"]),
+        "cells": len(cells),
+        "tap_abs_max": max((c.record.get("tap_abs_max", 0) for c in cells), default=0),
+        "tap_rounds_max": max((c.record.get("tap_rounds_max", 0) for c in cells), default=0),
+        "cells_blocked": sum(bool(c.record.get("tap_blocked", 0)) for c in cells),
+    }
+
+
+def same_with_tap_range(found: Mapping[str, Any], steps_each_side: int) -> bool:
+    """Whether the matrix ``found`` is of (:func:`tap_range`) is the same with another range of the tap changers."""
+    if steps_each_side < found["steps_each_side"]:
+        return found["tap_abs_max"] <= steps_each_side and found["tap_rounds_max"] <= 2 * steps_each_side * found["transformers"] + 1
+    return steps_each_side == found["steps_each_side"] or found["cells_blocked"] == 0
+
+
 PF_BINS_MW = (1.0, 5.0, 10.0, 20.0)  # edges of the classes of |P| exchanged with the grid
 
 
@@ -303,6 +341,7 @@ def run(
         if out is not None:
             directory = Path(out) / topology
             e2.write(controlled, directory, config)
+            (directory / TAP_RANGE_FILE).write_text(json.dumps(tap_range(controlled, config), indent=1, sort_keys=True) + "\n", encoding="utf-8")
             sc.write(scan_matrix, directory / "ik_max.csv")
             sc.write_min(low, directory / "ik_min.csv")
             write_comparison(controlled, baseline, directory / "control_effect.csv")

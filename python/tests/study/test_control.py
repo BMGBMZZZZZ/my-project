@@ -54,19 +54,23 @@ def test_tap_changer_by_hand(network, cfg_controls, kernel):
     assert (out.taps["TR_MAIN_I"], out.taps["TR_MAIN_II"]) == (-1, 0)  # the unloaded transformer sits at 1.0 p.u. and stays
     assert (log.tap_changes, log.capacitor_changes, log.converged) == (1, 0, True)
     assert out.taps["TR_BESS_A"] == 0  # transformers without a changer never move
+    # how far the range was used: one step tried, a second pass that rests, no step refused
+    assert (log.tap_abs_max, log.tap_rounds_max, log.tap_blocked) == (1, 2, False)
 
 
 def test_inside_the_dead_band_the_changer_rests(network, cfg_controls, kernel):
     state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
     _, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -5.0}, config=cfg_controls, kernel=kernel)
     assert out.taps["TR_MAIN_I"] == 0 and log.tap_changes == 0
+    assert (log.tap_abs_max, log.tap_rounds_max, log.tap_blocked) == (0, 1, False)
 
 
 def test_the_changer_stops_at_its_last_position(network, cfg_controls, kernel):
     cfg_controls["tap_control"]["target_vm_pu"] = 1.2  # out of reach
     state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
-    _, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    _, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
     assert out.taps["TR_MAIN_I"] == -3 and out.taps["TR_MAIN_II"] == -3
+    assert log.tap_abs_max == 3 and log.tap_blocked  # held back by the range: a wider one would go on
 
 
 def test_transformers_in_parallel_step_together(network, cfg_controls, kernel):

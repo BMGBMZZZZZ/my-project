@@ -250,3 +250,62 @@ def test_an_e3_run_of_another_configuration_is_refused(small_e3, cases_root, sec
     cfg_controls["tap_control"]["steps_each_side"] = 2
     with pytest.raises(Exception, match="configuration"):
         e6.run_margin(small_e3[0], cases_root, sections_root, None, config=config_module.check(cfg_controls), topologies=("T1",), sections=SMALL)
+
+
+# --- solving less -------------------------------------------------------------
+
+def test_another_common_droop_is_made_from_one_solve(small_e3, cases_root, sections_root, tmp_path):  # noqa: F811
+    """2 % made from the cells solved with 4 % is what a solve with 2 % gives: same shares and verdicts, half the deviation."""
+    e3_out, _ = small_e3
+    cfg = config_module.load()
+    four = e6.run_droop(e3_out, cases_root, sections_root, tmp_path, config=cfg, topologies=("T1",), sections=SMALL, also_percent=(2.0,))
+    made = four["also"]["2"]
+    assert made["made_from"] == {"droop_percent_solved": four["droop_percent"], "factor_on_every_frequency_deviation": 0.5}
+    assert json.loads((tmp_path / "droop_2_percent_summary.json").read_text(encoding="utf-8")) == made
+    solved = e6.run_droop(e3_out, cases_root, sections_root, tmp_path / "solved", config=cfg, topologies=("T1",), sections=SMALL, percent=2.0)
+    assert made["droop_percent"] == solved["droop_percent"] and made["config"] == solved["config"]
+
+    def same(a, b):
+        if isinstance(a, dict):
+            return set(a) == set(b) and all(same(a[k], b[k]) for k in a)
+        if isinstance(a, float) and isinstance(b, float):
+            return a == pytest.approx(b, rel=1e-9, abs=1e-9)
+        return a == b
+
+    assert same(made["all"], solved["all"]) and same(made["topologies"], solved["topologies"])
+    assert four["all"]["largest_abs_df_hz"] == pytest.approx(2.0 * solved["all"]["largest_abs_df_hz"], rel=1e-9)
+    # row by row: the rows of the solve with 2 %, from the cells of the solve with 4 %
+    matrix = e6.island_matrix("T1", cases_root, sections_root, e6.with_droop(cfg), sections=SMALL)
+    rows = e6.droop_rows("T1", matrix, e6.stored_cells(e3_out, "T1"), (0.5, e6.with_droop(cfg, 2.0)))
+    with open(tmp_path / "solved" / "droop.csv", encoding="utf-8", newline="") as stream:
+        stored = list(csv.DictReader(stream))
+    assert len(rows) == len(stored) > 0
+    for row, was in zip(rows, stored):
+        assert {k: row[k] for k in ("scenario", "mode", "p_mw", "p0_mw", "at_limit", "flag")} == {k: was[k] for k in ("scenario", "mode", "p_mw", "p0_mw", "at_limit", "flag")}
+        for mine, theirs in zip(row["df_hz"].split(";"), was["df_hz"].split(";")):
+            assert mine.split(":")[0] == theirs.split(":")[0]
+            assert (mine.split(":")[1] == theirs.split(":")[1] == "") or float(mine.split(":")[1]) == pytest.approx(float(theirs.split(":")[1]), abs=2e-6)
+
+
+def test_droops_by_source_are_not_made_from_another_solve(cfg_controls):
+    solved, other = e6.with_droop(cfg_controls), e6.with_droop(cfg_controls, 2.0)
+    assert e6.droop_factor(solved, other) == 0.5
+    named = e6.with_droop(cfg_controls, 2.0)
+    named["droop"]["droop_percent"]["by_source"] = {"BESS_A": 3.0}
+    with pytest.raises(config_module.ConfigError, match="by source"):
+        e6.droop_factor(solved, named)
+    other["droop"]["flag_abs_df_hz"] = 0.2
+    with pytest.raises(config_module.ConfigError, match="more than the common droop"):
+        e6.droop_factor(solved, other)
+
+
+def test_solved_cell_by_cell_the_droop_rows_and_the_margins_are_the_same(droop_run, margin, small_e3, cases_root, sections_root, tmp_path):  # noqa: F811
+    e3_out, _ = small_e3
+    _, out, _, summary = droop_run
+    full = e6.run_droop(e3_out, cases_root, sections_root, tmp_path / "droop", config=config_module.load(), topologies=("T1",), sections=SMALL, full=True)
+    assert (tmp_path / "droop" / "droop.csv").read_bytes() == (out / "droop.csv").read_bytes()
+    assert full["all"] == summary["all"]
+    margin_out, found = margin
+    again = e6.run_margin(e3_out, cases_root, sections_root, tmp_path / "margin", config=config_module.load(), topologies=("T1",), sections=SMALL, full=True)
+    assert (tmp_path / "margin" / "margin.csv").read_bytes() == (margin_out / "margin.csv").read_bytes()
+    assert again["power_flows_solved"] == again["power_flows_asked"] == found["power_flows_asked"] >= found["power_flows_solved"] > 0

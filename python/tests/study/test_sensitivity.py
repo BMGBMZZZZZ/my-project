@@ -208,3 +208,47 @@ def test_a_recompute_solves_the_matrix_with_the_variant(small_e3, cases_root, se
     e3.run(cases_root, sections_root, tmp_path / "e3", config=sensitivity.variant_config(cfg_controls, variant), topologies=("T1",), sections=SMALL)
     assert (tmp_path / "work" / "tap_range" / "2_steps_each_side" / "T1" / "matrix.csv").read_bytes() == (tmp_path / "e3" / "T1" / "matrix.csv").read_bytes()
     assert not (tmp_path / "work" / "tap_range" / "2_steps_each_side" / "T1" / "cells.csv").exists()
+    # the E3 run says that its tap control never came near either range: no cell is solved for this
+    cells = summary["cases"]["tap_range"]["variants"]["2_steps_each_side"]["cells"]
+    assert cells["T1"] == {"cells_solved": 0} and "no cell solved again" in cells["how"]
+    # solved in full, cell by cell, it is the same matrix
+    full = sensitivity.run(e3_out, cases_root, sections_root, None, tmp_path / "full", topologies=("T1",), sections=SMALL, only=("tap_range",), full=True)
+    cells = full["cases"]["tap_range"]["variants"]["2_steps_each_side"]["cells"]
+    assert cells["T1"]["cells_solved"] > 0 and cells["how"] == "every cell solved again"
+    assert (tmp_path / "full" / "tap_range" / "2_steps_each_side" / "T1" / "matrix.csv").read_bytes() == (tmp_path / "e3" / "T1" / "matrix.csv").read_bytes()
+    assert full["cases"]["tap_range"]["verdict"] == summary["cases"]["tap_range"]["verdict"]
+
+
+@pytest.mark.parametrize("case, label, how", [
+    ("pcc_power_factor", "0.90", "the island modes as in the E3 run"),
+    ("voltage_35kv_normal", "plus_minus_5_percent", "the others as in the E3 run"),
+])
+def test_a_recompute_of_a_part_gives_the_matrix_of_a_whole_new_run(small_e3, cases_root, sections_root, tmp_path, cfg_controls, case, label, how):  # noqa: F811
+    """A value that reaches a part of the matrix: that part solved and put into the matrix of E3 is what E3 writes with the value."""
+    e3_out, _ = small_e3
+    summary = sensitivity.run(e3_out, cases_root, sections_root, None, tmp_path / "work", topologies=("T1",), sections=SMALL, only=(case,))
+    variant = sensitivity.cases(cfg_controls)[case]["variants"][label]
+    whole = e3.run(cases_root, sections_root, tmp_path / "e3", config=sensitivity.variant_config(cfg_controls, variant), topologies=("T1",), sections=SMALL)
+    assert (tmp_path / "work" / case / label / "T1" / "matrix.csv").read_bytes() == (tmp_path / "e3" / "T1" / "matrix.csv").read_bytes()
+    cells = summary["cases"][case]["variants"][label]["cells"]
+    assert how in cells["how"] and 0 < cells["T1"]["cells_solved"] < whole["topologies"]["T1"]["cells"]
+
+
+def test_what_a_variant_reaches(tmp_path):
+    """The part to solve follows the key a variant sets; anything not known to reach less is solved whole."""
+    part = lambda variant, **kw: sensitivity.part_to_solve(variant, tmp_path, ("T1",), **kw)[0]  # noqa: E731
+    assert part({"set": {"pcc_power_factor_min.value": 0.9}}) == "grid_connected_modes"
+    assert part({"set": {"voltage.normal.35": {"upper": 0.05, "lower": -0.05}}}) == "normal_tier"
+    assert part({"set": {"voltage.normal.35": {}, "pcc_power_factor_min.value": 0.9}}) == "all"  # two parts: the whole
+    assert part({"set": {"capacitor_control.island": "x"}}) == "all" and part({"input_overrides": {}}) == "all"
+    assert part({"set": {"pcc_power_factor_min.value": 0.9}}, full=True) == "all"
+    # the tap range: only on the word of the E3 run, for every topology
+    tap = {"set": {"tap_control.steps_each_side": 2}}
+    assert part(tap) == "all"  # an E3 run from before the file existed
+    (tmp_path / "T1").mkdir()
+    found = {"steps_each_side": 3, "transformers": 2, "cells": 10, "tap_abs_max": 1, "tap_rounds_max": 2, "cells_blocked": 0}
+    (tmp_path / "T1" / e3.TAP_RANGE_FILE).write_text(json.dumps(found), encoding="utf-8")
+    assert part(tap) is None and part(tap, full=True) == "all"
+    assert sensitivity.part_to_solve(tap, tmp_path, ("T1", "T2"))[0] == "all"  # T2 has no file
+    (tmp_path / "T1" / e3.TAP_RANGE_FILE).write_text(json.dumps({**found, "tap_abs_max": 3}), encoding="utf-8")
+    assert part(tap) == "all"
