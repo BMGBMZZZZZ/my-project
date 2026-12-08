@@ -137,6 +137,10 @@ def _ik_max(network: NetworkModel, state: State, event: Contingency, dispatch: M
     rated = config["short_circuit"]["generator_vn_kv"]
     net.gen["vn_kv"] = as_built[0] if rated == "network" else float(rated)
     net.gen["rdss_ohm"] = as_built[1] * (net.gen["vn_kv"] / as_built[0]) ** 2
+    # the subtransient reactance, in per unit of the machine's own rating: the value required of the generators, or the file's
+    xdss_as_built = net.tr4_metadata.setdefault("generator_xdss_as_built", net.gen["xdss_pu"].copy())
+    xdss = config["short_circuit"]["generator_xdss_pu"]
+    net.gen["xdss_pu"] = xdss_as_built if xdss == "network" else float(xdss)
     net.sgen["k"] = net.tr4_metadata.setdefault("converter_k_as_built", net.sgen["k"].copy()) * factor
     kernel.short_circuit(net, case=config["short_circuit"]["case"])
     ikss = net.res_bus_sc["ikss_ka"]

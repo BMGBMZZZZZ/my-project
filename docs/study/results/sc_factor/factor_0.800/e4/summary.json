@@ -1,7 +1,7 @@
 {
  "best_topology": "T3",
  "config": {
-  "sha256": "d0a8841ab9aba14613497fb3a172ff448049c8d4d604af14104abd7cb7553113",
+  "sha256": "c65e31417e962e9356463e6dd67895f5cab68af3a176ce371f431edec5b4edbc",
   "values": {
    "binding_order": [
     "interlock",
@@ -15,6 +15,17 @@
     "grid_connected_order": "lowest_bus_voltage_first",
     "island": "enumerate_min_abs_bess_q",
     "island_no_feasible_combination": "largest_voltage_margin"
+   },
+   "capacitor_step_record": {
+    "applies_when": "always",
+    "basis": "框架正文 5.2（v1.5）：电容器单组投切引起的电压变化量，只记录不判定；口径 2026-12-08 确认",
+    "enabled": true,
+    "frozen": "taps_and_other_capacitors",
+    "recorded_levels_kv": [
+     35,
+     10
+    ],
+    "state": "after_controls"
    },
    "controls": {
     "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值",
@@ -124,6 +135,8 @@
     "case": "max",
     "converter_only_island": "not_evaluated_needs_k4",
     "generator_vn_kv": 10.5,
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）；network.json 中为 0.15，输入文件不改。r 的标幺值不变。\"network\" 即按输入文件",
+    "generator_xdss_pu": 0.18,
     "ik_max_ka": {
      "10": 31.5,
      "35": 31.5
@@ -220,7 +233,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.3-E4c",
+   "version": "1.5",
    "voltage": {
     "basis": "框架正文 5.1、5.3",
     "judged_levels_kv": [
@@ -265,10 +278,10 @@
   },
   "e3": {
    "files": {
-    "T1/matrix.csv": "7571207c0f592ab6890e5ff44b79f109260d9b1f7e92ac8a265aed788bf002a0",
-    "T2/matrix.csv": "55d3f2f8c8446ad017d327104791c1ae8286a87737fb11da3348e99ba6167aee",
-    "T3/matrix.csv": "67dda802f05f50829244f968632a3470053a05c125cecbdc9ed4a82e08cc0199",
-    "T4/matrix.csv": "4a46f0769f08d75c38c6501b3bf4d14f87107567470e09d701fb25634e883814"
+    "T1/matrix.csv": "30df7d8ee1b8253fff67bb47a6ae64bd42da3b50e0e613e0e9800533713008ce",
+    "T2/matrix.csv": "86054eb1647b5346611ab60c0000098917cdbec367626f142eaaac6bcbf6000d",
+    "T3/matrix.csv": "310767b1454c3757b812df35f08a944adeae9e856d290becab44c67833dbe60e",
+    "T4/matrix.csv": "d35994e4760f98a056cf613c469cadd4a7add6828a8bb600d13881227b760fca"
    }
   },
   "sections": {
@@ -283,7 +296,7 @@
   {
    "coverage_bus_fault": 1.0,
    "coverage_other": 0.9981684981684982,
-   "margin": 0.09021785048754062,
+   "margin": 0.09098218147345612,
    "mode_count": 4,
    "rank": 1,
    "separated_from_previous_by": "",
@@ -294,7 +307,7 @@
   {
    "coverage_bus_fault": 1.0,
    "coverage_other": 0.9981684981684982,
-   "margin": 0.08861131798483207,
+   "margin": 0.08938604171180932,
    "mode_count": 4,
    "rank": 2,
    "separated_from_previous_by": "裕度",
@@ -305,7 +318,7 @@
   {
    "coverage_bus_fault": 0.9841269841269841,
    "coverage_other": 0.9945054945054945,
-   "margin": 0.08985493278688525,
+   "margin": 0.09025343497267758,
    "mode_count": 4,
    "rank": 3,
    "separated_from_previous_by": "母线故障类覆盖率",
@@ -316,7 +329,7 @@
   {
    "coverage_bus_fault": 0.9285714285714286,
    "coverage_other": 0.9816849816849816,
-   "margin": 0.09094942277339346,
+   "margin": 0.09141676381059752,
    "mode_count": 4,
    "rank": 4,
    "separated_from_previous_by": "母线故障类覆盖率",
@@ -375,7 +388,7 @@
     }
    },
    "coverage_other": 0.9816849816849816,
-   "margin": 0.09094942277339346,
+   "margin": 0.09141676381059752,
    "mode_count": 4,
    "modes": [
     {
@@ -495,7 +508,7 @@
     }
    },
    "coverage_other": 0.9945054945054945,
-   "margin": 0.08985493278688525,
+   "margin": 0.09025343497267758,
    "mode_count": 4,
    "modes": [
     {
@@ -619,7 +632,7 @@
     }
    },
    "coverage_other": 0.9981684981684982,
-   "margin": 0.09021785048754062,
+   "margin": 0.09098218147345612,
    "mode_count": 4,
    "modes": [
     {
@@ -743,7 +756,7 @@
     }
    },
    "coverage_other": 0.9981684981684982,
-   "margin": 0.08861131798483207,
+   "margin": 0.08938604171180932,
    "mode_count": 4,
    "modes": [
     {

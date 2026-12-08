@@ -83,3 +83,17 @@ def test_load_reads_a_file_and_snapshot_is_stable(tmp_path, cfg):
 
 def test_level_key():
     assert config_module.level_key(35.0) == "35" and config_module.level_key(10) == "10" and config_module.level_key(0.69) == "0.69"
+
+
+def test_values_confirmed_on_2026_12_08_for_version_1_5(cfg_controls):
+    assert cfg_controls["version"] == "1.5"
+    assert cfg_controls["short_circuit"]["generator_xdss_pu"] == 0.18  # required of the generators; 0.15 in the network file
+    assert cfg_controls["capacitor_step_record"] == {**cfg_controls["capacitor_step_record"], "enabled": True, "applies_when": "always", "state": "after_controls", "frozen": "taps_and_other_capacitors", "recorded_levels_kv": [35, 10]}
+    for wrong in (0.0, 1.0, "0.18", True):
+        broken = copy.deepcopy(cfg_controls)
+        broken["short_circuit"]["generator_xdss_pu"] = wrong
+        with pytest.raises(config_module.ConfigError, match="generator_xdss_pu"):
+            config_module.check(broken)
+    broken = copy.deepcopy(cfg_controls)
+    broken["short_circuit"]["generator_xdss_pu"] = "network"
+    config_module.check(broken)

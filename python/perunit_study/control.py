@@ -235,3 +235,55 @@ def _taps(network, state, result, out, run, config, log):
         log.tap_changes += sum(abs(taps[t] - state.taps[t]) for t in taps)
         state, result, out = trial, r, o
     return state, result, out
+
+
+# --- recorded, not judged: what one capacitor step does to the voltages -------
+
+def capacitor_step_effect(
+    network: NetworkModel, state: State, settled: State, result: Result, dispatch_mw: Mapping[str, float],
+    contingency: Contingency = NO_EVENT, *, config: Mapping[str, Any], kernel: Kernel,
+) -> dict[str, Any] | None:
+    """The voltage change when one capacitor group is switched, from the state the controls settled on (framework 5.2).
+
+    Each group connected to an energized bus is switched once, in if it is
+    out and out if it is in; taps and the other groups stay as they are, and
+    the case is solved again. ``state`` is the input state of the case (its
+    switch positions are kept, as in the control loop), ``settled`` the
+    state the controls left. The change is the voltage after the step minus
+    the voltage before it, in per unit of the rated voltage, at the buses of
+    the recorded levels. Off grid the grid-forming sources hold their
+    terminal voltages in the solve after the step, so this is the change
+    once they have answered, not the instant of switching.
+
+    Returns ``None`` where nothing is recorded (rule off, no solution, no
+    group connected), else the steps, the largest change at a group's own
+    bus and the largest change anywhere, and the number of power flows.
+    """
+    rule = config["capacitor_step_record"]
+    if not rule["enabled"] or not result.converged or not result.capacitors_available:
+        return None
+    if rule["applies_when"] == "island" and result.topology.pcc != "ISLAND":
+        return None
+    levels = {float(x) for x in rule["recorded_levels_kv"]}
+    steps = []
+    for capacitor in result.capacitors_available:
+        was_in = bool(settled.capacitors.get(capacitor))
+        trial = State(dict(settled.taps), {**settled.capacitors, capacitor: not was_in}, dict(state.switches))
+        after, _ = solve(network, trial, dispatch_mw, contingency, config=config, kernel=kernel)
+        step = {"capacitor": capacitor, "direction": "out" if was_in else "in", "bus": network.equipment[capacitor].bus, "converged": after.converged}
+        if after.converged:
+            change = {b: after.bus_vm_pu[b] - v for b, v in result.bus_vm_pu.items()
+                      if b in after.bus_vm_pu and network.vn_kv[b] in levels and b not in network.grid_buses}
+            where = max(sorted(change), key=lambda b: abs(change[b]), default=None)
+            step.update({"dv_own_bus_pu": change.get(step["bus"]), "dv_max_pu": None if where is None else change[where], "dv_max_bus": where or ""})
+        steps.append(step)
+    solved = [s for s in steps if s["converged"] and s["dv_max_pu"] is not None]
+    worst = max(solved, key=lambda s: abs(s["dv_max_pu"]), default=None)
+    own = max((s for s in solved if s["dv_own_bus_pu"] is not None), key=lambda s: abs(s["dv_own_bus_pu"]), default=None)
+    return {
+        "steps": steps, "solves": len(steps), "not_converged": sum(not s["converged"] for s in steps),
+        "dv_max_pu": None if worst is None else worst["dv_max_pu"],
+        "dv_max_step": "" if worst is None else f"{worst['capacitor']}:{worst['direction']}@{worst['dv_max_bus']}",
+        "dv_own_bus_max_pu": None if own is None else own["dv_own_bus_pu"],
+        "dv_own_bus_max_step": "" if own is None else f"{own['capacitor']}:{own['direction']}",
+    }
