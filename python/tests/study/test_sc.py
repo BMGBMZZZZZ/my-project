@@ -24,7 +24,11 @@ def network(cfg_controls):
 def test_what_is_in_service_follows_the_configuration(network, cfg_controls):
     grid = sc.sources_in_service(network, "MINE", cfg_controls)
     island = sc.sources_in_service(network, "ISLAND", cfg_controls)
-    assert grid["GEN_A"] == grid["GEN_B"] == 0.0 and island["GEN_A"] == island["GEN_B"] == 1.0  # no generator beside the grid
+    assert grid["GEN_A"] == grid["GEN_B"] == 0.0  # no generator beside the grid
+    assert island["GEN_A"] == island["GEN_B"] == 0.0  # off grid one per island: ik_max puts them in, one choice at a time
+    both = copy.deepcopy(cfg_controls)
+    both["short_circuit"]["sources"]["generators_island"] = "all_in_service"
+    assert sc.sources_in_service(network, "ISLAND", both)["GEN_B"] == 1.0
     assert grid["BESS_A"] == grid["PV_A"] == 1.0 and grid["MOTOR_I"] == pytest.approx(-2.5 / 0.91)
     cfg_controls["short_circuit"]["sources"]["motors"] = "some"
     with pytest.raises(ValueError, match="motors"):
@@ -114,3 +118,36 @@ def test_the_scan_in_the_generic_structure(network, cfg_controls, kernel, tmp_pa
     sc.write(matrix, tmp_path / "ik_max.csv")
     lines = (tmp_path / "ik_max.csv").read_text(encoding="utf-8").splitlines()
     assert lines[0].startswith("event,mode,pcc,passed,binding,margin,detail,ik_max_35kv_ka,ik_max_10kv_ka") and len(lines) == 5
+
+
+def test_off_grid_one_generator_per_island_and_the_higher_current_of_the_choices(network, cfg_controls, kernel):
+    """Two generators are not run in parallel (confirmed 2026-12-08): either may be the one that runs."""
+    cfg = copy.deepcopy(cfg_controls)
+    cfg["short_circuit"]["sources"].update(converters="out", motors="out")
+    state = network.initial_state({**mini.COUPLED_AT_10, **mini.ISLAND}, config=cfg)
+    envelope = sc.ik_max(network, state, NO_EVENT, config=cfg, kernel=kernel)
+    assert envelope.violations == []
+
+    def alone(generator):
+        dispatch = {**sc.sources_in_service(network, "ISLAND", cfg), generator: 1.0}
+        return sc._ik_max(network, state, NO_EVENT, dispatch, cfg, kernel)
+
+    a, b = alone("GEN_A"), alone("GEN_B")
+    assert a.ik_ka.keys() == b.ik_ka.keys() == envelope.ik_ka.keys()
+    assert all(envelope.ik_ka[bus] == max(a.ik_ka[bus], b.ik_ka[bus]) for bus in envelope.ik_ka)
+    # both at once is what the interlock forbids, and it would give about twice the current at the 10 kV
+    cfg["short_circuit"]["sources"]["generators_island"] = "all_in_service"
+    assert sc.ik_max(network, state, NO_EVENT, config=cfg, kernel=kernel).violations == ["GENERATORS_IN_PARALLEL"]
+    cfg["interlocks"]["forbid_parallel_generators"] = False
+    both = sc.ik_max(network, state, NO_EVENT, config=cfg, kernel=kernel)
+    assert both.ik_ka["BUS_LOAD_10_I"] > 1.8 * envelope.ik_ka["BUS_LOAD_10_I"]
+
+
+def test_the_rated_voltage_of_the_generators_is_a_configured_value(network, cfg_controls, kernel):
+    cfg = copy.deepcopy(cfg_controls)
+    cfg["short_circuit"]["sources"].update(converters="out", motors="out")
+    state = network.initial_state({**mini.COUPLED_AT_10, **mini.ISLAND}, config=cfg)
+    at_105 = sc.ik_max(network, state, NO_EVENT, config=cfg, kernel=kernel).ik_ka["BUS_LOAD_10_I"]
+    cfg["short_circuit"]["generator_vn_kv"] = 10.0
+    at_100 = sc.ik_max(network, state, NO_EVENT, config=cfg, kernel=kernel).ik_ka["BUS_LOAD_10_I"]
+    assert at_105 < at_100  # the same reactance in per unit is more ohms at 10.5 kV

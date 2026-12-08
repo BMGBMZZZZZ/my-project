@@ -1,7 +1,7 @@
 {
- "best_topology": "T4",
+ "best_topology": "T3",
  "config": {
-  "sha256": "77870336682a3818e6b3990d5680582e22fda22883190dd63035d41457aec7d4",
+  "sha256": "92dca2631fe5e6c3119d3adb2bed9a61f30e3f286e56d1ece56093995b7cef42",
   "values": {
    "binding_order": [
     "interlock",
@@ -67,6 +67,7 @@
     "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
     "forbid_dead_island": true,
     "forbid_em_ring_35_10": true,
+    "forbid_parallel_generators": true,
     "forbid_station_ring_via_both_ties": true,
     "split_islands": {
      "grid_connected": "forbid",
@@ -111,6 +112,7 @@
     "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
     "case": "max",
     "converter_only_island": "not_evaluated_needs_k4",
+    "generator_vn_kv": 10.5,
     "ik_max_ka": {
      "10": 31.5,
      "35": 31.5
@@ -118,7 +120,7 @@
     "sources": {
      "converters": "all_in_service",
      "generators_grid_connected": "out",
-     "generators_island": "all_in_service",
+     "generators_island": "one_per_island_envelope",
      "grid": "s_sc_max_mva",
      "motors": "all_in_service"
     }
@@ -207,7 +209,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.3-E4b",
+   "version": "1.3-E4c",
    "voltage": {
     "basis": "框架正文 5.1、5.3",
     "judged_levels_kv": [
@@ -252,10 +254,10 @@
   },
   "e3": {
    "files": {
-    "T1/matrix.csv": "fac07a7d8c77dd9b967e967e17f61139dd652d1ebbbcdb02763d93c0ee8f4e93",
-    "T2/matrix.csv": "ee513876351b596c9dd53509ce91041b11ae83fc3e7873d32bb5a0ad050f2cb8",
-    "T3/matrix.csv": "c35c9693c2443239b9110780a32aeda5811f8b6eebb28ef85f4892da892c23d4",
-    "T4/matrix.csv": "e1fa05ce4b11e4295be5ced40bec7bbc4f24c84df7df840bef1667292431f9b0"
+    "T1/matrix.csv": "04f1ce3909502b663ddba51dea7a590d13b34fb194b045e9c72e36c9bd68bd2b",
+    "T2/matrix.csv": "8cc65125fd44940edf4a195ffb94f8ca91ad23df81cb6a22c917951f7c6bed07",
+    "T3/matrix.csv": "1ef93a646c6d00b6fd7495de6e0cd2613fdb3d6ba9593f72d95ec6b36328bc5d",
+    "T4/matrix.csv": "88783f47524145095c78f0bafedb2b6f32ee04e14eae542eb3e1996d67af647d"
    }
   },
   "sections": {
@@ -269,66 +271,66 @@
  "ranking": [
   {
    "coverage_bus_fault": 0.9986772486772487,
-   "coverage_other": 0.9926739926739927,
-   "margin": 0.08831066666666666,
-   "mode_count": 6,
+   "coverage_other": 0.9945054945054945,
+   "margin": 0.07032179413362304,
+   "mode_count": 4,
    "rank": 1,
    "separated_from_previous_by": "",
-   "switch_count": 9,
-   "topology": "T4",
+   "switch_count": 5,
+   "topology": "T3",
    "weighted_exposure_h": 0.0
   },
   {
    "coverage_bus_fault": 0.9986772486772487,
-   "coverage_other": 0.9542124542124543,
-   "margin": 0.07399038508625487,
+   "coverage_other": 0.9945054945054945,
+   "margin": 0.07041588430200978,
    "mode_count": 5,
    "rank": 2,
-   "separated_from_previous_by": "其余场景覆盖率",
+   "separated_from_previous_by": "方式数",
    "switch_count": 8,
-   "topology": "T3",
-   "weighted_exposure_h": 17520.0
+   "topology": "T4",
+   "weighted_exposure_h": 0.0
   },
   {
    "coverage_bus_fault": 0.9841269841269841,
-   "coverage_other": 0.9505494505494505,
-   "margin": 0.08179121212121211,
+   "coverage_other": 0.9926739926739927,
+   "margin": 0.08016216301969366,
    "mode_count": 5,
    "rank": 3,
    "separated_from_previous_by": "母线故障类覆盖率",
    "switch_count": 8,
    "topology": "T2",
-   "weighted_exposure_h": 17520.0
+   "weighted_exposure_h": 0.0
   },
   {
    "coverage_bus_fault": 0.9285714285714286,
-   "coverage_other": 0.8644688644688645,
-   "margin": 0.08291214884568651,
-   "mode_count": 5,
+   "coverage_other": 0.9798534798534798,
+   "margin": 0.07541489051918736,
+   "mode_count": 4,
    "rank": 4,
    "separated_from_previous_by": "母线故障类覆盖率",
-   "switch_count": 7,
+   "switch_count": 5,
    "topology": "T1",
-   "weighted_exposure_h": 72096.0
+   "weighted_exposure_h": 19536.0
   }
  ],
  "study": "E4 minimum mode cover, ranking, criteria table, motor starting",
  "topologies": {
   "T1": {
    "base_mode": "T1-M01",
-   "base_mode_normal_scenarios": 84,
+   "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": null,
+    "无外网": "T1-M03",
     "有外网": "T1-M01"
    },
-   "coverage": 0.8906926406926406,
+   "coverage": 0.9588744588744589,
    "coverage_bus_fault": 0.9285714285714286,
    "coverage_by_class": {
     "元件N-1|无外网": {
-     "coverage": 0.4880952380952381,
-     "covered": 82,
+     "coverage": 0.9880952380952381,
+     "covered": 166,
      "scenarios": 168,
-     "uncovered_weight_h": 35040.0
+     "uncovered_weight_h": 0.0
     },
     "元件N-1|有外网": {
      "coverage": 1.0,
@@ -337,10 +339,10 @@
      "uncovered_weight_h": 0.0
     },
     "正常|无外网": {
-     "coverage": 0.0,
-     "covered": 0,
+     "coverage": 1.0,
+     "covered": 42,
      "scenarios": 42,
-     "uncovered_weight_h": 17520.0
+     "uncovered_weight_h": 0.0
     },
     "正常|有外网": {
      "coverage": 1.0,
@@ -361,9 +363,9 @@
      "uncovered_weight_h": 14652.0
     }
    },
-   "coverage_other": 0.8644688644688645,
-   "margin": 0.08291214884568651,
-   "mode_count": 5,
+   "coverage_other": 0.9798534798534798,
+   "margin": 0.07541489051918736,
+   "mode_count": 4,
    "modes": [
     {
      "base_of": "有外网",
@@ -377,35 +379,21 @@
       "SW_TIE_LOAD_10": 0
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 1
     },
     {
-     "base_of": "",
-     "legal_before_contingency": true,
-     "mode": "T1-M02",
-     "pcc": "NEW",
-     "scenarios_covered": 420,
-     "switches": {
-      "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 1,
-      "SW_TIE_LOAD_10": 0
-     },
-     "switches_from_base_with_grid": 2,
-     "switches_from_base_without_grid": ""
-    },
-    {
-     "base_of": "",
+     "base_of": "无外网",
      "legal_before_contingency": true,
      "mode": "T1-M03",
      "pcc": "ISLAND",
-     "scenarios_covered": 1256,
+     "scenarios_covered": 1760,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
       "SW_TIE_LOAD_10": 0
      },
      "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 0
     },
     {
      "base_of": "",
@@ -419,7 +407,7 @@
       "SW_TIE_LOAD_10": 1
      },
      "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 2
     },
     {
      "base_of": "",
@@ -433,13 +421,13 @@
       "SW_TIE_LOAD_10": 1
      },
      "switches_from_base_with_grid": 3,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 2
     }
    ],
    "motor_start": {
     "rows": [
      {
-      "cover_modes_passed": "T1-M01;T1-M02;T1-M03;T1-M04;T1-M05",
+      "cover_modes_passed": "T1-M01;T1-M03;T1-M04;T1-M05",
       "lowest_voltage_pu_in_cover_modes": 0.9232446549692732,
       "modes_allowed": 6,
       "modes_needing_transient_review": 0,
@@ -455,7 +443,7 @@
       "scenario": "S001-MS-MOTOR_I|MINE_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T1-M02;T1-M03;T1-M05",
+      "cover_modes_passed": "T1-M03;T1-M05",
       "lowest_voltage_pu_in_cover_modes": 0.9232446549692732,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -463,7 +451,7 @@
       "scenario": "S001-MS-MOTOR_I|NEW_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T1-M01;T1-M02;T1-M03;T1-M04;T1-M05",
+      "cover_modes_passed": "T1-M01;T1-M03;T1-M04;T1-M05",
       "lowest_voltage_pu_in_cover_modes": 0.923244654969401,
       "modes_allowed": 6,
       "modes_needing_transient_review": 0,
@@ -479,7 +467,7 @@
       "scenario": "S001-MS-MOTOR_II|MINE_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T1-M02;T1-M03;T1-M05",
+      "cover_modes_passed": "T1-M03;T1-M05",
       "lowest_voltage_pu_in_cover_modes": 0.923244654969401,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -538,31 +526,31 @@
     "scenarios": 12,
     "scenarios_with_a_passing_cover_mode": 12
    },
-   "optimal_sets_of_this_size": 1,
+   "optimal_sets_of_this_size": 2,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1646,
-   "switch_count": 7,
+   "scenarios_covered": 1772,
+   "switch_count": 5,
    "switch_count_by_grid_state": {
     "无外网": 0,
-    "有外网": 7
+    "有外网": 5
    },
-   "uncovered_scenarios": 202,
-   "weighted_exposure_h": 72096.0
+   "uncovered_scenarios": 76,
+   "weighted_exposure_h": 19536.0
   },
   "T2": {
    "base_mode": "T2-M07",
-   "base_mode_normal_scenarios": 84,
+   "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": null,
+    "无外网": "T2-M03",
     "有外网": "T2-M07"
    },
-   "coverage": 0.9642857142857143,
+   "coverage": 0.9891774891774892,
    "coverage_bus_fault": 0.9841269841269841,
    "coverage_by_class": {
     "元件N-1|无外网": {
-     "coverage": 0.9642857142857143,
-     "covered": 162,
+     "coverage": 0.9880952380952381,
+     "covered": 166,
      "scenarios": 168,
      "uncovered_weight_h": 0.0
     },
@@ -573,10 +561,10 @@
      "uncovered_weight_h": 0.0
     },
     "正常|无外网": {
-     "coverage": 0.0,
-     "covered": 0,
+     "coverage": 1.0,
+     "covered": 42,
      "scenarios": 42,
-     "uncovered_weight_h": 17520.0
+     "uncovered_weight_h": 0.0
     },
     "正常|有外网": {
      "coverage": 1.0,
@@ -597,8 +585,8 @@
      "uncovered_weight_h": 0.0
     }
    },
-   "coverage_other": 0.9505494505494505,
-   "margin": 0.08179121212121211,
+   "coverage_other": 0.9926739926739927,
+   "margin": 0.08016216301969366,
    "mode_count": 5,
    "modes": [
     {
@@ -614,14 +602,14 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 2
     },
     {
-     "base_of": "",
+     "base_of": "无外网",
      "legal_before_contingency": true,
      "mode": "T2-M03",
      "pcc": "ISLAND",
-     "scenarios_covered": 1632,
+     "scenarios_covered": 1800,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
@@ -629,22 +617,22 @@
       "SW_TIE_NEW_35": 0
      },
      "switches_from_base_with_grid": 2,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 0
     },
     {
      "base_of": "",
      "legal_before_contingency": true,
-     "mode": "T2-M08",
-     "pcc": "NEW",
-     "scenarios_covered": 504,
+     "mode": "T2-M09",
+     "pcc": "ISLAND",
+     "scenarios_covered": 1760,
      "switches": {
       "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 1,
+      "SW_PCC_NEW_35": 0,
       "SW_TIE_LOAD_10": 0,
       "SW_TIE_NEW_35": 1
      },
-     "switches_from_base_with_grid": 2,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_with_grid": 1,
+     "switches_from_base_without_grid": 1
     },
     {
      "base_of": "",
@@ -659,7 +647,7 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 3
     },
     {
      "base_of": "",
@@ -674,13 +662,13 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 3,
-     "switches_from_base_without_grid": ""
+     "switches_from_base_without_grid": 3
     }
    ],
    "motor_start": {
     "rows": [
      {
-      "cover_modes_passed": "T2-M07;T2-M03;T2-M08;T2-M10;T2-M11",
+      "cover_modes_passed": "T2-M07;T2-M03;T2-M09;T2-M10;T2-M11",
       "lowest_voltage_pu_in_cover_modes": 0.9231819561222121,
       "modes_allowed": 12,
       "modes_needing_transient_review": 0,
@@ -688,7 +676,7 @@
       "scenario": "S001-MS-MOTOR_I|BOTH|NONE"
      },
      {
-      "cover_modes_passed": "T2-M07;T2-M03;T2-M10",
+      "cover_modes_passed": "T2-M07;T2-M03;T2-M09;T2-M10",
       "lowest_voltage_pu_in_cover_modes": 0.9231819561222121,
       "modes_allowed": 8,
       "modes_needing_transient_review": 0,
@@ -696,7 +684,7 @@
       "scenario": "S001-MS-MOTOR_I|MINE_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03;T2-M08;T2-M11",
+      "cover_modes_passed": "T2-M03;T2-M09;T2-M11",
       "lowest_voltage_pu_in_cover_modes": 0.9231819561222121,
       "modes_allowed": 8,
       "modes_needing_transient_review": 0,
@@ -704,7 +692,7 @@
       "scenario": "S001-MS-MOTOR_I|NEW_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T2-M07;T2-M03;T2-M08;T2-M10;T2-M11",
+      "cover_modes_passed": "T2-M07;T2-M03;T2-M09;T2-M10;T2-M11",
       "lowest_voltage_pu_in_cover_modes": 0.9231819561222032,
       "modes_allowed": 12,
       "modes_needing_transient_review": 0,
@@ -712,7 +700,7 @@
       "scenario": "S001-MS-MOTOR_II|BOTH|NONE"
      },
      {
-      "cover_modes_passed": "T2-M07;T2-M03;T2-M10",
+      "cover_modes_passed": "T2-M07;T2-M03;T2-M09;T2-M10",
       "lowest_voltage_pu_in_cover_modes": 0.9231819561222032,
       "modes_allowed": 8,
       "modes_needing_transient_review": 0,
@@ -720,7 +708,7 @@
       "scenario": "S001-MS-MOTOR_II|MINE_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03;T2-M08;T2-M11",
+      "cover_modes_passed": "T2-M03;T2-M09;T2-M11",
       "lowest_voltage_pu_in_cover_modes": 0.9231819561222032,
       "modes_allowed": 8,
       "modes_needing_transient_review": 0,
@@ -728,7 +716,7 @@
       "scenario": "S001-MS-MOTOR_II|NEW_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03",
+      "cover_modes_passed": "T2-M03;T2-M09",
       "lowest_voltage_pu_in_cover_modes": 1.0,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -736,7 +724,7 @@
       "scenario": "S004-MS-MOTOR_I|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03",
+      "cover_modes_passed": "T2-M03;T2-M09",
       "lowest_voltage_pu_in_cover_modes": 0.9304512873193619,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -744,7 +732,7 @@
       "scenario": "S004-MS-MOTOR_II|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03",
+      "cover_modes_passed": "T2-M03;T2-M09",
       "lowest_voltage_pu_in_cover_modes": 0.9232827260680937,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -752,7 +740,7 @@
       "scenario": "S036-MS-MOTOR_I|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03",
+      "cover_modes_passed": "T2-M03;T2-M09",
       "lowest_voltage_pu_in_cover_modes": 0.9232827260681171,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -760,7 +748,7 @@
       "scenario": "S036-MS-MOTOR_II|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03",
+      "cover_modes_passed": "T2-M03;T2-M09",
       "lowest_voltage_pu_in_cover_modes": 0.9232766887827273,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -768,7 +756,7 @@
       "scenario": "S039-MS-MOTOR_I|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T2-M03",
+      "cover_modes_passed": "T2-M03;T2-M09",
       "lowest_voltage_pu_in_cover_modes": 0.9232766887826707,
       "modes_allowed": 4,
       "modes_needing_transient_review": 0,
@@ -779,272 +767,31 @@
     "scenarios": 12,
     "scenarios_with_a_passing_cover_mode": 12
    },
-   "optimal_sets_of_this_size": 4,
+   "optimal_sets_of_this_size": 32,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1782,
+   "scenarios_covered": 1828,
    "switch_count": 8,
    "switch_count_by_grid_state": {
-    "无外网": 0,
-    "有外网": 8
+    "无外网": 1,
+    "有外网": 7
    },
-   "uncovered_scenarios": 66,
-   "weighted_exposure_h": 17520.0
+   "uncovered_scenarios": 20,
+   "weighted_exposure_h": 0.0
   },
   "T3": {
    "base_mode": "T3-M07",
-   "base_mode_normal_scenarios": 84,
-   "base_modes": {
-    "无外网": null,
-    "有外网": "T3-M07"
-   },
-   "coverage": 0.9724025974025974,
-   "coverage_bus_fault": 0.9986772486772487,
-   "coverage_by_class": {
-    "元件N-1|无外网": {
-     "coverage": 0.9761904761904762,
-     "covered": 164,
-     "scenarios": 168,
-     "uncovered_weight_h": 0.0
-    },
-    "元件N-1|有外网": {
-     "coverage": 1.0,
-     "covered": 504,
-     "scenarios": 504,
-     "uncovered_weight_h": 0.0
-    },
-    "正常|无外网": {
-     "coverage": 0.0,
-     "covered": 0,
-     "scenarios": 42,
-     "uncovered_weight_h": 17520.0
-    },
-    "正常|有外网": {
-     "coverage": 1.0,
-     "covered": 126,
-     "scenarios": 126,
-     "uncovered_weight_h": 0.0
-    },
-    "母线故障|无外网": {
-     "coverage": 0.9841269841269841,
-     "covered": 248,
-     "scenarios": 252,
-     "uncovered_weight_h": 0.0
-    },
-    "母线故障|有外网": {
-     "coverage": 0.9986772486772487,
-     "covered": 755,
-     "scenarios": 756,
-     "uncovered_weight_h": 0.0
-    }
-   },
-   "coverage_other": 0.9542124542124543,
-   "margin": 0.07399038508625487,
-   "mode_count": 5,
-   "modes": [
-    {
-     "base_of": "有外网",
-     "legal_before_contingency": true,
-     "mode": "T3-M07",
-     "pcc": "MINE",
-     "scenarios_covered": 588,
-     "switches": {
-      "SW_PCC_MINE_35": 1,
-      "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 0,
-      "SW_TIE_LOAD_35": 1
-     },
-     "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": ""
-    },
-    {
-     "base_of": "",
-     "legal_before_contingency": true,
-     "mode": "T3-M03",
-     "pcc": "ISLAND",
-     "scenarios_covered": 1648,
-     "switches": {
-      "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 0,
-      "SW_TIE_LOAD_35": 0
-     },
-     "switches_from_base_with_grid": 2,
-     "switches_from_base_without_grid": ""
-    },
-    {
-     "base_of": "",
-     "legal_before_contingency": true,
-     "mode": "T3-M08",
-     "pcc": "NEW",
-     "scenarios_covered": 420,
-     "switches": {
-      "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 1,
-      "SW_TIE_LOAD_10": 0,
-      "SW_TIE_LOAD_35": 1
-     },
-     "switches_from_base_with_grid": 2,
-     "switches_from_base_without_grid": ""
-    },
-    {
-     "base_of": "",
-     "legal_before_contingency": true,
-     "mode": "T3-M10",
-     "pcc": "MINE",
-     "scenarios_covered": 588,
-     "switches": {
-      "SW_PCC_MINE_35": 1,
-      "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 1,
-      "SW_TIE_LOAD_35": 1
-     },
-     "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": ""
-    },
-    {
-     "base_of": "",
-     "legal_before_contingency": true,
-     "mode": "T3-M11",
-     "pcc": "NEW",
-     "scenarios_covered": 504,
-     "switches": {
-      "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 1,
-      "SW_TIE_LOAD_10": 1,
-      "SW_TIE_LOAD_35": 1
-     },
-     "switches_from_base_with_grid": 3,
-     "switches_from_base_without_grid": ""
-    }
-   ],
-   "motor_start": {
-    "rows": [
-     {
-      "cover_modes_passed": "T3-M07;T3-M03;T3-M08;T3-M10;T3-M11",
-      "lowest_voltage_pu_in_cover_modes": 0.9225304079962199,
-      "modes_allowed": 9,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 9,
-      "scenario": "S001-MS-MOTOR_I|BOTH|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M07;T3-M03;T3-M10",
-      "lowest_voltage_pu_in_cover_modes": 0.9225304079962199,
-      "modes_allowed": 6,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 6,
-      "scenario": "S001-MS-MOTOR_I|MINE_ONLY|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03;T3-M08;T3-M11",
-      "lowest_voltage_pu_in_cover_modes": 0.9225304079962199,
-      "modes_allowed": 6,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 6,
-      "scenario": "S001-MS-MOTOR_I|NEW_ONLY|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M07;T3-M03;T3-M08;T3-M10;T3-M11",
-      "lowest_voltage_pu_in_cover_modes": 0.9225304079962079,
-      "modes_allowed": 9,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 9,
-      "scenario": "S001-MS-MOTOR_II|BOTH|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M07;T3-M03;T3-M10",
-      "lowest_voltage_pu_in_cover_modes": 0.9225304079962079,
-      "modes_allowed": 6,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 6,
-      "scenario": "S001-MS-MOTOR_II|MINE_ONLY|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03;T3-M08;T3-M11",
-      "lowest_voltage_pu_in_cover_modes": 0.9225304079962079,
-      "modes_allowed": 6,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 6,
-      "scenario": "S001-MS-MOTOR_II|NEW_ONLY|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03",
-      "lowest_voltage_pu_in_cover_modes": 1.0,
-      "modes_allowed": 3,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 3,
-      "scenario": "S004-MS-MOTOR_I|NONE|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03",
-      "lowest_voltage_pu_in_cover_modes": 0.9389160697508435,
-      "modes_allowed": 3,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 3,
-      "scenario": "S004-MS-MOTOR_II|NONE|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03",
-      "lowest_voltage_pu_in_cover_modes": 0.922630192548024,
-      "modes_allowed": 3,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 3,
-      "scenario": "S036-MS-MOTOR_I|NONE|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03",
-      "lowest_voltage_pu_in_cover_modes": 0.9226301925481063,
-      "modes_allowed": 3,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 3,
-      "scenario": "S036-MS-MOTOR_II|NONE|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03",
-      "lowest_voltage_pu_in_cover_modes": 0.9226242135921876,
-      "modes_allowed": 3,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 3,
-      "scenario": "S039-MS-MOTOR_I|NONE|NONE"
-     },
-     {
-      "cover_modes_passed": "T3-M03",
-      "lowest_voltage_pu_in_cover_modes": 0.9226242135923375,
-      "modes_allowed": 3,
-      "modes_needing_transient_review": 0,
-      "modes_passed": 3,
-      "scenario": "S039-MS-MOTOR_II|NONE|NONE"
-     }
-    ],
-    "scenarios": 12,
-    "scenarios_with_a_passing_cover_mode": 12
-   },
-   "optimal_sets_of_this_size": 6,
-   "scenarios": 1848,
-   "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1797,
-   "switch_count": 8,
-   "switch_count_by_grid_state": {
-    "无外网": 0,
-    "有外网": 8
-   },
-   "uncovered_scenarios": 51,
-   "weighted_exposure_h": 17520.0
-  },
-  "T4": {
-   "base_mode": "T4-M13",
    "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": "T4-M03",
-    "有外网": "T4-M13"
+    "无外网": "T3-M09",
+    "有外网": "T3-M07"
    },
-   "coverage": 0.9951298701298701,
+   "coverage": 0.9962121212121212,
    "coverage_bus_fault": 0.9986772486772487,
    "coverage_by_class": {
     "元件N-1|无外网": {
-     "coverage": 0.9761904761904762,
-     "covered": 164,
+     "coverage": 0.9880952380952381,
+     "covered": 166,
      "scenarios": 168,
      "uncovered_weight_h": 0.0
     },
@@ -1079,9 +826,235 @@
      "uncovered_weight_h": 0.0
     }
    },
-   "coverage_other": 0.9926739926739927,
-   "margin": 0.08831066666666666,
-   "mode_count": 6,
+   "coverage_other": 0.9945054945054945,
+   "margin": 0.07032179413362304,
+   "mode_count": 4,
+   "modes": [
+    {
+     "base_of": "有外网",
+     "legal_before_contingency": true,
+     "mode": "T3-M07",
+     "pcc": "MINE",
+     "scenarios_covered": 588,
+     "switches": {
+      "SW_PCC_MINE_35": 1,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 0,
+      "SW_TIE_LOAD_35": 1
+     },
+     "switches_from_base_with_grid": 0,
+     "switches_from_base_without_grid": 1
+    },
+    {
+     "base_of": "无外网",
+     "legal_before_contingency": true,
+     "mode": "T3-M09",
+     "pcc": "ISLAND",
+     "scenarios_covered": 1824,
+     "switches": {
+      "SW_PCC_MINE_35": 0,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 0,
+      "SW_TIE_LOAD_35": 1
+     },
+     "switches_from_base_with_grid": 1,
+     "switches_from_base_without_grid": 0
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T3-M10",
+     "pcc": "MINE",
+     "scenarios_covered": 588,
+     "switches": {
+      "SW_PCC_MINE_35": 1,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_35": 1
+     },
+     "switches_from_base_with_grid": 1,
+     "switches_from_base_without_grid": 2
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T3-M11",
+     "pcc": "NEW",
+     "scenarios_covered": 504,
+     "switches": {
+      "SW_PCC_MINE_35": 0,
+      "SW_PCC_NEW_35": 1,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_35": 1
+     },
+     "switches_from_base_with_grid": 3,
+     "switches_from_base_without_grid": 2
+    }
+   ],
+   "motor_start": {
+    "rows": [
+     {
+      "cover_modes_passed": "T3-M07;T3-M09;T3-M10;T3-M11",
+      "lowest_voltage_pu_in_cover_modes": 0.9232446549692732,
+      "modes_allowed": 9,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 9,
+      "scenario": "S001-MS-MOTOR_I|BOTH|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M07;T3-M09;T3-M10",
+      "lowest_voltage_pu_in_cover_modes": 0.9232446549692732,
+      "modes_allowed": 6,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 6,
+      "scenario": "S001-MS-MOTOR_I|MINE_ONLY|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09;T3-M11",
+      "lowest_voltage_pu_in_cover_modes": 0.9232446549692732,
+      "modes_allowed": 6,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 6,
+      "scenario": "S001-MS-MOTOR_I|NEW_ONLY|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M07;T3-M09;T3-M10;T3-M11",
+      "lowest_voltage_pu_in_cover_modes": 0.923244654969401,
+      "modes_allowed": 9,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 9,
+      "scenario": "S001-MS-MOTOR_II|BOTH|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M07;T3-M09;T3-M10",
+      "lowest_voltage_pu_in_cover_modes": 0.923244654969401,
+      "modes_allowed": 6,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 6,
+      "scenario": "S001-MS-MOTOR_II|MINE_ONLY|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09;T3-M11",
+      "lowest_voltage_pu_in_cover_modes": 0.923244654969401,
+      "modes_allowed": 6,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 6,
+      "scenario": "S001-MS-MOTOR_II|NEW_ONLY|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09",
+      "lowest_voltage_pu_in_cover_modes": 1.0,
+      "modes_allowed": 3,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 3,
+      "scenario": "S004-MS-MOTOR_I|NONE|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09",
+      "lowest_voltage_pu_in_cover_modes": 0.9304516891341957,
+      "modes_allowed": 3,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 3,
+      "scenario": "S004-MS-MOTOR_II|NONE|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09",
+      "lowest_voltage_pu_in_cover_modes": 0.9233445518048097,
+      "modes_allowed": 3,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 3,
+      "scenario": "S036-MS-MOTOR_I|NONE|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09",
+      "lowest_voltage_pu_in_cover_modes": 0.9233445518048298,
+      "modes_allowed": 3,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 3,
+      "scenario": "S036-MS-MOTOR_II|NONE|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09",
+      "lowest_voltage_pu_in_cover_modes": 0.9233385661278858,
+      "modes_allowed": 3,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 3,
+      "scenario": "S039-MS-MOTOR_I|NONE|NONE"
+     },
+     {
+      "cover_modes_passed": "T3-M09",
+      "lowest_voltage_pu_in_cover_modes": 0.923338566128043,
+      "modes_allowed": 3,
+      "modes_needing_transient_review": 0,
+      "modes_passed": 3,
+      "scenario": "S039-MS-MOTOR_II|NONE|NONE"
+     }
+    ],
+    "scenarios": 12,
+    "scenarios_with_a_passing_cover_mode": 12
+   },
+   "optimal_sets_of_this_size": 16,
+   "scenarios": 1848,
+   "scenarios_bus_fault_class": 756,
+   "scenarios_covered": 1841,
+   "switch_count": 5,
+   "switch_count_by_grid_state": {
+    "无外网": 0,
+    "有外网": 5
+   },
+   "uncovered_scenarios": 7,
+   "weighted_exposure_h": 0.0
+  },
+  "T4": {
+   "base_mode": "T4-M13",
+   "base_mode_normal_scenarios": 126,
+   "base_modes": {
+    "无外网": "T4-M15",
+    "有外网": "T4-M13"
+   },
+   "coverage": 0.9962121212121212,
+   "coverage_bus_fault": 0.9986772486772487,
+   "coverage_by_class": {
+    "元件N-1|无外网": {
+     "coverage": 0.9880952380952381,
+     "covered": 166,
+     "scenarios": 168,
+     "uncovered_weight_h": 0.0
+    },
+    "元件N-1|有外网": {
+     "coverage": 1.0,
+     "covered": 504,
+     "scenarios": 504,
+     "uncovered_weight_h": 0.0
+    },
+    "正常|无外网": {
+     "coverage": 1.0,
+     "covered": 42,
+     "scenarios": 42,
+     "uncovered_weight_h": 0.0
+    },
+    "正常|有外网": {
+     "coverage": 1.0,
+     "covered": 126,
+     "scenarios": 126,
+     "uncovered_weight_h": 0.0
+    },
+    "母线故障|无外网": {
+     "coverage": 0.9841269841269841,
+     "covered": 248,
+     "scenarios": 252,
+     "uncovered_weight_h": 0.0
+    },
+    "母线故障|有外网": {
+     "coverage": 0.9986772486772487,
+     "covered": 755,
+     "scenarios": 756,
+     "uncovered_weight_h": 0.0
+    }
+   },
+   "coverage_other": 0.9945054945054945,
+   "margin": 0.07041588430200978,
+   "mode_count": 5,
    "modes": [
     {
      "base_of": "有外网",
@@ -1097,30 +1070,14 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": 2
+     "switches_from_base_without_grid": 1
     },
     {
      "base_of": "无外网",
      "legal_before_contingency": true,
-     "mode": "T4-M03",
-     "pcc": "ISLAND",
-     "scenarios_covered": 1784,
-     "switches": {
-      "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 0,
-      "SW_TIE_LOAD_35": 0,
-      "SW_TIE_NEW_35": 0
-     },
-     "switches_from_base_with_grid": 2,
-     "switches_from_base_without_grid": 0
-    },
-    {
-     "base_of": "",
-     "legal_before_contingency": true,
      "mode": "T4-M15",
      "pcc": "ISLAND",
-     "scenarios_covered": 1648,
+     "scenarios_covered": 1816,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
@@ -1129,7 +1086,7 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": 1
+     "switches_from_base_without_grid": 0
     },
     {
      "base_of": "",
@@ -1145,7 +1102,7 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": 3
+     "switches_from_base_without_grid": 2
     },
     {
      "base_of": "",
@@ -1161,77 +1118,77 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 3,
-     "switches_from_base_without_grid": 3
+     "switches_from_base_without_grid": 2
     },
     {
      "base_of": "",
      "legal_before_contingency": false,
-     "mode": "T4-M19",
-     "pcc": "MINE",
-     "scenarios_covered": 336,
+     "mode": "T4-M21",
+     "pcc": "ISLAND",
+     "scenarios_covered": 1000,
      "switches": {
-      "SW_PCC_MINE_35": 1,
+      "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
       "SW_TIE_LOAD_10": 0,
       "SW_TIE_LOAD_35": 1,
       "SW_TIE_NEW_35": 1
      },
-     "switches_from_base_with_grid": 1,
-     "switches_from_base_without_grid": 3
+     "switches_from_base_with_grid": 2,
+     "switches_from_base_without_grid": 1
     }
    ],
    "motor_start": {
     "rows": [
      {
-      "cover_modes_passed": "T4-M13;T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073067491387818,
+      "cover_modes_passed": "T4-M13;T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9225304079962199,
       "modes_allowed": 13,
       "modes_needing_transient_review": 0,
       "modes_passed": 13,
       "scenario": "S001-MS-MOTOR_I|BOTH|NONE"
      },
      {
-      "cover_modes_passed": "T4-M13;T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073067491387818,
+      "cover_modes_passed": "T4-M13;T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9225304079962199,
       "modes_allowed": 9,
       "modes_needing_transient_review": 0,
       "modes_passed": 9,
       "scenario": "S001-MS-MOTOR_I|MINE_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073067491387818,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9225304079962199,
       "modes_allowed": 9,
       "modes_needing_transient_review": 0,
       "modes_passed": 9,
       "scenario": "S001-MS-MOTOR_I|NEW_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T4-M13;T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073067491387818,
+      "cover_modes_passed": "T4-M13;T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9225304079962079,
       "modes_allowed": 13,
       "modes_needing_transient_review": 0,
       "modes_passed": 13,
       "scenario": "S001-MS-MOTOR_II|BOTH|NONE"
      },
      {
-      "cover_modes_passed": "T4-M13;T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073067491387818,
+      "cover_modes_passed": "T4-M13;T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9225304079962079,
       "modes_allowed": 9,
       "modes_needing_transient_review": 0,
       "modes_passed": 9,
       "scenario": "S001-MS-MOTOR_II|MINE_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073067491387818,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9225304079962079,
       "modes_allowed": 9,
       "modes_needing_transient_review": 0,
       "modes_passed": 9,
       "scenario": "S001-MS-MOTOR_II|NEW_ONLY|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
+      "cover_modes_passed": "T4-M15",
       "lowest_voltage_pu_in_cover_modes": 1.0,
       "modes_allowed": 5,
       "modes_needing_transient_review": 0,
@@ -1239,40 +1196,40 @@
       "scenario": "S004-MS-MOTOR_I|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.896676305043853,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9389160697508435,
       "modes_allowed": 5,
       "modes_needing_transient_review": 0,
       "modes_passed": 5,
       "scenario": "S004-MS-MOTOR_II|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073745701622314,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.922630192548024,
       "modes_allowed": 5,
       "modes_needing_transient_review": 0,
       "modes_passed": 5,
       "scenario": "S036-MS-MOTOR_I|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073745701622314,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9226301925481063,
       "modes_allowed": 5,
       "modes_needing_transient_review": 0,
       "modes_passed": 5,
       "scenario": "S036-MS-MOTOR_II|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073704876571038,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9226242135921876,
       "modes_allowed": 5,
       "modes_needing_transient_review": 0,
       "modes_passed": 5,
       "scenario": "S039-MS-MOTOR_I|NONE|NONE"
      },
      {
-      "cover_modes_passed": "T4-M03;T4-M15",
-      "lowest_voltage_pu_in_cover_modes": 0.9073704876571038,
+      "cover_modes_passed": "T4-M15",
+      "lowest_voltage_pu_in_cover_modes": 0.9226242135923375,
       "modes_allowed": 5,
       "modes_needing_transient_review": 0,
       "modes_passed": 5,
@@ -1282,16 +1239,16 @@
     "scenarios": 12,
     "scenarios_with_a_passing_cover_mode": 12
    },
-   "optimal_sets_of_this_size": 6,
+   "optimal_sets_of_this_size": 12,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1839,
-   "switch_count": 9,
+   "scenarios_covered": 1841,
+   "switch_count": 8,
    "switch_count_by_grid_state": {
     "无外网": 1,
-    "有外网": 8
+    "有外网": 7
    },
-   "uncovered_scenarios": 9,
+   "uncovered_scenarios": 7,
    "weighted_exposure_h": 0.0
   }
  },

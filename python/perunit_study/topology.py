@@ -239,6 +239,8 @@ def analyse(model: NetworkModel, switches_in: Mapping[str, bool], dispatch_mw: M
     for island in islands:
         for kind in config["solve"]["slack"]["priority"]:
             candidates = {"grid": island.grids, "bess": island.bess, "generator": island.generators}[kind]
+            if kind == "generator":  # one that runs already before one that would have to be started
+                candidates = sorted(candidates, key=lambda g: (dispatch_mw.get(g, 0.0) == 0.0, g))
             if candidates:
                 island.reference = (kind, candidates[0])  # lowest ID: the lists are sorted
                 break
@@ -248,6 +250,13 @@ def analyse(model: NetworkModel, switches_in: Mapping[str, bool], dispatch_mw: M
                 switches[gen.switch] = True
                 started.append(gen.id)
     intentionally_dead = {b for b in intentionally_dead if not any(b in i.buses and i.energized for i in islands)}
+
+    # Two generators are not run in parallel, whether on one 10 kV section or through the 35 kV
+    # (confirmed 2026-12-08). Judged on the islands as they are after the station has separated.
+    if rules["forbid_parallel_generators"]:
+        running = lambda g: switches[model.equipment[g].switch] if model.equipment[g].switch is not None else dispatch_mw.get(g, 0.0) != 0.0  # noqa: E731
+        if any(sum(running(g) for g in i.generators) > 1 for i in islands):
+            violations.append("GENERATORS_IN_PARALLEL")
 
     # Earthing transformers: open when grid connected, one per island when islanded.
     level = float(config["grounding"]["voltage_level_kv"])

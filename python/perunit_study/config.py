@@ -19,7 +19,7 @@ _REQUIRED = {
     "loading": ("line_max_percent", "trafo_max_percent", "judged_transformers"),
     "supply": ("critical_loads", "exclude_loads_on_faulted_bus"),
     "source_capacity": ("max_percent_of_sn", "applies_when", "judged_kinds"),
-    "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10", "forbid_35kv_transfer_via_10kv_tie"),
+    "interlocks": ("split_islands", "forbid_dead_island", "forbid_station_ring_via_both_ties", "forbid_em_ring_35_10", "forbid_35kv_transfer_via_10kv_tie", "forbid_parallel_generators"),
     "grounding": ("voltage_level_kv", "grid_connected_max_in_service", "island_in_service_per_island", "interlock"),
     "station_separation": ("enabled", "transformers"),
     "solve": ("load_q", "converter_cos_phi", "capacitors_in_service", "tap_position", "slack", "non_slack_generator", "power_flow"),
@@ -30,7 +30,7 @@ _REQUIRED = {
     "pcc_power_factor_min": ("value", "allow_reverse_reactive_power"),
     "tap_control": ("transformers", "side", "steps_each_side", "step_percent", "target_vm_pu", "deadband_pu", "parallel", "block_when_10kv_formed_by_generator"),
     "capacitor_control": ("grid_connected", "grid_connected_order", "island", "island_no_feasible_combination"),
-    "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island"),
+    "short_circuit": ("ik_max_ka", "case", "sources", "converter_only_island", "generator_vn_kv"),
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
     "cover": ("switch_count", "margin", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class"),
 }

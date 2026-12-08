@@ -23,7 +23,7 @@ def test_the_stored_matrix_is_read_back_whole(small):
     e3_out, _, _ = small
     stored = e4.Stored(e3_out / "T1" / "matrix.csv")
     assert len(stored.scenarios) == 88 and stored.modes == [f"T1-M0{i}" for i in range(1, 7)]
-    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 200
+    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 224
     assert stored.binding[("S001|BOTH|NONE", "T1-M04")] == "short_circuit"
     assert stored.margins[("S001|BOTH|NONE", "T1-M01")] > 0
 
@@ -32,14 +32,15 @@ def test_small_cover_has_the_recorded_outcome(small):
     """A change here is a change of results: explain it."""
     _, _, summary = small
     t1 = summary["topologies"]["T1"]
-    assert [m["mode"] for m in t1["modes"]] == ["T1-M01", "T1-M02", "T1-M03"] and t1["base_mode"] == "T1-M01"
-    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (3, 1, 3)  # M01 -> M02: both PCC breakers; M01 -> M03: one
-    assert (t1["scenarios"], t1["scenarios_covered"], t1["uncovered_scenarios"]) == (88, 82, 6)
+    # the off-grid mode serves every scenario of these two sections; the grid-connected base mode comes on top of it
+    assert [m["mode"] for m in t1["modes"]] == ["T1-M01", "T1-M03"] and t1["base_mode"] == "T1-M01"
+    assert (t1["mode_count"], t1["optimal_sets_of_this_size"], t1["switch_count"]) == (2, 2, 1)  # M01 -> M03: the PCC breaker
+    assert (t1["scenarios"], t1["scenarios_covered"], t1["uncovered_scenarios"]) == (88, 88, 0)
     # bus faults with a grid available (36 scenarios) against the other three classes (52), confirmed 2026-12-08
-    assert t1["scenarios_bus_fault_class"] == 36 and t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == pytest.approx(46 / 52)
-    # a base mode per grid state; off grid nothing passes in normal operation, so there is none
-    assert t1["base_modes"] == {"有外网": "T1-M01", "无外网": None} and t1["switch_count_by_grid_state"] == {"有外网": 3, "无外网": 0}
-    assert t1["coverage_by_class"]["正常|无外网"]["covered"] == 0  # off grid with both generators the 10 kV current is above the rating
+    assert t1["scenarios_bus_fault_class"] == 36 and t1["coverage_bus_fault"] == 1.0 and t1["coverage_other"] == 1.0
+    # a base mode per grid state; M01 serves no scenario without a grid, so nothing is switched from the off-grid base
+    assert t1["base_modes"] == {"有外网": "T1-M01", "无外网": "T1-M03"} and t1["switch_count_by_grid_state"] == {"有外网": 1, "无外网": 0}
+    assert t1["coverage_by_class"]["正常|无外网"]["covered"] == 2  # off grid on one generator, 10 kV tie open: within the rating
     assert t1["weighted_exposure_h"] == 0.0  # both sections are extreme ones: weight 0 (framework 5.4)
     assert summary["best_topology"] == "T1" and summary["ranking"][0]["rank"] == 1
 
@@ -52,12 +53,12 @@ def test_files_of_the_two_deliverables(small):
     first = table[0]
     assert (first["availability"], first["event"], first["mode"], first["pcc"], first["SW_TIE_LOAD_10"], first["reason"]) == ("BOTH", "NONE", "T1-M01", "MINE", "0", "基准方式")
     none = [r for r in table if r["availability"] == "NONE" and r["event"] == "NONE"]
-    assert [r["order"] for r in none] == ["无方式可覆盖"] and none[0]["section_ids"] == "S001;S004"
+    assert [(r["order"], r["mode"], r["reason"]) for r in none] == [("首选", "T1-M03", "基准方式")]
     switching = read("switching.csv")
-    assert {r["to"]: r["sequence"] for r in switching} == {"T1-M02": "分 SW_PCC_MINE_35 → 合 SW_PCC_NEW_35", "T1-M03": "分 SW_PCC_MINE_35"}
+    assert {(r["from"], r["to"]): r["sequence"] for r in switching} == {("T1-M01", "T1-M03"): "分 SW_PCC_MINE_35", ("T1-M03", "T1-M01"): "合 SW_PCC_MINE_35"}
     uncovered = read("T1/uncovered.csv")
-    assert len(uncovered) == 6 and all("short_circuit" in r["binding"] for r in uncovered)
-    assert [r["mode"] for r in read("T1/cover.csv")] == ["T1-M01", "T1-M02", "T1-M03"]
+    assert uncovered == []
+    assert [r["mode"] for r in read("T1/cover.csv")] == ["T1-M01", "T1-M03"]
     assert read("ranking.csv")[0]["topology"] == "T1"
 
 
