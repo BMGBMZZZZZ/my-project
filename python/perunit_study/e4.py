@@ -194,7 +194,13 @@ def criteria_table(topology: str, stored: Stored, result: Mapping[str, Any], cas
         allowed = [m for m in chosen if by_id[m]["pcc"] in availability[state]]
         scenarios = [r["scenario"] for r in rows]
         section = {r["scenario"]: r["section"] for r in rows}
-        taken = greedy_assignment(scenarios, allowed, stored.passes)
+        if config["cover"]["criteria_table_order"] == "grid_connected_first":
+            # with a grid the grid-connected modes come first; an off-grid mode only takes what none of them covers
+            taken = greedy_assignment(scenarios, [m for m in allowed if by_id[m]["pcc"] != "ISLAND"], stored.passes)
+            left_over = [s for s in scenarios if not any(s in c for _, c in taken)]
+            taken += greedy_assignment(left_over, [m for m in allowed if by_id[m]["pcc"] == "ISLAND"], stored.passes)
+        else:
+            taken = greedy_assignment(scenarios, allowed, stored.passes)
         first = True
         for mode, covered in taken:
             base_mode = result["base_modes"][WITHOUT_GRID if state in config["scenario"]["island_availability"] else WITH_GRID]

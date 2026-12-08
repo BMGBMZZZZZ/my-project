@@ -26,6 +26,7 @@ class Case:
     config: Mapping[str, Any]
     voltage_tier: str = "normal"  # a key of config["voltage"]
     short_circuit: Any = None  # the Ik max of the mode after the event (perunit_study.sc.ShortCircuit), if scanned
+    capacitor_step: Mapping[str, Any] | None = None  # what one capacitor step does (control.capacitor_step_effect), if computed
 
 
 Criterion = Callable[[Case], Verdict]
@@ -89,7 +90,7 @@ def grounding(case: Case) -> Verdict:
 
 
 def source_capacity(case: Case) -> Verdict:
-    """Apparent power of the grid-forming sources against their rating."""
+    """Apparent power of the sources of the judged kinds against their rating."""
     rule = case.config["source_capacity"]
     if rule["applies_when"] == "island" and case.result.topology.pcc != "ISLAND":
         return _not_evaluated("source_capacity", "grid connected")
@@ -102,6 +103,8 @@ def source_capacity(case: Case) -> Verdict:
             percent = 100.0 * math.hypot(p, q) / eq.sn_mva
             if percent > worst:
                 worst, who = percent, source
+    if not any(case.network.equipment[s].kind in rule["judged_kinds"] for s in case.result.source_pq):
+        return _not_evaluated("source_capacity", "no judged source in service")
     limit = rule["max_percent_of_sn"]
     return Verdict("source_capacity", worst <= limit, (limit - worst) / 100.0, f"{who} {worst:.1f}%" if who else "")
 
@@ -118,23 +121,35 @@ def line_loading(case: Case) -> Verdict:
     return _loading("line_loading", case.result.line_loading_percent, case.config["loading"]["line_max_percent"], case.result.converged)
 
 
+def judged_transformers(config: Mapping[str, Any], loading: Mapping[str, float]) -> dict[str, float]:
+    """The loading of the transformers the criterion judges: a list of IDs, or ``"all"``."""
+    judged = config["loading"]["judged_transformers"]
+    return dict(loading) if judged == "all" else {t: v for t, v in loading.items() if t in set(judged)}
+
+
 def trafo_loading(case: Case) -> Verdict:
-    judged = set(case.config["loading"]["judged_transformers"])
-    values = {t: v for t, v in case.result.trafo_loading_percent.items() if t in judged}
+    values = judged_transformers(case.config, case.result.trafo_loading_percent)
     return _loading("trafo_loading", values, case.config["loading"]["trafo_max_percent"], case.result.converged)
 
 
+def voltage_judged(network: NetworkModel, bus: str, config: Mapping[str, Any]) -> bool:
+    """Whether the voltage criterion judges a bus: its level, and with ``station_buses`` only the station's own buses."""
+    rule = config["voltage"]
+    if network.vn_kv[bus] not in {float(v) for v in rule["judged_levels_kv"]} or bus in network.grid_buses:
+        return False
+    return rule["judged_buses"] == "all" or bus in network.station_buses
+
+
 def voltage(case: Case) -> Verdict:
-    """Bus voltages of the judged levels against the band of the case's tier."""
+    """Bus voltages of the judged buses against the band of the case's tier."""
     if not case.result.converged:
         return _not_evaluated("voltage", "no solution")
     rule = case.config["voltage"]
     bands = rule[case.voltage_tier]
-    levels = {float(v) for v in rule["judged_levels_kv"]}
     margin, who = math.inf, ""
     for bus, vm in case.result.bus_vm_pu.items():
         vn = case.network.vn_kv[bus]
-        if vn not in levels or bus in case.network.grid_buses:
+        if not voltage_judged(case.network, bus, case.config):
             continue
         band = bands[level_key(vn)]
         deviation = vm - 1.0
@@ -153,8 +168,33 @@ def short_circuit(case: Case) -> Verdict:
     return sc.verdict(case.network, case.short_circuit, case.config)
 
 
+def peak_current(case: Case) -> Verdict:
+    """The peak current of the mode after the event against the rated peak withstand current of the level."""
+    from . import sc
+
+    return sc.peak_verdict(case.network, case.short_circuit, case.config)
+
+
+def capacitor_step(case: Case) -> Verdict:
+    """The largest voltage change when one capacitor group is switched, against the limit (framework 5.1).
+
+    Grid connected the corrected change is judged: the solved one plus what
+    the grid, an ideal source in the power flow, would have added
+    (:func:`perunit_study.control.capacitor_step_effect`). A step whose
+    power flow has no solution is recorded, not judged.
+    """
+    effect = case.capacitor_step
+    if effect is None or effect["dv_judged_pu"] is None:
+        return _not_evaluated("capacitor_step", "no capacitor step")
+    limit = float(case.config["capacitor_step"]["max_abs_dv_pu"])
+    worst = abs(effect["dv_judged_pu"])
+    return Verdict("capacitor_step", worst <= limit, limit - worst, f"{effect['dv_judged_step']} {effect['dv_judged_pu']:+.4f} p.u.")
+
+
 E2_CRITERIA: Sequence[Criterion] = (interlock, power_flow, supply, grounding, source_capacity, line_loading, trafo_loading, voltage)
-E3_CRITERIA: Sequence[Criterion] = (*E2_CRITERIA, short_circuit)
+CONTROL_CRITERIA: Sequence[Criterion] = (short_circuit, peak_current, capacitor_step)  # what E3 adds; the baseline of E2 lacks them
+E3_CRITERIA: Sequence[Criterion] = (*E2_CRITERIA, *CONTROL_CRITERIA)
+ADDED_BY_E3 = tuple(c.__name__ for c in CONTROL_CRITERIA)
 
 
 def judge(case: Case, criteria: Sequence[Criterion] = E2_CRITERIA) -> list[Verdict]:

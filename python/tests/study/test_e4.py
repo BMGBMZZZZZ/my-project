@@ -93,6 +93,38 @@ def test_off_grid_modes_can_be_left_out_where_a_grid_is_available(small, cases_r
     assert other["scenarios_covered"] <= summary["topologies"]["T1"]["scenarios_covered"]
 
 
+def test_the_criteria_table_names_grid_connected_modes_first(small, cases_root):
+    """Confirmed 2026-12-08: with a grid, an off-grid mode only takes the sections no grid-connected mode covers."""
+    e3_out, out, summary = small
+    result = summary["topologies"]["T1"]
+    stored = e4.Stored(e3_out / "T1" / "matrix.csv")
+    cfg = config_module.load()
+    assert cfg["cover"]["criteria_table_order"] == "grid_connected_first"
+    table = e4.criteria_table("T1", stored, result, cases_root, cfg)
+    pcc = {m["mode"]: m["pcc"] for m in result["modes"]}
+    for row in table:
+        if row["mode"] and row["pcc"] == "ISLAND" and row["availability"] != "NONE":
+            sections = set(row["section_ids"].split(";")) if row["section_ids"] != "全部" else None
+            for mode in (m for m in pcc if pcc[m] != "ISLAND"):
+                covered = {s.split("|")[0] for s in stored.scenarios if stored.passes.get((s, mode)) and s.split("|")[1:] == [row["availability"], row["event"]]}
+                assert not covered if sections is None else not covered & sections
+    # the other order lets the mode that covers most sections come first, whatever its PCC state
+    cfg["cover"]["criteria_table_order"] = "most_sections_first"
+    other = e4.criteria_table("T1", stored, result, cases_root, cfg)
+    assert {(r["availability"], r["event"]) for r in other} == {(r["availability"], r["event"]) for r in table}
+
+
+def test_grid_connected_first_by_a_made_up_matrix():
+    """Two sections, one grid state; the off-grid mode covers both, the grid-connected one covers one."""
+    from perunit_study.cover import greedy_assignment
+
+    passes = {("a", "GRID"): True, ("a", "OFF"): True, ("b", "OFF"): True}
+    assert greedy_assignment(["a", "b"], ["GRID", "OFF"], passes) == [("OFF", ["a", "b"])]  # most sections first
+    first = greedy_assignment(["a", "b"], ["GRID"], passes)
+    rest = greedy_assignment([s for s in ["a", "b"] if not any(s in c for _, c in first)], ["OFF"], passes)
+    assert first + rest == [("GRID", ["a"]), ("OFF", ["b"])]  # what criteria_table does with grid_connected_first
+
+
 def test_ranking_orders_by_the_five_levels():
     def result(fault, other, modes, switches, margin):
         return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "margin": margin, "weighted_exposure_h": 0.0}

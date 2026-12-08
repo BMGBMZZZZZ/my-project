@@ -59,15 +59,22 @@ def test_loading_limits(model, cfg):
              trafo_loading_percent={"TR_MAIN_I": 100.1, "TR_PV_A": 140.0})
     line, trafo = criteria.line_loading(c), criteria.trafo_loading(c)
     assert line.passed and line.margin == 0.0
-    assert not trafo.passed and trafo.margin == pytest.approx(-0.001) and "TR_MAIN_I" in trafo.detail  # unit transformers are recorded, not judged
+    assert not trafo.passed and trafo.margin == pytest.approx(-0.4) and "TR_PV_A" in trafo.detail  # unit transformers are judged too
+    cfg["loading"]["judged_transformers"] = ["TR_MAIN_I", "TR_MAIN_II"]
+    trafo = criteria.trafo_loading(c)
+    assert not trafo.passed and trafo.margin == pytest.approx(-0.001) and "TR_MAIN_I" in trafo.detail
     cfg["loading"]["trafo_max_percent"] = 110.0
     assert criteria.trafo_loading(c).passed
 
 
-def test_source_capacity_judges_grid_forming_sources_when_islanded(model, cfg):
-    pq = {"BESS_A": (20.0, 16.0), "PV_A": (26.0, 0.0), "GEN_A": (10.0, 0.0)}  # BESS_A: 25.6 MVA on 25.2
-    v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.ISLAND, source_pq=pq))
-    assert not v.passed and "BESS_A" in v.detail and v.margin == pytest.approx((100 - 100 * 25.612 / 25.2) / 100, abs=1e-4)
+def test_source_capacity_judges_every_source_on_and_off_grid(model, cfg):
+    pq = {"BESS_A": (20.0, 16.0), "PV_A": (25.0, 0.0), "GEN_A": (10.0, 0.0)}  # BESS_A: 25.6 MVA on 25.2
+    for pcc in (mini.ISLAND, mini.MINE):  # grid connected as well
+        v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, pcc, source_pq=pq))
+        assert not v.passed and "BESS_A" in v.detail and v.margin == pytest.approx((100 - 100 * 25.612 / 25.2) / 100, abs=1e-4)
+    v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq={**pq, "PV_A": (27.0, 0.0)}))
+    assert "PV_A" in v.detail and v.margin == pytest.approx(1 - 27.0 / 25.6)  # PV converters are judged: 27 MW on 25.6 MVA
+    cfg["source_capacity"].update(applies_when="island", judged_kinds=["bess", "generator"])
     assert not criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq=pq)).evaluated
     cfg["source_capacity"]["max_percent_of_sn"] = 105.0
     assert criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.ISLAND, source_pq=pq)).passed
@@ -133,3 +140,28 @@ class TestGrounding:
         cfg["grounding"]["voltage_level_kv"] = 110  # no bus of that level: nothing to judge
         cfg["grounding"]["interlock"]["island"] = "as_given"
         assert criteria.grounding(case(model, cfg, mini.SPLIT, mini.ISLAND)).passed
+
+
+def test_voltage_judges_the_station_buses_only(model, cfg):
+    """Confirmed 2026-12-08: the ends of the collector lines are recorded, not judged."""
+    vm = {"BUS_NEW_35_I": 1.0, "BUS_BESS_A_HV": 1.09}  # the end of a collector line, above +7 %
+    assert criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, bus_vm_pu=vm)).passed
+    assert not criteria.voltage_judged(model, "BUS_BESS_A_HV", cfg) and criteria.voltage_judged(model, "BUS_LOAD_10_I", cfg)
+    cfg["voltage"]["judged_buses"] = "all"
+    v = criteria.voltage(case(model, cfg, mini.ALL_TIES, mini.MINE, bus_vm_pu=vm))
+    assert not v.passed and "BUS_BESS_A_HV" in v.detail
+
+
+def test_capacitor_step_against_its_limit(model, cfg):
+    """The judged change, +-4 % (confirmed 2026-12-08), is the corrected one where a grid is in service."""
+    import dataclasses
+
+    base = case(model, cfg, mini.ALL_TIES, mini.MINE)
+    assert not criteria.capacitor_step(base).evaluated  # nothing computed
+    effect = {"dv_judged_pu": -0.0391, "dv_judged_step": "CAP_LOAD_I:out@BUS_LOAD_10_I"}
+    v = criteria.capacitor_step(dataclasses.replace(base, capacitor_step=effect))
+    assert v.passed and v.margin == pytest.approx(0.04 - 0.0391) and "CAP_LOAD_I:out" in v.detail
+    v = criteria.capacitor_step(dataclasses.replace(base, capacitor_step={**effect, "dv_judged_pu": 0.0401}))
+    assert not v.passed and v.margin == pytest.approx(-0.0001)
+    assert not criteria.capacitor_step(dataclasses.replace(base, capacitor_step={**effect, "dv_judged_pu": None})).evaluated  # no step had a solution
+    assert criteria.ADDED_BY_E3 == ("short_circuit", "peak_current", "capacitor_step") and criteria.capacitor_step not in criteria.E2_CRITERIA

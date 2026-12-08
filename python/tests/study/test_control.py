@@ -156,7 +156,7 @@ def test_a_combination_outside_the_voltage_band_is_not_taken(network, cfg_contro
     free, out_free, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
     assert out_free.capacitors["CAP_LOAD_I"] is True
     # forbid any voltage above what the combination with the step in reaches: the other one is taken, whatever it costs
-    v_in = max(v for b, v in free.bus_vm_pu.items() if network.vn_kv[b] in (35.0, 10.0))
+    v_in = max(v for b, v in free.bus_vm_pu.items() if b in network.station_buses)  # the judged buses
     for level in ("35", "10"):
         cfg_controls["voltage"]["normal"][level]["upper"] = v_in - 1.0 - 1e-6
     _, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
@@ -218,12 +218,41 @@ def test_capacitor_step_is_not_recorded_where_the_rule_says_so(network, cfg_cont
     dispatch = {"LOAD_I_IMPORTANT": -20.0}
     state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
     result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
-    cfg_controls["capacitor_step_record"]["applies_when"] = "island"
+    cfg_controls["capacitor_step"]["applies_when"] = "island"
     assert capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel) is None
-    cfg_controls["capacitor_step_record"].update(applies_when="always", enabled=False)
+    cfg_controls["capacitor_step"].update(applies_when="always", enabled=False)
     assert capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel) is None
     # no group connected to an energized bus: nothing to switch
-    cfg_controls["capacitor_step_record"]["enabled"] = True
+    cfg_controls["capacitor_step"]["enabled"] = True
     event = Contingency("BUSFAULT_BUS_LOAD_10_I", "母线故障", dead_buses=frozenset({"BUS_LOAD_10_I"}))
     result, settled, _ = solve_with_controls(network, state, {"LOAD_II_IMPORTANT": -5.0}, event, config=cfg_controls, kernel=kernel)
     assert capacitor_step_effect(network, state, settled, result, {"LOAD_II_IMPORTANT": -5.0}, event, config=cfg_controls, kernel=kernel) is None
+
+
+def test_capacitor_step_grid_connected_is_corrected_for_the_grid_impedance(network, cfg_controls, kernel):
+    """The grid is an ideal source in the power flow; the judged change adds dQ / S"k min (confirmed 2026-12-08).
+
+    One 5 Mvar group out, grid of 711.2 MVA: -5 / 711.2 = -0.00703 p.u. at every bus.
+    """
+    dispatch = {"LOAD_I_IMPORTANT": -20.0}
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
+    effect = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
+    (step,) = effect["steps"]
+    assert step["direction"] == "out" and step["correction_pu"] == pytest.approx(-5.0 / 711.2) == pytest.approx(-0.00703, abs=1e-5)
+    assert effect["dv_judged_pu"] == pytest.approx(effect["dv_max_pu"] - 5.0 / 711.2, abs=1e-12) and effect["dv_judged_step"] == "CAP_LOAD_I:out@BUS_LOAD_10_I"
+    assert effect["correction_pu"] == step["correction_pu"]
+    cfg_controls["capacitor_step"]["grid_short_circuit_power"] = "s_sc_max_mva"
+    again = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
+    assert again["correction_pu"] == pytest.approx(-5.0 / 1016.0)
+    cfg_controls["capacitor_step"]["grid_connected_correction"] = "none"
+    plain = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
+    assert plain["correction_pu"] == 0.0 and plain["dv_judged_pu"] == plain["dv_max_pu"]
+
+
+def test_capacitor_step_off_grid_is_judged_as_solved(network, cfg_controls, kernel):
+    dispatch = {"LOAD_I_IMPORTANT": -1.0}
+    state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+    result, settled, _ = solve_with_controls(network, state, dispatch, config=cfg_controls, kernel=kernel)
+    effect = capacitor_step_effect(network, state, settled, result, dispatch, config=cfg_controls, kernel=kernel)
+    assert effect["correction_pu"] == 0.0 and effect["dv_judged_pu"] == effect["dv_max_pu"]  # no grid: nothing to correct

@@ -255,35 +255,56 @@ def capacitor_step_effect(
     terminal voltages in the solve after the step, so this is the change
     once they have answered, not the instant of switching.
 
+    Grid connected the grid is an ideal source in the power flow, so the
+    solved change lacks what the grid's own impedance adds. The corrected
+    change adds the step's rated reactive power over the lowest
+    short-circuit power of the grid in service, with the sign of the step
+    (in: up, out: down), the same at every bus (``capacitor_step.grid_connected_correction``).
+    The judged change is the corrected one where a grid is in service and
+    the solved one off grid.
+
     Returns ``None`` where nothing is recorded (rule off, no solution, no
     group connected), else the steps, the largest change at a group's own
     bus and the largest change anywhere, and the number of power flows.
     """
-    rule = config["capacitor_step_record"]
+    rule = config["capacitor_step"]
     if not rule["enabled"] or not result.converged or not result.capacitors_available:
         return None
     if rule["applies_when"] == "island" and result.topology.pcc != "ISLAND":
         return None
     levels = {float(x) for x in rule["recorded_levels_kv"]}
+    grids = [network.grids[g] for g in result.grid_pq]
+    s_grid = sum(float(g[rule["grid_short_circuit_power"]]) for g in grids)
     steps = []
     for capacitor in result.capacitors_available:
         was_in = bool(settled.capacitors.get(capacitor))
         trial = State(dict(settled.taps), {**settled.capacitors, capacitor: not was_in}, dict(state.switches))
         after, _ = solve(network, trial, dispatch_mw, contingency, config=config, kernel=kernel)
         step = {"capacitor": capacitor, "direction": "out" if was_in else "in", "bus": network.equipment[capacitor].bus, "converged": after.converged}
+        # what the grid's impedance adds to the change at every bus; nothing off grid
+        correction = 0.0
+        if grids and rule["grid_connected_correction"] == "q_step_over_grid_short_circuit_power":
+            correction = (-1.0 if was_in else 1.0) * float(network.items[capacitor]["q_mvar_injected"]) / s_grid
+        step["correction_pu"] = correction
         if after.converged:
             change = {b: after.bus_vm_pu[b] - v for b, v in result.bus_vm_pu.items()
                       if b in after.bus_vm_pu and network.vn_kv[b] in levels and b not in network.grid_buses}
             where = max(sorted(change), key=lambda b: abs(change[b]), default=None)
             step.update({"dv_own_bus_pu": change.get(step["bus"]), "dv_max_pu": None if where is None else change[where], "dv_max_bus": where or ""})
+            judged = max(sorted(change), key=lambda b: abs(change[b] + correction), default=None)
+            step.update({"dv_judged_pu": None if judged is None else change[judged] + correction, "dv_judged_bus": judged or ""})
         steps.append(step)
     solved = [s for s in steps if s["converged"] and s["dv_max_pu"] is not None]
     worst = max(solved, key=lambda s: abs(s["dv_max_pu"]), default=None)
+    binding = max(solved, key=lambda s: abs(s["dv_judged_pu"]), default=None)
     own = max((s for s in solved if s["dv_own_bus_pu"] is not None), key=lambda s: abs(s["dv_own_bus_pu"]), default=None)
     return {
         "steps": steps, "solves": len(steps), "not_converged": sum(not s["converged"] for s in steps),
         "dv_max_pu": None if worst is None else worst["dv_max_pu"],
         "dv_max_step": "" if worst is None else f"{worst['capacitor']}:{worst['direction']}@{worst['dv_max_bus']}",
+        "dv_judged_pu": None if binding is None else binding["dv_judged_pu"],
+        "dv_judged_step": "" if binding is None else f"{binding['capacitor']}:{binding['direction']}@{binding['dv_judged_bus']}",
+        "correction_pu": None if binding is None else binding["correction_pu"],
         "dv_own_bus_max_pu": None if own is None else own["dv_own_bus_pu"],
         "dv_own_bus_max_step": "" if own is None else f"{own['capacitor']}:{own['direction']}",
     }

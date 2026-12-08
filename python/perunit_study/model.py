@@ -78,11 +78,18 @@ class NetworkModel:
         self.station_lines = [b for b in config["topology"]["station_lines"] if b in self.branches]
         self.main_transformers = [b for b in config["topology"]["main_transformers"] if b in self.branches]
         self.separation_transformers = [t for t in config["station_separation"]["transformers"] if t in self.branches]
-        self.pseudo_switches = {
-            f"{t}:{side}": (t, bus)
-            for t in self.separation_transformers
-            for side, bus in (("HV", self.branches[t].a), ("LV", self.branches[t].b))
-        }
+        # the breakers the station-separation action opens: those the network file gives the transformer,
+        # one at each side; a transformer without them gets two pseudo switches, "<id>:HV" and "<id>:LV"
+        self.pseudo_switches: dict[str, tuple[str, str]] = {}
+        self.separation_switches: dict[str, tuple[str, ...]] = {}
+        for t in self.separation_transformers:
+            branch = self.branches[t]
+            own = {bus: sid for sid, bus in branch.switches}
+            if branch.a in own and branch.b in own:
+                self.separation_switches[t] = (own[branch.a], own[branch.b])
+                continue
+            self.pseudo_switches.update({f"{t}:HV": (t, branch.a), f"{t}:LV": (t, branch.b)})
+            self.separation_switches[t] = (f"{t}:HV", f"{t}:LV")
 
     def of_kind(self, *kinds: str) -> list[Equipment]:
         return sorted((e for e in self.equipment.values() if e.kind in kinds), key=lambda e: e.id)

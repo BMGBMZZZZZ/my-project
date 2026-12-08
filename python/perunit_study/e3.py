@@ -64,33 +64,39 @@ def evaluate(
     return controlled, baseline
 
 
-def passes_without(cell: Cell, criterion: str) -> bool:
-    """Whether a cell passes if one criterion is left out."""
-    return all(v.passed for v in cell.verdicts if v.evaluated and v.criterion != criterion)
+ADDED = criteria.ADDED_BY_E3  # the criteria the baseline lacks: short circuit, peak current, capacitor step
+
+
+def passes_without(cell: Cell, left_out: Sequence[str] = ADDED) -> bool:
+    """Whether a cell passes if some criteria are left out; by default those the baseline lacks."""
+    return all(v.passed for v in cell.verdicts if v.evaluated and v.criterion not in left_out)
 
 
 def compare(controlled: Matrix[Scenario, Mode], baseline: Matrix[Scenario, Mode]) -> dict[str, Any]:
-    """Every cell before and after the controls; the short-circuit criterion, which the baseline lacks, counted apart."""
+    """Every cell before and after the controls; the criteria the baseline lacks (:data:`ADDED`) counted apart."""
     moves: Counter[str] = Counter()
     gained: Counter[str] = Counter()
     lost: Counter[str] = Counter()
     for key, after in controlled.cells.items():
         before = baseline.cells[key]
-        ok_after = passes_without(after, "short_circuit")
+        ok_after = passes_without(after)
         moves[f"{'pass' if before.passed else 'fail'}_to_{'pass' if ok_after else 'fail'}"] += 1
         if not before.passed and ok_after:
             gained[before.binding or ""] += 1
         if before.passed and not ok_after:
-            lost[next(v.criterion for v in after.verdicts if v.evaluated and not v.passed and v.criterion != "short_circuit")] += 1
+            lost[next(v.criterion for v in after.verdicts if v.evaluated and not v.passed and v.criterion not in ADDED)] += 1
     covered = lambda m, ok: sum(any((c := m.cell(r, col)) is not None and ok(c) for col in m.columns) for r in m.rows)  # noqa: E731
     return {
         "cells": dict(sorted(moves.items())),
         "fail_to_pass_by_baseline_binding_criterion": dict(sorted(gained.items())),
         "pass_to_fail_by_criterion": dict(sorted(lost.items())),
         "scenarios_covered_baseline": covered(baseline, lambda c: c.passed),
-        "scenarios_covered_with_controls_without_short_circuit": covered(controlled, lambda c: passes_without(c, "short_circuit")),
+        "scenarios_covered_with_controls_without_added_criteria": covered(controlled, lambda c: passes_without(c)),
         "scenarios_covered_with_controls": covered(controlled, lambda c: c.passed),
-        "cells_failing_short_circuit_only": sum(not c.passed and passes_without(c, "short_circuit") for c in controlled.cells.values()),
+        "cells_failing_added_criteria_only": sum(not c.passed and passes_without(c) for c in controlled.cells.values()),
+        **{f"cells_failing_{name}": sum(name in c.failed for c in controlled.cells.values()) for name in ADDED},
+        **{f"cells_failing_{name}_only": sum(c.failed == (name,) for c in controlled.cells.values()) for name in ADDED},
+        **{f"scenarios_covered_without_{name}": covered(controlled, lambda c, name=name: passes_without(c, (name,))) for name in ADDED},
     }
 
 
@@ -174,22 +180,89 @@ def short_circuit_statistics(matrix: Matrix) -> dict[str, Any]:
         "cases": len(cells),
         "not_allowed": sum("interlock" in c.failed for c in cells),
         "failing": sum("short_circuit" in c.failed for c in cells),
-        "with_buses_not_evaluated": sum(c.record["not_evaluated_buses"] > 0 for c in cells),
+        "failing_peak_current": sum("peak_current" in c.failed for c in cells),
+        "with_converter_fed_buses": sum(c.record["converter_fed_buses"] > 0 for c in cells),
+        "highest_converter_bound_ka": max((c.record["converter_bound_ka"] for c in cells if c.record["converter_bound_ka"] is not None), default=None),
         **{f"highest_{k}": max((c.record[k] for c in cells if c.record[k] is not None), default=None) for k in levels},
     }
 
 
+def min_scan(topology: str, cases_root: str | Path, config: Mapping[str, Any], kernel: Kernel | None = None) -> list[dict[str, Any]]:
+    """The scan of the lowest currents of one topology (:func:`perunit_study.sc.min_rows`). Recorded, not judged."""
+    base = Path(cases_root) / TOPOLOGY_DIR / topology
+    network = NetworkModel(read_json(base / "network.json"), config)
+    modes = read_modes(base / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
+    events = read_events(base / "n1.csv")
+    found = sc.scan_min(network, modes, events, config=config, kernel=kernel or Kernel.from_cases(cases_root))
+    return sc.min_rows(network, modes, events, found, config)
+
+
+def min_scan_statistics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """The lowest of the lowest currents and of the short-circuit ratio, grid connected and off grid, over the allowed pairs."""
+    def part(here: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {"cases": len(here)}
+        for key in (k for k in (here[0] if here else {}) if k.startswith(("ik_min_sources_", "scr_min"))):
+            values = [(r[key], r) for r in here if r[key] is not None]
+            low = min(values, key=lambda t: t[0], default=None)
+            out[f"lowest_{key}"] = None if low is None else low[0]
+            out[f"lowest_{key}_at"] = "" if low is None else f"{low[1]['mode']} {low[1]['event']}"
+        for key in (k for k in (here[0] if here else {}) if k.startswith("capacitive_current_")):
+            values = [r[key] for r in here if isinstance(r[key], float)]
+            out[f"highest_{key}"] = max(values) if values else ("no data" if any(r[key] == "no data" for r in here) else None)
+        out["cases_without_voltage_source"] = sum(all(r[k] is None for k in r if k.startswith("ik_min_sources_")) for r in here)
+        return out
+
+    allowed = [r for r in rows if r["allowed"]]
+    return {"grid_connected": part([r for r in allowed if r["pcc"] != "ISLAND"]), "island": part([r for r in allowed if r["pcc"] == "ISLAND"]), "record_only": True}
+
+
+PF_BINS_MW = (1.0, 5.0, 10.0, 20.0)  # edges of the classes of |P| exchanged with the grid
+
+
+def pcc_power_factor_statistics(controlled: Matrix[Scenario, Mode], config: Mapping[str, Any]) -> dict[str, Any]:
+    """Grid-connected cells below the power-factor target at the PCC, by the active power exchanged. Recorded, not judged.
+
+    A cell counts if it has a solution with a grid in service. Below the
+    target it is split by what the capacitors could still do: every
+    available group is in, or a further step would send reactive power back.
+    """
+    target = float(config["pcc_power_factor_min"]["value"])
+    labels = [f"<{PF_BINS_MW[0]:g}"] + [f"{a:g}-{b:g}" for a, b in zip(PF_BINS_MW, PF_BINS_MW[1:])] + [f">={PF_BINS_MW[-1]:g}"]
+
+    def label(p: float) -> str:
+        return labels[sum(abs(p) >= edge for edge in PF_BINS_MW)]
+
+    cells = [c for c in controlled.cells.values() if c.record.get("pcc_power_factor") is not None]
+    below = [c for c in cells if c.record["pcc_power_factor"] < target]
+    passing = [c for c in below if c.passed]
+
+    def spread(here: Sequence[Cell]) -> dict[str, int]:
+        count = Counter(label(c.record["grid_p_mw"]) for c in here)
+        return {name: count.get(name, 0) for name in labels}
+
+    return {
+        "target": target, "cells_grid_connected_with_solution": len(cells), "cells_below_target": len(below),
+        "cells_below_target_that_pass": len(passing),
+        "below_target_by_abs_p_mw": spread(below), "below_target_that_pass_by_abs_p_mw": spread(passing),
+        "below_target_drawing_q": sum(c.record["grid_q_mvar"] > 0.0 for c in below),
+        "below_target_returning_q": sum(c.record["grid_q_mvar"] < 0.0 for c in below),
+        "below_target_exporting_p": sum(c.record["grid_p_mw"] < 0.0 for c in below),
+        "lowest_power_factor": min((c.record["pcc_power_factor"] for c in below), default=None),
+        "record_only": True,
+    }
+
+
 def write_comparison(controlled: Matrix[Scenario, Mode], baseline: Matrix[Scenario, Mode], path: str | Path) -> None:
-    """One row per cell whose verdict the controls change (short-circuit criterion left out)."""
+    """One row per cell whose verdict the controls change (the criteria the baseline lacks left out)."""
     with open(path, "w", encoding="utf-8", newline="") as stream:
         out = csv.writer(stream, lineterminator="\n")
         out.writerow(["scenario", "mode", "before", "after", "vm_min_before_pu", "vm_min_after_pu", "vm_max_before_pu", "vm_max_after_pu", "capacitors_in", "taps"])
         for s in controlled.rows:
             for m in controlled.columns:
                 after, before = controlled.cell(s, m), baseline.cell(s, m)
-                if after is None or before.passed == passes_without(after, "short_circuit"):
+                if after is None or before.passed == passes_without(after):
                     continue
-                failed_after = next((v.criterion for v in after.verdicts if v.evaluated and not v.passed and v.criterion != "short_circuit"), "")
+                failed_after = next((v.criterion for v in after.verdicts if v.evaluated and not v.passed and v.criterion not in ADDED), "")
                 out.writerow([s.id, m.id, "P" if before.passed else f"F:{before.binding}", f"F:{failed_after}" if failed_after else "P",
                               *[e2._fmt(x) for x in (before.record["vm_min_pu"], after.record["vm_min_pu"], before.record["vm_max_pu"], after.record["vm_max_pu"])],
                               after.record["capacitors_in"], after.record["taps"]])
@@ -207,6 +280,7 @@ def run(
     for topology in topologies:
         controlled, baseline = evaluate(topology, cases_root, sections_root, config, sections=sections, processes=processes)
         scan_matrix, _ = short_circuit_scan(topology, cases_root, config)
+        low = min_scan(topology, cases_root, config)
         steps = capacitor_steps(controlled)
         results[topology] = {
             **e2.summarise(controlled, config),
@@ -214,12 +288,15 @@ def run(
             "control_effect": compare(controlled, baseline),
             "control": control_statistics(controlled),
             "short_circuit_scan": short_circuit_statistics(scan_matrix),
+            "min_short_circuit_scan": min_scan_statistics(low),
+            "pcc_power_factor": pcc_power_factor_statistics(controlled, config),
             "capacitor_step": capacitor_step_statistics(steps),
         }
         if out is not None:
             directory = Path(out) / topology
             e2.write(controlled, directory, config)
             sc.write(scan_matrix, directory / "ik_max.csv")
+            sc.write_min(low, directory / "ik_min.csv")
             write_comparison(controlled, baseline, directory / "control_effect.csv")
             write_capacitor_steps(steps, directory / "capacitor_step.csv")
     case_files, section_files = e2.input_files(cases_root, sections_root, topologies)

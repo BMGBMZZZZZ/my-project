@@ -16,6 +16,7 @@ def _line(i, a, b, km=1.0):
         "id": i, "name": i, "from_bus": a, "to_bus": b, "length_km": km, "parallel": 1,
         "r_ohm_per_km": 0.1, "x_ohm_per_km": 0.12, "c_nf_per_km": 0.0,
         "r0_ohm_per_km": 0.4, "x0_ohm_per_km": 0.5, "c0_nf_per_km": 0.0, "max_i_ka": 0.7,
+        "iec_sc_reference": {"IEC 短路温度(C)": 20.0},  # the end temperature of the lowest currents: 20 C, no change of resistance
     }
 
 
@@ -102,7 +103,7 @@ def mini_model() -> dict:
         ],
         "capacitors": [{"id": "CAP_LOAD_I", "name": "C1", "bus": "BUS_LOAD_10_I", "q_mvar_injected": 5.0, "vn_kv": 10.0}],
         "generators": [
-            {"id": g, "name": g, "bus": bus, "sn_mva": 33.75, "vn_kv": 10.0, "cos_phi": 0.8, "xdss_pu": 0.15, "rdss_pu": 0.0075, "vm_pu_source": 1.0}
+            {"id": g, "name": g, "bus": bus, "sn_mva": 33.75, "vn_kv": 10.5, "cos_phi": 0.8, "xdss_pu": 0.18, "rdss_pu": 0.0075, "vm_pu_source": 1.0}
             for g, bus in (("GEN_A", "BUS_LOAD_10_I"), ("GEN_B", "BUS_LOAD_10_II"))
         ],
         "converters": [
@@ -120,6 +121,13 @@ def mini_model() -> dict:
         ],
         "grid_interconnection": {"scr": {"basis_mw": 76.0, "required_min": 3.0}},
     }
+
+
+def with_transformer_breakers(model: dict) -> dict:
+    """The mini network with a breaker at each side of the main transformers, as the corrected TR4 inputs have them."""
+    for t, n in (("TR_MAIN_I", "I"), ("TR_MAIN_II", "II")):
+        model["switches"] += [_switch(f"SW_{t}_HV", f"BUS_LOAD_35_{n}", element=t), _switch(f"SW_{t}_LV", f"BUS_LOAD_10_{n}", element=t)]
+    return model
 
 
 # Ties and PCC breakers of a few modes of the mini network.

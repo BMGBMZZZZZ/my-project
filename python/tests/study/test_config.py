@@ -85,15 +85,32 @@ def test_level_key():
     assert config_module.level_key(35.0) == "35" and config_module.level_key(10) == "10" and config_module.level_key(0.69) == "0.69"
 
 
-def test_values_confirmed_on_2026_12_08_for_version_1_5(cfg_controls):
-    assert cfg_controls["version"] == "1.5"
-    assert cfg_controls["short_circuit"]["generator_xdss_pu"] == 0.18  # required of the generators; 0.15 in the network file
-    assert cfg_controls["capacitor_step_record"] == {**cfg_controls["capacitor_step_record"], "enabled": True, "applies_when": "always", "state": "after_controls", "frozen": "taps_and_other_capacitors", "recorded_levels_kv": [35, 10]}
+def test_values_confirmed_on_2026_12_08_for_version_1_6(cfg_controls):
+    assert cfg_controls["version"] == "1.6"
+    sc = cfg_controls["short_circuit"]
+    assert sc["generator_xdss_pu"] == sc["generator_vn_kv"] == "network"  # the corrected inputs hold 0.18 p.u. and 10.5 kV
+    assert sc["ip_max_ka"] == {"35": 80.0, "10": 80.0} and sc["kappa_method"] == "C" and sc["converter_only_island"] == "sum_of_k_in_bound"
+    assert sc["min"]["record_only"] is True and sc["min"]["sources"]["motors"] == "out" and sc["min"]["sources"]["grid"] == "s_sc_min_mva"
+    step = cfg_controls["capacitor_step"]
+    assert step == {**step, "enabled": True, "applies_when": "always", "state": "after_controls", "frozen": "taps_and_other_capacitors", "recorded_levels_kv": [35, 10],
+                    "max_abs_dv_pu": 0.04, "grid_connected_correction": "q_step_over_grid_short_circuit_power", "grid_short_circuit_power": "s_sc_min_mva"}
+    assert cfg_controls["voltage"]["judged_buses"] == "station_buses" and cfg_controls["loading"]["judged_transformers"] == "all"
+    assert cfg_controls["source_capacity"]["applies_when"] == "always" and cfg_controls["source_capacity"]["judged_kinds"] == ["bess", "generator", "pv"]
+    assert cfg_controls["binding_order"][-2:] == ["short_circuit", "peak_current"] and cfg_controls["cover"]["criteria_table_order"] == "grid_connected_first"
+    for key, wrong in ((("loading", "judged_transformers"), "main"), (("short_circuit", "kappa_method"), "B"), (("capacitor_step", "max_abs_dv_pu"), 4.0), (("voltage", "judged_buses"), "some")):
+        broken = copy.deepcopy(cfg_controls)
+        broken[key[0]][key[1]] = wrong
+        with pytest.raises(config_module.ConfigError, match=key[1]):
+            config_module.check(broken)
+    broken = copy.deepcopy(cfg_controls)
+    del broken["short_circuit"]["ip_max_ka"]["10"]
+    with pytest.raises(config_module.ConfigError, match="same voltage levels"):
+        config_module.check(broken)
     for wrong in (0.0, 1.0, "0.18", True):
         broken = copy.deepcopy(cfg_controls)
         broken["short_circuit"]["generator_xdss_pu"] = wrong
         with pytest.raises(config_module.ConfigError, match="generator_xdss_pu"):
             config_module.check(broken)
     broken = copy.deepcopy(cfg_controls)
-    broken["short_circuit"]["generator_xdss_pu"] = "network"
+    broken["short_circuit"]["generator_xdss_pu"] = 0.18
     config_module.check(broken)

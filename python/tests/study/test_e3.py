@@ -42,8 +42,9 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     effect = summary["topologies"]["T1"]["control_effect"]
     assert effect["cells"] == {"fail_to_fail": 72, "fail_to_pass": 14, "pass_to_pass": 266}  # no cell is lost to the controls
     assert effect["fail_to_pass_by_baseline_binding_criterion"] == {"trafo_loading": 8, "voltage": 6} and effect["pass_to_fail_by_criterion"] == {}
-    assert (effect["scenarios_covered_baseline"], effect["scenarios_covered_with_controls_without_short_circuit"], effect["scenarios_covered_with_controls"]) == (88, 88, 88)
-    assert effect["cells_failing_short_circuit_only"] == 24
+    assert (effect["scenarios_covered_baseline"], effect["scenarios_covered_with_controls_without_added_criteria"], effect["scenarios_covered_with_controls"]) == (88, 88, 88)
+    assert (effect["cells_failing_short_circuit_only"], effect["cells_failing_peak_current"], effect["cells_failing_capacitor_step"]) == (24, 0, 0)
+    assert effect["cells_failing_added_criteria_only"] == 24
     # the baseline inside the E3 run is the matrix E2 gives
     alone = e2.run(cases_root, sections_root, None, topologies=("T1",), sections=SMALL)["topologies"]["T1"]
     baseline = summary["topologies"]["T1"]["baseline_without_controls"]
@@ -59,7 +60,8 @@ def test_outputs_and_their_provenance(small_e3):
         cells = list(csv.DictReader(stream))
     assert len(cells) == 352
     for column in ("vm_min_before_control_pu", "capacitors_in", "taps", "control_at_rest", "pcc_power_factor", "ik_max_ka", "short_circuit_margin", "short_circuit_detail",
-                   "cap_step_dv_max_pu", "cap_step_dv_own_bus_max_pu", "cap_steps"):
+                   "cap_step_dv_max_pu", "cap_step_dv_own_bus_max_pu", "cap_steps", "cap_step_dv_judged_pu", "cap_step_correction_pu", "capacitor_step_margin",
+                   "ip_max_ka", "peak_current_margin", "vm_min_not_judged_pu", "vm_max_not_judged_pu"):
         assert column in cells[0], column
     with open(out / "T1" / "control_effect.csv", encoding="utf-8", newline="") as stream:
         changed = list(csv.DictReader(stream))
@@ -87,7 +89,7 @@ def test_a_second_run_writes_the_same_bytes(small_e3, cases_root, sections_root,
     e3.run(cases_root, sections_root, tmp_path, topologies=("T1",), sections=("S004",))
     again = tmp_path / "again"
     e3.run(cases_root, sections_root, again, topologies=("T1",), sections=("S004",), processes=2)  # in parallel, in pieces
-    for name in ("summary.json", "T1/matrix.csv", "T1/cells.csv", "T1/ik_max.csv", "T1/control_effect.csv", "T1/capacitor_step.csv"):
+    for name in ("summary.json", "T1/matrix.csv", "T1/cells.csv", "T1/ik_max.csv", "T1/ik_min.csv", "T1/control_effect.csv", "T1/capacitor_step.csv"):
         assert (again / name).read_bytes() == (tmp_path / name).read_bytes(), name
     assert (tmp_path / "T1" / "ik_max.csv").read_bytes() == (out / "T1" / "ik_max.csv").read_bytes()  # the scan does not depend on the sections
 
@@ -95,7 +97,9 @@ def test_a_second_run_writes_the_same_bytes(small_e3, cases_root, sections_root,
 def test_ik_max_scan_of_t1(small_e3):
     out, summary = small_e3
     scan = summary["topologies"]["T1"]["short_circuit_scan"]
-    assert (scan["cases"], scan["not_allowed"], scan["failing"], scan["with_buses_not_evaluated"]) == (66, 16, 6, 4)
+    assert (scan["cases"], scan["not_allowed"], scan["failing"], scan["with_converter_fed_buses"]) == (66, 16, 6, 4)
+    # parts fed by converters alone are judged by their upper bound, sum of k x In: 4.52 kA at 35 kV at the most (all eight: 274.08 MVA of k x Sn)
+    assert scan["failing_peak_current"] == 0 and scan["highest_converter_bound_ka"] == pytest.approx(4.5211, abs=1e-4)
     assert scan["highest_ik_max_35kv_ka"] == pytest.approx(21.968, abs=1e-3) and scan["highest_ik_max_10kv_ka"] == pytest.approx(33.787, abs=1e-3)
     with open(out / "T1" / "ik_max.csv", encoding="utf-8", newline="") as stream:
         rows = {(r["event"], r["mode"]): r for r in csv.DictReader(stream)}
@@ -107,13 +111,42 @@ def test_ik_max_scan_of_t1(small_e3):
     assert rows[("NONE", "T1-M06")]["passed"] == "1" and float(rows[("NONE", "T1-M06")]["ik_max_10kv_ka"]) == pytest.approx(29.787, abs=1e-3)
 
 
+def test_lowest_currents_ratio_and_capacitive_current_are_recorded(small_e3):
+    """Recorded, not judged (confirmed 2026-12-08): the scan of the lowest currents of T1."""
+    out, summary = small_e3
+    low = summary["topologies"]["T1"]["min_short_circuit_scan"]
+    assert low["record_only"] is True and (low["grid_connected"]["cases"], low["island"]["cases"]) == (28, 22)
+    # with a grid: 9.46 kA at the end of a collector line, the grid at 711.2 MVA and the cables at their end temperature
+    assert low["grid_connected"]["lowest_ik_min_sources_35kv_ka"] == pytest.approx(9.465, abs=1e-3)
+    assert low["grid_connected"]["lowest_scr_min"] == pytest.approx(3.268, abs=1e-3)  # against all eight converters, 203.2 MVA
+    # off grid one generator is the only voltage source: 1.86 kA at 35 kV, a ratio below one
+    assert low["island"]["lowest_ik_min_sources_35kv_ka"] == pytest.approx(1.859, abs=1e-3) and low["island"]["lowest_scr_min"] == pytest.approx(0.568, abs=1e-3)
+    # 10.8 km of 35 kV cable: 49 A; the 10 kV has no cable in the model, which is no data and not zero
+    assert low["grid_connected"]["highest_capacitive_current_35kv_a"] == pytest.approx(49.075, abs=1e-3)
+    assert low["grid_connected"]["highest_capacitive_current_10kv_a"] == "no data"
+    with open(out / "T1" / "ik_min.csv", encoding="utf-8", newline="") as stream:
+        rows = {(r["event"], r["mode"]): r for r in csv.DictReader(stream)}
+    assert len(rows) == 66 and sum(r["allowed"] == "1" for r in rows.values()) == 50
+    first = rows[("NONE", "T1-M01")]
+    assert (first["scr_bus"], first["scr_converter_mva"], first["capacitive_current_10kv_a"]) == ("BUS_NEW_35", "203.2000", "no data")
+    assert float(first["ik_min_sources_10kv_ka"]) < 21.054  # below the highest current of the same mode
+
+
+def test_power_factor_at_the_pcc_is_counted_not_judged(small_e3):
+    _, summary = small_e3
+    pf = summary["topologies"]["T1"]["pcc_power_factor"]
+    assert pf["record_only"] is True and pf["target"] == 0.95
+    assert (pf["cells_grid_connected_with_solution"], pf["cells_below_target"], pf["cells_below_target_that_pass"]) == (112, 72, 48)
+    # every cell below the target exchanges less than 1 MW with the grid: the ratio says little there
+    assert pf["below_target_by_abs_p_mw"] == {"<1": 72, "1-5": 0, "5-10": 0, "10-20": 0, ">=20": 0}
+    assert pf["below_target_drawing_q"] + pf["below_target_returning_q"] == 72
+
+
 def test_short_circuit_agrees_with_pandapower_where_the_comparison_holds(cases_root, cfg_controls, kernel):
     """Grid-connected modes of T4, every converter and motor in: perunit against pandapower 3.5.6.
 
-    Off grid the two generators can sit on one bus with different rated
-    voltages (10.0 and 10.5 kV in the network file); pandapower then corrects
-    both with one factor, and the two programs differ by 0.7 kA there. Each
-    generator alone agrees, and perunit's sum is the sum of the two.
+    Off grid the generators are checked by hand and, both on one bus,
+    against pandapower as well.
     """
     import pandapower.shortcircuit as pp_sc
 
@@ -140,31 +173,33 @@ def test_short_circuit_agrees_with_pandapower_where_the_comparison_holds(cases_r
         assert len(found.ik_ka) >= 10
     assert worst < 1e-9
 
-    # the two generators on one bus, nothing else feeding: perunit gives the sum of what each gives alone,
-    # 14.142 kA (rated 10.0 kV) + 13.468 kA (rated 10.5 kV)
-    cfg = copy.deepcopy(cfg_controls)
-    cfg["short_circuit"]["sources"].update(converters="out", motors="out", generators_island="all_in_service")
-    cfg["short_circuit"]["generator_vn_kv"] = "network"
-    cfg["short_circuit"]["generator_xdss_pu"] = "network"  # 0.15 p.u., as the file has it
-    cfg["interlocks"]["forbid_parallel_generators"] = False
-    island = network.initial_state(modes["T4-M06"].switches, config=cfg)
-    both = sc.ik_max(network, island, events["NONE"], config=cfg, kernel=spy)
-    assert both.ik_ka["BUS_LOAD_10_I"] == pytest.approx(14.142 + 13.468, abs=2e-3)
-    # one generator per island, both rated 10.5 kV, x"d as the file has it
+    # the corrected inputs hold what is required of the generators: both rated 10.5 kV, x"d = 0.18 p.u.
+    assert {(g["vn_kv"], g["xdss_pu"]) for g in network.data["generators"]} == {(10.5, 0.18)}
+    assert cfg_controls["short_circuit"]["generator_xdss_pu"] == cfg_controls["short_circuit"]["generator_vn_kv"] == "network"
+    # one generator per island, as the file has it, nothing else feeding. By hand, x"d = 0.18 p.u. on 33.75 MVA and 10.5 kV:
+    # Z = |0.0075 + j0.18| x 10.5^2 / 33.75 = 0.58851 ohm; K_G = 10 / 10.5 x 1.1 / (1 + 0.18 x 0.6) = 0.94550;
+    # I"k = 1.1 x 10 / (sqrt 3 x 0.94550 x 0.58851) = 11.4134 kA, whichever of the two runs
     cfg = copy.deepcopy(cfg_controls)
     cfg["short_circuit"]["sources"].update(converters="out", motors="out")
-    cfg["short_circuit"]["generator_xdss_pu"] = "network"
-    one = sc.ik_max(network, island, events["NONE"], config=cfg, kernel=spy)
-    # by hand: Z = |0.0075 + j0.15| x 10.5^2 / 33.75 = 0.49061 ohm; K_G = 10 / 10.5 x 1.1 / (1 + 0.15 x 0.6) = 0.96112;
-    # I"k = 1.1 x 10 / (sqrt 3 x 0.96112 x 0.49061) = 13.4685 kA, whichever of the two runs
-    assert one.ik_ka["BUS_LOAD_10_I"] == pytest.approx(13.4685, abs=2e-4)
-    # as configured, x"d = 0.18 p.u. on 33.75 MVA and 10.5 kV, r unchanged:
-    # Z = |0.0075 + j0.18| x 10.5^2 / 33.75 = 0.58851 ohm; K_G = 10 / 10.5 x 1.1 / (1 + 0.18 x 0.6) = 0.94550;
-    # I"k = 1.1 x 10 / (sqrt 3 x 0.94550 x 0.58851) = 11.4134 kA
-    cfg["short_circuit"]["generator_xdss_pu"] = 0.18
+    island = network.initial_state(modes["T4-M06"].switches, config=cfg)
     required = sc.ik_max(network, island, events["NONE"], config=cfg, kernel=spy)
     assert required.ik_ka["BUS_LOAD_10_I"] == pytest.approx(11.4134, abs=2e-4)
-    assert cfg_controls["short_circuit"]["generator_xdss_pu"] == 0.18
+    # the two generators on one bus (not an allowed state; a check of the sum): twice that, and pandapower agrees
+    # now that both have one rated voltage (with 10.0 and 10.5 kV it corrected both by one factor and was 0.7 kA off)
+    both_cfg = copy.deepcopy(cfg)
+    both_cfg["short_circuit"]["sources"]["generators_island"] = "all_in_service"
+    both_cfg["interlocks"]["forbid_parallel_generators"] = False
+    both = sc.ik_max(network, island, events["NONE"], config=both_cfg, kernel=spy)
+    assert both.ik_ka["BUS_LOAD_10_I"] == pytest.approx(2 * 11.4134, abs=2e-3)
+    reference = captured[-1]
+    pp_sc.calc_sc(reference, case="max")
+    assert float(reference.res_bus_sc.at[reference.tr4_metadata["ac_bus_indices"]["BUS_LOAD_10_I"], "ikss_ka"]) == pytest.approx(both.ik_ka["BUS_LOAD_10_I"], abs=1e-9)
+    # a configured value takes the place of the file's: x"d = 0.15 p.u. (what the file held before the correction):
+    # Z = |0.0075 + j0.15| x 10.5^2 / 33.75 = 0.49061 ohm; K_G = 10 / 10.5 x 1.1 / (1 + 0.15 x 0.6) = 0.96112;
+    # I"k = 1.1 x 10 / (sqrt 3 x 0.96112 x 0.49061) = 13.4685 kA
+    cfg["short_circuit"]["generator_xdss_pu"] = 0.15
+    one = sc.ik_max(network, island, events["NONE"], config=cfg, kernel=spy)
+    assert one.ik_ka["BUS_LOAD_10_I"] == pytest.approx(13.4685, abs=2e-4)
 
 
 def test_rewritten_network_equals_a_freshly_built_one_with_controls(cases_root, sections_root, cfg_controls, kernel):

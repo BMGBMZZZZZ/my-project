@@ -228,7 +228,8 @@ def analyse(model: NetworkModel, switches_in: Mapping[str, bool], dispatch_mw: M
             for tr in model.separation_transformers:
                 branch = model.branches[tr]
                 if {branch.a, branch.b} & island.buses and branch_connected(model, tr, switches, event.outages, dead):
-                    switches[f"{tr}:HV"] = switches[f"{tr}:LV"] = False
+                    for sid in model.separation_switches[tr]:
+                        switches[sid] = False
                     separated.append(tr)
             intentionally_dead |= {b for b in island.buses if model.vn_kv[b] == level}
         if separated:
