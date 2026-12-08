@@ -60,9 +60,11 @@ def test_the_solver_is_named_and_perunit_unless_asked(cases_root, monkeypatch):
 def test_pandapower_gives_the_matrix_of_e3_on_the_small_case(small_e3, cases_root, sections_root, tmp_path):  # noqa: F811
     """One section, T1: the verdict and the binding criterion of every cell are those perunit gives.
 
-    The numbers differ in the peak current, where perunit scales the
-    reactance of a source without resistance in method C and pandapower
-    does not (docs/reports/M2S.md, difference 10).
+    The numbers differ in the peak current: at a bus that a generator
+    shares with another source (here a motor, through closed switches),
+    pandapower's method C keeps the generator alone at the equivalent
+    frequency and perunit keeps both (docs/reports/M2S.md, difference 2;
+    worked by hand in python/tests/test_iec60909_by_hand.py).
     """
     e3_out, _ = small_e3
     summary = crosscheck.run(e3_out, cases_root, sections_root, tmp_path, config=config_module.load(), topologies=("T1",), sections=("S001",))
