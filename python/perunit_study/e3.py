@@ -25,9 +25,8 @@ from .model import NetworkModel
 
 
 def _chunk(args: tuple) -> tuple[dict, dict]:
-    topology, cases_root, sections_root, config, section_ids = args
+    topology, cases_root, sections_root, config, section_ids, found = args
     kernel = Kernel.from_cases(cases_root)
-    found = short_circuit_scan(topology, cases_root, config, kernel)[1]
     controlled = e2.build_matrix(topology, cases_root, sections_root, config, sections=section_ids, kernel=kernel, judged=criteria.E3_CRITERIA, short_circuit=found).evaluate()
     baseline = e2.build_matrix(topology, cases_root, sections_root, config_module.without_controls(dict(config)), sections=section_ids, kernel=kernel).evaluate()
     return controlled.cells, baseline.cells
@@ -50,7 +49,8 @@ def evaluate(
     """The controlled matrix and the baseline of one topology, evaluated section by section in parallel."""
     ids = [s.id for s in read_sections(Path(sections_root) / SECTIONS_FILE)] if sections is None else list(sections)
     parts = [ids[i:i + chunk] for i in range(0, len(ids), chunk)]
-    jobs = [(topology, str(cases_root), str(sections_root), dict(config), part) for part in parts]
+    found = short_circuit_scan(topology, cases_root, config)[1]  # the same for every section: scanned once
+    jobs = [(topology, str(cases_root), str(sections_root), dict(config), part, found) for part in parts]
     if processes > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=processes) as pool:
             results = list(pool.map(_chunk, jobs))

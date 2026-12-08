@@ -30,7 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
-from .kernel import Kernel
+from .kernel import Kernel, value
 from .model import NetworkModel
 from .state import State
 from .topology import NO_EVENT, Contingency, Topology, analyse
@@ -205,12 +205,12 @@ def _regulate(network: NetworkModel, topology: Topology, scenario: dict[str, Any
         if not kernel.run_power_flow(net, enforce_q_lims=False, **config["solve"]["power_flow"]):
             result.converged = False
             return
-        left = {bus: (float(net.res_gen.at[index, "p_mw"]), float(net.res_gen.at[index, "q_mvar"])) for bus, index in net.tr4_metadata["regulator_indices"].items() if bus in scenario["bus_regulators"]}
+        left = {bus: (value(net, "res_gen", index, "p_mw"), value(net, "res_gen", index, "q_mvar")) for bus, index in net.tr4_metadata["regulator_indices"].items() if bus in scenario["bus_regulators"]}
         moved = False
         for g in groups:
             if not g.held:
                 # at a limit and the bus beyond the target on the side the limit pushes to: the limit was not needed
-                vm = float(net.res_bus.at[net.tr4_metadata["ac_bus_indices"][g.bus], "vm_pu"])
+                vm = value(net, "res_bus", net.tr4_metadata["ac_bus_indices"][g.bus], "vm_pu")
                 total = sum(q[m] for m in g.members)
                 if (total > 0.0 and vm > target) or (total < 0.0 and vm < target):
                     g.held, g.q_total, moved = True, total, True
@@ -318,22 +318,20 @@ def _scenario(network: NetworkModel, topology: Topology, state: State, dispatch_
 
 def _read(net: Any, network: NetworkModel, topology: Topology, scenario: Mapping[str, Any], result: Result) -> None:
     meta = net.tr4_metadata
-    vm = net.res_bus["vm_pu"]
     for bus, index in meta["ac_bus_indices"].items():
         if topology.energized(bus):
-            result.bus_vm_pu[bus] = float(vm.at[index])
+            result.bus_vm_pu[bus] = value(net, "res_bus", index, "vm_pu")
     loss = 0.0
     for asset, (table, index) in meta["equipment_indices"].items():
         if table in ("line", "trafo"):
-            loading = float(net[f"res_{table}"].at[index, "loading_percent"])
+            loading = value(net, f"res_{table}", index, "loading_percent")
             if loading == loading:  # not NaN: the branch carries current
                 target = result.line_loading_percent if table == "line" else result.trafo_loading_percent
                 target[asset] = loading
-                loss += float(net[f"res_{table}"].at[index, "pl_mw"])
+                loss += value(net, f"res_{table}", index, "pl_mw")
         elif table == "ext_grid":
             if bool(net.ext_grid.at[index, "in_service"]):
-                result.grid_pq[asset] = (float(net.res_ext_grid.at[index, "p_mw"]), float(net.res_ext_grid.at[index, "q_mvar"]))
+                result.grid_pq[asset] = (value(net, "res_ext_grid", index, "p_mw"), value(net, "res_ext_grid", index, "q_mvar"))
         elif table in ("gen", "sgen") and scenario["sources"][asset]["mode"] != "off":
-            res = net[f"res_{table}"]
-            result.source_pq[asset] = (float(res.at[index, "p_mw"]), float(res.at[index, "q_mvar"]))
+            result.source_pq[asset] = (value(net, f"res_{table}", index, "p_mw"), value(net, f"res_{table}", index, "q_mvar"))
     result.loss_mw = loss

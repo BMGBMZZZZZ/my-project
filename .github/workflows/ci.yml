@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: BMGBMZZZZZ/cases
-          ref: be4a8679d9b303ae2d24ecc445bde9029b0e35f2
+          ref: 7777b9c655ad84718b68429df16ac50fad60288b
           path: .study-inputs/cases
       - uses: actions/checkout@v6
         with:

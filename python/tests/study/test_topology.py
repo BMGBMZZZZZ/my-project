@@ -132,18 +132,25 @@ def test_unknown_elements_are_refused(model, cfg):
 class TestRings:
     """The ring rules of the mode tables, judged on the network after the event."""
 
-    def test_both_35kv_ties_with_both_station_lines_is_a_station_ring(self, model, cfg):
+    def test_both_35kv_ties_may_be_closed(self, model, cfg):
+        # the same network as a single bus with the other tie closed, which was always allowed
+        assert run(model, cfg, mini.BOTH_35, mini.MINE)[0].violations == []
+
+    def test_the_station_ring_rule_when_switched_on(self, model, cfg):
+        cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
         topo, _ = run(model, cfg, mini.BOTH_35, mini.MINE)
         assert topo.violations == ["STATION_RING_VIA_BOTH_TIES"]
 
     @pytest.mark.parametrize("line", ["LINE_STATION_I", "LINE_STATION_II"])
     def test_with_one_station_line_out_both_ties_may_be_closed(self, model, cfg, line):
+        cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
         topo, _ = run(model, cfg, mini.BOTH_35, mini.MINE, Contingency("O", "元件N-1", outages=frozenset({line})))
         assert topo.violations == []
         (island,) = [i for i in topo.islands if i.energized]
         assert {"BUS_NEW_35_I", "BUS_NEW_35_II", "BUS_LOAD_10_I", "BUS_LOAD_10_II"} <= island.buses  # nothing is cut off
 
     def test_a_bus_fault_that_takes_a_station_line_breaks_the_ring_too(self, model, cfg):
+        cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
         # the fault opens the tie at the dead bus, so this is no longer "both ties closed"
         topo, _ = run(model, cfg, mini.BOTH_35, mini.MINE, Contingency("F", "母线故障", dead_buses=frozenset({"BUS_NEW_35_II"})))
         assert "STATION_RING_VIA_BOTH_TIES" not in topo.violations

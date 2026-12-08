@@ -27,7 +27,7 @@
 | N13 | 只由变流器供电的电气岛的短路电流 | 按 Σk·In 上界判定，上界与实际值的差距未评估 | K4（变流器电流源迭代）完成后复核 | K4 |
 | N14 | E5 其余各项、E6 | 未开始；E5 只做了变流器短路贡献系数一项 | 范围与优先级（清单待负责人确定） | — |
 | N15 | 与外部软件对拍 | 只用 pandapower 3.5.6 和手算；PowerFactory 2024 的对拍范围待定 | 对拍哪些工况、容差 | 验证 |
-| N16 | cases 仓库的"研究用更正"尚未合并 | 分支 `claude/vigilant-cerf-szirgg`，提交 `be4a8679`；CI 已按该提交检出 | 由负责人合并 | cases 仓库 |
+| N16 | cases 仓库的"研究用更正"尚未合并 | 分支 `claude/vigilant-cerf-szirgg`，提交 `be4a8679`（研究用更正）、`7777b9c`（站内环网不再闭锁）；CI 已按该提交检出 | 由负责人合并 | cases 仓库 |
 
 ## 已关闭（2026-12-08 逐条确认）
 
@@ -53,4 +53,4 @@
 - 代码、注释、提交信息用英文，Conventional Commits；`cargo xtask check`、`cargo xtask python reference`、ADR。
 - 不改写 main 的历史，不强制推送 main；`archive/main-2026-12-07` 必须始终指向 `30f8f0c2e8d3efbb8fd37487218db3d05b92a32c`，每次合并后核对。
 - 只有明确要求才开 PR；CI 全绿后等确认，用合并提交合并（不压缩）。
-- 输入版本：cases `be4a8679`（分支 `claude/vigilant-cerf-szirgg`，在 `ae237e1` 之上加研究用更正），typical-operation-section `538d1bd`。
+- 输入版本：cases `7777b9c`（分支 `claude/vigilant-cerf-szirgg`，在 `ae237e1` 之上加研究用更正、站内环网不再闭锁），typical-operation-section `538d1bd`。

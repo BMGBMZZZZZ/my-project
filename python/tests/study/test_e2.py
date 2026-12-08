@@ -67,7 +67,7 @@ def test_interlocks_agree_with_the_published_mode_tables(cases_root, cfg, topolo
     network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
     with open(base / "modes.csv", encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
-    assert (len(rows), sum(r["legal"] == "1" for r in rows)) == {"T1": (6, 6), "T2": (12, 12), "T3": (12, 9), "T4": (24, 13)}[topology]
+    assert (len(rows), sum(r["legal"] == "1" for r in rows)) == {"T1": (6, 6), "T2": (12, 12), "T3": (12, 9), "T4": (24, 19)}[topology]
     for row in rows:
         switches = {k: v == "1" for k, v in row.items() if k.startswith("SW_")}
         switches.update({sid: name == row["pcc"] for name, sid in network.pcc_switches.items()})
@@ -79,11 +79,19 @@ def test_interlocks_agree_with_the_published_mode_tables(cases_root, cfg, topolo
 
 
 def test_a_station_line_outage_lets_t4_close_both_ties_and_stay_on_the_grid(cases_root, sections_root, cfg, kernel):
-    """Decided 2026-12-07: a mode is judged on the network after the event, not on the list of modes legal before it."""
+    """Decided 2026-12-07: a mode is judged on the network after the event, not on the list of modes legal before it.
+
+    Shown with the station-ring rule switched on, as it was until 2026-12-08: both 35 kV ties closed was forbidden
+    with both lines in service and allowed with one out. The mode table now calls those modes legal (19 of 24).
+    """
+    ring = ("T4-M19", "T4-M20", "T4-M22", "T4-M23")
     base = cases_root / inputs.TOPOLOGY_DIR / "T4"
     network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
     modes = inputs.read_modes(base / "modes.csv", network.pcc_switches)
-    assert (len(modes), sum(m.legal_before_contingency for m in modes)) == (24, 13)
+    assert (len(modes), sum(m.legal_before_contingency for m in modes)) == (24, 19)
+    none = inputs.Scenario(next(s for s in inputs.read_sections(sections_root / inputs.SECTIONS_FILE) if s.id == "S001"), "BOTH", inputs.read_events(base / "n1.csv")[0])
+    assert none.event.id == "NONE" and all(e2.make_judge(network, kernel, cfg)(none, m).binding != "interlock" for m in modes if m.id in ring)
+    cfg["interlocks"]["forbid_station_ring_via_both_ties"] = True
     events = {e.id: e for e in inputs.read_events(base / "n1.csv")}
     section = next(s for s in inputs.read_sections(sections_root / inputs.SECTIONS_FILE) if s.id == "S001")
     judge = e2.make_judge(network, kernel, cfg)
@@ -92,18 +100,17 @@ def test_a_station_line_outage_lets_t4_close_both_ties_and_stay_on_the_grid(case
         scenario = inputs.Scenario(section, "BOTH", events[event])
         cells = {m.id: judge(scenario, m) for m in grid}
         # none of the modes that are legal with both lines in service keeps the station in one piece ...
-        assert all(cells[m.id].binding == "interlock" for m in grid if m.legal_before_contingency)
+        assert all(cells[m.id].binding == "interlock" for m in grid if m.legal_before_contingency and m.id not in ring)
         # ... both 35 kV ties closed does (M19, M20, M22, M23), and passes
-        assert all(cells[i].passed for i in ("T4-M19", "T4-M20", "T4-M22", "T4-M23")), event
+        assert all(cells[i].passed for i in ring), event
         # the tie pattern that is a ring across 35 and 10 kV while both lines carry (M16, M17) is no ring
         # with one line out, but M16 with line I out would carry the exchange between the grid at load
         # 35 I and the new-energy station through the 10 kV tie, which is forbidden
         transfer = {"T4-M16"} if event == "OUT_LINE_STATION_I" else set()
         assert {i for i in ("T4-M16", "T4-M17") if "interlock" in cells[i].failed} == transfer, event
         assert all("TRANSFER_35_VIA_10_TIE" in cells[i].verdicts[0].detail for i in transfer)
-    # with both lines in service the same modes are the forbidden ring
-    none = inputs.Scenario(section, "BOTH", events["NONE"])
-    assert all(judge(none, m).binding == "interlock" for m in grid if m.id in ("T4-M19", "T4-M20", "T4-M22", "T4-M23"))
+    # with both lines in service the same modes are the ring the rule forbids
+    assert all(judge(none, m).binding == "interlock" for m in grid if m.id in ring)
 
 
 def test_the_two_examples_of_the_topology_readme(cases_root, cfg):

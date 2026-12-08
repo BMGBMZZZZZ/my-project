@@ -125,7 +125,8 @@
       "island": "allow_if_each_island_grid_forming"
     },
     "forbid_dead_island": true,
-    "forbid_station_ring_via_both_ties": true,
+    "forbid_station_ring_via_both_ties": false,
+    "station_ring_note": "2026-12-08 确认放开：T4 两台 35 kV 母联同合与 T3 负荷站母联合（新能源站单母线）是同一张网，两回站间线并列在 T1～T3 一直允许；保护支持合环（用户确认）。合环冲击、保护配合不在本层校核",
     "forbid_em_ring_35_10": true,
     "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
     "forbid_parallel_generators": true

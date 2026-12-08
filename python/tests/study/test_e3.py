@@ -232,6 +232,27 @@ def test_rewritten_network_equals_a_freshly_built_one_with_controls(cases_root, 
         assert all(abs(a.bus_vm_pu[k] - b.bus_vm_pu[k]) <= 1e-9 for k in a.bus_vm_pu), (section, mode, event)
 
 
+def test_the_short_way_to_the_solver_gives_what_runpp_gives(cases_root, sections_root, cfg_controls, monkeypatch):
+    # Kernel.run_power_flow keeps the solver's arrays in step with the tables instead of converting them for every
+    # solve. Here every solve first holds the kept arrays against a fresh conversion, and the results are held
+    # against those of perunit.runpp on the same sequence of cases, to the last digit.
+    monkeypatch.setenv("PERUNIT_STUDY_CHECK_TABLES", "1")
+    short, plain = Kernel.from_cases(cases_root), Kernel.from_cases(cases_root, fast=False)
+    base = cases_root / inputs.TOPOLOGY_DIR / "T4"
+    network = NetworkModel(inputs.read_json(base / "network.json"), cfg_controls)
+    modes = {m.id: m for m in inputs.read_modes(base / "modes.csv", network.pcc_switches)}
+    events = {e.id: e for e in inputs.read_events(base / "n1.csv")}
+    sections = {s.id: s for s in inputs.read_sections(sections_root / inputs.SECTIONS_FILE)}
+    for section, mode, event in (
+        ("S001", "T4-M07", "NONE"), ("S004", "T4-M06", "NONE"), ("S005", "T4-M03", "OUT_TR_MAIN_II"), ("S002", "T4-M15", "OUT_LINE_STATION_I"),
+        ("S003", "T4-M12", "BUSFAULT_BUS_LOAD_35_I"), ("S001", "T4-M10", "OUT_TR_MAIN_I"), ("S001", "T4-M07", "NONE"),
+    ):
+        state = network.initial_state(modes[mode].switches, config=cfg_controls)
+        a, state_a, log_a = solve_with_controls(network, state, sections[section].dispatch_mw, events[event], config=cfg_controls, kernel=short)
+        b, state_b, log_b = solve_with_controls(network, state, sections[section].dispatch_mw, events[event], config=cfg_controls, kernel=plain)
+        assert repr(a) == repr(b) and state_a == state_b and repr(log_a) == repr(log_b), (section, mode, event)
+
+
 def test_e3_is_the_run_with_controls(cases_root, sections_root):
     with pytest.raises(config_module.ConfigError, match="controls"):
         e3.run(cases_root, sections_root, None, config=config_module.without_controls(config_module.load()), topologies=("T1",), sections=("S001",))

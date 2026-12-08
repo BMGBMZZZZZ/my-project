@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from .inputs import Mode
-from .kernel import Kernel
+from .kernel import Kernel, stale
 from .matrix import Cell, Matrix, Verdict, cell_from_verdicts
 from .model import NetworkModel
 from .solve import Result, _scenario
@@ -259,6 +259,7 @@ def _ik_max(network: NetworkModel, state: State, event: Contingency, dispatch: M
     xdss = config["short_circuit"]["generator_xdss_pu"]
     net.gen["xdss_pu"] = xdss_as_built if xdss == "network" else float(xdss)
     net.sgen["k"] = net.tr4_metadata.setdefault("converter_k_as_built", net.sgen["k"].copy()) * factor
+    stale(net)  # whole columns were written
     if case is None:
         kernel.short_circuit(net, case=config["short_circuit"]["case"], ip=True, kappa_method=config["short_circuit"]["kappa_method"])
     else:
