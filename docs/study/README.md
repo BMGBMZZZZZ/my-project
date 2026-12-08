@@ -1,6 +1,6 @@
 # 研究层（perunit_study）
 
-TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源只有一份：[FRAMEWORK.md](FRAMEWORK.md)（框架正文 v1.3，原样存放）。
+TR4 第 3–4 步“拓扑比选与母联方式寻优”的计算。需求来源只有一份：[FRAMEWORK.md](FRAMEWORK.md)（框架正文 v1.4；E1–E4 实施中确认的事项已写入，变更对照见其第 12.1 节）。
 假设值登记在 [ASSUMPTIONS.md](ASSUMPTIONS.md)，与内核的分工见 [ADR-0009](../adr/0009-study-layer.md)。
 
 ## 交付状态
