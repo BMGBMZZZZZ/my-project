@@ -103,6 +103,9 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
                 "control_notes": ";".join(log.notes),
                 # storage converters regulating their 35 kV bus: per group whether the bus is held, and who is at a reactive limit
                 "bess_regulation": ";".join(f"{g['bus']}:{'held' if g['held'] else 'not held'}" + (f"({','.join(g['at_limit'])} at limit)" if g["at_limit"] else "") for g in result.regulation),
+                # grid connected: reactive power the storage converters feed in to make up what the capacitors leave
+                "grid_bess_q_mvar": sum(state_out.converter_q.values()) if result.grid_pq else None,
+                "pcc_q_allowed_mvar": None if p is None else criteria.pcc_reactive_limit(p, config),
                 "pcc_power_factor": None if p is None or (p == 0.0 and q == 0.0) else abs(p) / (p * p + q * q) ** 0.5,
                 "ik_max_ka": None if found is None else max(found.ik_ka.values(), default=None),
                 "ip_max_ka": None if found is None else max(found.ip_ka.values(), default=None),

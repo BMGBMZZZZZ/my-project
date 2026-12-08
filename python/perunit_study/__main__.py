@@ -81,7 +81,7 @@ def main(argv: list[str] | None = None) -> int:
         for name, s in summary["topologies"].items():
             effect = s["control_effect"]
             print(f"{name}: {s['cells']} cells, {s['cells_passed']} pass; scenarios covered {effect['scenarios_covered_baseline']} without controls, "
-                  f"{effect['scenarios_covered_with_controls_without_added_criteria']} with controls, {effect['scenarios_covered_with_controls']} with short circuit, peak current and capacitor step; "
+                  f"{effect['scenarios_covered_with_controls_without_added_criteria']} with controls, {effect['scenarios_covered_with_controls']} with short circuit, peak current, capacitor step and power factor; "
                   f"Ik max cases failing {s['short_circuit_scan']['failing']} of {s['short_circuit_scan']['cases']}")
         return 0
 

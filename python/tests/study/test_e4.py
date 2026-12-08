@@ -23,7 +23,7 @@ def test_the_stored_matrix_is_read_back_whole(small):
     e3_out, _, _ = small
     stored = e4.Stored(e3_out / "T1" / "matrix.csv")
     assert len(stored.scenarios) == 88 and stored.modes == [f"T1-M0{i}" for i in range(1, 7)]
-    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 256
+    assert len(stored.passes) == 352 and sum(stored.passes.values()) == 252
     assert stored.binding[("S001|BOTH|NONE", "T1-M04")] == "short_circuit"
     assert stored.margins[("S001|BOTH|NONE", "T1-M01")] > 0
 

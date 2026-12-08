@@ -113,7 +113,7 @@ def test_at_factor_one_the_matrix_is_the_one_of_e3(small):
     for name in ("matrix.csv", "ik_max.csv"):
         assert (out / "factor_1.000" / "e3" / "T1" / name).read_bytes() == (e3_out / "T1" / name).read_bytes(), name
     t1 = summary["by_factor"]["factor_1.000"]["topologies"]["T1"]
-    assert (t1["cells"], t1["cells_passed"], t1["scenarios_covered"]) == (352, 256, 88)  # the numbers of test_e3
+    assert (t1["cells"], t1["cells_passed"], t1["scenarios_covered"]) == (352, 252, 88)  # the numbers of test_e3
     assert t1["cells_failing_short_circuit_only"] == 24 and t1["modes"] == ["T1-M01", "T1-M03"]
 
 
@@ -133,7 +133,7 @@ def test_small_scan_has_the_recorded_outcome(small):
     # with x"d = 0.18 the off-grid modes are within the rating at 1.0 already. Grid connected with the 10 kV tie closed
     # stays over it at 0.8 with both station lines in service (32.46 and 31.92 kA); on the NEW side with one station
     # line out it is 32.69 kA at 1.0 and 31.40 kA at 0.8, which is the 8 cells that pass at 0.8 only
-    assert (full["cells_passed"], low["cells_passed"]) == (256, 264)
+    assert (full["cells_passed"], low["cells_passed"]) == (252, 260)
     assert (full["cells_failing_short_circuit_only"], low["cells_failing_short_circuit_only"]) == (24, 16)
     assert low["short_circuit_scan"]["highest_ik_max_10kv_ka"] < full["short_circuit_scan"]["highest_ik_max_10kv_ka"] == pytest.approx(33.7872, abs=1e-4)
     assert low["short_circuit_scan"]["highest_ik_max_35kv_ka"] < full["short_circuit_scan"]["highest_ik_max_35kv_ka"]

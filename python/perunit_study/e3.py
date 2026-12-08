@@ -64,7 +64,7 @@ def evaluate(
     return controlled, baseline
 
 
-ADDED = criteria.ADDED_BY_E3  # the criteria the baseline lacks: short circuit, peak current, capacitor step
+ADDED = criteria.ADDED_BY_E3  # the criteria the baseline lacks: short circuit, peak current, capacitor step, PCC power factor
 
 
 def passes_without(cell: Cell, left_out: Sequence[str] = ADDED) -> bool:
@@ -111,6 +111,8 @@ def control_statistics(controlled: Matrix[Scenario, Mode]) -> dict[str, Any]:
         "cells_with_bess_regulation": sum(bool(c.record["bess_regulation"]) for c in solved),
         "cells_with_a_bess_at_its_reactive_limit": sum("at limit" in c.record["bess_regulation"] for c in solved),
         "cells_with_a_bus_not_held": sum("not held" in c.record["bess_regulation"] for c in solved),
+        "cells_with_grid_bess_reactive_power": sum(bool(c.record["grid_bess_q_mvar"]) for c in solved),
+        "largest_grid_bess_reactive_power_mvar": max((c.record["grid_bess_q_mvar"] for c in solved if c.record["grid_bess_q_mvar"]), default=None),
         "notes": dict(sorted(Counter(n for c in solved for n in set(filter(None, c.record["control_notes"].split(";")))).items())),
     }
 
@@ -223,11 +225,12 @@ PF_BINS_MW = (1.0, 5.0, 10.0, 20.0)  # edges of the classes of |P| exchanged wit
 
 
 def pcc_power_factor_statistics(controlled: Matrix[Scenario, Mode], config: Mapping[str, Any]) -> dict[str, Any]:
-    """Grid-connected cells below the power-factor target at the PCC, by the active power exchanged. Recorded, not judged.
+    """Grid-connected cells below the power-factor target at the PCC, by the active power exchanged.
 
-    A cell counts if it has a solution with a grid in service. Below the
-    target it is split by what the capacitors could still do: every
-    available group is in, or a further step would send reactive power back.
+    A cell counts if it has a solution with a grid in service. The
+    criterion (``pcc_power_factor``) judges the reactive power drawn with a
+    tolerance and leaves reactive power sent back alone, so it fails fewer
+    cells than are below the target here.
     """
     target = float(config["pcc_power_factor_min"]["value"])
     labels = [f"<{PF_BINS_MW[0]:g}"] + [f"{a:g}-{b:g}" for a, b in zip(PF_BINS_MW, PF_BINS_MW[1:])] + [f">={PF_BINS_MW[-1]:g}"]
@@ -251,7 +254,9 @@ def pcc_power_factor_statistics(controlled: Matrix[Scenario, Mode], config: Mapp
         "below_target_returning_q": sum(c.record["grid_q_mvar"] < 0.0 for c in below),
         "below_target_exporting_p": sum(c.record["grid_p_mw"] < 0.0 for c in below),
         "lowest_power_factor": min((c.record["pcc_power_factor"] for c in below), default=None),
-        "record_only": True,
+        "judged": bool(config["pcc_power_factor_min"]["judged"]),
+        "cells_failing_the_criterion": sum("pcc_power_factor" in c.failed for c in cells),
+        "largest_shortfall_mvar": max((c.record["grid_q_mvar"] - c.record["pcc_q_allowed_mvar"] for c in cells if "pcc_power_factor" in c.failed), default=None),
     }
 
 

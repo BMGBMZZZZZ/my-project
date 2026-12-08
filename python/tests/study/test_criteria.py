@@ -72,12 +72,34 @@ def test_source_capacity_judges_every_source_on_and_off_grid(model, cfg):
     for pcc in (mini.ISLAND, mini.MINE):  # grid connected as well
         v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, pcc, source_pq=pq))
         assert not v.passed and "BESS_A" in v.detail and v.margin == pytest.approx((100 - 100 * 25.612 / 25.2) / 100, abs=1e-4)
+    # PV converters are judged against 110 %: 27 MW on 25.6 MVA (105.5 %) is within it, and the storage converter stays the worst
     v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq={**pq, "PV_A": (27.0, 0.0)}))
-    assert "PV_A" in v.detail and v.margin == pytest.approx(1 - 27.0 / 25.6)  # PV converters are judged: 27 MW on 25.6 MVA
+    assert "BESS_A" in v.detail
+    v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq={"PV_A": (27.0, 0.0)}))
+    assert v.passed and v.margin == pytest.approx(1.10 - 27.0 / 25.6)
+    v = criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq={**pq, "PV_A": (29.0, 0.0)}))
+    assert not v.passed and "PV_A" in v.detail and v.margin == pytest.approx(1.10 - 29.0 / 25.6)  # 113.3 %: the smaller margin
     cfg["source_capacity"].update(applies_when="island", judged_kinds=["bess", "generator"])
     assert not criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.MINE, source_pq=pq)).evaluated
-    cfg["source_capacity"]["max_percent_of_sn"] = 105.0
+    cfg["source_capacity"]["max_percent_of_sn"] = {"bess": 105.0, "generator": 105.0}
     assert criteria.source_capacity(case(model, cfg, mini.ALL_TIES, mini.ISLAND, source_pq=pq)).passed
+
+
+def test_power_factor_at_the_pcc_judges_the_reactive_power_drawn(model, cfg):
+    """Target 0.95: at 10 MW the PCC may draw 10 tan(acos 0.95) = 3.287 Mvar, with 0.01 Mvar of tolerance."""
+    def judged(p, q, pcc=mini.MINE):
+        return criteria.pcc_power_factor(case(model, cfg, mini.ALL_TIES, pcc, grid_pq={"GRID_35_MINE": (p, q)} if pcc is mini.MINE else {}))
+
+    assert criteria.pcc_reactive_limit(10.0, cfg) == pytest.approx(3.2868, abs=1e-4)
+    assert judged(10.0, 3.29).passed and not judged(10.0, 3.30).passed
+    assert judged(-10.0, 3.29).passed and not judged(-10.0, 3.30).passed  # feeding active power back: the same allowance
+    assert judged(10.0, -5.0).passed  # reactive power sent back is not judged
+    assert not judged(0.0, 0.02).passed and judged(0.0, 0.005).passed  # no exchange of active power: nothing may be drawn
+    v = judged(10.0, 3.30)
+    assert v.margin is None and "allowed 3.287 Mvar" in v.detail
+    assert not judged(10.0, 9.0, mini.ISLAND).evaluated
+    cfg["pcc_power_factor_min"]["judged"] = False
+    assert not judged(10.0, 9.0).evaluated
 
 
 def test_supply_counts_critical_loads_but_not_those_at_the_faulted_bus(model, cfg):
@@ -164,4 +186,4 @@ def test_capacitor_step_against_its_limit(model, cfg):
     v = criteria.capacitor_step(dataclasses.replace(base, capacitor_step={**effect, "dv_judged_pu": 0.0401}))
     assert not v.passed and v.margin == pytest.approx(-0.0001)
     assert not criteria.capacitor_step(dataclasses.replace(base, capacitor_step={**effect, "dv_judged_pu": None})).evaluated  # no step had a solution
-    assert criteria.ADDED_BY_E3 == ("short_circuit", "peak_current", "capacitor_step") and criteria.capacitor_step not in criteria.E2_CRITERIA
+    assert criteria.ADDED_BY_E3 == ("short_circuit", "peak_current", "capacitor_step", "pcc_power_factor") and criteria.capacitor_step not in criteria.E2_CRITERIA

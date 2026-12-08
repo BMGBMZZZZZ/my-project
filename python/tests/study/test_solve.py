@@ -49,7 +49,7 @@ def test_scenario_follows_the_rules_of_the_stage(model, cfg):
     assert state_out.switches["SW_ZIG_I"] and not state_out.switches["SW_ZIG_II"]
     assert not state.switches["SW_ZIG_I"] and state.switches["SW_ZIG_II"]
     assert state_out.taps == state.taps and state_out.capacitors == state.capacitors
-    assert set(state_out.as_dict()) == {"taps", "capacitors", "switches"}
+    assert set(state_out.as_dict()) == {"taps", "capacitors", "switches", "converter_q"} and state_out.converter_q == {}
 
 
 def test_a_dispatched_generator_beside_storage_holds_its_voltage(model, cfg):

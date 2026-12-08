@@ -7,6 +7,7 @@ import math
 import pytest
 
 import mini
+from perunit_study import criteria
 from perunit_study.control import capacitor_step_effect, pcc_reactive_limit, solve_with_controls, tap_groups
 from perunit_study.model import NetworkModel
 from perunit_study.solve import solve
@@ -100,6 +101,7 @@ def test_capacitor_grid_connected_by_hand(network, cfg_controls, kernel):
     send about 0.7 Mvar back to the grid, so it is not taken.
     """
     cfg_controls["tap_control"]["transformers"] = []  # the capacitor rule on its own
+    cfg_controls["controls"]["grid_bess"] = "none"
     state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
     assert pcc_reactive_limit(20.0, cfg_controls) == pytest.approx(20.0 * math.tan(math.acos(0.95))) == pytest.approx(6.5737, abs=1e-4)
 
@@ -126,6 +128,61 @@ def test_a_capacitor_that_sends_reactive_power_back_is_switched_out(network, cfg
     state = type(state)(state.taps, {"CAP_LOAD_I": True}, state.switches)
     result, out, _ = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -5.0}, config=cfg_controls, kernel=kernel)
     assert out.capacitors["CAP_LOAD_I"] is False and result.grid_pq["GRID_35_MINE"][1] > 0.0
+
+
+def test_storage_converters_make_up_what_the_capacitors_leave(network, cfg_controls, kernel):
+    """Grid connected, the storage converters feed in what is missing to the power factor target, and no more.
+
+    Load 10 + j4 MVA: 4.36 Mvar are drawn against 3.29 allowed and the 5 Mvar
+    step is not taken (it would send reactive power back). The two storage
+    converters, equal in rating and without active power, feed in the
+    difference, about 1.07 Mvar less what the lower current saves in the
+    transformer, half each; the PCC ends at the limit. Load 20 + j8 MVA: the
+    step goes in and is enough, the converters stay at zero.
+    """
+    cfg_controls["tap_control"]["transformers"] = []
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    p0, q0 = log.before.grid_pq["GRID_35_MINE"]
+    p, q = result.grid_pq["GRID_35_MINE"]
+    assert out.capacitors["CAP_LOAD_I"] is False and q0 - pcc_reactive_limit(p0, cfg_controls) == pytest.approx(1.07, abs=0.01)
+    assert q == pytest.approx(pcc_reactive_limit(p, cfg_controls), abs=0.002)  # at the limit, within the tolerance of the loop
+    assert set(out.converter_q) == {"BESS_A", "BESS_C"} and out.converter_q["BESS_A"] == pytest.approx(out.converter_q["BESS_C"])
+    total = sum(out.converter_q.values())
+    assert 0.95 < total < 1.07 and total == pytest.approx(q0 - q, abs=0.05)  # what the PCC no longer draws, but for the losses
+    assert result.source_pq["BESS_A"] == pytest.approx((0.0, out.converter_q["BESS_A"]), abs=1e-9)  # in service with no active power
+    assert log.converter_q_changes >= 1 and not log.notes
+    assert criteria.pcc_power_factor(criteria.Case(network, result, cfg_controls)).passed
+
+    # a limit of 0.3 Mvar each: 0.6 Mvar is all there is, the PCC stays short and the criterion fails
+    for item in network.data["converters"]:
+        if item["kind"] == "bess":
+            item["q_max_mvar_source"] = 0.3
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert out.converter_q == {"BESS_A": pytest.approx(0.3), "BESS_C": pytest.approx(0.3)}
+    assert log.notes == ["storage converters at their reactive limit"]
+    assert not criteria.pcc_power_factor(criteria.Case(network, result, cfg_controls)).passed
+
+    result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -20.0}, config=cfg_controls, kernel=kernel)
+    assert out.capacitors["CAP_LOAD_I"] is True and out.converter_q == {} and log.converter_q_changes == 0
+    assert "BESS_A" not in result.source_pq
+
+
+def test_storage_converters_never_absorb_and_only_those_connected_take_part(network, cfg_controls, kernel):
+    cfg_controls["tap_control"]["transformers"] = []
+    state = network.initial_state({**ONE_SIDE, **mini.MINE}, config=cfg_controls)
+    # a capacitor left in sends reactive power back: it is switched out, the converters do not absorb
+    left_in = type(state)(state.taps, {"CAP_LOAD_I": True}, state.switches)
+    result, out, _ = solve_with_controls(network, left_in, {"LOAD_I_IMPORTANT": -5.0}, config=cfg_controls, kernel=kernel)
+    assert out.capacitors["CAP_LOAD_I"] is False and all(v > 0.0 for v in out.converter_q.values())
+    # one converter disconnected: the other one carries all of it
+    opened = state.with_switches({"SW_LINE_BESS_C": False})
+    result, out, _ = solve_with_controls(network, opened, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert set(out.converter_q) == {"BESS_A"} and "BESS_C" not in result.source_pq
+    # off grid the set-points of the grid-connected rule play no part
+    island = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
+    _, out, _ = solve_with_controls(network, island, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
+    assert out.converter_q == {}
 
 
 def test_capacitor_enumeration_off_grid_by_hand(network, cfg_controls, kernel):

@@ -17,7 +17,11 @@ def test_packaged_values_are_those_of_the_framework(cfg):
     assert v["post_contingency"]["35"] == v["post_contingency"]["10"] == {"upper": 0.10, "lower": -0.10}
     assert v["motor_start"]["10"]["lower"] == -0.15  # 5.1: 85 %
     assert cfg["loading"]["line_max_percent"] == cfg["loading"]["trafo_max_percent"] == 100.0
-    assert cfg["source_capacity"]["max_percent_of_sn"] == 100.0
+    assert cfg["source_capacity"]["max_percent_of_sn"] == {"bess": 100.0, "generator": 100.0, "pv": 110.0}  # PV: confirmed 2026-12-08, assumed
+    pf = cfg["pcc_power_factor_min"]
+    assert (pf["value"], pf["judged"], pf["tolerance_mvar"], pf["allow_reverse_reactive_power"]) == (0.95, True, 0.01, False)
+    comp = cfg["controls"]["grid_bess_compensation"]
+    assert cfg["controls"]["grid_bess"] == "compensate_to_power_factor" and (comp["q_min_mvar"], comp["q_max_mvar"], comp["sharing"]) == (0.0, "network", "proportional_to_sn")
     assert cfg["short_circuit"]["ik_max_ka"] == {"35": 31.5, "10": 31.5}
     g = cfg["grounding"]
     assert (g["voltage_level_kv"], g["grid_connected_max_in_service"], g["island_in_service_per_island"]) == (35, 0, 1)
@@ -27,7 +31,7 @@ def test_packaged_values_are_those_of_the_framework(cfg):
 def test_control_values_are_those_of_the_framework_and_the_confirmed_ones(cfg_controls):
     cfg = cfg_controls
     assert cfg["controls"]["enabled"] is True and cfg["controls"]["max_rounds"] == 10
-    assert cfg["pcc_power_factor_min"] == {"value": 0.95, "allow_reverse_reactive_power": False}  # 6.2
+    assert (cfg["pcc_power_factor_min"]["value"], cfg["pcc_power_factor_min"]["allow_reverse_reactive_power"]) == (0.95, False)  # 6.2
     t = cfg["tap_control"]
     assert (t["steps_each_side"], t["step_percent"], t["target_vm_pu"], t["deadband_pu"]) == (3, 2.5, 1.0, 0.0125)  # 6.3; target and band confirmed
     assert t["block_when_10kv_formed_by_generator"] is True and t["parallel"] == "synchronous"

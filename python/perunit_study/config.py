@@ -26,8 +26,8 @@ _REQUIRED = {
     "scenario": ("grid_connected_states", "island_states", "island_availability", "mode_columns"),
     "topology": ("station_bus_prefixes", "pcc_switches", "station_lines", "main_transformers", "ties"),
     "e1": ("vm_tol_pu", "va_tol_degree", "published_vm_tol_pu"),
-    "controls": ("enabled", "island_bess", "island_bess_regulation", "max_rounds"),
-    "pcc_power_factor_min": ("value", "allow_reverse_reactive_power"),
+    "controls": ("enabled", "island_bess", "island_bess_regulation", "grid_bess", "grid_bess_compensation", "max_rounds"),
+    "pcc_power_factor_min": ("value", "allow_reverse_reactive_power", "judged", "tolerance_mvar"),
     "tap_control": ("transformers", "side", "steps_each_side", "step_percent", "target_vm_pu", "deadband_pu", "parallel", "block_when_10kv_formed_by_generator"),
     "capacitor_control": ("grid_connected", "grid_connected_order", "island", "island_no_feasible_combination"),
     "short_circuit": ("ik_max_ka", "ip_max_ka", "kappa_method", "case", "sources", "converter_only_island", "generator_vn_kv", "generator_xdss_pu", "min"),
@@ -46,6 +46,7 @@ _SUPPORTED = {
     ("source_capacity", "applies_when"): {"island", "always"},
     ("scenario", "mode_columns"): {"all_combinations", "legal_before_contingency"},
     ("controls", "island_bess"): {"regulate_section_bus", "pv_with_q_limits", "pq_unity"},
+    ("controls", "grid_bess"): {"compensate_to_power_factor", "none"},
     ("tap_control", "side"): {"hv"},
     ("tap_control", "parallel"): {"synchronous"},
     ("capacitor_control", "grid_connected"): {"pcc_power_factor", "none"},
@@ -104,6 +105,15 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
             raise ConfigError(f"configuration lacks controls.island_bess_regulation.{key}")
     if cfg["controls"]["island_bess_regulation"]["sharing"] != "proportional_to_sn":
         raise ConfigError("controls.island_bess_regulation.sharing: only 'proportional_to_sn' is implemented in this stage")
+    comp = cfg["controls"]["grid_bess_compensation"]
+    for key in ("q_min_mvar", "q_max_mvar", "sharing", "tolerance_mvar", "max_iterations"):
+        if key not in comp:
+            raise ConfigError(f"configuration lacks controls.grid_bess_compensation.{key}")
+    if comp["sharing"] != "proportional_to_sn" or comp["q_max_mvar"] != "network" or float(comp["q_min_mvar"]) != 0.0:
+        raise ConfigError("controls.grid_bess_compensation: only sharing 'proportional_to_sn', q_max_mvar 'network' and q_min_mvar 0 are implemented in this stage")
+    limit = cfg["source_capacity"]["max_percent_of_sn"]
+    if not isinstance(limit, dict) or set(limit) != set(cfg["source_capacity"]["judged_kinds"]):
+        raise ConfigError("source_capacity.max_percent_of_sn gives one limit for each of source_capacity.judged_kinds")
     judged = cfg["loading"]["judged_transformers"]
     if judged != "all" and not (isinstance(judged, list) and all(isinstance(t, str) for t in judged)):
         raise ConfigError(f"loading.judged_transformers is \"all\" or a list of transformer IDs, not {judged!r}")

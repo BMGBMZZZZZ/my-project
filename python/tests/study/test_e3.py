@@ -31,9 +31,11 @@ def test_small_matrix_has_the_recorded_outcome(small_e3):
     # is within the rating now (it was 200 cells and 82 scenarios with both generators running)
     # 2026-12-08, later: x"d of the generators 0.18 p.u. as required of them (0.15 in the file). The off-grid mode
     # with the 10 kV tie closed is within the rating too (it was 224 cells, 64 of them failing the short circuit)
-    assert (t1["cells_passed"], t1["scenarios_covered"]) == (256, 88)
+    # 2026-12-08, later still: the power factor at the PCC is a criterion. 4 cells fail it and nothing else (it was 256 cells):
+    # after a fault of the only 35 kV bus of the new-energy station no storage converter is left to feed in reactive power
+    assert (t1["cells_passed"], t1["scenarios_covered"]) == (252, 88)
     # 32 cells are over the rating; 8 of them overload a transformer as well, which is the criterion named first
-    assert t1["failed_cells_by_binding_criterion"] == {"interlock": 64, "short_circuit": 24, "trafo_loading": 8}
+    assert t1["failed_cells_by_binding_criterion"] == {"interlock": 64, "pcc_power_factor": 4, "short_circuit": 24, "trafo_loading": 8}
     assert "power_flow" not in t1["failed_cells_by_criterion"]
 
 
@@ -44,7 +46,8 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     assert effect["fail_to_pass_by_baseline_binding_criterion"] == {"trafo_loading": 8, "voltage": 6} and effect["pass_to_fail_by_criterion"] == {}
     assert (effect["scenarios_covered_baseline"], effect["scenarios_covered_with_controls_without_added_criteria"], effect["scenarios_covered_with_controls"]) == (88, 88, 88)
     assert (effect["cells_failing_short_circuit_only"], effect["cells_failing_peak_current"], effect["cells_failing_capacitor_step"]) == (24, 0, 0)
-    assert effect["cells_failing_added_criteria_only"] == 24
+    assert (effect["cells_failing_pcc_power_factor"], effect["cells_failing_pcc_power_factor_only"], effect["scenarios_covered_without_pcc_power_factor"]) == (4, 4, 88)
+    assert effect["cells_failing_added_criteria_only"] == 28
     # the baseline inside the E3 run is the matrix E2 gives
     alone = e2.run(cases_root, sections_root, None, topologies=("T1",), sections=SMALL)["topologies"]["T1"]
     baseline = summary["topologies"]["T1"]["baseline_without_controls"]
@@ -55,6 +58,9 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     # 2026-12-08: off grid the storage converters hold the 35 kV bus of their section, not their terminals. In these two
     # sections that moves the voltages by 2e-4 to 4e-4 p.u. and changes no verdict; no converter reaches a reactive limit
     assert (control["cells_with_bess_regulation"], control["cells_with_a_bess_at_its_reactive_limit"], control["cells_with_a_bus_not_held"]) == (144, 0, 0)
+    # grid connected the storage converters feed in what the capacitors leave: 44 cells, 3.35 Mvar at most
+    assert control["cells_with_grid_bess_reactive_power"] == 44 and control["largest_grid_bess_reactive_power_mvar"] == pytest.approx(3.348, abs=1e-3)
+    assert control["notes"]["no storage converter for reactive power"] == 4
 
 
 def test_outputs_and_their_provenance(small_e3):
@@ -137,14 +143,17 @@ def test_lowest_currents_ratio_and_capacitive_current_are_recorded(small_e3):
     assert float(first["ik_min_sources_10kv_ka"]) < 21.054  # below the highest current of the same mode
 
 
-def test_power_factor_at_the_pcc_is_counted_not_judged(small_e3):
+def test_power_factor_at_the_pcc_is_judged_by_the_reactive_power_drawn(small_e3):
+    """Confirmed 2026-12-08: a criterion, after the storage converters made up what the capacitors leave."""
     _, summary = small_e3
     pf = summary["topologies"]["T1"]["pcc_power_factor"]
-    assert pf["record_only"] is True and pf["target"] == 0.95
-    assert (pf["cells_grid_connected_with_solution"], pf["cells_below_target"], pf["cells_below_target_that_pass"]) == (112, 72, 48)
-    # every cell below the target exchanges less than 1 MW with the grid: the ratio says little there
+    assert pf["judged"] is True and pf["target"] == 0.95
+    # the ratio itself is below 0.95 in 72 cells, all of them exchanging less than 1 MW: it says little there.
+    # The criterion judges the reactive power drawn, with 0.01 Mvar of tolerance, and leaves reactive power sent back alone
+    assert (pf["cells_grid_connected_with_solution"], pf["cells_below_target"], pf["cells_below_target_that_pass"]) == (112, 72, 44)
     assert pf["below_target_by_abs_p_mw"] == {"<1": 72, "1-5": 0, "5-10": 0, "10-20": 0, ">=20": 0}
     assert pf["below_target_drawing_q"] + pf["below_target_returning_q"] == 72
+    assert pf["cells_failing_the_criterion"] == 4 and pf["largest_shortfall_mvar"] == pytest.approx(2.439, abs=1e-3)
 
 
 def test_short_circuit_agrees_with_pandapower_where_the_comparison_holds(cases_root, cfg_controls, kernel):

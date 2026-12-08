@@ -18,6 +18,10 @@ storage converters of an island regulate the voltage (framework 6.1), by
 ``pv_with_q_limits``
     Every storage converter holds its own terminal voltage within its limits.
 
+Grid connected, a storage converter feeds in the reactive power the input
+state names (``State.converter_q``, set by the control loops under
+``controls.grid_bess``); every other converter runs at unity power factor.
+
 The control loops that change the state are in :mod:`perunit_study.control`.
 """
 
@@ -84,7 +88,7 @@ def solve(
     impedance (framework 6.5).
     """
     topology = analyse(network, state.switches, dispatch_mw, contingency, config)
-    state_out = State(dict(state.taps), dict(state.capacitors), dict(topology.switches))
+    state_out = State(dict(state.taps), dict(state.capacitors), dict(topology.switches), dict(state.converter_q))
     result = Result(topology, solved=False, converged=False)
     groups = regulation_groups(network, topology, config)
     scenario = _scenario(network, topology, state, dispatch_mw, config, result, motor_start, groups)
@@ -258,6 +262,9 @@ def _scenario(network: NetworkModel, topology: Topology, state: State, dispatch_
             # a grid-forming converter beside the balancing one: it holds its voltage within its limits
             sources[eq.id] = {"mode": "pv", "p_mw": p, "vm_pu": vm}
             q_limits[eq.id] = (float(network.items[eq.id]["q_min_mvar_source"]), float(network.items[eq.id]["q_max_mvar_source"]))
+        elif eq.kind == "bess" and state.converter_q.get(eq.id) and topology.island_of(eq.bus).reference[0] == "grid":
+            # grid connected, asked for reactive power by the controller (controls.grid_bess); it may carry no active power
+            sources[eq.id] = {"mode": "pq", "p_mw": p, "q_mvar": float(state.converter_q[eq.id])}
         elif p == 0.0:
             sources[eq.id] = {"mode": "off"}
         elif eq.kind == "generator":

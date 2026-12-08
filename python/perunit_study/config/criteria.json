@@ -96,8 +96,12 @@
     "exclude_loads_on_faulted_bus": true
   },
   "source_capacity": {
-    "basis": "框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判",
-    "max_percent_of_sn": 100.0,
+    "basis": "框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）",
+    "max_percent_of_sn": {
+      "bess": 100.0,
+      "generator": 100.0,
+      "pv": 110.0
+    },
     "applies_when": "always",
     "judged_kinds": [
       "bess",
@@ -159,7 +163,8 @@
       "algorithm": "nr",
       "max_iteration": 20,
       "tolerance_mva": 1e-08
-    }
+    },
+    "converter_cos_phi_note": "并网储能的无功由 controls.grid_bess 给出（只在带控制时）；其余变流器、无控制基线按 cosφ = 1"
   },
   "scenario": {
     "grid_connected_states": [
@@ -212,7 +217,10 @@
   },
   "pcc_power_factor_min": {
     "value": 0.95,
-    "allow_reverse_reactive_power": false
+    "allow_reverse_reactive_power": false,
+    "basis": "框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判",
+    "judged": true,
+    "tolerance_mvar": 0.01
   },
   "tap_control": {
     "transformers": [
@@ -274,7 +282,7 @@
     "no_solution": "recorded_not_judged"
   },
   "controls": {
-    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认",
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认；并网储能补无功 2026-12-08 确认",
     "enabled": true,
     "island_bess": "regulate_section_bus",
     "island_bess_note": "2026-12-08 确认：离网时储能控制所在母线段的 35 kV 母线电压到目标值；同一段（或经合上的母联连成一体的几段）上的多台储能按额定容量比例分担无功，各自受无功上下限约束（输入数据 ±5.04 Mvar），平衡节点那台不设限；一组储能全部到限后不再保证该母线电压。有功：平衡节点那台承担不平衡量，其余按断面。只用于带控制的 E3；E2 无控制基线仍是平衡节点保持机端 1.0 p.u.、其余变流器功率因数 1。\"pv_with_q_limits\" 即 v1.5 的做法（各自保持机端电压）",
@@ -284,6 +292,16 @@
       "tolerance_mva": 0.0001,
       "max_iterations": 30,
       "method_note": "研究层外层不动点迭代，不改内核：被控母线上放一个替身电压源保持目标电压，把它发出的有功、无功转给该组储能后重算，直到替身源出力小于 tolerance_mva（此时储能自身出力即可保持母线电压）"
+    },
+    "grid_bess": "compensate_to_power_factor",
+    "grid_bess_note": "2026-12-08 确认：并网时电容器作基本补偿（规则不变：PCC 无功超过功率因数目标的允许值就逐组投，再投一组会倒送的不投），剩余缺额由并网在运的储能发无功补到功率因数目标为止；储能按额定容量比例分担，只发不吸（下限 0），上限取输入数据（5.04 Mvar）；有功为 0 但开关合上的储能也参与；光伏仍按 cosφ = 1。只用于带控制的 E3",
+    "grid_bess_compensation": {
+      "q_min_mvar": 0.0,
+      "q_max_mvar": "network",
+      "sharing": "proportional_to_sn",
+      "tolerance_mvar": 0.002,
+      "max_iterations": 10,
+      "method_note": "每一轮控制里先把储能无功清零，按原规则定电容器，再迭代储能总无功使 PCC 吸收的无功落在允许值的 ±tolerance_mvar 内（或储能到限、或不需要储能）"
     },
     "max_rounds": 10
   },

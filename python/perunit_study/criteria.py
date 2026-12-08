@@ -96,17 +96,17 @@ def source_capacity(case: Case) -> Verdict:
         return _not_evaluated("source_capacity", "grid connected")
     if not case.result.converged:
         return _not_evaluated("source_capacity", "no solution")
-    worst, who = 0.0, ""
+    margin, who = math.inf, ""
     for source, (p, q) in case.result.source_pq.items():
         eq = case.network.equipment[source]
         if eq.kind in rule["judged_kinds"]:
             percent = 100.0 * math.hypot(p, q) / eq.sn_mva
-            if percent > worst:
-                worst, who = percent, source
-    if not any(case.network.equipment[s].kind in rule["judged_kinds"] for s in case.result.source_pq):
+            m = (float(rule["max_percent_of_sn"][eq.kind]) - percent) / 100.0  # each kind has its own limit
+            if m < margin:
+                margin, who = m, f"{source} {percent:.1f}%"
+    if not who:
         return _not_evaluated("source_capacity", "no judged source in service")
-    limit = rule["max_percent_of_sn"]
-    return Verdict("source_capacity", worst <= limit, (limit - worst) / 100.0, f"{who} {worst:.1f}%" if who else "")
+    return Verdict("source_capacity", margin >= 0.0, margin, who)
 
 
 def _loading(name: str, values: Mapping[str, float], limit: float, converged: bool) -> Verdict:
@@ -191,8 +191,34 @@ def capacitor_step(case: Case) -> Verdict:
     return Verdict("capacitor_step", worst <= limit, limit - worst, f"{effect['dv_judged_step']} {effect['dv_judged_pu']:+.4f} p.u.")
 
 
+def pcc_reactive_limit(p_mw: float, config: Mapping[str, Any]) -> float:
+    """The reactive power in Mvar that may be drawn at the PCC for the power factor target."""
+    pf = float(config["pcc_power_factor_min"]["value"])
+    return abs(p_mw) * math.tan(math.acos(pf))
+
+
+def pcc_power_factor(case: Case) -> Verdict:
+    """Reactive power drawn from the grid against what the power factor target allows (framework 5.1).
+
+    Judged grid connected with a solution: the sum over the grids in
+    service. Reactive power sent back is not judged. There is no margin:
+    the storage converters bring the PCC to the limit, not beyond it.
+    """
+    rule = case.config["pcc_power_factor_min"]
+    if not rule["judged"]:
+        return _not_evaluated("pcc_power_factor", "recorded only")
+    if case.result.topology.pcc == "ISLAND" or not case.result.grid_pq:
+        return _not_evaluated("pcc_power_factor", "off grid")
+    if not case.result.converged:
+        return _not_evaluated("pcc_power_factor", "no solution")
+    p = sum(p for p, _ in case.result.grid_pq.values())
+    q = sum(q for _, q in case.result.grid_pq.values())
+    limit = pcc_reactive_limit(p, case.config)
+    return Verdict("pcc_power_factor", q <= limit + float(rule["tolerance_mvar"]), None, f"P {p:+.3f} MW, Q {q:+.3f} Mvar, allowed {limit:.3f} Mvar")
+
+
 E2_CRITERIA: Sequence[Criterion] = (interlock, power_flow, supply, grounding, source_capacity, line_loading, trafo_loading, voltage)
-CONTROL_CRITERIA: Sequence[Criterion] = (short_circuit, peak_current, capacitor_step)  # what E3 adds; the baseline of E2 lacks them
+CONTROL_CRITERIA: Sequence[Criterion] = (short_circuit, peak_current, capacitor_step, pcc_power_factor)  # what E3 adds; the baseline of E2 lacks them
 E3_CRITERIA: Sequence[Criterion] = (*E2_CRITERIA, *CONTROL_CRITERIA)
 ADDED_BY_E3 = tuple(c.__name__ for c in CONTROL_CRITERIA)
 
