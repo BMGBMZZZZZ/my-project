@@ -11,7 +11,13 @@ in its place and how much has to be done again:
     capacitor step for the grid's impedance. The Ik max scan is repeated
     (mode x event, no power flow) and the matrices are judged again.
 ``recompute``
-    The value moves what the controls do. The matrices are solved again.
+    The value moves what the controls do. The matrices are solved again,
+    as far as the value reaches (:func:`part_to_solve`): a value read only
+    with a grid in service leaves the island modes as E3 has them, a value
+    of the normal voltage band leaves the cells of the other band, and
+    another range of the tap changers leaves every cell if the tap control
+    of the E3 run never came near either range. The cells left alone are
+    taken from the matrix of the E3 run; ``full`` solves every cell.
 ``motor``
     The value only enters the motor-start check, which is no part of the
     cover or the ranking; that check is repeated on the matrices of E3.
@@ -32,6 +38,7 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import shutil
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -64,6 +71,39 @@ def variant_config(config: Mapping[str, Any], variant: Mapping[str, Any]) -> dic
     if "input_overrides" in variant:
         body["input_overrides"] = copy.deepcopy(variant["input_overrides"])
     return config_module.check(body)
+
+
+# Where the configuration is read, by key: the part of the matrix a value of that key can change.
+# A key that is not listed, or keys of different parts, need the whole matrix.
+REACH = {
+    "pcc_power_factor_min.value": "grid_connected_modes",  # the capacitor control and the criterion at a PCC: no PCC off grid
+    "voltage.normal.35": "normal_tier", "voltage.normal.10": "normal_tier",  # the band of the cells that are judged by it
+}
+TAP_RANGE_KEY = "tap_control.steps_each_side"
+
+
+def part_to_solve(variant: Mapping[str, Any], e3_directory: Path, topologies: Sequence[str], *, full: bool = False) -> tuple[str | None, str]:
+    """The part of the matrices a variant can change (a scope of :func:`e2.in_scope`, or ``None`` for no cell) and why.
+
+    ``None`` is given for another range of the tap changers if the
+    ``tap_range.json`` of every topology of the E3 run says that no cell
+    depends on it (:func:`e3.same_with_tap_range`). An E3 run without that
+    file is solved again.
+    """
+    keys = set(variant.get("set", {}))
+    if full or "input_overrides" in variant or not keys:
+        return "all", "every cell solved again"
+    if keys == {TAP_RANGE_KEY}:
+        files = [e3_directory / t / e3.TAP_RANGE_FILE for t in topologies]
+        if all(p.is_file() for p in files):
+            found = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+            if all(e3.same_with_tap_range(item, int(variant["set"][TAP_RANGE_KEY])) for item in found):
+                furthest = max(item["tap_abs_max"] for item in found)
+                return None, f"no cell solved again: the tap control of the E3 run went to step {furthest} at most and was never held back by its range, so this range gives the same matrices"
+        return "all", "every cell solved again"
+    scopes = {REACH.get(k, "all") for k in keys}
+    scope = scopes.pop() if len(scopes) == 1 else "all"
+    return scope, {"all": "every cell solved again", "grid_connected_modes": "the modes with a grid solved again, the island modes as in the E3 run", "normal_tier": "the cells judged by the normal band solved again, the others as in the E3 run"}[scope]
 
 
 def capacitor_step_verdict(row: Mapping[str, str], network: NetworkModel, config: Mapping[str, Any]) -> Verdict:
@@ -224,12 +264,15 @@ def compare(base: Mapping[str, Any], variant: Mapping[str, Any]) -> dict[str, An
 def run(
     e3_directory: str | Path, cases_root: str | Path, sections_root: str | Path, out: str | Path | None, work: str | Path, *,
     config: Mapping[str, Any] | None = None, topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None,
-    processes: int = 1, only: Sequence[str] | None = None,
+    processes: int = 1, only: Sequence[str] | None = None, full: bool = False,
 ) -> dict[str, Any]:
     """Every case of ``sensitivity.cases`` (or those named in ``only``); matrices go to ``work``, the findings to ``out``.
 
     ``sections`` has to name the sections of the E3 run if that was a
-    partial one: a ``recompute`` solves those and no others.
+    partial one: a ``recompute`` solves those and no others. With ``full``
+    a ``recompute`` solves every cell of every matrix, each on its own
+    (no part taken from the E3 run, no case solved once for several
+    scenarios); the matrices are the same either way.
     """
     config = config_module.load() if config is None else config
     e3_directory, work = Path(e3_directory), Path(work)
@@ -265,11 +308,21 @@ def run(
                     found = e3.short_circuit_scan(t, cases_root, cfg)[1]
                     counts[t] = rejudge(e3_directory / t, directory / t, network, found, cfg, capacitor_step=True, check_capacitor_step=networks[t], base_config=config)
             elif method == "recompute":
+                scope, how = part_to_solve(variant, e3_directory, topologies, full=full)
                 for t in topologies:
-                    controlled, _ = e3.evaluate(t, cases_root, sections_root, cfg, sections=sections, processes=processes)
-                    e2.write(controlled, directory / t, cfg)
-                    (directory / t / "cells.csv").unlink()
-                    counts[t] = {"cells": len(controlled.cells), "cells_passed": sum(c.passed for c in controlled.cells.values())}
+                    (directory / t).mkdir(parents=True, exist_ok=True)
+                    if scope is None:
+                        shutil.copyfile(e3_directory / t / "matrix.csv", directory / t / "matrix.csv")
+                        counts[t] = {"cells_solved": 0}
+                        continue
+                    controlled, _ = e3.evaluate(t, cases_root, sections_root, cfg, sections=sections, processes=processes, reuse=not full, scope=scope, with_baseline=False)
+                    if scope == "all":
+                        e2.write(controlled, directory / t, cfg)
+                        (directory / t / "cells.csv").unlink()
+                    else:
+                        e2.write_merged(e3_directory / t / "matrix.csv", controlled, directory / t / "matrix.csv")
+                    counts[t] = {"cells_solved": len(controlled.cells)}
+                counts["how"] = how
             else:
                 raise config_module.ConfigError(f"sensitivity.cases.{name}.method = {method!r} is not implemented")
             found = cover_of(directory, cases_root, sections_root, cfg, topologies, with_motor_start=method == "motor" or bool(spec.get("motor")))

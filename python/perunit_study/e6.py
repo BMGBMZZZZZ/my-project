@@ -57,17 +57,22 @@ def check_run(e3_directory: str | Path, config: Mapping[str, Any]) -> None:
 # --- droop ------------------------------------------------------------------
 
 def _island_chunk(args: tuple) -> dict:
-    topology, cases_root, sections_root, config, section_ids, found = args
-    matrix = e2.build_matrix(topology, cases_root, sections_root, config, sections=section_ids, kernel=Kernel.from_cases(cases_root), judged=criteria.E3_CRITERIA, short_circuit=found)
+    topology, cases_root, sections_root, config, section_ids, found, reuse = args
+    matrix = e2.build_matrix(topology, cases_root, sections_root, config, sections=section_ids, kernel=Kernel.from_cases(cases_root), judged=criteria.E3_CRITERIA, short_circuit=found, reuse=reuse, scope="island_modes")
     matrix.columns = [m for m in matrix.columns if m.pcc == ISLAND]
     return matrix.evaluate().cells
 
 
-def island_matrix(topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *, sections: Sequence[str] | None = None, processes: int = 1, chunk: int = 3) -> Matrix[Scenario, Mode]:
-    """The cells of the island modes of one topology, solved with the configuration given (the droop power flow, if it is on)."""
+def island_matrix(topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *, sections: Sequence[str] | None = None, processes: int = 1, chunk: int = 3, reuse: bool = True) -> Matrix[Scenario, Mode]:
+    """The cells of the island modes of one topology, solved with the configuration given (the droop power flow, if it is on).
+
+    With ``reuse`` a case is solved once for the scenarios that share it
+    (:func:`e2.make_judge`): off grid, the state of the external grids
+    changes nothing but the voltage band.
+    """
     ids = [s.id for s in read_sections(Path(sections_root) / SECTIONS_FILE)] if sections is None else list(sections)
     found = e3.short_circuit_scan(topology, cases_root, config)[1]
-    jobs = [(topology, str(cases_root), str(sections_root), dict(config), ids[i:i + chunk], found) for i in range(0, len(ids), chunk)]
+    jobs = [(topology, str(cases_root), str(sections_root), dict(config), ids[i:i + chunk], found, reuse) for i in range(0, len(ids), chunk)]
     if processes > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=processes) as pool:
             results = list(pool.map(_island_chunk, jobs))
@@ -86,8 +91,24 @@ def stored_cells(e3_directory: str | Path, topology: str) -> dict[tuple[str, str
         return {(row["scenario"], row["mode"]): row for row in csv.DictReader(stream) if row["pcc"] == ISLAND}
 
 
-def droop_rows(topology: str, matrix: Matrix[Scenario, Mode], stored: Mapping[tuple[str, str], Mapping[str, str]]) -> list[dict[str, Any]]:
-    """One row per cell of an island mode that has a state: the droop record, and the verdicts of both ways of balancing."""
+def droop_factor(solved: Mapping[str, Any], other: Mapping[str, Any]) -> float:
+    """The one factor by which every droop of ``other`` is that of ``solved``; refuses configurations that differ in anything else."""
+    a, b = solved["droop"]["droop_percent"], other["droop"]["droop_percent"]
+    if a.get("by_source") or b.get("by_source"):
+        raise config_module.ConfigError("droops named by source do not move by one common factor: solve this droop on its own")
+    strip = lambda cfg: {**cfg, "droop": {**cfg["droop"], "droop_percent": None}}  # noqa: E731
+    if config_module.snapshot(strip(dict(solved))) != config_module.snapshot(strip(dict(other))):
+        raise config_module.ConfigError("the two configurations differ in more than the common droop")
+    return float(b["default"]) / float(a["default"])
+
+
+def droop_rows(topology: str, matrix: Matrix[Scenario, Mode], stored: Mapping[tuple[str, str], Mapping[str, str]], scaled: tuple[float, Mapping[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """One row per cell of an island mode that has a state: the droop record, and the verdicts of both ways of balancing.
+
+    ``scaled`` is (factor, configuration) for rows of another common droop
+    than the one ``matrix`` was solved with (:func:`droop_factor`,
+    :func:`e2.droop_record_scaled`): nothing is solved again.
+    """
     rows = []
     for s in matrix.rows:
         for m in matrix.columns:
@@ -97,9 +118,10 @@ def droop_rows(topology: str, matrix: Matrix[Scenario, Mode], stored: Mapping[tu
             before = stored[(s.id, m.id)]
             if not cell.record["droop_islands"] and before["power_flow_detail"].startswith("("):
                 continue  # no power flow either way: an interlock, or nothing energized
+            record = cell.record if scaled is None else e2.droop_record_scaled(cell.record, *scaled)
             rows.append({
                 "topology": topology, "scenario": s.id, "mode": m.id,
-                **{k[6:]: cell.record[k] for k in DROOP_KEYS},
+                **{k[6:]: record[k] for k in DROOP_KEYS},
                 "passed_balancing_source": int(before["passed"] == "1"), "binding_balancing_source": before["binding"],
                 "passed_droop": int(cell.passed), "binding_droop": cell.binding or "",
                 "same_state": int(_same_state(cell.record, before)),
@@ -159,47 +181,38 @@ def scenarios_covered(matrix: Matrix[Scenario, Mode], stored_matrix: e4.Stored, 
 
 def write_switched(e3_matrix: str | Path, matrix: Matrix[Scenario, Mode], path: str | Path) -> None:
     """The matrix of an E3 run with the cells of the island modes as ``matrix`` has them, in the same layout."""
-    island = {m.id: m for m in matrix.columns}
-    rows = {s.id: s for s in matrix.rows}
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with open(e3_matrix, encoding="utf-8", newline="") as source, open(path, "w", encoding="utf-8", newline="") as target:
-        reader, out = csv.reader(source), csv.writer(target, lineterminator="\n")
-        head = next(reader)
-        out.writerow(head)
-        modes = [name.rstrip("*") for name in head[sc_factor.META:]]
-        for line in reader:
-            texts = [e2.cell_text(matrix.cell(rows[line[0]], island[m])) if m in island and text else text for m, text in zip(modes, line[sc_factor.META:])]
-            out.writerow([*line[:sc_factor.META - 1], int(any(t.startswith("P") for t in texts)), *texts])
+    e2.write_merged(e3_matrix, matrix, path)
 
 
-def run_droop(e3_directory: str | Path, cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any], topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1, percent: float | None = None, work: str | Path | None = None) -> dict[str, Any]:
+def run_droop(
+    e3_directory: str | Path, cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any],
+    topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1, percent: float | None = None,
+    work: str | Path | None = None, also_percent: Sequence[float] = (), full: bool = False,
+) -> dict[str, Any]:
     """The droop power flow over the island modes of every topology, held against the E3 run in ``e3_directory``.
 
     With ``work`` the matrices are written there as they would be with the
     island modes balanced by droop, and the cover and ranking of E4 are
     made of them (``if_the_matrix_were_switched``). That is a comparison:
     the matrices and the ranking of the study stay those of E3.
+
+    ``also_percent`` names other common droops. Their summaries are made
+    from the cells of this solve (:func:`droop_factor`) and written as
+    ``droop_<percent>_percent_summary.json``; the returned summary lists
+    them under ``also``. With ``full`` every cell is solved on its own.
     """
     check_run(e3_directory, config)
     cfg = with_droop(config, percent)
+    others = {float(p): with_droop(config, p) for p in also_percent}
+    factors = {p: droop_factor(cfg, other) for p, other in others.items()}
     cover = e4.run(e3_directory, cases_root, sections_root, None, config=config, topologies=topologies, with_motor_start=False)
-    rows: list[dict[str, Any]] = []
-    per_topology: dict[str, Any] = {}
-    for t in topologies:
-        matrix = island_matrix(t, cases_root, sections_root, cfg, sections=sections, processes=processes)
-        here = droop_rows(t, matrix, stored_cells(e3_directory, t))
-        rows += here
-        stored_matrix = e4.Stored(Path(e3_directory) / t / "matrix.csv")
-        before, after = scenarios_covered(matrix, stored_matrix)
-        per_topology[t] = {**droop_summary(here, cfg), "island_modes": [m.id for m in matrix.columns], "scenarios_covered_e3": before, "scenarios_covered_with_droop_in_island_modes": after}
-        modes = [m["mode"] for m in cover["topologies"][t]["modes"]]
-        a, b = scenarios_covered(matrix, stored_matrix, modes)
-        per_topology[t].update({"cover_modes_e3": modes, "scenarios_covered_by_the_cover_e3": a, "scenarios_covered_by_the_cover_with_droop": b})
-        if work is not None:
-            write_switched(Path(e3_directory) / t / "matrix.csv", matrix, Path(work) / t / "matrix.csv")
-    differences = [r for r in rows if r["islands_sharing"] and r["passed_balancing_source"] != r["passed_droop"]]
+    matrices = {t: island_matrix(t, cases_root, sections_root, cfg, sections=sections, processes=processes, reuse=not full) for t in topologies}
+    stored = {t: stored_cells(e3_directory, t) for t in topologies}
+    stored_matrices = {t: e4.Stored(Path(e3_directory) / t / "matrix.csv") for t in topologies}
     switched = None
     if work is not None:
+        for t in topologies:
+            e2.write_merged(Path(e3_directory) / t / "matrix.csv", matrices[t], Path(work) / t / "matrix.csv")
         after = e4.run(work, cases_root, sections_root, None, config=config, topologies=topologies, with_motor_start=False)
         describe = lambda found: {  # noqa: E731
             "order_and_levels": "".join(f" >[{r['separated_from_previous_by']}] {r['topology']}" if r["rank"] > 1 else r["topology"] for r in found["ranking"]),
@@ -209,22 +222,44 @@ def run_droop(e3_directory: str | Path, cases_root: str | Path, sections_root: s
         switched["order_changes"] = [r["topology"] for r in cover["ranking"]] != [r["topology"] for r in after["ranking"]]
         best = cover["best_topology"]
         switched["cover_of_the_best_topology_changes"] = set(switched["e3"]["topologies"][best]["modes"]) != set(switched["with_droop"]["topologies"][best]["modes"])
-    summary = {
-        "study": "E6 droop power flow off grid: frequency deviation and shares (recorded), verdicts against the balancing source of E3",
-        "droop_percent": cfg["droop"]["droop_percent"],
-        "if_the_matrix_were_switched": switched,
-        "all": droop_summary(rows, cfg),
-        "topologies": per_topology,
-        "sections": "all" if sections is None else sorted(sections),
-        **_manifest(e3_directory, cases_root, sections_root, topologies, cfg, ("matrix.csv", "cells.csv")),
-    }
+
+    def found_with(this: Mapping[str, Any], scaled: tuple[float, Mapping[str, Any]] | None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        rows: list[dict[str, Any]] = []
+        per_topology: dict[str, Any] = {}
+        for t in topologies:
+            here = droop_rows(t, matrices[t], stored[t], scaled)
+            rows += here
+            before, with_droop_ = scenarios_covered(matrices[t], stored_matrices[t])
+            per_topology[t] = {**droop_summary(here, this), "island_modes": [m.id for m in matrices[t].columns], "scenarios_covered_e3": before, "scenarios_covered_with_droop_in_island_modes": with_droop_}
+            modes = [m["mode"] for m in cover["topologies"][t]["modes"]]
+            a, b = scenarios_covered(matrices[t], stored_matrices[t], modes)
+            per_topology[t].update({"cover_modes_e3": modes, "scenarios_covered_by_the_cover_e3": a, "scenarios_covered_by_the_cover_with_droop": b})
+        return rows, {
+            "study": "E6 droop power flow off grid: frequency deviation and shares (recorded), verdicts against the balancing source of E3",
+            "droop_percent": this["droop"]["droop_percent"],
+            "if_the_matrix_were_switched": switched,
+            "all": droop_summary(rows, this),
+            "topologies": per_topology,
+            "sections": "all" if sections is None else sorted(sections),
+            **_manifest(e3_directory, cases_root, sections_root, topologies, this, ("matrix.csv", "cells.csv")),
+        }
+
+    rows, summary = found_with(cfg, None)
+    also = {}
+    for p, other in others.items():
+        _, also[p] = found_with(other, (factors[p], other))
+        # not solved: the cells of the solve above, every frequency deviation times the factor
+        also[p]["made_from"] = {"droop_percent_solved": cfg["droop"]["droop_percent"], "factor_on_every_frequency_deviation": factors[p]}
+    differences = [r for r in rows if r["islands_sharing"] and r["passed_balancing_source"] != r["passed_droop"]]
     if out is not None:
         out = Path(out)
         out.mkdir(parents=True, exist_ok=True)
         e4._write_rows(out / "droop.csv", rows)
         _write_table(out / "droop_differences.csv", differences, list(rows[0]) if rows else [])
         (out / "droop_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-    return summary
+        for p, item in also.items():
+            (out / f"droop_{p:g}_percent_summary.json").write_text(json.dumps(item, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {**summary, "also": {f"{p:g}": item for p, item in also.items()}} if also else summary
 
 
 def _write_table(path: Path, rows: Sequence[Mapping[str, Any]], columns: Sequence[str]) -> None:
@@ -316,21 +351,27 @@ def load_margin(network: NetworkModel, state: State, dispatch_mw: Mapping[str, f
 
 
 def _margin_chunk(args: tuple) -> list[dict[str, Any]]:
-    topology, cases_root, sections_root, config, section_ids, modes = args
+    topology, cases_root, sections_root, config, section_ids, modes, reuse = args
     kernel = Kernel.from_cases(cases_root)
     matrix = e2.build_matrix(topology, cases_root, sections_root, config, sections=section_ids, kernel=kernel)
     network = NetworkModel(read_network(Path(cases_root) / TOPOLOGY_DIR / topology / "network.json", config), config)
     rows = []
+    solved: dict[tuple[str, str, str, str], dict[str, Any]] = {}  # as in e2.make_judge: the grid states of a scenario only pick the modes and the band
     for scenario, mode in matrix.pairs():
         if mode.id not in modes:
             continue
         tier = e2.voltage_tier(scenario, dispatch_matches(scenario.section, scenario.availability, config), config)
-        found = load_margin(network, network.initial_state(mode.switches, config=config), scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel, voltage_tier=tier)
+        key = (scenario.section.id, scenario.event.id, mode.id, tier)
+        if reuse and key in solved:
+            found = {**solved[key], "solved_here": False}
+        else:
+            found = {**load_margin(network, network.initial_state(mode.switches, config=config), scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel, voltage_tier=tier), "solved_here": True}
+            solved[key] = found
         rows.append({"topology": topology, "scenario": scenario.id, "section": scenario.section.id, "availability": scenario.availability, "event": scenario.event.id, "mode": mode.id, "pcc": mode.pcc, **found})
     return rows
 
 
-def run_margin(e3_directory: str | Path, cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any], topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1, chunk: int = 2, topology: str | None = None, modes: Sequence[str] | None = None) -> dict[str, Any]:
+def run_margin(e3_directory: str | Path, cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any], topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1, chunk: int = 2, topology: str | None = None, modes: Sequence[str] | None = None, full: bool = False) -> dict[str, Any]:
     """The load margin of every cell of the best topology in the modes of its minimum cover.
 
     The best topology and its cover are those of E4 on the E3 run in
@@ -343,13 +384,14 @@ def run_margin(e3_directory: str | Path, cases_root: str | Path, sections_root: 
         topology = cover["best_topology"]
         modes = [m["mode"] for m in cover["topologies"][topology]["modes"]]
     ids = [s.id for s in read_sections(Path(sections_root) / SECTIONS_FILE)] if sections is None else list(sections)
-    jobs = [(topology, str(cases_root), str(sections_root), dict(config), ids[i:i + chunk], list(modes)) for i in range(0, len(ids), chunk)]
+    jobs = [(topology, str(cases_root), str(sections_root), dict(config), ids[i:i + chunk], list(modes), not full) for i in range(0, len(ids), chunk)]
     if processes > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=processes) as pool:
             parts = list(pool.map(_margin_chunk, jobs))
     else:
         parts = list(map(_margin_chunk, jobs))
     stored = e4.Stored(Path(e3_directory) / topology / "matrix.csv")
+    solved = sum(r["solves"] for part in parts for r in part if r.pop("solved_here"))
     rows = [{**r, "passed_e3": int(stored.passes.get((r["scenario"], r["mode"]), False))} for part in parts for r in part]
     with_margin = [r for r in rows if r["margin_percent"] is not None]
     lowest = sorted(with_margin, key=lambda r: (r["margin_percent"], r["scenario"], r["mode"]))[:int(config["voltage_stability"]["report_lowest"])]
@@ -363,6 +405,7 @@ def run_margin(e3_directory: str | Path, cases_root: str | Path, sections_root: 
         "lowest": [{k: r[k] for k in ("scenario", "mode", "pcc", "margin_percent", "vm_min_pu_at_factor", "vm_min_bus_at_factor", "passed_e3")} for r in lowest],
         "lowest_among_cells_passing_e3": [{k: r[k] for k in ("scenario", "mode", "pcc", "margin_percent", "vm_min_pu_at_factor", "vm_min_bus_at_factor")} for r in sorted(passing, key=lambda r: (r["margin_percent"], r["scenario"], r["mode"]))[:int(config["voltage_stability"]["report_lowest"])]],
         "power_flows_asked": sum(r["solves"] for r in rows),
+        "power_flows_solved": solved,  # fewer than asked where one case serves several scenarios
         "sections": "all" if sections is None else sorted(sections),
         **_manifest(e3_directory, cases_root, sections_root, [topology], config, ("matrix.csv",)),
     }

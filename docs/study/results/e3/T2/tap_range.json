@@ -1,0 +1,8 @@
+{
+ "cells": 14784,
+ "cells_blocked": 0,
+ "steps_each_side": 3,
+ "tap_abs_max": 1,
+ "tap_rounds_max": 2,
+ "transformers": 2
+}

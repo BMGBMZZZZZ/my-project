@@ -61,26 +61,29 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--processes", type=int, default=1)
     later["e5"].add_argument("--work", type=Path, required=True, help="directory for the matrices of the variants (large, not kept with the results)")
     later["e5"].add_argument("--only", nargs="+", default=None, help="names of cases of sensitivity.cases")
+    for name in later:
+        later[name].add_argument("--full", action="store_true", help="solve every cell on its own: no case solved once for several scenarios, no part taken from the E3 run (same results, for a check)")
+    later["e6-droop"].add_argument("--also-percent", type=float, nargs="+", default=[], help="other common droops, in percent: their summaries are made from this solve, not solved")
     later["e6-droop"].add_argument("--work", type=Path, default=None, help="directory for the matrices with the island modes as the droop power flow has them")
     later["e6-droop"].add_argument("--percent", type=float, default=None, help="a common droop in percent in place of droop.droop_percent.default")
     args = parser.parse_args(argv)
     cfg = config_module.load(args.config)
 
     if args.stage == "e5":
-        summary = sensitivity.run(args.e3, args.cases, args.sections, args.out, args.work, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, only=args.only)
+        summary = sensitivity.run(args.e3, args.cases, args.sections, args.out, args.work, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, only=args.only, full=args.full)
         for name, case in summary["cases"].items():
             print(f"{name} (assumption {case['assumption']}, {case['method']}): {case['verdict'] or 'recorded'}")
         return 0
 
     if args.stage == "e6-droop":
-        summary = e6.run_droop(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, percent=args.percent, work=args.work)
+        summary = e6.run_droop(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, percent=args.percent, work=args.work, also_percent=args.also_percent, full=args.full)
         found = summary["all"]
         print(f"droop {summary['droop_percent']['default']:g} %: {found['cells_with_islands_sharing']} cells with islands sharing, largest |df| {found['largest_abs_df_hz']} Hz at {found['largest_abs_df_at']}, "
               f"{found['cells_flagged']} flagged, {found['cells_whose_verdict_differs']} verdicts differ from the balancing source")
         return 0
 
     if args.stage == "e6-margin":
-        summary = e6.run_margin(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes)
+        summary = e6.run_margin(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, full=args.full)
         print(f"{summary['topology']} {', '.join(summary['modes'])}: {summary['cells_with_a_margin']} cells with a margin, {summary['cells_at_the_cap']} at the cap, lowest {summary['lowest_margin_percent']} %")
         return 0
 

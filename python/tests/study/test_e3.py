@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import csv
+import json
 
 import pytest
 
@@ -256,3 +257,59 @@ def test_the_short_way_to_the_solver_gives_what_runpp_gives(cases_root, sections
 def test_e3_is_the_run_with_controls(cases_root, sections_root):
     with pytest.raises(config_module.ConfigError, match="controls"):
         e3.run(cases_root, sections_root, None, config=config_module.without_controls(config_module.load()), topologies=("T1",), sections=("S001",))
+
+
+# --- solving less: a case once for the scenarios that share it, a part of the matrix, the range of the tap changers ---
+
+def test_a_case_solved_once_for_its_scenarios_gives_the_same_files(small_e3, cases_root, sections_root, tmp_path, cfg_controls):
+    """Four grid states share a case off grid; solved once, the matrix and the cells are byte for byte those of E3."""
+    out, _ = small_e3
+    controlled, baseline = e3.evaluate("T1", cases_root, sections_root, cfg_controls, sections=SMALL, reuse=True, with_baseline=False)
+    assert not baseline.cells
+    e2.write(controlled, tmp_path, cfg_controls)
+    for name in ("matrix.csv", "cells.csv"):
+        assert (tmp_path / name).read_bytes() == (out / "T1" / name).read_bytes()
+    assert len({id(c) for c in controlled.cells.values()}) < len(controlled.cells)  # cells were shared
+
+
+@pytest.mark.parametrize("scope", ["island_modes", "grid_connected_modes", "normal_tier"])
+def test_a_part_of_the_matrix_put_into_the_stored_one_gives_the_same_file(small_e3, cases_root, sections_root, tmp_path, cfg_controls, scope):
+    out, _ = small_e3
+    part, _ = e3.evaluate("T1", cases_root, sections_root, cfg_controls, sections=SMALL, reuse=True, scope=scope, with_baseline=False)
+    with open(out / "T1" / "cells.csv", encoding="utf-8", newline="") as stream:
+        stored = list(csv.DictReader(stream))
+    island = {(r["scenario"], r["mode"]) for r in stored if r["pcc"] == "ISLAND"}
+    if scope == "island_modes":
+        assert set(part.cells) == island
+    elif scope == "grid_connected_modes":
+        assert set(part.cells) == {(r["scenario"], r["mode"]) for r in stored} - island
+    assert 0 < len(part.cells) < len(stored)
+    e2.write_merged(out / "T1" / "matrix.csv", part, tmp_path / "matrix.csv")
+    assert (tmp_path / "matrix.csv").read_bytes() == (out / "T1" / "matrix.csv").read_bytes()
+    with pytest.raises(ValueError, match="unknown scope"):
+        e2.build_matrix("T1", cases_root, sections_root, cfg_controls, scope="some")
+
+
+def test_the_use_of_the_tap_range_is_written_beside_the_matrix(small_e3):
+    out, _ = small_e3
+    found = json.loads((out / "T1" / e3.TAP_RANGE_FILE).read_text(encoding="utf-8"))
+    with open(out / "T1" / "cells.csv", encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert found["steps_each_side"] == 3 and found["transformers"] == 2 and found["cells"] == len(rows)
+    # the furthest step tried is at least the furthest step kept
+    kept = max((abs(int(item.split("=")[1])) for r in rows for item in filter(None, r["taps"].split(";"))), default=0)
+    assert kept <= found["tap_abs_max"] <= 3
+    assert not {"tap_abs_max", "tap_rounds_max", "tap_blocked"} & set(rows[0])  # cells.csv keeps its columns
+
+
+def test_whether_another_tap_range_gives_the_same_matrix():
+    """By hand, two transformers: a run that tried step 1 and took two passes, in a range of 3 steps each side."""
+    found = {"steps_each_side": 3, "transformers": 2, "cells": 10, "tap_abs_max": 1, "tap_rounds_max": 2, "cells_blocked": 0}
+    assert all(e3.same_with_tap_range(found, n) for n in (1, 2, 3, 4, 8))
+    assert not e3.same_with_tap_range(found, 0)  # step 1 would be refused
+    assert not e3.same_with_tap_range({**found, "tap_abs_max": 3}, 2)
+    # the passes are bounded by 2 * steps * transformers + 1: seven passes do not fit a range of one step (five)
+    assert not e3.same_with_tap_range({**found, "tap_rounds_max": 7}, 1) and e3.same_with_tap_range({**found, "tap_rounds_max": 7}, 2)
+    # a step refused, or the passes run out: a wider range may go on, a narrower one is judged by what was tried
+    held = {**found, "tap_abs_max": 3, "cells_blocked": 1}
+    assert not e3.same_with_tap_range(held, 4) and not e3.same_with_tap_range(held, 2) and e3.same_with_tap_range(held, 3)

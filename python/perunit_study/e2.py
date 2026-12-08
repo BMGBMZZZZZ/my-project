@@ -34,6 +34,11 @@ from .control import capacitor_step_effect, solve_with_controls
 MISMATCH = "事故后未再调度"
 MATCH = "匹配"
 
+ISLAND = "ISLAND"
+# kept with a cell for e3.tap_range, and left out of cells.csv
+TAP_RANGE_KEYS = ("tap_abs_max", "tap_rounds_max", "tap_blocked")
+DROOP_EXACT = "droop_exact"  # the frequency deviations of a cell as solved, not rounded; left out of cells.csv
+
 
 def voltage_tier(scenario: Scenario, matched: bool, config: Mapping[str, Any]) -> str:
     """Which voltage band a scenario is judged by."""
@@ -42,13 +47,39 @@ def voltage_tier(scenario: Scenario, matched: bool, config: Mapping[str, Any]) -
     return "post_contingency" if post else "normal"
 
 
-def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any], judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA, short_circuit: Mapping[tuple[str, str], Any] | None = None):
+SCOPES = ("all", "island_modes", "grid_connected_modes", "normal_tier")
+
+
+def in_scope(scope: str, scenario: Scenario, mode: Mode, config: Mapping[str, Any]) -> bool:
+    """Whether a cell belongs to a part of the matrix: every cell, a kind of mode, or the cells judged by the normal band."""
+    if scope == "all":
+        return True
+    if scope == "island_modes":
+        return mode.pcc == ISLAND
+    if scope == "grid_connected_modes":
+        return mode.pcc != ISLAND
+    if scope == "normal_tier":
+        return voltage_tier(scenario, dispatch_matches(scenario.section, scenario.availability, config), config) == "normal"
+    raise ValueError(f"unknown scope {scope!r}; one of {SCOPES}")
+
+
+def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any], judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA, short_circuit: Mapping[tuple[str, str], Any] | None = None, *, reuse: bool = False):
     """The judge of a survival matrix: solve the case from the initial state, apply the criteria.
 
     With ``controls.enabled`` the control loops act before the criteria are
     applied, and what they did is recorded. ``short_circuit`` is an Ik max
     scan by (mode ID, event ID), for the short-circuit criterion.
+
+    A cell is a function of the section, the event, the mode and the
+    voltage tier: the state of the external grids of a scenario only says
+    which modes are allowed and which tier applies. With ``reuse`` a cell
+    solved once is given again for every scenario with the same four, so
+    a mode off grid is solved once for the four grid states and not four
+    times. Every case starts from the initial state and the power flow
+    from the same start, so the cells are the ones a judge without
+    ``reuse`` makes.
     """
+    solved: dict[tuple[str, str, str, str], Cell] = {}
     controlled = bool(config["controls"]["enabled"])
     levels = {float(x) for x in config["voltage"]["judged_levels_kv"]}
 
@@ -61,6 +92,14 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
     def judge(scenario: Scenario, mode: Mode) -> Cell:
         matched = dispatch_matches(scenario.section, scenario.availability, config)
         tier = voltage_tier(scenario, matched, config)
+        if not reuse:
+            return solve_cell(scenario, mode, tier)
+        key = (scenario.section.id, scenario.event.id, mode.id, tier)
+        if key not in solved:
+            solved[key] = solve_cell(scenario, mode, tier)
+        return solved[key]
+
+    def solve_cell(scenario: Scenario, mode: Mode, tier: str) -> Cell:
         state = network.initial_state(mode.switches, config=config)
         result, state_out, log = solve_with_controls(network, state, scenario.section.dispatch_mw, scenario.event, config=config, kernel=kernel, voltage_tier=tier)
         found = None if short_circuit is None else short_circuit[(mode.id, scenario.event.id)]
@@ -125,6 +164,7 @@ def make_judge(network: NetworkModel, kernel: Kernel, config: Mapping[str, Any],
                     f"{s['capacitor']}:{s['direction']}:{fmt(s.get('dv_own_bus_pu'))}:{fmt(s.get('dv_max_pu'))}@{s.get('dv_max_bus', '')}" if s["converged"] else f"{s['capacitor']}:{s['direction']}:no solution"
                     for s in effect["steps"]),
             })
+            record.update({k: int(getattr(log, k)) for k in TAP_RANGE_KEYS})
         if config["droop"]["enabled"]:
             record.update(droop_record(result, scenario.section.dispatch_mw, config))
         return cell_from_verdicts(verdicts, config["binding_order"], record)
@@ -143,11 +183,8 @@ def droop_record(result: Any, dispatch_mw: Mapping[str, float], config: Mapping[
     what the sources and grids feed in less the demand served and the
     losses, which is zero up to the tolerance of the solve.
     """
-    limit = float(config["droop"]["flag_abs_df_hz"])
     solved = [d for d in result.droop if "p_mw" in d]
-    flags = [f"{d['reference']}:{'no frequency within the limits' if d['df_hz'] is None else 'beyond the band'}" for d in solved if d["df_hz"] is None or abs(d["df_hz"]) > limit]
-    deviations = [abs(d["df_hz"]) for d in solved if d["df_hz"] is not None]
-    shared = [abs(d["df_hz"]) for d in solved if d["df_hz"] is not None and not d["single"]]
+    exact = tuple((d["reference"], d["df_hz"], bool(d["single"])) for d in solved)
     balance = None
     if result.converged:
         demand = -sum(float(dispatch_mw.get(k, 0.0)) for k, on in result.served.items() if on)
@@ -155,23 +192,51 @@ def droop_record(result: Any, dispatch_mw: Mapping[str, float], config: Mapping[
     return {
         "droop_islands": len(solved),
         "droop_islands_sharing": sum(not d["single"] for d in solved),  # with two or more sources on droop
-        "droop_df_hz": ";".join(f"{d['reference']}:" + ("" if d["df_hz"] is None else f"{d['df_hz']:+.6f}") for d in solved),
-        "droop_abs_df_max_hz": max(deviations, default=None),
-        "droop_abs_df_max_sharing_hz": max(shared, default=None),  # over the islands with two or more sources on droop
+        **_droop_frequency(exact, config),
         "droop_p_mw": ";".join(",".join(f"{u}={d['p_mw'][u]:.6f}" for u in d["units"]) for d in solved),
         "droop_p0_mw": ";".join(",".join(f"{u}={d['p0_mw'][u]:.6f}" for u in d["units"]) for d in solved),
         "droop_at_limit": ";".join(",".join(d["at_limit"]) for d in solved),
-        "droop_flag": ";".join(flags),
         "droop_balance_mw": balance,
+        DROOP_EXACT: exact,
     }
+
+
+def _droop_frequency(exact: Sequence[tuple[str, float | None, bool]], config: Mapping[str, Any]) -> dict[str, Any]:
+    """The entries of the droop record that hold a frequency, from (balancing source, deviation in Hz, one source only) per island."""
+    limit = float(config["droop"]["flag_abs_df_hz"])
+    return {
+        "droop_df_hz": ";".join(f"{reference}:" + ("" if df is None else f"{df:+.6f}") for reference, df, _ in exact),
+        "droop_abs_df_max_hz": max((abs(df) for _, df, _ in exact if df is not None), default=None),
+        "droop_abs_df_max_sharing_hz": max((abs(df) for _, df, single in exact if df is not None and not single), default=None),  # over the islands with two or more sources on droop
+        "droop_flag": ";".join(f"{reference}:{'no frequency within the limits' if df is None else 'beyond the band'}" for reference, df, _ in exact if df is None or abs(df) > limit),
+    }
+
+
+def droop_record_scaled(record: Mapping[str, Any], factor: float, config: Mapping[str, Any]) -> dict[str, Any]:
+    """The droop record of a cell with every droop ``factor`` times the one it was solved with; ``config`` holds the band of the flag.
+
+    A source on droop feeds in P = P0 - (Pn / R) * df / fn within its
+    limits. With all R times one factor the same shares solve the same
+    equations at df times that factor: the power flow, the sources at a
+    limit and the verdicts stay, and only the deviation moves.
+    """
+    exact = tuple((reference, None if df is None else df * factor, single) for reference, df, single in record[DROOP_EXACT])
+    return {**record, **_droop_frequency(exact, config), DROOP_EXACT: exact}
 
 
 def build_matrix(
     topology: str, cases_root: str | Path, sections_root: str | Path, config: Mapping[str, Any], *,
     sections: Sequence[str] | None = None, kernel: Kernel | None = None,
     judged: Sequence[criteria.Criterion] = criteria.E2_CRITERIA, short_circuit: Mapping[tuple[str, str], Any] | None = None,
+    reuse: bool = False, scope: str = "all",
 ) -> Matrix[Scenario, Mode]:
-    """The survival matrix of one topology, not yet evaluated."""
+    """The survival matrix of one topology, not yet evaluated.
+
+    ``scope`` leaves out the cells that are not asked for (:func:`in_scope`);
+    ``reuse`` solves a case once for all scenarios that share it (:func:`make_judge`).
+    """
+    if scope not in SCOPES:
+        raise ValueError(f"unknown scope {scope!r}; one of {SCOPES}")
     base = Path(cases_root) / TOPOLOGY_DIR
     network = NetworkModel(read_network(base / topology / "network.json", config), config)
     modes = read_modes(base / topology / "modes.csv", network.pcc_switches, legal_only=config["scenario"]["mode_columns"] == "legal_before_contingency")
@@ -187,8 +252,8 @@ def build_matrix(
     return Matrix(
         scenarios(all_sections, availability, events),
         modes,
-        make_judge(network, kernel, config, judged, short_circuit),
-        applies=lambda scenario, mode: mode.pcc in availability[scenario.availability],
+        make_judge(network, kernel, config, judged, short_circuit, reuse=reuse),
+        applies=lambda scenario, mode: mode.pcc in availability[scenario.availability] and in_scope(scope, scenario, mode, config),
         key=lambda item: item.id,
     )
 
@@ -256,7 +321,7 @@ def write(matrix: Matrix[Scenario, Mode], directory: str | Path, config: Mapping
     record_keys: list[str] = []
     names: list[str] = []
     for cell in matrix.cells.values():
-        record_keys = list(cell.record)
+        record_keys = [k for k in cell.record if k not in TAP_RANGE_KEYS and k != DROOP_EXACT]
         names = [v.criterion for v in cell.verdicts]
         break
     with open(directory / "cells.csv", "w", encoding="utf-8", newline="") as stream:
@@ -277,6 +342,29 @@ def write(matrix: Matrix[Scenario, Mode], directory: str | Path, config: Mapping
                     + [_fmt(cell.record.get(k)) for k in record_keys]
                     + [x for c in names for x in (_fmt(by_name[c].margin), by_name[c].detail if by_name[c].evaluated else f"({by_name[c].detail})")]
                 )
+
+
+def write_merged(stored_matrix: str | Path, matrix: Matrix[Scenario, Mode], path: str | Path) -> None:
+    """A stored ``matrix.csv`` with the cells ``matrix`` has put in their place, in the same layout.
+
+    ``matrix`` is one of the same scenarios and modes of which only a part
+    was solved (``scope`` of :func:`build_matrix`); a cell it does not have
+    keeps the text of the stored matrix.
+    """
+    modes = {m.id: m for m in matrix.columns}
+    rows = {s.id: s for s in matrix.rows}
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(stored_matrix, encoding="utf-8", newline="") as source, open(path, "w", encoding="utf-8", newline="") as target:
+        reader, out = csv.reader(source), csv.writer(target, lineterminator="\n")
+        head = next(reader)
+        out.writerow(head)
+        names = [name.rstrip("*") for name in head[6:]]
+        for line in reader:
+            texts = []
+            for name, text in zip(names, line[6:]):
+                cell = matrix.cell(rows[line[0]], modes[name]) if text and name in modes else None
+                texts.append(text if cell is None else cell_text(cell))
+            out.writerow([*line[:5], int(any(t.startswith("P") for t in texts)), *texts])
 
 
 def input_files(cases_root: str | Path, sections_root: str | Path, topologies: Sequence[str]) -> tuple[list[Path], list[Path]]:
