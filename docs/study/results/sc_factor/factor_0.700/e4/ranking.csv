@@ -1,0 +1,5 @@
+rank,topology,coverage_bus_fault,coverage_other,mode_count,switch_count,margin,weighted_exposure_h,separated_from_previous_by
+1,T3,1.000000,0.998168,4,6,0.090982,0.000000,
+2,T4,1.000000,0.998168,4,6,0.089386,0.000000,裕度
+3,T2,0.984127,0.994505,4,8,0.090253,0.000000,母线故障类覆盖率
+4,T1,0.928571,0.981685,4,6,0.091417,19536.000000,母线故障类覆盖率

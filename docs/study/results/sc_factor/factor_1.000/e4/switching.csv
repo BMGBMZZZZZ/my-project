@@ -1,0 +1,7 @@
+from,to,sequence,switches,transient_check
+T3-M07,T3-M09,分 SW_PCC_MINE_35,1,待校核
+T3-M07,T3-M10,合 SW_TIE_LOAD_10,1,待校核
+T3-M07,T3-M11,分 SW_PCC_MINE_35 → 合 SW_PCC_NEW_35 → 合 SW_TIE_LOAD_10,3,待校核
+T3-M09,T3-M07,合 SW_PCC_MINE_35,1,待校核
+T3-M09,T3-M10,合 SW_PCC_MINE_35 → 合 SW_TIE_LOAD_10,2,待校核
+T3-M09,T3-M11,合 SW_PCC_NEW_35 → 合 SW_TIE_LOAD_10,2,待校核

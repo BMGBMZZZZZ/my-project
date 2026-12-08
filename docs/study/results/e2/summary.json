@@ -1,6 +1,6 @@
 {
  "config": {
-  "sha256": "d84eac0131a545829ce29409d3e78032eba6a5e13b663172638f196d316c6284",
+  "sha256": "3bf61ba42d7394579b72206d386153561897ced79713b52564de5a7e576cc06c",
   "values": {
    "binding_order": [
     "interlock",
@@ -22,6 +22,8 @@
     "max_rounds": 10
    },
    "converter_short_circuit": {
+    "contribution_factor": 1.0,
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）",
     "current_multiple_pu": "network_sc_reference",
     "duration_s": 0.2,
     "include_in_min_current": true,
@@ -106,6 +108,15 @@
      "I"
     ],
     "mode_columns": "all_combinations"
+   },
+   "sensitivity": {
+    "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "converter_contribution_factors": [
+     1.0,
+     0.9,
+     0.8,
+     0.7
+    ]
    },
    "short_circuit": {
     "basis": "assumed_pending_equipment_data；IEC 60909-0:2016 等效电压源法，最大短路电流",
