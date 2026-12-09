@@ -37,7 +37,7 @@ def test_the_basis_names_the_framework_text_and_the_criteria_file(tmp_path, monk
     assert found["framework"]["path"] == "docs/study/FRAMEWORK.md" and isinstance(found["modified"], list)
     root = provenance.repository()
     if root is not None:  # the tests run from a checkout: the framework text is found, whether the package is a wheel or not
-        assert found["framework"]["version"] == "v1.6" and found["framework"]["sha256"] == provenance.sha256(root / provenance.FRAMEWORK)
+        assert found["framework"]["version"] == "v1.7" and found["framework"]["sha256"] == provenance.sha256(root / provenance.FRAMEWORK)
         assert found["repository_commit"] and found["framework"]["commit"]
     # a made-up checkout that is not a git repository: the framework text is read, the commits are not known
     (tmp_path / "docs" / "study").mkdir(parents=True)
