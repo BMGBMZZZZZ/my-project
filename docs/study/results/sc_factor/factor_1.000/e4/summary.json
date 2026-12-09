@@ -1,7 +1,7 @@
 {
  "best_topology": "T4",
  "config": {
-  "sha256": "2d7324bdb2dc3cac96b76afc06b2a64b384df1c321a47d1be6a16539dc2a89cb",
+  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
   "values": {
    "binding_order": [
     "interlock",
@@ -93,9 +93,61 @@
     },
     "switch_count": "sum_of_differences_to_mode_1",
     "switching_sequence": "open_before_close",
-    "weights": "weight_h"
+    "uninterrupted_load": {
+     "aggregate": "mean",
+     "basis": "2026-12-09 确认新增的一级排序指标，排在两级覆盖率之后、方式数之前（共七级）。起因：正式矩阵计入限光伏后四套拓扑的覆盖率、方式数、开关数全部相同，原六级里没有负荷侧的指标，负荷站 35 kV 母线分段的作用看不到。不加这一级时的排序在 E4 报告里并列给出",
+     "interrupted": "island_brought_back_by_a_generator_started_by_the_event_or_dead",
+     "kinds": [
+      "load",
+      "motor"
+     ],
+     "note": "方式集合仍按方式数最少选，不为连续性另选方式：集合里没有 10 kV 母联合位的方式时，主变停运或 10 kV 母线故障有一半负荷要等柴发起动，四套拓扑相同，指标的绝对值因此偏低，只用于拓扑之间比较",
+     "per_scenario": "best_of_passing_cover_modes",
+     "quantity": "active_power_of_the_section_supplied_without_a_break_over_all",
+     "scenarios": "covered_with_an_event"
+    },
+    "weights": "weight_h",
+    "when_grid_available": "grid_connected_mode_where_one_passes",
+    "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
+   "droop": {
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
+    "curtailment": {
+     "enabled": true,
+     "note": "2026-12-09 确认，结果进入正式矩阵：离网岛内参与下垂的电源全部到有功下限（储能充电到限）仍吸收不完时，岛内光伏按各自出力同比例压减，压减量使各台电源回到断面设定值；每岛只做一次，网损变化留下的小差额仍由下垂分摊。只有一台构网电源的岛不触发。压减量记录在 droop_curtailed_mw。SOC 与持续时间不在模型内",
+     "sources": "pv",
+     "split": "proportional_to_output",
+     "target": "setpoints",
+     "when": "all_sources_at_lower_limit"
+    },
+    "droop_percent": {
+     "by_source": {},
+     "default": 4.0
+    },
+    "droop_percent_note": "下垂系数 R（%）：频率偏差 R·fn 对应出力变化一个 Pn；default 为各台同一百分数，by_source 可逐台覆盖（键为电源 ID）",
+    "enabled": true,
+    "flag_abs_df_hz": 0.5,
+    "flag_note": "对照 ±0.5 Hz 只做标注，不参与通过与否的判定",
+    "max_iterations": 20,
+    "network_frequency_dependence": "none",
+    "p_limits": {
+     "bess": "plus_minus_sn",
+     "generator": "zero_to_sn_cos_phi"
+    },
+    "p_limits_note": "network.json 没有有功限值字段：储能取 ±Sn（充放对称），下垂基准 Pn = Sn；柴发取 0 至 Sn·cosφ，Pn = Sn·cosφ。到限后保持限值，其余电源沿各自下垂继续分摊",
+    "participants": "bess_in_service_and_running_generators",
+    "participants_note": "岛内全部在运储能；柴发只在它是岛内唯一构网电源或断面里已带出力时参与",
+    "rated_frequency_hz": 50.0,
+    "secondary_control": "restores_rated_frequency",
+    "secondary_control_note": "2026-12-09 确认：假设离网稳态由二次调频（微网控制器）恢复到额定频率，各台按下垂系数分摊的比例不变。因此潮流解即二次调频后的稳态；df 记录的是一次调频后、二次调频动作前的暂时偏差，只记录不判",
+    "setpoint": "section_dispatch",
+    "single_source_frequency": "isochronous",
+    "single_source_frequency_note": "2026-12-09 确认：岛内只有一台构网电源时按等时（V/f）运行，稳态频率偏差记 0；\"droop_line\" 为原做法（按该台下垂线由 P − P0 得出）",
+    "single_source_island": "no_limit_same_as_balancing_node",
+    "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
+    "tolerance_mw": 1e-06
+   },
    "e1": {
     "published_vm_tol_pu": 1e-06,
     "va_tol_degree": 0.0001,
@@ -173,6 +225,231 @@
    },
    "sensitivity": {
     "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "cases": {
+     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；第 11、17、20 项的备选值 2026-12-09 确认（OLTC 目标 1.02、死区 ±0.01 / ±0.02；峰值耐受 63 / 100 kA，即 25 / 40 kA 档的 2.5 倍；电容器投切 3% / 2.5%，其中 3% 凭记忆对应 GB/T 12326-2008 更高电压等级的限值，条文未核对）；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+     "bess_current_multiple": {
+      "assumption": "5",
+      "method": "rescan",
+      "motor": true,
+      "variants": {
+       "1.2": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "bess": 1.2
+         }
+        }
+       },
+       "2.0": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "bess": 2.0
+         }
+        }
+       }
+      }
+     },
+     "capacitor_step_limit": {
+      "assumption": "20",
+      "method": "rejudge",
+      "variants": {
+       "2.5_percent": {
+        "set": {
+         "capacitor_step.max_abs_dv_pu": 0.025
+        }
+       },
+       "3_percent": {
+        "set": {
+         "capacitor_step.max_abs_dv_pu": 0.03
+        }
+       }
+      }
+     },
+     "droop": {
+      "assumption": "27",
+      "method": "droop",
+      "variants": {
+       "2_percent": {
+        "set": {
+         "droop.droop_percent.default": 2.0
+        }
+       },
+       "5_percent": {
+        "set": {
+         "droop.droop_percent.default": 5.0
+        }
+       }
+      }
+     },
+     "grid_short_circuit_power": {
+      "assumption": "1",
+      "method": "rescan",
+      "variants": {
+       "only_1016_mva": {
+        "input_overrides": {
+         "grid_short_circuit_power_mva": 1016.0
+        }
+       },
+       "only_711.2_mva": {
+        "input_overrides": {
+         "grid_short_circuit_power_mva": 711.2
+        }
+       }
+      }
+     },
+     "motor_start_power_factor": {
+      "assumption": "4",
+      "method": "motor",
+      "variants": {
+       "0.15": {
+        "set": {
+         "motor_start.power_factor": 0.15
+        }
+       },
+       "0.30": {
+        "set": {
+         "motor_start.power_factor": 0.3
+        }
+       }
+      }
+     },
+     "oltc_deadband": {
+      "assumption": "11",
+      "method": "recompute",
+      "variants": {
+       "0.010_pu": {
+        "set": {
+         "tap_control.deadband_pu": 0.01
+        }
+       },
+       "0.020_pu": {
+        "set": {
+         "tap_control.deadband_pu": 0.02
+        }
+       }
+      }
+     },
+     "oltc_target": {
+      "assumption": "11",
+      "method": "recompute",
+      "variants": {
+       "1.02_pu": {
+        "set": {
+         "tap_control.target_vm_pu": 1.02
+        }
+       }
+      }
+     },
+     "pcc_power_factor": {
+      "assumption": "10",
+      "method": "recompute",
+      "variants": {
+       "0.90": {
+        "set": {
+         "pcc_power_factor_min.value": 0.9
+        }
+       },
+       "0.98": {
+        "set": {
+         "pcc_power_factor_min.value": 0.98
+        }
+       }
+      }
+     },
+     "peak_withstand_current": {
+      "assumption": "17",
+      "method": "rejudge",
+      "variants": {
+       "100_ka": {
+        "set": {
+         "short_circuit.ip_max_ka": {
+          "10": 100.0,
+          "35": 100.0
+         }
+        }
+       },
+       "63_ka": {
+        "set": {
+         "short_circuit.ip_max_ka": {
+          "10": 63.0,
+          "35": 63.0
+         }
+        }
+       }
+      }
+     },
+     "pv_current_multiple": {
+      "assumption": "5",
+      "method": "rescan",
+      "variants": {
+       "1.1": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "pv": 1.1
+         }
+        }
+       },
+       "1.5": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "pv": 1.5
+         }
+        }
+       }
+      }
+     },
+     "rated_short_circuit_current": {
+      "assumption": "2",
+      "method": "rejudge",
+      "variants": {
+       "25_ka": {
+        "set": {
+         "short_circuit.ik_max_ka": {
+          "10": 25.0,
+          "35": 25.0
+         }
+        }
+       },
+       "40_ka": {
+        "set": {
+         "short_circuit.ik_max_ka": {
+          "10": 40.0,
+          "35": 40.0
+         }
+        }
+       }
+      }
+     },
+     "tap_range": {
+      "assumption": "3",
+      "method": "recompute",
+      "variants": {
+       "2_steps_each_side": {
+        "set": {
+         "tap_control.steps_each_side": 2
+        }
+       },
+       "4_steps_each_side": {
+        "set": {
+         "tap_control.steps_each_side": 4
+        }
+       }
+      }
+     },
+     "voltage_35kv_normal": {
+      "assumption": "9",
+      "method": "recompute",
+      "variants": {
+       "plus_minus_5_percent": {
+        "set": {
+         "voltage.normal.35": {
+          "lower": -0.05,
+          "upper": 0.05
+         }
+        }
+       }
+      }
+     }
+    },
     "converter_contribution_factors": [
      1.0,
      0.9,
@@ -315,7 +592,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.6",
+   "version": "1.8",
    "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_buses": "station_buses",
@@ -352,6 +629,20 @@
      "event_not_none",
      "dispatch_mismatch"
     ]
+   },
+   "voltage_stability": {
+    "basis": "框架正文 5.2、9.4（E6）：静态电压稳定裕度，只记录。2026-12-08 确认按方案 A：内核的延拓潮流是把全部注入从 0 升到 1 的求解用同伦，给不出负荷裕度，所以在研究层对负荷倍数做二分，每一步用现有求解入口",
+    "controls": "frozen_at_base_state",
+    "load_growth": "all_loads_same_factor_constant_power_factor",
+    "max_factor": 5.0,
+    "method": "bisection_on_load_factor",
+    "report_lowest": 10,
+    "resolution": 0.01,
+    "retry_init": "continuation",
+    "retry_max_iteration": 30,
+    "retry_note": "某个倍数下直接求解不收敛时，用内核的延拓潮流（init = continuation）再试一次，仍无解才算无解；无功限值的转换沿用该工况原规则",
+    "scope": "best_topology_x_cover_modes_x_all_scenarios",
+    "sources": "as_in_the_case"
    }
   }
  },
@@ -361,10 +652,10 @@
   },
   "e3": {
    "files": {
-    "T1/matrix.csv": "9eb96347b2f7e9c454f64a0fbdcc5db5b32191bab699ea52b98bc00848d28a7c",
-    "T2/matrix.csv": "62c07da94023f8ab243bb37814c72820b2c004d60b2bbf7fe97ea722ba0f2918",
-    "T3/matrix.csv": "0d437283a1ce9288e7cad90eb69cc01d8f8a4bd49999778c118baee14a72892b",
-    "T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f"
+    "T1/matrix.csv": "c19799dbedcd2ffeb9a71873afe5a1385fa38f01adf25352ab09341a80a66d74",
+    "T2/matrix.csv": "ff0da86b85c85876bf15b84652db4bfd5d6e8b69c418d4e38c0753c1cf5c81c3",
+    "T3/matrix.csv": "48cd3748a53e2b38b79893bd66cb725a29f92b47fb9d10cc350b04b55a1b0e17",
+    "T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706"
    }
   },
   "sections": {
@@ -378,51 +669,109 @@
  "ranking": [
   {
    "coverage_bus_fault": 1.0,
-   "coverage_other": 0.9981684981684982,
-   "margin": 0.027628979956663052,
-   "mode_count": 3,
+   "coverage_other": 1.0,
+   "margin": 0.02041691829004329,
+   "mode_count": 5,
    "rank": 1,
-   "retained_source_capacity": 0.9000294121143567,
+   "retained_source_capacity": 0.9,
    "separated_from_previous_by": "",
-   "switch_count": 4,
+   "switch_count": 7,
    "topology": "T4",
+   "uninterrupted_load": 0.8384517609126984,
    "weighted_exposure_h": 0.0
   },
   {
    "coverage_bus_fault": 1.0,
-   "coverage_other": 0.9981684981684982,
-   "margin": 0.029074873781148432,
-   "mode_count": 3,
+   "coverage_other": 1.0,
+   "margin": 0.021831271645021643,
+   "mode_count": 5,
    "rank": 2,
-   "retained_source_capacity": 0.8248752957172351,
-   "separated_from_previous_by": "事故后保留电源容量",
-   "switch_count": 4,
+   "retained_source_capacity": 0.8249353527890654,
+   "separated_from_previous_by": "不间断供电负荷比例",
+   "switch_count": 7,
    "topology": "T3",
+   "uninterrupted_load": 0.7396422371031746,
    "weighted_exposure_h": 0.0
   },
   {
-   "coverage_bus_fault": 0.9841269841269841,
-   "coverage_other": 0.9945054945054945,
-   "margin": 0.03036174480874317,
-   "mode_count": 4,
+   "coverage_bus_fault": 1.0,
+   "coverage_other": 1.0,
+   "margin": 0.024073073593073594,
+   "mode_count": 5,
    "rank": 3,
-   "retained_source_capacity": 0.8990669997159391,
-   "separated_from_previous_by": "母线故障类覆盖率",
-   "switch_count": 8,
+   "retained_source_capacity": 0.9,
+   "separated_from_previous_by": "不间断供电负荷比例",
+   "switch_count": 7,
    "topology": "T2",
+   "uninterrupted_load": 0.6776785714285715,
    "weighted_exposure_h": 0.0
   },
   {
-   "coverage_bus_fault": 0.9285714285714286,
-   "coverage_other": 0.9816849816849816,
-   "margin": 0.031642949830890645,
-   "mode_count": 3,
+   "coverage_bus_fault": 1.0,
+   "coverage_other": 1.0,
+   "margin": 0.025487426948051947,
+   "mode_count": 5,
    "rank": 4,
-   "retained_source_capacity": 0.817024125911283,
-   "separated_from_previous_by": "母线故障类覆盖率",
-   "switch_count": 4,
+   "retained_source_capacity": 0.8249353527890654,
+   "separated_from_previous_by": "不间断供电负荷比例",
+   "switch_count": 7,
    "topology": "T1",
-   "weighted_exposure_h": 19536.0
+   "uninterrupted_load": 0.5788690476190477,
+   "weighted_exposure_h": 0.0
+  }
+ ],
+ "ranking_without_uninterrupted_load": [
+  {
+   "coverage_bus_fault": 1.0,
+   "coverage_other": 1.0,
+   "margin": 0.024073073593073594,
+   "mode_count": 5,
+   "rank": 1,
+   "retained_source_capacity": 0.9,
+   "separated_from_previous_by": "",
+   "switch_count": 7,
+   "topology": "T2",
+   "uninterrupted_load": null,
+   "weighted_exposure_h": 0.0
+  },
+  {
+   "coverage_bus_fault": 1.0,
+   "coverage_other": 1.0,
+   "margin": 0.02041691829004329,
+   "mode_count": 5,
+   "rank": 2,
+   "retained_source_capacity": 0.9,
+   "separated_from_previous_by": "裕度",
+   "switch_count": 7,
+   "topology": "T4",
+   "uninterrupted_load": null,
+   "weighted_exposure_h": 0.0
+  },
+  {
+   "coverage_bus_fault": 1.0,
+   "coverage_other": 1.0,
+   "margin": 0.025487426948051947,
+   "mode_count": 5,
+   "rank": 3,
+   "retained_source_capacity": 0.8249353527890654,
+   "separated_from_previous_by": "事故后保留电源容量",
+   "switch_count": 7,
+   "topology": "T1",
+   "uninterrupted_load": null,
+   "weighted_exposure_h": 0.0
+  },
+  {
+   "coverage_bus_fault": 1.0,
+   "coverage_other": 1.0,
+   "margin": 0.021831271645021643,
+   "mode_count": 5,
+   "rank": 4,
+   "retained_source_capacity": 0.8249353527890654,
+   "separated_from_previous_by": "裕度",
+   "switch_count": 7,
+   "topology": "T3",
+   "uninterrupted_load": null,
+   "weighted_exposure_h": 0.0
   }
  ],
  "study": "E4 minimum mode cover, ranking, criteria table, motor starting",
@@ -431,11 +780,11 @@
    "base_mode": "T1-M01",
    "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": "T1-M06",
+    "无外网": "T1-M03",
     "有外网": "T1-M01"
    },
-   "coverage": 0.95995670995671,
-   "coverage_bus_fault": 0.9285714285714286,
+   "coverage": 1.0,
+   "coverage_bus_fault": 1.0,
    "coverage_by_class": {
     "元件N-1|无外网": {
      "coverage": 1.0,
@@ -462,21 +811,21 @@
      "uncovered_weight_h": 0.0
     },
     "母线故障|无外网": {
-     "coverage": 0.9206349206349206,
-     "covered": 232,
+     "coverage": 1.0,
+     "covered": 252,
      "scenarios": 252,
-     "uncovered_weight_h": 4884.0
+     "uncovered_weight_h": 0.0
     },
     "母线故障|有外网": {
-     "coverage": 0.9285714285714286,
-     "covered": 702,
+     "coverage": 1.0,
+     "covered": 756,
      "scenarios": 756,
-     "uncovered_weight_h": 14652.0
+     "uncovered_weight_h": 0.0
     }
    },
-   "coverage_other": 0.9816849816849816,
-   "margin": 0.031642949830890645,
-   "mode_count": 3,
+   "coverage_other": 1.0,
+   "margin": 0.025487426948051947,
+   "mode_count": 5,
    "modes": [
     {
      "base_of": "有外网",
@@ -490,20 +839,20 @@
       "SW_TIE_LOAD_10": 0
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": 2
+     "switches_from_base_without_grid": 1
     },
     {
      "base_of": "无外网",
      "legal_before_contingency": true,
-     "mode": "T1-M06",
+     "mode": "T1-M03",
      "pcc": "ISLAND",
-     "scenarios_covered": 1768,
+     "scenarios_covered": 798,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 1
+      "SW_TIE_LOAD_10": 0
      },
-     "switches_from_base_with_grid": 2,
+     "switches_from_base_with_grid": 1,
      "switches_from_base_without_grid": 0
     },
     {
@@ -518,31 +867,66 @@
       "SW_TIE_LOAD_10": 0
      },
      "switches_from_base_with_grid": 2,
+     "switches_from_base_without_grid": 1
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T1-M04",
+     "pcc": "MINE",
+     "scenarios_covered": 504,
+     "switches": {
+      "SW_PCC_MINE_35": 1,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 1
+     },
+     "switches_from_base_with_grid": 1,
+     "switches_from_base_without_grid": 2
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T1-M05",
+     "pcc": "NEW",
+     "scenarios_covered": 336,
+     "switches": {
+      "SW_PCC_MINE_35": 0,
+      "SW_PCC_NEW_35": 1,
+      "SW_TIE_LOAD_10": 1
+     },
+     "switches_from_base_with_grid": 3,
      "switches_from_base_without_grid": 2
     }
    ],
-   "optimal_sets_of_this_size": 3,
-   "retained_source_capacity": 0.817024125911283,
+   "optimal_sets_of_this_size": 2,
+   "retained_source_capacity": 0.8249353527890654,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1774,
-   "switch_count": 4,
+   "scenarios_covered": 1848,
+   "switch_count": 7,
    "switch_count_by_grid_state": {
     "无外网": 0,
-    "有外网": 4
+    "有外网": 7
    },
-   "uncovered_scenarios": 74,
-   "weighted_exposure_h": 19536.0
+   "uncovered_scenarios": 0,
+   "uninterrupted_load": 0.5788690476190477,
+   "weighted_exposure_h": 0.0,
+   "with_grid": {
+    "grid_connected_mode_passes": 1050,
+    "no_mode": 0,
+    "off_grid_modes_only": 336,
+    "scenarios_with_grid": 1386
+   }
   },
   "T2": {
    "base_mode": "T2-M07",
    "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": "T2-M03",
+    "无外网": "T2-M09",
     "有外网": "T2-M07"
    },
-   "coverage": 0.9902597402597403,
-   "coverage_bus_fault": 0.9841269841269841,
+   "coverage": 1.0,
+   "coverage_bus_fault": 1.0,
    "coverage_by_class": {
     "元件N-1|无外网": {
      "coverage": 1.0,
@@ -569,21 +953,21 @@
      "uncovered_weight_h": 0.0
     },
     "母线故障|无外网": {
-     "coverage": 0.9761904761904762,
-     "covered": 246,
+     "coverage": 1.0,
+     "covered": 252,
      "scenarios": 252,
      "uncovered_weight_h": 0.0
     },
     "母线故障|有外网": {
-     "coverage": 0.9841269841269841,
-     "covered": 744,
+     "coverage": 1.0,
+     "covered": 756,
      "scenarios": 756,
      "uncovered_weight_h": 0.0
     }
    },
-   "coverage_other": 0.9945054945054945,
-   "margin": 0.03036174480874317,
-   "mode_count": 4,
+   "coverage_other": 1.0,
+   "margin": 0.024073073593073594,
+   "mode_count": 5,
    "modes": [
     {
      "base_of": "有外网",
@@ -598,21 +982,21 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": 2
+     "switches_from_base_without_grid": 1
     },
     {
      "base_of": "无外网",
      "legal_before_contingency": true,
-     "mode": "T2-M03",
+     "mode": "T2-M09",
      "pcc": "ISLAND",
-     "scenarios_covered": 1800,
+     "scenarios_covered": 756,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
       "SW_TIE_LOAD_10": 0,
-      "SW_TIE_NEW_35": 0
+      "SW_TIE_NEW_35": 1
      },
-     "switches_from_base_with_grid": 2,
+     "switches_from_base_with_grid": 1,
      "switches_from_base_without_grid": 0
     },
     {
@@ -628,45 +1012,67 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 2,
+     "switches_from_base_without_grid": 1
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T2-M10",
+     "pcc": "MINE",
+     "scenarios_covered": 504,
+     "switches": {
+      "SW_PCC_MINE_35": 1,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_NEW_35": 1
+     },
+     "switches_from_base_with_grid": 1,
      "switches_from_base_without_grid": 2
     },
     {
      "base_of": "",
      "legal_before_contingency": true,
-     "mode": "T2-M12",
-     "pcc": "ISLAND",
-     "scenarios_covered": 1768,
+     "mode": "T2-M11",
+     "pcc": "NEW",
+     "scenarios_covered": 420,
      "switches": {
       "SW_PCC_MINE_35": 0,
-      "SW_PCC_NEW_35": 0,
+      "SW_PCC_NEW_35": 1,
       "SW_TIE_LOAD_10": 1,
       "SW_TIE_NEW_35": 1
      },
-     "switches_from_base_with_grid": 2,
+     "switches_from_base_with_grid": 3,
      "switches_from_base_without_grid": 2
     }
    ],
-   "optimal_sets_of_this_size": 36,
-   "retained_source_capacity": 0.8990669997159391,
+   "optimal_sets_of_this_size": 16,
+   "retained_source_capacity": 0.9,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1830,
-   "switch_count": 8,
+   "scenarios_covered": 1848,
+   "switch_count": 7,
    "switch_count_by_grid_state": {
-    "无外网": 2,
-    "有外网": 6
+    "无外网": 0,
+    "有外网": 7
    },
-   "uncovered_scenarios": 18,
-   "weighted_exposure_h": 0.0
+   "uncovered_scenarios": 0,
+   "uninterrupted_load": 0.6776785714285715,
+   "weighted_exposure_h": 0.0,
+   "with_grid": {
+    "grid_connected_mode_passes": 1092,
+    "no_mode": 0,
+    "off_grid_modes_only": 294,
+    "scenarios_with_grid": 1386
+   }
   },
   "T3": {
    "base_mode": "T3-M07",
    "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": "T3-M12",
+    "无外网": "T3-M09",
     "有外网": "T3-M07"
    },
-   "coverage": 0.9989177489177489,
+   "coverage": 1.0,
    "coverage_bus_fault": 1.0,
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -694,8 +1100,8 @@
      "uncovered_weight_h": 0.0
     },
     "母线故障|无外网": {
-     "coverage": 0.9920634920634921,
-     "covered": 250,
+     "coverage": 1.0,
+     "covered": 252,
      "scenarios": 252,
      "uncovered_weight_h": 0.0
     },
@@ -706,9 +1112,9 @@
      "uncovered_weight_h": 0.0
     }
    },
-   "coverage_other": 0.9981684981684982,
-   "margin": 0.029074873781148432,
-   "mode_count": 3,
+   "coverage_other": 1.0,
+   "margin": 0.021831271645021643,
+   "mode_count": 5,
    "modes": [
     {
      "base_of": "有外网",
@@ -723,21 +1129,21 @@
       "SW_TIE_LOAD_35": 1
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": 2
+     "switches_from_base_without_grid": 1
     },
     {
      "base_of": "无外网",
      "legal_before_contingency": true,
-     "mode": "T3-M12",
+     "mode": "T3-M09",
      "pcc": "ISLAND",
-     "scenarios_covered": 1840,
+     "scenarios_covered": 588,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_10": 0,
       "SW_TIE_LOAD_35": 1
      },
-     "switches_from_base_with_grid": 2,
+     "switches_from_base_with_grid": 1,
      "switches_from_base_without_grid": 0
     },
     {
@@ -753,30 +1159,67 @@
       "SW_TIE_LOAD_35": 1
      },
      "switches_from_base_with_grid": 2,
+     "switches_from_base_without_grid": 1
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T3-M10",
+     "pcc": "MINE",
+     "scenarios_covered": 588,
+     "switches": {
+      "SW_PCC_MINE_35": 1,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_35": 1
+     },
+     "switches_from_base_with_grid": 1,
+     "switches_from_base_without_grid": 2
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T3-M11",
+     "pcc": "NEW",
+     "scenarios_covered": 504,
+     "switches": {
+      "SW_PCC_MINE_35": 0,
+      "SW_PCC_NEW_35": 1,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_35": 1
+     },
+     "switches_from_base_with_grid": 3,
      "switches_from_base_without_grid": 2
     }
    ],
-   "optimal_sets_of_this_size": 12,
-   "retained_source_capacity": 0.8248752957172351,
+   "optimal_sets_of_this_size": 18,
+   "retained_source_capacity": 0.8249353527890654,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1846,
-   "switch_count": 4,
+   "scenarios_covered": 1848,
+   "switch_count": 7,
    "switch_count_by_grid_state": {
     "无外网": 0,
-    "有外网": 4
+    "有外网": 7
    },
-   "uncovered_scenarios": 2,
-   "weighted_exposure_h": 0.0
+   "uncovered_scenarios": 0,
+   "uninterrupted_load": 0.7396422371031746,
+   "weighted_exposure_h": 0.0,
+   "with_grid": {
+    "grid_connected_mode_passes": 1260,
+    "no_mode": 0,
+    "off_grid_modes_only": 126,
+    "scenarios_with_grid": 1386
+   }
   },
   "T4": {
    "base_mode": "T4-M19",
    "base_mode_normal_scenarios": 126,
    "base_modes": {
-    "无外网": "T4-M24",
+    "无外网": "T4-M21",
     "有外网": "T4-M19"
    },
-   "coverage": 0.9989177489177489,
+   "coverage": 1.0,
    "coverage_bus_fault": 1.0,
    "coverage_by_class": {
     "元件N-1|无外网": {
@@ -804,8 +1247,8 @@
      "uncovered_weight_h": 0.0
     },
     "母线故障|无外网": {
-     "coverage": 0.9920634920634921,
-     "covered": 250,
+     "coverage": 1.0,
+     "covered": 252,
      "scenarios": 252,
      "uncovered_weight_h": 0.0
     },
@@ -816,9 +1259,9 @@
      "uncovered_weight_h": 0.0
     }
    },
-   "coverage_other": 0.9981684981684982,
-   "margin": 0.027628979956663052,
-   "mode_count": 3,
+   "coverage_other": 1.0,
+   "margin": 0.02041691829004329,
+   "mode_count": 5,
    "modes": [
     {
      "base_of": "有外网",
@@ -834,22 +1277,22 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 0,
-     "switches_from_base_without_grid": 2
+     "switches_from_base_without_grid": 1
     },
     {
      "base_of": "无外网",
      "legal_before_contingency": true,
-     "mode": "T4-M24",
+     "mode": "T4-M21",
      "pcc": "ISLAND",
-     "scenarios_covered": 1840,
+     "scenarios_covered": 546,
      "switches": {
       "SW_PCC_MINE_35": 0,
       "SW_PCC_NEW_35": 0,
-      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_10": 0,
       "SW_TIE_LOAD_35": 1,
       "SW_TIE_NEW_35": 1
      },
-     "switches_from_base_with_grid": 2,
+     "switches_from_base_with_grid": 1,
      "switches_from_base_without_grid": 0
     },
     {
@@ -866,21 +1309,60 @@
       "SW_TIE_NEW_35": 1
      },
      "switches_from_base_with_grid": 2,
+     "switches_from_base_without_grid": 1
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T4-M22",
+     "pcc": "MINE",
+     "scenarios_covered": 588,
+     "switches": {
+      "SW_PCC_MINE_35": 1,
+      "SW_PCC_NEW_35": 0,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_35": 1,
+      "SW_TIE_NEW_35": 1
+     },
+     "switches_from_base_with_grid": 1,
+     "switches_from_base_without_grid": 2
+    },
+    {
+     "base_of": "",
+     "legal_before_contingency": true,
+     "mode": "T4-M23",
+     "pcc": "NEW",
+     "scenarios_covered": 588,
+     "switches": {
+      "SW_PCC_MINE_35": 0,
+      "SW_PCC_NEW_35": 1,
+      "SW_TIE_LOAD_10": 1,
+      "SW_TIE_LOAD_35": 1,
+      "SW_TIE_NEW_35": 1
+     },
+     "switches_from_base_with_grid": 3,
      "switches_from_base_without_grid": 2
     }
    ],
-   "optimal_sets_of_this_size": 27,
-   "retained_source_capacity": 0.9000294121143567,
+   "optimal_sets_of_this_size": 56,
+   "retained_source_capacity": 0.9,
    "scenarios": 1848,
    "scenarios_bus_fault_class": 756,
-   "scenarios_covered": 1846,
-   "switch_count": 4,
+   "scenarios_covered": 1848,
+   "switch_count": 7,
    "switch_count_by_grid_state": {
     "无外网": 0,
-    "有外网": 4
+    "有外网": 7
    },
-   "uncovered_scenarios": 2,
-   "weighted_exposure_h": 0.0
+   "uncovered_scenarios": 0,
+   "uninterrupted_load": 0.8384517609126984,
+   "weighted_exposure_h": 0.0,
+   "with_grid": {
+    "grid_connected_mode_passes": 1302,
+    "no_mode": 0,
+    "off_grid_modes_only": 84,
+    "scenarios_with_grid": 1386
+   }
   }
  },
  "versions": {

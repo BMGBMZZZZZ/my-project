@@ -1,3 +1,1 @@
-scenario,section,availability,event,dispatch,weight_h,binding
-S002|NONE|BUSFAULT_BUS_LOAD_10_I,S002,NONE,BUSFAULT_BUS_LOAD_10_I,事故后未再调度,0.000000,source_capacity:8
-S002|NONE|BUSFAULT_BUS_LOAD_10_II,S002,NONE,BUSFAULT_BUS_LOAD_10_II,事故后未再调度,0.000000,source_capacity:8
+

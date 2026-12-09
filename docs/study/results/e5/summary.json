@@ -6,68 +6,74 @@
    "T2",
    "T1"
   ],
-  "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+  "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
   "ranking": [
    {
     "coverage_bus_fault": 1.0,
-    "coverage_other": 0.9981684981684982,
-    "margin": 0.027628979956663052,
-    "mode_count": 3,
+    "coverage_other": 1.0,
+    "margin": 0.02041691829004329,
+    "mode_count": 5,
     "rank": 1,
-    "retained_source_capacity": 0.9000294121143567,
+    "retained_source_capacity": 0.9,
     "separated_from_previous_by": "",
-    "switch_count": 4,
+    "switch_count": 7,
     "topology": "T4",
+    "uninterrupted_load": 0.8384517609126984,
     "weighted_exposure_h": 0.0
    },
    {
     "coverage_bus_fault": 1.0,
-    "coverage_other": 0.9981684981684982,
-    "margin": 0.029074873781148432,
-    "mode_count": 3,
+    "coverage_other": 1.0,
+    "margin": 0.021831271645021643,
+    "mode_count": 5,
     "rank": 2,
-    "retained_source_capacity": 0.8248752957172351,
-    "separated_from_previous_by": "事故后保留电源容量",
-    "switch_count": 4,
+    "retained_source_capacity": 0.8249353527890654,
+    "separated_from_previous_by": "不间断供电负荷比例",
+    "switch_count": 7,
     "topology": "T3",
+    "uninterrupted_load": 0.7396422371031746,
     "weighted_exposure_h": 0.0
    },
    {
-    "coverage_bus_fault": 0.9841269841269841,
-    "coverage_other": 0.9945054945054945,
-    "margin": 0.03036174480874317,
-    "mode_count": 4,
+    "coverage_bus_fault": 1.0,
+    "coverage_other": 1.0,
+    "margin": 0.024073073593073594,
+    "mode_count": 5,
     "rank": 3,
-    "retained_source_capacity": 0.8990669997159391,
-    "separated_from_previous_by": "母线故障类覆盖率",
-    "switch_count": 8,
+    "retained_source_capacity": 0.9,
+    "separated_from_previous_by": "不间断供电负荷比例",
+    "switch_count": 7,
     "topology": "T2",
+    "uninterrupted_load": 0.6776785714285715,
     "weighted_exposure_h": 0.0
    },
    {
-    "coverage_bus_fault": 0.9285714285714286,
-    "coverage_other": 0.9816849816849816,
-    "margin": 0.031642949830890645,
-    "mode_count": 3,
+    "coverage_bus_fault": 1.0,
+    "coverage_other": 1.0,
+    "margin": 0.025487426948051947,
+    "mode_count": 5,
     "rank": 4,
-    "retained_source_capacity": 0.817024125911283,
-    "separated_from_previous_by": "母线故障类覆盖率",
-    "switch_count": 4,
+    "retained_source_capacity": 0.8249353527890654,
+    "separated_from_previous_by": "不间断供电负荷比例",
+    "switch_count": 7,
     "topology": "T1",
-    "weighted_exposure_h": 19536.0
+    "uninterrupted_load": 0.5788690476190477,
+    "weighted_exposure_h": 0.0
    }
   ],
   "topologies": {
    "T1": {
-    "coverage": 0.95995670995671,
-    "coverage_bus_fault": 0.9285714285714286,
-    "coverage_other": 0.9816849816849816,
-    "margin": 0.031642949830890645,
-    "mode_count": 3,
+    "coverage": 1.0,
+    "coverage_bus_fault": 1.0,
+    "coverage_other": 1.0,
+    "margin": 0.025487426948051947,
+    "mode_count": 5,
     "modes": [
      "T1-M01",
-     "T1-M06",
-     "T1-M02"
+     "T1-M03",
+     "T1-M02",
+     "T1-M04",
+     "T1-M05"
     ],
     "motor_start": {
      "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
@@ -75,46 +81,51 @@
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
     },
-    "retained_source_capacity": 0.817024125911283,
+    "retained_source_capacity": 0.8249353527890654,
     "scenarios": 1848,
-    "scenarios_covered": 1774,
-    "switch_count": 4,
-    "weighted_exposure_h": 19536.0
+    "scenarios_covered": 1848,
+    "switch_count": 7,
+    "uninterrupted_load": 0.5788690476190477,
+    "weighted_exposure_h": 0.0
    },
    "T2": {
-    "coverage": 0.9902597402597403,
-    "coverage_bus_fault": 0.9841269841269841,
-    "coverage_other": 0.9945054945054945,
-    "margin": 0.03036174480874317,
-    "mode_count": 4,
+    "coverage": 1.0,
+    "coverage_bus_fault": 1.0,
+    "coverage_other": 1.0,
+    "margin": 0.024073073593073594,
+    "mode_count": 5,
     "modes": [
      "T2-M07",
-     "T2-M03",
+     "T2-M09",
      "T2-M08",
-     "T2-M12"
+     "T2-M10",
+     "T2-M11"
     ],
     "motor_start": {
-     "lowest_voltage_pu_in_cover_modes": 0.9408408476324025,
+     "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
      "modes_needing_transient_review": 0,
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
     },
-    "retained_source_capacity": 0.8990669997159391,
+    "retained_source_capacity": 0.9,
     "scenarios": 1848,
-    "scenarios_covered": 1830,
-    "switch_count": 8,
+    "scenarios_covered": 1848,
+    "switch_count": 7,
+    "uninterrupted_load": 0.6776785714285715,
     "weighted_exposure_h": 0.0
    },
    "T3": {
-    "coverage": 0.9989177489177489,
+    "coverage": 1.0,
     "coverage_bus_fault": 1.0,
-    "coverage_other": 0.9981684981684982,
-    "margin": 0.029074873781148432,
-    "mode_count": 3,
+    "coverage_other": 1.0,
+    "margin": 0.021831271645021643,
+    "mode_count": 5,
     "modes": [
      "T3-M07",
-     "T3-M12",
-     "T3-M08"
+     "T3-M09",
+     "T3-M08",
+     "T3-M10",
+     "T3-M11"
     ],
     "motor_start": {
      "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
@@ -122,22 +133,25 @@
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
     },
-    "retained_source_capacity": 0.8248752957172351,
+    "retained_source_capacity": 0.8249353527890654,
     "scenarios": 1848,
-    "scenarios_covered": 1846,
-    "switch_count": 4,
+    "scenarios_covered": 1848,
+    "switch_count": 7,
+    "uninterrupted_load": 0.7396422371031746,
     "weighted_exposure_h": 0.0
    },
    "T4": {
-    "coverage": 0.9989177489177489,
+    "coverage": 1.0,
     "coverage_bus_fault": 1.0,
-    "coverage_other": 0.9981684981684982,
-    "margin": 0.027628979956663052,
-    "mode_count": 3,
+    "coverage_other": 1.0,
+    "margin": 0.02041691829004329,
+    "mode_count": 5,
     "modes": [
      "T4-M19",
-     "T4-M24",
-     "T4-M20"
+     "T4-M21",
+     "T4-M20",
+     "T4-M22",
+     "T4-M23"
     ],
     "motor_start": {
      "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
@@ -145,29 +159,30 @@
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
     },
-    "retained_source_capacity": 0.9000294121143567,
+    "retained_source_capacity": 0.9,
     "scenarios": 1848,
-    "scenarios_covered": 1846,
-    "switch_count": 4,
+    "scenarios_covered": 1848,
+    "switch_count": 7,
+    "uninterrupted_load": 0.8384517609126984,
     "weighted_exposure_h": 0.0
    }
   }
  },
  "basis": {
   "criteria": {
-   "commit": "1f19547c9044e9fa14db5bda78162196ebccb449",
+   "commit": "269ba8a6187332a5959e77114bd5bb9be9f4cc87",
    "path": "python/perunit_study/config/criteria.json",
-   "sha256": "619dc38ec993046590f5f076490955dec735011e8f06bdfdcd34a9e2323bea21",
-   "version": "1.6-E6"
+   "sha256": "e00c6125c32c214f26c6fdbd4b713711b431857c1af2dceb3ca053b60af500b5",
+   "version": "1.8"
   },
   "framework": {
-   "commit": "fb9e19097ec2520807125b9914835adf6031843e",
+   "commit": "6cb20a22120696f240f69816c9fe3cae7d434226",
    "path": "docs/study/FRAMEWORK.md",
-   "sha256": "b183f4d9466958b07f61cec04e1e72245af9f3ef5962c55094811ec20f8575b2",
-   "version": "v1.6"
+   "sha256": "1da9d6f23276a21281a6a192ffe6cec56beebc005d98a709fca7a224de7079d3",
+   "version": "v1.8"
   },
   "modified": [],
-  "repository_commit": "1f19547c9044e9fa14db5bda78162196ebccb449"
+  "repository_commit": "6cb20a22120696f240f69816c9fe3cae7d434226"
  },
  "cases": {
   "bess_current_multiple": {
@@ -178,31 +193,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 5364,
+       "cells_passed": 5536,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1774
+       "scenarios_covered": 1848
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832,
-       "cells_with_another_verdict": 0,
-       "scenarios": 1848,
-       "scenarios_covered": 1830
-      },
-      "T3": {
        "cells": 14784,
        "cells_passed": 11088,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
+      },
+      "T3": {
+       "cells": 14784,
+       "cells_passed": 11164,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 20398,
+       "cells_passed": 20686,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -211,68 +226,74 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
@@ -280,46 +301,51 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9408408476324025,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
@@ -327,22 +353,25 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
@@ -350,10 +379,11 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -369,31 +399,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 4020,
+       "cells_passed": 4192,
        "cells_with_another_verdict": 1344,
        "scenarios": 1848,
-       "scenarios_covered": 1646
+       "scenarios_covered": 1722
       },
       "T2": {
        "cells": 14784,
-       "cells_passed": 8816,
+       "cells_passed": 9072,
        "cells_with_another_verdict": 2016,
        "scenarios": 1848,
-       "scenarios_covered": 1782
+       "scenarios_covered": 1806
       },
       "T3": {
        "cells": 14784,
-       "cells_passed": 8232,
+       "cells_passed": 8308,
        "cells_with_another_verdict": 2856,
        "scenarios": 1848,
-       "scenarios_covered": 1797
+       "scenarios_covered": 1806
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 16702,
+       "cells_passed": 16990,
        "cells_with_another_verdict": 3696,
        "scenarios": 1848,
-       "scenarios_covered": 1839
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -402,63 +432,67 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[其余场景覆盖率] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[其余场景覆盖率] T3 >[不间断供电负荷比例] T2 >[其余场景覆盖率] T1",
      "ranking": [
       {
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9926739926739927,
-       "margin": 0.023963748232735182,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.019876661255411255,
        "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.8996106244930525,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 11,
+       "switch_count": 9,
        "topology": "T4",
+       "uninterrupted_load": 0.7769035218253969,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9542124542124543,
-       "margin": 0.0186141101836394,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9615384615384616,
+       "margin": 0.01718898172757475,
        "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8241416793617717,
+       "retained_source_capacity": 0.8249353527890654,
        "separated_from_previous_by": "其余场景覆盖率",
        "switch_count": 8,
        "topology": "T3",
+       "uninterrupted_load": 0.7149398561507936,
        "weighted_exposure_h": 17520.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9505494505494505,
-       "margin": 0.02250779292929293,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9615384615384616,
+       "margin": 0.02145565780730897,
        "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8987013004395475,
-       "separated_from_previous_by": "母线故障类覆盖率",
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
        "switch_count": 8,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 17520.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.8644688644688645,
-       "margin": 0.024230021263669504,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.8846153846153846,
+       "margin": 0.0234249587688734,
        "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.8066715435615267,
-       "separated_from_previous_by": "母线故障类覆盖率",
+       "retained_source_capacity": 0.8157214239884899,
+       "separated_from_previous_by": "其余场景覆盖率",
        "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 72096.0
+       "uninterrupted_load": 0.556704260651629,
+       "weighted_exposure_h": 52560.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.8906926406926406,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.8644688644688645,
-       "margin": 0.024230021263669504,
+       "coverage": 0.9318181818181818,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.8846153846153846,
+       "margin": 0.0234249587688734,
        "mode_count": 5,
        "modes": [
         "T1-M01",
@@ -473,17 +507,18 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8066715435615267,
+       "retained_source_capacity": 0.8157214239884899,
        "scenarios": 1848,
-       "scenarios_covered": 1646,
+       "scenarios_covered": 1722,
        "switch_count": 7,
-       "weighted_exposure_h": 72096.0
+       "uninterrupted_load": 0.556704260651629,
+       "weighted_exposure_h": 52560.0
       },
       "T2": {
-       "coverage": 0.9642857142857143,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9505494505494505,
-       "margin": 0.02250779292929293,
+       "coverage": 0.9772727272727273,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9615384615384616,
+       "margin": 0.02145565780730897,
        "mode_count": 5,
        "modes": [
         "T2-M07",
@@ -493,22 +528,23 @@
         "T2-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9408408476324025,
+        "lowest_voltage_pu_in_cover_modes": 0.9408997439832052,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8987013004395475,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1782,
+       "scenarios_covered": 1806,
        "switch_count": 8,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 17520.0
       },
       "T3": {
-       "coverage": 0.9724025974025974,
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9542124542124543,
-       "margin": 0.0186141101836394,
+       "coverage": 0.9772727272727273,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9615384615384616,
+       "margin": 0.01718898172757475,
        "mode_count": 5,
        "modes": [
         "T3-M07",
@@ -523,35 +559,37 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8241416793617717,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1797,
+       "scenarios_covered": 1806,
        "switch_count": 8,
+       "uninterrupted_load": 0.7149398561507936,
        "weighted_exposure_h": 17520.0
       },
       "T4": {
-       "coverage": 0.9951298701298701,
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9926739926739927,
-       "margin": 0.023963748232735182,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.019876661255411255,
        "mode_count": 5,
        "modes": [
         "T4-M19",
         "T4-M03",
-        "T4-M15",
-        "T4-M17",
-        "T4-M22"
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9401306508319156,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8996106244930525,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1839,
-       "switch_count": 11,
+       "scenarios_covered": 1848,
+       "switch_count": 9,
+       "uninterrupted_load": 0.7769035218253969,
        "weighted_exposure_h": 0.0
       }
      },
@@ -565,6 +603,373 @@
     }
    },
    "verdict": "sensitive"
+  },
+  "capacitor_step_limit": {
+   "assumption": "20",
+   "method": "rejudge",
+   "variants": {
+    "2.5_percent": {
+     "cells": {
+      "T1": {
+       "cells": 7392,
+       "cells_passed": 5536,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T2": {
+       "cells": 14784,
+       "cells_passed": 11088,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T3": {
+       "cells": 14784,
+       "cells_passed": 11164,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T4": {
+       "cells": 29568,
+       "cells_passed": 20584,
+       "cells_with_another_verdict": 102,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      }
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.00541691829004329,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 7,
+       "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.006831271645021645,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.009073073593073595,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.010487426948051949,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.010487426948051949,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.009073073593073595,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.006831271645021645,
+       "mode_count": 5,
+       "modes": [
+        "T3-M07",
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.00541691829004329,
+       "mode_count": 5,
+       "modes": [
+        "T4-M19",
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "capacitor_step.max_abs_dv_pu": 0.025
+      }
+     }
+    },
+    "3_percent": {
+     "cells": {
+      "T1": {
+       "cells": 7392,
+       "cells_passed": 5536,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T2": {
+       "cells": 14784,
+       "cells_passed": 11088,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T3": {
+       "cells": 14784,
+       "cells_passed": 11164,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T4": {
+       "cells": 29568,
+       "cells_passed": 20584,
+       "cells_with_another_verdict": 102,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      }
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.010416918290043289,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 7,
+       "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.011831271645021645,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.014073073593073594,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.015487426948051948,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.015487426948051948,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.014073073593073594,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.011831271645021645,
+       "mode_count": 5,
+       "modes": [
+        "T3-M07",
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.010416918290043289,
+       "mode_count": 5,
+       "modes": [
+        "T4-M19",
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "capacitor_step.max_abs_dv_pu": 0.03
+      }
+     }
+    }
+   },
+   "verdict": "robust"
   },
   "droop": {
    "assumption": "27",
@@ -580,31 +985,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 5364,
+       "cells_passed": 5536,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1774
+       "scenarios_covered": 1848
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832,
-       "cells_with_another_verdict": 0,
-       "scenarios": 1848,
-       "scenarios_covered": 1830
-      },
-      "T3": {
        "cells": 14784,
        "cells_passed": 11088,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
+      },
+      "T3": {
+       "cells": 14784,
+       "cells_passed": 11164,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 20454,
+       "cells_passed": 20742,
        "cells_with_another_verdict": 56,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -613,125 +1018,140 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027642689599133262,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02189971212121212,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029088583423618634,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02326922619047619,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03037557431693989,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02531620833333333,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031657215896279595,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.026685722402597405,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031657215896279595,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.026685722402597405,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03037557431693989,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02531620833333333,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029088583423618634,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02326922619047619,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027642689599133262,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02189971212121212,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -745,31 +1165,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 5868,
+       "cells_passed": 6040,
        "cells_with_another_verdict": 504,
        "scenarios": 1848,
-       "scenarios_covered": 1774
+       "scenarios_covered": 1848
       },
       "T2": {
        "cells": 14784,
-       "cells_passed": 11504,
+       "cells_passed": 11760,
        "cells_with_another_verdict": 672,
        "scenarios": 1848,
-       "scenarios_covered": 1830
+       "scenarios_covered": 1848
       },
       "T3": {
        "cells": 14784,
-       "cells_passed": 11592,
+       "cells_passed": 11668,
        "cells_with_another_verdict": 504,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 21070,
+       "cells_passed": 21358,
        "cells_with_another_verdict": 672,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -778,125 +1198,132 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
+       "coverage_other": 1.0,
+       "margin": 0.020971996753246753,
        "mode_count": 3,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
        "switch_count": 3,
        "topology": "T4",
+       "uninterrupted_load": 0.9,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
+       "coverage_other": 1.0,
+       "margin": 0.02185442316017316,
        "mode_count": 3,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
        "switch_count": 3,
        "topology": "T3",
+       "uninterrupted_load": 0.8023809523809524,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.030313516939890713,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024641901515151513,
+       "mode_count": 3,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 6,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 3,
        "topology": "T2",
+       "uninterrupted_load": 0.7047619047619048,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02552432792207792,
        "mode_count": 3,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
        "switch_count": 3,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.6071428571428571,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02552432792207792,
        "mode_count": 3,
        "modes": [
         "T1-M04",
         "T1-M06",
         "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
+       "scenarios_covered": 1848,
        "switch_count": 3,
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.6071428571428571,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.030313516939890713,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024641901515151513,
+       "mode_count": 3,
        "modes": [
         "T2-M10",
-        "T2-M06",
-        "T2-M11",
-        "T2-M12"
+        "T2-M12",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 6,
+       "scenarios_covered": 1848,
+       "switch_count": 3,
+       "uninterrupted_load": 0.7047619047619048,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
+       "coverage_other": 1.0,
+       "margin": 0.02185442316017316,
        "mode_count": 3,
        "modes": [
         "T3-M10",
         "T3-M12",
         "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
+       "scenarios_covered": 1848,
        "switch_count": 3,
+       "uninterrupted_load": 0.8023809523809524,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
+       "coverage_other": 1.0,
+       "margin": 0.020971996753246753,
        "mode_count": 3,
        "modes": [
         "T4-M22",
         "T4-M24",
         "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
+       "scenarios_covered": 1848,
        "switch_count": 3,
+       "uninterrupted_load": 0.9,
        "weighted_exposure_h": 0.0
       }
      },
@@ -921,68 +1348,74 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9406514769493829,
@@ -990,46 +1423,51 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9405880404467717,
+        "lowest_voltage_pu_in_cover_modes": 0.9406514769493829,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9406514769493829,
@@ -1037,22 +1475,25 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9406514769493829,
@@ -1060,10 +1501,11 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -1081,68 +1523,74 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9418718537049074,
@@ -1150,46 +1598,51 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9417800884577765,
+        "lowest_voltage_pu_in_cover_modes": 0.9418718537049074,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9418718537049074,
@@ -1197,22 +1650,25 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
        "motor_start": {
         "lowest_voltage_pu_in_cover_modes": 0.9418718537049074,
@@ -1220,10 +1676,11 @@
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
        },
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -1236,28 +1693,25 @@
    },
    "verdict": "robust"
   },
-  "pcc_power_factor": {
-   "assumption": "10",
+  "oltc_deadband": {
+   "assumption": "11",
    "method": "recompute",
    "variants": {
-    "0.90": {
+    "0.010_pu": {
      "cells": {
       "T1": {
-       "cells": 7392,
-       "cells_passed": 5364
+       "cells_solved": 7392
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832
+       "cells_solved": 14784
       },
       "T3": {
-       "cells": 14784,
-       "cells_passed": 11088
+       "cells_solved": 14784
       },
       "T4": {
-       "cells": 29568,
-       "cells_passed": 20402
-      }
+       "cells_solved": 29568
+      },
+      "how": "every cell solved again"
      },
      "order": [
       "T4",
@@ -1265,125 +1719,649 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "tap_control.deadband_pu": 0.01
+      }
+     }
+    },
+    "0.020_pu": {
+     "cells": {
+      "T1": {
+       "cells_solved": 7392
+      },
+      "T2": {
+       "cells_solved": 14784
+      },
+      "T3": {
+       "cells_solved": 14784
+      },
+      "T4": {
+       "cells_solved": 29568
+      },
+      "how": "every cell solved again"
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.020529227272727272,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 7,
+       "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.021939416666666666,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02415875432900433,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025568943722943722,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025568943722943722,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02415875432900433,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.021939416666666666,
+       "mode_count": 5,
+       "modes": [
+        "T3-M07",
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.020529227272727272,
+       "mode_count": 5,
+       "modes": [
+        "T4-M19",
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "tap_control.deadband_pu": 0.02
+      }
+     }
+    }
+   },
+   "verdict": "robust"
+  },
+  "oltc_target": {
+   "assumption": "11",
+   "method": "recompute",
+   "variants": {
+    "1.02_pu": {
+     "cells": {
+      "T1": {
+       "cells_solved": 7392
+      },
+      "T2": {
+       "cells_solved": 14784
+      },
+      "T3": {
+       "cells_solved": 14784
+      },
+      "T4": {
+       "cells_solved": 29568
+      },
+      "how": "every cell solved again"
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.019126104663774405,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 8,
+       "topology": "T4",
+       "uninterrupted_load": 0.7751178075396826,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.020810552060737526,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 8,
+       "topology": "T3",
+       "uninterrupted_load": 0.7104755704365079,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.02381372559652928,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6773809523809524,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.02533186225596529,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.575,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 0.9978354978354979,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.02533186225596529,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1844,
+       "switch_count": 7,
+       "uninterrupted_load": 0.575,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 0.9978354978354979,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.02381372559652928,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1844,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6773809523809524,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 0.9978354978354979,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.020810552060737526,
+       "mode_count": 5,
+       "modes": [
+        "T3-M02",
+        "T3-M03",
+        "T3-M04",
+        "T3-M05",
+        "T3-M07"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1844,
+       "switch_count": 8,
+       "uninterrupted_load": 0.7104755704365079,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 0.9978354978354979,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.9963369963369964,
+       "margin": 0.019126104663774405,
+       "mode_count": 5,
+       "modes": [
+        "T4-M14",
+        "T4-M15",
+        "T4-M16",
+        "T4-M17",
+        "T4-M19"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1844,
+       "switch_count": 8,
+       "uninterrupted_load": 0.7751178075396826,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "tap_control.target_vm_pu": 1.02
+      }
+     }
+    }
+   },
+   "verdict": "sensitive"
+  },
+  "pcc_power_factor": {
+   "assumption": "10",
+   "method": "recompute",
+   "variants": {
+    "0.90": {
+     "cells": {
+      "T1": {
+       "cells_solved": 3696
+      },
+      "T2": {
+       "cells_solved": 7392
+      },
+      "T3": {
+       "cells_solved": 7392
+      },
+      "T4": {
+       "cells_solved": 14784
+      },
+      "how": "the modes with a grid solved again, the island modes as in the E3 run"
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.020408709415584415,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 7,
+       "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02182106818181818,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024066007575757574,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02547836634199134,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02547836634199134,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024066007575757574,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02182106818181818,
+       "mode_count": 5,
+       "modes": [
+        "T3-M07",
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.020408709415584415,
+       "mode_count": 5,
+       "modes": [
+        "T4-M19",
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -1396,20 +2374,204 @@
     "0.98": {
      "cells": {
       "T1": {
+       "cells_solved": 3696
+      },
+      "T2": {
+       "cells_solved": 7392
+      },
+      "T3": {
+       "cells_solved": 7392
+      },
+      "T4": {
+       "cells_solved": 14784
+      },
+      "how": "the modes with a grid solved again, the island modes as in the E3 run"
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 7,
+       "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02143284632034632,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 8,
+       "topology": "T3",
+       "uninterrupted_load": 0.7253565228174603,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025741833874458876,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.5598214285714286,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025741833874458876,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5598214285714286,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02143284632034632,
+       "mode_count": 5,
+       "modes": [
+        "T3-M07",
+        "T3-M09",
+        "T3-M04",
+        "T3-M08",
+        "T3-M11"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 8,
+       "uninterrupted_load": 0.7253565228174603,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
+       "modes": [
+        "T4-M19",
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "pcc_power_factor_min.value": 0.98
+      }
+     }
+    }
+   },
+   "verdict": "robust"
+  },
+  "peak_withstand_current": {
+   "assumption": "17",
+   "method": "rejudge",
+   "variants": {
+    "100_ka": {
+     "cells": {
+      "T1": {
        "cells": 7392,
-       "cells_passed": 5276
+       "cells_passed": 5536,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       },
       "T2": {
        "cells": 14784,
-       "cells_passed": 10832
+       "cells_passed": 11088,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       },
       "T3": {
        "cells": 14784,
-       "cells_passed": 10976
+       "cells_passed": 11164,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 20398
+       "cells_passed": 20686,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -1418,131 +2580,332 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
      "values": {
       "set": {
-       "pcc_power_factor_min.value": 0.98
+       "short_circuit.ip_max_ka": {
+        "10": 100.0,
+        "35": 100.0
+       }
+      }
+     }
+    },
+    "63_ka": {
+     "cells": {
+      "T1": {
+       "cells": 7392,
+       "cells_passed": 5368,
+       "cells_with_another_verdict": 168,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T2": {
+       "cells": 14784,
+       "cells_passed": 10584,
+       "cells_with_another_verdict": 504,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T3": {
+       "cells": 14784,
+       "cells_passed": 10996,
+       "cells_with_another_verdict": 168,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      },
+      "T4": {
+       "cells": 29568,
+       "cells_passed": 20182,
+       "cells_with_another_verdict": 504,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
+      }
+     },
+     "order": [
+      "T4",
+      "T3",
+      "T2",
+      "T1"
+     ],
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
+     "ranking": [
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.019528310064935064,
+       "mode_count": 5,
+       "rank": 1,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "",
+       "switch_count": 7,
+       "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.021125054653679656,
+       "mode_count": 5,
+       "rank": 2,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 8,
+       "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.023184465367965368,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024859974567099565,
+       "mode_count": 5,
+       "rank": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.575297619047619,
+       "weighted_exposure_h": 0.0
+      }
+     ],
+     "topologies": {
+      "T1": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024859974567099565,
+       "mode_count": 5,
+       "modes": [
+        "T1-M01",
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.575297619047619,
+       "weighted_exposure_h": 0.0
+      },
+      "T2": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.023184465367965368,
+       "mode_count": 5,
+       "modes": [
+        "T2-M07",
+        "T2-M09",
+        "T2-M08",
+        "T2-M10",
+        "T2-M11"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
+       "weighted_exposure_h": 0.0
+      },
+      "T3": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.021125054653679656,
+       "mode_count": 5,
+       "modes": [
+        "T3-M07",
+        "T3-M09",
+        "T3-M04",
+        "T3-M08",
+        "T3-M11"
+       ],
+       "retained_source_capacity": 0.8249353527890654,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 8,
+       "uninterrupted_load": 0.7396422371031746,
+       "weighted_exposure_h": 0.0
+      },
+      "T4": {
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.019528310064935064,
+       "mode_count": 5,
+       "modes": [
+        "T4-M19",
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
+       ],
+       "retained_source_capacity": 0.9,
+       "scenarios": 1848,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
+       "weighted_exposure_h": 0.0
+      }
+     },
+     "values": {
+      "set": {
+       "short_circuit.ip_max_ka": {
+        "10": 63.0,
+        "35": 63.0
+       }
       }
      }
     }
@@ -1557,31 +2920,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 5364,
+       "cells_passed": 5536,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1774
+       "scenarios_covered": 1848
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832,
-       "cells_with_another_verdict": 0,
-       "scenarios": 1848,
-       "scenarios_covered": 1830
-      },
-      "T3": {
        "cells": 14784,
        "cells_passed": 11088,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
+      },
+      "T3": {
+       "cells": 14784,
+       "cells_passed": 11164,
+       "cells_with_another_verdict": 0,
+       "scenarios": 1848,
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 20398,
+       "cells_passed": 20686,
        "cells_with_another_verdict": 0,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -1590,125 +2953,140 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -1724,31 +3102,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 4524,
+       "cells_passed": 4696,
        "cells_with_another_verdict": 840,
        "scenarios": 1848,
-       "scenarios_covered": 1772
+       "scenarios_covered": 1848
       },
       "T2": {
        "cells": 14784,
-       "cells_passed": 9488,
+       "cells_passed": 9744,
        "cells_with_another_verdict": 1344,
        "scenarios": 1848,
-       "scenarios_covered": 1828
+       "scenarios_covered": 1848
       },
       "T3": {
        "cells": 14784,
-       "cells_passed": 8904,
+       "cells_passed": 8980,
        "cells_with_another_verdict": 2184,
        "scenarios": 1848,
-       "scenarios_covered": 1841
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 17542,
+       "cells_passed": 17830,
        "cells_with_another_verdict": 2856,
        "scenarios": 1848,
-       "scenarios_covered": 1841
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -1757,129 +3135,140 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.024208659967409018,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.020092146645021645,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.8997306357010704,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 5,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.027047119500271593,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.021828966450216453,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8243519104683327,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 5,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9926739926739927,
-       "margin": 0.026909125273522974,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.023749070346320345,
        "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8989453936915004,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9798534798534798,
-       "margin": 0.02955464841986456,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02548589015151515,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.8167959764423445,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 5,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.9588744588744589,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9798534798534798,
-       "margin": 0.02955464841986456,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.02548589015151515,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
         "T1-M03",
+        "T1-M02",
         "T1-M04",
         "T1-M05"
        ],
-       "retained_source_capacity": 0.8167959764423445,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1772,
-       "switch_count": 5,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9891774891774892,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9926739926739927,
-       "margin": 0.026909125273522974,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.023749070346320345,
        "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
         "T2-M09",
+        "T2-M08",
         "T2-M10",
         "T2-M11"
        ],
-       "retained_source_capacity": 0.8989453936915004,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1828,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9962121212121212,
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.027047119500271593,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.021828966450216453,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
         "T3-M09",
+        "T3-M08",
         "T3-M10",
         "T3-M11"
        ],
-       "retained_source_capacity": 0.8243519104683327,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1841,
-       "switch_count": 5,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9962121212121212,
-       "coverage_bus_fault": 0.9986772486772487,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.024208659967409018,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.020092146645021645,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
         "T4-M21",
+        "T4-M20",
         "T4-M22",
         "T4-M23"
        ],
-       "retained_source_capacity": 0.8997306357010704,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1841,
-       "switch_count": 5,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -1892,7 +3281,7 @@
      }
     }
    },
-   "verdict": "sensitive"
+   "verdict": "robust"
   },
   "rated_short_circuit_current": {
    "assumption": "2",
@@ -1902,96 +3291,100 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 2872,
-       "cells_with_another_verdict": 2492,
+       "cells_passed": 3016,
+       "cells_with_another_verdict": 2520,
        "scenarios": 1848,
-       "scenarios_covered": 1482
+       "scenarios_covered": 1554
       },
       "T2": {
        "cells": 14784,
-       "cells_passed": 6344,
-       "cells_with_another_verdict": 4488,
+       "cells_passed": 6552,
+       "cells_with_another_verdict": 4536,
        "scenarios": 1848,
-       "scenarios_covered": 1618
+       "scenarios_covered": 1638
       },
       "T3": {
        "cells": 14784,
        "cells_passed": 5116,
-       "cells_with_another_verdict": 5972,
+       "cells_with_another_verdict": 6048,
        "scenarios": 1848,
        "scenarios_covered": 1428
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 12156,
-       "cells_with_another_verdict": 8242,
+       "cells_passed": 12348,
+       "cells_with_another_verdict": 8338,
        "scenarios": 1848,
-       "scenarios_covered": 1830
+       "scenarios_covered": 1848
       }
      },
      "order": [
       "T4",
       "T2",
-      "T3",
-      "T1"
+      "T1",
+      "T3"
      ],
-     "order_and_levels": "T4 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T3 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[其余场景覆盖率] T2 >[其余场景覆盖率] T1 >[母线故障类覆盖率] T3",
      "ranking": [
       {
-       "coverage_bus_fault": 0.9973544973544973,
-       "coverage_other": 0.9853479853479854,
-       "margin": 0.02407386994535519,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.01953140909090909,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.8992170319228527,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 8,
+       "switch_count": 9,
        "topology": "T4",
+       "uninterrupted_load": 0.7769035218253969,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.8003663003663004,
-       "margin": 0.024500318294190356,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.8076923076923077,
+       "margin": 0.0230119536019536,
        "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8944187990424982,
-       "separated_from_previous_by": "母线故障类覆盖率",
+       "retained_source_capacity": 0.8958153757747404,
+       "separated_from_previous_by": "其余场景覆盖率",
        "switch_count": 8,
        "topology": "T2",
+       "uninterrupted_load": 0.6970899470899471,
        "weighted_exposure_h": 87600.0
+      },
+      {
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.7307692307692307,
+       "margin": 0.024942686615186612,
+       "mode_count": 5,
+       "rank": 3,
+       "retained_source_capacity": 0.8013755188074492,
+       "separated_from_previous_by": "其余场景覆盖率",
+       "switch_count": 7,
+       "topology": "T1",
+       "uninterrupted_load": 0.5588235294117647,
+       "weighted_exposure_h": 122640.0
       },
       {
        "coverage_bus_fault": 0.9444444444444444,
        "coverage_other": 0.6538461538461539,
-       "margin": 0.02278793067226891,
-       "mode_count": 5,
-       "rank": 3,
-       "retained_source_capacity": 0.7821537948210732,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 7,
-       "topology": "T3",
-       "weighted_exposure_h": 175200.0
-      },
-      {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.7142857142857143,
-       "margin": 0.026639057354925774,
+       "margin": 0.020167549019607843,
        "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.7908290861777563,
+       "retained_source_capacity": 0.7821537948210732,
        "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 7,
-       "topology": "T1",
-       "weighted_exposure_h": 142176.0
+       "switch_count": 8,
+       "topology": "T3",
+       "uninterrupted_load": 0.7757296466973886,
+       "weighted_exposure_h": 175200.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.801948051948052,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.7142857142857143,
-       "margin": 0.026639057354925774,
+       "coverage": 0.8409090909090909,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.7307692307692307,
+       "margin": 0.024942686615186612,
        "mode_count": 5,
        "modes": [
         "T1-M01",
@@ -2000,17 +3393,18 @@
         "T1-M04",
         "T1-M05"
        ],
-       "retained_source_capacity": 0.7908290861777563,
+       "retained_source_capacity": 0.8013755188074492,
        "scenarios": 1848,
-       "scenarios_covered": 1482,
+       "scenarios_covered": 1554,
        "switch_count": 7,
-       "weighted_exposure_h": 142176.0
+       "uninterrupted_load": 0.5588235294117647,
+       "weighted_exposure_h": 122640.0
       },
       "T2": {
-       "coverage": 0.8755411255411255,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.8003663003663004,
-       "margin": 0.024500318294190356,
+       "coverage": 0.8863636363636364,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 0.8076923076923077,
+       "margin": 0.0230119536019536,
        "mode_count": 5,
        "modes": [
         "T2-M07",
@@ -2019,47 +3413,51 @@
         "T2-M10",
         "T2-M11"
        ],
-       "retained_source_capacity": 0.8944187990424982,
+       "retained_source_capacity": 0.8958153757747404,
        "scenarios": 1848,
-       "scenarios_covered": 1618,
+       "scenarios_covered": 1638,
        "switch_count": 8,
+       "uninterrupted_load": 0.6970899470899471,
        "weighted_exposure_h": 87600.0
       },
       "T3": {
        "coverage": 0.7727272727272727,
        "coverage_bus_fault": 0.9444444444444444,
        "coverage_other": 0.6538461538461539,
-       "margin": 0.02278793067226891,
+       "margin": 0.020167549019607843,
        "mode_count": 5,
        "modes": [
         "T3-M07",
+        "T3-M04",
         "T3-M08",
         "T3-M09",
-        "T3-M10",
         "T3-M11"
        ],
        "retained_source_capacity": 0.7821537948210732,
        "scenarios": 1848,
        "scenarios_covered": 1428,
-       "switch_count": 7,
+       "switch_count": 8,
+       "uninterrupted_load": 0.7757296466973886,
        "weighted_exposure_h": 175200.0
       },
       "T4": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9973544973544973,
-       "coverage_other": 0.9853479853479854,
-       "margin": 0.02407386994535519,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.01953140909090909,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
         "T4-M03",
-        "T4-M17",
-        "T4-M22"
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.8992170319228527,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 9,
+       "uninterrupted_load": 0.7769035218253969,
        "weighted_exposure_h": 0.0
       }
      },
@@ -2076,31 +3474,31 @@
      "cells": {
       "T1": {
        "cells": 7392,
-       "cells_passed": 5868,
+       "cells_passed": 6040,
        "cells_with_another_verdict": 504,
        "scenarios": 1848,
-       "scenarios_covered": 1774
+       "scenarios_covered": 1848
       },
       "T2": {
        "cells": 14784,
-       "cells_passed": 11504,
+       "cells_passed": 11760,
        "cells_with_another_verdict": 672,
        "scenarios": 1848,
-       "scenarios_covered": 1830
+       "scenarios_covered": 1848
       },
       "T3": {
        "cells": 14784,
-       "cells_passed": 11592,
+       "cells_passed": 11668,
        "cells_with_another_verdict": 504,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       },
       "T4": {
        "cells": 29568,
-       "cells_passed": 21070,
+       "cells_passed": 21358,
        "cells_with_another_verdict": 672,
        "scenarios": 1848,
-       "scenarios_covered": 1846
+       "scenarios_covered": 1848
       }
      },
      "order": [
@@ -2109,125 +3507,132 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
+       "coverage_other": 1.0,
+       "margin": 0.022004781385281384,
        "mode_count": 3,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
        "switch_count": 3,
        "topology": "T4",
+       "uninterrupted_load": 0.9,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
+       "coverage_other": 1.0,
+       "margin": 0.022887207792207792,
        "mode_count": 3,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
        "switch_count": 3,
        "topology": "T3",
+       "uninterrupted_load": 0.8023809523809524,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.030313516939890713,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025674686147186147,
+       "mode_count": 3,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 6,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 3,
        "topology": "T2",
+       "uninterrupted_load": 0.7047619047619048,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.026557112554112552,
        "mode_count": 3,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
        "switch_count": 3,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.6071428571428571,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.026557112554112552,
        "mode_count": 3,
        "modes": [
         "T1-M04",
         "T1-M06",
         "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
+       "scenarios_covered": 1848,
        "switch_count": 3,
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.6071428571428571,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.030313516939890713,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025674686147186147,
+       "mode_count": 3,
        "modes": [
         "T2-M10",
-        "T2-M06",
-        "T2-M11",
-        "T2-M12"
+        "T2-M12",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 6,
+       "scenarios_covered": 1848,
+       "switch_count": 3,
+       "uninterrupted_load": 0.7047619047619048,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
+       "coverage_other": 1.0,
+       "margin": 0.022887207792207792,
        "mode_count": 3,
        "modes": [
         "T3-M10",
         "T3-M12",
         "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
+       "scenarios_covered": 1848,
        "switch_count": 3,
+       "uninterrupted_load": 0.8023809523809524,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
+       "coverage_other": 1.0,
+       "margin": 0.022004781385281384,
        "mode_count": 3,
        "modes": [
         "T4-M22",
         "T4-M24",
         "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
+       "scenarios_covered": 1848,
        "switch_count": 3,
+       "uninterrupted_load": 0.9,
        "weighted_exposure_h": 0.0
       }
      },
@@ -2250,21 +3655,18 @@
     "2_steps_each_side": {
      "cells": {
       "T1": {
-       "cells": 7392,
-       "cells_passed": 5364
+       "cells_solved": 0
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832
+       "cells_solved": 0
       },
       "T3": {
-       "cells": 14784,
-       "cells_passed": 11088
+       "cells_solved": 0
       },
       "T4": {
-       "cells": 29568,
-       "cells_passed": 20398
-      }
+       "cells_solved": 0
+      },
+      "how": "no cell solved again: the tap control of the E3 run went to step 1 at most and was never held back by its range, so this range gives the same matrices"
      },
      "order": [
       "T4",
@@ -2272,125 +3674,140 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -2403,21 +3820,18 @@
     "4_steps_each_side": {
      "cells": {
       "T1": {
-       "cells": 7392,
-       "cells_passed": 5364
+       "cells_solved": 0
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832
+       "cells_solved": 0
       },
       "T3": {
-       "cells": 14784,
-       "cells_passed": 11088
+       "cells_solved": 0
       },
       "T4": {
-       "cells": 29568,
-       "cells_passed": 20398
-      }
+       "cells_solved": 0
+      },
+      "how": "no cell solved again: the tap control of the E3 run went to step 1 at most and was never held back by its range, so this range gives the same matrices"
      },
      "order": [
       "T4",
@@ -2425,125 +3839,140 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.031642949830890645,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.03036174480874317,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029074873781148432,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027628979956663052,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -2563,21 +3992,18 @@
     "plus_minus_5_percent": {
      "cells": {
       "T1": {
-       "cells": 7392,
-       "cells_passed": 5364
+       "cells_solved": 480
       },
       "T2": {
-       "cells": 14784,
-       "cells_passed": 10832
+       "cells_solved": 960
       },
       "T3": {
-       "cells": 14784,
-       "cells_passed": 11088
+       "cells_solved": 960
       },
       "T4": {
-       "cells": 29568,
-       "cells_passed": 20398
-      }
+       "cells_solved": 1920
+      },
+      "how": "the cells judged by the normal band solved again, the others as in the E3 run"
      },
      "order": [
       "T4",
@@ -2585,125 +4011,140 @@
       "T2",
       "T1"
      ],
-     "order_and_levels": "T4 >[事故后保留电源容量] T3 >[母线故障类覆盖率] T2 >[母线故障类覆盖率] T1",
+     "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
      "ranking": [
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027782372156013,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "rank": 1,
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "separated_from_previous_by": "",
-       "switch_count": 4,
+       "switch_count": 7,
        "topology": "T4",
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       },
       {
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029228265980498377,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "rank": 2,
-       "retained_source_capacity": 0.8248752957172351,
-       "separated_from_previous_by": "事故后保留电源容量",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T3",
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.030516478142076503,
-       "mode_count": 4,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "rank": 3,
-       "retained_source_capacity": 0.8990669997159391,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 8,
+       "retained_source_capacity": 0.9,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T2",
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       {
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.03180256764374295,
-       "mode_count": 3,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "rank": 4,
-       "retained_source_capacity": 0.817024125911283,
-       "separated_from_previous_by": "母线故障类覆盖率",
-       "switch_count": 4,
+       "retained_source_capacity": 0.8249353527890654,
+       "separated_from_previous_by": "不间断供电负荷比例",
+       "switch_count": 7,
        "topology": "T1",
-       "weighted_exposure_h": 19536.0
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       }
      ],
      "topologies": {
       "T1": {
-       "coverage": 0.95995670995671,
-       "coverage_bus_fault": 0.9285714285714286,
-       "coverage_other": 0.9816849816849816,
-       "margin": 0.03180256764374295,
-       "mode_count": 3,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.025487426948051947,
+       "mode_count": 5,
        "modes": [
         "T1-M01",
-        "T1-M06",
-        "T1-M02"
+        "T1-M03",
+        "T1-M02",
+        "T1-M04",
+        "T1-M05"
        ],
-       "retained_source_capacity": 0.817024125911283,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1774,
-       "switch_count": 4,
-       "weighted_exposure_h": 19536.0
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.5788690476190477,
+       "weighted_exposure_h": 0.0
       },
       "T2": {
-       "coverage": 0.9902597402597403,
-       "coverage_bus_fault": 0.9841269841269841,
-       "coverage_other": 0.9945054945054945,
-       "margin": 0.030516478142076503,
-       "mode_count": 4,
+       "coverage": 1.0,
+       "coverage_bus_fault": 1.0,
+       "coverage_other": 1.0,
+       "margin": 0.024073073593073594,
+       "mode_count": 5,
        "modes": [
         "T2-M07",
-        "T2-M03",
+        "T2-M09",
         "T2-M08",
-        "T2-M12"
+        "T2-M10",
+        "T2-M11"
        ],
-       "retained_source_capacity": 0.8990669997159391,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1830,
-       "switch_count": 8,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.6776785714285715,
        "weighted_exposure_h": 0.0
       },
       "T3": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.029228265980498377,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.021831271645021643,
+       "mode_count": 5,
        "modes": [
         "T3-M07",
-        "T3-M12",
-        "T3-M08"
+        "T3-M09",
+        "T3-M08",
+        "T3-M10",
+        "T3-M11"
        ],
-       "retained_source_capacity": 0.8248752957172351,
+       "retained_source_capacity": 0.8249353527890654,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.7396422371031746,
        "weighted_exposure_h": 0.0
       },
       "T4": {
-       "coverage": 0.9989177489177489,
+       "coverage": 1.0,
        "coverage_bus_fault": 1.0,
-       "coverage_other": 0.9981684981684982,
-       "margin": 0.027782372156013,
-       "mode_count": 3,
+       "coverage_other": 1.0,
+       "margin": 0.02041691829004329,
+       "mode_count": 5,
        "modes": [
         "T4-M19",
-        "T4-M24",
-        "T4-M20"
+        "T4-M21",
+        "T4-M20",
+        "T4-M22",
+        "T4-M23"
        ],
-       "retained_source_capacity": 0.9000294121143567,
+       "retained_source_capacity": 0.9,
        "scenarios": 1848,
-       "scenarios_covered": 1846,
-       "switch_count": 4,
+       "scenarios_covered": 1848,
+       "switch_count": 7,
+       "uninterrupted_load": 0.8384517609126984,
        "weighted_exposure_h": 0.0
       }
      },
@@ -2721,7 +4162,7 @@
   }
  },
  "config": {
-  "sha256": "dcc7e354fafb173de5bf0ef19abfcd36ad2d25975a1060fd22fdbf57b51436f7",
+  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
   "values": {
    "binding_order": [
     "interlock",
@@ -2813,17 +4254,40 @@
     },
     "switch_count": "sum_of_differences_to_mode_1",
     "switching_sequence": "open_before_close",
-    "weights": "weight_h"
+    "uninterrupted_load": {
+     "aggregate": "mean",
+     "basis": "2026-12-09 确认新增的一级排序指标，排在两级覆盖率之后、方式数之前（共七级）。起因：正式矩阵计入限光伏后四套拓扑的覆盖率、方式数、开关数全部相同，原六级里没有负荷侧的指标，负荷站 35 kV 母线分段的作用看不到。不加这一级时的排序在 E4 报告里并列给出",
+     "interrupted": "island_brought_back_by_a_generator_started_by_the_event_or_dead",
+     "kinds": [
+      "load",
+      "motor"
+     ],
+     "note": "方式集合仍按方式数最少选，不为连续性另选方式：集合里没有 10 kV 母联合位的方式时，主变停运或 10 kV 母线故障有一半负荷要等柴发起动，四套拓扑相同，指标的绝对值因此偏低，只用于拓扑之间比较",
+     "per_scenario": "best_of_passing_cover_modes",
+     "quantity": "active_power_of_the_section_supplied_without_a_break_over_all",
+     "scenarios": "covered_with_an_event"
+    },
+    "weights": "weight_h",
+    "when_grid_available": "grid_connected_mode_where_one_passes",
+    "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
    "droop": {
-    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
+    "curtailment": {
+     "enabled": true,
+     "note": "2026-12-09 确认，结果进入正式矩阵：离网岛内参与下垂的电源全部到有功下限（储能充电到限）仍吸收不完时，岛内光伏按各自出力同比例压减，压减量使各台电源回到断面设定值；每岛只做一次，网损变化留下的小差额仍由下垂分摊。只有一台构网电源的岛不触发。压减量记录在 droop_curtailed_mw。SOC 与持续时间不在模型内",
+     "sources": "pv",
+     "split": "proportional_to_output",
+     "target": "setpoints",
+     "when": "all_sources_at_lower_limit"
+    },
     "droop_percent": {
      "by_source": {},
      "default": 4.0
     },
     "droop_percent_note": "下垂系数 R（%）：频率偏差 R·fn 对应出力变化一个 Pn；default 为各台同一百分数，by_source 可逐台覆盖（键为电源 ID）",
-    "enabled": false,
+    "enabled": true,
     "flag_abs_df_hz": 0.5,
     "flag_note": "对照 ±0.5 Hz 只做标注，不参与通过与否的判定",
     "max_iterations": 20,
@@ -2836,7 +4300,11 @@
     "participants": "bess_in_service_and_running_generators",
     "participants_note": "岛内全部在运储能；柴发只在它是岛内唯一构网电源或断面里已带出力时参与",
     "rated_frequency_hz": 50.0,
+    "secondary_control": "restores_rated_frequency",
+    "secondary_control_note": "2026-12-09 确认：假设离网稳态由二次调频（微网控制器）恢复到额定频率，各台按下垂系数分摊的比例不变。因此潮流解即二次调频后的稳态；df 记录的是一次调频后、二次调频动作前的暂时偏差，只记录不判",
     "setpoint": "section_dispatch",
+    "single_source_frequency": "isochronous",
+    "single_source_frequency_note": "2026-12-09 确认：岛内只有一台构网电源时按等时（V/f）运行，稳态频率偏差记 0；\"droop_line\" 为原做法（按该台下垂线由 P − P0 得出）",
     "single_source_island": "no_limit_same_as_balancing_node",
     "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
     "tolerance_mw": 1e-06
@@ -2919,7 +4387,7 @@
    "sensitivity": {
     "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
     "cases": {
-     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；第 11、17、20 项的备选值 2026-12-09 确认（OLTC 目标 1.02、死区 ±0.01 / ±0.02；峰值耐受 63 / 100 kA，即 25 / 40 kA 档的 2.5 倍；电容器投切 3% / 2.5%，其中 3% 凭记忆对应 GB/T 12326-2008 更高电压等级的限值，条文未核对）；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
      "bess_current_multiple": {
       "assumption": "5",
       "method": "rescan",
@@ -2937,6 +4405,22 @@
          "converter_current_multiple_pu": {
           "bess": 2.0
          }
+        }
+       }
+      }
+     },
+     "capacitor_step_limit": {
+      "assumption": "20",
+      "method": "rejudge",
+      "variants": {
+       "2.5_percent": {
+        "set": {
+         "capacitor_step.max_abs_dv_pu": 0.025
+        }
+       },
+       "3_percent": {
+        "set": {
+         "capacitor_step.max_abs_dv_pu": 0.03
         }
        }
       }
@@ -2989,6 +4473,33 @@
        }
       }
      },
+     "oltc_deadband": {
+      "assumption": "11",
+      "method": "recompute",
+      "variants": {
+       "0.010_pu": {
+        "set": {
+         "tap_control.deadband_pu": 0.01
+        }
+       },
+       "0.020_pu": {
+        "set": {
+         "tap_control.deadband_pu": 0.02
+        }
+       }
+      }
+     },
+     "oltc_target": {
+      "assumption": "11",
+      "method": "recompute",
+      "variants": {
+       "1.02_pu": {
+        "set": {
+         "tap_control.target_vm_pu": 1.02
+        }
+       }
+      }
+     },
      "pcc_power_factor": {
       "assumption": "10",
       "method": "recompute",
@@ -3001,6 +4512,28 @@
        "0.98": {
         "set": {
          "pcc_power_factor_min.value": 0.98
+        }
+       }
+      }
+     },
+     "peak_withstand_current": {
+      "assumption": "17",
+      "method": "rejudge",
+      "variants": {
+       "100_ka": {
+        "set": {
+         "short_circuit.ip_max_ka": {
+          "10": 100.0,
+          "35": 100.0
+         }
+        }
+       },
+       "63_ka": {
+        "set": {
+         "short_circuit.ip_max_ka": {
+          "10": 63.0,
+          "35": 63.0
+         }
         }
        }
       }
@@ -3220,7 +4753,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.6-E6",
+   "version": "1.8",
    "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_buses": "station_buses",
@@ -3296,14 +4829,14 @@
   },
   "e3": {
    "files": {
-    "T1/cells.csv": "21da2752d640dcea16d7a62320212105265bce290da066065630688090127ca5",
-    "T1/matrix.csv": "9eb96347b2f7e9c454f64a0fbdcc5db5b32191bab699ea52b98bc00848d28a7c",
-    "T2/cells.csv": "8ff16baa6d86b625629dab28241982545f05324db71be9735644646ffb822419",
-    "T2/matrix.csv": "62c07da94023f8ab243bb37814c72820b2c004d60b2bbf7fe97ea722ba0f2918",
-    "T3/cells.csv": "10fa7b567b80acdc9a7da1dec40178710e928545f8a28573474f87a2d6879614",
-    "T3/matrix.csv": "0d437283a1ce9288e7cad90eb69cc01d8f8a4bd49999778c118baee14a72892b",
-    "T4/cells.csv": "60ab130b84ab9c47c44ea78d0939bc06890e2fcff64e64d768845a54af7f899a",
-    "T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f"
+    "T1/cells.csv": "8084d953279550f6f9e02460a38c518fbb89e059241d8fa6ccf11e1ea5f77cee",
+    "T1/matrix.csv": "c19799dbedcd2ffeb9a71873afe5a1385fa38f01adf25352ab09341a80a66d74",
+    "T2/cells.csv": "b39299d9c6954b7486aca199427885b74684a56e5fb7f10cab5231da6c554caf",
+    "T2/matrix.csv": "ff0da86b85c85876bf15b84652db4bfd5d6e8b69c418d4e38c0753c1cf5c81c3",
+    "T3/cells.csv": "3fad6fe24577434bf2fa0acb2d6a52f2ea8fbd230ccf7cc1a78db3228e74aa48",
+    "T3/matrix.csv": "48cd3748a53e2b38b79893bd66cb725a29f92b47fb9d10cc350b04b55a1b0e17",
+    "T4/cells.csv": "74b580211362399c622a6dd7233b2aea53bf92cf1577f62b6bfc7f79449c136f",
+    "T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706"
    }
   },
   "sections": {
@@ -3314,8 +4847,12 @@
   }
  },
  "robust": [
+  "capacitor_step_limit",
   "motor_start_power_factor",
+  "oltc_deadband",
   "pcc_power_factor",
+  "peak_withstand_current",
+  "pv_current_multiple",
   "tap_range",
   "voltage_35kv_normal"
  ],
@@ -3323,7 +4860,7 @@
  "sensitive": [
   "bess_current_multiple",
   "grid_short_circuit_power",
-  "pv_current_multiple",
+  "oltc_target",
   "rated_short_circuit_current"
  ],
  "study": "E5 sensitivity of the ranking and of the minimum cover to each assumption, one at a time",
