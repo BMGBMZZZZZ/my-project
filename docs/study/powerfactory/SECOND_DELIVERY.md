@@ -1,15 +1,15 @@
 # TR4 T4 · PowerFactory 2024 研究包｜第二次交付报告
 
-> 中间成果，Markdown。版本 v0.2.1（2026-12-09）。**本次更新**：第 0 节第 5 条、第 4.1 节末、第 4.3 节末、第 7 节，记录你对问题 2、3 的答复；其余未变。
+> 中间成果，Markdown。版本 v0.2.2（2026-12-09）。**本次更新**：第 0 节第 3、5 条，第 3 节，第 7 节问题 1，记录许可模块六项都有（`licence` 全部填 `true`）。v0.2.1 已更新第 4.1、4.3 节末与第 7 节（问题 2、3 的答复）。
 > **PowerFactory 侧的全部内容（脚本 `scripts/`、接口配置、建网说明、运行说明）未在 PowerFactory 中运行过**，只写未测。交接包、自检、对照工具在引擎和 pandapower 里运行并有单元测试。
 
 ## 0 结论先行
 
 1. 交接包已生成并通过五项自检（`docs/study/results/pf_handover/T4/`，31 个文件，`SELFCHECK.md`）。自检命令已进 CI。
 2. 研究包 0–7 共 8 个脚本已写完，**都未在 PowerFactory 中运行过**。所有不能确定的类名、属性名、命令名、选项值集中在 `scripts/pf_interface.json`，标“待我核对”的共 **142 项**（附录 A）。
-3. 许可模块清单仍是“【由我填写】”，`licence` 全为 `null`；脚本按“未填即没有”处理，8 个包在你填写前都只写出 `pkgN_SKIPPED.txt`。代码层面没有跳过任何包。
+3. 许可模块：2026-12-09 答复六项都有，`pf_interface.json` 的 `licence` 已全部填 `true`，8 个包都不跳过。
 4. 对照工具（第六部分）：包 0 对参考结果、包 2 对存活矩阵采用格子、包 4 对短路扫描、包 7 对电动机起动，只列两侧数值和算术差，不设容差、不下结论；已用假导出测试。
-5. 第 7 节的 3 个问题：问题 2（M22、M23 参考格子回退）、问题 3（补充事故）已于 2026-12-09 答复为保留；问题 1（许可模块清单）仍待你填写。
+5. 第 7 节的 3 个问题都已答复（2026-12-09）：许可六项都有；M22、M23 参考格子回退保留；补充事故保留。
 
 ## 1 交付清单
 
@@ -52,7 +52,7 @@ Scripting and Automation（Python）是全部包的前提；PowerFactory 2024 �
 
 ## 3 跳过的包
 
-代码层面一个都没跳过。运行时按 `licence` 判断：所需模块有一个不是 `true`，该包不连 PowerFactory，只写 `pkgN_SKIPPED.txt` 说明缺哪个模块。你目前没有填写许可清单，所以**按现状 8 个包都会跳过**。填写后无需改脚本。
+**没有跳过的包。** 2026-12-09 答复六个许可模块都有（Scripting and Automation、Contingency Analysis、Quasi-Dynamic Simulation、Protection Functions、Transmission Network Tools、Motor Starting Functions），`licence` 已全部填 `true`。许可判断保留在脚本里：某项改回 `false` 时，对应的包只写 `pkgN_SKIPPED.txt`，不连 PowerFactory。
 
 ## 4 交接包要点
 
@@ -116,7 +116,7 @@ Scripting and Automation（Python）是全部包的前提；PowerFactory 2024 �
 
 | # | 问题 | 状态 |
 | --- | --- | --- |
-| 1 | **许可模块清单**：请在 `pf_interface.json` 的 `licence` 里把有的模块填成 `true`。没有 Scripting and Automation，8 个包都跑不了，只能照建网说明手工做 | **待你填写** |
+| 1 | 许可模块清单 | 2026-12-09 答复：六项都有，`licence` 全部填 `true` |
 | 2 | T4-M22、M23 无事故时不通过，参考格子改取事故后裕度最小的通过格子（见 4.3） | 2026-12-09 答复：保留回退 |
 | 3 | 补充事故 16 个：框架外、只记录不判定、只在包 2 里跑 | 2026-12-09 答复：保留 |
 

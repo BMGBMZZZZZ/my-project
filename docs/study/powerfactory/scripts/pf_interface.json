@@ -2,13 +2,13 @@
  "_readme": "PowerFactory 2024 公共接口配置。凡类名、属性名、命令名、选项取值，均凭对 PowerFactory Python 接口的一般了解填写，未查阅 Scripting Reference / Technical Reference，未在 PowerFactory 中运行过，全部标“待我核对”。核对后把 status 改为“已核对”。脚本只读取 value。",
  "status": "未在 PowerFactory 中运行过",
  "licence": {
-  "_readme": "许可模块清单【由你填写】：true = 有，false = 没有。null（未填）按没有处理，对应的包不运行，只写出 pkgN_SKIPPED.txt。名称按 PowerFactory 2024 Product Specification。",
-  "scripting_and_automation": null,
-  "contingency_analysis": null,
-  "quasi_dynamic_simulation": null,
-  "protection_functions": null,
-  "transmission_network_tools": null,
-  "motor_starting": null
+  "_readme": "许可模块清单：true = 有，false = 没有（null 按没有处理，对应的包不运行，只写出 pkgN_SKIPPED.txt）。2026-12-09 你答复六项都有，全部填 true。名称按 PowerFactory 2024 Product Specification。",
+  "scripting_and_automation": true,
+  "contingency_analysis": true,
+  "quasi_dynamic_simulation": true,
+  "protection_functions": true,
+  "transmission_network_tools": true,
+  "motor_starting": true
  },
  "packages": {
   "pkg0": {
