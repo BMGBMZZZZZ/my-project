@@ -32,7 +32,7 @@ def test_git_commit_outside_a_checkout_is_none(tmp_path):
 def test_the_basis_names_the_framework_text_and_the_criteria_file(tmp_path, monkeypatch):
     """Version, hash and last commit of both. The criteria file is the packaged one; the framework text needs the repository."""
     found = provenance.basis()
-    assert found["criteria"]["path"] == "python/perunit_study/config/criteria.json" and found["criteria"]["version"] == config_module.load()["version"] == "1.6-E6"
+    assert found["criteria"]["path"] == "python/perunit_study/config/criteria.json" and found["criteria"]["version"] == config_module.load()["version"] == "1.6-R"
     assert found["criteria"]["sha256"] == provenance.sha256(config_module.DEFAULT_PATH)
     assert found["framework"]["path"] == "docs/study/FRAMEWORK.md" and isinstance(found["modified"], list)
     root = provenance.repository()
@@ -51,4 +51,4 @@ def test_the_basis_names_the_framework_text_and_the_criteria_file(tmp_path, monk
     monkeypatch.delenv("PERUNIT_STUDY_REPOSITORY")
     monkeypatch.setattr(provenance, "repository", lambda: None)
     nowhere = provenance.basis()
-    assert nowhere["framework"]["version"] is None and nowhere["repository_commit"] is None and nowhere["criteria"]["version"] == "1.6-E6"
+    assert nowhere["framework"]["version"] is None and nowhere["repository_commit"] is None and nowhere["criteria"]["version"] == "1.6-R"
