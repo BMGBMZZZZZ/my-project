@@ -1,0 +1,3 @@
+grid_id,pf_name,name,bus,pcc_bus,pcc_switch,vm_pu,va_degree,s_sc_max_mva,s_sc_min_mva,x_over_r_max,x_over_r_min,c_max,c_min,zero_sequence,assumed
+GRID_35_MINE,GRID_35_MINE,矿区负荷侧变电站35 kV外网等值,BUS_GRID_35_MINE,BUS_LOAD_35_I,SW_PCC_MINE_35,1,0,1016,711.2,10,10,1.1,1,open,全部参数: 初步研究假设值（parameter_status = assumed_for_preliminary_study，方案 C） | c_max 1.1、c_min 1.0: IEC 60909-0:2016 表 1（>1 kV） | zero_sequence open: 框架 7.4 第 7 条（上级为不接地系统，待电网侧核实）
+GRID_35_NEW,GRID_35_NEW,新能源站35 kV外网等值,BUS_GRID_35_NEW,BUS_NEW_35_I,SW_PCC_NEW_35,1,0,1016,711.2,10,10,1.1,1,open,全部参数: 初步研究假设值（parameter_status = assumed_for_preliminary_study，方案 C） | c_max 1.1、c_min 1.0: IEC 60909-0:2016 表 1（>1 kV） | zero_sequence open: 框架 7.4 第 7 条（上级为不接地系统，待电网侧核实）

@@ -1,4 +1,4 @@
-"""``python -m perunit_study e1|e2|e3|e4|sc-factor|e5|e6-droop|e6-margin``: run a stage and write its outputs."""
+"""``python -m perunit_study e1|e2|e3|e4|sc-factor|e5|e6-droop|e6-margin|r|cross-check|pf-handover|pf-selfcheck|pf-compare``: run a stage and write its outputs."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from . import config as config_module
 from . import crosscheck, e1, e2, e3, e4, e6, reuse, sc_factor, sensitivity
 from .inputs import TOPOLOGIES
 from .kernel import BACKENDS
+from .pf import cli as pf_cli
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -87,8 +88,12 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
     pr.add_argument("--out", type=Path, required=True, help="output directory")
     pr.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
+    pf_cli.add_parsers(sub)
     args = parser.parse_args(argv)
     cfg = config_module.load(args.config)
+
+    if args.stage.startswith("pf-"):
+        return pf_cli.run(args, cfg)
 
     if args.stage == "r":
         summary = reuse.run(args.e3, args.e4, args.e5, args.e5_work, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies)

@@ -1,0 +1,940 @@
+{
+ "_readme": "PowerFactory 2024 公共接口配置。凡类名、属性名、命令名、选项取值，均凭对 PowerFactory Python 接口的一般了解填写，未查阅 Scripting Reference / Technical Reference，未在 PowerFactory 中运行过，全部标“待我核对”。核对后把 status 改为“已核对”。脚本只读取 value。",
+ "status": "未在 PowerFactory 中运行过",
+ "licence": {
+  "_readme": "许可模块清单：true = 有，false = 没有（null 按没有处理，对应的包不运行，只写出 pkgN_SKIPPED.txt）。2026-12-09 你答复六项都有，全部填 true。名称按 PowerFactory 2024 Product Specification。",
+  "scripting_and_automation": true,
+  "contingency_analysis": true,
+  "quasi_dynamic_simulation": true,
+  "protection_functions": true,
+  "transmission_network_tools": true,
+  "motor_starting": true
+ },
+ "packages": {
+  "pkg0": {
+   "title": "模型核对：固定注入潮流",
+   "needs": [
+    "scripting_and_automation"
+   ]
+  },
+  "pkg1": {
+   "title": "运行方式",
+   "needs": [
+    "scripting_and_automation"
+   ]
+  },
+  "pkg2": {
+   "title": "带控制潮流 + 预想事故分析",
+   "needs": [
+    "scripting_and_automation",
+    "contingency_analysis"
+   ]
+  },
+  "pkg3": {
+   "title": "全年准动态仿真",
+   "needs": [
+    "scripting_and_automation",
+    "quasi_dynamic_simulation"
+   ]
+  },
+  "pkg4": {
+   "title": "三相与不对称短路",
+   "needs": [
+    "scripting_and_automation"
+   ]
+  },
+  "pkg5": {
+   "title": "保护动作校验",
+   "needs": [
+    "scripting_and_automation",
+    "protection_functions"
+   ]
+  },
+  "pkg6": {
+   "title": "静态电压稳定 PV 曲线",
+   "needs": [
+    "scripting_and_automation",
+    "transmission_network_tools"
+   ]
+  },
+  "pkg7": {
+   "title": "电动机起动",
+   "needs": [
+    "scripting_and_automation",
+    "motor_starting"
+   ]
+  }
+ },
+ "paths": {
+  "_readme": "【由你填写】交接包目录与导出目录（绝对路径）。",
+  "handover": "C:/TR4/pf_handover/T4",
+  "exports": "C:/TR4/pf_exports"
+ },
+ "project": {
+  "_readme": "【由你填写】手工建好的 PowerFactory 工程与算例名。",
+  "name": "TR4_T4",
+  "study_case": "TR4_T4_base",
+  "scenario_prefix": "T4_",
+  "contingency_folder": "T4_contingencies",
+  "characteristic_folder": "T4_hourly"
+ },
+ "connect": {
+  "mode": {
+   "value": "inside",
+   "status": "待我核对",
+   "note": "inside = 在 PowerFactory 内运行（powerfactory.GetApplication()）；engine = 外部 Python 以 Engine 模式（powerfactory.GetApplicationExt()）"
+  },
+  "module": {
+   "value": "powerfactory",
+   "status": "待我核对"
+  }
+ },
+ "classes": {
+  "bus": {
+   "value": "ElmTerm",
+   "status": "待我核对"
+  },
+  "line": {
+   "value": "ElmLne",
+   "status": "待我核对"
+  },
+  "transformer": {
+   "value": "ElmTr2",
+   "status": "待我核对"
+  },
+  "static_generator": {
+   "value": "ElmGenstat",
+   "status": "待我核对"
+  },
+  "synchronous_machine": {
+   "value": "ElmSym",
+   "status": "待我核对"
+  },
+  "external_grid": {
+   "value": "ElmXnet",
+   "status": "待我核对"
+  },
+  "load": {
+   "value": "ElmLod",
+   "status": "待我核对"
+  },
+  "motor": {
+   "value": "ElmAsm",
+   "status": "待我核对",
+   "note": "异步电动机；若按负荷建模则改为 ElmLod"
+  },
+  "shunt": {
+   "value": "ElmShnt",
+   "status": "待我核对"
+  },
+  "earthing_transformer": {
+   "value": "ElmZig",
+   "status": "待我核对",
+   "note": "Z 型接地变；也可能需用 ElmTr2 加中性点电阻或 ElmNec（官方 FAQ：NEC/NER 为无类型元件）"
+  },
+  "switch_bus_bus": {
+   "value": "ElmCoup",
+   "status": "待我核对"
+  },
+  "switch_cubicle": {
+   "value": "StaSwitch",
+   "status": "待我核对",
+   "note": "元件开关若建为间隔内开关"
+  },
+  "relay": {
+   "value": "ElmRelay",
+   "status": "待我核对"
+  },
+  "scenario": {
+   "value": "IntScenario",
+   "status": "待我核对"
+  },
+  "scenario_folder": {
+   "value": "IntFolder",
+   "status": "待我核对"
+  },
+  "time_characteristic": {
+   "value": "ChaTime",
+   "status": "待我核对"
+  },
+  "characteristic_file": {
+   "value": "ChaVecFile",
+   "status": "待我核对",
+   "note": "读外部 CSV 的特性；官方 FAQ 写的是 ChaTime 可读外部文件"
+  },
+  "contingency": {
+   "value": "ComOutage",
+   "status": "待我核对"
+  },
+  "event_outage": {
+   "value": "EvtOutage",
+   "status": "待我核对"
+  },
+  "event_switch": {
+   "value": "EvtSwitch",
+   "status": "待我核对"
+  },
+  "result": {
+   "value": "ElmRes",
+   "status": "待我核对"
+  }
+ },
+ "commands": {
+  "load_flow": {
+   "value": "ComLdf",
+   "status": "待我核对"
+  },
+  "short_circuit": {
+   "value": "ComShc",
+   "status": "待我核对"
+  },
+  "contingency_analysis": {
+   "value": "ComSimoutage",
+   "status": "待我核对"
+  },
+  "quasi_dynamic": {
+   "value": "ComStatsim",
+   "status": "待我核对"
+  },
+  "result_export": {
+   "value": "ComRes",
+   "status": "待我核对"
+  },
+  "pv_curves": {
+   "value": "ComPvcurve",
+   "status": "待我核对",
+   "note": "Transmission Network Tools 的 PV 曲线命令，类名把握低"
+  },
+  "motor_starting": {
+   "value": "ComMot",
+   "status": "待我核对",
+   "note": "Motor Starting Functions 的命令，类名把握低"
+  },
+  "protection_audit": {
+   "value": "ComProtaudit",
+   "status": "待我核对",
+   "note": "保护审核命令，类名把握低；做不到时脚本退回逐点短路 + 读继电器动作时间"
+  }
+ },
+ "attributes": {
+  "common": {
+   "out_of_service": {
+    "value": "outserv",
+    "status": "待我核对"
+   },
+   "name": {
+    "value": "loc_name",
+    "status": "待我核对"
+   }
+  },
+  "switch": {
+   "closed": {
+    "value": "on_off",
+    "status": "待我核对",
+    "note": "1 = 合"
+   }
+  },
+  "bus": {
+   "vm_pu": {
+    "value": "m:u",
+    "status": "待我核对"
+   },
+   "va_degree": {
+    "value": "m:phiu",
+    "status": "待我核对"
+   },
+   "u_kv": {
+    "value": "m:U",
+    "status": "待我核对",
+    "note": "线电压 kV"
+   },
+   "un_kv": {
+    "value": "uknom",
+    "status": "待我核对"
+   }
+  },
+  "line": {
+   "p_from_mw": {
+    "value": "m:P:bus1",
+    "status": "待我核对"
+   },
+   "q_from_mvar": {
+    "value": "m:Q:bus1",
+    "status": "待我核对"
+   },
+   "p_to_mw": {
+    "value": "m:P:bus2",
+    "status": "待我核对"
+   },
+   "q_to_mvar": {
+    "value": "m:Q:bus2",
+    "status": "待我核对"
+   },
+   "i_from_ka": {
+    "value": "m:I:bus1",
+    "status": "待我核对"
+   },
+   "i_to_ka": {
+    "value": "m:I:bus2",
+    "status": "待我核对"
+   },
+   "loading_percent": {
+    "value": "c:loading",
+    "status": "待我核对"
+   },
+   "loss_mw": {
+    "value": "c:Ploss",
+    "status": "待我核对",
+    "note": "单位可能为 kW，读后核对"
+   }
+  },
+  "transformer": {
+   "p_from_mw": {
+    "value": "m:P:bushv",
+    "status": "待我核对"
+   },
+   "q_from_mvar": {
+    "value": "m:Q:bushv",
+    "status": "待我核对"
+   },
+   "p_to_mw": {
+    "value": "m:P:buslv",
+    "status": "待我核对"
+   },
+   "q_to_mvar": {
+    "value": "m:Q:buslv",
+    "status": "待我核对"
+   },
+   "i_from_ka": {
+    "value": "m:I:bushv",
+    "status": "待我核对"
+   },
+   "i_to_ka": {
+    "value": "m:I:buslv",
+    "status": "待我核对"
+   },
+   "loading_percent": {
+    "value": "c:loading",
+    "status": "待我核对"
+   },
+   "loss_mw": {
+    "value": "c:Ploss",
+    "status": "待我核对",
+    "note": "单位可能为 kW"
+   },
+   "tap_pos": {
+    "value": "nntap",
+    "status": "待我核对"
+   },
+   "tap_auto": {
+    "value": "ntrcn",
+    "status": "待我核对",
+    "note": "自动调档开关"
+   }
+  },
+  "source": {
+   "p_set_mw": {
+    "value": "pgini",
+    "status": "待我核对"
+   },
+   "q_set_mvar": {
+    "value": "qgini",
+    "status": "待我核对"
+   },
+   "p_mw": {
+    "value": "m:P:bus1",
+    "status": "待我核对"
+   },
+   "q_mvar": {
+    "value": "m:Q:bus1",
+    "status": "待我核对"
+   },
+   "reference_machine": {
+    "value": "ip_ctrl",
+    "status": "待我核对",
+    "note": "1 = 参考机"
+   },
+   "control_mode": {
+    "value": "av_mode",
+    "status": "待我核对",
+    "note": "constq = 定 PQ，constv = 定电压"
+   },
+   "control_mode_pq": {
+    "value": "constq",
+    "status": "待我核对"
+   },
+   "control_mode_v": {
+    "value": "constv",
+    "status": "待我核对"
+   },
+   "v_setpoint_pu": {
+    "value": "usetp",
+    "status": "待我核对"
+   },
+   "angle_setpoint_degree": {
+    "value": "phiini",
+    "status": "待我核对"
+   },
+   "sn_mva": {
+    "value": "sgn",
+    "status": "待我核对"
+   }
+  },
+  "static_generator_sc": {
+   "model": {
+    "value": "iSCmode",
+    "status": "待我核对",
+    "note": "短路模型：电流源 / 电压源"
+   },
+   "k_factor": {
+    "value": "ikss_k",
+    "status": "待我核对",
+    "note": "限流倍数 k，把握低"
+   }
+  },
+  "external_grid": {
+   "bus_type": {
+    "value": "bustp",
+    "status": "待我核对"
+   },
+   "slack": {
+    "value": "SL",
+    "status": "待我核对"
+   },
+   "v_setpoint_pu": {
+    "value": "usetp",
+    "status": "待我核对"
+   },
+   "angle_degree": {
+    "value": "phiini",
+    "status": "待我核对"
+   },
+   "s_sc_max_mva": {
+    "value": "snss",
+    "status": "待我核对"
+   },
+   "s_sc_min_mva": {
+    "value": "snssmin",
+    "status": "待我核对"
+   },
+   "r_x_max": {
+    "value": "rntxn",
+    "status": "待我核对"
+   },
+   "r_x_min": {
+    "value": "rntxnmin",
+    "status": "待我核对"
+   },
+   "p_mw": {
+    "value": "m:P:bus1",
+    "status": "待我核对"
+   },
+   "q_mvar": {
+    "value": "m:Q:bus1",
+    "status": "待我核对"
+   }
+  },
+  "load": {
+   "p_mw": {
+    "value": "plini",
+    "status": "待我核对"
+   },
+   "q_mvar": {
+    "value": "qlini",
+    "status": "待我核对"
+   },
+   "scale": {
+    "value": "scale0",
+    "status": "待我核对"
+   }
+  },
+  "motor": {
+   "p_mw": {
+    "value": "pgini",
+    "status": "待我核对",
+    "note": "电动机按发电机惯例时为负值，按电动机惯例为正，待核对"
+   },
+   "q_mvar": {
+    "value": "qgini",
+    "status": "待我核对"
+   },
+   "p_meas_mw": {
+    "value": "m:P:bus1",
+    "status": "待我核对"
+   },
+   "q_meas_mvar": {
+    "value": "m:Q:bus1",
+    "status": "待我核对"
+   },
+   "i_start_ka": {
+    "value": "m:I:bus1",
+    "status": "待我核对",
+    "note": "起动电流"
+   }
+  },
+  "shunt": {
+   "steps": {
+    "value": "ncapa",
+    "status": "待我核对"
+   },
+   "max_steps": {
+    "value": "ncapx",
+    "status": "待我核对"
+   },
+   "q_mvar": {
+    "value": "m:Q:bus1",
+    "status": "待我核对"
+   },
+   "auto": {
+    "value": "iswitch",
+    "status": "待我核对",
+    "note": "自动投切"
+   }
+  },
+  "relay": {
+   "trip_time_s": {
+    "value": "c:ttrip",
+    "status": "待我核对"
+   },
+   "setting_group": {
+    "value": "pset",
+    "status": "待我核对",
+    "note": "定值组；也可能需通过 IntProtgroup 判断"
+   }
+  },
+  "result": {
+   "load": {
+    "value": "Load",
+    "status": "待我核对"
+   },
+   "rows": {
+    "value": "GetNumberOfRows",
+    "status": "待我核对"
+   },
+   "find_column": {
+    "value": "FindColumn",
+    "status": "待我核对"
+   },
+   "get_value": {
+    "value": "GetValue",
+    "status": "待我核对"
+   }
+  },
+  "event": {
+   "target": {
+    "value": "p_target",
+    "status": "待我核对",
+    "note": "事件作用的对象"
+   },
+   "switch_action": {
+    "value": "i_switch",
+    "status": "待我核对",
+    "note": "开关事件：1 = 合，0 = 分"
+   }
+  },
+  "characteristic": {
+   "file": {
+    "value": "f_name",
+    "status": "待我核对"
+   },
+   "column": {
+    "value": "icol",
+    "status": "待我核对"
+   },
+   "usage": {
+    "value": "usage",
+    "status": "待我核对"
+   },
+   "usage_absolute": {
+    "value": 2,
+    "status": "待我核对",
+    "note": "取绝对值"
+   },
+   "reference_class": {
+    "value": "ChaRef",
+    "status": "待我核对",
+    "note": "把特性挂到元件参数上的引用对象"
+   },
+   "reference_target": {
+    "value": "typ_id",
+    "status": "待我核对"
+   }
+  },
+  "command": {
+   "result_object": {
+    "value": "p_resvar",
+    "status": "待我核对",
+    "note": "命令的结果对象（准动态、PV 曲线）"
+   },
+   "contingencies": {
+    "value": "p_cont",
+    "status": "待我核对",
+    "note": "预想事故分析命令的事故集"
+   }
+  }
+ },
+ "options": {
+  "load_flow": {
+   "balanced": {
+    "value": {
+     "iopt_net": 0
+    },
+    "status": "待我核对"
+   },
+   "auto_tap_off": {
+    "value": {
+     "iopt_at": 0
+    },
+    "status": "待我核对"
+   },
+   "auto_tap_on": {
+    "value": {
+     "iopt_at": 1
+    },
+    "status": "待我核对"
+   },
+   "auto_shunt_off": {
+    "value": {
+     "iopt_asht": 0
+    },
+    "status": "待我核对"
+   },
+   "auto_shunt_on": {
+    "value": {
+     "iopt_asht": 1
+    },
+    "status": "待我核对"
+   },
+   "q_limits_off": {
+    "value": {
+     "iopt_lim": 0
+    },
+    "status": "待我核对"
+   },
+   "active_power_control_dispatch": {
+    "value": {
+     "iPST_at": 0
+    },
+    "status": "待我核对",
+    "note": "按设定出力，不做二次调频"
+   },
+   "active_power_control_secondary": {
+    "value": {
+     "iopt_apdist": 1
+    },
+    "status": "待我核对",
+    "note": "离网按二次调频、参与系数 ∝ Pn；对应框架 6.1 下垂 4% 统一时的分摊"
+   }
+  },
+  "short_circuit": {
+   "method_iec": {
+    "value": {
+     "iopt_mde": 1
+    },
+    "status": "待我核对"
+   },
+   "method_complete": {
+    "value": {
+     "iopt_mde": 3
+    },
+    "status": "待我核对"
+   },
+   "iec_edition_2016": {
+    "value": {
+     "iec_pub": 2
+    },
+    "status": "待我核对"
+   },
+   "kappa_method_c": {
+    "value": {
+     "ipeak_meth": 2
+    },
+    "status": "待我核对"
+   },
+   "case_max": {
+    "value": {
+     "iopt_cur": 0
+    },
+    "status": "待我核对"
+   },
+   "case_min": {
+    "value": {
+     "iopt_cur": 1
+    },
+    "status": "待我核对"
+   },
+   "fault_types": {
+    "value": {
+     "3psc": "3psc",
+     "2psc": "2psc",
+     "2pgf": "2pgf",
+     "spgf": "spgf"
+    },
+    "status": "待我核对",
+    "note": "iopt_shc 的取值"
+   },
+   "fault_type_attr": {
+    "value": "iopt_shc",
+    "status": "待我核对"
+   },
+   "location_attr": {
+    "value": "shcobj",
+    "status": "待我核对"
+   },
+   "result_ik_ka": {
+    "value": "m:Ikss",
+    "status": "待我核对"
+   },
+   "result_ip_ka": {
+    "value": "m:ip",
+    "status": "待我核对"
+   },
+   "result_3i0_ka": {
+    "value": "m:I0x3",
+    "status": "待我核对",
+    "note": "接地电流 3I0"
+   }
+  },
+  "quasi_dynamic": {
+   "start": {
+    "value": "startTime",
+    "status": "待我核对"
+   },
+   "end": {
+    "value": "endTime",
+    "status": "待我核对"
+   },
+   "step": {
+    "value": "stepSize",
+    "status": "待我核对"
+   },
+   "step_unit_hours": {
+    "value": "stepUnit",
+    "status": "待我核对"
+   }
+  },
+  "contingency": {
+   "multiple_time_phases": {
+    "value": {
+     "iopt_Linear": 0
+    },
+    "status": "待我核对"
+   },
+   "result_object": {
+    "value": "p_res",
+    "status": "待我核对"
+   }
+  },
+  "pv_curves": {
+   "scale_attr": {
+    "value": "iopt_scale",
+    "status": "待我核对"
+   },
+   "scale_all_loads": {
+    "value": 0,
+    "status": "待我核对",
+    "note": "全部负荷同倍数、恒功率因数"
+   },
+   "scale_variable": {
+    "value": "c:scale",
+    "status": "待我核对",
+    "note": "曲线的负荷倍数变量"
+   }
+  },
+  "motor_starting": {
+   "motor_attr": {
+    "value": "p_mot",
+    "status": "待我核对",
+    "note": "要起动的电动机"
+   }
+  }
+ },
+ "exports": {
+  "_readme": "包导出的 CSV：文件名与列名（第六部分对照工具按此读取，交接包清单 manifest.json 无此节）。UTF-8、逗号分隔、首行列名；数值单位按列名后缀。",
+  "pkg0_bus.csv": [
+   "cell_id",
+   "bus_id",
+   "vm_pu",
+   "va_degree",
+   "u_kv"
+  ],
+  "pkg0_branch.csv": [
+   "cell_id",
+   "branch_id",
+   "p_from_mw",
+   "q_from_mvar",
+   "p_to_mw",
+   "q_to_mvar",
+   "i_from_ka",
+   "i_to_ka",
+   "loading_percent",
+   "loss_mw"
+  ],
+  "pkg0_source.csv": [
+   "cell_id",
+   "source_id",
+   "p_mw",
+   "q_mvar"
+  ],
+  "pkg0_summary.csv": [
+   "cell_id",
+   "converged",
+   "loss_mw"
+  ],
+  "pkg1_scenarios.csv": [
+   "mode_id",
+   "scenario_name",
+   "switch_id",
+   "expected_closed",
+   "actual_closed"
+  ],
+  "pkg2_cases.csv": [
+   "section_id",
+   "mode_id",
+   "event_id",
+   "converged",
+   "loss_mw",
+   "grid_p_mw",
+   "grid_q_mvar"
+  ],
+  "pkg2_bus.csv": [
+   "section_id",
+   "mode_id",
+   "event_id",
+   "bus_id",
+   "vm_pu"
+  ],
+  "pkg2_branch.csv": [
+   "section_id",
+   "mode_id",
+   "event_id",
+   "branch_id",
+   "loading_percent"
+  ],
+  "pkg2_controls.csv": [
+   "section_id",
+   "mode_id",
+   "event_id",
+   "element_id",
+   "quantity",
+   "value"
+  ],
+  "pkg2_violations.csv": [
+   "section_id",
+   "mode_id",
+   "event_id",
+   "element_id",
+   "quantity",
+   "value",
+   "limit",
+   "as_reported_by"
+  ],
+  "pkg3_hourly_bus.csv": [
+   "hour",
+   "bus_id",
+   "vm_pu"
+  ],
+  "pkg3_hourly_branch.csv": [
+   "hour",
+   "branch_id",
+   "loading_percent"
+  ],
+  "pkg3_hourly_controls.csv": [
+   "hour",
+   "element_id",
+   "quantity",
+   "value"
+  ],
+  "pkg3_summary.csv": [
+   "item",
+   "element_id",
+   "value",
+   "unit"
+  ],
+  "pkg4_sc.csv": [
+   "mode_id",
+   "event_id",
+   "bus_id",
+   "fault_type",
+   "case",
+   "method",
+   "ik_ka",
+   "ip_ka",
+   "i3i0_ka",
+   "generator_choice"
+  ],
+  "pkg4_envelope.csv": [
+   "mode_id",
+   "event_id",
+   "bus_id",
+   "fault_type",
+   "case",
+   "method",
+   "ik_ka",
+   "ip_ka",
+   "i3i0_ka"
+  ],
+  "pkg5_trips.csv": [
+   "mode_id",
+   "fault_bus",
+   "fault_type",
+   "relay_id",
+   "setting_group",
+   "trip_time_s"
+  ],
+  "pkg5_matrix.csv": [
+   "setting_group",
+   "mode_id",
+   "faults",
+   "relay_trips",
+   "no_trip",
+   "max_trip_time_s"
+  ],
+  "pkg6_pv.csv": [
+   "mode_id",
+   "section_id",
+   "step",
+   "load_scale",
+   "bus_id",
+   "vm_pu"
+  ],
+  "pkg6_nose.csv": [
+   "mode_id",
+   "section_id",
+   "load_scale_max",
+   "critical_bus"
+  ],
+  "pkg7_motor.csv": [
+   "state_id",
+   "mode_id",
+   "motor_id",
+   "bus_id",
+   "vm_before_pu",
+   "vm_during_pu",
+   "i_start_ka"
+  ]
+ },
+ "folders": {
+  "_readme": "app.GetProjectFolder 的键与对象类（待我核对）",
+  "scenarios": {
+   "value": "scen",
+   "status": "待我核对"
+  },
+  "study_cases": {
+   "value": "study",
+   "status": "待我核对"
+  },
+  "characteristics": {
+   "value": "chars",
+   "status": "待我核对"
+  },
+  "folder_class": {
+   "value": "IntFolder",
+   "status": "待我核对"
+  },
+  "study_case_class": {
+   "value": "IntCase",
+   "status": "待我核对"
+  }
+ }
+}

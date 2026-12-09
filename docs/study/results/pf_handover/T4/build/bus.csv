@@ -1,0 +1,25 @@
+bus_id,pf_name,name,vn_kv,role,station,assumed
+BUS_BESS_A_LV,BUS_BESS_A_LV,储能系统箱变低压侧母线_A,0.69,converter_lv,新能源站,-
+BUS_BESS_B_LV,BUS_BESS_B_LV,储能系统箱变低压侧母线_B,0.69,converter_lv,新能源站,-
+BUS_BESS_C_LV,BUS_BESS_C_LV,储能系统箱变低压侧母线_C,0.69,converter_lv,新能源站,-
+BUS_BESS_D_LV,BUS_BESS_D_LV,储能系统箱变低压侧母线_D,0.69,converter_lv,新能源站,-
+BUS_BESS_A_HV,BUS_BESS_A_HV,储能系统箱变高压侧母线_A,35,collector_end,新能源站,-
+BUS_BESS_B_HV,BUS_BESS_B_HV,储能系统箱变高压侧母线_B,35,collector_end,新能源站,-
+BUS_BESS_C_HV,BUS_BESS_C_HV,储能系统箱变高压侧母线_C,35,collector_end,新能源站,-
+BUS_BESS_D_HV,BUS_BESS_D_HV,储能系统箱变高压侧母线_D,35,collector_end,新能源站,-
+BUS_PV_A_LV,BUS_PV_A_LV,光伏系统箱变低压侧母线_A,0.8,converter_lv,新能源站,-
+BUS_PV_B_LV,BUS_PV_B_LV,光伏系统箱变低压侧母线_B,0.8,converter_lv,新能源站,-
+BUS_PV_C_LV,BUS_PV_C_LV,光伏系统箱变低压侧母线_C,0.8,converter_lv,新能源站,-
+BUS_PV_D_LV,BUS_PV_D_LV,光伏系统箱变低压侧母线_D,0.8,converter_lv,新能源站,-
+BUS_PV_A_HV,BUS_PV_A_HV,光伏系统箱变高压侧母线_A,35,collector_end,新能源站,-
+BUS_PV_B_HV,BUS_PV_B_HV,光伏系统箱变高压侧母线_B,35,collector_end,新能源站,-
+BUS_PV_C_HV,BUS_PV_C_HV,光伏系统箱变高压侧母线_C,35,collector_end,新能源站,-
+BUS_PV_D_HV,BUS_PV_D_HV,光伏系统箱变高压侧母线_D,35,collector_end,新能源站,-
+BUS_NEW_35_I,BUS_NEW_35_I,新能源站35KVⅠ段,35,station_main,新能源站,-
+BUS_NEW_35_II,BUS_NEW_35_II,新能源站35KVⅡ段,35,station_main,新能源站,-
+BUS_LOAD_10_I,BUS_LOAD_10_I,负荷站10KVⅠ段,10,station_main,负荷站,-
+BUS_LOAD_10_II,BUS_LOAD_10_II,负荷站10KVⅡ段,10,station_main,负荷站,-
+BUS_LOAD_35_I,BUS_LOAD_35_I,负荷站35KVⅠ段,35,station_main,负荷站,-
+BUS_LOAD_35_II,BUS_LOAD_35_II,负荷站35KVⅡ段,35,station_main,负荷站,-
+BUS_GRID_35_MINE,BUS_GRID_35_MINE,矿区负荷侧变电站35 kV并网断路器电网侧,35,external_grid,外网等值,vn_kv: 外网等值母线由 cases v2 增加（方案 C）
+BUS_GRID_35_NEW,BUS_GRID_35_NEW,新能源站35 kV并网断路器电网侧,35,external_grid,外网等值,vn_kv: 外网等值母线由 cases v2 增加（方案 C）
