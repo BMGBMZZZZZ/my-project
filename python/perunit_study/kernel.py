@@ -26,8 +26,13 @@ class Kernel:
     for every case after that. A test holds the rewritten network against a freshly built one.
     """
 
-    def __init__(self, builder_path: str | Path, *, cache: bool = True, fast: bool = True) -> None:
+    def __init__(self, builder_path: str | Path, *, cache: bool = True, fast: bool = True, backend: str | None = None) -> None:
         os.environ.setdefault("NUMBA_DISABLE_JIT", "1")
+        # which program solves: perunit, or pandapower for a cross-check of the whole study (the same networks, the same calls).
+        # Read from the environment where it is not given, so that the worker processes of a run solve with the same one.
+        self.backend = backend or os.environ.get(BACKEND_VARIABLE, "perunit")
+        if self.backend not in BACKENDS:
+            raise ValueError(f"unknown backend {self.backend!r}; one of {BACKENDS}")
         self.builder_path = Path(builder_path)
         spec = importlib.util.spec_from_file_location("perunit_study_tr4_builder", self.builder_path)
         if spec is None or spec.loader is None:
@@ -103,6 +108,8 @@ class Kernel:
         left out, which took nearly all of the time. ``PERUNIT_STUDY_CHECK_TABLES=1``
         holds the kept arrays against a fresh conversion before every solve.
         """
+        if self.backend == "pandapower":
+            return _pandapower_power_flow(net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva, enforce_q_lims=enforce_q_lims)
         import perunit
         from perunit import _native, _network
 
@@ -152,9 +159,47 @@ class Kernel:
         Writes ``net.res_bus_sc``. Converters in the ``sgen`` table are
         current sources of ``k`` times their rated current.
         """
+        if self.backend == "pandapower":
+            import pandapower.shortcircuit
+
+            pandapower.shortcircuit.calc_sc(net, **options)
+            return
         import perunit
 
         perunit.calc_sc(net, **options)
+
+
+BACKENDS = ("perunit", "pandapower")
+BACKEND_VARIABLE = "PERUNIT_STUDY_BACKEND"
+
+
+def _pandapower_power_flow(net: Any, *, init: str, algorithm: str, max_iteration: int | str, tolerance_mva: float, enforce_q_lims: bool) -> bool:
+    """The same power flow by ``pandapower.runpp``; ``False`` if it finds no solution.
+
+    The options are those perunit is called with. Voltage-dependent loads
+    are read per load by perunit and averaged per bus by pandapower: the
+    same where a bus has one load, so a bus with several of which one is
+    voltage dependent is refused here. The two would differ by that
+    reading and not by the solve.
+    """
+    import pandapower
+    from pandapower.auxiliary import LoadflowNotConverged
+
+    for table in ("load", "sgen", "storage"):
+        frame = net[table]
+        columns = [c for c in frame.columns if c.startswith("const_")]
+        if not columns or not len(frame):
+            continue
+        dependent = frame[(frame[columns].fillna(0.0) != 0.0).any(axis=1)]
+        shared = frame[frame["bus"].isin(dependent["bus"])].groupby("bus").size()
+        if bool((shared > 1).any()):
+            raise ValueError(f"{table}: a bus with several injections of which one is voltage dependent is read differently by pandapower; no cross-check with it")
+    try:
+        pandapower.runpp(net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva, enforce_q_lims=enforce_q_lims, calculate_voltage_angles=True, numba=False)
+    except LoadflowNotConverged:
+        net["converged"] = False
+        return False
+    return bool(net.converged)
 
 
 BUILDER_KEYS = ("switches", "sources", "loads", "motors", "capacitors")
