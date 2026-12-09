@@ -1,0 +1,7 @@
+from,to,switches_that_differ,which,steps,sequence,states_between,transient_check
+T4-M19,T4-M24,3,SW_PCC_MINE_35;SW_TIE_LOAD_10;SW_ZIG_I,3,分 SW_PCC_MINE_35 → 合 SW_TIE_LOAD_10 → 合 SW_ZIG_I,接地过渡态（SW_ZIG_I 应合） | 接地过渡态（SW_ZIG_I 应合）,待校核
+T4-M19,T4-M20,2,SW_PCC_MINE_35;SW_PCC_NEW_35,2,分 SW_PCC_MINE_35 → 合 SW_PCC_NEW_35,接地过渡态（SW_ZIG_I 应合）,待校核
+T4-M24,T4-M19,3,SW_PCC_MINE_35;SW_TIE_LOAD_10;SW_ZIG_I,3,分 SW_TIE_LOAD_10 → 分 SW_ZIG_I → 合 SW_PCC_MINE_35,接地符合联锁 | 接地过渡态（SW_ZIG_I 应合）,待校核
+T4-M24,T4-M20,3,SW_PCC_NEW_35;SW_TIE_LOAD_10;SW_ZIG_I,3,分 SW_TIE_LOAD_10 → 分 SW_ZIG_I → 合 SW_PCC_NEW_35,接地符合联锁 | 接地过渡态（SW_ZIG_I 应合）,待校核
+T4-M20,T4-M19,2,SW_PCC_MINE_35;SW_PCC_NEW_35,2,分 SW_PCC_NEW_35 → 合 SW_PCC_MINE_35,接地过渡态（SW_ZIG_I 应合）,待校核
+T4-M20,T4-M24,3,SW_PCC_NEW_35;SW_TIE_LOAD_10;SW_ZIG_I,3,分 SW_PCC_NEW_35 → 合 SW_TIE_LOAD_10 → 合 SW_ZIG_I,接地过渡态（SW_ZIG_I 应合） | 接地过渡态（SW_ZIG_I 应合）,待校核
