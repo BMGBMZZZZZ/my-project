@@ -656,7 +656,7 @@
     "r2": {
       "top": 10,
       "levers": "sensitivity.cases",
-      "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的九项假设扰动（sensitivity.cases），不另拟"
+      "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的假设扰动（sensitivity.cases），不另拟"
     },
     "r3": {
       "min_ratio": 1.5,
