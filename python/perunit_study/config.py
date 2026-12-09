@@ -37,7 +37,7 @@ _REQUIRED = {
     "sensitivity": ("converter_contribution_factors", "cases"),
     "droop": ("enabled", "rated_frequency_hz", "droop_percent", "participants", "setpoint", "p_limits", "single_source_island", "single_source_frequency", "secondary_control", "curtailment", "network_frequency_dependence", "tolerance_mw", "max_iterations", "flag_abs_df_hz"),
     "voltage_stability": ("method", "load_growth", "sources", "controls", "max_factor", "resolution", "retry_init", "retry_max_iteration", "scope", "report_lowest"),
-    "cover": ("switch_count", "margin", "retained_source_capacity", "uninterrupted_load", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
+    "cover": ("switch_count", "margin", "retained_source_capacity", "uninterrupted_load", "weights", "switching_sequence", "island_mode_when_grid_available", "when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
 
 # What is implemented; any other value of these keys is refused.
@@ -70,6 +70,7 @@ _SUPPORTED = {
     ("cover", "margin"): {"mean_of_best_margin_per_covered_scenario"},
     ("cover", "switching_sequence"): {"open_before_close"},
     ("cover", "island_mode_when_grid_available"): {"allowed", "excluded"},
+    ("cover", "when_grid_available"): {"grid_connected_mode_where_one_passes", "any_passing_mode"},
     ("cover", "base_mode"): {"single", "per_grid_state"},
     ("cover", "bus_fault_class"): {"with_grid_only", "any_grid_state"},
     ("droop", "participants"): {"bess_in_service_and_running_generators"},

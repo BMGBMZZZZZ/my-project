@@ -114,7 +114,7 @@ def test_at_factor_one_the_matrix_is_the_one_of_e3(small):
         assert (out / "factor_1.000" / "e3" / "T1" / name).read_bytes() == (e3_out / "T1" / name).read_bytes(), name
     t1 = summary["by_factor"]["factor_1.000"]["topologies"]["T1"]
     assert (t1["cells"], t1["cells_passed"], t1["scenarios_covered"]) == (352, 260, 88)  # the numbers of test_e3
-    assert t1["cells_failing_short_circuit_only"] == 24 and t1["modes"] == ["T1-M01", "T1-M03"]
+    assert t1["cells_failing_short_circuit_only"] == 24 and t1["modes"] == ["T1-M01", "T1-M03", "T1-M02", "T1-M04", "T1-M05"]
 
 
 def test_judged_again_is_solved_again(small, cases_root, sections_root, tmp_path):

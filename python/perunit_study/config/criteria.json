@@ -1,6 +1,6 @@
 {
-  "version": "1.7",
-  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
+  "version": "1.8",
+  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
   "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_levels_kv": [
@@ -582,6 +582,8 @@
     "weights": "weight_h",
     "switching_sequence": "open_before_close",
     "island_mode_when_grid_available": "allowed",
+    "when_grid_available": "grid_connected_mode_where_one_passes",
+    "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法",
     "base_mode": "per_grid_state",
     "bus_fault_class": "with_grid_only",
     "criteria_table_order": "grid_connected_first",

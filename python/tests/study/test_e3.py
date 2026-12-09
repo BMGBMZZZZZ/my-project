@@ -272,6 +272,16 @@ def test_a_case_solved_once_for_its_scenarios_gives_the_same_files(small_e3, cas
     assert len({id(c) for c in controlled.cells.values()}) < len(controlled.cells)  # cells were shared
 
 
+def test_e3_solved_cell_by_cell_writes_the_same_files(small_e3, cases_root, sections_root, tmp_path):
+    """E3 solves a shared case once (2026-12-09); ``full`` is the check: every file byte for byte the same."""
+    out, _ = small_e3
+    e3.run(cases_root, sections_root, tmp_path, topologies=("T1",), sections=SMALL, full=True)
+    names = sorted(p.relative_to(out) for p in out.rglob("*") if p.is_file())
+    assert names == sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.is_file()) and len(names) >= 5
+    for name in names:
+        assert (tmp_path / name).read_bytes() == (out / name).read_bytes(), name
+
+
 @pytest.mark.parametrize("scope", ["island_modes", "grid_connected_modes", "normal_tier"])
 def test_a_part_of_the_matrix_put_into_the_stored_one_gives_the_same_file(small_e3, cases_root, sections_root, tmp_path, cfg_controls, scope):
     out, _ = small_e3

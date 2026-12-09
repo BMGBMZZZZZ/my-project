@@ -81,6 +81,42 @@ def cell_filter(topology: str, cases_root: str | Path, config: Mapping[str, Any]
     return lambda row, mode: pcc[mode] != "ISLAND" or row["availability"] in island
 
 
+def keep_grid_connected(topology: str, stored: Stored, cases_root: str | Path, config: Mapping[str, Any]) -> dict[str, int]:
+    """With a grid, a scenario a grid-connected mode passes is not left to an off-grid mode (``cover.when_grid_available``).
+
+    Framework v1.8, 8.1: where a grid is available and at least one
+    grid-connected mode passes, the off-grid modes do not count for that
+    scenario: their cells are taken out of ``stored``, as if those modes were
+    not allowed there. Where no grid-connected mode passes, the off-grid modes
+    stay. The cover, both indices and the criteria table then read the same
+    cells. Returns how many scenarios with a grid fall on either side.
+    """
+    counts = {"scenarios_with_grid": 0, "grid_connected_mode_passes": 0, "off_grid_modes_only": 0, "no_mode": 0}
+    if config["cover"]["when_grid_available"] == "any_passing_mode":
+        return counts
+    base = Path(cases_root) / TOPOLOGY_DIR / topology
+    network = NetworkModel(read_network(base / "network.json", config), config)
+    pcc = {m.id: m.pcc for m in read_modes(base / "modes.csv", network.pcc_switches)}
+    off_grid = [m for m in stored.modes if pcc[m] == "ISLAND"]
+    connected = [m for m in stored.modes if pcc[m] != "ISLAND"]
+    island = set(config["scenario"]["island_availability"])
+    for row in stored.rows:
+        if row["availability"] in island:
+            continue
+        s = row["scenario"]
+        counts["scenarios_with_grid"] += 1
+        if any(stored.passes.get((s, m)) for m in connected):
+            counts["grid_connected_mode_passes"] += 1
+            for m in off_grid:
+                for cells in (stored.passes, stored.margins, stored.binding):
+                    cells.pop((s, m), None)
+        elif any(stored.passes.get((s, m)) for m in off_grid):
+            counts["off_grid_modes_only"] += 1
+        else:
+            counts["no_mode"] += 1
+    return counts
+
+
 def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapping[str, float], config: Mapping[str, Any], dispatch: Mapping[str, Mapping[str, float]] | None = None) -> dict[str, Any]:
     """Cover, coverage by class, both indices and the inherent gaps of one topology."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
@@ -394,7 +430,8 @@ def run(
     weights = read_weights(Path(sections_root) / WEIGHTS_FILE)
     stored = {t: Stored(Path(e3_directory) / t / "matrix.csv", cell_filter(t, cases_root, config)) for t in topologies}
     dispatch = {s.id: s.dispatch_mw for s in read_sections(Path(sections_root) / SECTIONS_FILE)}
-    results = {t: analyse(t, stored[t], cases_root, weights, config, dispatch) for t in topologies}
+    with_grid = {t: keep_grid_connected(t, stored[t], cases_root, config) for t in topologies}
+    results = {t: {**analyse(t, stored[t], cases_root, weights, config, dispatch), "with_grid": with_grid[t]} for t in topologies}
     ranking = rank(results)
     best = ranking[0]["topology"]
     table = criteria_table(best, stored[best], results[best], cases_root, config)
