@@ -23,6 +23,7 @@ from .inputs import (
 from .kernel import Kernel
 from .matrix import Matrix
 from .model import NetworkModel
+from .topology import NO_EVENT
 from .topology import analyse as topology_after
 
 BUS_FAULT = "母线故障"
@@ -80,7 +81,7 @@ def cell_filter(topology: str, cases_root: str | Path, config: Mapping[str, Any]
     return lambda row, mode: pcc[mode] != "ISLAND" or row["availability"] in island
 
 
-def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapping[str, float], config: Mapping[str, Any]) -> dict[str, Any]:
+def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapping[str, float], config: Mapping[str, Any], dispatch: Mapping[str, Mapping[str, float]] | None = None) -> dict[str, Any]:
     """Cover, coverage by class, both indices and the inherent gaps of one topology."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
     network = NetworkModel(read_network(base / "network.json", config), config)
@@ -102,7 +103,9 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
     cover = minimum_cover(stored.scenarios, stored.modes, stored.passes, normal_rows=normal, distance=distance, margins=stored.margins, groups=groups)
     bases = dict(cover.bases) if groups else {WITH_GRID: cover.base, WITHOUT_GRID: cover.base}
     events = {e.id: e for e in read_events(base / "n1.csv")}
-    retained = retained_source_capacity(network, [modes[m] for m in cover.columns], events, [info[s] for s in stored.scenarios if s in cover.covered and s not in normal], stored.passes, config)
+    with_event = [info[s] for s in stored.scenarios if s in cover.covered and s not in normal]
+    retained = retained_source_capacity(network, [modes[m] for m in cover.columns], events, with_event, stored.passes, config)
+    supplied = None if dispatch is None else uninterrupted_load(network, [modes[m] for m in cover.columns], events, with_event, stored.passes, dispatch, config)
 
     classes: dict[str, dict[str, Any]] = {}
     exposure = 0.0
@@ -147,6 +150,7 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
         "switch_count": cover.switch_count,
         "margin": cover.margin,
         "retained_source_capacity": retained,
+        "uninterrupted_load": supplied,
         "scenarios": len(stored.scenarios),
         "scenarios_covered": len(cover.covered),
         "coverage": len(cover.covered) / len(stored.scenarios),
@@ -182,6 +186,48 @@ def retained_source_capacity(network: NetworkModel, cover_modes: Sequence[Any], 
     values = []
     for row in rows:
         here = [kept(m, row["event"]) for m in cover_modes if passes.get((row["scenario"], m.id))]
+        if here:
+            values.append(max(here))
+    return sum(values) / len(values) if values else None
+
+
+def uninterrupted_load(network: NetworkModel, cover_modes: Sequence[Any], events: Mapping[str, Any], rows: Sequence[Mapping[str, str]], passes: Mapping[tuple[str, str], bool], dispatch: Mapping[str, Mapping[str, float]], config: Mapping[str, Any]) -> float | None:
+    """How much of the load is supplied without a break through an event (``cover.uninterrupted_load``).
+
+    For a covered scenario with an event: the active power of the loads
+    and motors of the section whose bus has voltage after the event and
+    its automatic actions from a source that was there before it, as a
+    share of the active power of all of them, in the mode of the cover
+    that passes and keeps most. A load in an island that a generator
+    started by the event brings back is interrupted (the generator has
+    to start first), and so is a load left without voltage. A generator
+    the mode starts with everything in service is no break. The mean over
+    those scenarios.
+    """
+    demand = [e for e in network.of_kind("load", "motor")]
+    share: dict[tuple[str, str, str], float | None] = {}
+
+    def kept(mode: Any, row: Mapping[str, str]) -> float | None:
+        key = (mode.id, row["event"], row["section"])
+        if key not in share:
+            power = dispatch[row["section"]]
+            switches = network.initial_state(mode.switches, config=config).switches
+            before = set(topology_after(network, switches, power, NO_EVENT, config).started)
+            topo = topology_after(network, switches, power, events[row["event"]], config)
+            total = sum(-float(power.get(e.id, 0.0)) for e in demand)
+
+            def supplied(bus: str) -> bool:
+                island = topo.island_of(bus)
+                if island is None or not island.energized:
+                    return False
+                return not (island.reference[0] == "generator" and island.reference[1] in topo.started and island.reference[1] not in before)
+
+            share[key] = None if total <= 0.0 else sum(-float(power.get(e.id, 0.0)) for e in demand if supplied(e.bus)) / total
+        return share[key]
+
+    values = []
+    for row in rows:
+        here = [v for v in (kept(m, row) for m in cover_modes if passes.get((row["scenario"], m.id))) if v is not None]
         if here:
             values.append(max(here))
     return sum(values) / len(values) if values else None
