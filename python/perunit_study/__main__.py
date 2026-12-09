@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
         p.add_argument("--only-sections", nargs="+", default=None, help="section IDs, for a partial run")
         p.add_argument("--processes", type=int, default=1)
+        p.add_argument("--full", action="store_true", help="solve every cell on its own: no case solved once for the scenarios that share it (same files, for a check)")
     p4 = sub.add_parser("e4", help="minimum mode cover, ranking, criteria table, motor starting")
     p4.add_argument("--e3", type=Path, required=True, help="output directory of the e3 stage")
     p4.add_argument("--cases", type=Path, required=True, help="checkout of the cases repository")
@@ -151,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.stage == "e3":
-        summary = e3.run(args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes)
+        summary = e3.run(args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, full=args.full)
         for name, s in summary["topologies"].items():
             effect = s["control_effect"]
             print(f"{name}: {s['cells']} cells, {s['cells_passed']} pass; scenarios covered {effect['scenarios_covered_baseline']} without controls, "

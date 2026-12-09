@@ -1,3 +1,3 @@
 state,meaning,availability,order,mode,pcc,sections,of_sections
 G,并网,BOTH,首选,T4-M19,MINE,42,42
-I,离网,NONE,首选,T4-M24,ISLAND,42,42
+I,离网,NONE,首选,T4-M21,ISLAND,42,42

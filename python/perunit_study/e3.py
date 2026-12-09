@@ -316,15 +316,20 @@ def write_comparison(controlled: Matrix[Scenario, Mode], baseline: Matrix[Scenar
 
 def run(
     cases_root: str | Path, sections_root: str | Path, out: str | Path | None, *, config: Mapping[str, Any] | None = None,
-    topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1,
+    topologies: Sequence[str] = TOPOLOGIES, sections: Sequence[str] | None = None, processes: int = 1, full: bool = False,
 ) -> dict[str, Any]:
-    """Evaluate, write under ``out`` and return the summary."""
+    """Evaluate, write under ``out`` and return the summary.
+
+    A case that several scenarios share (an off-grid mode in the four grid
+    states) is solved once; ``full`` solves every cell on its own, for a
+    check: the files are byte for byte the same.
+    """
     config = config_module.load() if config is None else config
     if not config["controls"]["enabled"]:
         raise config_module.ConfigError("E3 is the run with controls: controls.enabled is false")
     results: dict[str, Any] = {}
     for topology in topologies:
-        controlled, baseline = evaluate(topology, cases_root, sections_root, config, sections=sections, processes=processes)
+        controlled, baseline = evaluate(topology, cases_root, sections_root, config, sections=sections, processes=processes, reuse=not full)
         scan_matrix, _ = short_circuit_scan(topology, cases_root, config)
         low = min_scan(topology, cases_root, config)
         steps = capacitor_steps(controlled)

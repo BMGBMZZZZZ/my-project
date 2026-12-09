@@ -196,6 +196,9 @@ def droop_record(result: Any, dispatch_mw: Mapping[str, float], config: Mapping[
         "droop_p_mw": ";".join(",".join(f"{u}={d['p_mw'][u]:.6f}" for u in d["units"]) for d in solved),
         "droop_p0_mw": ";".join(",".join(f"{u}={d['p0_mw'][u]:.6f}" for u in d["units"]) for d in solved),
         "droop_at_limit": ";".join(",".join(d["at_limit"]) for d in solved),
+        # photovoltaic plants turned down because every source on droop was at its lower limit (droop.curtailment)
+        "droop_curtailed_mw": ";".join(",".join(f"{k}={v:.6f}" for k, v in sorted(d["curtailed_mw"].items())) for d in solved),
+        "droop_curtailed_total_mw": sum(v for d in solved for v in d["curtailed_mw"].values()),
         "droop_balance_mw": balance,
         DROOP_EXACT: exact,
     }
@@ -348,8 +351,8 @@ def write_merged(stored_matrix: str | Path, matrix: Matrix[Scenario, Mode], path
     """A stored ``matrix.csv`` with the cells ``matrix`` has put in their place, in the same layout.
 
     ``matrix`` is one of the same scenarios and modes of which only a part
-    was solved (``scope`` of :func:`build_matrix`); a cell it does not have
-    keeps the text of the stored matrix.
+    was solved (``scope`` of :func:`build_matrix`), or of a part of the
+    sections; a cell it does not have keeps the text of the stored matrix.
     """
     modes = {m.id: m for m in matrix.columns}
     rows = {s.id: s for s in matrix.rows}
@@ -362,7 +365,7 @@ def write_merged(stored_matrix: str | Path, matrix: Matrix[Scenario, Mode], path
         for line in reader:
             texts = []
             for name, text in zip(names, line[6:]):
-                cell = matrix.cell(rows[line[0]], modes[name]) if text and name in modes else None
+                cell = matrix.cell(rows[line[0]], modes[name]) if text and name in modes and line[0] in rows else None
                 texts.append(text if cell is None else cell_text(cell))
             out.writerow([*line[:5], int(any(t.startswith("P") for t in texts)), *texts])
 

@@ -1,5 +1,5 @@
-rank,topology,coverage_bus_fault,coverage_other,mode_count,switch_count,retained_source_capacity,margin,weighted_exposure_h,separated_from_previous_by
-1,T4,1.000000,0.998168,3,4,0.900029,0.027629,0.000000,
-2,T3,1.000000,0.998168,3,4,0.824875,0.029075,0.000000,事故后保留电源容量
-3,T2,0.984127,0.994505,4,8,0.899067,0.030362,0.000000,母线故障类覆盖率
-4,T1,0.928571,0.981685,3,4,0.817024,0.031643,19536.000000,母线故障类覆盖率
+rank,topology,coverage_bus_fault,coverage_other,uninterrupted_load,mode_count,switch_count,retained_source_capacity,margin,weighted_exposure_h,separated_from_previous_by
+1,T4,1.000000,1.000000,0.838452,5,7,0.900000,0.020417,0.000000,
+2,T3,1.000000,1.000000,0.739642,5,7,0.824935,0.021831,0.000000,不间断供电负荷比例
+3,T2,1.000000,1.000000,0.677679,5,7,0.900000,0.024073,0.000000,不间断供电负荷比例
+4,T1,1.000000,1.000000,0.578869,5,7,0.824935,0.025487,0.000000,不间断供电负荷比例

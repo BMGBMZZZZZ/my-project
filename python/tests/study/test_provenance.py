@@ -32,12 +32,12 @@ def test_git_commit_outside_a_checkout_is_none(tmp_path):
 def test_the_basis_names_the_framework_text_and_the_criteria_file(tmp_path, monkeypatch):
     """Version, hash and last commit of both. The criteria file is the packaged one; the framework text needs the repository."""
     found = provenance.basis()
-    assert found["criteria"]["path"] == "python/perunit_study/config/criteria.json" and found["criteria"]["version"] == config_module.load()["version"] == "1.6-R"
+    assert found["criteria"]["path"] == "python/perunit_study/config/criteria.json" and found["criteria"]["version"] == config_module.load()["version"] == "1.8"
     assert found["criteria"]["sha256"] == provenance.sha256(config_module.DEFAULT_PATH)
     assert found["framework"]["path"] == "docs/study/FRAMEWORK.md" and isinstance(found["modified"], list)
     root = provenance.repository()
     if root is not None:  # the tests run from a checkout: the framework text is found, whether the package is a wheel or not
-        assert found["framework"]["version"] == "v1.6" and found["framework"]["sha256"] == provenance.sha256(root / provenance.FRAMEWORK)
+        assert found["framework"]["version"] == "v1.8" and found["framework"]["sha256"] == provenance.sha256(root / provenance.FRAMEWORK)
         assert found["repository_commit"] and found["framework"]["commit"]
     # a made-up checkout that is not a git repository: the framework text is read, the commits are not known
     (tmp_path / "docs" / "study").mkdir(parents=True)
@@ -51,4 +51,4 @@ def test_the_basis_names_the_framework_text_and_the_criteria_file(tmp_path, monk
     monkeypatch.delenv("PERUNIT_STUDY_REPOSITORY")
     monkeypatch.setattr(provenance, "repository", lambda: None)
     nowhere = provenance.basis()
-    assert nowhere["framework"]["version"] is None and nowhere["repository_commit"] is None and nowhere["criteria"]["version"] == "1.6-R"
+    assert nowhere["framework"]["version"] is None and nowhere["repository_commit"] is None and nowhere["criteria"]["version"] == "1.8"

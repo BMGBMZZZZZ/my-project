@@ -621,7 +621,7 @@ def run(
         found = levers(e3_directory, Path(e5_work), _rows(sensitivity), topologies)
         _write(out / "r2_levers.csv", found)
         used.append(sensitivity)
-        lever_note = "改动清单取 sensitivity.cases（E5 的九项假设扰动，2026-12-09 确认复用）"
+        lever_note = "改动清单取 sensitivity.cases（E5 的假设扰动，2026-12-09 确认复用）"
         summary["r2"]["levers"] = found
         summary["r2"]["lever_matrices"] = provenance.hash_files(e5_work, sorted(Path(e5_work).glob("*/*/*/matrix.csv")))
     summary["r2"]["levers_note"] = lever_note

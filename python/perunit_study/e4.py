@@ -17,12 +17,13 @@ from . import config as config_module
 from . import motor, provenance
 from .cover import Cover, greedy_assignment, minimum_cover
 from .inputs import (
-    START_SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, WEIGHTS_FILE, Mode, Scenario, dispatch_matches,
-    read_availability, read_events, read_json, read_modes, read_network, read_start_sections, read_weights,
+    SECTIONS_FILE, START_SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, WEIGHTS_FILE, Mode, Scenario, dispatch_matches,
+    read_availability, read_events, read_json, read_modes, read_network, read_sections, read_start_sections, read_weights,
 )
 from .kernel import Kernel
 from .matrix import Matrix
 from .model import NetworkModel
+from .topology import NO_EVENT
 from .topology import analyse as topology_after
 
 BUS_FAULT = "母线故障"
@@ -80,7 +81,43 @@ def cell_filter(topology: str, cases_root: str | Path, config: Mapping[str, Any]
     return lambda row, mode: pcc[mode] != "ISLAND" or row["availability"] in island
 
 
-def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapping[str, float], config: Mapping[str, Any]) -> dict[str, Any]:
+def keep_grid_connected(topology: str, stored: Stored, cases_root: str | Path, config: Mapping[str, Any]) -> dict[str, int]:
+    """With a grid, a scenario a grid-connected mode passes is not left to an off-grid mode (``cover.when_grid_available``).
+
+    Framework v1.8, 8.1: where a grid is available and at least one
+    grid-connected mode passes, the off-grid modes do not count for that
+    scenario: their cells are taken out of ``stored``, as if those modes were
+    not allowed there. Where no grid-connected mode passes, the off-grid modes
+    stay. The cover, both indices and the criteria table then read the same
+    cells. Returns how many scenarios with a grid fall on either side.
+    """
+    counts = {"scenarios_with_grid": 0, "grid_connected_mode_passes": 0, "off_grid_modes_only": 0, "no_mode": 0}
+    if config["cover"]["when_grid_available"] == "any_passing_mode":
+        return counts
+    base = Path(cases_root) / TOPOLOGY_DIR / topology
+    network = NetworkModel(read_network(base / "network.json", config), config)
+    pcc = {m.id: m.pcc for m in read_modes(base / "modes.csv", network.pcc_switches)}
+    off_grid = [m for m in stored.modes if pcc[m] == "ISLAND"]
+    connected = [m for m in stored.modes if pcc[m] != "ISLAND"]
+    island = set(config["scenario"]["island_availability"])
+    for row in stored.rows:
+        if row["availability"] in island:
+            continue
+        s = row["scenario"]
+        counts["scenarios_with_grid"] += 1
+        if any(stored.passes.get((s, m)) for m in connected):
+            counts["grid_connected_mode_passes"] += 1
+            for m in off_grid:
+                for cells in (stored.passes, stored.margins, stored.binding):
+                    cells.pop((s, m), None)
+        elif any(stored.passes.get((s, m)) for m in off_grid):
+            counts["off_grid_modes_only"] += 1
+        else:
+            counts["no_mode"] += 1
+    return counts
+
+
+def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapping[str, float], config: Mapping[str, Any], dispatch: Mapping[str, Mapping[str, float]] | None = None) -> dict[str, Any]:
     """Cover, coverage by class, both indices and the inherent gaps of one topology."""
     base = Path(cases_root) / TOPOLOGY_DIR / topology
     network = NetworkModel(read_network(base / "network.json", config), config)
@@ -102,7 +139,9 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
     cover = minimum_cover(stored.scenarios, stored.modes, stored.passes, normal_rows=normal, distance=distance, margins=stored.margins, groups=groups)
     bases = dict(cover.bases) if groups else {WITH_GRID: cover.base, WITHOUT_GRID: cover.base}
     events = {e.id: e for e in read_events(base / "n1.csv")}
-    retained = retained_source_capacity(network, [modes[m] for m in cover.columns], events, [info[s] for s in stored.scenarios if s in cover.covered and s not in normal], stored.passes, config)
+    with_event = [info[s] for s in stored.scenarios if s in cover.covered and s not in normal]
+    retained = retained_source_capacity(network, [modes[m] for m in cover.columns], events, with_event, stored.passes, config)
+    supplied = None if dispatch is None else uninterrupted_load(network, [modes[m] for m in cover.columns], events, with_event, stored.passes, dispatch, config)
 
     classes: dict[str, dict[str, Any]] = {}
     exposure = 0.0
@@ -147,6 +186,7 @@ def analyse(topology: str, stored: Stored, cases_root: str | Path, weights: Mapp
         "switch_count": cover.switch_count,
         "margin": cover.margin,
         "retained_source_capacity": retained,
+        "uninterrupted_load": supplied,
         "scenarios": len(stored.scenarios),
         "scenarios_covered": len(cover.covered),
         "coverage": len(cover.covered) / len(stored.scenarios),
@@ -187,19 +227,67 @@ def retained_source_capacity(network: NetworkModel, cover_modes: Sequence[Any], 
     return sum(values) / len(values) if values else None
 
 
-LEVELS = ("母线故障类覆盖率", "其余场景覆盖率", "方式数", "切换开关数", "事故后保留电源容量", "裕度", "名称")
+def uninterrupted_load(network: NetworkModel, cover_modes: Sequence[Any], events: Mapping[str, Any], rows: Sequence[Mapping[str, str]], passes: Mapping[tuple[str, str], bool], dispatch: Mapping[str, Mapping[str, float]], config: Mapping[str, Any]) -> float | None:
+    """How much of the load is supplied without a break through an event (``cover.uninterrupted_load``).
+
+    For a covered scenario with an event: the active power of the loads
+    and motors of the section whose bus has voltage after the event and
+    its automatic actions from a source that was there before it, as a
+    share of the active power of all of them, in the mode of the cover
+    that passes and keeps most. A load in an island that a generator
+    started by the event brings back is interrupted (the generator has
+    to start first), and so is a load left without voltage. A generator
+    the mode starts with everything in service is no break. The mean over
+    those scenarios.
+    """
+    demand = [e for e in network.of_kind(*config["cover"]["uninterrupted_load"]["kinds"])]
+    share: dict[tuple[str, str, str], float | None] = {}
+
+    def kept(mode: Any, row: Mapping[str, str]) -> float | None:
+        key = (mode.id, row["event"], row["section"])
+        if key not in share:
+            power = dispatch[row["section"]]
+            switches = network.initial_state(mode.switches, config=config).switches
+            before = set(topology_after(network, switches, power, NO_EVENT, config).started)
+            topo = topology_after(network, switches, power, events[row["event"]], config)
+            total = sum(-float(power.get(e.id, 0.0)) for e in demand)
+
+            def supplied(bus: str) -> bool:
+                island = topo.island_of(bus)
+                if island is None or not island.energized:
+                    return False
+                return not (island.reference[0] == "generator" and island.reference[1] in topo.started and island.reference[1] not in before)
+
+            share[key] = None if total <= 0.0 else sum(-float(power.get(e.id, 0.0)) for e in demand if supplied(e.bus)) / total
+        return share[key]
+
+    values = []
+    for row in rows:
+        here = [v for v in (kept(m, row) for m in cover_modes if passes.get((row["scenario"], m.id))) if v is not None]
+        if here:
+            values.append(max(here))
+    return sum(values) / len(values) if values else None
+
+
+LEVELS = ("母线故障类覆盖率", "其余场景覆盖率", "不间断供电负荷比例", "方式数", "切换开关数", "事故后保留电源容量", "裕度", "名称")
 
 
 def rank(results: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The order of README v1.6, section 6, by equal-weight coverage, with the retained source capacity before the margin (decided 2026-12-08)."""
+    """The order of the framework, section 8.2, by equal-weight coverage: seven levels.
+
+    The retained source capacity stands before the margin (decided
+    2026-12-08) and the share of the load supplied without a break after
+    the coverage (decided 2026-12-09). A result without that share (no
+    section data given to :func:`analyse`) ties on its level.
+    """
     def high(value: float | None) -> float:
         return -(value if value is not None else float("-inf"))
 
     def key(name: str) -> tuple:
         r = results[name]
         # compared to six decimals: the share is a ratio of sums of ratings, the same network must give the same number
-        kept = r.get("retained_source_capacity")
-        return (-r["coverage_bus_fault"], -r["coverage_other"], r["mode_count"], r["switch_count"], high(None if kept is None else round(kept, 6)), high(r["margin"]), name)
+        kept, supplied = r.get("retained_source_capacity"), r.get("uninterrupted_load")
+        return (-r["coverage_bus_fault"], -r["coverage_other"], high(None if supplied is None else round(supplied, 6)), r["mode_count"], r["switch_count"], high(None if kept is None else round(kept, 6)), high(r["margin"]), name)
 
     ordered = sorted(results, key=key)
     out = []
@@ -211,6 +299,7 @@ def rank(results: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
             level = next(i for i, (a, b) in enumerate(zip(previous, key(name))) if a != b)
             decided = LEVELS[level]
         out.append({"rank": position, "topology": name, "coverage_bus_fault": r["coverage_bus_fault"], "coverage_other": r["coverage_other"],
+                    "uninterrupted_load": r.get("uninterrupted_load"),
                     "mode_count": r["mode_count"], "switch_count": r["switch_count"], "retained_source_capacity": r.get("retained_source_capacity"), "margin": r["margin"],
                     "weighted_exposure_h": r["weighted_exposure_h"], "separated_from_previous_by": decided})
     return out
@@ -340,7 +429,9 @@ def run(
     config = config_module.load() if config is None else config
     weights = read_weights(Path(sections_root) / WEIGHTS_FILE)
     stored = {t: Stored(Path(e3_directory) / t / "matrix.csv", cell_filter(t, cases_root, config)) for t in topologies}
-    results = {t: analyse(t, stored[t], cases_root, weights, config) for t in topologies}
+    dispatch = {s.id: s.dispatch_mw for s in read_sections(Path(sections_root) / SECTIONS_FILE)}
+    with_grid = {t: keep_grid_connected(t, stored[t], cases_root, config) for t in topologies}
+    results = {t: {**analyse(t, stored[t], cases_root, weights, config, dispatch), "with_grid": with_grid[t]} for t in topologies}
     ranking = rank(results)
     best = ranking[0]["topology"]
     table = criteria_table(best, stored[best], results[best], cases_root, config)
@@ -354,6 +445,8 @@ def run(
     summary = {
         "study": "E4 minimum mode cover, ranking, criteria table, motor starting",
         "ranking": ranking,
+        # the order of the six levels before 2026-12-09, for the record: the same results without the share of the load supplied without a break
+        "ranking_without_uninterrupted_load": rank({t: {**r, "uninterrupted_load": None} for t, r in results.items()}),
         "best_topology": best,
         "topologies": {t: {**{k: v for k, v in results[t].items() if k != "uncovered"}, "uncovered_scenarios": len(results[t]["uncovered"]),
                            **({"motor_start": motors[t][1]} if t in motors else {})} for t in topologies},

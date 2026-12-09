@@ -188,14 +188,17 @@ def _capacitors_grid(network, state, result, out, run, config, log):
     exchange = _exchange
 
     def by_voltage(ids, r, lowest_first):
-        return sorted(ids, key=lambda c: (r.bus_vm_pu[network.equipment[c].bus] * (1 if lowest_first else -1), c))
+        # voltages the same to nine decimals are the same: the name decides, not the last bits of the solver
+        return sorted(ids, key=lambda c: (round(r.bus_vm_pu[network.equipment[c].bus], 9) * (1 if lowest_first else -1), c))
 
     allow_reverse = bool(config["pcc_power_factor_min"]["allow_reverse_reactive_power"])
+    # the tolerance of the criterion: within it of the limit, or of no exchange, no step is wanted
+    tolerance = float(config["pcc_power_factor_min"]["tolerance_mvar"])
     for _ in range(2 * len(result.capacitors_available) + 1):
         p, q = exchange(result)
         on = [c for c in result.capacitors_available if state.capacitors.get(c)]
         off = [c for c in result.capacitors_available if not state.capacitors.get(c)]
-        if q < 0.0 and on and not allow_reverse:
+        if q < -tolerance and on and not allow_reverse:
             trial = _with_capacitors(state, {by_voltage(on, result, False)[0]: False})  # highest voltage first out
             r, o = run(trial)
             if not r.converged:
@@ -203,10 +206,10 @@ def _capacitors_grid(network, state, result, out, run, config, log):
             state, result, out = trial, r, o
             log.capacitor_changes += 1
             continue
-        if q > pcc_reactive_limit(p, config) and off:
+        if q > pcc_reactive_limit(p, config) + tolerance and off:
             trial = _with_capacitors(state, {by_voltage(off, result, True)[0]: True})  # lowest voltage first in
             r, o = run(trial)
-            if not r.converged or (exchange(r)[1] < 0.0 and not allow_reverse):
+            if not r.converged or (exchange(r)[1] < -tolerance and not allow_reverse):
                 break  # the step would send reactive power back: it is not taken
             state, result, out = trial, r, o
             log.capacitor_changes += 1

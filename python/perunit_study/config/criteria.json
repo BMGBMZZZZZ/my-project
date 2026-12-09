@@ -1,6 +1,6 @@
 {
-  "version": "1.6-R",
-  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。1.6-R 在 1.6-E6 之上只增加 reuse 一节（R1–R5，结果再利用）；E1–E6 的取值和结果不受影响。",
+  "version": "1.8",
+  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。reuse 一节（R1–R5，结果再利用）只读 E3–E5 的结果，不影响 E1–E6 的取值和结果。",
   "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_levels_kv": [
@@ -275,7 +275,7 @@
       0.7
     ],
     "cases": {
-      "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+      "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；第 11、17、20 项的备选值 2026-12-09 确认（OLTC 目标 1.02、死区 ±0.01 / ±0.02；峰值耐受 63 / 100 kA，即 25 / 40 kA 档的 2.5 倍；电容器投切 3% / 2.5%，其中 3% 凭记忆对应 GB/T 12326-2008 更高电压等级的限值，条文未核对）；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
       "grid_short_circuit_power": {
         "assumption": "1",
         "method": "rescan",
@@ -417,6 +417,71 @@
           }
         }
       },
+      "oltc_target": {
+        "assumption": "11",
+        "method": "recompute",
+        "variants": {
+          "1.02_pu": {
+            "set": {
+              "tap_control.target_vm_pu": 1.02
+            }
+          }
+        }
+      },
+      "oltc_deadband": {
+        "assumption": "11",
+        "method": "recompute",
+        "variants": {
+          "0.010_pu": {
+            "set": {
+              "tap_control.deadband_pu": 0.01
+            }
+          },
+          "0.020_pu": {
+            "set": {
+              "tap_control.deadband_pu": 0.02
+            }
+          }
+        }
+      },
+      "peak_withstand_current": {
+        "assumption": "17",
+        "method": "rejudge",
+        "variants": {
+          "63_ka": {
+            "set": {
+              "short_circuit.ip_max_ka": {
+                "35": 63.0,
+                "10": 63.0
+              }
+            }
+          },
+          "100_ka": {
+            "set": {
+              "short_circuit.ip_max_ka": {
+                "35": 100.0,
+                "10": 100.0
+              }
+            }
+          }
+        }
+      },
+      "capacitor_step_limit": {
+        "assumption": "20",
+        "method": "rejudge",
+        "variants": {
+          "3_percent": {
+            "set": {
+              "capacitor_step.max_abs_dv_pu": 0.03
+            }
+          },
+          "2.5_percent": {
+            "set": {
+              "capacitor_step.max_abs_dv_pu": 0.025
+            }
+          }
+        }
+      },
       "droop": {
         "assumption": "27",
         "method": "droop",
@@ -501,17 +566,32 @@
       "per_scenario": "best_of_passing_cover_modes",
       "aggregate": "mean"
     },
+    "uninterrupted_load": {
+      "basis": "2026-12-09 确认新增的一级排序指标，排在两级覆盖率之后、方式数之前（共七级）。起因：正式矩阵计入限光伏后四套拓扑的覆盖率、方式数、开关数全部相同，原六级里没有负荷侧的指标，负荷站 35 kV 母线分段的作用看不到。不加这一级时的排序在 E4 报告里并列给出",
+      "kinds": [
+        "load",
+        "motor"
+      ],
+      "quantity": "active_power_of_the_section_supplied_without_a_break_over_all",
+      "interrupted": "island_brought_back_by_a_generator_started_by_the_event_or_dead",
+      "scenarios": "covered_with_an_event",
+      "per_scenario": "best_of_passing_cover_modes",
+      "aggregate": "mean",
+      "note": "方式集合仍按方式数最少选，不为连续性另选方式：集合里没有 10 kV 母联合位的方式时，主变停运或 10 kV 母线故障有一半负荷要等柴发起动，四套拓扑相同，指标的绝对值因此偏低，只用于拓扑之间比较"
+    },
     "weights": "weight_h",
     "switching_sequence": "open_before_close",
     "island_mode_when_grid_available": "allowed",
+    "when_grid_available": "grid_connected_mode_where_one_passes",
+    "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法",
     "base_mode": "per_grid_state",
     "bus_fault_class": "with_grid_only",
     "criteria_table_order": "grid_connected_first",
     "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变"
   },
   "droop": {
-    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
-    "enabled": false,
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
+    "enabled": true,
     "rated_frequency_hz": 50.0,
     "droop_percent": {
       "default": 4.0,
@@ -527,6 +607,18 @@
     },
     "p_limits_note": "network.json 没有有功限值字段：储能取 ±Sn（充放对称），下垂基准 Pn = Sn；柴发取 0 至 Sn·cosφ，Pn = Sn·cosφ。到限后保持限值，其余电源沿各自下垂继续分摊",
     "single_source_island": "no_limit_same_as_balancing_node",
+    "single_source_frequency": "isochronous",
+    "single_source_frequency_note": "2026-12-09 确认：岛内只有一台构网电源时按等时（V/f）运行，稳态频率偏差记 0；\"droop_line\" 为原做法（按该台下垂线由 P − P0 得出）",
+    "secondary_control": "restores_rated_frequency",
+    "secondary_control_note": "2026-12-09 确认：假设离网稳态由二次调频（微网控制器）恢复到额定频率，各台按下垂系数分摊的比例不变。因此潮流解即二次调频后的稳态；df 记录的是一次调频后、二次调频动作前的暂时偏差，只记录不判",
+    "curtailment": {
+      "enabled": true,
+      "sources": "pv",
+      "when": "all_sources_at_lower_limit",
+      "target": "setpoints",
+      "split": "proportional_to_output",
+      "note": "2026-12-09 确认，结果进入正式矩阵：离网岛内参与下垂的电源全部到有功下限（储能充电到限）仍吸收不完时，岛内光伏按各自出力同比例压减，压减量使各台电源回到断面设定值；每岛只做一次，网损变化留下的小差额仍由下垂分摊。只有一台构网电源的岛不触发。压减量记录在 droop_curtailed_mw。SOC 与持续时间不在模型内"
+    },
     "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
     "network_frequency_dependence": "none",
     "tolerance_mw": 1e-06,
@@ -549,7 +641,7 @@
     "report_lowest": 10
   },
   "reuse": {
-    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文 v1.6 没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 16 节",
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 18 节",
     "resolution": "stored_extremes_per_voltage_level",
     "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值",
     "r1": {
@@ -564,7 +656,7 @@
     "r2": {
       "top": 10,
       "levers": "sensitivity.cases",
-      "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的九项假设扰动（sensitivity.cases），不另拟"
+      "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的假设扰动（sensitivity.cases），不另拟"
     },
     "r3": {
       "min_ratio": 1.5,

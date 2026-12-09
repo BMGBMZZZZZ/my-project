@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 import mini
+from perunit_study import config as config_module
 from perunit_study.solve import solve
 from perunit_study.state import State
 from perunit_study.topology import Contingency
@@ -176,6 +177,7 @@ def test_storage_converters_hold_the_bus_of_their_section_against_pandapower(mod
     Checked with pandapower 3.5.6: the converters as plain PQ sources with the power found, the balancing one
     as the slack at the terminal voltage found. The same state has to come back, with the bus at its target.
     """
+    cfg_controls = config_module.with_balancing_source(cfg_controls)  # the numbers below are those of one balancing source per island
     import pandapower as pp
 
     ties = {"SW_TIE_NEW_35": True, "SW_TIE_LOAD_35": False, "SW_TIE_LOAD_10": False}

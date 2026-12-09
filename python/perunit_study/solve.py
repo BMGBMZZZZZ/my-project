@@ -145,39 +145,62 @@ def _with_droop(network: NetworkModel, topology: Topology, state: State, dispatc
     in is split along the droops, the shares of all but the balancing
     source become set-points and the case is solved again, until every
     source carries its share within ``droop.tolerance_mw``.
+
+    ``droop.curtailment``: where every source on droop of an island is at
+    its lower limit and the island still has more active power than they
+    can take, the photovoltaic plants of the island are turned down, each
+    by the same part of its output, by what brings the sources back to
+    their set-points. That is done once per island; the droops then share
+    what the changed losses leave.
     """
     rule = config["droop"]
     tolerance, rounds = float(rule["tolerance_mw"]), int(rule["max_iterations"])
     result = _once(network, topology, state, dispatch_mw, config, kernel, motor_start, {})
     islands = droop_islands(network, topology, result.scenario, dispatch_mw, config)
+    plants = _plants(network, topology, result.scenario, dispatch_mw) if rule["curtailment"]["enabled"] else {}
     shares: dict[str, droop.Shares] = {}
+    curtailed: dict[str, dict[str, float]] = {}  # per island (its balancing source): MW taken off each plant
+    reduced: dict[str, float] = {}  # the set-points of the plants that were turned down
     at_rest = True
     if result.converged:
         for done in range(rounds + 1):
             worst = 0.0
+            again = False
             for reference, units in islands:
                 if len(units) < 2:
                     continue
-                found = droop.share(sum(result.source_pq[u.id][0] for u in units), units)
+                total = sum(result.source_pq[u.id][0] for u in units)
+                found = droop.share(total, units)
                 shares[reference] = found
+                surplus = sum(u.p0_mw for u in units) - total
+                if not found.feasible and total < sum(u.p_min_mw for u in units) and reference not in curtailed and plants.get(reference):
+                    output = sum(plants[reference].values())
+                    part = min(1.0, surplus / output)
+                    curtailed[reference] = {k: v * part for k, v in plants[reference].items()}
+                    reduced.update({k: v * (1.0 - part) for k, v in plants[reference].items()})
+                    shares[reference] = droop.Shares(0.0, {u.id: u.p0_mw for u in units}, (), True)  # where the sources are asked to go; shared again after the solve
+                    again = True
+                    continue
                 worst = max([worst] + [abs(result.source_pq[u.id][0] - found.p_mw[u.id]) for u in units if found.feasible or u.id != reference])
-            if worst <= tolerance:
+            if worst <= tolerance and not again:
                 break
             if done == rounds:
                 at_rest = False
                 break
             source_p = {u: p for reference, found in shares.items() for u, p in found.p_mw.items() if u != reference}
             flows = result.power_flows
-            result = _once(network, topology, state, dispatch_mw, config, kernel, motor_start, source_p)
+            result = _once(network, topology, state, dispatch_mw, config, kernel, motor_start, {**source_p, **reduced})
             result.power_flows += flows
             if not result.converged:
                 break
+    isochronous = rule["single_source_frequency"] == "isochronous"
     for reference, units in islands:
-        entry: dict[str, Any] = {"reference": reference, "units": [u.id for u in units], "p0_mw": {u.id: u.p0_mw for u in units}, "single": len(units) < 2}
+        entry: dict[str, Any] = {"reference": reference, "units": [u.id for u in units], "p0_mw": {u.id: u.p0_mw for u in units}, "single": len(units) < 2, "curtailed_mw": curtailed.get(reference, {})}
         if result.converged:
             p = {u.id: result.source_pq[u.id][0] for u in units}
             if len(units) < 2:
-                x, limited, feasible = (droop.single(units[0], p[units[0].id]) if units else None), [], True
+                # one grid-forming source holds the frequency by itself, or follows its droop line
+                x, limited, feasible = (None if not units else 0.0 if isochronous else droop.single(units[0], p[units[0].id])), [], True
             else:
                 found = shares[reference]
                 x, limited, feasible = found.x, list(found.at_limit), found.feasible
@@ -186,6 +209,19 @@ def _with_droop(network: NetworkModel, topology: Topology, state: State, dispatc
     if not at_rest:
         result.converged = False  # the shares did not come to rest: no state to judge
     return result
+
+
+def _plants(network: NetworkModel, topology: Topology, scenario: Mapping[str, Any], dispatch_mw: Mapping[str, float]) -> dict[str, dict[str, float]]:
+    """The photovoltaic plants that feed in, by the balancing source of their island off grid: their output in MW."""
+    found: dict[str, dict[str, float]] = {}
+    for island in topology.islands:
+        if not island.reference or island.reference[0] == "grid":
+            continue
+        found[island.reference[1]] = {
+            eq.id: float(dispatch_mw[eq.id]) for eq in network.of_kind("pv")
+            if eq.bus in island.buses and scenario["sources"][eq.id]["mode"] != "off" and float(dispatch_mw.get(eq.id, 0.0)) > 0.0
+        }
+    return found
 
 
 def regulation_groups(network: NetworkModel, topology: Topology, config: Mapping[str, Any]) -> list[Group]:

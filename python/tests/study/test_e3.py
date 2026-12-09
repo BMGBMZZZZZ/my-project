@@ -55,7 +55,7 @@ def test_controls_before_and_after(small_e3, cases_root, sections_root):
     assert (alone["cells_passed"], alone["scenarios_covered"]) == (baseline["cells_passed"], baseline["scenarios_covered"]) == (282, 88)
     assert alone["failed_cells_by_binding_criterion"] == baseline["failed_cells_by_binding_criterion"]
     control = summary["topologies"]["T1"]["control"]
-    assert (control["cells_with_control"], control["cells_not_at_rest"], control["cells_with_capacitors_in"], control["cells_with_taps_moved"]) == (288, 12, 164, 52)
+    assert (control["cells_with_control"], control["cells_not_at_rest"], control["cells_with_capacitors_in"], control["cells_with_taps_moved"]) == (288, 12, 160, 52)  # 2026-12-09: 164 before; four cells with no exchange at the PCC no longer step a capacitor on numerical noise
     # 2026-12-08: off grid the storage converters hold the 35 kV bus of their section, not their terminals. In these two
     # sections that moves the voltages by 2e-4 to 4e-4 p.u. and changes no verdict; no converter reaches a reactive limit
     assert (control["cells_with_bess_regulation"], control["cells_with_a_bess_at_its_reactive_limit"], control["cells_with_a_bus_not_held"]) == (144, 0, 0)
@@ -270,6 +270,16 @@ def test_a_case_solved_once_for_its_scenarios_gives_the_same_files(small_e3, cas
     for name in ("matrix.csv", "cells.csv"):
         assert (tmp_path / name).read_bytes() == (out / "T1" / name).read_bytes()
     assert len({id(c) for c in controlled.cells.values()}) < len(controlled.cells)  # cells were shared
+
+
+def test_e3_solved_cell_by_cell_writes_the_same_files(small_e3, cases_root, sections_root, tmp_path):
+    """E3 solves a shared case once (2026-12-09); ``full`` is the check: every file byte for byte the same."""
+    out, _ = small_e3
+    e3.run(cases_root, sections_root, tmp_path, topologies=("T1",), sections=SMALL, full=True)
+    names = sorted(p.relative_to(out) for p in out.rglob("*") if p.is_file())
+    assert names == sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*") if p.is_file()) and len(names) >= 5
+    for name in names:
+        assert (tmp_path / name).read_bytes() == (out / name).read_bytes(), name
 
 
 @pytest.mark.parametrize("scope", ["island_modes", "grid_connected_modes", "normal_tier"])

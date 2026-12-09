@@ -101,16 +101,19 @@ ONE_ISLAND = {**mini.ALL_TIES, **mini.ISLAND}
 GAIN = 25.2 / 0.04  # MW per unit of frequency of one storage converter
 
 
-def with_droop(cfg):
+def with_droop(cfg, **rules):
+    """Droop on; a lone source follows its droop line and no plant is turned down, unless ``rules`` say otherwise."""
     body = copy.deepcopy(cfg)
     body["droop"]["enabled"] = True
+    body["droop"]["single_source_frequency"] = rules.get("single", "droop_line")
+    body["droop"]["curtailment"]["enabled"] = rules.get("curtailment", False)
     return config_module.check(body)
 
 
 @pytest.fixture(params=[False, True], ids=["baseline", "controls"])
 def rules(request, cfg, cfg_controls):
-    """Without the controls (the balancing converter holds its terminal voltage) and with them (the converters regulate their bus)."""
-    return cfg_controls if request.param else cfg
+    """Without the controls (the balancing converter holds its terminal voltage) and with them (the converters regulate their bus); a balancing source per island."""
+    return config_module.with_balancing_source(cfg_controls) if request.param else cfg
 
 
 def test_one_grid_forming_source_gives_the_result_of_the_balancing_node(rules, kernel):
@@ -182,8 +185,72 @@ def test_a_source_at_its_limit_leaves_the_rest_to_the_others(rules, kernel):
 
 
 def test_grid_connected_nothing_is_on_droop(cfg_controls, kernel):
+    cfg_controls = config_module.with_balancing_source(cfg_controls)
     network = NetworkModel(mini.mini_model(), cfg_controls)
     state = network.initial_state({**mini.ALL_TIES, **mini.MINE}, config=cfg_controls)
     named, _ = solve(network, state, DISPATCH, config=cfg_controls, kernel=kernel)
     shared, _ = solve(network, state, DISPATCH, config=with_droop(cfg_controls), kernel=kernel)
     assert shared.droop == [] and shared.bus_vm_pu == named.bus_vm_pu and shared.source_pq == named.source_pq
+
+
+def test_the_packaged_configuration_balances_by_droop_and_the_baseline_does_not(cfg, cfg_controls):
+    """2026-12-09: the matrix of the study is the one with droop; the baseline without controls keeps a balancing source."""
+    rule = cfg_controls["droop"]
+    assert rule["enabled"] is True and cfg["droop"]["enabled"] is False
+    assert rule["single_source_frequency"] == "isochronous" and rule["secondary_control"] == "restores_rated_frequency"
+    assert rule["curtailment"] == {**rule["curtailment"], "enabled": True, "sources": "pv", "when": "all_sources_at_lower_limit", "target": "setpoints", "split": "proportional_to_output"}
+    assert config_module.with_balancing_source(cfg_controls)["droop"]["enabled"] is False and cfg_controls["droop"]["enabled"] is True  # a copy
+
+
+def test_one_grid_forming_source_alone_holds_the_frequency(rules, kernel):
+    """Isochronous: the state is that of the balancing node and the deviation is zero, whatever its set-point."""
+    network = NetworkModel(mini.mini_model(), rules)
+    state = network.initial_state(ONE_ISLAND, config=rules).with_switches({"SW_LINE_BESS_C": False})
+    line, _ = solve(network, state, DISPATCH, config=with_droop(rules), kernel=kernel)
+    held, _ = solve(network, state, DISPATCH, config=with_droop(rules, single="isochronous"), kernel=kernel)
+    assert held.converged and held.source_pq == line.source_pq and held.bus_vm_pu == line.bus_vm_pu
+    assert line.droop[0]["df_hz"] != 0.0 and held.droop[0]["df_hz"] == 0.0 and held.droop[0]["single"]
+
+
+SURPLUS = {"BESS_A": -22.0, "BESS_C": -22.0, "PV_A": 60.0, "LOAD_I_IMPORTANT": -1.0}
+
+
+def test_plants_are_turned_down_when_every_source_is_at_its_lower_limit(rules, kernel):
+    """59 MW to take with 2 x 25.2 MW of charging: the plant gives up what brings the converters back to -22 MW each."""
+    network = NetworkModel(mini.mini_model(), rules)
+    state = network.initial_state(ONE_ISLAND, config=rules)
+    stuck, _ = solve(network, state, SURPLUS, config=with_droop(rules), kernel=kernel)
+    assert stuck.converged and stuck.droop[0]["df_hz"] is None and not stuck.droop[0]["feasible"] and stuck.droop[0]["curtailed_mw"] == {}
+    assert stuck.source_pq["PV_A"][0] == 60.0 and min(p for s, (p, _) in stuck.source_pq.items() if s.startswith("BESS")) < -25.2  # the balancing one is beyond its rating
+
+    eased, _ = solve(network, state, SURPLUS, config=with_droop(rules, curtailment=True), kernel=kernel)
+    entry = eased.droop[0]
+    assert eased.converged and entry["feasible"] and entry["at_limit"] == [] and list(entry["curtailed_mw"]) == ["PV_A"]
+    taken = entry["curtailed_mw"]["PV_A"]
+    # what the sources had to take beyond their set-points: -44 MW set, about -57 MW asked (the losses of the first solve, a little off those here)
+    asked = sum(stuck.source_pq[u][0] for u in entry["units"])
+    assert taken == pytest.approx(-44.0 - asked, abs=0.05) and 12.0 < taken < 15.0
+    assert eased.source_pq["PV_A"][0] == pytest.approx(60.0 - taken, abs=1e-9)
+    p_a, p_c = eased.source_pq["BESS_A"][0], eased.source_pq["BESS_C"][0]
+    assert p_a == pytest.approx(p_c, abs=2e-6) and abs(p_a + 22.0) < 0.5  # back at the set-points, but for what the losses changed
+    assert entry["df_hz"] == pytest.approx(-(p_a + 22.0) / GAIN * 50.0, abs=1e-6) and abs(entry["df_hz"]) < 0.05
+    balance = sum(p for p, _ in eased.source_pq.values()) - 1.0 - eased.loss_mw
+    assert abs(balance) < 1e-5
+
+
+def test_no_plant_is_turned_down_while_a_source_can_still_take_more(rules, kernel):
+    network = NetworkModel(mini.mini_model(), rules)
+    state = network.initial_state(ONE_ISLAND, config=rules)
+    dispatch = {**SURPLUS, "PV_A": 40.0}
+    off, _ = solve(network, state, dispatch, config=with_droop(rules), kernel=kernel)
+    on, _ = solve(network, state, dispatch, config=with_droop(rules, curtailment=True), kernel=kernel)
+    assert on.droop[0]["feasible"] and on.droop[0]["curtailed_mw"] == {} and on.source_pq == off.source_pq and on.power_flows == off.power_flows
+
+
+def test_a_lone_source_does_not_turn_plants_down(rules, kernel):
+    """One grid-forming source has no limit in the droop power flow; the source-capacity criterion judges it."""
+    network = NetworkModel(mini.mini_model(), rules)
+    state = network.initial_state(ONE_ISLAND, config=rules).with_switches({"SW_LINE_BESS_C": False})
+    alone, _ = solve(network, state, SURPLUS, config=with_droop(rules, curtailment=True, single="isochronous"), kernel=kernel)
+    if alone.converged:
+        assert alone.droop[0]["curtailed_mw"] == {} and alone.source_pq["PV_A"][0] == 60.0

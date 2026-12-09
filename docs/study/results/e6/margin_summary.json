@@ -1,26 +1,26 @@
 {
  "basis": {
   "criteria": {
-   "commit": "1f19547c9044e9fa14db5bda78162196ebccb449",
+   "commit": "269ba8a6187332a5959e77114bd5bb9be9f4cc87",
    "path": "python/perunit_study/config/criteria.json",
-   "sha256": "619dc38ec993046590f5f076490955dec735011e8f06bdfdcd34a9e2323bea21",
-   "version": "1.6-E6"
+   "sha256": "e00c6125c32c214f26c6fdbd4b713711b431857c1af2dceb3ca053b60af500b5",
+   "version": "1.8"
   },
   "framework": {
-   "commit": "fb9e19097ec2520807125b9914835adf6031843e",
+   "commit": "6cb20a22120696f240f69816c9fe3cae7d434226",
    "path": "docs/study/FRAMEWORK.md",
-   "sha256": "b183f4d9466958b07f61cec04e1e72245af9f3ef5962c55094811ec20f8575b2",
-   "version": "v1.6"
+   "sha256": "1da9d6f23276a21281a6a192ffe6cec56beebc005d98a709fca7a224de7079d3",
+   "version": "v1.8"
   },
   "modified": [],
-  "repository_commit": "1f19547c9044e9fa14db5bda78162196ebccb449"
+  "repository_commit": "6cb20a22120696f240f69816c9fe3cae7d434226"
  },
- "cells": 3696,
- "cells_at_the_cap": 2644,
- "cells_with_a_margin": 2940,
- "cells_without_a_state": 756,
+ "cells": 5544,
+ "cells_at_the_cap": 4408,
+ "cells_with_a_margin": 4620,
+ "cells_without_a_state": 924,
  "config": {
-  "sha256": "dcc7e354fafb173de5bf0ef19abfcd36ad2d25975a1060fd22fdbf57b51436f7",
+  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
   "values": {
    "binding_order": [
     "interlock",
@@ -112,17 +112,40 @@
     },
     "switch_count": "sum_of_differences_to_mode_1",
     "switching_sequence": "open_before_close",
-    "weights": "weight_h"
+    "uninterrupted_load": {
+     "aggregate": "mean",
+     "basis": "2026-12-09 确认新增的一级排序指标，排在两级覆盖率之后、方式数之前（共七级）。起因：正式矩阵计入限光伏后四套拓扑的覆盖率、方式数、开关数全部相同，原六级里没有负荷侧的指标，负荷站 35 kV 母线分段的作用看不到。不加这一级时的排序在 E4 报告里并列给出",
+     "interrupted": "island_brought_back_by_a_generator_started_by_the_event_or_dead",
+     "kinds": [
+      "load",
+      "motor"
+     ],
+     "note": "方式集合仍按方式数最少选，不为连续性另选方式：集合里没有 10 kV 母联合位的方式时，主变停运或 10 kV 母线故障有一半负荷要等柴发起动，四套拓扑相同，指标的绝对值因此偏低，只用于拓扑之间比较",
+     "per_scenario": "best_of_passing_cover_modes",
+     "quantity": "active_power_of_the_section_supplied_without_a_break_over_all",
+     "scenarios": "covered_with_an_event"
+    },
+    "weights": "weight_h",
+    "when_grid_available": "grid_connected_mode_where_one_passes",
+    "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
    "droop": {
-    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
+    "curtailment": {
+     "enabled": true,
+     "note": "2026-12-09 确认，结果进入正式矩阵：离网岛内参与下垂的电源全部到有功下限（储能充电到限）仍吸收不完时，岛内光伏按各自出力同比例压减，压减量使各台电源回到断面设定值；每岛只做一次，网损变化留下的小差额仍由下垂分摊。只有一台构网电源的岛不触发。压减量记录在 droop_curtailed_mw。SOC 与持续时间不在模型内",
+     "sources": "pv",
+     "split": "proportional_to_output",
+     "target": "setpoints",
+     "when": "all_sources_at_lower_limit"
+    },
     "droop_percent": {
      "by_source": {},
      "default": 4.0
     },
     "droop_percent_note": "下垂系数 R（%）：频率偏差 R·fn 对应出力变化一个 Pn；default 为各台同一百分数，by_source 可逐台覆盖（键为电源 ID）",
-    "enabled": false,
+    "enabled": true,
     "flag_abs_df_hz": 0.5,
     "flag_note": "对照 ±0.5 Hz 只做标注，不参与通过与否的判定",
     "max_iterations": 20,
@@ -135,7 +158,11 @@
     "participants": "bess_in_service_and_running_generators",
     "participants_note": "岛内全部在运储能；柴发只在它是岛内唯一构网电源或断面里已带出力时参与",
     "rated_frequency_hz": 50.0,
+    "secondary_control": "restores_rated_frequency",
+    "secondary_control_note": "2026-12-09 确认：假设离网稳态由二次调频（微网控制器）恢复到额定频率，各台按下垂系数分摊的比例不变。因此潮流解即二次调频后的稳态；df 记录的是一次调频后、二次调频动作前的暂时偏差，只记录不判",
     "setpoint": "section_dispatch",
+    "single_source_frequency": "isochronous",
+    "single_source_frequency_note": "2026-12-09 确认：岛内只有一台构网电源时按等时（V/f）运行，稳态频率偏差记 0；\"droop_line\" 为原做法（按该台下垂线由 P − P0 得出）",
     "single_source_island": "no_limit_same_as_balancing_node",
     "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
     "tolerance_mw": 1e-06
@@ -218,7 +245,7 @@
    "sensitivity": {
     "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
     "cases": {
-     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；第 11、17、20 项的备选值 2026-12-09 确认（OLTC 目标 1.02、死区 ±0.01 / ±0.02；峰值耐受 63 / 100 kA，即 25 / 40 kA 档的 2.5 倍；电容器投切 3% / 2.5%，其中 3% 凭记忆对应 GB/T 12326-2008 更高电压等级的限值，条文未核对）；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
      "bess_current_multiple": {
       "assumption": "5",
       "method": "rescan",
@@ -236,6 +263,22 @@
          "converter_current_multiple_pu": {
           "bess": 2.0
          }
+        }
+       }
+      }
+     },
+     "capacitor_step_limit": {
+      "assumption": "20",
+      "method": "rejudge",
+      "variants": {
+       "2.5_percent": {
+        "set": {
+         "capacitor_step.max_abs_dv_pu": 0.025
+        }
+       },
+       "3_percent": {
+        "set": {
+         "capacitor_step.max_abs_dv_pu": 0.03
         }
        }
       }
@@ -288,6 +331,33 @@
        }
       }
      },
+     "oltc_deadband": {
+      "assumption": "11",
+      "method": "recompute",
+      "variants": {
+       "0.010_pu": {
+        "set": {
+         "tap_control.deadband_pu": 0.01
+        }
+       },
+       "0.020_pu": {
+        "set": {
+         "tap_control.deadband_pu": 0.02
+        }
+       }
+      }
+     },
+     "oltc_target": {
+      "assumption": "11",
+      "method": "recompute",
+      "variants": {
+       "1.02_pu": {
+        "set": {
+         "tap_control.target_vm_pu": 1.02
+        }
+       }
+      }
+     },
      "pcc_power_factor": {
       "assumption": "10",
       "method": "recompute",
@@ -300,6 +370,28 @@
        "0.98": {
         "set": {
          "pcc_power_factor_min.value": 0.98
+        }
+       }
+      }
+     },
+     "peak_withstand_current": {
+      "assumption": "17",
+      "method": "rejudge",
+      "variants": {
+       "100_ka": {
+        "set": {
+         "short_circuit.ip_max_ka": {
+          "10": 100.0,
+          "35": 100.0
+         }
+        }
+       },
+       "63_ka": {
+        "set": {
+         "short_circuit.ip_max_ka": {
+          "10": 63.0,
+          "35": 63.0
+         }
         }
        }
       }
@@ -519,7 +611,7 @@
      "new_35": "SW_TIE_NEW_35"
     }
    },
-   "version": "1.6-E6",
+   "version": "1.8",
    "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_buses": "station_buses",
@@ -586,7 +678,7 @@
   },
   "e3": {
    "files": {
-    "T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f"
+    "T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706"
    }
   },
   "sections": {
@@ -599,185 +691,188 @@
  },
  "lowest": [
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
    "passed_e3": 1,
-   "pcc": "ISLAND",
+   "pcc": "NEW",
    "scenario": "S001|BOTH|BUSFAULT_BUS_LOAD_35_I",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
    "passed_e3": 1,
-   "pcc": "ISLAND",
+   "pcc": "NEW",
    "scenario": "S001|BOTH|BUSFAULT_BUS_LOAD_35_II",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
    "passed_e3": 1,
-   "pcc": "ISLAND",
-   "scenario": "S001|MINE_ONLY|BUSFAULT_BUS_LOAD_35_I",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "passed_e3": 1,
-   "pcc": "ISLAND",
-   "scenario": "S001|MINE_ONLY|BUSFAULT_BUS_LOAD_35_II",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "passed_e3": 1,
-   "pcc": "ISLAND",
+   "pcc": "NEW",
    "scenario": "S001|NEW_ONLY|BUSFAULT_BUS_LOAD_35_I",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
    "passed_e3": 1,
-   "pcc": "ISLAND",
+   "pcc": "NEW",
    "scenario": "S001|NEW_ONLY|BUSFAULT_BUS_LOAD_35_II",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
    "passed_e3": 1,
-   "pcc": "ISLAND",
-   "scenario": "S001|NONE|BUSFAULT_BUS_LOAD_35_I",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "passed_e3": 1,
-   "pcc": "ISLAND",
-   "scenario": "S001|NONE|BUSFAULT_BUS_LOAD_35_II",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "passed_e3": 1,
-   "pcc": "ISLAND",
+   "pcc": "NEW",
    "scenario": "S003|BOTH|BUSFAULT_BUS_LOAD_35_I",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
    "passed_e3": 1,
-   "pcc": "ISLAND",
+   "pcc": "NEW",
    "scenario": "S003|BOTH|BUSFAULT_BUS_LOAD_35_II",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "passed_e3": 1,
+   "pcc": "NEW",
+   "scenario": "S003|NEW_ONLY|BUSFAULT_BUS_LOAD_35_I",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "passed_e3": 1,
+   "pcc": "NEW",
+   "scenario": "S003|NEW_ONLY|BUSFAULT_BUS_LOAD_35_II",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "passed_e3": 1,
+   "pcc": "NEW",
+   "scenario": "S034|BOTH|BUSFAULT_BUS_LOAD_35_I",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "passed_e3": 1,
+   "pcc": "NEW",
+   "scenario": "S034|BOTH|BUSFAULT_BUS_LOAD_35_II",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
   }
  ],
  "lowest_among_cells_passing_e3": [
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
    "scenario": "S001|BOTH|BUSFAULT_BUS_LOAD_35_I",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
    "scenario": "S001|BOTH|BUSFAULT_BUS_LOAD_35_II",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
-   "scenario": "S001|MINE_ONLY|BUSFAULT_BUS_LOAD_35_I",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
-   "scenario": "S001|MINE_ONLY|BUSFAULT_BUS_LOAD_35_II",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
    "scenario": "S001|NEW_ONLY|BUSFAULT_BUS_LOAD_35_I",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
    "scenario": "S001|NEW_ONLY|BUSFAULT_BUS_LOAD_35_II",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
-   "scenario": "S001|NONE|BUSFAULT_BUS_LOAD_35_I",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
-   "scenario": "S001|NONE|BUSFAULT_BUS_LOAD_35_II",
-   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
-  },
-  {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
    "scenario": "S003|BOTH|BUSFAULT_BUS_LOAD_35_I",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
   },
   {
-   "margin_percent": 326.5625,
-   "mode": "T4-M24",
-   "pcc": "ISLAND",
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
    "scenario": "S003|BOTH|BUSFAULT_BUS_LOAD_35_II",
    "vm_min_bus_at_factor": "BUS_LOAD_10_I",
-   "vm_min_pu_at_factor": 0.6071774877089738
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
+   "scenario": "S003|NEW_ONLY|BUSFAULT_BUS_LOAD_35_I",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
+   "scenario": "S003|NEW_ONLY|BUSFAULT_BUS_LOAD_35_II",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
+   "scenario": "S034|BOTH|BUSFAULT_BUS_LOAD_35_I",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
+  },
+  {
+   "margin_percent": 332.8125,
+   "mode": "T4-M23",
+   "pcc": "NEW",
+   "scenario": "S034|BOTH|BUSFAULT_BUS_LOAD_35_II",
+   "vm_min_bus_at_factor": "BUS_LOAD_10_I",
+   "vm_min_pu_at_factor": 0.625113333721896
   }
  ],
- "lowest_margin_percent": 326.5625,
+ "lowest_margin_percent": 332.8125,
  "modes": [
   "T4-M19",
-  "T4-M24",
-  "T4-M20"
+  "T4-M21",
+  "T4-M20",
+  "T4-M22",
+  "T4-M23"
  ],
- "power_flows_asked": 9736,
+ "power_flows_asked": 11964,
+ "power_flows_solved": 5142,
  "sections": "all",
  "study": "E6 static voltage stability margin: the load factor up to which a cell has a solution (recorded)",
  "topology": "T4",

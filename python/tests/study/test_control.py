@@ -7,6 +7,7 @@ import math
 import pytest
 
 import mini
+from perunit_study import config as config_module
 from perunit_study import criteria
 from perunit_study.control import capacitor_step_effect, pcc_reactive_limit, solve_with_controls, tap_groups
 from perunit_study.model import NetworkModel
@@ -198,6 +199,7 @@ def test_capacitor_enumeration_off_grid_by_hand(network, cfg_controls, kernel):
     without, about 4.6 Mvar absorbed with it: it stays out. The numbers are
     those of converters that hold their own terminals (``pv_with_q_limits``).
     """
+    cfg_controls = config_module.with_balancing_source(cfg_controls)  # the numbers below are those of one balancing source per island
     cfg_controls["controls"]["island_bess"] = "pv_with_q_limits"
     state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
 
@@ -327,6 +329,7 @@ def test_capacitor_enumeration_off_grid_with_the_converters_regulating_their_bus
 
     Load 10 + j4 MVA: without the step the two converters share 4.72 Mvar, with it they absorb 0.5 Mvar: it goes in.
     """
+    cfg_controls = config_module.with_balancing_source(cfg_controls)  # the numbers below are those of one balancing source per island
     assert cfg_controls["controls"]["island_bess"] == "regulate_section_bus"
     state = network.initial_state({**ONE_SIDE, **mini.ISLAND}, config=cfg_controls)
     result, out, log = solve_with_controls(network, state, {"LOAD_I_IMPORTANT": -10.0}, config=cfg_controls, kernel=kernel)
