@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from . import config as config_module
-from . import crosscheck, e1, e2, e3, e4, e6, sc_factor, sensitivity
+from . import crosscheck, e1, e2, e3, e4, e6, reuse, sc_factor, sensitivity
 from .inputs import TOPOLOGIES
 from .kernel import BACKENDS
 
@@ -78,8 +78,27 @@ def main(argv: list[str] | None = None) -> int:
     later["e6-droop"].add_argument("--also-percent", type=float, nargs="+", default=[], help="other common droops, in percent: their summaries are made from this solve, not solved")
     later["e6-droop"].add_argument("--work", type=Path, default=None, help="directory for the matrices with the island modes as the droop power flow has them")
     later["e6-droop"].add_argument("--percent", type=float, default=None, help="a common droop in percent in place of droop.droop_percent.default")
+    pr = sub.add_parser("r", help="reuse of the stored results: envelope, attribution and levers, protection pre-screen, mode transitions, annual losses")
+    pr.add_argument("--e3", type=Path, required=True, help="output directory of the e3 stage, cells.csv included")
+    pr.add_argument("--e4", type=Path, required=True, help="output directory of the e4 stage")
+    pr.add_argument("--e5", type=Path, default=None, help="output directory of the e5 stage (for the levers of R2)")
+    pr.add_argument("--e5-work", type=Path, default=None, help="the --work directory of that e5 run, with the matrices of the variants")
+    pr.add_argument("--cases", type=Path, required=True, help="checkout of the cases repository")
+    pr.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
+    pr.add_argument("--out", type=Path, required=True, help="output directory")
+    pr.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
     args = parser.parse_args(argv)
     cfg = config_module.load(args.config)
+
+    if args.stage == "r":
+        summary = reuse.run(args.e3, args.e4, args.e5, args.e5_work, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies)
+        for t in args.topologies:
+            first = summary["r2"]["attribution"][t]["top"][0]
+            years = ", ".join(f"{g} {v['loss_mwh']:.0f} MWh" for g, v in summary["r5"][t]["by_group"].items())
+            print(f"{t}: first cause {first['criterion']} / {first['device']} ({first['cells']} cells); overcurrent not viable for "
+                  f"{summary['r3'][t]['并网']['objects_not_viable']} objects on grid, {summary['r3'][t]['离网']['objects_not_viable']} off grid; losses {years}")
+        print(f"{summary['r4']['topology']}: {summary['r4']['pairs_without_a_legal_path']} of {summary['r4']['pairs']} pairs of modes without a legal switching path")
+        return 0
 
     if args.stage == "cross-check":
         summary = crosscheck.run(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, backend=args.backend, full=args.full)

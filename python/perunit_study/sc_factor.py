@@ -31,7 +31,7 @@ from .matrix import Verdict, cell_from_verdicts
 from .model import NetworkModel
 
 META = 6  # columns of matrix.csv before the modes
-NOT_SCANNED = ("sensitivity", "voltage_stability", "version", "description")  # parts of the configuration no result of E3 depends on
+NOT_SCANNED = ("sensitivity", "voltage_stability", "reuse", "version", "description")  # parts of the configuration no result of E3 depends on
 
 
 def with_factor(config: Mapping[str, Any], factor: float) -> dict[str, Any]:
