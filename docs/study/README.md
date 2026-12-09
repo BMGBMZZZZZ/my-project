@@ -85,6 +85,14 @@ python -m perunit_study r --e3 <E3 输出目录> --e4 <E4 输出目录> --e5 <E5
 
 四核实测（2026-12-08，全量）：`e5` 约 3.5 min（原约 47 min），`e6-droop` 连同 2%、5% 约 5.6 min（原三次各约 20～24 min），`e6-margin` 约 12 s（原约 36 s）。
 
+交叉验证（把求解器换成 pandapower 重解 E3 的矩阵，与 E3 逐列比较；报告见 [CROSSCHECK.md](CROSSCHECK.md)）：
+
+```bash
+python -m perunit_study cross-check --e3 <E3 输出目录> --cases <cases 检出目录> --sections <typical-operation-section 检出目录> --out <输出目录> --processes 4
+```
+
+全量四核约 2 h（pandapower 未装 numba）。结果：66,528 格的判定与起约束作用的判据全部相同；ip 因对 IEC 60909 方法 c 的读法不同最多差 0.25 kA；164 格电容器或分接头状态不同（152 格对称镜像、12 格是零交换功率下电容器规则没有死区）。
+
 E4 读 E3 的 `matrix.csv`；`sc-factor` 还要读 E3 的 `cells.csv`（没有入库），所以要先在本机跑 E3。`sc-factor` 约 0.5 min：每个系数一次 Ik max 扫描（594 个“方式 × 事故”）和一次 E4，不重解潮流。四核实测（2026-12-08）：E3 约 10 min，E2 约 0.5 min，E4 约 10 s；E1 约 2 min。E3 此前约 78 min，其中 Rust 求解只占约 3%，其余是每次潮流把 pandapower 表转成求解器数组、再把结果写回 DataFrame 的开销；`kernel` 现在只转换一次、之后逐格同步，结果表按求解器返回的数组保存，输出与改动前逐字节相同（173 个文件比对）。`--config` 可以换一份配置文件，缺键或要求了后续阶段才有的功能会直接报错。
 
 ## 输出

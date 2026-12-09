@@ -8,8 +8,9 @@ import sys
 from pathlib import Path
 
 from . import config as config_module
-from . import e1, e2, e3, e4, e6, reuse, sc_factor, sensitivity
+from . import crosscheck, e1, e2, e3, e4, e6, reuse, sc_factor, sensitivity
 from .inputs import TOPOLOGIES
+from .kernel import BACKENDS
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,6 +60,16 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
         p.add_argument("--only-sections", nargs="+", default=None, help="section IDs, for a partial run (those of the e3 run)")
         p.add_argument("--processes", type=int, default=1)
+    cross = sub.add_parser("cross-check", help="the E3 matrices solved again by another program (pandapower), held against the E3 run")
+    cross.add_argument("--e3", type=Path, required=True, help="output directory of the e3 stage, cells.csv included")
+    cross.add_argument("--cases", type=Path, required=True, help="checkout of the cases repository")
+    cross.add_argument("--sections", type=Path, required=True, help="checkout of the typical-operation-section repository")
+    cross.add_argument("--out", type=Path, required=True, help="output directory")
+    cross.add_argument("--topologies", nargs="+", default=list(TOPOLOGIES), choices=TOPOLOGIES)
+    cross.add_argument("--only-sections", nargs="+", default=None, help="section IDs, for a partial run (those of the e3 run)")
+    cross.add_argument("--processes", type=int, default=1)
+    cross.add_argument("--backend", default="pandapower", choices=[b for b in BACKENDS if b != "perunit"])
+    cross.add_argument("--full", action="store_true", help="solve every cell on its own")
     later["e5"].add_argument("--work", type=Path, required=True, help="directory for the matrices of the variants (large, not kept with the results)")
     later["e5"].add_argument("--only", nargs="+", default=None, help="names of cases of sensitivity.cases")
     for name in later:
@@ -86,6 +97,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{t}: first cause {first['criterion']} / {first['device']} ({first['cells']} cells); overcurrent not viable for "
                   f"{summary['r3'][t]['并网']['objects_not_viable']} objects on grid, {summary['r3'][t]['离网']['objects_not_viable']} off grid; losses {years}")
         print(f"{summary['r4']['topology']}: {summary['r4']['pairs_without_a_legal_path']} of {summary['r4']['pairs']} pairs of modes without a legal switching path")
+        return 0
+
+    if args.stage == "cross-check":
+        summary = crosscheck.run(args.e3, args.cases, args.sections, args.out, config=cfg, topologies=args.topologies, sections=args.only_sections, processes=args.processes, backend=args.backend, full=args.full)
+        print(f"{summary['backend']}: {summary['cells']} cells, {summary['cells_with_another_verdict']} with another verdict, {summary['cells_with_another_binding_criterion']} with another binding criterion, "
+              f"{summary['cells_with_other_capacitors_or_taps']} with other capacitors or taps; matrices the same files: {summary['matrices_are_the_same_files']}")
         return 0
 
     if args.stage == "e5":
