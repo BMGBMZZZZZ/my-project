@@ -122,9 +122,9 @@ def objects(data: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def _named(detail: str) -> tuple[str, float | None]:
-    """``"LINE_STATION_I 28.1%"`` -> the element and its loading in percent."""
-    name, _, rest = detail.partition(" ")
-    return name, _number(rest.rstrip("%"))
+    """``"LINE_STATION_I 28.1%"`` or ``"TR_MAIN_II 101.7% of 130%"`` -> the element and its loading in percent."""
+    words = detail.split(" ")
+    return words[0], _number(words[1].rstrip("%")) if len(words) > 1 else None
 
 
 class _Extreme:

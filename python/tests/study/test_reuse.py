@@ -72,6 +72,11 @@ def test_r1_envelope_of_the_passing_cells_with_the_cell_of_every_extreme():
     assert cover["cells"] == 2 and cover["i_load_max_ka"] == pytest.approx(0.40) and cover["vm_max_pu"] == 1.02 and cover["ik_min_island_ka"] is None
 
 
+def test_r1_reads_the_loading_of_a_main_transformer_judged_after_an_event():
+    assert reuse._named("TR_MAIN_II 101.7% of 130%") == ("TR_MAIN_II", 101.7) and reuse._named("LINE_STATION_I 28.1%") == ("LINE_STATION_I", 28.1)
+    assert reuse._named("(no solution)") == ("(no", None) and reuse._named("") == ("", None)
+
+
 def test_r2_counts_the_failing_cells_by_what_binds_them():
     def failing(binding, detail, event, availability):
         return {"passed": "0", "binding": binding, f"{binding}_detail": detail, "event": event, "availability": availability}
