@@ -161,7 +161,7 @@ def test_results_name_what_they_rest_on(margin):
     assert set(stored["inputs"]) == {"e3", "cases", "sections"} and stored["inputs"]["cases"]["commit"] and stored["config"]["sha256"]
     basis = stored["basis"]
     assert basis == json.loads(json.dumps(provenance.basis()))
-    assert basis["criteria"]["version"] == stored["config"]["values"]["version"] == "1.6-E6" and basis["framework"]["path"] == "docs/study/FRAMEWORK.md"
+    assert basis["criteria"]["version"] == stored["config"]["values"]["version"] == "1.7" and basis["framework"]["path"] == "docs/study/FRAMEWORK.md"
     if provenance.repository() is not None:
         assert basis["framework"]["version"] == "v1.6" and len(basis["framework"]["sha256"]) == 64
 

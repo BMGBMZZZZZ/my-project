@@ -22,6 +22,7 @@ from __future__ import annotations
 import copy
 import csv
 import json
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -37,7 +38,7 @@ from .solve import solve
 from .state import State
 
 ISLAND = "ISLAND"
-DROOP_KEYS = ("droop_islands", "droop_islands_sharing", "droop_df_hz", "droop_abs_df_max_hz", "droop_abs_df_max_sharing_hz", "droop_p_mw", "droop_p0_mw", "droop_at_limit", "droop_flag", "droop_balance_mw")
+DROOP_KEYS = ("droop_islands", "droop_islands_sharing", "droop_df_hz", "droop_abs_df_max_hz", "droop_abs_df_max_sharing_hz", "droop_p_mw", "droop_p0_mw", "droop_at_limit", "droop_curtailed_mw", "droop_curtailed_total_mw", "droop_flag", "droop_balance_mw")
 
 
 def with_droop(config: Mapping[str, Any], percent: float | None = None) -> dict[str, Any]:
@@ -147,7 +148,7 @@ def droop_summary(rows: Sequence[Mapping[str, Any]], config: Mapping[str, Any]) 
         "cells_with_a_state": len(rows),
         "cells_with_islands_sharing": len(sharing),
         "cells_with_single_source_islands_only": len(single),
-        "single_source_cells_with_the_state_of_e3": sum(r["same_state"] for r in single),
+        "single_source_cells_with_the_state_of_the_balancing_source": sum(r["same_state"] for r in single),
         "single_source_cells_with_another_verdict": sum(r["passed_balancing_source"] != r["passed_droop"] for r in single),
         "largest_abs_df_hz": None if worst is None else worst["abs_df_max_hz"],
         "largest_abs_df_at": "" if worst is None else f"{worst['topology']} {worst['scenario']} {worst['mode']} ({worst['df_hz']})",
@@ -205,10 +206,21 @@ def run_droop(
     cfg = with_droop(config, percent)
     others = {float(p): with_droop(config, p) for p in also_percent}
     factors = {p: droop_factor(cfg, other) for p, other in others.items()}
-    cover = e4.run(e3_directory, cases_root, sections_root, None, config=config, topologies=topologies, with_motor_start=False)
     matrices = {t: island_matrix(t, cases_root, sections_root, cfg, sections=sections, processes=processes, reuse=not full) for t in topologies}
-    stored = {t: stored_cells(e3_directory, t) for t in topologies}
-    stored_matrices = {t: e4.Stored(Path(e3_directory) / t / "matrix.csv") for t in topologies}
+    # the other way of balancing, to hold the droop against: the matrices of the E3 run with every island mode
+    # solved with one balancing source per island
+    keep = tempfile.TemporaryDirectory() if work is None else None
+    reference = Path(keep.name if keep else work) / "balancing_source"
+    plain = config_module.with_balancing_source(dict(config))
+    for t in topologies:
+        one = island_matrix(t, cases_root, sections_root, plain, sections=sections, processes=processes, reuse=not full)
+        e2.write(one, reference / t, plain)
+        e2.write_merged(Path(e3_directory) / t / "matrix.csv", one, reference / t / "matrix.csv")
+    cover = e4.run(reference, cases_root, sections_root, None, config=config, topologies=topologies, with_motor_start=False)
+    stored = {t: stored_cells(reference, t) for t in topologies}
+    stored_matrices = {t: e4.Stored(reference / t / "matrix.csv") for t in topologies}
+    if keep:
+        keep.cleanup()
     switched = None
     if work is not None:
         for t in topologies:
@@ -218,10 +230,10 @@ def run_droop(
             "order_and_levels": "".join(f" >[{r['separated_from_previous_by']}] {r['topology']}" if r["rank"] > 1 else r["topology"] for r in found["ranking"]),
             "topologies": {t: {"modes": [m["mode"] for m in found["topologies"][t]["modes"]], **{k: found["topologies"][t][k] for k in ("scenarios_covered", "mode_count", "switch_count", "weighted_exposure_h")}} for t in topologies},
         }
-        switched = {"e3": describe(cover), "with_droop": describe(after)}
+        switched = {"balancing_source": describe(cover), "with_droop": describe(after)}
         switched["order_changes"] = [r["topology"] for r in cover["ranking"]] != [r["topology"] for r in after["ranking"]]
         best = cover["best_topology"]
-        switched["cover_of_the_best_topology_changes"] = set(switched["e3"]["topologies"][best]["modes"]) != set(switched["with_droop"]["topologies"][best]["modes"])
+        switched["cover_of_the_best_topology_changes"] = set(switched["balancing_source"]["topologies"][best]["modes"]) != set(switched["with_droop"]["topologies"][best]["modes"])
 
     def found_with(this: Mapping[str, Any], scaled: tuple[float, Mapping[str, Any]] | None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         rows: list[dict[str, Any]] = []
@@ -230,12 +242,13 @@ def run_droop(
             here = droop_rows(t, matrices[t], stored[t], scaled)
             rows += here
             before, with_droop_ = scenarios_covered(matrices[t], stored_matrices[t])
-            per_topology[t] = {**droop_summary(here, this), "island_modes": [m.id for m in matrices[t].columns], "scenarios_covered_e3": before, "scenarios_covered_with_droop_in_island_modes": with_droop_}
+            per_topology[t] = {**droop_summary(here, this), "island_modes": [m.id for m in matrices[t].columns], "scenarios_covered_balancing_source": before, "scenarios_covered_with_droop_in_island_modes": with_droop_}
             modes = [m["mode"] for m in cover["topologies"][t]["modes"]]
             a, b = scenarios_covered(matrices[t], stored_matrices[t], modes)
-            per_topology[t].update({"cover_modes_e3": modes, "scenarios_covered_by_the_cover_e3": a, "scenarios_covered_by_the_cover_with_droop": b})
+            per_topology[t].update({"cover_modes_balancing_source": modes, "scenarios_covered_by_the_cover_balancing_source": a, "scenarios_covered_by_the_cover_with_droop": b})
         return rows, {
-            "study": "E6 droop power flow off grid: frequency deviation and shares (recorded), verdicts against the balancing source of E3",
+            "study": "E6 droop power flow off grid: frequency deviation and shares (recorded), verdicts against one balancing source per island",
+            "if_the_matrix_were_switched_note": "balancing_source: the E3 matrices with the island modes solved with one balancing source per island; with_droop: with the droop power flow, which is what E3 has when droop.enabled",
             "droop_percent": this["droop"]["droop_percent"],
             "if_the_matrix_were_switched": switched,
             "all": droop_summary(rows, this),
@@ -384,7 +397,9 @@ def run_margin(e3_directory: str | Path, cases_root: str | Path, sections_root: 
         topology = cover["best_topology"]
         modes = [m["mode"] for m in cover["topologies"][topology]["modes"]]
     ids = [s.id for s in read_sections(Path(sections_root) / SECTIONS_FILE)] if sections is None else list(sections)
-    jobs = [(topology, str(cases_root), str(sections_root), dict(config), ids[i:i + chunk], list(modes), not full) for i in range(0, len(ids), chunk)]
+    # the margin is that of the network: every island with one ideal balancing source, no droop limits and no curtailment
+    plain = config_module.with_balancing_source(dict(config))
+    jobs = [(topology, str(cases_root), str(sections_root), plain, ids[i:i + chunk], list(modes), not full) for i in range(0, len(ids), chunk)]
     if processes > 1 and len(jobs) > 1:
         with ProcessPoolExecutor(max_workers=processes) as pool:
             parts = list(pool.map(_margin_chunk, jobs))

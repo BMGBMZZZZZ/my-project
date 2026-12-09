@@ -196,6 +196,9 @@ def droop_record(result: Any, dispatch_mw: Mapping[str, float], config: Mapping[
         "droop_p_mw": ";".join(",".join(f"{u}={d['p_mw'][u]:.6f}" for u in d["units"]) for d in solved),
         "droop_p0_mw": ";".join(",".join(f"{u}={d['p0_mw'][u]:.6f}" for u in d["units"]) for d in solved),
         "droop_at_limit": ";".join(",".join(d["at_limit"]) for d in solved),
+        # photovoltaic plants turned down because every source on droop was at its lower limit (droop.curtailment)
+        "droop_curtailed_mw": ";".join(",".join(f"{k}={v:.6f}" for k, v in sorted(d["curtailed_mw"].items())) for d in solved),
+        "droop_curtailed_total_mw": sum(v for d in solved for v in d["curtailed_mw"].values()),
         "droop_balance_mw": balance,
         DROOP_EXACT: exact,
     }

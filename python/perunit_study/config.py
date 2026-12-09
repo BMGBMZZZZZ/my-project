@@ -35,7 +35,7 @@ _REQUIRED = {
     "motor_start": ("current_multiple", "power_factor", "events", "converter_current_limit", "over_limit"),
     "converter_short_circuit": ("current_multiple_pu", "contribution_factor"),
     "sensitivity": ("converter_contribution_factors", "cases"),
-    "droop": ("enabled", "rated_frequency_hz", "droop_percent", "participants", "setpoint", "p_limits", "single_source_island", "network_frequency_dependence", "tolerance_mw", "max_iterations", "flag_abs_df_hz"),
+    "droop": ("enabled", "rated_frequency_hz", "droop_percent", "participants", "setpoint", "p_limits", "single_source_island", "single_source_frequency", "secondary_control", "curtailment", "network_frequency_dependence", "tolerance_mw", "max_iterations", "flag_abs_df_hz"),
     "voltage_stability": ("method", "load_growth", "sources", "controls", "max_factor", "resolution", "retry_init", "retry_max_iteration", "scope", "report_lowest"),
     "cover": ("switch_count", "margin", "retained_source_capacity", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
@@ -75,6 +75,8 @@ _SUPPORTED = {
     ("droop", "participants"): {"bess_in_service_and_running_generators"},
     ("droop", "setpoint"): {"section_dispatch"},
     ("droop", "single_source_island"): {"no_limit_same_as_balancing_node"},
+    ("droop", "single_source_frequency"): {"isochronous", "droop_line"},
+    ("droop", "secondary_control"): {"restores_rated_frequency", "none"},
     ("droop", "network_frequency_dependence"): {"none"},
     ("voltage_stability", "method"): {"bisection_on_load_factor"},
     ("voltage_stability", "load_growth"): {"all_loads_same_factor_constant_power_factor"},
@@ -157,6 +159,9 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
         raise ConfigError("droop.p_limits: only bess 'plus_minus_sn' and generator 'zero_to_sn_cos_phi' are implemented in this stage")
     if not isinstance(rule["enabled"], bool) or float(rule["tolerance_mw"]) <= 0.0 or int(rule["max_iterations"]) < 1:
         raise ConfigError("droop needs enabled true or false, a tolerance above 0 and at least one iteration")
+    limiting = rule["curtailment"]
+    if not isinstance(limiting.get("enabled"), bool) or (limiting.get("sources"), limiting.get("when"), limiting.get("target"), limiting.get("split")) != ("pv", "all_sources_at_lower_limit", "setpoints", "proportional_to_output"):
+        raise ConfigError("droop.curtailment needs enabled true or false; only pv, all_sources_at_lower_limit, setpoints, proportional_to_output are implemented")
     margin = cfg["voltage_stability"]
     if not float(margin["max_factor"]) > 1.0 or not 0.0 < float(margin["resolution"]) < float(margin["max_factor"]) - 1.0:
         raise ConfigError("voltage_stability needs max_factor above 1 and a resolution between 0 and max_factor - 1")
@@ -173,9 +178,17 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
 
 
 def without_controls(cfg: dict[str, Any]) -> dict[str, Any]:
-    """The same configuration with every control loop off: the baseline of E2."""
+    """The same configuration with every control loop off and a balancing source per island: the baseline of E2."""
     body = copy.deepcopy(cfg)
     body["controls"]["enabled"] = False
+    body["droop"]["enabled"] = False
+    return body
+
+
+def with_balancing_source(cfg: dict[str, Any]) -> dict[str, Any]:
+    """The same configuration with every island off grid balanced by one named source, not by droop."""
+    body = copy.deepcopy(cfg)
+    body["droop"]["enabled"] = False
     return body
 
 

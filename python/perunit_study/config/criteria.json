@@ -1,5 +1,5 @@
 {
-  "version": "1.6-E6",
+  "version": "1.7",
   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
   "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
@@ -275,7 +275,7 @@
       0.7
     ],
     "cases": {
-      "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+      "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；第 11、17、20 项的备选值 2026-12-09 确认（OLTC 目标 1.02、死区 ±0.01 / ±0.02；峰值耐受 63 / 100 kA，即 25 / 40 kA 档的 2.5 倍；电容器投切 3% / 2.5%，其中 3% 凭记忆对应 GB/T 12326-2008 更高电压等级的限值，条文未核对）；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
       "grid_short_circuit_power": {
         "assumption": "1",
         "method": "rescan",
@@ -417,6 +417,71 @@
           }
         }
       },
+      "oltc_target": {
+        "assumption": "11",
+        "method": "recompute",
+        "variants": {
+          "1.02_pu": {
+            "set": {
+              "tap_control.target_vm_pu": 1.02
+            }
+          }
+        }
+      },
+      "oltc_deadband": {
+        "assumption": "11",
+        "method": "recompute",
+        "variants": {
+          "0.010_pu": {
+            "set": {
+              "tap_control.deadband_pu": 0.01
+            }
+          },
+          "0.020_pu": {
+            "set": {
+              "tap_control.deadband_pu": 0.02
+            }
+          }
+        }
+      },
+      "peak_withstand_current": {
+        "assumption": "17",
+        "method": "rejudge",
+        "variants": {
+          "63_ka": {
+            "set": {
+              "short_circuit.ip_max_ka": {
+                "35": 63.0,
+                "10": 63.0
+              }
+            }
+          },
+          "100_ka": {
+            "set": {
+              "short_circuit.ip_max_ka": {
+                "35": 100.0,
+                "10": 100.0
+              }
+            }
+          }
+        }
+      },
+      "capacitor_step_limit": {
+        "assumption": "20",
+        "method": "rejudge",
+        "variants": {
+          "3_percent": {
+            "set": {
+              "capacitor_step.max_abs_dv_pu": 0.03
+            }
+          },
+          "2.5_percent": {
+            "set": {
+              "capacitor_step.max_abs_dv_pu": 0.025
+            }
+          }
+        }
+      },
       "droop": {
         "assumption": "27",
         "method": "droop",
@@ -510,8 +575,8 @@
     "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变"
   },
   "droop": {
-    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
-    "enabled": false,
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
+    "enabled": true,
     "rated_frequency_hz": 50.0,
     "droop_percent": {
       "default": 4.0,
@@ -527,6 +592,18 @@
     },
     "p_limits_note": "network.json 没有有功限值字段：储能取 ±Sn（充放对称），下垂基准 Pn = Sn；柴发取 0 至 Sn·cosφ，Pn = Sn·cosφ。到限后保持限值，其余电源沿各自下垂继续分摊",
     "single_source_island": "no_limit_same_as_balancing_node",
+    "single_source_frequency": "isochronous",
+    "single_source_frequency_note": "2026-12-09 确认：岛内只有一台构网电源时按等时（V/f）运行，稳态频率偏差记 0；\"droop_line\" 为原做法（按该台下垂线由 P − P0 得出）",
+    "secondary_control": "restores_rated_frequency",
+    "secondary_control_note": "2026-12-09 确认：假设离网稳态由二次调频（微网控制器）恢复到额定频率，各台按下垂系数分摊的比例不变。因此潮流解即二次调频后的稳态；df 记录的是一次调频后、二次调频动作前的暂时偏差，只记录不判",
+    "curtailment": {
+      "enabled": true,
+      "sources": "pv",
+      "when": "all_sources_at_lower_limit",
+      "target": "setpoints",
+      "split": "proportional_to_output",
+      "note": "2026-12-09 确认，结果进入正式矩阵：离网岛内参与下垂的电源全部到有功下限（储能充电到限）仍吸收不完时，岛内光伏按各自出力同比例压减，压减量使各台电源回到断面设定值；每岛只做一次，网损变化留下的小差额仍由下垂分摊。只有一台构网电源的岛不触发。压减量记录在 droop_curtailed_mw。SOC 与持续时间不在模型内"
+    },
     "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
     "network_frequency_dependence": "none",
     "tolerance_mw": 1e-06,
