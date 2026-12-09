@@ -1,0 +1,28 @@
+event_id,set,category,kind,elements,dead_bus,breakers_tripped_at_fault,basis
+NONE,formal,正常,none,-,-,-,cases n1.csv（框架 4.1，11 个事故）
+OUT_LINE_STATION_I,formal,元件N-1,line,LINE_STATION_I,-,-,cases n1.csv（框架 4.1，11 个事故）
+OUT_LINE_STATION_II,formal,元件N-1,line,LINE_STATION_II,-,-,cases n1.csv（框架 4.1，11 个事故）
+OUT_TR_MAIN_I,formal,元件N-1,transformer,TR_MAIN_I,-,-,cases n1.csv（框架 4.1，11 个事故）
+OUT_TR_MAIN_II,formal,元件N-1,transformer,TR_MAIN_II,-,-,cases n1.csv（框架 4.1，11 个事故）
+BUSFAULT_BUS_NEW_35_I,formal,母线故障,bus,BUS_NEW_35_I,BUS_NEW_35_I,SW_LINE_BESS_A SW_LINE_BESS_B SW_LINE_PV_A SW_LINE_PV_B SW_LINE_STATION_I SW_PCC_NEW_35 SW_TIE_NEW_35 SW_ZIG_I,cases n1.csv（框架 4.1，11 个事故）
+BUSFAULT_BUS_NEW_35_II,formal,母线故障,bus,BUS_NEW_35_II,BUS_NEW_35_II,SW_LINE_BESS_C SW_LINE_BESS_D SW_LINE_PV_C SW_LINE_PV_D SW_LINE_STATION_II SW_TIE_NEW_35 SW_ZIG_II,cases n1.csv（框架 4.1，11 个事故）
+BUSFAULT_BUS_LOAD_35_I,formal,母线故障,bus,BUS_LOAD_35_I,BUS_LOAD_35_I,SW_PCC_MINE_35 SW_TIE_LOAD_35 SW_TR_MAIN_I_HV,cases n1.csv（框架 4.1，11 个事故）
+BUSFAULT_BUS_LOAD_35_II,formal,母线故障,bus,BUS_LOAD_35_II,BUS_LOAD_35_II,SW_TIE_LOAD_35 SW_TR_MAIN_II_HV,cases n1.csv（框架 4.1，11 个事故）
+BUSFAULT_BUS_LOAD_10_I,formal,母线故障,bus,BUS_LOAD_10_I,BUS_LOAD_10_I,SW_CAP_LOAD_I SW_GEN_A SW_LOAD_I_GENERAL SW_LOAD_I_IMPORTANT SW_MOTOR_I SW_TIE_LOAD_10 SW_TR_MAIN_I_LV,cases n1.csv（框架 4.1，11 个事故）
+BUSFAULT_BUS_LOAD_10_II,formal,母线故障,bus,BUS_LOAD_10_II,BUS_LOAD_10_II,SW_CAP_LOAD_II SW_GEN_B SW_LOAD_II_GENERAL SW_LOAD_II_IMPORTANT SW_MOTOR_II SW_TIE_LOAD_10 SW_TR_MAIN_II_LV,cases n1.csv（框架 4.1，11 个事故）
+SUP_OUT_LINE_BESS_A,supplementary,补充-集电线路,line,LINE_BESS_A,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_BESS_B,supplementary,补充-集电线路,line,LINE_BESS_B,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_BESS_C,supplementary,补充-集电线路,line,LINE_BESS_C,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_BESS_D,supplementary,补充-集电线路,line,LINE_BESS_D,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_PV_A,supplementary,补充-集电线路,line,LINE_PV_A,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_PV_B,supplementary,补充-集电线路,line,LINE_PV_B,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_PV_C,supplementary,补充-集电线路,line,LINE_PV_C,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_LINE_PV_D,supplementary,补充-集电线路,line,LINE_PV_D,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_BESS_A,supplementary,补充-箱变,transformer,TR_BESS_A,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_BESS_B,supplementary,补充-箱变,transformer,TR_BESS_B,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_BESS_C,supplementary,补充-箱变,transformer,TR_BESS_C,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_BESS_D,supplementary,补充-箱变,transformer,TR_BESS_D,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_PV_A,supplementary,补充-箱变,transformer,TR_PV_A,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_PV_B,supplementary,补充-箱变,transformer,TR_PV_B,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_PV_C,supplementary,补充-箱变,transformer,TR_PV_C,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1
+SUP_OUT_TR_PV_D,supplementary,补充-箱变,transformer,TR_PV_D,-,-,框架外补充，只记录不判定；PowerFactory 预想事故分析可自动生成同类元件 N-1

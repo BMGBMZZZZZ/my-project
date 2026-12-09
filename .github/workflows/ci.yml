@@ -109,6 +109,10 @@ jobs:
           PERUNIT_STUDY_CASES: ${{ github.workspace }}/.study-inputs/cases
           PERUNIT_STUDY_SECTIONS: ${{ github.workspace }}/.study-inputs/sections
           PERUNIT_STUDY_REQUIRE_DATA: "1"
+      # The five checks of the PowerFactory handover package (docs/study/results/pf_handover/T4)
+      # against the inputs above; fails if one check fails. The PowerFactory side is not run here.
+      - name: PowerFactory handover self-check
+        run: python -m perunit_study pf-selfcheck --cases .study-inputs/cases --sections .study-inputs/sections
       - uses: actions/upload-artifact@v6
         with:
           name: wheel-linux-x86_64

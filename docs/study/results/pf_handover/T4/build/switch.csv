@@ -1,0 +1,32 @@
+switch_id,pf_name,name,kind,role,bus,other_bus,element,default_closed,assumed
+SW_TIE_NEW_35,SW_TIE_NEW_35,新能源站35KV联络开关,bus_bus,bus_tie,BUS_NEW_35_I,BUS_NEW_35_II,NA,1,-
+SW_TIE_LOAD_35,SW_TIE_LOAD_35,负荷站35KV联络开关,bus_bus,bus_tie,BUS_LOAD_35_I,BUS_LOAD_35_II,NA,1,-
+SW_TIE_LOAD_10,SW_TIE_LOAD_10,10KV母线联络开关,bus_bus,bus_tie,BUS_LOAD_10_I,BUS_LOAD_10_II,NA,0,-
+SW_LINE_PV_A,SW_LINE_PV_A,光伏集电线路C1_B支路断路器,element,feeder,BUS_NEW_35_I,NA,LINE_PV_A,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_PV_B,SW_LINE_PV_B,光伏集电线路C1_C支路断路器,element,feeder,BUS_NEW_35_I,NA,LINE_PV_B,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_PV_C,SW_LINE_PV_C,光伏集电线路C1_D支路断路器,element,feeder,BUS_NEW_35_II,NA,LINE_PV_C,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_PV_D,SW_LINE_PV_D,光伏集电线路C1_E支路断路器,element,feeder,BUS_NEW_35_II,NA,LINE_PV_D,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_BESS_A,SW_LINE_BESS_A,储能集电线路4#_B支路断路器,element,feeder,BUS_NEW_35_I,NA,LINE_BESS_A,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_BESS_B,SW_LINE_BESS_B,储能集电线路4#_C支路断路器,element,feeder,BUS_NEW_35_I,NA,LINE_BESS_B,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_BESS_C,SW_LINE_BESS_C,储能集电线路4#_D支路断路器,element,feeder,BUS_NEW_35_II,NA,LINE_BESS_C,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_BESS_D,SW_LINE_BESS_D,储能集电线路4#_E支路断路器,element,feeder,BUS_NEW_35_II,NA,LINE_BESS_D,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_STATION_I,SW_LINE_STATION_I,电缆-1支路断路器,element,feeder,BUS_NEW_35_I,NA,LINE_STATION_I,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LINE_STATION_II,SW_LINE_STATION_II,电缆-1_A支路断路器,element,feeder,BUS_NEW_35_II,NA,LINE_STATION_II,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_ZIG_I,SW_ZIG_I,1#Z型变压器支路断路器,element,earthing_transformer,BUS_NEW_35_I,NA,ZIG_I,0,-
+SW_ZIG_II,SW_ZIG_II,2#Z型变压器支路断路器,element,earthing_transformer,BUS_NEW_35_II,NA,ZIG_II,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LOAD_I_IMPORTANT,SW_LOAD_I_IMPORTANT,1#重要负载支路断路器,element,feeder,BUS_LOAD_10_I,NA,LOAD_I_IMPORTANT,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LOAD_I_GENERAL,SW_LOAD_I_GENERAL,1#非重要负载支路断路器,element,feeder,BUS_LOAD_10_I,NA,LOAD_I_GENERAL,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LOAD_II_IMPORTANT,SW_LOAD_II_IMPORTANT,2#重要负载支路断路器,element,feeder,BUS_LOAD_10_II,NA,LOAD_II_IMPORTANT,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_LOAD_II_GENERAL,SW_LOAD_II_GENERAL,2#非重要负载支路断路器,element,feeder,BUS_LOAD_10_II,NA,LOAD_II_GENERAL,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_MOTOR_I,SW_MOTOR_I,1#主生产工艺电动机类负载支路断路器,element,feeder,BUS_LOAD_10_I,NA,MOTOR_I,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_MOTOR_II,SW_MOTOR_II,2#主生产工艺电动机类负载支路断路器,element,feeder,BUS_LOAD_10_II,NA,MOTOR_II,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_CAP_LOAD_I,SW_CAP_LOAD_I,电容器-1_A支路断路器,element,feeder,BUS_LOAD_10_I,NA,CAP_LOAD_I,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_CAP_LOAD_II,SW_CAP_LOAD_II,电容器-2_A支路断路器,element,feeder,BUS_LOAD_10_II,NA,CAP_LOAD_II,1,开关编号未与源图纸确认（source_number_confirmed = false）
+SW_GEN_A,SW_GEN_A,高压发电机_CASE 1_A支路断路器,element,generator,BUS_LOAD_10_I,NA,GEN_A,0,-
+SW_GEN_B,SW_GEN_B,高压发电机_CASE 1_B支路断路器,element,generator,BUS_LOAD_10_II,NA,GEN_B,0,-
+SW_PCC_MINE_35,SW_PCC_MINE_35,矿区负荷侧变电站35 kV并网断路器,bus_bus,pcc,BUS_LOAD_35_I,BUS_GRID_35_MINE,NA,0,-
+SW_PCC_NEW_35,SW_PCC_NEW_35,新能源站35 kV并网断路器,bus_bus,pcc,BUS_NEW_35_I,BUS_GRID_35_NEW,NA,0,-
+SW_TR_MAIN_I_HV,SW_TR_MAIN_I_HV,1#主变高压侧断路器,element,main_transformer_side,BUS_LOAD_35_I,NA,TR_MAIN_I,1,研究用更正：主变两侧断路器，母本中没有（用于负荷站单独成岛）
+SW_TR_MAIN_I_LV,SW_TR_MAIN_I_LV,1#主变低压侧断路器,element,main_transformer_side,BUS_LOAD_10_I,NA,TR_MAIN_I,1,研究用更正：主变两侧断路器，母本中没有（用于负荷站单独成岛）
+SW_TR_MAIN_II_HV,SW_TR_MAIN_II_HV,2#主变高压侧断路器,element,main_transformer_side,BUS_LOAD_35_II,NA,TR_MAIN_II,1,研究用更正：主变两侧断路器，母本中没有（用于负荷站单独成岛）
+SW_TR_MAIN_II_LV,SW_TR_MAIN_II_LV,2#主变低压侧断路器,element,main_transformer_side,BUS_LOAD_10_II,NA,TR_MAIN_II,1,研究用更正：主变两侧断路器，母本中没有（用于负荷站单独成岛）
