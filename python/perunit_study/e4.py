@@ -17,8 +17,8 @@ from . import config as config_module
 from . import motor, provenance
 from .cover import Cover, greedy_assignment, minimum_cover
 from .inputs import (
-    START_SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, WEIGHTS_FILE, Mode, Scenario, dispatch_matches,
-    read_availability, read_events, read_json, read_modes, read_network, read_start_sections, read_weights,
+    SECTIONS_FILE, START_SECTIONS_FILE, TOPOLOGIES, TOPOLOGY_DIR, WEIGHTS_FILE, Mode, Scenario, dispatch_matches,
+    read_availability, read_events, read_json, read_modes, read_network, read_sections, read_start_sections, read_weights,
 )
 from .kernel import Kernel
 from .matrix import Matrix
@@ -204,7 +204,7 @@ def uninterrupted_load(network: NetworkModel, cover_modes: Sequence[Any], events
     the mode starts with everything in service is no break. The mean over
     those scenarios.
     """
-    demand = [e for e in network.of_kind("load", "motor")]
+    demand = [e for e in network.of_kind(*config["cover"]["uninterrupted_load"]["kinds"])]
     share: dict[tuple[str, str, str], float | None] = {}
 
     def kept(mode: Any, row: Mapping[str, str]) -> float | None:
@@ -233,19 +233,25 @@ def uninterrupted_load(network: NetworkModel, cover_modes: Sequence[Any], events
     return sum(values) / len(values) if values else None
 
 
-LEVELS = ("母线故障类覆盖率", "其余场景覆盖率", "方式数", "切换开关数", "事故后保留电源容量", "裕度", "名称")
+LEVELS = ("母线故障类覆盖率", "其余场景覆盖率", "不间断供电负荷比例", "方式数", "切换开关数", "事故后保留电源容量", "裕度", "名称")
 
 
 def rank(results: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """The order of README v1.6, section 6, by equal-weight coverage, with the retained source capacity before the margin (decided 2026-12-08)."""
+    """The order of the framework, section 8.2, by equal-weight coverage: seven levels.
+
+    The retained source capacity stands before the margin (decided
+    2026-12-08) and the share of the load supplied without a break after
+    the coverage (decided 2026-12-09). A result without that share (no
+    section data given to :func:`analyse`) ties on its level.
+    """
     def high(value: float | None) -> float:
         return -(value if value is not None else float("-inf"))
 
     def key(name: str) -> tuple:
         r = results[name]
         # compared to six decimals: the share is a ratio of sums of ratings, the same network must give the same number
-        kept = r.get("retained_source_capacity")
-        return (-r["coverage_bus_fault"], -r["coverage_other"], r["mode_count"], r["switch_count"], high(None if kept is None else round(kept, 6)), high(r["margin"]), name)
+        kept, supplied = r.get("retained_source_capacity"), r.get("uninterrupted_load")
+        return (-r["coverage_bus_fault"], -r["coverage_other"], high(None if supplied is None else round(supplied, 6)), r["mode_count"], r["switch_count"], high(None if kept is None else round(kept, 6)), high(r["margin"]), name)
 
     ordered = sorted(results, key=key)
     out = []
@@ -257,6 +263,7 @@ def rank(results: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
             level = next(i for i, (a, b) in enumerate(zip(previous, key(name))) if a != b)
             decided = LEVELS[level]
         out.append({"rank": position, "topology": name, "coverage_bus_fault": r["coverage_bus_fault"], "coverage_other": r["coverage_other"],
+                    "uninterrupted_load": r.get("uninterrupted_load"),
                     "mode_count": r["mode_count"], "switch_count": r["switch_count"], "retained_source_capacity": r.get("retained_source_capacity"), "margin": r["margin"],
                     "weighted_exposure_h": r["weighted_exposure_h"], "separated_from_previous_by": decided})
     return out
@@ -386,7 +393,8 @@ def run(
     config = config_module.load() if config is None else config
     weights = read_weights(Path(sections_root) / WEIGHTS_FILE)
     stored = {t: Stored(Path(e3_directory) / t / "matrix.csv", cell_filter(t, cases_root, config)) for t in topologies}
-    results = {t: analyse(t, stored[t], cases_root, weights, config) for t in topologies}
+    dispatch = {s.id: s.dispatch_mw for s in read_sections(Path(sections_root) / SECTIONS_FILE)}
+    results = {t: analyse(t, stored[t], cases_root, weights, config, dispatch) for t in topologies}
     ranking = rank(results)
     best = ranking[0]["topology"]
     table = criteria_table(best, stored[best], results[best], cases_root, config)
@@ -400,6 +408,8 @@ def run(
     summary = {
         "study": "E4 minimum mode cover, ranking, criteria table, motor starting",
         "ranking": ranking,
+        # the order of the six levels before 2026-12-09, for the record: the same results without the share of the load supplied without a break
+        "ranking_without_uninterrupted_load": rank({t: {**r, "uninterrupted_load": None} for t, r in results.items()}),
         "best_topology": best,
         "topologies": {t: {**{k: v for k, v in results[t].items() if k != "uncovered"}, "uncovered_scenarios": len(results[t]["uncovered"]),
                            **({"motor_start": motors[t][1]} if t in motors else {})} for t in topologies},

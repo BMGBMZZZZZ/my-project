@@ -566,6 +566,19 @@
       "per_scenario": "best_of_passing_cover_modes",
       "aggregate": "mean"
     },
+    "uninterrupted_load": {
+      "basis": "2026-12-09 确认新增的一级排序指标，排在两级覆盖率之后、方式数之前（共七级）。起因：正式矩阵计入限光伏后四套拓扑的覆盖率、方式数、开关数全部相同，原六级里没有负荷侧的指标，负荷站 35 kV 母线分段的作用看不到。不加这一级时的排序在 E4 报告里并列给出",
+      "kinds": [
+        "load",
+        "motor"
+      ],
+      "quantity": "active_power_of_the_section_supplied_without_a_break_over_all",
+      "interrupted": "island_brought_back_by_a_generator_started_by_the_event_or_dead",
+      "scenarios": "covered_with_an_event",
+      "per_scenario": "best_of_passing_cover_modes",
+      "aggregate": "mean",
+      "note": "方式集合仍按方式数最少选，不为连续性另选方式：集合里没有 10 kV 母联合位的方式时，主变停运或 10 kV 母线故障有一半负荷要等柴发起动，四套拓扑相同，指标的绝对值因此偏低，只用于拓扑之间比较"
+    },
     "weights": "weight_h",
     "switching_sequence": "open_before_close",
     "island_mode_when_grid_available": "allowed",

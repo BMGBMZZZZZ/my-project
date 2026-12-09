@@ -19,7 +19,8 @@ from test_e3 import SMALL, small_e3  # noqa: F401  (the E3 run every case starts
 def test_the_cases_are_those_agreed_and_each_names_its_assumption(cfg_controls):
     cases = sensitivity.cases(cfg_controls)
     assert list(cases) == ["grid_short_circuit_power", "rated_short_circuit_current", "tap_range", "motor_start_power_factor", "bess_current_multiple",
-                           "pv_current_multiple", "pcc_power_factor", "voltage_35kv_normal", "droop"]
+                           "pv_current_multiple", "pcc_power_factor", "voltage_35kv_normal",
+                           "oltc_target", "oltc_deadband", "peak_withstand_current", "capacitor_step_limit", "droop"]
     values = {name: {label: v.get("set", v.get("input_overrides")) for label, v in spec["variants"].items()} for name, spec in cases.items()}
     assert values["grid_short_circuit_power"] == {"only_711.2_mva": {"grid_short_circuit_power_mva": 711.2}, "only_1016_mva": {"grid_short_circuit_power_mva": 1016.0}}
     assert [list(v.values())[0] for v in values["rated_short_circuit_current"].values()] == [{"35": 25.0, "10": 25.0}, {"35": 40.0, "10": 40.0}]
@@ -28,6 +29,12 @@ def test_the_cases_are_those_agreed_and_each_names_its_assumption(cfg_controls):
     assert [v["converter_current_multiple_pu"] for v in values["bess_current_multiple"].values()] == [{"bess": 1.2}, {"bess": 2.0}]
     assert [v["converter_current_multiple_pu"] for v in values["pv_current_multiple"].values()] == [{"pv": 1.1}, {"pv": 1.5}]
     assert [list(v.values())[0] for v in values["pcc_power_factor"].values()] == [0.9, 0.98]
+    # 2026-12-09: assumptions 11, 17 and 20
+    assert values["oltc_target"] == {"1.02_pu": {"tap_control.target_vm_pu": 1.02}}
+    assert [list(v.values())[0] for v in values["oltc_deadband"].values()] == [0.01, 0.02]
+    assert [list(v.values())[0] for v in values["peak_withstand_current"].values()] == [{"35": 63.0, "10": 63.0}, {"35": 100.0, "10": 100.0}]
+    assert [list(v.values())[0] for v in values["capacitor_step_limit"].values()] == [0.03, 0.025]
+    assert (cases["oltc_target"]["method"], cases["peak_withstand_current"]["method"], cases["capacitor_step_limit"]["method"]) == ("recompute", "rejudge", "rejudge")
     assert list(cases["droop"]["variants"]) == ["2_percent", "5_percent"]
     assert all(spec["assumption"] and spec["method"] in {"rejudge", "rescan", "recompute", "motor", "droop"} for spec in cases.values())
     # every variant gives a configuration that passes the check, and the packaged one is not touched

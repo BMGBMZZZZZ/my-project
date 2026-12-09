@@ -351,8 +351,8 @@ def write_merged(stored_matrix: str | Path, matrix: Matrix[Scenario, Mode], path
     """A stored ``matrix.csv`` with the cells ``matrix`` has put in their place, in the same layout.
 
     ``matrix`` is one of the same scenarios and modes of which only a part
-    was solved (``scope`` of :func:`build_matrix`); a cell it does not have
-    keeps the text of the stored matrix.
+    was solved (``scope`` of :func:`build_matrix`), or of a part of the
+    sections; a cell it does not have keeps the text of the stored matrix.
     """
     modes = {m.id: m for m in matrix.columns}
     rows = {s.id: s for s in matrix.rows}
@@ -365,7 +365,7 @@ def write_merged(stored_matrix: str | Path, matrix: Matrix[Scenario, Mode], path
         for line in reader:
             texts = []
             for name, text in zip(names, line[6:]):
-                cell = matrix.cell(rows[line[0]], modes[name]) if text and name in modes else None
+                cell = matrix.cell(rows[line[0]], modes[name]) if text and name in modes and line[0] in rows else None
                 texts.append(text if cell is None else cell_text(cell))
             out.writerow([*line[:5], int(any(t.startswith("P") for t in texts)), *texts])
 

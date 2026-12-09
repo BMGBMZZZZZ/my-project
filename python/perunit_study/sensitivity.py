@@ -219,7 +219,7 @@ def cover_of(e3_directory: str | Path, cases_root: str | Path, sections_root: st
         result = summary["topologies"][t]
         out["topologies"][t] = {
             "modes": [m["mode"] for m in result["modes"]],
-            **{k: result[k] for k in ("mode_count", "switch_count", "scenarios", "scenarios_covered", "coverage", "coverage_bus_fault", "coverage_other", "weighted_exposure_h", "retained_source_capacity", "margin")},
+            **{k: result[k] for k in ("mode_count", "switch_count", "scenarios", "scenarios_covered", "coverage", "coverage_bus_fault", "coverage_other", "weighted_exposure_h", "uninterrupted_load", "retained_source_capacity", "margin")},
         }
         if "motor_start" in result:
             motor = result["motor_start"]

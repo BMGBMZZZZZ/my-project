@@ -37,7 +37,7 @@ _REQUIRED = {
     "sensitivity": ("converter_contribution_factors", "cases"),
     "droop": ("enabled", "rated_frequency_hz", "droop_percent", "participants", "setpoint", "p_limits", "single_source_island", "single_source_frequency", "secondary_control", "curtailment", "network_frequency_dependence", "tolerance_mw", "max_iterations", "flag_abs_df_hz"),
     "voltage_stability": ("method", "load_growth", "sources", "controls", "max_factor", "resolution", "retry_init", "retry_max_iteration", "scope", "report_lowest"),
-    "cover": ("switch_count", "margin", "retained_source_capacity", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
+    "cover": ("switch_count", "margin", "retained_source_capacity", "uninterrupted_load", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
 
 # What is implemented; any other value of these keys is refused.

@@ -126,17 +126,43 @@ def test_grid_connected_first_by_a_made_up_matrix():
     assert first + rest == [("GRID", ["a"]), ("OFF", ["b"])]  # what criteria_table does with grid_connected_first
 
 
-def test_ranking_orders_by_the_six_levels():
-    def result(fault, other, modes, switches, kept, margin):
-        return {"coverage_bus_fault": fault, "coverage_other": other, "mode_count": modes, "switch_count": switches, "retained_source_capacity": kept, "margin": margin, "weighted_exposure_h": 0.0}
+def test_ranking_orders_by_the_seven_levels():
+    def result(fault, other, modes, switches, kept, margin, supplied=0.5):
+        return {"coverage_bus_fault": fault, "coverage_other": other, "uninterrupted_load": supplied, "mode_count": modes, "switch_count": switches, "retained_source_capacity": kept, "margin": margin, "weighted_exposure_h": 0.0}
 
     ranking = e4.rank({
         "A": result(0.9, 1.0, 2, 1, 1.0, 0.5), "B": result(1.0, 0.8, 5, 9, 0.8, 0.0), "C": result(1.0, 0.8, 4, 9, 0.8, 0.0),
         "D": result(1.0, 0.8, 4, 7, 0.8, 0.0), "E": result(1.0, 0.8, 4, 7, 0.8, 0.1), "F": result(1.0, 0.9, 9, 9, 0.8, 0.0),
         "G": result(1.0, 0.8, 4, 7, 0.9, 0.0),  # keeps more of the sources than D and E: before both, whatever the margin
+        "H": result(1.0, 0.8, 9, 9, 0.1, 0.0, supplied=0.6),  # keeps more of the load supplied: before all of the same coverage, whatever the modes
     })
-    assert [r["topology"] for r in ranking] == ["F", "G", "E", "D", "C", "B", "A"]
-    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "事故后保留电源容量", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+    assert [r["topology"] for r in ranking] == ["F", "H", "G", "E", "D", "C", "B", "A"]
+    assert [r["separated_from_previous_by"] for r in ranking] == ["", "其余场景覆盖率", "不间断供电负荷比例", "事故后保留电源容量", "裕度", "切换开关数", "方式数", "母线故障类覆盖率"]
+    assert ranking[1]["uninterrupted_load"] == 0.6
+    # without the share, the six levels of before: a result that has none ties on that level
+    six = e4.rank({name: {**r, "uninterrupted_load": None} for name, r in {"D": result(1.0, 0.8, 4, 7, 0.8, 0.0, 0.9), "G": result(1.0, 0.8, 4, 7, 0.9, 0.0, 0.1)}.items()})
+    assert [r["topology"] for r in six] == ["G", "D"]
+
+
+def test_the_load_supplied_without_a_break_sees_the_sections_of_the_load_station(cases_root, sections_root, cfg):
+    """A fault of a 35 kV bus of the load station, off grid. T2 has one such bus: all of the load waits for the generators.
+
+    T4 has two: the section that is left keeps its half. A fault at the new-energy station leaves the load
+    supplied in both, and with everything in service nothing is interrupted.
+    """
+    dispatch = {s.id: s.dispatch_mw for s in inputs.read_sections(sections_root / inputs.SECTIONS_FILE)}
+    found = {}
+    for topology, mode_id in (("T2", "T2-M03"), ("T4", "T4-M09")):
+        base = cases_root / inputs.TOPOLOGY_DIR / topology
+        network = NetworkModel(inputs.read_json(base / "network.json"), cfg)
+        mode = next(m for m in inputs.read_modes(base / "modes.csv", network.pcc_switches) if m.id == mode_id)
+        events = {e.id: e for e in inputs.read_events(base / "n1.csv")}
+        for event in ("BUSFAULT_BUS_LOAD_35_I", "BUSFAULT_BUS_NEW_35_I"):
+            row = {"scenario": "x", "section": "S001", "event": event}
+            found[topology, event] = e4.uninterrupted_load(network, [mode], events, [row], {("x", mode_id): True}, dispatch, cfg)
+        assert e4.uninterrupted_load(network, [mode], events, [row], {}, dispatch, cfg) is None  # no mode of the cover passes: no value
+    assert found["T2", "BUSFAULT_BUS_LOAD_35_I"] < 0.05 and 0.45 < found["T4", "BUSFAULT_BUS_LOAD_35_I"] < 0.55
+    assert found["T2", "BUSFAULT_BUS_NEW_35_I"] == found["T4", "BUSFAULT_BUS_NEW_35_I"] == 1.0
 
 
 def test_retained_source_capacity_is_the_share_of_the_ratings_left_on_live_buses(cases_root, cfg):

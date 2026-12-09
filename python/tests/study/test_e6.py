@@ -197,7 +197,7 @@ def test_islands_with_one_source_keep_the_state_of_e3(droop_run):
     """Acceptance 1 on the published inputs: one grid-forming source in every island, the stored numbers come back."""
     _, out, _, summary = droop_run
     everything = summary["all"]
-    assert everything["single_source_cells_with_the_state_of_e3"] == everything["cells_with_single_source_islands_only"]
+    assert everything["single_source_cells_with_the_state_of_the_balancing_source"] == everything["cells_with_single_source_islands_only"]
     assert everything["single_source_cells_with_another_verdict"] == 0
     with open(out / "droop.csv", encoding="utf-8", newline="") as stream:
         rows = list(csv.DictReader(stream))
@@ -219,19 +219,20 @@ def test_cells_whose_verdict_differs_are_listed(droop_run):
 
 
 def test_the_matrix_of_the_study_is_not_switched(droop_run, cfg_controls):
-    """The comparison is written beside the E3 run; the run itself, and the packaged rule, stay with the balancing source."""
+    """2026-12-09: the matrix of E3 is the one with droop; the other way of balancing is written beside it, to hold it against."""
     e3_out, out, work, summary = droop_run
-    assert cfg_controls["droop"]["enabled"] is False
-    assert not (out / "T1").exists() and summary["config"]["values"]["droop"]["enabled"] is True  # the snapshot is that of the droop run
-    before, after = e4.Stored(e3_out / "T1" / "matrix.csv"), e4.Stored(work / "T1" / "matrix.csv")
+    assert cfg_controls["droop"]["enabled"] is True
+    assert not (out / "T1").exists() and summary["config"]["values"]["droop"]["enabled"] is True
+    assert (work / "T1" / "matrix.csv").read_bytes() == (e3_out / "T1" / "matrix.csv").read_bytes()  # solved again with droop: the matrix of E3
+    before, after = e4.Stored(work / "balancing_source" / "T1" / "matrix.csv"), e4.Stored(work / "T1" / "matrix.csv")
     assert before.modes == after.modes and set(before.passes) == set(after.passes)
     island = set(summary["topologies"]["T1"]["island_modes"])
     assert all(before.passes[k] == after.passes[k] for k in before.passes if k[1] not in island)  # grid-connected cells are copied
     changed = sum(before.passes[k] != after.passes[k] for k in before.passes)
     assert changed == summary["all"]["cells_whose_verdict_differs"] + summary["all"]["single_source_cells_with_another_verdict"]
     switched = summary["if_the_matrix_were_switched"]
-    assert set(switched) == {"e3", "with_droop", "order_changes", "cover_of_the_best_topology_changes"}
-    assert switched["e3"]["topologies"]["T1"]["scenarios_covered"] == summary["topologies"]["T1"]["scenarios_covered_e3"]
+    assert set(switched) == {"balancing_source", "with_droop", "order_changes", "cover_of_the_best_topology_changes"}
+    assert switched["balancing_source"]["topologies"]["T1"]["scenarios_covered"] == summary["topologies"]["T1"]["scenarios_covered_balancing_source"]
     assert switched["with_droop"]["topologies"]["T1"]["scenarios_covered"] == summary["topologies"]["T1"]["scenarios_covered_with_droop_in_island_modes"]
 
 
