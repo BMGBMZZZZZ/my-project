@@ -1,0 +1,69 @@
+case,variant,method,topology,cells_won_back,cells_lost,change_of_scenarios_covered,change_of_coverage,change_of_weighted_exposure_h,order,order_changed,note
+grid_short_circuit_power,only_711.2_mva,rescan,T1,504,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_711.2_mva,rescan,T2,672,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_711.2_mva,rescan,T3,504,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_711.2_mva,rescan,T4,672,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_1016_mva,rescan,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_1016_mva,rescan,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_1016_mva,rescan,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+grid_short_circuit_power,only_1016_mva,rescan,T4,56,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+rated_short_circuit_current,25_ka,rejudge,T1,0,2492,-292.000000,-0.158009,122640.000000,T4 > T2 > T3 > T1,1,
+rated_short_circuit_current,25_ka,rejudge,T2,0,4488,-212.000000,-0.114719,87600.000000,T4 > T2 > T3 > T1,1,
+rated_short_circuit_current,25_ka,rejudge,T3,0,5972,-418.000000,-0.226190,175200.000000,T4 > T2 > T3 > T1,1,
+rated_short_circuit_current,25_ka,rejudge,T4,0,8242,-16.000000,-0.008658,0.000000,T4 > T2 > T3 > T1,1,
+rated_short_circuit_current,40_ka,rejudge,T1,504,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+rated_short_circuit_current,40_ka,rejudge,T2,672,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+rated_short_circuit_current,40_ka,rejudge,T3,504,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+rated_short_circuit_current,40_ka,rejudge,T4,672,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,2_steps_each_side,recompute,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,2_steps_each_side,recompute,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,2_steps_each_side,recompute,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,2_steps_each_side,recompute,T4,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,4_steps_each_side,recompute,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,4_steps_each_side,recompute,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,4_steps_each_side,recompute,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+tap_range,4_steps_each_side,recompute,T4,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+motor_start_power_factor,0.15,motor,T1,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.15,motor,T2,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.15,motor,T3,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.15,motor,T4,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.30,motor,T1,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.30,motor,T2,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.30,motor,T3,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+motor_start_power_factor,0.30,motor,T4,,,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,该改动不改矩阵（只重做电动机起动或下垂潮流）
+bess_current_multiple,1.2,rescan,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,1.2,rescan,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,1.2,rescan,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,1.2,rescan,T4,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,2.0,rescan,T1,0,1344,-128.000000,-0.069264,52560.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,2.0,rescan,T2,0,2016,-48.000000,-0.025974,17520.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,2.0,rescan,T3,0,2856,-49.000000,-0.026515,17520.000000,T4 > T3 > T2 > T1,0,
+bess_current_multiple,2.0,rescan,T4,0,3696,-7.000000,-0.003788,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.1,rescan,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.1,rescan,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.1,rescan,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.1,rescan,T4,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.5,rescan,T1,0,840,-2.000000,-0.001082,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.5,rescan,T2,0,1344,-2.000000,-0.001082,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.5,rescan,T3,0,2184,-5.000000,-0.002706,0.000000,T4 > T3 > T2 > T1,0,
+pv_current_multiple,1.5,rescan,T4,0,2856,-5.000000,-0.002706,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.90,recompute,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.90,recompute,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.90,recompute,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.90,recompute,T4,4,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.98,recompute,T1,0,88,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.98,recompute,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.98,recompute,T3,0,112,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+pcc_power_factor,0.98,recompute,T4,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+voltage_35kv_normal,plus_minus_5_percent,recompute,T1,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+voltage_35kv_normal,plus_minus_5_percent,recompute,T2,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+voltage_35kv_normal,plus_minus_5_percent,recompute,T3,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+voltage_35kv_normal,plus_minus_5_percent,recompute,T4,0,0,0.000000,0.000000,0.000000,T4 > T3 > T2 > T1,0,
+droop,2_percent,droop,T1,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,2_percent,droop,T2,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,2_percent,droop,T3,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,2_percent,droop,T4,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,5_percent,droop,T1,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,5_percent,droop,T2,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,5_percent,droop,T3,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）
+droop,5_percent,droop,T4,,,,,,,,该改动不改矩阵（只重做电动机起动或下垂潮流）

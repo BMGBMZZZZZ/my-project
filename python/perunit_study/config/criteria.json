@@ -1,6 +1,6 @@
 {
-  "version": "1.6-E6",
-  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。",
+  "version": "1.6-R",
+  "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。1.6-R 在 1.6-E6 之上只增加 reuse 一节（R1–R5，结果再利用）；E1–E6 的取值和结果不受影响。",
   "voltage": {
     "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
     "judged_levels_kv": [
@@ -547,5 +547,51 @@
     "retry_note": "某个倍数下直接求解不收敛时，用内核的延拓潮流（init = continuation）再试一次，仍无解才算无解；无功限值的转换沿用该工况原规则",
     "scope": "best_topology_x_cover_modes_x_all_scenarios",
     "report_lowest": 10
+  },
+  "reuse": {
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文 v1.6 没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 16 节",
+    "resolution": "stored_extremes_per_voltage_level",
+    "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值",
+    "r1": {
+      "objects": "switch_and_its_element",
+      "objects_note": "数据里没有间隔定义，以“每个开关所连的支路或馈线元件”为对象，不划分间隔",
+      "scopes": [
+        "all_passing",
+        "cover_modes"
+      ],
+      "load_current": "largest_loading_of_the_kind_times_own_rated_current"
+    },
+    "r2": {
+      "top": 10,
+      "levers": "sensitivity.cases",
+      "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的九项假设扰动（sensitivity.cases），不另拟"
+    },
+    "r3": {
+      "min_ratio": 1.5,
+      "min_ratio_note": "保护范围末端的最小短路电流 ÷ 最大负荷电流的门槛，低于即标“过流保护不成立”。1.5 为项目负责人 2026-12-09 给定的预筛默认值，不是保护定值，也不是灵敏系数的规程值",
+      "end_of_zone": "own_bus",
+      "end_of_zone_note": "2026-12-09 确认：末端一律取对象所在母线。对线路和主变偏乐观（近端电流大于末端）",
+      "ik_min": "voltage_sources_only",
+      "ik_min_note": "沿用 E3 的 Ik min 口径（short_circuit.min）：只计电压源，变流器 Σk·In 另列、不计入比值；没有电压源结果的工况标“无数据”，不估算",
+      "delay": "not_considered",
+      "delay_note": "变流器限流倍数只持续 0.2 s（converter_short_circuit.duration_s），本预筛不考虑保护延时",
+      "enters_the_matrix": false
+    },
+    "r4": {
+      "switches": "ties_pcc_and_earthing_transformers",
+      "legal_state": "no_interlock_rule_and_at_most_one_pcc_closed",
+      "legal_state_note": "中间状态按 interlocks 一节的闭锁规则判（无事故、全部设备在运），并且至多合一台 PCC 开关；接地变联锁（并网全退、离网每岛一台）在中间状态只记录不判，框架 7.4 已接受并网转离网瞬间 35 kV 短时无接地源",
+      "operating_states": "section_state"
+    },
+    "r5": {
+      "events": [
+        "NONE"
+      ],
+      "grid_connected_availability": "BOTH",
+      "grid_connected_availability_note": "并网断面的外网状态取 BOTH：断面的并网点都是矿区侧，四套拓扑里 BOTH 与 MINE_ONLY 的判据表给出同一个方式",
+      "mode": "criteria_table_first",
+      "years": "by_group_not_added",
+      "enters_the_ranking": false
+    }
   }
 }

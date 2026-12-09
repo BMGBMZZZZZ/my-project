@@ -194,8 +194,8 @@ def test_the_result_names_what_it_rests_on(run):
     _, out, _, summary = run
     stored = json.loads((out / "summary.json").read_text(encoding="utf-8"))
     assert stored == json.loads(json.dumps(summary))
-    assert stored["basis"] == json.loads(json.dumps(provenance.basis())) and stored["basis"]["criteria"]["version"] == "1.6-E6"
-    assert set(stored["inputs"]) == {"e3", "cases", "sections"} and stored["config"]["values"]["version"] == "1.6-E6"
+    assert stored["basis"] == json.loads(json.dumps(provenance.basis())) and stored["basis"]["criteria"]["version"] == "1.6-R"
+    assert set(stored["inputs"]) == {"e3", "cases", "sections"} and stored["config"]["values"]["version"] == "1.6-R"
     assert stored["sections"] == sorted(SMALL)
 
 

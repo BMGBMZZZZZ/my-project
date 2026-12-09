@@ -37,6 +37,7 @@ _REQUIRED = {
     "sensitivity": ("converter_contribution_factors", "cases"),
     "droop": ("enabled", "rated_frequency_hz", "droop_percent", "participants", "setpoint", "p_limits", "single_source_island", "network_frequency_dependence", "tolerance_mw", "max_iterations", "flag_abs_df_hz"),
     "voltage_stability": ("method", "load_growth", "sources", "controls", "max_factor", "resolution", "retry_init", "retry_max_iteration", "scope", "report_lowest"),
+    "reuse": ("resolution", "r1", "r2", "r3", "r4", "r5"),
     "cover": ("switch_count", "margin", "retained_source_capacity", "weights", "switching_sequence", "island_mode_when_grid_available", "base_mode", "bus_fault_class", "criteria_table_order"),
 }
 
@@ -162,6 +163,13 @@ def check(cfg: dict[str, Any]) -> dict[str, Any]:
         raise ConfigError("voltage_stability needs max_factor above 1 and a resolution between 0 and max_factor - 1")
     if int(margin["report_lowest"]) < 1 or int(margin["retry_max_iteration"]) < 1:
         raise ConfigError("voltage_stability needs report_lowest and retry_max_iteration of at least 1")
+    reuse = cfg["reuse"]
+    if isinstance(reuse["r3"].get("min_ratio"), bool) or not isinstance(reuse["r3"].get("min_ratio"), (int, float)) or not reuse["r3"]["min_ratio"] > 0.0:
+        raise ConfigError("reuse.r3.min_ratio needs a number above 0")
+    if reuse["resolution"] != "stored_extremes_per_voltage_level" or reuse["r3"].get("end_of_zone") != "own_bus" or reuse["r3"].get("ik_min") != "voltage_sources_only":
+        raise ConfigError("reuse: only resolution 'stored_extremes_per_voltage_level', r3.end_of_zone 'own_bus' and r3.ik_min 'voltage_sources_only' are implemented in this stage")
+    if int(reuse["r2"].get("top", 0)) < 1 or not reuse["r5"].get("grid_connected_availability"):
+        raise ConfigError("reuse needs r2.top of at least 1 and r5.grid_connected_availability")
     if "10" not in cfg["voltage"].get("motor_start", {}):
         raise ConfigError("configuration lacks voltage.motor_start for 10 kV")
     for tier in ("normal", "post_contingency"):

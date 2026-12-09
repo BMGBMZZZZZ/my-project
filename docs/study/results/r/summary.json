@@ -1,0 +1,2360 @@
+{
+ "basis": {
+  "criteria": {
+   "commit": "aac0af204f7ff415a029a0cb4d2686c95f5c0da3",
+   "path": "python/perunit_study/config/criteria.json",
+   "sha256": "f71188cc1ca14bdaad3ddde63eac67fd10f1cf0b880cea495baee6667a9435b4",
+   "version": "1.6-R"
+  },
+  "framework": {
+   "commit": "fb9e19097ec2520807125b9914835adf6031843e",
+   "path": "docs/study/FRAMEWORK.md",
+   "sha256": "b183f4d9466958b07f61cec04e1e72245af9f3ef5962c55094811ec20f8575b2",
+   "version": "v1.6"
+  },
+  "modified": [],
+  "repository_commit": "444bf4c4a1b05f3d2066e959b2243b588fe7694f"
+ },
+ "best_topology": "T4",
+ "config": {
+  "sha256": "b097831921e4e795bd47c096d8a133db088d67c2e7e6207aca2848cda345bab8",
+  "values": {
+   "binding_order": [
+    "interlock",
+    "power_flow",
+    "supply",
+    "grounding",
+    "short_circuit",
+    "peak_current"
+   ],
+   "capacitor_control": {
+    "grid_connected": "pcc_power_factor",
+    "grid_connected_order": "lowest_bus_voltage_first",
+    "island": "enumerate_min_abs_bess_q",
+    "island_no_feasible_combination": "largest_voltage_margin"
+   },
+   "capacitor_step": {
+    "applies_when": "always",
+    "basis": "框架正文 5.1、5.2（v1.6）：电容器单组投切引起的电压变化量。2026-12-08 确认设判据 ±4%（凭记忆对应 GB/T 12326-2008 变动频度 r≤1 次/h 的限值，条文未核对）；全网 35 kV、10 kV 母线取最大变化量，并网、离网都判",
+    "enabled": true,
+    "frozen": "taps_and_other_capacitors",
+    "grid_connected_correction": "q_step_over_grid_short_circuit_power",
+    "grid_connected_correction_note": "潮流里外网是理想电压源，并网时算出的变化量偏小。修正值 = 算出值 ± 单组额定无功 ÷ 外网最小短路容量（5 Mvar ÷ 711.2 MVA = 0.70%，投入为正、切除为负），各母线同一修正量；并网按修正值判，离网按算出值判。潮流模型不改",
+    "grid_short_circuit_power": "s_sc_min_mva",
+    "max_abs_dv_pu": 0.04,
+    "no_solution": "recorded_not_judged",
+    "recorded_levels_kv": [
+     35,
+     10
+    ],
+    "state": "after_controls"
+   },
+   "controls": {
+    "basis": "框架正文 6.1–6.4；目标电压、死区、轮数上限为 2026-12-07 确认的建议值；离网储能的电压控制对象 2026-12-08 确认；并网储能补无功 2026-12-08 确认",
+    "enabled": true,
+    "grid_bess": "compensate_to_power_factor",
+    "grid_bess_compensation": {
+     "max_iterations": 10,
+     "method_note": "每一轮控制里先把储能无功清零，按原规则定电容器，再迭代储能总无功使 PCC 吸收的无功落在允许值的 ±tolerance_mvar 内（或储能到限、或不需要储能）",
+     "q_max_mvar": "network",
+     "q_min_mvar": 0.0,
+     "sharing": "proportional_to_sn",
+     "tolerance_mvar": 0.002
+    },
+    "grid_bess_note": "2026-12-08 确认：并网时电容器作基本补偿（规则不变：PCC 无功超过功率因数目标的允许值就逐组投，再投一组会倒送的不投），剩余缺额由并网在运的储能发无功补到功率因数目标为止；储能按额定容量比例分担，只发不吸（下限 0），上限取输入数据（5.04 Mvar）；有功为 0 但开关合上的储能也参与；光伏仍按 cosφ = 1。只用于带控制的 E3",
+    "island_bess": "regulate_section_bus",
+    "island_bess_note": "2026-12-08 确认：离网时储能控制所在母线段的 35 kV 母线电压到目标值；同一段（或经合上的母联连成一体的几段）上的多台储能按额定容量比例分担无功，各自受无功上下限约束（输入数据 ±5.04 Mvar），平衡节点那台不设限；一组储能全部到限后不再保证该母线电压。有功：平衡节点那台承担不平衡量，其余按断面。只用于带控制的 E3；E2 无控制基线仍是平衡节点保持机端 1.0 p.u.、其余变流器功率因数 1。\"pv_with_q_limits\" 即 v1.5 的做法（各自保持机端电压）",
+    "island_bess_regulation": {
+     "max_iterations": 30,
+     "method_note": "研究层外层不动点迭代，不改内核：被控母线上放一个替身电压源保持目标电压，把它发出的有功、无功转给该组储能后重算，直到替身源出力小于 tolerance_mva（此时储能自身出力即可保持母线电压）",
+     "sharing": "proportional_to_sn",
+     "target_vm_pu": 1.0,
+     "tolerance_mva": 0.0001
+    },
+    "max_rounds": 10
+   },
+   "converter_short_circuit": {
+    "contribution_factor": 1.0,
+    "contribution_factor_note": "敏感性参数，不是模型修正：Ik max 扫描中变流器贡献 k×In 再乘本系数；基准结论取 1.0（算术相加，偏保守）",
+    "current_multiple_pu": "network_sc_reference",
+    "duration_s": 0.2,
+    "include_in_min_current": true,
+    "min_voltage_note": "光伏 0.9 p.u. 是进入低电压穿越的门槛，不是闭锁电压；本阶段计算不使用（2026-12-08 登记）",
+    "min_voltage_pu": {
+     "bess": 0.3,
+     "pv": 0.9
+    },
+    "negative_sequence_injection": false,
+    "stage_note": "最小电流、负序、低电压闭锁属于 K2/K4，本阶段只用限流倍数"
+   },
+   "cover": {
+    "base_mode": "per_grid_state",
+    "basis": "README v1.6 第 5.4、6、7 节；框架正文 5.4、8",
+    "bus_fault_class": "with_grid_only",
+    "criteria_table_order": "grid_connected_first",
+    "criteria_table_order_note": "2026-12-08 确认：有外网时判据表先排并网方式，只有并网方式都覆盖不了的断面才排离网方式；覆盖集本身不变",
+    "island_mode_when_grid_available": "allowed",
+    "margin": "mean_of_best_margin_per_covered_scenario",
+    "retained_source_capacity": {
+     "aggregate": "mean",
+     "basis": "2026-12-08 确认新增的一级排序指标，排在切换开关数之后、裕度之前。起因：新能源站 35 kV 母线故障时 T3（单母线）整站退出、T4 保住一段，原五级排序看不到这个差别，而裕度反而偏向丢设备多的一方",
+     "kinds": [
+      "pv",
+      "bess",
+      "generator"
+     ],
+     "per_scenario": "best_of_passing_cover_modes",
+     "quantity": "rated_power_on_live_buses_over_rated_power_of_all",
+     "scenarios": "covered_with_an_event"
+    },
+    "switch_count": "sum_of_differences_to_mode_1",
+    "switching_sequence": "open_before_close",
+    "weights": "weight_h"
+   },
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。1.6-R 在 1.6-E6 之上只增加 reuse 一节（R1–R5，结果再利用）；E1–E6 的取值和结果不受影响。",
+   "droop": {
+    "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。enabled = false 时全部结果与没有本节时相同；是否把正式矩阵切到下垂做法由项目负责人决定",
+    "droop_percent": {
+     "by_source": {},
+     "default": 4.0
+    },
+    "droop_percent_note": "下垂系数 R（%）：频率偏差 R·fn 对应出力变化一个 Pn；default 为各台同一百分数，by_source 可逐台覆盖（键为电源 ID）",
+    "enabled": false,
+    "flag_abs_df_hz": 0.5,
+    "flag_note": "对照 ±0.5 Hz 只做标注，不参与通过与否的判定",
+    "max_iterations": 20,
+    "network_frequency_dependence": "none",
+    "p_limits": {
+     "bess": "plus_minus_sn",
+     "generator": "zero_to_sn_cos_phi"
+    },
+    "p_limits_note": "network.json 没有有功限值字段：储能取 ±Sn（充放对称），下垂基准 Pn = Sn；柴发取 0 至 Sn·cosφ，Pn = Sn·cosφ。到限后保持限值，其余电源沿各自下垂继续分摊",
+    "participants": "bess_in_service_and_running_generators",
+    "participants_note": "岛内全部在运储能；柴发只在它是岛内唯一构网电源或断面里已带出力时参与",
+    "rated_frequency_hz": 50.0,
+    "setpoint": "section_dispatch",
+    "single_source_island": "no_limit_same_as_balancing_node",
+    "single_source_island_note": "岛内只有一台构网电源时不设限，结果与指定平衡点相同，频率由该台下垂直接得出；越限仍由电源容量判据判",
+    "tolerance_mw": 1e-06
+   },
+   "e1": {
+    "published_vm_tol_pu": 1e-06,
+    "va_tol_degree": 0.0001,
+    "vm_tol_pu": 1e-06
+   },
+   "grounding": {
+    "basis": "框架正文 7.4",
+    "generator_neutral": "isolated",
+    "grid_connected_max_in_service": 0,
+    "interlock": {
+     "choice": "lowest_id",
+     "grid_connected": "all_open",
+     "island": "one_per_island"
+    },
+    "island_in_service_per_island": 1,
+    "neutral_resistance_ohm": 50.5,
+    "voltage_level_kv": 35
+   },
+   "interlocks": {
+    "basis": "README v1.6 第 5.1 节；按事故后的网络判（框架 5.1“事故后闭锁”，2026-12-07 确认扩到环网规则）",
+    "forbid_35kv_transfer_via_10kv_tie": "post_contingency",
+    "forbid_dead_island": true,
+    "forbid_em_ring_35_10": true,
+    "forbid_parallel_generators": true,
+    "forbid_station_ring_via_both_ties": false,
+    "split_islands": {
+     "grid_connected": "forbid",
+     "island": "allow_if_each_island_grid_forming"
+    },
+    "station_ring_note": "2026-12-08 确认放开：T4 两台 35 kV 母联同合与 T3 负荷站母联合（新能源站单母线）是同一张网，两回站间线并列在 T1～T3 一直允许；保护支持合环（用户确认）。合环冲击、保护配合不在本层校核"
+   },
+   "loading": {
+    "basis": "框架正文 5.1；2026-12-08 确认箱变也按 100% 判（\"all\" 即全部变压器）",
+    "judged_transformers": "all",
+    "line_max_percent": 100.0,
+    "trafo_max_percent": 100.0,
+    "trafo_post_contingency": {
+     "applies_when": "any_contingency",
+     "basis": "2026-12-08 确认：有事故（元件 N−1 或母线故障）的场景里两台主变按短时过载 130% 判，无事故仍按 100%；箱变任何时候 100%。130% 为假设值（凭记忆对应油浸式变压器短时急救负载的量级，GB/T 1094.7-2008、DL/T 572-2021 的条文和允许时间未核对），待主变厂家过载曲线核对",
+     "max_percent": 130.0,
+     "transformers": [
+      "TR_MAIN_I",
+      "TR_MAIN_II"
+     ]
+    }
+   },
+   "motor_start": {
+    "basis": "框架正文 6.5、4.4",
+    "converter_current_limit": "network_sc_reference",
+    "current_multiple": "lrc_pu",
+    "events": [
+     "NONE"
+    ],
+    "over_limit": "needs_transient_review",
+    "power_factor": 0.2
+   },
+   "pcc_power_factor_min": {
+    "allow_reverse_reactive_power": false,
+    "basis": "框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判",
+    "judged": true,
+    "tolerance_mvar": 0.01,
+    "value": 0.95
+   },
+   "reuse": {
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文 v1.6 没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 16 节",
+    "r1": {
+     "load_current": "largest_loading_of_the_kind_times_own_rated_current",
+     "objects": "switch_and_its_element",
+     "objects_note": "数据里没有间隔定义，以“每个开关所连的支路或馈线元件”为对象，不划分间隔",
+     "scopes": [
+      "all_passing",
+      "cover_modes"
+     ]
+    },
+    "r2": {
+     "levers": "sensitivity.cases",
+     "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的九项假设扰动（sensitivity.cases），不另拟",
+     "top": 10
+    },
+    "r3": {
+     "delay": "not_considered",
+     "delay_note": "变流器限流倍数只持续 0.2 s（converter_short_circuit.duration_s），本预筛不考虑保护延时",
+     "end_of_zone": "own_bus",
+     "end_of_zone_note": "2026-12-09 确认：末端一律取对象所在母线。对线路和主变偏乐观（近端电流大于末端）",
+     "enters_the_matrix": false,
+     "ik_min": "voltage_sources_only",
+     "ik_min_note": "沿用 E3 的 Ik min 口径（short_circuit.min）：只计电压源，变流器 Σk·In 另列、不计入比值；没有电压源结果的工况标“无数据”，不估算",
+     "min_ratio": 1.5,
+     "min_ratio_note": "保护范围末端的最小短路电流 ÷ 最大负荷电流的门槛，低于即标“过流保护不成立”。1.5 为项目负责人 2026-12-09 给定的预筛默认值，不是保护定值，也不是灵敏系数的规程值"
+    },
+    "r4": {
+     "legal_state": "no_interlock_rule_and_at_most_one_pcc_closed",
+     "legal_state_note": "中间状态按 interlocks 一节的闭锁规则判（无事故、全部设备在运），并且至多合一台 PCC 开关；接地变联锁（并网全退、离网每岛一台）在中间状态只记录不判，框架 7.4 已接受并网转离网瞬间 35 kV 短时无接地源",
+     "operating_states": "section_state",
+     "switches": "ties_pcc_and_earthing_transformers"
+    },
+    "r5": {
+     "enters_the_ranking": false,
+     "events": [
+      "NONE"
+     ],
+     "grid_connected_availability": "BOTH",
+     "grid_connected_availability_note": "并网断面的外网状态取 BOTH：断面的并网点都是矿区侧，四套拓扑里 BOTH 与 MINE_ONLY 的判据表给出同一个方式",
+     "mode": "criteria_table_first",
+     "years": "by_group_not_added"
+    },
+    "resolution": "stored_extremes_per_voltage_level",
+    "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值"
+   },
+   "scenario": {
+    "grid_connected_states": [
+     "G"
+    ],
+    "island_availability": [
+     "NONE"
+    ],
+    "island_states": [
+     "I"
+    ],
+    "mode_columns": "all_combinations"
+   },
+   "sensitivity": {
+    "basis": "2026-12-08 项目负责人决定的稳健性扫描（候选项 A）；属于框架 9.4 的 E5，只做这一项",
+    "cases": {
+     "basis": "E5（框架 9.4、第 11 节）：逐项、每次只改一项。备选值为项目负责人 2026-12-08 给定；基准取本文件与输入文件的现值。method：rejudge = 复用 E3 的逐格结果只换判定；rescan = 另重做 Ik max 扫描；recompute = 带控制重算矩阵；motor = 只重做电动机起动校核；droop = 只重做下垂潮流（记录项）",
+     "bess_current_multiple": {
+      "assumption": "5",
+      "method": "rescan",
+      "motor": true,
+      "variants": {
+       "1.2": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "bess": 1.2
+         }
+        }
+       },
+       "2.0": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "bess": 2.0
+         }
+        }
+       }
+      }
+     },
+     "droop": {
+      "assumption": "27",
+      "method": "droop",
+      "variants": {
+       "2_percent": {
+        "set": {
+         "droop.droop_percent.default": 2.0
+        }
+       },
+       "5_percent": {
+        "set": {
+         "droop.droop_percent.default": 5.0
+        }
+       }
+      }
+     },
+     "grid_short_circuit_power": {
+      "assumption": "1",
+      "method": "rescan",
+      "variants": {
+       "only_1016_mva": {
+        "input_overrides": {
+         "grid_short_circuit_power_mva": 1016.0
+        }
+       },
+       "only_711.2_mva": {
+        "input_overrides": {
+         "grid_short_circuit_power_mva": 711.2
+        }
+       }
+      }
+     },
+     "motor_start_power_factor": {
+      "assumption": "4",
+      "method": "motor",
+      "variants": {
+       "0.15": {
+        "set": {
+         "motor_start.power_factor": 0.15
+        }
+       },
+       "0.30": {
+        "set": {
+         "motor_start.power_factor": 0.3
+        }
+       }
+      }
+     },
+     "pcc_power_factor": {
+      "assumption": "10",
+      "method": "recompute",
+      "variants": {
+       "0.90": {
+        "set": {
+         "pcc_power_factor_min.value": 0.9
+        }
+       },
+       "0.98": {
+        "set": {
+         "pcc_power_factor_min.value": 0.98
+        }
+       }
+      }
+     },
+     "pv_current_multiple": {
+      "assumption": "5",
+      "method": "rescan",
+      "variants": {
+       "1.1": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "pv": 1.1
+         }
+        }
+       },
+       "1.5": {
+        "input_overrides": {
+         "converter_current_multiple_pu": {
+          "pv": 1.5
+         }
+        }
+       }
+      }
+     },
+     "rated_short_circuit_current": {
+      "assumption": "2",
+      "method": "rejudge",
+      "variants": {
+       "25_ka": {
+        "set": {
+         "short_circuit.ik_max_ka": {
+          "10": 25.0,
+          "35": 25.0
+         }
+        }
+       },
+       "40_ka": {
+        "set": {
+         "short_circuit.ik_max_ka": {
+          "10": 40.0,
+          "35": 40.0
+         }
+        }
+       }
+      }
+     },
+     "tap_range": {
+      "assumption": "3",
+      "method": "recompute",
+      "variants": {
+       "2_steps_each_side": {
+        "set": {
+         "tap_control.steps_each_side": 2
+        }
+       },
+       "4_steps_each_side": {
+        "set": {
+         "tap_control.steps_each_side": 4
+        }
+       }
+      }
+     },
+     "voltage_35kv_normal": {
+      "assumption": "9",
+      "method": "recompute",
+      "variants": {
+       "plus_minus_5_percent": {
+        "set": {
+         "voltage.normal.35": {
+          "lower": -0.05,
+          "upper": 0.05
+         }
+        }
+       }
+      }
+     }
+    },
+    "converter_contribution_factors": [
+     1.0,
+     0.9,
+     0.8,
+     0.7
+    ]
+   },
+   "short_circuit": {
+    "basis": "IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对",
+    "case": "max",
+    "converter_only_island": "sum_of_k_in_bound",
+    "converter_only_island_note": "2026-12-08 确认：纯变流器供电的孤岛（无电压源）按 Σk·In 上界判 Ik，ip 取 √2×该上界；\"not_evaluated_needs_k4\" 即不判",
+    "generator_vn_kv": "network",
+    "generator_xdss_note": "2026-12-08 确认：两台柴发 x″d 都按 0.18 p.u.（以各自额定容量、10.5 kV 为基准），作为对柴发的订货要求（不低于）。cases 研究用更正（build_topologies.apply_study_corrections）已把 T1–T4 输入写成 10.5 kV、0.18 p.u.，这里取 \"network\" 即按输入文件；也可写数值覆盖",
+    "generator_xdss_pu": "network",
+    "ik_max_ka": {
+     "10": 31.5,
+     "35": 31.5
+    },
+    "ip_max_ka": {
+     "10": 80.0,
+     "35": 80.0
+    },
+    "ip_max_note": "2026-12-08 确认：35 kV、10 kV 额定峰值耐受电流都按 80 kA（2.5×31.5 kA，凭记忆对应 IEC 62271-1:2017 / GB/T 11022-2020 的 50 Hz 优选值，条文未核对）；假设值，待设备铭牌核对",
+    "kappa_method": "C",
+    "kappa_note": "峰值系数 κ 按 IEC 60909-0:2016 方法 c（等效频率法）；内核按远离发电机故障处理，柴发近端故障的直流分量衰减不在本阶段",
+    "min": {
+     "basis": "2026-12-08 确认：Ik min 扫描只记录不判。IEC 60909-0:2016 最小短路电流：c_min、外网最小短路容量、不计电动机、导体取短路终了温度；变流器按 k·In 算术相加另列",
+     "capacitive_current_note": "单相接地电容电流（只记录）：√3·ω·C0·Un，按线路零序电容，取电气上连通（变压器隔开）的最大一片；没有零序电容数据的电压等级记“no data”，不是 0；不含上级电网的贡献",
+     "case": "min",
+     "converters": "k_in_arithmetic_listed_beside",
+     "generators_island_note": "孤岛每岛一台柴发，两台分别算，逐母线取较小值",
+     "record_only": true,
+     "scr_level_kv": 35,
+     "scr_note": "短路比（只记录）：场站 35 kV 主母线的最小短路容量（只计电压源，不含变流器）÷ 电气上接在该母线的全部变流器的额定容量之和（不跨主变能连到该母线、开关合上的变流器）",
+     "sources": {
+      "converters": "all_in_service",
+      "generators_grid_connected": "out",
+      "generators_island": "one_per_island_envelope",
+      "grid": "s_sc_min_mva",
+      "motors": "out"
+     }
+    },
+    "sources": {
+     "converters": "all_in_service",
+     "generators_grid_connected": "out",
+     "generators_island": "one_per_island_envelope",
+     "grid": "s_sc_max_mva",
+     "motors": "all_in_service"
+    }
+   },
+   "solve": {
+    "capacitors_in_service": false,
+    "converter_cos_phi": 1.0,
+    "converter_cos_phi_note": "并网储能的无功由 controls.grid_bess 给出（只在带控制时）；其余变流器、无控制基线按 cosφ = 1",
+    "load_q": "network_pq_ratio",
+    "non_slack_generator": "pv_without_q_limits",
+    "power_flow": {
+     "algorithm": "nr",
+     "init": "dc",
+     "max_iteration": 20,
+     "tolerance_mva": 1e-08
+    },
+    "slack": {
+     "choice": "lowest_id",
+     "priority": [
+      "grid",
+      "bess",
+      "generator"
+     ],
+     "vm_pu": "network_vm_pu_source"
+    },
+    "tap_position": 0
+   },
+   "source_capacity": {
+    "applies_when": "always",
+    "basis": "框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）",
+    "judged_kinds": [
+     "bess",
+     "generator",
+     "pv"
+    ],
+    "max_percent_of_sn": {
+     "bess": 100.0,
+     "generator": 100.0,
+     "pv": 110.0
+    }
+   },
+   "station_separation": {
+    "action": "open_both_sides",
+    "basis": "框架正文 7.4 第 5 条",
+    "enabled": true,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "supply": {
+    "critical_loads": [
+     "LOAD_I_IMPORTANT",
+     "LOAD_II_IMPORTANT"
+    ],
+    "exclude_loads_on_faulted_bus": true
+   },
+   "tap_control": {
+    "block_when_10kv_formed_by_generator": true,
+    "controlled": "lv_bus_voltage",
+    "deadband_pu": 0.0125,
+    "parallel": "synchronous",
+    "side": "hv",
+    "step_percent": 2.5,
+    "steps_each_side": 3,
+    "target_vm_pu": 1.0,
+    "transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ]
+   },
+   "topology": {
+    "main_transformers": [
+     "TR_MAIN_I",
+     "TR_MAIN_II"
+    ],
+    "pcc_switches": {
+     "MINE": "SW_PCC_MINE_35",
+     "NEW": "SW_PCC_NEW_35"
+    },
+    "station_bus_prefixes": [
+     "BUS_NEW_35",
+     "BUS_LOAD_35",
+     "BUS_LOAD_10"
+    ],
+    "station_lines": [
+     "LINE_STATION_I",
+     "LINE_STATION_II"
+    ],
+    "ties": {
+     "load_10": "SW_TIE_LOAD_10",
+     "load_35": "SW_TIE_LOAD_35",
+     "new_35": "SW_TIE_NEW_35"
+    }
+   },
+   "version": "1.6-R",
+   "voltage": {
+    "basis": "框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录",
+    "judged_buses": "station_buses",
+    "judged_levels_kv": [
+     35,
+     10
+    ],
+    "motor_start": {
+     "10": {
+      "lower": -0.15
+     }
+    },
+    "normal": {
+     "10": {
+      "lower": -0.07,
+      "upper": 0.07
+     },
+     "35": {
+      "lower": -0.03,
+      "upper": 0.07
+     }
+    },
+    "post_contingency": {
+     "10": {
+      "lower": -0.1,
+      "upper": 0.1
+     },
+     "35": {
+      "lower": -0.1,
+      "upper": 0.1
+     }
+    },
+    "post_contingency_applies_when": [
+     "event_not_none",
+     "dispatch_mismatch"
+    ]
+   },
+   "voltage_stability": {
+    "basis": "框架正文 5.2、9.4（E6）：静态电压稳定裕度，只记录。2026-12-08 确认按方案 A：内核的延拓潮流是把全部注入从 0 升到 1 的求解用同伦，给不出负荷裕度，所以在研究层对负荷倍数做二分，每一步用现有求解入口",
+    "controls": "frozen_at_base_state",
+    "load_growth": "all_loads_same_factor_constant_power_factor",
+    "max_factor": 5.0,
+    "method": "bisection_on_load_factor",
+    "report_lowest": 10,
+    "resolution": 0.01,
+    "retry_init": "continuation",
+    "retry_max_iteration": 30,
+    "retry_note": "某个倍数下直接求解不收敛时，用内核的延拓潮流（init = continuation）再试一次，仍无解才算无解；无功限值的转换沿用该工况原规则",
+    "scope": "best_topology_x_cover_modes_x_all_scenarios",
+    "sources": "as_in_the_case"
+   }
+  }
+ },
+ "inputs": {
+  "cases": {
+   "commit": "7777b9c655ad84718b68429df16ac50fad60288b"
+  },
+  "e3": {
+   "files": {
+    "T1/cells.csv": "21da2752d640dcea16d7a62320212105265bce290da066065630688090127ca5",
+    "T1/ik_max.csv": "70c715eb0db7e1020dded37d37b794bbe101c2748e282d102b0523f42b1d13e4",
+    "T1/ik_min.csv": "f39cd957bcfad74d61413d0a3dca22d42e65e610ff325c3b2206313e3adc693c",
+    "T1/matrix.csv": "9eb96347b2f7e9c454f64a0fbdcc5db5b32191bab699ea52b98bc00848d28a7c",
+    "T2/cells.csv": "8ff16baa6d86b625629dab28241982545f05324db71be9735644646ffb822419",
+    "T2/ik_max.csv": "cb7711f9a9c0b990eb03089e820475f7f13ef3721e9b2024b82dc1eeb38f70e2",
+    "T2/ik_min.csv": "3bae94e9ded6b353c096560e33492fe9c469a78e8f048bb6db362cf1ca84e369",
+    "T2/matrix.csv": "62c07da94023f8ab243bb37814c72820b2c004d60b2bbf7fe97ea722ba0f2918",
+    "T3/cells.csv": "10fa7b567b80acdc9a7da1dec40178710e928545f8a28573474f87a2d6879614",
+    "T3/ik_max.csv": "ced57f94b9f84fb8a1d8c5fe703d10fbd89355b2c75ccf0a136308c0fc098e78",
+    "T3/ik_min.csv": "b869b57c1ca34c69ee19b5ad83aa935712a78d70adcfa724789d41f20022dcaf",
+    "T3/matrix.csv": "0d437283a1ce9288e7cad90eb69cc01d8f8a4bd49999778c118baee14a72892b",
+    "T4/cells.csv": "60ab130b84ab9c47c44ea78d0939bc06890e2fcff64e64d768845a54af7f899a",
+    "T4/ik_max.csv": "3bbae7467ad325ddaa5a6c84887832476cb80d842a2efa04f4f975b5d9e7dce0",
+    "T4/ik_min.csv": "c2c6b6aa3805d78abbf3b5406d79715cda19df330a6c79ab9d47d9631926e7e0",
+    "T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f"
+   }
+  },
+  "e4": {
+   "files": {
+    "T1/cover.csv": "e5bc29890fa5dd99062bf93795bbef8ef9e908ca70ed55f780f51632e87878f5",
+    "T1/criteria_table.csv": "02fd45ddfd2d80433993f9a514eaad47940ea650e0fd24166f5ce21a73b8f905",
+    "T2/cover.csv": "8608a3e516014d49ba9dea87a1148030bb61a6dc408579ba688f77f3277592b2",
+    "T2/criteria_table.csv": "1cd8c8e4102f0c62b037eca3d1a4939416dfe05bffad8d0a6fe9ae6b52545e4a",
+    "T3/cover.csv": "9818cc394a568491ea54f5e63ee82d9e2eeed844c60c4acfea5a47acb5109ccf",
+    "T3/criteria_table.csv": "5b8794583251748c8fa1a740f5b4f616af9bc4d79aa6ca5f16b4ed24014bf6c2",
+    "T4/cover.csv": "00c32556de79d05497634d46fe3f5f1bcc5997131c1301ab7d709064e2a92ca0",
+    "T4/criteria_table.csv": "2eea7694eb41da99982af1a21f6f7a39e3f7537796f21b085b0418d5a0cc1e1a",
+    "summary.json": "d3362f7f25551b9c48d4696845d8d60ac9d0e1d13aab516d2ef13bd71968d9da"
+   }
+  },
+  "e5": {
+   "files": {
+    "sensitivity.csv": "90c5456abf436742795348dcf66e6f55476db21f51f46601052d0fe2fbb2afc7"
+   }
+  },
+  "sections": {
+   "commit": "538d1bdfebd2bce95655e2a036b4b73dfe12cc0f",
+   "files": {
+    "projects/tr4/out/tr4_sections.csv": "63e750f5cf5d913fcc8b3816cfaa357eaac51a6d6ff61d0c36826dc867c79ddf"
+   }
+  }
+ },
+ "r1": {
+  "T1": {
+   "cells_all_passing": 5364,
+   "cells_cover_modes": 2768,
+   "cover_modes": [
+    "T1-M01",
+    "T1-M06",
+    "T1-M02"
+   ],
+   "objects": 29
+  },
+  "T2": {
+   "cells_all_passing": 10832,
+   "cells_cover_modes": 4660,
+   "cover_modes": [
+    "T2-M07",
+    "T2-M03",
+    "T2-M08",
+    "T2-M12"
+   ],
+   "objects": 30
+  },
+  "T3": {
+   "cells_all_passing": 11088,
+   "cells_cover_modes": 2840,
+   "cover_modes": [
+    "T3-M07",
+    "T3-M12",
+    "T3-M08"
+   ],
+   "objects": 30
+  },
+  "T4": {
+   "cells_all_passing": 20398,
+   "cells_cover_modes": 2932,
+   "cover_modes": [
+    "T4-M19",
+    "T4-M24",
+    "T4-M20"
+   ],
+   "objects": 31
+  },
+  "severest": [
+   {
+    "element": "TR_MAIN_II",
+    "i_load_as_worst_element_over_rated": 1.0170000000000001,
+    "ik_max_ka": 30.4695,
+    "ik_max_over_rated": 0.9672857142857143,
+    "level_kv": 10.0,
+    "object": "SW_TR_MAIN_II_LV",
+    "topology": "T4"
+   },
+   {
+    "element": "TR_MAIN_I",
+    "i_load_as_worst_element_over_rated": 1.0170000000000001,
+    "ik_max_ka": 30.4695,
+    "ik_max_over_rated": 0.9672857142857143,
+    "level_kv": 10.0,
+    "object": "SW_TR_MAIN_I_LV",
+    "topology": "T4"
+   },
+   {
+    "element": "TR_MAIN_II",
+    "i_load_as_worst_element_over_rated": 1.016,
+    "ik_max_ka": 30.4695,
+    "ik_max_over_rated": 0.9672857142857143,
+    "level_kv": 10.0,
+    "object": "SW_TR_MAIN_II_LV",
+    "topology": "T2"
+   },
+   {
+    "element": "TR_MAIN_I",
+    "i_load_as_worst_element_over_rated": 1.016,
+    "ik_max_ka": 30.4695,
+    "ik_max_over_rated": 0.9672857142857143,
+    "level_kv": 10.0,
+    "object": "SW_TR_MAIN_I_LV",
+    "topology": "T2"
+   },
+   {
+    "element": "CAP_LOAD_I",
+    "i_load_as_worst_element_over_rated": null,
+    "ik_max_ka": 30.4695,
+    "ik_max_over_rated": 0.9672857142857143,
+    "level_kv": 10.0,
+    "object": "SW_CAP_LOAD_I",
+    "topology": "T2"
+   }
+  ]
+ },
+ "r2": {
+  "attribution": {
+   "T1": {
+    "by_criterion": {
+     "interlock": 1344,
+     "pcc_power_factor": 12,
+     "short_circuit": 504,
+     "source_capacity": 168
+    },
+    "failing_cells": 2028,
+    "top": [
+     {
+      "availability": "BOTH",
+      "cells": 504,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 1,
+      "share": 0.2485207100591716
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 336,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 2,
+      "share": 0.16568047337278108
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 3,
+      "share": 0.08284023668639054
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 168,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 4,
+      "share": 0.08284023668639054
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 5,
+      "share": 0.08284023668639054
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 84,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 6,
+      "share": 0.04142011834319527
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 84,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 7,
+      "share": 0.04142011834319527
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 84,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 8,
+      "share": 0.04142011834319527
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 84,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 9,
+      "share": 0.04142011834319527
+     },
+     {
+      "availability": "BOTH",
+      "cells": 84,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "正常",
+      "rank": 10,
+      "share": 0.04142011834319527
+     }
+    ]
+   },
+   "T2": {
+    "by_criterion": {
+     "interlock": 3024,
+     "short_circuit": 672,
+     "source_capacity": 256
+    },
+    "failing_cells": 3952,
+    "top": [
+     {
+      "availability": "BOTH",
+      "cells": 840,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 1,
+      "share": 0.2125506072874494
+     },
+     {
+      "availability": "BOTH",
+      "cells": 672,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 2,
+      "share": 0.1700404858299595
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 504,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 3,
+      "share": 0.12753036437246965
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 336,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 4,
+      "share": 0.08502024291497975
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 336,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 5,
+      "share": 0.08502024291497975
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 336,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 6,
+      "share": 0.08502024291497975
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 7,
+      "share": 0.04251012145748988
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "正常",
+      "rank": 8,
+      "share": 0.04251012145748988
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 84,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 9,
+      "share": 0.02125506072874494
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 84,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 10,
+      "share": 0.02125506072874494
+     }
+    ]
+   },
+   "T3": {
+    "by_criterion": {
+     "interlock": 3108,
+     "pcc_power_factor": 12,
+     "short_circuit": 504,
+     "source_capacity": 72
+    },
+    "failing_cells": 3696,
+    "top": [
+     {
+      "availability": "BOTH",
+      "cells": 840,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 1,
+      "share": 0.22727272727272727
+     },
+     {
+      "availability": "BOTH",
+      "cells": 504,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 2,
+      "share": 0.13636363636363635
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 504,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 3,
+      "share": 0.13636363636363635
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 336,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 4,
+      "share": 0.09090909090909091
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 252,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 5,
+      "share": 0.06818181818181818
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 252,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 6,
+      "share": 0.06818181818181818
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 7,
+      "share": 0.045454545454545456
+     },
+     {
+      "availability": "BOTH",
+      "cells": 126,
+      "criterion": "interlock",
+      "device": "EM_RING_35_10",
+      "event_class": "正常",
+      "rank": 8,
+      "share": 0.03409090909090909
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 84,
+      "criterion": "interlock",
+      "device": "EM_RING_35_10",
+      "event_class": "正常",
+      "rank": 9,
+      "share": 0.022727272727272728
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 84,
+      "criterion": "interlock",
+      "device": "EM_RING_35_10",
+      "event_class": "正常",
+      "rank": 10,
+      "share": 0.022727272727272728
+     }
+    ]
+   },
+   "T4": {
+    "by_criterion": {
+     "capacitor_step": 62,
+     "interlock": 8148,
+     "short_circuit": 672,
+     "source_capacity": 288
+    },
+    "failing_cells": 9170,
+    "top": [
+     {
+      "availability": "BOTH",
+      "cells": 2016,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 1,
+      "share": 0.2198473282442748
+     },
+     {
+      "availability": "BOTH",
+      "cells": 1680,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 2,
+      "share": 0.183206106870229
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 1092,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 3,
+      "share": 0.11908396946564885
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 924,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "母线故障",
+      "rank": 4,
+      "share": 0.10076335877862595
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 840,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 5,
+      "share": 0.0916030534351145
+     },
+     {
+      "availability": "NEW_ONLY",
+      "cells": 840,
+      "criterion": "interlock",
+      "device": "SPLIT_WHEN_GRID_CONNECTED",
+      "event_class": "元件N-1",
+      "rank": 6,
+      "share": 0.0916030534351145
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "元件N-1",
+      "rank": 7,
+      "share": 0.0183206106870229
+     },
+     {
+      "availability": "BOTH",
+      "cells": 168,
+      "criterion": "short_circuit",
+      "device": "BUS_LOAD_10_I",
+      "event_class": "正常",
+      "rank": 8,
+      "share": 0.0183206106870229
+     },
+     {
+      "availability": "BOTH",
+      "cells": 126,
+      "criterion": "interlock",
+      "device": "EM_RING_35_10",
+      "event_class": "正常",
+      "rank": 9,
+      "share": 0.013740458015267175
+     },
+     {
+      "availability": "MINE_ONLY",
+      "cells": 84,
+      "criterion": "interlock",
+      "device": "EM_RING_35_10",
+      "event_class": "正常",
+      "rank": 10,
+      "share": 0.00916030534351145
+     }
+    ]
+   }
+  },
+  "lever_matrices": {
+   "bess_current_multiple/1.2/T1/matrix.csv": "401e085a52d55c754a0d0f0e0321a11f5e30330ec53527e711d336a7eb4a6b96",
+   "bess_current_multiple/1.2/T2/matrix.csv": "a5152b4bf6d4e36afa37f433ffeda2a53a22174d2737a340276f99dd46a20add",
+   "bess_current_multiple/1.2/T3/matrix.csv": "3252e0f3e1daa68ae223705ffc385f6e771953ac924b97f78c7bbf57fcd72b8b",
+   "bess_current_multiple/1.2/T4/matrix.csv": "08b208668822541a0efd633a24c2674681e8a3971bd0d6238c2bf924473debb7",
+   "bess_current_multiple/2.0/T1/matrix.csv": "f6536113a2a4002146cbafeeb78d06fa5117e7de84979e547e3f5f15bb0019eb",
+   "bess_current_multiple/2.0/T2/matrix.csv": "f2292676047a9ec993a5af9c454dcfbaf9a68ebd724d86f8aa9af69372d16817",
+   "bess_current_multiple/2.0/T3/matrix.csv": "0051bdd7027ab4146a04cc022b86ad78be0751b4cae089b8e7c6982c2b0e56cc",
+   "bess_current_multiple/2.0/T4/matrix.csv": "1508163441517a63c179041da05451d141de49cea7fb0deb9eee5616bd45bdfe",
+   "grid_short_circuit_power/only_1016_mva/T1/matrix.csv": "5b83b6ed1b5bd7d440df993e12478258c824f3e69b9ec4faf475f31370a16a23",
+   "grid_short_circuit_power/only_1016_mva/T2/matrix.csv": "8f480278f3fd4e66abdcc41f10e4f6d142b2a3b47d44d628f533dc247e6797fe",
+   "grid_short_circuit_power/only_1016_mva/T3/matrix.csv": "854e782197cbc959467b08fb1fe548d506eaea0ec90b1225d1fdd98afa192183",
+   "grid_short_circuit_power/only_1016_mva/T4/matrix.csv": "d8b3c8476bac7eba10e2fa4228ae9a3463d52f5abf13fc0a2dcf745d1e82523d",
+   "grid_short_circuit_power/only_711.2_mva/T1/matrix.csv": "f2801fab8aa322fbf771e98cac808677a15d5bcfc84de4fba64cf681ecb8741d",
+   "grid_short_circuit_power/only_711.2_mva/T2/matrix.csv": "92a0fed4032a62d814140d3526a70ad47d01b3778e4132310e274c052c0c025f",
+   "grid_short_circuit_power/only_711.2_mva/T3/matrix.csv": "32598e8bce2931d61e27e196ad8ca12dbd05eb896fbe585d24c1240aeedf10df",
+   "grid_short_circuit_power/only_711.2_mva/T4/matrix.csv": "fab0aa5a09d71bedf6c66650cbff1670b7fa358f9a8f98dfa902c6e0a22d799b",
+   "pcc_power_factor/0.90/T1/matrix.csv": "30f722922720f3bf8b8c810a90d569ef3dfbaadb861e9451f3dd567e70c8defa",
+   "pcc_power_factor/0.90/T2/matrix.csv": "134cb0e3c50062c342b87635b269a3055c2b4b75de8e608c13164043c0ad874d",
+   "pcc_power_factor/0.90/T3/matrix.csv": "6b95db462cb88092f93da050d734a5789d94486e3b751cb7657bc8fc23fd47ac",
+   "pcc_power_factor/0.90/T4/matrix.csv": "f8e5e91e452b2fe1374ea9462be6e675cc803ca039d2fd9a7f4d9a3ca9362c15",
+   "pcc_power_factor/0.98/T1/matrix.csv": "877a1956409af0e51b4e41619f823e0eb7be81815ac2084b82e74faf3fb308c3",
+   "pcc_power_factor/0.98/T2/matrix.csv": "4f64fe1823efdf183dde50db7c56ffb1892cc7c6a5a58a9e7f35d015f4bb8c4a",
+   "pcc_power_factor/0.98/T3/matrix.csv": "a353a5a802077bb3707c90d096802e3081ceb6bc52287af6afb263e89184046b",
+   "pcc_power_factor/0.98/T4/matrix.csv": "a947e3da3e729d12856a23127a3b0434bcda26da0f8b2f3010f7dff9ac75e285",
+   "pv_current_multiple/1.1/T1/matrix.csv": "679a73438da04074859157e13dc70564ef54b8f5eae38215674dca9bb635dc7b",
+   "pv_current_multiple/1.1/T2/matrix.csv": "d224241f8ce56b26fa53fb257ecc07081d1e408500a3798eed8708606893a9bc",
+   "pv_current_multiple/1.1/T3/matrix.csv": "bbd42b0002d72419848440bfa5919c3e9c1d7a79f90214389bb7e583b0f2909c",
+   "pv_current_multiple/1.1/T4/matrix.csv": "49dc8bb0308e72188dda5546bc603660e5e5e9335dd484a90bc8d93f75b1291d",
+   "pv_current_multiple/1.5/T1/matrix.csv": "efce53806c04dcedffdf4426c4febcfc795088d8d1c2de147e74ad890be33a32",
+   "pv_current_multiple/1.5/T2/matrix.csv": "7a602da1e96455209d0b25759156582122239da37749146fba74bc98af683997",
+   "pv_current_multiple/1.5/T3/matrix.csv": "a7b19ff09e85cf3602913d4827e6160ac5d57339713c6e01cf38a45b3f94f23a",
+   "pv_current_multiple/1.5/T4/matrix.csv": "63ce4c35383228e146f2cb53fc50bfccb977db57686f2b3b91910e44427d0164",
+   "rated_short_circuit_current/25_ka/T1/matrix.csv": "817fe879d2c2f332a175058407fa2ebe60ada106db947a895402fc36497e2464",
+   "rated_short_circuit_current/25_ka/T2/matrix.csv": "96f1388b54bdcac5d801dd3f6797a8dad826e6442e04c9f9f4e6763d648ecee2",
+   "rated_short_circuit_current/25_ka/T3/matrix.csv": "85fc6db3717f96186a3e7f731e75d5a3d2f83e04e36adab8b31ae020bf8292af",
+   "rated_short_circuit_current/25_ka/T4/matrix.csv": "b3b8e84b824caeb63c9dd81ec4ed4e5eadce66fee84fdbeb67ed3067ba153686",
+   "rated_short_circuit_current/40_ka/T1/matrix.csv": "e4a2be6a01b27f6b9fc79d9d7a635ceeeb0b29ec90ddfb5eaa3e9016766a3b27",
+   "rated_short_circuit_current/40_ka/T2/matrix.csv": "355364f366af1d1d049efae7df80648ee5b6d033fed57c9f95b3954b8243b9e7",
+   "rated_short_circuit_current/40_ka/T3/matrix.csv": "b46352f064efc2870815f0165f67a9d24fc0d149e0301fb9a033c006966d450c",
+   "rated_short_circuit_current/40_ka/T4/matrix.csv": "711e23a27c4b3ffb32e060da77e3154c7adaa23dd2c6201febbf7ac7340944f8",
+   "tap_range/2_steps_each_side/T1/matrix.csv": "9eb96347b2f7e9c454f64a0fbdcc5db5b32191bab699ea52b98bc00848d28a7c",
+   "tap_range/2_steps_each_side/T2/matrix.csv": "62c07da94023f8ab243bb37814c72820b2c004d60b2bbf7fe97ea722ba0f2918",
+   "tap_range/2_steps_each_side/T3/matrix.csv": "0d437283a1ce9288e7cad90eb69cc01d8f8a4bd49999778c118baee14a72892b",
+   "tap_range/2_steps_each_side/T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f",
+   "tap_range/4_steps_each_side/T1/matrix.csv": "9eb96347b2f7e9c454f64a0fbdcc5db5b32191bab699ea52b98bc00848d28a7c",
+   "tap_range/4_steps_each_side/T2/matrix.csv": "62c07da94023f8ab243bb37814c72820b2c004d60b2bbf7fe97ea722ba0f2918",
+   "tap_range/4_steps_each_side/T3/matrix.csv": "0d437283a1ce9288e7cad90eb69cc01d8f8a4bd49999778c118baee14a72892b",
+   "tap_range/4_steps_each_side/T4/matrix.csv": "b00c1939be336d7d0791b0102bd4f9753e4865ae3192e55b313c31a90f69b53f",
+   "voltage_35kv_normal/plus_minus_5_percent/T1/matrix.csv": "f64f9bbb870a959a8e839a8baffb4af6a6cc26c9a88262fe0d4510054243efad",
+   "voltage_35kv_normal/plus_minus_5_percent/T2/matrix.csv": "42183bd552b8cc2a2908f7d5bade7d906d0df174fc7cc1171c298d7e75bbc3a4",
+   "voltage_35kv_normal/plus_minus_5_percent/T3/matrix.csv": "7b9432e0144fd7a6aa282354993715ff2c649656900b33b5acb484babd48dfef",
+   "voltage_35kv_normal/plus_minus_5_percent/T4/matrix.csv": "820e0b2c9dcb133341eb431cb64ac9f4dc7bebe5b80a65fdb085274eddbc9ef7"
+  },
+  "levers": [
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 504,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "only_711.2_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 672,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "only_711.2_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 504,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "only_711.2_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 672,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "only_711.2_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "only_1016_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "only_1016_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "only_1016_mva"
+   },
+   {
+    "case": "grid_short_circuit_power",
+    "cells_lost": 0,
+    "cells_won_back": 56,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "only_1016_mva"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 2492,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.158009,
+    "change_of_scenarios_covered": -292.0,
+    "change_of_weighted_exposure_h": 122640.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T2 > T3 > T1",
+    "order_changed": "1",
+    "topology": "T1",
+    "variant": "25_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 4488,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.114719,
+    "change_of_scenarios_covered": -212.0,
+    "change_of_weighted_exposure_h": 87600.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T2 > T3 > T1",
+    "order_changed": "1",
+    "topology": "T2",
+    "variant": "25_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 5972,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.22619,
+    "change_of_scenarios_covered": -418.0,
+    "change_of_weighted_exposure_h": 175200.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T2 > T3 > T1",
+    "order_changed": "1",
+    "topology": "T3",
+    "variant": "25_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 8242,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.008658,
+    "change_of_scenarios_covered": -16.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T2 > T3 > T1",
+    "order_changed": "1",
+    "topology": "T4",
+    "variant": "25_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 0,
+    "cells_won_back": 504,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "40_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 0,
+    "cells_won_back": 672,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "40_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 0,
+    "cells_won_back": 504,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "40_ka"
+   },
+   {
+    "case": "rated_short_circuit_current",
+    "cells_lost": 0,
+    "cells_won_back": 672,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rejudge",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "40_ka"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "2_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "2_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "2_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "2_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "4_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "4_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "4_steps_each_side"
+   },
+   {
+    "case": "tap_range",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "4_steps_each_side"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "0.15"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "0.15"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "0.15"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "0.15"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "0.30"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "0.30"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "0.30"
+   },
+   {
+    "case": "motor_start_power_factor",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "motor",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "0.30"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "1.2"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "1.2"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "1.2"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "1.2"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 1344,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.069264,
+    "change_of_scenarios_covered": -128.0,
+    "change_of_weighted_exposure_h": 52560.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "2.0"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 2016,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.025974,
+    "change_of_scenarios_covered": -48.0,
+    "change_of_weighted_exposure_h": 17520.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "2.0"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 2856,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.026515,
+    "change_of_scenarios_covered": -49.0,
+    "change_of_weighted_exposure_h": 17520.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "2.0"
+   },
+   {
+    "case": "bess_current_multiple",
+    "cells_lost": 3696,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.003788,
+    "change_of_scenarios_covered": -7.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "2.0"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "1.1"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "1.1"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "1.1"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "1.1"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 840,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.001082,
+    "change_of_scenarios_covered": -2.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "1.5"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 1344,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.001082,
+    "change_of_scenarios_covered": -2.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "1.5"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 2184,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.002706,
+    "change_of_scenarios_covered": -5.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "1.5"
+   },
+   {
+    "case": "pv_current_multiple",
+    "cells_lost": 2856,
+    "cells_won_back": 0,
+    "change_of_coverage": -0.002706,
+    "change_of_scenarios_covered": -5.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "rescan",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "1.5"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "0.90"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "0.90"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "0.90"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 0,
+    "cells_won_back": 4,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "0.90"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 88,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "0.98"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "0.98"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 112,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "0.98"
+   },
+   {
+    "case": "pcc_power_factor",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "0.98"
+   },
+   {
+    "case": "voltage_35kv_normal",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T1",
+    "variant": "plus_minus_5_percent"
+   },
+   {
+    "case": "voltage_35kv_normal",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T2",
+    "variant": "plus_minus_5_percent"
+   },
+   {
+    "case": "voltage_35kv_normal",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T3",
+    "variant": "plus_minus_5_percent"
+   },
+   {
+    "case": "voltage_35kv_normal",
+    "cells_lost": 0,
+    "cells_won_back": 0,
+    "change_of_coverage": 0.0,
+    "change_of_scenarios_covered": 0.0,
+    "change_of_weighted_exposure_h": 0.0,
+    "method": "recompute",
+    "note": "",
+    "order": "T4 > T3 > T2 > T1",
+    "order_changed": "0",
+    "topology": "T4",
+    "variant": "plus_minus_5_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T1",
+    "variant": "2_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T2",
+    "variant": "2_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T3",
+    "variant": "2_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T4",
+    "variant": "2_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T1",
+    "variant": "5_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T2",
+    "variant": "5_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T3",
+    "variant": "5_percent"
+   },
+   {
+    "case": "droop",
+    "cells_lost": null,
+    "cells_won_back": null,
+    "change_of_coverage": null,
+    "change_of_scenarios_covered": null,
+    "change_of_weighted_exposure_h": null,
+    "method": "droop",
+    "note": "该改动不改矩阵（只重做电动机起动或下垂潮流）",
+    "order": "",
+    "order_changed": "",
+    "topology": "T4",
+    "variant": "5_percent"
+   }
+  ],
+  "levers_note": "改动清单取 sensitivity.cases（E5 的九项假设扰动，2026-12-09 确认复用）"
+ },
+ "r3": {
+  "T1": {
+   "并网": {
+    "lowest_ratio": 9.399224243106868,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 0,
+    "rows_without_data": 0
+   },
+   "离网": {
+    "lowest_ratio": 3.4590577911640032,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 32,
+    "rows_without_data": 0
+   }
+  },
+  "T2": {
+   "并网": {
+    "lowest_ratio": 9.292105299760852,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 0,
+    "rows_without_data": 0
+   },
+   "离网": {
+    "lowest_ratio": 3.4590577461220224,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 68,
+    "rows_without_data": 0
+   }
+  },
+  "T3": {
+   "并网": {
+    "lowest_ratio": 4.091342675926921,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 0,
+    "rows_without_data": 0
+   },
+   "离网": {
+    "lowest_ratio": 3.439586777123717,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 68,
+    "rows_without_data": 0
+   }
+  },
+  "T4": {
+   "并网": {
+    "lowest_ratio": 3.9278303447393346,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 0,
+    "rows_without_data": 0
+   },
+   "离网": {
+    "lowest_ratio": 3.439586777123717,
+    "objects_not_viable": 0,
+    "objects_not_viable_in_cover_modes": 0,
+    "objects_with_a_ratio": 14,
+    "rows_with_events_without_ik_min": 0,
+    "rows_without_data": 0
+   }
+  }
+ },
+ "r4": {
+  "modes": [
+   "T4-M19",
+   "T4-M24",
+   "T4-M20"
+  ],
+  "ordered_pairs_without_a_legal_path": 0,
+  "pairs": 3,
+  "pairs_without_a_legal_path": 0,
+  "state_to_mode": [
+   {
+    "availability": "BOTH",
+    "meaning": "并网",
+    "mode": "T4-M19",
+    "of_sections": "42",
+    "order": "首选",
+    "pcc": "MINE",
+    "sections": "42",
+    "state": "G"
+   },
+   {
+    "availability": "NONE",
+    "meaning": "离网",
+    "mode": "T4-M24",
+    "of_sections": "42",
+    "order": "首选",
+    "pcc": "ISLAND",
+    "sections": "42",
+    "state": "I"
+   }
+  ],
+  "switches": [
+   "SW_PCC_MINE_35",
+   "SW_PCC_NEW_35",
+   "SW_TIE_LOAD_10",
+   "SW_TIE_LOAD_35",
+   "SW_TIE_NEW_35",
+   "SW_ZIG_I",
+   "SW_ZIG_II"
+  ],
+  "topology": "T4"
+ },
+ "r5": {
+  "T1": {
+   "by_group": {
+    "Y0001": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1197.855155
+    },
+    "Y0010": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1147.430895
+    }
+   },
+   "weighted_sections_without_a_loss": []
+  },
+  "T2": {
+   "by_group": {
+    "Y0001": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1197.855155
+    },
+    "Y0010": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1147.430895
+    }
+   },
+   "weighted_sections_without_a_loss": []
+  },
+  "T3": {
+   "by_group": {
+    "Y0001": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1197.855155
+    },
+    "Y0010": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1147.430895
+    }
+   },
+   "weighted_sections_without_a_loss": []
+  },
+  "T4": {
+   "by_group": {
+    "Y0001": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1197.855155
+    },
+    "Y0010": {
+     "hours": 8760.0,
+     "hours_of_the_group": 8760.0,
+     "loss_mwh": 1147.430895
+    }
+   },
+   "weighted_sections_without_a_loss": []
+  }
+ },
+ "study": "R reuse of the stored results: envelope, attribution and levers, protection pre-screen, mode transitions, annual losses",
+ "versions": {
+  "numpy": "2.4.6",
+  "pandapower": "3.5.6",
+  "pandas": "2.3.3",
+  "perunit": "0.0.0",
+  "python": "3.13.18"
+ }
+}
