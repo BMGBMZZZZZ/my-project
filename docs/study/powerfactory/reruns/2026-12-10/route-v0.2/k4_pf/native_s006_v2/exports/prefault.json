@@ -1,0 +1,528 @@
+{
+  "service": {
+    "BESS_A": {
+      "outserv": 0,
+      "energized": 1
+    },
+    "BESS_B": {
+      "outserv": 0,
+      "energized": 1
+    },
+    "BESS_C": {
+      "outserv": 0,
+      "energized": 1
+    },
+    "BESS_D": {
+      "outserv": 0,
+      "energized": 1
+    },
+    "PV_A": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "PV_B": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "PV_C": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "PV_D": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "GRID_35_MINE": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "GRID_35_NEW": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "GEN_A": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "GEN_B": {
+      "outserv": 1,
+      "energized": 0
+    },
+    "ZIG_I": {
+      "outserv": 0,
+      "energized": 1
+    },
+    "ZIG_II": {
+      "outserv": 1,
+      "energized": 0
+    }
+  },
+  "controls": [
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_MAIN_I",
+      "quantity": "tap_pos",
+      "value": "-1"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_MAIN_II",
+      "quantity": "tap_pos",
+      "value": "-1"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_BESS_A",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_BESS_B",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_BESS_C",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_BESS_D",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_PV_A",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_PV_B",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_PV_C",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "TR_PV_D",
+      "quantity": "tap_pos",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "CAP_NEW_I",
+      "quantity": "steps",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "CAP_LOAD_I",
+      "quantity": "steps",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "CAP_NEW_II",
+      "quantity": "steps",
+      "value": "0"
+    },
+    {
+      "section_id": "S006",
+      "mode_id": "T4-M21",
+      "event_id": "NONE",
+      "element_id": "CAP_LOAD_II",
+      "quantity": "steps",
+      "value": "0"
+    }
+  ],
+  "solver": {
+    "mode": "T4-M21",
+    "section": "S006",
+    "event": "NONE",
+    "references": [
+      "BESS_A"
+    ],
+    "topology_allowed": true,
+    "rc": 0,
+    "valid": true,
+    "messages": [
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 计算潮流...",
+      "信息 - -----------------------------------------------------------------",
+      "信息 - 启动牛顿-拉夫逊算法…",
+      "信息 - 潮流迭代: 0",
+      "信息 - 潮流迭代: 1",
+      "信息 - 潮流迭代: 2",
+      "信息 - 潮流迭代: 3",
+      "信息 - 牛顿-拉夫逊3次迭代收敛.",
+      "信息 - 潮流计算成功.",
+      "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+      "信息 - 添加的所有控制器的控制条件都能满足."
+    ]
+  },
+  "prefault": {
+    "bus": {
+      "BUS_BESS_A_LV": 1.0083326266960968,
+      "BUS_BESS_B_LV": 1.008332626696041,
+      "BUS_BESS_C_LV": 1.008332626696041,
+      "BUS_BESS_D_LV": 1.008332626696041,
+      "BUS_BESS_A_HV": 1.0000950905707358,
+      "BUS_BESS_B_HV": 1.0000950905707358,
+      "BUS_BESS_C_HV": 1.0000950905707358,
+      "BUS_BESS_D_HV": 1.0000950905707358,
+      "BUS_PV_A_LV": 1.00001771464795,
+      "BUS_PV_B_LV": 1.00001771464795,
+      "BUS_PV_C_LV": 1.00001771464795,
+      "BUS_PV_D_LV": 1.00001771464795,
+      "BUS_PV_A_HV": 1.0000177146503355,
+      "BUS_PV_B_HV": 1.0000177146503355,
+      "BUS_PV_C_HV": 1.0000177146503355,
+      "BUS_PV_D_HV": 1.0000177146503355,
+      "BUS_NEW_35_I": 1.0000000000000024,
+      "BUS_NEW_35_II": 1.0000000000000024,
+      "BUS_LOAD_10_I": 1.0093267273704982,
+      "BUS_LOAD_10_II": 1.0093267273704982,
+      "BUS_LOAD_35_I": 0.9992244988763183,
+      "BUS_LOAD_35_II": 0.9992244988763183,
+      "BUS_GRID_35_MINE": null,
+      "BUS_GRID_35_NEW": null
+    },
+    "branch": {
+      "LINE_BESS_A": 14.711416144593588,
+      "LINE_BESS_B": 14.711416144551073,
+      "LINE_BESS_C": 14.711416144551073,
+      "LINE_BESS_D": 14.711416144551073,
+      "LINE_PV_A": 0.5296163416633884,
+      "LINE_PV_B": 0.5296163416633884,
+      "LINE_PV_C": 0.5296163416633884,
+      "LINE_PV_D": 0.5296163416633884,
+      "LINE_STATION_I": 23.851254127006662,
+      "LINE_STATION_II": 23.851254127006662,
+      "TR_MAIN_I": 40.485351565215396,
+      "TR_MAIN_II": 40.485351565215396,
+      "TR_BESS_A": 19.227288228218196,
+      "TR_BESS_B": 19.22728822821936,
+      "TR_BESS_C": 19.22728822821936,
+      "TR_BESS_D": 19.22728822821936,
+      "TR_PV_A": 3.928644323580506e-08,
+      "TR_PV_B": 3.928644323580506e-08,
+      "TR_PV_C": 3.9286439698762334e-08,
+      "TR_PV_D": 3.9286439698762334e-08
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "shunts": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "source": {
+      "BESS_A": [
+        4.389085104222844,
+        2.3584140748539366
+      ],
+      "BESS_B": [
+        4.389085104216206,
+        2.358414074918792
+      ],
+      "BESS_C": [
+        4.389085104216206,
+        2.358414074918792
+      ],
+      "BESS_D": [
+        4.389085104216206,
+        2.358414074918792
+      ]
+    },
+    "loss_mw": 0.056340650645297904,
+    "grid_p_mw": 0.0,
+    "grid_q_mvar": 0.0
+  },
+  "source_readback": {
+    "BESS_A": {
+      "iShcModel": {
+        "value": 3,
+        "unit": " "
+      },
+      "sgn": {
+        "value": 25.200000762939453,
+        "unit": "MVA"
+      },
+      "imax": {
+        "value": 1.5,
+        "unit": "p.u."
+      },
+      "Ikss3PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss2PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss1PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "r2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      }
+    },
+    "BESS_B": {
+      "iShcModel": {
+        "value": 3,
+        "unit": " "
+      },
+      "sgn": {
+        "value": 25.200000762939453,
+        "unit": "MVA"
+      },
+      "imax": {
+        "value": 1.5,
+        "unit": "p.u."
+      },
+      "Ikss3PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss2PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss1PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "r2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      }
+    },
+    "BESS_C": {
+      "iShcModel": {
+        "value": 3,
+        "unit": " "
+      },
+      "sgn": {
+        "value": 25.200000762939453,
+        "unit": "MVA"
+      },
+      "imax": {
+        "value": 1.5,
+        "unit": "p.u."
+      },
+      "Ikss3PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss2PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss1PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "r2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      }
+    },
+    "BESS_D": {
+      "iShcModel": {
+        "value": 3,
+        "unit": " "
+      },
+      "sgn": {
+        "value": 25.200000762939453,
+        "unit": "MVA"
+      },
+      "imax": {
+        "value": 1.5,
+        "unit": "p.u."
+      },
+      "Ikss3PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss2PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "Ikss1PF": {
+        "value": 31.62875387734472,
+        "unit": "kA"
+      },
+      "r2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x2shc": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "r0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      },
+      "x0iec": {
+        "value": 99999.0,
+        "unit": "p.u."
+      }
+    }
+  },
+  "matched_prefault_buses": 22,
+  "max_prefault_delta_pu": 1.510347402700063e-12,
+  "switches": {
+    "SW_TIE_NEW_35": true,
+    "SW_TIE_LOAD_35": true,
+    "SW_TIE_LOAD_10": false,
+    "SW_LINE_PV_A": true,
+    "SW_LINE_PV_B": true,
+    "SW_LINE_PV_C": true,
+    "SW_LINE_PV_D": true,
+    "SW_LINE_BESS_A": true,
+    "SW_LINE_BESS_B": true,
+    "SW_LINE_BESS_C": true,
+    "SW_LINE_BESS_D": true,
+    "SW_LINE_STATION_I": true,
+    "SW_LINE_STATION_II": true,
+    "SW_ZIG_I": true,
+    "SW_ZIG_II": false,
+    "SW_LOAD_I_IMPORTANT": true,
+    "SW_LOAD_I_GENERAL": true,
+    "SW_LOAD_II_IMPORTANT": true,
+    "SW_LOAD_II_GENERAL": true,
+    "SW_MOTOR_I": true,
+    "SW_MOTOR_II": true,
+    "SW_CAP_LOAD_I": true,
+    "SW_CAP_LOAD_II": true,
+    "SW_GEN_A": false,
+    "SW_GEN_B": false,
+    "SW_PCC_MINE_35": false,
+    "SW_PCC_NEW_35": false,
+    "SW_TR_MAIN_I_HV": true,
+    "SW_TR_MAIN_I_LV": true,
+    "SW_TR_MAIN_II_HV": true,
+    "SW_TR_MAIN_II_LV": true
+  },
+  "short_circuit_command": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc",
+  "embedded_load_flows": []
+}

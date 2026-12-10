@@ -1,0 +1,11 @@
+﻿regime,scenario,branch,role,i_lmax_a,hour,rated_a,loading_pct
+grid,stress,C_PV1,col_pv,552.7,1500,555.0,99.6
+grid,stress,C_PV2,col_pv,552.7,1500,555.0,99.6
+grid,stress,C_ESS1,col_ess,423.3,227,555.0,76.3
+grid,stress,C_ESS2,col_ess,423.3,227,555.0,76.3
+grid,stress,LF1,feeder,245.7,6727,1200.0,20.5
+grid,stress,FX1,feeder,112.9,6727,800.0,14.1
+grid,stress,LF2,feeder,245.7,6727,1200.0,20.5
+grid,stress,FX2,feeder,112.9,6727,800.0,14.1
+grid,stress,BC10,tie,244.8,210,1250.0,19.6
+grid,stress,IN1,pcc,490.4,210,1250.0,39.2

@@ -1,0 +1,12 @@
+{
+  "worker": "ats",
+  "return_code": 0,
+  "source_intact": true,
+  "seat_released": true,
+  "archive_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "runner_sha256": "98f8be3e513935fc0f27e04e912b0dbd4b8a9790daf1c290744c219d77248dc5",
+  "inputs_from": "run_20261210_142611_932075",
+  "outputs_sha256": {
+    "ats_locked_rotor.csv": "d7226fb8e39a5cf0777f28edbe1eeba8c545cc809c1d2d2bceb8c96563401908"
+  }
+}

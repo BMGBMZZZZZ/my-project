@@ -1,0 +1,2 @@
+﻿tag_s,torque_exponent,J_kgm2,rows,max_step_s,max_two_sided_diff_ka,initial_speed_pu,preclose_speed_pu,min_speed_pu,final_speed_pu,min_voltage_postclose_pu,max_current_postclose_ka,final_current_ka,pickup_intervals,longest_pickup_s,duration_lower_s,duration_upper_s,right_censored
+1.0,0.0,103.38896179199219,1206,0.0050000000000003375,5.931102275980038e-10,0.9806890129474289,0.0,0.0,0.0,0.9173850395756166,1.5426553591039511,1.4778100457062304,"[(1.202128136629847, 6.0, 4.7975, None, True)]",4.797871863370153,4.7975,,True

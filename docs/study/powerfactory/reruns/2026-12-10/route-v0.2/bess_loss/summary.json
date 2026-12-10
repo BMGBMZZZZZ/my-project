@@ -1,0 +1,33 @@
+{
+  "rows": 72,
+  "worst_loading": {
+    "section": "S007",
+    "event": "SUP_OUT_LINE_BESS_A",
+    "unit_out": "BESS_A",
+    "diesel_on": 0,
+    "unit_loading_max_pct": 98.38428661811236,
+    "delta_f_est_hz": 0.4729529597642321,
+    "unit_df_spread_hz": 2.937650123158164e-13
+  },
+  "lowest_delta_f": {
+    "section": "S039",
+    "event": "SUP_OUT_LINE_BESS_A",
+    "unit_out": "BESS_A",
+    "diesel_on": 0,
+    "unit_loading_max_pct": 35.18943134984723,
+    "delta_f_est_hz": -0.15236477866963705,
+    "unit_df_spread_hz": 5.787037515858628e-14
+  },
+  "highest_delta_f": {
+    "section": "S007",
+    "event": "SUP_OUT_TR_BESS_A",
+    "unit_out": "BESS_A",
+    "diesel_on": 0,
+    "unit_loading_max_pct": 98.3780843559747,
+    "delta_f_est_hz": 0.4729540483225574,
+    "unit_df_spread_hz": 2.935429677108914e-13
+  },
+  "max_spread_hz": 2.937650123158164e-13,
+  "beyond_0_5": 0,
+  "above_rating": 0
+}

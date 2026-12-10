@@ -1,0 +1,5746 @@
+[
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于4次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "short",
+    "k_setting": 1.5,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.5,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 31.62875387734472,
+        "Ikss2PF": 31.62875387734472,
+        "Ikss1PF": 31.62875387734472
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "3PH",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "3psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "archive",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 99999.0,
+        "x2iec": 99999.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j0.2",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 0.2,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "NEW35",
+    "bus": "BUS_NEW_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD35",
+    "bus": "BUS_LOAD_35_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_I",
+    "bus": "BUS_LOAD_10_I",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LL",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2psc",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LLG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于5次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "2pgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  },
+  {
+    "stage": "sustained",
+    "k_setting": 1.1,
+    "neg_model": "native_Z2_j1000",
+    "location": "LOAD10_II",
+    "bus": "BUS_LOAD_10_II",
+    "fault": "LG",
+    "rc": 0,
+    "valid": true,
+    "errors": [],
+    "warnings": [
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+    ],
+    "messages": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+      "信息 - 短路计算成功执行."
+    ],
+    "command": {
+      "iopt_allbus": 0,
+      "iopt_asc": 0,
+      "Rf": 0,
+      "Xf": 0,
+      "iopt_mde": 3,
+      "ildfinit": 1,
+      "iiterMethod": 1,
+      "cfac_full": 1,
+      "iopt_cur": 0,
+      "iopt_shc": "spgf",
+      "shcobj": "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm"
+    },
+    "pcs_settings": {
+      "BESS_A": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_B": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_C": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      },
+      "BESS_D": {
+        "iShcModel": 3,
+        "imax": 1.100000023841858,
+        "r2iec": 0.0,
+        "x2iec": 1000.0,
+        "Ikss3PF": 23.19442021227255,
+        "Ikss2PF": 23.19442021227255,
+        "Ikss1PF": 23.19442021227255
+      }
+    }
+  }
+]

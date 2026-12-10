@@ -1,0 +1,226 @@
+[
+  {
+    "motor_model": "rotating",
+    "stage": "short",
+    "location": "NEW35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "short",
+    "location": "LOAD35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "short",
+    "location": "LOAD10_I",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "short",
+    "location": "LOAD10_II",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "sustained",
+    "location": "NEW35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "sustained",
+    "location": "LOAD35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "sustained",
+    "location": "LOAD10_I",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "rotating",
+    "stage": "sustained",
+    "location": "LOAD10_II",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "short",
+    "location": "NEW35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "short",
+    "location": "LOAD35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "short",
+    "location": "LOAD10_I",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "short",
+    "location": "LOAD10_II",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "sustained",
+    "location": "NEW35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_NEW_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "sustained",
+    "location": "LOAD35",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "sustained",
+    "location": "LOAD10_I",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  },
+  {
+    "motor_model": "static_equal_pq",
+    "stage": "sustained",
+    "location": "LOAD10_II",
+    "output": [
+      "信息 - 短路计算启动…",
+      "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+      "信息 - 短路计算成功执行."
+    ],
+    "warnings": [],
+    "errors": []
+  }
+]

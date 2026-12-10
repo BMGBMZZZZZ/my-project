@@ -1,5 +1,7 @@
 # TR4 T4 · PowerFactory 2024 稳态与准稳态研究报告草稿
 
+2026-12-10 阶段增量收录了 T4 母联转供 RMS 结果，以及按 2 号、7 号工程图补算的孤岛故障电流、保护窗口和专家意见核查记录。[路线 v0.2 阶段归档](reruns/2026-12-10/route-v0.2/README.md)
+
 ## 工程、输入与运行环境
 
 研究使用 PowerFactory 24.0.2 原生命令，工程为 `TR4_T4`，基础算例为 `TR4_T4_base`。研究包使用 64 位 CPython 3.10.11，仓库对照使用 CPython 3.12.10 的 `.venv`。原始引擎基线是 `92b469d94dca5c423b2ac101a26552888e208684`，交接清单 SHA-256 为 `7d6add4a2d9bc8ec4272535333e34f821a7c2dc1dbd451ebba3d1e66b158f7c6`。许可配置按用户确认登记 Scripting and Automation、Contingency Analysis、Quasi-Dynamic Simulation、Protection Functions、Transmission Network Tools、Motor Starting Functions 六项。[环境和 PowerMCP 入口](SETUP_VERIFICATION.md) · [建网输入](../results/pf_handover/T4/manifest.json)

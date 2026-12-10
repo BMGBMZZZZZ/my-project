@@ -1,0 +1,19 @@
+{
+  "source_PFD_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "intact_source": true,
+  "original_exports": {
+    "motor_matched_faults.csv": "89425d10fdd8d0fe2b6aca9b12b19b4e104d698806b20260ef2b2d2a41360577",
+    "motor_matched_input_checks.json": "3aeb14d20048c538790c1ed1207fcfb429f1f825b5b845d20afe7fa49d62bed8",
+    "motor_matched_native_logs.json": "bce51aa2ea2210a03f734f7785533067c6a579d82ebb9b668d6743ecdf6912aa",
+    "motor_matched_terminals.csv": "ccd617e99597cf9cb9ac3880d15ec1c971035e6d0256aa53f03c766beff27e32",
+    "prefault.json": "e47b9b4391d6d3ace61843a11dfd43ab2992deaa23f0bb60441d3d43b46adba2"
+  },
+  "public_exports": {
+    "motor_matched_faults.csv": "89425d10fdd8d0fe2b6aca9b12b19b4e104d698806b20260ef2b2d2a41360577",
+    "motor_matched_input_checks.json": "3aeb14d20048c538790c1ed1207fcfb429f1f825b5b845d20afe7fa49d62bed8",
+    "motor_matched_native_logs.json": "bce51aa2ea2210a03f734f7785533067c6a579d82ebb9b668d6743ecdf6912aa",
+    "motor_matched_terminals.csv": "ccd617e99597cf9cb9ac3880d15ec1c971035e6d0256aa53f03c766beff27e32",
+    "prefault.json": "788285ef427f1eeb75b956b60784239c62af2319dcca81d05a63fe44be27ee52"
+  },
+  "public_note": "PF account labels in distributed evidence use PF_USER. Original and distributed SHA-256 values are listed separately."
+}

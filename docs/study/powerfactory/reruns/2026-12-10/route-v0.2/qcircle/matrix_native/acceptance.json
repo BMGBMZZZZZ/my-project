@@ -1,0 +1,10 @@
+{
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "source_import_database_matches_replay": true,
+  "job": "matrix",
+  "exports": {
+    "bess_power.csv": "62725155fd3dfeb73bdf024888a4336c245f8141811e910f4de6ad2956a9368b",
+    "cases.csv": "7dec0dd2de8ff1b61ca4b4ecc2714481e29aba739b6be6112c7efcb298752665",
+    "network.csv": "e0882131a33fa2e9d941be8c9a84531efd188c5446efa5209332079b3857ab89"
+  }
+}

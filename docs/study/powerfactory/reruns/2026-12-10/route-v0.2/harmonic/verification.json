@@ -1,0 +1,29 @@
+{
+  "n_cases": 56,
+  "n_sites": 4,
+  "n_frequencies": 1961,
+  "n_impedances": 439264,
+  "max_kcl_residual_pu": 6.083464538789861e-12,
+  "handcheck_h": 11.92644121270046,
+  "handcheck_sample_h": 11.925,
+  "actual_mask_hour0": [],
+  "actual_mask_hour443": [
+    "CAP_LOAD_I",
+    "CAP_LOAD_II",
+    "CAP_NEW_I",
+    "CAP_NEW_II"
+  ],
+  "inputs_sha256": {
+    "docs/study/results/pf_handover/T4/build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "docs/study/results/pf_handover/T4/build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "docs/study/results/pf_handover/T4/build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "docs/study/results/pf_handover/T4/build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "docs/study/results/pf_handover/T4/build/static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "docs/study/results/pf_handover/T4/build/external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "docs/study/results/pf_handover/T4/build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "docs/study/results/pf_handover/T4/modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "docs/study/results/pf_handover/T4/hourly/element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "docs/study/results/pf_exports/T4/pkg3_hourly_controls.csv": "509688f0b4a4e2571f74062ecf5598579455cd387732ef8f309b8f1468e80006",
+    "docs/study/results/pf_exports/T4/pkg3_hourly_bus.csv": "83d810f3e5e03955fa7bc1b2d0d67a7fd44ff90c661e5a0c7f0704199973ebe4"
+  }
+}

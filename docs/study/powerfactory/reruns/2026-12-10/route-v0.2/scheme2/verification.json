@@ -1,0 +1,41 @@
+{
+  "cases_commit": "db74192b72d0fa40a12c8371b75938935f40ec91",
+  "workflow_commit": "231e9ff8233d857c4ac8e23a7eea54b49a4c62de",
+  "variants": [
+    {
+      "variant": "source_R2",
+      "n_nodes": 18,
+      "n_fault_types": 4,
+      "n_samples": 15,
+      "attempts": 1080,
+      "converged": 1068,
+      "unconverged": 12,
+      "regression_ik_paired": 144,
+      "regression_ik_max_err_ka": 0.0004923782348633665,
+      "regression_window_values": 126,
+      "regression_window_abs_max_err": 0.0
+    },
+    {
+      "variant": "drawing2_direct",
+      "n_nodes": 16,
+      "n_fault_types": 4,
+      "n_samples": 15,
+      "attempts": 960,
+      "converged": 948,
+      "unconverged": 12,
+      "regression_ik_paired": 0,
+      "regression_ik_max_err_ka": null,
+      "regression_window_values": 0,
+      "regression_window_abs_max_err": null
+    }
+  ],
+  "inputs_sha256": {
+    "source_cases/projects/tr4-typical/schemes/S2.json": "298db044a89a938f0167c92cfc376ad2efaf4336853fc913b674d92080779228",
+    "source_cases/projects/tr4-typical/schemes/base.json": "52dceb156d62b86e4b982177ddd9841123b65735c8d0ffb5aadb4083e945ecb6",
+    "source_cases/projects/tr4-typical/mgflow/model.py": "d0e8e914db681e0c01257ed9f7175791edc5658111662ee5aab855925bae50a0",
+    "source_cases/projects/tr4-typical/mgflow/sc.py": "0f0dc80fe0af1c94841d6d702e694cd6fc22917e7baf7adf7083925e1c34dfaf",
+    "source_cases/projects/tr4-typical/mgflow/protection.py": "c66d1eac8f3a8f26f4006a92dda08cc59c6308afe6da7b431b185754fb2ce548",
+    "source_cases/projects/tr4-typical/results/S2/06_fault_levels.csv": "1849cbca31ebea4b18621ae3ffffdad8b5c649f4f208bcaa3df4f8d8fba8ca46",
+    "source_workflow/cases/tr4-typical/asym/tr4-S2-I01.json": "a60762b4b8446c7d5d035268fcb0d0bfddd1b9b99b5d94b6e0448664eb312453"
+  }
+}

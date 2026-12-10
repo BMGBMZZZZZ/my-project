@@ -1,0 +1,37 @@
+{
+  "mode": "I01",
+  "regime": "island",
+  "scenario": "base",
+  "hours": 8760,
+  "pf_runs": 8760,
+  "nonconverged_h": 0,
+  "pre_control_violation_h": 0,
+  "control_actions": 0,
+  "unresolved_v_h": 0,
+  "unresolved_overload_h": 0,
+  "net_shed_mwh": 0.0,
+  "net_shed_h": 0,
+  "net_pv_cut_mwh": 0.0,
+  "loss_mwh": 317.1,
+  "loss_pct_of_load": 0.936,
+  "vmin_pu": 0.99653,
+  "vmin_bus": "X1",
+  "vmin_hour": 42,
+  "vmax_pu": 1.01218,
+  "vmax_hour": 1500,
+  "loading_max_pct": 97.88,
+  "loading_max_branch": "C_PV1",
+  "tap_ops": 0,
+  "cap_ops": 0,
+  "closure_iters": 1,
+  "closure_log": [
+    {
+      "iter": 0,
+      "pf_hours": 8760,
+      "added_shed_mwh": 0.0,
+      "source_capped_hours": 0
+    }
+  ],
+  "runpp_checks": 22,
+  "runpp_max_dev_pu": 2.499788598342434e-09
+}

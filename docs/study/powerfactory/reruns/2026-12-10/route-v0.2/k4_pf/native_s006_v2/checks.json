@@ -1,0 +1,17 @@
+{
+  "source_PFD_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "intact_source": true,
+  "original_exports": {
+    "commands.json": "1c7ccbedfd8367f2294388ee7716401e6833661b10c9fc5ed06d3442388f2716",
+    "fault_currents.csv": "8a196f1f1b5f7ac44861325922a7946b98ca973d662bfd6ee54391c0d01d1835",
+    "pcs_terminal_currents.csv": "5045f2c5b5890444883066932454aac52dd55748e30a7ab51fb8872f5a5a06ac",
+    "prefault.json": "1c982080cd4ae84e5592158a0e8c094512d0f7740ddbc4275a7cf2a23a0f3155"
+  },
+  "public_exports": {
+    "commands.json": "69b4c3bb0f43914b1c3f883441d1f1b12675978aa1c1b540968f61da34f86e79",
+    "fault_currents.csv": "8a196f1f1b5f7ac44861325922a7946b98ca973d662bfd6ee54391c0d01d1835",
+    "pcs_terminal_currents.csv": "5045f2c5b5890444883066932454aac52dd55748e30a7ab51fb8872f5a5a06ac",
+    "prefault.json": "fc5969d72cb4304089dc769bc430f703458c5a82ef109e5d47df30ca9fa9e044"
+  },
+  "public_note": "PF account labels in distributed evidence use PF_USER. Original and distributed SHA-256 values are listed separately."
+}

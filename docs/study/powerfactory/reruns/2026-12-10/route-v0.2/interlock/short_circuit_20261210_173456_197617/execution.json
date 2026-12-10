@@ -1,0 +1,22 @@
+{
+  "worker": "short_circuit",
+  "return_code": 0,
+  "source_intact": true,
+  "seat_released": true,
+  "archive_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "runner_sha256": "98f8be3e513935fc0f27e04e912b0dbd4b8a9790daf1c290744c219d77248dc5",
+  "inputs_from": "run_20261210_142611_932075",
+  "original_outputs_sha256": {
+    "pkg4_envelope.csv": "95659acd3a95fd1996f3bbd5f00fe10bf09a036982853902d1118cdb30a3d6ab",
+    "pkg4_fault_evidence.jsonl": "596ba6b0681d65718553b1c2f146add1c293b4627f53724c8b3446849be02eec",
+    "pkg4_run.json": "ade75f8cbc50946ee6bfa1b740c45a50659f58f7c319bdccc03ee15f20222892",
+    "pkg4_sc.csv": "8ff5363abb19b8aca3103c1df033950ff1893af871813e3d5818bcd56672e4ab"
+  },
+  "public_outputs_sha256": {
+    "pkg4_envelope.csv": "95659acd3a95fd1996f3bbd5f00fe10bf09a036982853902d1118cdb30a3d6ab",
+    "pkg4_fault_evidence.jsonl": "ac08541bf659f35641196cf47f67c5709e5903614b1c075d55bff72040f412c8",
+    "pkg4_run.json": "9c6ac81ac3829d1fb660c5b4fbf7511dc65bb12a8d81de572a91684d68c68d62",
+    "pkg4_sc.csv": "8ff5363abb19b8aca3103c1df033950ff1893af871813e3d5818bcd56672e4ab"
+  },
+  "public_note": "PF account labels in distributed evidence use PF_USER. Original and distributed SHA-256 values are listed separately."
+}

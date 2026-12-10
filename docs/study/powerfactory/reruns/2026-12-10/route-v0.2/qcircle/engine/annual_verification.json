@@ -1,0 +1,30 @@
+{
+  "engine_year_original": {
+    "hours": 8760,
+    "absorption_exceedance_hours": 0,
+    "reverse_reactive_hours": 5,
+    "max_bess_mva": 23.020950958006352,
+    "minimum_pcc_q_mvar": -0.009454642921014056,
+    "maximum_pcc_q_mvar": 4.960972151258147,
+    "capacitor_switchings": {
+      "CAP_LOAD_I": 337,
+      "CAP_LOAD_II": 92,
+      "CAP_NEW_I": 688,
+      "CAP_NEW_II": 409
+    }
+  },
+  "engine_year_circle": {
+    "hours": 8760,
+    "absorption_exceedance_hours": 0,
+    "reverse_reactive_hours": 0,
+    "max_bess_mva": 23.020950958006352,
+    "minimum_pcc_q_mvar": 0.004898449660117876,
+    "maximum_pcc_q_mvar": 7.410239320444134,
+    "capacitor_switchings": {
+      "CAP_LOAD_I": 337,
+      "CAP_LOAD_II": 92,
+      "CAP_NEW_I": 688,
+      "CAP_NEW_II": 409
+    }
+  }
+}

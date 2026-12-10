@@ -1,0 +1,109 @@
+{
+  "annual": {
+    "hours": 8760,
+    "measured_bess_device_hours": 35040,
+    "old": {
+      "normal": 8638,
+      "absorption_exceedance": 66,
+      "reverse": 56
+    },
+    "new": {
+      "normal": 8760
+    },
+    "peak_measured_bess_mva": 23.49143820771,
+    "max_p_minus_scheduled_mw": 2.30868978468024e-06,
+    "max_limit_minus_measured_p_circle_mvar": 2.1380834631656853e-06,
+    "station_voltage_outside_bus_hours": 0.0,
+    "thermal_outside_branch_hours": 0.0,
+    "independent_ldf_anchor_hours": [
+      0,
+      210,
+      227,
+      8759
+    ]
+  },
+  "contingencies": {
+    "cases": 5670,
+    "native_commands": {
+      "ComLdf base": 210,
+      "ComSimoutage": 3858,
+      "ComLdf post-actions": 1602
+    },
+    "circle_status": {
+      "feasible": 5662,
+      "active_power_exceeds_rating": 8
+    },
+    "bess_pq_measurements": 21750,
+    "old_over2": 24,
+    "old_over2_retest_peak_range": [
+      1.0027166835671457,
+      1.002716683572836
+    ],
+    "feasible_over2": 0,
+    "feasible_station_peak": 1.0124183816845478,
+    "infeasible_also_adopted": 0,
+    "original_paired_BESS_C": {
+      "section_id": "S001",
+      "mode_id": "T4-M21",
+      "event_id": "BUSFAULT_BUS_NEW_35_I",
+      "variant": "capOff",
+      "topology_allowed": "1",
+      "native_command": "ComLdf",
+      "rc": "0",
+      "valid": "1",
+      "q_limits_on": "1",
+      "initial_CAP_LOAD_I": "0",
+      "initial_TR_MAIN_I": "-1",
+      "initial_TR_MAIN_II": "-1",
+      "final_TR_MAIN_I": "3",
+      "final_TR_MAIN_II": "3",
+      "final_CAP_LOAD_I": "0",
+      "bus_id": "BUS_NEW_35_II",
+      "vm_pu": "2.2154440116246157",
+      "bess_c_p_mw": "11.761226076661954",
+      "bess_c_q_mvar": "5.039999860926492",
+      "bess_c_q_min_mvar": "-5.040000227689745",
+      "bess_c_q_max_mvar": "5.040000227689745",
+      "bess_d_p_mw": "11.761225792147563",
+      "bess_d_q_mvar": "5.039999738715823",
+      "loads_energized": "6",
+      "load_mw": "23.489999511539175",
+      "load_mvar": "12.549841158688395",
+      "loss_mw": "0.03245382615055065",
+      "p_balance_mw": "-1.4688802065301876e-06",
+      "warning_count": "11",
+      "native_record": "T4-M21_capOff/exports/paired.json"
+    },
+    "new_sample_BESS_C": {
+      "mode_id": "T4-M21",
+      "section_id": "S001",
+      "event_id": "BUSFAULT_BUS_NEW_35_I",
+      "source": "BESS_C",
+      "p_mw": "11.826400344425622",
+      "q_mvar": "7.104941347917467",
+      "sn_mva": "25.2",
+      "s_mva": "13.796519005313542",
+      "q_cap_mvar": "22.25255614291018",
+      "headroom_absq_mvar": "15.147614794992712"
+    },
+    "new_sample_remaining_35kv_bus_pu": "1.0000000000000007",
+    "S002_M19_mine_PCC_post_busfault": {
+      "mode_id": "T4-M19",
+      "section_id": "S002",
+      "event_id": "BUSFAULT_BUS_NEW_35_I",
+      "native_command": "ComLdf post-actions",
+      "iterations": "1",
+      "circle_status": "feasible",
+      "old_peak_station_pu": "1.00746665210397",
+      "peak_station_pu": "1.0005800027379765",
+      "peak_station_bus": "BUS_NEW_35_II",
+      "worst_bess_s_mva": "23.626994674004155",
+      "old_grid_p_mw": "6.739239253291241",
+      "grid_p_mw": "6.741085639221913",
+      "old_grid_q_mvar": "-12.21855656621188",
+      "grid_q_mvar": "2.215687961585144",
+      "topology_allowed": "1",
+      "engine_adopted": "1"
+    }
+  }
+}

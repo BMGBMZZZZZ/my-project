@@ -1,0 +1,66 @@
+{
+  "states": [
+    {
+      "state": "I05_one_T1",
+      "nodes": 16,
+      "sample_failures": 32,
+      "switches": {
+        "BC35": 1,
+        "T1": 1,
+        "T2": 0,
+        "BC10": 1,
+        "GS35_1": 1,
+        "GS35_2": 0,
+        "GS10_1": 1,
+        "GS10_2": 0
+      }
+    },
+    {
+      "state": "I09_one_T2",
+      "nodes": 16,
+      "sample_failures": 32,
+      "switches": {
+        "BC35": 1,
+        "T1": 0,
+        "T2": 1,
+        "BC10": 1,
+        "GS35_1": 1,
+        "GS35_2": 0,
+        "GS10_1": 1,
+        "GS10_2": 0
+      }
+    },
+    {
+      "state": "I01_DG1_conditional",
+      "nodes": 16,
+      "sample_failures": 2,
+      "switches": {
+        "BC35": 1,
+        "T1": 1,
+        "T2": 1,
+        "BC10": 0,
+        "GS35_1": 1,
+        "GS35_2": 0,
+        "GS10_1": 1,
+        "GS10_2": 1
+      }
+    },
+    {
+      "state": "I01_DG2_conditional",
+      "nodes": 16,
+      "sample_failures": 2,
+      "switches": {
+        "BC35": 1,
+        "T1": 1,
+        "T2": 1,
+        "BC10": 0,
+        "GS35_1": 1,
+        "GS35_2": 0,
+        "GS10_1": 1,
+        "GS10_2": 1
+      }
+    }
+  ],
+  "pv_blocked_attempts": 12,
+  "pv_blocked_solved": 12
+}

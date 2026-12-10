@@ -1,0 +1,131 @@
+{
+  "run": "rms_20261210_180401_826203",
+  "studies": [
+    {
+      "tag_s": 1.0,
+      "torque_exponent": 0.0,
+      "J_kgm2": 103.38896179199219,
+      "rows": 1203,
+      "max_step_s": 0.0050000000000000044,
+      "max_two_sided_diff_ka": 1.1035601321651711e-09,
+      "initial_speed_pu": 0.9806890129474289,
+      "preclose_speed_pu": 0.37657278875478295,
+      "min_speed_pu": 0.37258973992624006,
+      "final_speed_pu": 0.9797797102153466,
+      "min_voltage_postclose_pu": 0.9196922959962232,
+      "max_current_postclose_ka": 1.5630337976171331,
+      "final_current_ka": 0.7557068472829797,
+      "pickup_intervals": [
+        [
+          0.7021553239070369,
+          1.4306730069794733,
+          0.7233333333333245,
+          0.7308333333333243,
+          false
+        ]
+      ],
+      "longest_pickup_s": 0.7285176830724364,
+      "duration_lower_s": 0.7233333333333245,
+      "duration_upper_s": 0.7308333333333243,
+      "right_censored": false
+    },
+    {
+      "tag_s": 1.0,
+      "torque_exponent": 2.0,
+      "J_kgm2": 103.38896179199219,
+      "rows": 1203,
+      "max_step_s": 0.0050000000000000044,
+      "max_two_sided_diff_ka": 1.1033128854975871e-09,
+      "initial_speed_pu": 0.9806890129474289,
+      "preclose_speed_pu": 0.6018015775505663,
+      "min_speed_pu": 0.6011218425665287,
+      "final_speed_pu": 0.9798183648291547,
+      "min_voltage_postclose_pu": 0.9250478812536653,
+      "max_current_postclose_ka": 1.5392575679484939,
+      "final_current_ka": 0.7554151930586662,
+      "pickup_intervals": [
+        [
+          0.7021737914821948,
+          0.875644432294534,
+          0.16833333333333345,
+          0.1758333333333334,
+          false
+        ]
+      ],
+      "longest_pickup_s": 0.1734706408123392,
+      "duration_lower_s": 0.16833333333333345,
+      "duration_upper_s": 0.1758333333333334,
+      "right_censored": false
+    },
+    {
+      "tag_s": 3.0,
+      "torque_exponent": 0.0,
+      "J_kgm2": 310.1669006347656,
+      "rows": 1203,
+      "max_step_s": 0.0050000000000000044,
+      "max_two_sided_diff_ka": 1.1028966628856551e-09,
+      "initial_speed_pu": 0.9806890129474289,
+      "preclose_speed_pu": 0.7798063303852054,
+      "min_speed_pu": 0.7772394538576499,
+      "final_speed_pu": 0.9797797058516794,
+      "min_voltage_postclose_pu": 0.9312960962578228,
+      "max_current_postclose_ka": 1.446870064849144,
+      "final_current_ka": 0.755706847297697,
+      "pickup_intervals": [
+        [
+          0.7021849367448865,
+          0.7110194662581519,
+          0.008333333333333304,
+          0.015833333333333255,
+          false
+        ],
+        [
+          0.7193679599108982,
+          0.9130841996194567,
+          0.19000000000000017,
+          0.20000000000000018,
+          false
+        ]
+      ],
+      "longest_pickup_s": 0.19371623970855856,
+      "duration_lower_s": 0.19000000000000017,
+      "duration_upper_s": 0.20000000000000018,
+      "right_censored": false
+    },
+    {
+      "tag_s": 3.0,
+      "torque_exponent": 2.0,
+      "J_kgm2": 310.1669006347656,
+      "rows": 1203,
+      "max_step_s": 0.0050000000000000044,
+      "max_two_sided_diff_ka": 1.1028591373474228e-09,
+      "initial_speed_pu": 0.9806890129474289,
+      "preclose_speed_pu": 0.8130658572468319,
+      "min_speed_pu": 0.8115204838027302,
+      "final_speed_pu": 0.979818361843811,
+      "min_voltage_postclose_pu": 0.9313294661531781,
+      "max_current_postclose_ka": 1.3833509311982093,
+      "final_current_ka": 0.7554151925385509,
+      "pickup_intervals": [
+        [
+          0.7021867191699359,
+          0.7100518145932571,
+          0.0033333333333332993,
+          0.01083333333333325,
+          false
+        ],
+        [
+          0.7267893448674954,
+          0.841725403714205,
+          0.1100000000000001,
+          0.1200000000000001,
+          false
+        ]
+      ],
+      "longest_pickup_s": 0.11493605884670965,
+      "duration_lower_s": 0.1100000000000001,
+      "duration_upper_s": 0.1200000000000001,
+      "right_censored": false
+    }
+  ]
+}

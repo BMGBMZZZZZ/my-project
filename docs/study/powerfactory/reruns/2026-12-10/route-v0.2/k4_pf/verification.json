@@ -1,0 +1,110 @@
+{
+  "faults": 80,
+  "pcs_records": 320,
+  "error_free_rc0": 80,
+  "warning_free_3ph": 8,
+  "unbalanced_with_transient_nonconvergence": 72,
+  "max_terminal_pu": {
+    "archive_short": 1.500087396743526,
+    "archive_sustained": 1.100547789133312,
+    "native_Z2_j0.2_short": 2.980384994675164,
+    "native_Z2_j0.2_sustained": 2.262335482328493,
+    "native_Z2_j1000_short": 1.4240511922941028,
+    "native_Z2_j1000_sustained": 1.1018017598350696
+  },
+  "paired_3ph_faults": 16,
+  "paired_3ph_warnings": {
+    "0": 16
+  },
+  "matched_prefault_vm_max_difference": 3.149844829408721e-10,
+  "motor_model_comparison": [
+    {
+      "stage": "short",
+      "bus": "NEW35",
+      "native_asm_ka": 3.0971577273648614,
+      "native_static_pq_ka": 2.4972147440401593,
+      "motor_model_delta_ka": 0.5999429833247021,
+      "python_k4_ka": 2.4941536047232615,
+      "native_static_minus_python_ka": 0.0030611393168977763,
+      "native_static_vs_python_percent": 0.12273258996962078,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "short",
+      "bus": "LOAD35",
+      "native_asm_ka": 3.0986867071930173,
+      "native_static_pq_ka": 2.4972655407282045,
+      "motor_model_delta_ka": 0.6014211664648128,
+      "python_k4_ka": 2.4942556604207216,
+      "native_static_minus_python_ka": 0.0030098803074829483,
+      "native_static_vs_python_percent": 0.12067248579383794,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "short",
+      "bus": "LOAD10_I",
+      "native_asm_ka": 10.06809811204563,
+      "native_static_pq_ka": 8.419501963652843,
+      "motor_model_delta_ka": 1.6485961483927873,
+      "python_k4_ka": 8.403109231705901,
+      "native_static_minus_python_ka": 0.016392731946941907,
+      "native_static_vs_python_percent": 0.19507936282787686,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "short",
+      "bus": "LOAD10_II",
+      "native_asm_ka": 10.068098112045629,
+      "native_static_pq_ka": 8.419442455574059,
+      "motor_model_delta_ka": 1.6486556564715702,
+      "python_k4_ka": 8.403109231705901,
+      "native_static_minus_python_ka": 0.016333223868157276,
+      "native_static_vs_python_percent": 0.19437119544429837,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "sustained",
+      "bus": "NEW35",
+      "native_asm_ka": 2.432096773126464,
+      "native_static_pq_ka": 1.8313083987255514,
+      "motor_model_delta_ka": 0.6007883744009128,
+      "python_k4_ka": 1.8290459767970584,
+      "native_static_minus_python_ka": 0.002262421928493019,
+      "native_static_vs_python_percent": 0.12369409830008671,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "sustained",
+      "bus": "LOAD35",
+      "native_asm_ka": 2.433607218054404,
+      "native_static_pq_ka": 1.8313544000449073,
+      "motor_model_delta_ka": 0.6022528180094968,
+      "python_k4_ka": 1.8291208176418623,
+      "native_static_minus_python_ka": 0.0022335824030450535,
+      "native_static_vs_python_percent": 0.12211234935943782,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "sustained",
+      "bus": "LOAD10_I",
+      "native_asm_ka": 7.936291306487862,
+      "native_static_pq_ka": 6.17403664458568,
+      "motor_model_delta_ka": 1.7622546619021824,
+      "python_k4_ka": 6.162280103250995,
+      "native_static_minus_python_ka": 0.011756541334684734,
+      "native_static_vs_python_percent": 0.19078232630942438,
+      "static_native_warnings": 0
+    },
+    {
+      "stage": "sustained",
+      "bus": "LOAD10_II",
+      "native_asm_ka": 7.936291306487859,
+      "native_static_pq_ka": 6.173948660866716,
+      "motor_model_delta_ka": 1.7623426456211426,
+      "python_k4_ka": 6.162280103250995,
+      "native_static_minus_python_ka": 0.011668557615720943,
+      "native_static_vs_python_percent": 0.18935454767083915,
+      "static_native_warnings": 0
+    }
+  ]
+}
