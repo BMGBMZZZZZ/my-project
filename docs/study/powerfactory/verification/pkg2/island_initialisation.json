@@ -1,0 +1,1360 @@
+{
+  "run": "islands_20261210_132311_664295",
+  "sha256_native": "7898f91a93586e3f89b9a0de123923301caa1566a899b8eab054dcef81c3b619",
+  "reference_support": "S001|NONE|BUSFAULT_BUS_NEW_35_I@T4-M21 is P|0.024329 in the adopted engine table. M23 with this event is marked prohibited.",
+  "procedure": "Same native network, load and dispatch with alternate initial capacitor steps; all automatic controls stay enabled. One separate diagnostic relaxes Q limits and is excluded from final cases.",
+  "result": "With T4-M21 or T4-M23, S001 BUSFAULT_BUS_NEW_35_I has multiple initial-control-dependent results. The all-off state and the actual pre-fault steps both reproduce the high-voltage result at BESS reactive limits. Starting with CAP_LOAD_I engaged yields 1.0 pu with the recorded reactive limits.",
+  "trials": [
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "all_off",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 2.2154440115864618,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 3,
+        "TR_MAIN_II": 3
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.761226076672784,
+          5.039999860926587
+        ],
+        "BESS_D": [
+          11.76122579215842,
+          5.039999738715928
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.489999511539285,
+      "measured_load_mvar": 12.549841158688475,
+      "loss_mw": 0.03245382613425098,
+      "system_p_residual_mw": -1.4688423276773555e-06,
+      "warning_count": 11
+    },
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "from_prefault",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 2.2154440116246157,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 3,
+        "TR_MAIN_II": 3
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.761226076661954,
+          5.039999860926492
+        ],
+        "BESS_D": [
+          11.761225792147563,
+          5.039999738715823
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.489999511539175,
+      "measured_load_mvar": 12.549841158688395,
+      "loss_mw": 0.03245382615055065,
+      "system_p_residual_mw": -1.4688802065301876e-06,
+      "warning_count": 11
+    },
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "all_available_steps_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000000537,
+      "initial_shunts": {
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "main_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.808345231160635,
+          -0.5646497963950281
+        ],
+        "BESS_D": [
+          11.808345232352597,
+          -0.5646497773073947
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000250883444,
+      "measured_load_mvar": 12.549841628029764,
+      "loss_mw": 0.1266900674453623,
+      "system_p_residual_mw": 1.4518441990296616e-07,
+      "warning_count": 5
+    },
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "one_load_step_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 0.999999999999999,
+      "initial_shunts": {
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.815454227919709,
+          4.503464741320556
+        ],
+        "BESS_D": [
+          11.815454227919822,
+          4.503464741335909
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.49000024795266,
+      "measured_load_mvar": 12.549841642377443,
+      "loss_mw": 0.1409080532190228,
+      "system_p_residual_mw": 1.5466785072137945e-07,
+      "warning_count": 5
+    },
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "one_35kV_step_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000000007,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.819644347838583,
+          4.5223651134135965
+        ],
+        "BESS_D": [
+          11.819644347839594,
+          4.522365113540729
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247949503,
+      "measured_load_mvar": 12.549841642374206,
+      "loss_mw": 0.14928829284162118,
+      "system_p_residual_mw": 1.5488705459865137e-07,
+      "warning_count": 5
+    },
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "limit_relaxed_diagnostic",
+      "limits_on": false,
+      "voltage_NEW_35_II_pu": 1.0000000000000007,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.826400344425622,
+          7.104941347917467
+        ],
+        "BESS_D": [
+          11.826400344426805,
+          7.1049413480436465
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.4900002479495,
+      "measured_load_mvar": 12.549841642374219,
+      "loss_mw": 0.16280028567167942,
+      "system_p_residual_mw": 1.5523125146410521e-07,
+      "warning_count": 6
+    },
+    {
+      "case": "T4-M21 BUSFAULT_BUS_NEW_35_I",
+      "trial": "all_off_repeated",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 2.2154440115864618,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 3,
+        "TR_MAIN_II": 3
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.761226076672784,
+          5.039999860926587
+        ],
+        "BESS_D": [
+          11.76122579215842,
+          5.039999738715928
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.489999511539285,
+      "measured_load_mvar": 12.549841158688475,
+      "loss_mw": 0.03245382613425098,
+      "system_p_residual_mw": -1.4688423276773555e-06,
+      "warning_count": 11
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "all_off",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 2.215444011611943,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 3,
+        "TR_MAIN_II": 3
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.761226076685753,
+          5.039999860923839
+        ],
+        "BESS_D": [
+          11.76122579216974,
+          5.039999738712512
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.489999511540788,
+      "measured_load_mvar": 12.54984115868731,
+      "loss_mw": 0.03245382609618105,
+      "system_p_residual_mw": -1.4687814777411545e-06,
+      "warning_count": 10
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "from_prefault",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 2.2154440116227434,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 3,
+        "TR_MAIN_II": 3
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.761226076644482,
+          5.039999860925781
+        ],
+        "BESS_D": [
+          11.761225792130132,
+          5.039999738715045
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.48999951153945,
+      "measured_load_mvar": 12.549841158688043,
+      "loss_mw": 0.032453826195373854,
+      "system_p_residual_mw": -1.468960215807169e-06,
+      "warning_count": 10
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "all_available_steps_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000000542,
+      "initial_shunts": {
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "main_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.808345231158615,
+          -0.5646497963796102
+        ],
+        "BESS_D": [
+          11.808345232361958,
+          -0.564649777293326
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000250880982,
+      "measured_load_mvar": 12.549841628030736,
+      "loss_mw": 0.12669006745013425,
+      "system_p_residual_mw": 1.4518945698482888e-07,
+      "warning_count": 5
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "one_load_step_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000000007,
+      "initial_shunts": {
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.81380654794881,
+          4.374428047760878
+        ],
+        "BESS_D": [
+          11.813806547949785,
+          4.374428047891161
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247949503,
+      "measured_load_mvar": 12.549841642374195,
+      "loss_mw": 0.13761269272023705,
+      "system_p_residual_mw": 1.5522885596364056e-07,
+      "warning_count": 5
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "one_35kV_step_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000000004,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.819644347851996,
+          4.52236511342082
+        ],
+        "BESS_D": [
+          11.819644347853025,
+          4.52236511354795
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247949506,
+      "measured_load_mvar": 12.549841642374208,
+      "loss_mw": 0.14928829286262524,
+      "system_p_residual_mw": 1.5489288418546465e-07,
+      "warning_count": 5
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "limit_relaxed_diagnostic",
+      "limits_on": false,
+      "voltage_NEW_35_II_pu": 1.0000000000000007,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.826400344407492,
+          7.104941347911725
+        ],
+        "BESS_D": [
+          11.826400344408677,
+          7.104941348037903
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247949503,
+      "measured_load_mvar": 12.549841642374217,
+      "loss_mw": 0.16280028562579132,
+      "system_p_residual_mw": 1.5524087701446199e-07,
+      "warning_count": 6
+    },
+    {
+      "case": "T4-M23 BUSFAULT_BUS_NEW_35_I",
+      "trial": "all_off_repeated",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 2.215444011611943,
+      "initial_shunts": {
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 3,
+        "TR_MAIN_II": 3
+      },
+      "sources_mw_mvar": {
+        "BESS_C": [
+          11.761226076685753,
+          5.039999860923839
+        ],
+        "BESS_D": [
+          11.76122579216974,
+          5.039999738712512
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.489999511540788,
+      "measured_load_mvar": 12.54984115868731,
+      "loss_mw": 0.03245382609618105,
+      "system_p_residual_mw": -1.4687814777411545e-06,
+      "warning_count": 10
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "all_off",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000039238,
+      "initial_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.869203768113711,
+          4.469779296873359
+        ],
+        "BESS_C": [
+          7.869203768114421,
+          4.469779296909804
+        ],
+        "BESS_D": [
+          7.869203768114421,
+          4.469779296909804
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247950057,
+      "measured_load_mvar": 12.54984164237507,
+      "loss_mw": 0.11761083519823255,
+      "system_p_residual_mw": 2.2119426180966517e-07,
+      "warning_count": 0
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "from_prefault",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000039733,
+      "initial_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.869203768064389,
+          4.469779291355167
+        ],
+        "BESS_C": [
+          7.869203767764992,
+          4.469779293107758
+        ],
+        "BESS_D": [
+          7.869203767764992,
+          4.469779293107758
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.49000024998275,
+      "measured_load_mvar": 12.549841639460857,
+      "loss_mw": 0.11761083510655225,
+      "system_p_residual_mw": 2.185050732433913e-07,
+      "warning_count": 0
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "all_available_steps_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000039473,
+      "initial_shunts": {
+        "CAP_NEW_I": 1,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 1,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "main_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.862338437565537,
+          -2.2603326193397333
+        ],
+        "BESS_C": [
+          7.86233843793962,
+          -2.2603326167709277
+        ],
+        "BESS_D": [
+          7.86233843793962,
+          -2.2603326167709277
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000248985574,
+      "measured_load_mvar": 12.549841637174314,
+      "loss_mw": 0.09701484795038892,
+      "system_p_residual_mw": 2.1650881423807e-07,
+      "warning_count": 0
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "one_load_step_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000039226,
+      "initial_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.864212547882276,
+          2.754593565932458
+        ],
+        "BESS_C": [
+          7.864212547882358,
+          2.7545935659369567
+        ],
+        "BESS_D": [
+          7.864212547882358,
+          2.7545935659369567
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247952832,
+      "measured_load_mvar": 12.549841642377586,
+      "loss_mw": 0.10263717507754001,
+      "system_p_residual_mw": 2.2061662328931586e-07,
+      "warning_count": 0
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "one_35kV_step_initially_on",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000039238,
+      "initial_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.866317655196402,
+          2.7678381463146393
+        ],
+        "BESS_C": [
+          7.866317655197082,
+          2.76783814635127
+        ],
+        "BESS_D": [
+          7.866317655197082,
+          2.76783814635127
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247950057,
+      "measured_load_mvar": 12.54984164237507,
+      "loss_mw": 0.10895249675707348,
+      "system_p_residual_mw": 2.208834356948186e-07,
+      "warning_count": 0
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "limit_relaxed_diagnostic",
+      "limits_on": false,
+      "voltage_NEW_35_II_pu": 1.0000000000039238,
+      "initial_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.869203768113711,
+          4.469779296873359
+        ],
+        "BESS_C": [
+          7.869203768114421,
+          4.469779296909804
+        ],
+        "BESS_D": [
+          7.869203768114421,
+          4.469779296909804
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247950057,
+      "measured_load_mvar": 12.54984164237507,
+      "loss_mw": 0.11761083519823255,
+      "system_p_residual_mw": 2.2119426180966517e-07,
+      "warning_count": 0
+    },
+    {
+      "case": "T4-M21 SUP_OUT_LINE_BESS_A",
+      "trial": "all_off_repeated",
+      "limits_on": true,
+      "voltage_NEW_35_II_pu": 1.0000000000039238,
+      "initial_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "solved_shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "sources_mw_mvar": {
+        "BESS_B": [
+          7.869203768113711,
+          4.469779296873359
+        ],
+        "BESS_C": [
+          7.869203768114421,
+          4.469779296909804
+        ],
+        "BESS_D": [
+          7.869203768114421,
+          4.469779296909804
+        ],
+        "PV_A": [
+          0.0,
+          0.0
+        ],
+        "PV_B": [
+          0.0,
+          0.0
+        ],
+        "PV_C": [
+          0.0,
+          0.0
+        ],
+        "PV_D": [
+          0.0,
+          0.0
+        ]
+      },
+      "source_nameplate_and_limits": {
+        "BESS_B": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 1
+        },
+        "BESS_C": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        },
+        "BESS_D": {
+          "min_pu": -0.20000000298023224,
+          "max_pu": 0.20000000298023224,
+          "mva": 25.200000762939453,
+          "ip_ctrl": 0
+        }
+      },
+      "measured_load_mw": 23.490000247950057,
+      "measured_load_mvar": 12.54984164237507,
+      "loss_mw": 0.11761083519823255,
+      "system_p_residual_mw": 2.2119426180966517e-07,
+      "warning_count": 0
+    }
+  ]
+}

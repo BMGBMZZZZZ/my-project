@@ -1,0 +1,105 @@
+{
+  "changed_inputs": {
+    "TypSym.iusesat": 1,
+    "TypSym.xdsss": 0.18
+  },
+  "runs": {
+    "archive_corrected": "20261210_133149_638381",
+    "pkg2_contingency": "20261210_133208_709635",
+    "pkg3_qds": "20261210_133346_320321",
+    "pkg6_pv_curves": "20261210_133414_415341"
+  },
+  "tables": {
+    "pkg0_branch.csv": {
+      "original_sha256": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf",
+      "replay_sha256": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf",
+      "byte_identical": true
+    },
+    "pkg0_bus.csv": {
+      "original_sha256": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78",
+      "replay_sha256": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78",
+      "byte_identical": true
+    },
+    "pkg0_source.csv": {
+      "original_sha256": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364",
+      "replay_sha256": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364",
+      "byte_identical": true
+    },
+    "pkg0_summary.csv": {
+      "original_sha256": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d",
+      "replay_sha256": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d",
+      "byte_identical": true
+    },
+    "pkg2_branch.csv": {
+      "original_sha256": "e67bae6d6f2815911f3ce0c10173e5884b96a2c96ad2f9a18cdb417a85fa3816",
+      "replay_sha256": "d2ceb93e84cbe80ece7d6f744151fb63ba05a07403cf6db045825d0c03e96fec",
+      "byte_identical": false,
+      "different_text_cells": 0,
+      "maximum_by_quantity": {},
+      "category_changes": [],
+      "rows": 113400
+    },
+    "pkg2_bus.csv": {
+      "original_sha256": "7a0e62fb52e0c0270488a5ebfc37e0318e71f1577c454ec030eddaf96892d013",
+      "replay_sha256": "8f3cd805d54a7a8b15764afda31e7c5d16721c19f1014afb69f9f9877f9bf0da",
+      "byte_identical": false,
+      "different_text_cells": 0,
+      "maximum_by_quantity": {},
+      "category_changes": [],
+      "rows": 136080
+    },
+    "pkg2_cases.csv": {
+      "original_sha256": "7deb297289a06cb8624a3c78e47f62f816e56345ae7373e57943ea4c3ad40e85",
+      "replay_sha256": "31da80d3124764661e25163cedc3d30e7420102a3e2f4dcfa0ff8a82fba8e881",
+      "byte_identical": false,
+      "different_text_cells": 0,
+      "maximum_by_quantity": {},
+      "category_changes": [],
+      "rows": 5670
+    },
+    "pkg2_controls.csv": {
+      "original_sha256": "b6b2a94c07d51207418295249d99ef95dc318e68fcddad456992f62d3aca3754",
+      "replay_sha256": "449e36aab6dfa8faa4c21bb78d1fe94f21eff6fa7c7308da112a235242517c98",
+      "byte_identical": false,
+      "different_text_cells": 0,
+      "maximum_by_quantity": {},
+      "category_changes": [],
+      "rows": 79380
+    },
+    "pkg2_violations.csv": {
+      "original_sha256": "fa36bc8f6ce90d17265bcd92151ddee8301273eced9a5806a333bbf5dbb82f10",
+      "replay_sha256": "fa36bc8f6ce90d17265bcd92151ddee8301273eced9a5806a333bbf5dbb82f10",
+      "byte_identical": true
+    },
+    "pkg3_hourly_branch.csv": {
+      "original_sha256": "ac214046a9f93c1266a25a5bbc88c790485b4365ba7a366a9cc0db8b0245031e",
+      "replay_sha256": "ac214046a9f93c1266a25a5bbc88c790485b4365ba7a366a9cc0db8b0245031e",
+      "byte_identical": true
+    },
+    "pkg3_hourly_bus.csv": {
+      "original_sha256": "83d810f3e5e03955fa7bc1b2d0d67a7fd44ff90c661e5a0c7f0704199973ebe4",
+      "replay_sha256": "83d810f3e5e03955fa7bc1b2d0d67a7fd44ff90c661e5a0c7f0704199973ebe4",
+      "byte_identical": true
+    },
+    "pkg3_hourly_controls.csv": {
+      "original_sha256": "509688f0b4a4e2571f74062ecf5598579455cd387732ef8f309b8f1468e80006",
+      "replay_sha256": "509688f0b4a4e2571f74062ecf5598579455cd387732ef8f309b8f1468e80006",
+      "byte_identical": true
+    },
+    "pkg3_summary.csv": {
+      "original_sha256": "ac35fa770906033a85a5a95968ee50ffe22a22973008ef0f2d517db7af724bdc",
+      "replay_sha256": "ac35fa770906033a85a5a95968ee50ffe22a22973008ef0f2d517db7af724bdc",
+      "byte_identical": true
+    },
+    "pkg6_nose.csv": {
+      "original_sha256": "e44eed758293c538c06d3861c204f32d9b693cef228063ae5e91597b6062fead",
+      "replay_sha256": "e44eed758293c538c06d3861c204f32d9b693cef228063ae5e91597b6062fead",
+      "byte_identical": true
+    },
+    "pkg6_pv.csv": {
+      "original_sha256": "2066b95b362cab0895d121551bce1005ee6e0e396ee3e1443b4433f1a8be7171",
+      "replay_sha256": "2066b95b362cab0895d121551bce1005ee6e0e396ee3e1443b4433f1a8be7171",
+      "byte_identical": true
+    }
+  }
+}

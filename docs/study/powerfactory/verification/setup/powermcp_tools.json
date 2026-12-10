@@ -1,0 +1,1383 @@
+[
+  {
+    "description": "Returns pong. Use this to verify the MCP server is reachable.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "title": "pingArguments"
+    },
+    "name": "ping",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "pingOutput"
+    }
+  },
+  {
+    "description": "\n    Close the DIgSILENT PowerFactory API session.\n\n    This calls DIgSILENTAgent.close(), which executes app.Exit() and clears\n    shared handles in the current Python process.\n\n    Returns\n    -------\n    str\n        JSON string with success flag and message.\n    ",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "title": "close_digsilentArguments"
+    },
+    "name": "close_digsilent",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "close_digsilentOutput"
+    }
+  },
+  {
+    "description": "Return the active simulation_config.json as a JSON string.",
+    "inputSchema": {
+      "properties": {
+        "cfg_path": {
+          "default": "",
+          "title": "Cfg Path",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "title": "get_configArguments"
+    },
+    "name": "get_config",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_configOutput"
+    }
+  },
+  {
+    "description": "Return the currently active PowerFactory project.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "title": "get_active_projectArguments"
+    },
+    "name": "get_active_project",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_active_projectOutput"
+    }
+  },
+  {
+    "description": "Return the currently active PowerFactory study case.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "title": "get_active_study_caseArguments"
+    },
+    "name": "get_active_study_case",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_active_study_caseOutput"
+    }
+  },
+  {
+    "description": "Return selected attributes for calculation-relevant objects.\n\n    Set ``include_metadata`` to also request each attribute's PowerFactory\n    type, unit, and description. Metadata lookup failures are reported per\n    method without hiding readable values. Set ``include_project_objects`` to\n    also inspect non-calculation-relevant objects in the active project tree.\n    ",
+    "inputSchema": {
+      "properties": {
+        "object_query": {
+          "title": "Object Query",
+          "type": "string"
+        },
+        "variables": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Variables",
+          "type": "array"
+        },
+        "max_results": {
+          "default": 100,
+          "title": "Max Results",
+          "type": "integer"
+        },
+        "include_metadata": {
+          "default": false,
+          "title": "Include Metadata",
+          "type": "boolean"
+        },
+        "include_project_objects": {
+          "default": false,
+          "title": "Include Project Objects",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "object_query",
+        "variables"
+      ],
+      "type": "object",
+      "title": "get_parametersArguments"
+    },
+    "name": "get_parameters",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_parametersOutput"
+    }
+  },
+  {
+    "description": "List calculation-relevant PowerFactory objects.",
+    "inputSchema": {
+      "properties": {
+        "object_query": {
+          "default": "*.ElmTerm",
+          "title": "Object Query",
+          "type": "string"
+        },
+        "max_results": {
+          "default": 100,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "title": "list_objectsArguments"
+    },
+    "name": "list_objects",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "list_objectsOutput"
+    }
+  },
+  {
+    "description": "List components using a friendly equipment category.",
+    "inputSchema": {
+      "properties": {
+        "component_type": {
+          "default": "all",
+          "title": "Component Type",
+          "type": "string"
+        },
+        "max_results": {
+          "default": 100,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "title": "list_componentsArguments"
+    },
+    "name": "list_components",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "list_componentsOutput"
+    }
+  },
+  {
+    "description": "List the study cases in the active PowerFactory project.",
+    "inputSchema": {
+      "properties": {
+        "max_results": {
+          "default": 100,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "title": "list_study_casesArguments"
+    },
+    "name": "list_study_cases",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "list_study_casesOutput"
+    }
+  },
+  {
+    "description": "List fault-library cases, including EvtShc faults, without creating commands.",
+    "inputSchema": {
+      "properties": {
+        "max_results": {
+          "default": 100,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "title": "list_contingenciesArguments"
+    },
+    "name": "list_contingencies",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "list_contingenciesOutput"
+    }
+  },
+  {
+    "description": "Read the active Contingency Analysis command without executing it.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object",
+      "title": "get_contingency_configurationArguments"
+    },
+    "name": "get_contingency_configuration",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_contingency_configurationOutput"
+    }
+  },
+  {
+    "description": "Configure persistent screening settings in the active study case.\n\n    No calculation is executed. Changes persist after this call; original\n    values are restored if a write fails. ``screening_method='dc'`` selects\n    DC load-flow screening; ``'ac_linearised'`` selects linearised AC screening.\n    An empty method string leaves that setting unchanged; ``None`` leaves\n    each other argument unchanged.\n\n    ``simple_loading_criterion`` enables recalculation when loading exceeds\n    ``simple_loading_threshold_pct`` (percentage of rated loading).\n    ``combined_loading_criterion`` enables the combined test: loading exceeds\n    ``combined_loading_threshold_pct`` AND its relative change from the base\n    case exceeds ``relative_loading_change_pct``. All thresholds are finite,\n    non-negative percentages, not fractions.\n    ``ignore_base_case_overloads`` excludes components overloaded in the base\n    case; ``screen_only_recorded_elements`` restricts screening to elements\n    included in result recording. Supply at least one setting to update.\n    ",
+    "inputSchema": {
+      "properties": {
+        "screening_method": {
+          "default": "",
+          "title": "Screening Method",
+          "type": "string"
+        },
+        "simple_loading_criterion": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simple Loading Criterion"
+        },
+        "simple_loading_threshold_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Simple Loading Threshold Pct"
+        },
+        "combined_loading_criterion": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Combined Loading Criterion"
+        },
+        "combined_loading_threshold_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Combined Loading Threshold Pct"
+        },
+        "relative_loading_change_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relative Loading Change Pct"
+        },
+        "ignore_base_case_overloads": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ignore Base Case Overloads"
+        },
+        "screen_only_recorded_elements": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Screen Only Recorded Elements"
+        }
+      },
+      "type": "object",
+      "title": "configure_contingency_screeningArguments"
+    },
+    "name": "configure_contingency_screening",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "configure_contingency_screeningOutput"
+    }
+  },
+  {
+    "description": "\n    Export a single-line diagram from the active PowerFactory project as PDF.\n\n    The active project and study case are required. If the Graphics Board has\n    more than one single-line diagram, provide its exact name. Existing files\n    are never overwritten. Failure to restore the previous diagram is appended\n    as a warning in the message without changing the export's success flag.\n\n    Parameters\n    ----------\n    file_path : str\n        Absolute destination path ending in .pdf. The parent directory must\n        already exist and must be inside an allowed MCP root.\n    diagram_name : str, optional\n        Exact single-line diagram name. May be omitted only when exactly one\n        diagram is available in the Graphics Board.\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n\n    Returns\n    -------\n    str\n        JSON string with success flag and the exported diagram/path or error.\n    ",
+    "inputSchema": {
+      "properties": {
+        "file_path": {
+          "default": "",
+          "title": "File Path",
+          "type": "string"
+        },
+        "diagram_name": {
+          "default": "",
+          "title": "Diagram Name",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "title": "export_active_grid_pdfArguments"
+    },
+    "name": "export_active_grid_pdf",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "export_active_grid_pdfOutput"
+    }
+  },
+  {
+    "description": "Inspect one EvEMTBench catalog and discover its creation parameters.\n\n    component_type: transformer, overhead_line, underground_cable,\n    external_grid, load, or synchronous_machine. Omit filters to see the full\n    selected catalog. Allowed filters: transformer={voltage_class,rated_power_mva},\n    overhead_line={voltage_kv,profile}, underground_cable={profile},\n    external_grid={voltage_kv}, load={voltage_kv},\n    synchronous_machine={machine_type}. Profile choices: p05, p50, p95.\n    Returns source data, mapping limits, available_filters and creation_parameters\n    (names, types, required flags and defaults). No PowerFactory connection is opened.\n    ",
+    "inputSchema": {
+      "properties": {
+        "component_type": {
+          "title": "Component Type",
+          "type": "string"
+        },
+        "filters": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filters"
+        }
+      },
+      "required": [
+        "component_type"
+      ],
+      "type": "object",
+      "title": "list_evemtbench_componentsArguments"
+    },
+    "name": "list_evemtbench_components",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "list_evemtbench_componentsOutput"
+    }
+  },
+  {
+    "description": "Preview or create any supported EvEMTBench-backed component.\n\n    ``component_type`` must be ``transformer``, ``overhead_line``,\n    ``underground_cable``, ``external_grid``, ``load``, or\n    ``synchronous_machine``. First call list_evemtbench_components for the\n    selected type to discover its creation_parameters and catalog choices.\n    Put those inputs in ``parameters``. Use an empty ``confirmation`` for the\n    read-only preview, then repeat the same request with the exact returned\n    ``confirmation_required`` value. Validation, creation, verification, and\n    rollback are delegated unchanged to the existing specialized creator.\n    ",
+    "inputSchema": {
+      "properties": {
+        "component_type": {
+          "title": "Component Type",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        }
+      },
+      "required": [
+        "component_type",
+        "parameters"
+      ],
+      "type": "object",
+      "title": "create_evemtbench_componentArguments"
+    },
+    "name": "create_evemtbench_component",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "create_evemtbench_componentOutput"
+    }
+  },
+  {
+    "description": "Preview or bootstrap a grid and its initial buses in the active project.\n\n    ``buses`` must contain one to 100 objects with ``name`` and positive\n    ``nominal_voltage_kv`` fields. ``out_of_service`` is an optional boolean.\n    Nominal frequency must be 50 or 60 Hz. An exactly matching existing grid\n    and buses are reused; conflicting values are rejected.\n\n    An empty confirmation performs a read-only preview. Repeat the call with\n    the exact returned ``confirmation_required`` string to create a missing\n    Network Model/Network Data folder hierarchy, ``ElmNet``, and ``ElmTerm``\n    objects. New objects are rolled back if any creation or verification step\n    fails. The tool requires an active project and study case, and activates\n    the resulting grid so it is calculation-relevant. It does not require an\n    existing grid, line type, transformer type, or diagram.\n    ",
+    "inputSchema": {
+      "properties": {
+        "grid_name": {
+          "title": "Grid Name",
+          "type": "string"
+        },
+        "nominal_frequency_hz": {
+          "title": "Nominal Frequency Hz",
+          "type": "number"
+        },
+        "buses": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Buses",
+          "type": "array"
+        },
+        "confirmation": {
+          "default": "",
+          "title": "Confirmation",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "grid_name",
+        "nominal_frequency_hz",
+        "buses"
+      ],
+      "type": "object",
+      "title": "create_grid_with_busesArguments"
+    },
+    "name": "create_grid_with_buses",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "create_grid_with_busesOutput"
+    }
+  },
+  {
+    "description": "\n    Import a DIgSILENT PowerFactory project from a .pfd file and activate it.\n\n    PowerFactory must be running before calling this tool. After a successful\n    import the project is immediately active and ready for simulation.\n\n    Parameters\n    ----------\n    file_path : str\n        Absolute path to the .pfd export file.\n        No default is bundled. Provide the project export path at call time.\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n\n    Returns\n    -------\n    str\n        JSON string with success flag and message.\n    ",
+    "inputSchema": {
+      "properties": {
+        "file_path": {
+          "default": "",
+          "title": "File Path",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "title": "import_projectArguments"
+    },
+    "name": "import_project",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "import_projectOutput"
+    }
+  },
+  {
+    "description": "\n    Create and activate a study case without running RMS simulation.\n\n    Parameters\n    ----------\n    case_name : str\n        Name of the target study case to create/activate.\n    base_study_case : str\n        Name of the source study case used when case_name does not exist.\n        Default: \"0. Base\".\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n    request_id : str\n        Optional idempotency key. If repeated, the server returns the\n        cached result and does not execute the action again.\n    cfg_path : str, optional\n        Path to simulation_config.json used to read project_path.\n\n    Returns\n    -------\n    str\n        JSON string with success flag and message.\n    ",
+    "inputSchema": {
+      "properties": {
+        "case_name": {
+          "title": "Case Name",
+          "type": "string"
+        },
+        "base_study_case": {
+          "default": "0. Base",
+          "title": "Base Study Case",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        },
+        "request_id": {
+          "default": "",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "cfg_path": {
+          "default": "",
+          "title": "Cfg Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_name"
+      ],
+      "type": "object",
+      "title": "create_study_caseArguments"
+    },
+    "name": "create_study_case",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "create_study_caseOutput"
+    }
+  },
+  {
+    "description": "\n    Modify a PowerFactory attribute for all objects matching object_name.\n\n    Parameters\n    ----------\n    object_name : str\n        Query passed to app.GetCalcRelevantObjects\n        (example: \"G 10.ElmSym\").\n    variable : str\n        Attribute name to update (example: \"e:outserv\").\n    new_value : Any\n        New value to write with SetAttribute.\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n\n    Returns\n    -------\n    str\n        JSON string with success flag and message.\n    ",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "variable": {
+          "title": "Variable",
+          "type": "string"
+        },
+        "new_value": {
+          "title": "New Value"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "object_name",
+        "variable",
+        "new_value"
+      ],
+      "type": "object",
+      "title": "modify_parameterArguments"
+    },
+    "name": "modify_parameter",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "modify_parameterOutput"
+    }
+  },
+  {
+    "description": "\n    Create a bus, load, generator, line, or transformer.\n\n    Required parameters by component type:\n    - bus: nominal_voltage_kv\n    - load: bus_name, active_power_mw; optional reactive_power_mvar\n    - generator: bus_name, template_generator, active_power_mw;\n      optional reactive_power_mvar\n    - line: bus1_name, bus2_name, template_line, length_km\n    - transformer: high_voltage_bus_name, low_voltage_bus_name,\n      template_transformer\n\n    Connected loads, generators, lines, and transformers receive one closed\n    circuit breaker in each generated cubicle.\n\n    Set update_graphics to true to insert missing network elements into\n    the currently active single-line diagram using PowerFactory's Diagram\n    Layout Tool. If insertion fails, the network component remains created,\n    but the tool returns success=false with the graphical error.\n    ",
+    "inputSchema": {
+      "properties": {
+        "component_type": {
+          "title": "Component Type",
+          "type": "string"
+        },
+        "component_name": {
+          "title": "Component Name",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "grid_name": {
+          "default": "",
+          "title": "Grid Name",
+          "type": "string"
+        },
+        "out_of_service": {
+          "default": false,
+          "title": "Out Of Service",
+          "type": "boolean"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        },
+        "update_graphics": {
+          "default": false,
+          "title": "Update Graphics",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component_type",
+        "component_name",
+        "parameters"
+      ],
+      "type": "object",
+      "title": "add_componentArguments"
+    },
+    "name": "add_component",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "add_componentOutput"
+    }
+  },
+  {
+    "description": "\n    Preview or delete one exactly named grid component.\n\n    Call without confirmation first. To perform deletion, repeat the call\n    using the exact confirmation token returned by the preview.\n\n    Set update_graphics to true for confirmed deletion from every single-line\n    diagram in the active project. Preview calls do not modify any diagram.\n    A cleanup failure can return success=false with deleted=true when the\n    network component is gone but graphical or cubicle cleanup is incomplete.\n    ",
+    "inputSchema": {
+      "properties": {
+        "component_type": {
+          "title": "Component Type",
+          "type": "string"
+        },
+        "component_name": {
+          "title": "Component Name",
+          "type": "string"
+        },
+        "grid_name": {
+          "default": "",
+          "title": "Grid Name",
+          "type": "string"
+        },
+        "confirmation": {
+          "default": "",
+          "title": "Confirmation",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        },
+        "update_graphics": {
+          "default": false,
+          "title": "Update Graphics",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "component_type",
+        "component_name"
+      ],
+      "type": "object",
+      "title": "delete_componentArguments"
+    },
+    "name": "delete_component",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "delete_componentOutput"
+    }
+  },
+  {
+    "description": "\n    Run a load flow calculation (ComLdf) on the currently active study case.\n\n    Parameters\n    ----------\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n    save_csv : bool\n        If True, also exports a load-flow snapshot CSV with:\n        - buses (*.ElmTerm): m:u, m:phiu\n        - generators (*.ElmSym): m:P:bus1, m:Q:bus1\n        - loads (*.ElmLod): e:plini, e:qlini\n        Default: False.\n    cfg_path : str, optional\n        Optional path to simulation_config.json used for output_dir/run_label\n        when save_csv=True. Defaults to this server's config file.\n\n    Returns\n    -------\n    str\n        JSON string with success flag and message.\n    ",
+    "inputSchema": {
+      "properties": {
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        },
+        "save_csv": {
+          "default": false,
+          "title": "Save Csv",
+          "type": "boolean"
+        },
+        "cfg_path": {
+          "default": "",
+          "title": "Cfg Path",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "title": "run_loadflowArguments"
+    },
+    "name": "run_loadflow",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "run_loadflowOutput"
+    }
+  },
+  {
+    "description": "\n    Run a short-circuit calculation (ComShc) on the currently active study case.\n\n    Parameters\n    ----------\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n\n    Returns\n    -------\n    str\n        JSON string with success flag and message.\n    ",
+    "inputSchema": {
+      "properties": {
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "title": "run_short_circuitArguments"
+    },
+    "name": "run_short_circuit",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "run_short_circuitOutput"
+    }
+  },
+  {
+    "description": "Create or reuse one switch-based contingency definition.",
+    "inputSchema": {
+      "properties": {
+        "case_name": {
+          "title": "Case Name",
+          "type": "string"
+        },
+        "target_query": {
+          "title": "Target Query",
+          "type": "string"
+        },
+        "action": {
+          "default": "open",
+          "title": "Action",
+          "type": "string"
+        },
+        "time_s": {
+          "default": 0.0,
+          "title": "Time S",
+          "type": "number"
+        },
+        "event_name": {
+          "default": "Switch Event",
+          "title": "Event Name",
+          "type": "string"
+        },
+        "folder_name": {
+          "default": "Fault Cases",
+          "title": "Folder Name",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "case_name",
+        "target_query"
+      ],
+      "type": "object",
+      "title": "create_contingencyArguments"
+    },
+    "name": "create_contingency",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "create_contingencyOutput"
+    }
+  },
+  {
+    "description": "\n    Execute the configured Contingency Analysis command (ComSimoutage).\n\n    The tool uses the active study case's existing contingency definitions,\n    filters, and result selection. ``calculation_method`` may retain the\n    configured mode or explicitly select AC, DC, AC linearised, or linearised\n    screening with AC recalculation.\n\n    Parameters\n    ----------\n    calculation_method : str\n        One of ``configured`` (default), ``ac``, ``dc``, ``ac_linearised``,\n        or ``linearised_screening``.\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n\n    Returns\n    -------\n    str\n        JSON containing the command identity, selected settings, native\n        execution code, and completion status.\n    ",
+    "inputSchema": {
+      "properties": {
+        "calculation_method": {
+          "default": "configured",
+          "title": "Calculation Method",
+          "type": "string"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "title": "run_contingency_analysisArguments"
+    },
+    "name": "run_contingency_analysis",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "run_contingency_analysisOutput"
+    }
+  },
+  {
+    "description": "Read a bounded rectangular slice of a contingency result file.\n\n    ``calculation_method`` selects the configured AC or DC ``ElmRes`` object.\n    The result is deliberately bounded because contingency files are sparse\n    and can contain hundreds of columns even for a single fault case.\n    ``variables`` filters exact identifiers (e.g. [\"c:loading\"]); None reads\n    all identifiers. Column indexes remain original file indexes. Sparse holes\n    become null without per-cell API calls. ``max_read_seconds`` (0 < value <=\n    30) is a cooperative budget, not an interrupt of a blocked native call.\n    Filtered metadata is resolved from ``IntMon`` selections and ``FindColumn``\n    rather than scanning every result column. No command is created. A\n    transient ``IntVec`` is deleted after bulk reads; sparse iterators are the\n    fallback. Object metadata may be null for non-element columns. Reading does\n    not run or refresh the analysis.\n    ",
+    "inputSchema": {
+      "properties": {
+        "calculation_method": {
+          "default": "ac",
+          "title": "Calculation Method",
+          "type": "string"
+        },
+        "max_rows": {
+          "default": 100,
+          "title": "Max Rows",
+          "type": "integer"
+        },
+        "max_columns": {
+          "default": 100,
+          "title": "Max Columns",
+          "type": "integer"
+        },
+        "variables": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variables"
+        },
+        "max_read_seconds": {
+          "default": 5.0,
+          "title": "Max Read Seconds",
+          "type": "number"
+        }
+      },
+      "type": "object",
+      "title": "get_contingency_resultsArguments"
+    },
+    "name": "get_contingency_results",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_contingency_resultsOutput"
+    }
+  },
+  {
+    "description": "Add variables to the configured AC or DC contingency result file.\n\n    This updates the existing ``ElmRes`` recording selection but does not run\n    the contingency analysis. Each entry in ``results`` lists the variables\n    ``added`` by this call and those ``already_recorded``; ``added_variables``\n    and ``already_recorded_variables`` total them. Rerun the analysis only\n    when ``added_variables`` is non-zero -- a repeat call adds nothing.\n    Class-level selections count as recorded for objects of that class.\n    Unreadable or unidentified targetless selections are reported once;\n    additions with uncertain recording state are skipped and reported failed.\n\n    Every recorded ``m:u`` / ``c:loading`` column is scanned by\n    ``get_contingency_summary``, which refuses files above 20,000 cells\n    (rows x columns), so recording those for many objects can disable it.\n    ",
+    "inputSchema": {
+      "properties": {
+        "object_query": {
+          "title": "Object Query",
+          "type": "string"
+        },
+        "variables": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Variables",
+          "type": "array"
+        },
+        "calculation_method": {
+          "default": "ac",
+          "title": "Calculation Method",
+          "type": "string"
+        },
+        "max_objects": {
+          "default": 100,
+          "title": "Max Objects",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_query",
+        "variables"
+      ],
+      "type": "object",
+      "title": "add_contingency_result_variablesArguments"
+    },
+    "name": "add_contingency_result_variables",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "add_contingency_result_variablesOutput"
+    }
+  },
+  {
+    "description": "Remove variables from the configured AC or DC result selection.\n\n    The matching ``IntMon`` selections are updated without executing the\n    contingency analysis. Rerun it only when ``removed_variables`` is non-zero\n    so the result file is rebuilt without those columns.\n    ``failed_variables`` is separate from ``already_absent_variables``. If one\n    monitor succeeds and another fails, that variable appears in both\n    ``removed`` and ``failed`` to retain the partial change. ``configured_objects``\n    counts objects with readable matching selections; ``objects_without_selection``\n    counts objects with none. Variables recorded by a matching class selection\n    cannot be removed for one object: they are reported failed and neither the\n    class nor object selections for that variable are changed. Unreadable or\n    unidentified selections are reported once; uncertain absence is never claimed.\n    ",
+    "inputSchema": {
+      "properties": {
+        "object_query": {
+          "title": "Object Query",
+          "type": "string"
+        },
+        "variables": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Variables",
+          "type": "array"
+        },
+        "calculation_method": {
+          "default": "ac",
+          "title": "Calculation Method",
+          "type": "string"
+        },
+        "max_objects": {
+          "default": 100,
+          "title": "Max Objects",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "object_query",
+        "variables"
+      ],
+      "type": "object",
+      "title": "remove_contingency_result_variablesArguments"
+    },
+    "name": "remove_contingency_result_variables",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "remove_contingency_result_variablesOutput"
+    }
+  },
+  {
+    "description": "Summarize bounded existing contingency results without running a calculation.",
+    "inputSchema": {
+      "properties": {
+        "calculation_method": {
+          "default": "ac",
+          "title": "Calculation Method",
+          "type": "string"
+        },
+        "min_voltage_pu": {
+          "default": 0.9,
+          "title": "Min Voltage Pu",
+          "type": "number"
+        },
+        "max_voltage_pu": {
+          "default": 1.1,
+          "title": "Max Voltage Pu",
+          "type": "number"
+        },
+        "max_loading_pct": {
+          "default": 100.0,
+          "title": "Max Loading Pct",
+          "type": "number"
+        },
+        "max_results": {
+          "default": 100,
+          "title": "Max Results",
+          "type": "integer"
+        },
+        "max_affected_elements": {
+          "default": 100,
+          "title": "Max Affected Elements",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "title": "get_contingency_summaryArguments"
+    },
+    "name": "get_contingency_summary",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "get_contingency_summaryOutput"
+    }
+  },
+  {
+    "description": "\n    Run the full DIgSILENT PowerFactory RMS simulation pipeline.\n\n    Steps: connect → activate study case → load flow → RMS simulation\n           → CSV export → standard plots → optional PFD export.\n\n    All parameters are read from simulation_config.json.\n\n    Parameters\n    ----------\n    cfg_path : str, optional\n        Absolute path to simulation_config.json. Defaults to the file\n        next to this server script.\n    export_pfd : bool, optional\n        If True, a .pfd export is created in output_dir after CSV export.\n    open_digsilent : bool, optional\n        If True (default), requests the PowerFactory GUI window via app.Show().\n\n    Returns\n    -------\n    str\n        JSON string with success flag, csv_path, optional pfd_path,\n        and per-step status.\n    ",
+    "inputSchema": {
+      "properties": {
+        "cfg_path": {
+          "default": "",
+          "title": "Cfg Path",
+          "type": "string"
+        },
+        "export_pfd": {
+          "default": false,
+          "title": "Export Pfd",
+          "type": "boolean"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "title": "run_simulationArguments"
+    },
+    "name": "run_simulation",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "run_simulationOutput"
+    }
+  },
+  {
+    "description": "\n    Run a single custom fault case with parameters supplied at call-time.\n\n    Network settings (project path, output directory, signals) are read from\n    simulation_config.json; only the fault scenario parameters are overridden\n    by the arguments provided here.\n\n    Parameters\n    ----------\n    fault_type : str\n        One of: \"bus\", \"line\", \"gen_switch\" (alias: \"generator\").\n    fault_element : str\n        Name of the faulted bus or line element in PowerFactory.\n    t_fault : float\n        Fault inception time in seconds.\n    t_clear : float\n        Fault clearing time in seconds.\n    t_end : float\n        Simulation end time in seconds (default 10.0).\n    dt_rms : float\n        RMS simulation step size in seconds (default 0.01).\n    case_name : str\n        Label used for output files and sub-folder name.\n    switch_element : str\n        Circuit-breaker or switch to operate for gen_switch faults.\n    t_switch : float\n        Time to operate the switch (defaults to t_fault when 0).\n    switch_state : int\n        Target switch state: 0 = open/trip, 1 = close.\n    create_new_study_case : bool\n        If True, creates a new timestamped study case on each call.\n        If False (default), reuses case_name as the study case name.\n    export_pfd : bool\n        If True, a .pfd export is created in output_dir after CSV export.\n    open_digsilent : bool\n        If True (default), requests the PowerFactory GUI window via app.Show().\n    cfg_path : str, optional\n        Absolute path to simulation_config.json for network settings.\n\n    Returns\n    -------\n    str\n        JSON string with pipeline result (same schema as run_simulation).\n    ",
+    "inputSchema": {
+      "properties": {
+        "fault_type": {
+          "title": "Fault Type",
+          "type": "string"
+        },
+        "fault_element": {
+          "title": "Fault Element",
+          "type": "string"
+        },
+        "t_fault": {
+          "title": "T Fault",
+          "type": "number"
+        },
+        "t_clear": {
+          "title": "T Clear",
+          "type": "number"
+        },
+        "t_end": {
+          "default": 10.0,
+          "title": "T End",
+          "type": "number"
+        },
+        "dt_rms": {
+          "default": 0.01,
+          "title": "Dt Rms",
+          "type": "number"
+        },
+        "case_name": {
+          "default": "Custom_Case",
+          "title": "Case Name",
+          "type": "string"
+        },
+        "switch_element": {
+          "default": "",
+          "title": "Switch Element",
+          "type": "string"
+        },
+        "t_switch": {
+          "default": 0.0,
+          "title": "T Switch",
+          "type": "number"
+        },
+        "switch_state": {
+          "default": 0,
+          "title": "Switch State",
+          "type": "integer"
+        },
+        "create_new_study_case": {
+          "default": false,
+          "title": "Create New Study Case",
+          "type": "boolean"
+        },
+        "export_pfd": {
+          "default": false,
+          "title": "Export Pfd",
+          "type": "boolean"
+        },
+        "open_digsilent": {
+          "default": true,
+          "title": "Open Digsilent",
+          "type": "boolean"
+        },
+        "cfg_path": {
+          "default": "",
+          "title": "Cfg Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fault_type",
+        "fault_element",
+        "t_fault",
+        "t_clear"
+      ],
+      "type": "object",
+      "title": "run_custom_caseArguments"
+    },
+    "name": "run_custom_case",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "run_custom_caseOutput"
+    }
+  },
+  {
+    "description": "\n    Read the RMS simulation results CSV and return its contents.\n\n    If csv_path is not provided, the most recently modified *_RMS.csv file\n    found anywhere inside the configured output_dir is used automatically.\n\n    New parameters\n    --------------\n    as_path : bool, optional\n        If True, return a small JSON object containing the absolute file\n        path instead of the file contents. Use this to avoid hitting MCP\n        transport size limits when passing the CSV to external LLMs.\n    max_bytes : int, optional\n        If > 0, the returned CSV text will be truncated to at most\n        `max_bytes` bytes (UTF-8 encoded). Truncation happens at row\n        boundaries when possible.\n\n    Parameters\n    ----------\n    csv_path : str, optional\n        Absolute path to a specific _RMS.csv file. If omitted, the latest\n        file in output_dir is used.\n    max_rows : int, optional\n        Maximum number of data rows to return (default 2000).\n\n    Returns\n    -------\n    str\n        CSV text (header + up to max_rows rows) followed by metadata lines\n        with file path, total rows, and truncation flag.\n    ",
+    "inputSchema": {
+      "properties": {
+        "csv_path": {
+          "default": "",
+          "title": "Csv Path",
+          "type": "string"
+        },
+        "max_rows": {
+          "default": 2000,
+          "title": "Max Rows",
+          "type": "integer"
+        },
+        "as_path": {
+          "default": false,
+          "title": "As Path",
+          "type": "boolean"
+        },
+        "max_bytes": {
+          "default": 900000,
+          "title": "Max Bytes",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "title": "read_results_csvArguments"
+    },
+    "name": "read_results_csv",
+    "outputSchema": {
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result"
+      ],
+      "type": "object",
+      "title": "read_results_csvOutput"
+    }
+  }
+]

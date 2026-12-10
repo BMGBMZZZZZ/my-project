@@ -1,0 +1,236 @@
+section_id,mode_id,event_id,final_method,ca_row,ca_inoconv,replay_rc,final_converged,topology_allowed,reference_sources,event_set,topology_flags,engine_adopted,native_messages
+S002,T4-M21,BUSFAULT_BUS_NEW_35_II,ComLdf post-action replay,6,1.0,1,0,1,BESS_A,formal,-,NONE=P|0.024319,"警告 - TR4_T4\LINE_BESS_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_BESS_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_STATION_II.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - 牛顿迭代 9 的最佳步长不能确定. 将应用阻尼系数 1.000e+00. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S004,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S007,T4-M20,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_LOAD_I.ElmShnt:
+     'BUS_LOAD_10_I' : 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\CAP_LOAD_II.ElmShnt:
+     'BUS_LOAD_10_II' : 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.8840 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.8840 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S007,T4-M21,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,1,BESS_C,formal,-,NEW_ONLY=P|0.024324;NONE=P|0.024324,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_LOAD_I.ElmShnt:
+     'BUS_LOAD_10_I' : 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\CAP_LOAD_II.ElmShnt:
+     'BUS_LOAD_10_II' : 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.8840 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.8840 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S007,T4-M21,BUSFAULT_BUS_NEW_35_II,ComLdf post-action replay,6,0.0,2,0,1,BESS_A,formal,-,NONE=P|0.024324,"警告 - TR4_T4\LINE_BESS_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_BESS_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_STATION_II.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_LOAD_I.ElmShnt:
+     'BUS_LOAD_10_I' : 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\CAP_LOAD_II.ElmShnt:
+     'BUS_LOAD_10_II' : 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\CAP_NEW_I.ElmShnt:
+     'BUS_NEW_35_I' : 电压低于下限 ( v = 0.8840 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9385 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_I.ElmStactrl:
+     'BUS_NEW_35_I' : 不能将电压保持在设定值 ( v = 0.8840 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S009,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S010,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S016,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S020,T4-M20,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.9398 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.9398 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S020,T4-M21,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,1,BESS_C,formal,-,NEW_ONLY=P|0.024327;NONE=P|0.024327,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.9398 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.9398 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S020,T4-M21,BUSFAULT_BUS_NEW_35_II,ComLdf post-action replay,6,0.0,2,0,1,BESS_A,formal,-,NONE=P|0.024327,"警告 - TR4_T4\LINE_BESS_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_BESS_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_STATION_II.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_I.ElmShnt:
+     'BUS_NEW_35_I' : 电压低于下限 ( v = 0.9398 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_I.ElmStactrl:
+     'BUS_NEW_35_I' : 不能将电压保持在设定值 ( v = 0.9398 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S021,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S025,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S028,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S031,T4-M20,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.9166 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9704 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9704 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.9166 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S031,T4-M21,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,1,BESS_C,formal,-,NEW_ONLY=P|0.024327;NONE=P|0.024327,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.9166 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9704 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9704 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.9166 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S031,T4-M21,BUSFAULT_BUS_NEW_35_II,ComLdf post-action replay,6,0.0,2,0,1,BESS_A,formal,-,NONE=P|0.024327,"警告 - TR4_T4\LINE_BESS_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_BESS_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_STATION_II.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_I.ElmShnt:
+     'BUS_NEW_35_I' : 电压低于下限 ( v = 0.9166 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9704 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9704 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_I.ElmStactrl:
+     'BUS_NEW_35_I' : 不能将电压保持在设定值 ( v = 0.9166 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S031,T4-M21,SUP_OUT_TR_BESS_A,ComLdf post-action replay,19,1.0,1,0,1,BESS_B,supplementary,-,NA,警告 - 牛顿迭代 10 的最佳步长不能确定. 将应用阻尼系数 1.000e+00. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 牛顿迭代 10 的最佳步长不能确定. 将应用阻尼系数 1.000e+00. | 警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少. | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行.
+S032,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S035,T4-M20,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.9230 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9776 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9776 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.9230 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S035,T4-M21,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,2,0,1,BESS_C,formal,-,NEW_ONLY=P|0.024327;NONE=P|0.024327,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压低于下限 ( v = 0.9230 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9776 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9776 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 0.9230 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S035,T4-M21,BUSFAULT_BUS_NEW_35_II,ComLdf post-action replay,6,0.0,2,0,1,BESS_A,formal,-,NONE=P|0.024327,"警告 - TR4_T4\LINE_BESS_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_BESS_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_C.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_PV_D.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 警告 - TR4_T4\LINE_STATION_II.ElmLne:
+     连接的终端'BUS_NEW_35_II'与计算无关。 | 错误 - 外环不收敛. 已达到最大迭代次数. | 警告 - TR4_T4\CAP_NEW_I.ElmShnt:
+     'BUS_NEW_35_I' : 电压低于下限 ( v = 0.9230 p.u., vmin = 0.9500 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9776 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9776 p.u., vmin = 0.9875 p.u.)
+     ----------------------------------------------------------------- | 警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_I.ElmStactrl:
+     'BUS_NEW_35_I' : 不能将电压保持在设定值 ( v = 0.9230 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+S040,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."
+S041,T4-M23,BUSFAULT_BUS_NEW_35_I,ComLdf post-action replay,5,0.0,1,0,0,BESS_C,formal,SPLIT_WHEN_GRID_CONNECTED,NA,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 警告 - 方程组无法求解。请检查控制条件。或者，您可以在“案例分析”选项中选择迭代方法，然后重试。 | 错误 - 潮流计算不收敛. | 错误 - 短路计算无法执行."

@@ -1,0 +1,173 @@
+{
+  "tables": {
+    "pkg0_bus": {
+      "rows": 264,
+      "engine_only": 0,
+      "pf_only": 0,
+      "both": 264,
+      "engine_keys": 264,
+      "pf_keys": 264,
+      "cells_engine": 11,
+      "cells_pf": 11,
+      "raw_pf_duplicate_keys": [],
+      "raw_engine_duplicate_keys": [],
+      "compare_duplicate_keys": [],
+      "metrics": {
+        "vm_pu": {
+          "numeric_pairs": 235,
+          "both_na": 29,
+          "engine_na": 0,
+          "pf_na": 0
+        },
+        "va_degree": {
+          "numeric_pairs": 235,
+          "both_na": 29,
+          "engine_na": 0,
+          "pf_na": 0
+        },
+        "u_kv": {
+          "numeric_pairs": 235,
+          "both_na": 29,
+          "engine_na": 0,
+          "pf_na": 0
+        }
+      },
+      "sha256": {
+        "reference": "02575baea67573736ede192ff40739ca2e14095d9e1d6102d6a644e6887404ab",
+        "comparison": "9a3847648a1d0b57353dad87b7e84c74796a5cb02f7cb0c2cbc10a3b81f63976",
+        "pf_export": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78"
+      }
+    },
+    "pkg0_branch": {
+      "rows": 220,
+      "engine_only": 0,
+      "pf_only": 0,
+      "both": 220,
+      "engine_keys": 220,
+      "pf_keys": 220,
+      "cells_engine": 11,
+      "cells_pf": 11,
+      "raw_pf_duplicate_keys": [],
+      "raw_engine_duplicate_keys": [],
+      "compare_duplicate_keys": [],
+      "metrics": {
+        "p_from_mw": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "q_from_mvar": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "p_to_mw": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "q_to_mvar": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "i_from_ka": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "i_to_ka": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "loading_percent": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "loss_mw": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        }
+      },
+      "sha256": {
+        "reference": "f41f8014f7db1a078b73474e68a7c4b12e39fef94330d3dc365aba795fb7cade",
+        "comparison": "6dc5d9693c6de70fa2583c6dd08fc137128c723018760508921d96afd8cad67a",
+        "pf_export": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf"
+      }
+    },
+    "pkg0_source": {
+      "rows": 132,
+      "engine_only": 0,
+      "pf_only": 0,
+      "both": 132,
+      "engine_keys": 132,
+      "pf_keys": 132,
+      "cells_engine": 11,
+      "cells_pf": 11,
+      "raw_pf_duplicate_keys": [],
+      "raw_engine_duplicate_keys": [],
+      "compare_duplicate_keys": [],
+      "metrics": {
+        "p_mw": {
+          "numeric_pairs": 64,
+          "both_na": 0,
+          "engine_na": 0,
+          "pf_na": 68
+        },
+        "q_mvar": {
+          "numeric_pairs": 64,
+          "both_na": 0,
+          "engine_na": 0,
+          "pf_na": 68
+        }
+      },
+      "sha256": {
+        "reference": "a0a3e30faed2ba308d356e7227b5e7e9489dc4685fd2f73d20e722707bd7e8e0",
+        "comparison": "6ab002c582f507d9b8ac360b49a29a92709bc6d44e68449067312e844427e82a",
+        "pf_export": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364"
+      }
+    },
+    "pkg0_summary": {
+      "rows": 11,
+      "engine_only": 0,
+      "pf_only": 0,
+      "both": 11,
+      "engine_keys": 11,
+      "pf_keys": 11,
+      "cells_engine": 11,
+      "cells_pf": 11,
+      "raw_pf_duplicate_keys": [],
+      "raw_engine_duplicate_keys": [],
+      "compare_duplicate_keys": [],
+      "metrics": {
+        "loss_mw": {
+          "numeric_pairs": 11,
+          "both_na": 0,
+          "engine_na": 0,
+          "pf_na": 0
+        }
+      },
+      "sha256": {
+        "reference": "b0d7f8057c937eed1565dd84fa9a139105029b8c89d16657ed71edde8cb3f5cb",
+        "comparison": "5356ae5b541b0b344dae19e15f22af86eb8c45050e363e26877c6568ef17f3e9",
+        "pf_export": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d"
+      }
+    }
+  },
+  "integrity_issues": 0,
+  "maxima_rows": 17,
+  "unavailable_value_pairs": 359,
+  "units": "Discrepancies are signed PF minus engine, tabulated per physical quantity. Loading differences are percentage points.",
+  "ranking": "Maximum of absolute displayed diff per column; exact ties at CSV precision are all retained."
+}

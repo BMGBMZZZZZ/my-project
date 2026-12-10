@@ -1,0 +1,20 @@
+{
+  "cell": "S001-MS-MOTOR_I@T4-M21",
+  "comparison": "Positive-sequence load flow with a stiff voltage reference at BESS_A and fixed 100% impedance at the motor; same PF pre-start source settings, taps and capacitors. Diagnostic only.",
+  "solver": "pandapower 3.5.6",
+  "before_pu": 1.0103545404706447,
+  "during_pu": 0.8918360539320491,
+  "native_pf_bus_pre": 1.0103548964247622,
+  "native_pf_during": 0.46391964238440103,
+  "locked_rotor_mva": 20.10184938,
+  "pf_taps": {
+    "TR_MAIN_I": -1,
+    "TR_MAIN_II": -1
+  },
+  "pf_shunts": {
+    "CAP_NEW_I": 0,
+    "CAP_LOAD_I": 0,
+    "CAP_NEW_II": 0,
+    "CAP_LOAD_II": 0
+  }
+}

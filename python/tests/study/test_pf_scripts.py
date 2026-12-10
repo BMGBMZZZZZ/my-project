@@ -38,10 +38,13 @@ def test_compiles(path, tmp_path):
     py_compile.compile(str(path), cfile=str(tmp_path / "x.pyc"), doraise=True)
 
 
-@pytest.mark.parametrize("path", SCRIPTS, ids=lambda p: p.name)
-def test_header_says_not_run(path):
-    head = "\n".join(path.read_text(encoding="utf-8").splitlines()[:5])
-    assert "未在 PowerFactory 中运行过" in head
+@pytest.mark.parametrize("path", PACKAGES, ids=lambda p: p.name)
+def test_package_status_has_evidence(path):
+    directory = fx.SCRIPTS.parent / "verification"
+    status = json.loads((directory / "study_status.json").read_text(encoding="utf-8"))[path.name[:4]]
+    assert status["status"] in {"pending", "executed", "partial", "awaiting_protection", "blocked"}
+    if status["status"] != "pending":
+        assert (directory / status["evidence"]).is_file()
 
 
 @pytest.mark.parametrize("path", PACKAGES, ids=lambda p: p.name)

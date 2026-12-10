@@ -1,0 +1,57 @@
+{
+  "sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "bytes": 52584,
+  "imported_project": "TR4_T4",
+  "packed_external_references": false,
+  "import_inventory_verified": true,
+  "classes": {
+    "IntScenario": 5,
+    "IntCase": 1,
+    "ElmNet": 2,
+    "ElmTerm": 24,
+    "ElmCoup": 5,
+    "ElmLne": 10,
+    "ElmLod": 4,
+    "ElmGenstat": 8,
+    "ElmSym": 2,
+    "ElmXnet": 2,
+    "ElmRelay": 0,
+    "TypRelay": 0,
+    "RelToc": 0,
+    "RelUlim": 0,
+    "TypSym_IEC_readback": 2
+  },
+  "scenarios": [
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M19.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M20.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M21.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M22.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M23.IntScenario"
+  ],
+  "diesel_IEC_roundtrip": {
+    "GEN_A": [
+      "T4_GEN_A",
+      1,
+      0.18000000715255737,
+      0.18000000715255737
+    ],
+    "GEN_B": [
+      "T4_GEN_B",
+      1,
+      0.18000000715255737,
+      0.18000000715255737
+    ]
+  },
+  "source": "Corrected package 1 baseline, diesel IEC effective reactance 0.18 p.u., five operation scenarios.",
+  "native_relay_inventory": [],
+  "protection_observation": "Source and independently reimported archive have zero ElmRelay objects.",
+  "post_correction_fixed_injection": {
+    "valid_cells": 11,
+    "four_native_exports_byte_identical": {
+      "pkg0_bus.csv": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78",
+      "pkg0_branch.csv": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf",
+      "pkg0_source.csv": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364",
+      "pkg0_summary.csv": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d"
+    }
+  }
+}

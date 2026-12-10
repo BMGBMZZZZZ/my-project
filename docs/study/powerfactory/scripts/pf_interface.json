@@ -1,6 +1,6 @@
 {
- "_readme": "PowerFactory 2024 公共接口配置。凡类名、属性名、命令名、选项取值，均凭对 PowerFactory Python 接口的一般了解填写，未查阅 Scripting Reference / Technical Reference，未在 PowerFactory 中运行过，全部标“待我核对”。核对后把 status 改为“已核对”。脚本只读取 value。",
- "status": "未在 PowerFactory 中运行过",
+ "_readme": "PF 24.0.2 接口。第 1 步原始 142 项核对以 INTERFACE_VERIFICATION.md 为准；第 2 步补证 ElmNec、异步机 PQ 输入及 build 下逐项参数，详见 BUILD_VERIFICATION.md。保留待核对的值不可直接用于正式结果。",
+ "status": "包 0 至 4、6、7 的实测状态及局限见 verification/study_status.json；包 5 等待用户配置保护。",
  "licence": {
   "_readme": "许可模块清单：true = 有，false = 没有（null 按没有处理，对应的包不运行，只写出 pkgN_SKIPPED.txt）。2026-12-09 你答复六项都有，全部填 true。名称按 PowerFactory 2024 Product Specification。",
   "scripting_and_automation": true,
@@ -66,9 +66,10 @@
   }
  },
  "paths": {
-  "_readme": "【由你填写】交接包目录与导出目录（绝对路径）。",
+  "_readme": "handover 和 exports 使用本机配置覆盖。Engine 模式另需显式指定独立工作库的绝对路径 workspace。",
   "handover": "C:/TR4/pf_handover/T4",
-  "exports": "C:/TR4/pf_exports"
+  "exports": "C:/TR4/pf_exports",
+  "workspace": ""
  },
  "project": {
   "_readme": "【由你填写】手工建好的 PowerFactory 工程与算例名。",
@@ -80,496 +81,591 @@
  },
  "connect": {
   "mode": {
-   "value": "inside",
-   "status": "待我核对",
-   "note": "inside = 在 PowerFactory 内运行（powerfactory.GetApplication()）；engine = 外部 Python 以 Engine 模式（powerfactory.GetApplicationExt()）"
+   "value": "engine",
+   "status": "已核对",
+   "note": "外部 CPython 在显式指定的独立工作库内连接，工作库及活动工程已回读。"
   },
   "module": {
    "value": "powerfactory",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "已导入匹配 PF 2024 的 64 位原生模块。"
   }
  },
  "classes": {
   "bus": {
    "value": "ElmTerm",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "line": {
    "value": "ElmLne",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "transformer": {
    "value": "ElmTr2",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "static_generator": {
    "value": "ElmGenstat",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "synchronous_machine": {
    "value": "ElmSym",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "external_grid": {
    "value": "ElmXnet",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "load": {
    "value": "ElmLod",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "motor": {
    "value": "ElmAsm",
-   "status": "待我核对",
-   "note": "异步电动机；若按负荷建模则改为 ElmLod"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "shunt": {
    "value": "ElmShnt",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "earthing_transformer": {
-   "value": "ElmZig",
-   "status": "待我核对",
-   "note": "Z 型接地变；也可能需用 ElmTr2 加中性点电阻或 ElmNec（官方 FAQ：NEC/NER 为无类型元件）"
+   "value": "ElmNec",
+   "status": "已核对",
+   "note": "2026-12-10 用户确认在两台 35 kV 母线上采用 ElmNec 零序等效。独立探针回读 R0、X0、Re、Xe、ignd、iintgnd；各对象参数见第 2 步验收。"
   },
   "switch_bus_bus": {
    "value": "ElmCoup",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "switch_cubicle": {
    "value": "StaSwitch",
-   "status": "待我核对",
-   "note": "元件开关若建为间隔内开关"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "relay": {
    "value": "ElmRelay",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "scenario": {
    "value": "IntScenario",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "scenario_folder": {
    "value": "IntFolder",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "time_characteristic": {
    "value": "ChaTime",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "characteristic_file": {
-   "value": "ChaVecFile",
-   "status": "待我核对",
-   "note": "读外部 CSV 的特性；官方 FAQ 写的是 ChaTime 可读外部文件"
+   "value": "ChaTime",
+   "status": "已核对",
+   "note": "已用 ChaTime 文件源对唯一负荷执行双时刻潮流；需要配置 source=1、时轴、列号和分隔符。"
   },
   "contingency": {
    "value": "ComOutage",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "event_outage": {
    "value": "EvtOutage",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "event_switch": {
    "value": "EvtSwitch",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   },
   "result": {
    "value": "ElmRes",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "PF 类注册表返回有效类 ID 和本机说明。"
   }
  },
  "commands": {
   "load_flow": {
    "value": "ComLdf",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComLdf；本机功能名称为 Load Flow Calculation|Load Flow。"
   },
   "short_circuit": {
    "value": "ComShc",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComShc；本机功能名称为 Short-Circuit Calculation。"
   },
   "contingency_analysis": {
    "value": "ComSimoutage",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComSimoutage；本机功能名称为 Contingency Analysis。"
   },
   "quasi_dynamic": {
    "value": "ComStatsim",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComStatsim；本机功能名称为 Quasi-Dynamic Simulation。"
   },
   "result_export": {
    "value": "ComRes",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComRes；本机功能名称为 Result Export。"
   },
   "pv_curves": {
-   "value": "ComPvcurve",
-   "status": "待我核对",
-   "note": "Transmission Network Tools 的 PV 曲线命令，类名把握低"
+   "value": "ComPvcurves",
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComPvcurves；本机功能名称为 PV Curves Calculation。"
   },
   "motor_starting": {
    "value": "ComMot",
-   "status": "待我核对",
-   "note": "Motor Starting Functions 的命令，类名把握低"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComMot；本机功能名称为 Motor Starting。命令包含静态、动态两种方式；包 7 需要显式选择静态。"
   },
   "protection_audit": {
    "value": "ComProtaudit",
-   "status": "待我核对",
-   "note": "保护审核命令，类名把握低；做不到时脚本退回逐点短路 + 读继电器动作时间"
+   "status": "已核对",
+   "note": "独立算例实建并回读 ComProtaudit；本机功能名称为 Protection Audit。"
   }
  },
  "attributes": {
   "common": {
    "out_of_service": {
     "value": "outserv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "name": {
     "value": "loc_name",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
+   },
+   "study_time": {
+    "value": "datetime",
+    "status": "已核对",
+    "note": "包 0 与包 1 在已确认工作库读取活动研究时间对象。"
    }
   },
   "switch": {
    "closed": {
     "value": "on_off",
-    "status": "待我核对",
-    "note": "1 = 合"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    }
   },
   "bus": {
    "vm_pu": {
     "value": "m:u",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "va_degree": {
     "value": "m:phiu",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "u_kv": {
-    "value": "m:U",
-    "status": "待我核对",
-    "note": "线电压 kV"
+    "value": "m:Ul",
+    "status": "已核对",
+    "note": "有效平衡潮流下，m:Ul 为线电压 0.397257983494 kV，与 m:u × uknom 一致；旧 m:U 为对地电压 0.229357003708 kV。"
    },
    "un_kv": {
     "value": "uknom",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    }
   },
   "line": {
    "p_from_mw": {
     "value": "m:P:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_from_mvar": {
     "value": "m:Q:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "p_to_mw": {
     "value": "m:P:bus2",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_to_mvar": {
     "value": "m:Q:bus2",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "i_from_ka": {
     "value": "m:I:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "i_to_ka": {
     "value": "m:I:bus2",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "loading_percent": {
     "value": "c:loading",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "loss_mw": {
     "value": "c:Ploss",
-    "status": "待我核对",
-    "note": "单位可能为 kW，读后核对"
+    "status": "已核对",
+    "note": "有效潮流中 c:Ploss 的单位为 MW，原值 0.00166399819 MW 与线路两端流入有功之和一致。"
    }
   },
   "transformer": {
    "p_from_mw": {
     "value": "m:P:bushv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_from_mvar": {
     "value": "m:Q:bushv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "p_to_mw": {
     "value": "m:P:buslv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_to_mvar": {
     "value": "m:Q:buslv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "i_from_ka": {
     "value": "m:I:bushv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "i_to_ka": {
     "value": "m:I:buslv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "loading_percent": {
     "value": "c:loading",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "loss_mw": {
     "value": "c:Ploss",
-    "status": "待我核对",
-    "note": "单位可能为 kW"
+    "status": "已核对",
+    "note": "有效潮流中 c:Ploss 的单位为 MW，原值 0.000819861898 MW 与变压器高低压两端流入有功之和一致。"
    },
    "tap_pos": {
     "value": "nntap",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "tap_auto": {
     "value": "ntrcn",
-    "status": "待我核对",
-    "note": "自动调档开关"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。已核对输入字段；控制响应未作整网试验。"
    }
   },
   "source": {
    "p_set_mw": {
     "value": "pgini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "q_set_mvar": {
     "value": "qgini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "p_mw": {
     "value": "m:P:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_mvar": {
     "value": "m:Q:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "reference_machine": {
     "value": "ip_ctrl",
-    "status": "待我核对",
-    "note": "1 = 参考机"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。已核对输入字段；控制响应未作整网试验。"
    },
    "control_mode": {
     "value": "av_mode",
-    "status": "待我核对",
-    "note": "constq = 定 PQ，constv = 定电压"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "control_mode_pq": {
     "value": "constq",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "写入模型输入枚举并读回，已恢复；不含整网控制性能结论。"
    },
    "control_mode_v": {
     "value": "constv",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "写入模型输入枚举并读回，已恢复；不含整网控制性能结论。"
    },
    "v_setpoint_pu": {
     "value": "usetp",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "angle_setpoint_degree": {
     "value": "phiini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "sn_mva": {
     "value": "sgn",
-    "status": "待我核对"
+    "status": "待我核对",
+    "note": "ElmGenstat.sgn 可直接读得 0.25 MVA。ElmSym 实例无 sgn，其 typ_id 指向的 TypSym.sgn 可读。需按电源类别分别取额定容量。"
    }
   },
   "static_generator_sc": {
    "model": {
-    "value": "iSCmode",
-    "status": "待我核对",
-    "note": "短路模型：电流源 / 电压源"
+    "value": "iShcModel",
+    "status": "已核对",
+    "note": "ElmGenstat.iShcModel 的四种本机模型为等效同步机、动态电压支持、双馈异步机、全尺寸变流器。IEC 三相对照试验采用模型 3。"
    },
    "k_factor": {
     "value": "ikss_k",
     "status": "待我核对",
-    "note": "限流倍数 k，把握低"
+    "note": "ikss_k 在本机不存在。完全法的 imax 单位 p.u.，IEC 初始电流按故障类型使用 Ikss3PF / Ikss2PF / Ikss1PF（kA）。一个标量接口不能同时用于两种方法。"
    }
   },
   "external_grid": {
    "bus_type": {
     "value": "bustp",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "slack": {
     "value": "SL",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "写入模型输入枚举并读回，已恢复；不含整网控制性能结论。"
    },
    "v_setpoint_pu": {
     "value": "usetp",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "angle_degree": {
     "value": "phiini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "s_sc_max_mva": {
     "value": "snss",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "s_sc_min_mva": {
     "value": "snssmin",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "r_x_max": {
     "value": "rntxn",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "r_x_min": {
     "value": "rntxnmin",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "p_mw": {
     "value": "m:P:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_mvar": {
     "value": "m:Q:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    }
   },
   "load": {
    "p_mw": {
     "value": "plini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "q_mvar": {
     "value": "qlini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "scale": {
     "value": "scale0",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
+   },
+   "p_meas_mw": {
+    "value": "m:P:bus1",
+    "status": "已核对",
+    "note": "包 0 正式工况中在运 ElmLod 端口实际回读，原生单位 MW。"
+   },
+   "q_meas_mvar": {
+    "value": "m:Q:bus1",
+    "status": "已核对",
+    "note": "包 0 正式工况中在运 ElmLod 端口实际回读，原生单位 Mvar。"
    }
   },
   "motor": {
    "p_mw": {
     "value": "pgini",
-    "status": "待我核对",
-    "note": "电动机按发电机惯例时为负值，按电动机惯例为正，待核对"
+    "status": "已核对",
+    "note": "ElmAsm 在 i_mot=1 时，正 pgini 表示吸收有功。提高两个正测试点之间的输入，平衡外网有功增加 0.003767772 MW；已与切除后的读数交叉核对。"
    },
    "q_mvar": {
     "value": "qgini",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "第 2 步补证。两台 ElmAsm 在电动机、电功率输入、PQ 模式下写 qgini 并在独立进程复读；包 0 潮流尚未运行。"
    },
    "p_meas_mw": {
     "value": "m:P:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "q_meas_mvar": {
     "value": "m:Q:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "i_start_ka": {
-    "value": "m:I:bus1",
-    "status": "待我核对",
-    "note": "起动电流"
+    "value": "c:Istart",
+    "status": "已核对",
+    "note": "ElmAsm，ComMot 静态起动阶段的电流，单位 kA。c:istart 的单位为 p.u.。"
    }
   },
   "shunt": {
    "steps": {
     "value": "ncapa",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "max_steps": {
     "value": "ncapx",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机类、属性、单位及回读值见逐项记录。"
    },
    "q_mvar": {
     "value": "m:Q:bus1",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "有效潮流中 ElmShnt.m:Q:bus1 的单位为 Mvar，试验电容器端口吸收量为 −1.000130594 Mvar。"
    },
    "auto": {
     "value": "iswitch",
-    "status": "待我核对",
-    "note": "自动投切"
+    "status": "已核对",
+    "note": "ElmShnt.iswitch 对应 Switchable。本机并联补偿技术手册第 2 章、PDF 第 33 页说明该选项启用内置控制器；实际动作另取决于控制模式、设定值和潮流选项。本次未作动作试验。"
    }
   },
   "relay": {
    "trip_time_s": {
     "value": "c:ttrip",
-    "status": "待我核对"
+    "status": "待我核对",
+    "note": "未配置并触发保护功能块；动作时间的有效通道不能由空继电器得到。"
    },
    "setting_group": {
-    "value": "pset",
-    "status": "待我核对",
-    "note": "定值组；也可能需通过 IntProtgroup 判断"
+    "value": "actset",
+    "status": "已核对",
+    "note": "ElmRelay.actset 描述及设置组读数已回读；保护配置未修改。"
    }
   },
   "result": {
    "load": {
     "value": "Load",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "独立 ElmRes 单行实测，行数 1、列号 0、GetValue 返回 [0, 0.4000000059604645]，与当次潮流 MW 读数对照。"
    },
    "rows": {
     "value": "GetNumberOfRows",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "独立 ElmRes 单行实测，行数 1、列号 0、GetValue 返回 [0, 0.4000000059604645]，与当次潮流 MW 读数对照。"
    },
    "find_column": {
     "value": "FindColumn",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "独立 ElmRes 单行实测，行数 1、列号 0、GetValue 返回 [0, 0.4000000059604645]，与当次潮流 MW 读数对照。"
    },
    "get_value": {
     "value": "GetValue",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "独立 ElmRes 单行实测，行数 1、列号 0、GetValue 返回 [0, 0.4000000059604645]，与当次潮流 MW 读数对照。"
    }
   },
   "event": {
    "target": {
     "value": "p_target",
-    "status": "待我核对",
-    "note": "事件作用的对象"
+    "status": "已核对",
+    "note": "EvtSwitch 和 EvtOutage 均回读到指定的无歧义目标对象。"
    },
    "switch_action": {
     "value": "i_switch",
-    "status": "待我核对",
-    "note": "开关事件：1 = 合，0 = 分"
+    "status": "已核对",
+    "note": "全新事件默认 i_switch=0；本机用户手册 DSL 开关事件例 3 明确默认分闸、i_switch=1 合闸，0/1 各自写后回读。未执行动态事件。"
    }
   },
   "characteristic": {
    "file": {
     "value": "f_name",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "ChaTime.f_name 已回读，三列 CSV 的第 3 列在两个时刻通过有效潮流核验。"
    },
    "column": {
-    "value": "icol",
-    "status": "待我核对"
+    "value": "datacol",
+    "status": "已核对",
+    "note": "ChaTime.datacol 已回读，三列 CSV 的第 3 列在两个时刻通过有效潮流核验。"
    },
    "usage": {
     "value": "usage",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "ChaTime.usage 已回读，三列 CSV 的第 3 列在两个时刻通过有效潮流核验。"
    },
    "usage_absolute": {
     "value": 2,
-    "status": "待我核对",
-    "note": "取绝对值"
+    "status": "已核对",
+    "note": "非单位负荷基值下，usage=2 的两次有效潮流读数与文件绝对 MW 相符。"
    },
    "reference_class": {
     "value": "ChaRef",
-    "status": "待我核对",
-    "note": "把特性挂到元件参数上的引用对象"
+    "status": "已核对",
+    "note": "以输入属性 plini 命名的 ChaRef 可建在 ElmLod 下，父对象与名称已回读。"
    },
    "reference_target": {
     "value": "typ_id",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "ChaRef.typ_id 可写入特性对象，回读全路径与类一致。"
    }
   },
   "command": {
    "result_object": {
-    "value": "p_resvar",
-    "status": "待我核对",
-    "note": "命令的结果对象（准动态、PV 曲线）"
+    "value": "results",
+    "status": "已核对",
+    "note": "ComStatsim、ComPvcurves 的 results 均接受 ElmRes 并回读。PV 执行后还须重新定位实际结果父对象和基础工况子 ElmRes。"
    },
    "contingencies": {
     "value": "p_cont",
     "status": "待我核对",
-    "note": "预想事故分析命令的事故集"
+    "note": "ComSimoutage 可直接包含 ComOutage 子对象。未验证 pkg2 的独立事故目录可赋给 p_cont。"
    }
   }
  },
@@ -579,51 +675,57 @@
     "value": {
      "iopt_net": 0
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "三相对称正序交流潮流；PF2024 类型表 NetworkExtendedCalcType.AC_SYM_POSITIVE_SEQUENCE=0。"
    },
    "auto_tap_off": {
     "value": {
      "iopt_at": 0
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "变压器自动调档布尔选项，0 为关闭。"
    },
    "auto_tap_on": {
     "value": {
      "iopt_at": 1
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "变压器自动调档布尔选项，1 为启用。"
    },
    "auto_shunt_off": {
     "value": {
      "iopt_asht": 0
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "并联补偿自动投切布尔选项，0 为关闭。"
    },
    "auto_shunt_on": {
     "value": {
      "iopt_asht": 1
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "并联补偿自动投切布尔选项，1 为启用。"
    },
    "q_limits_off": {
     "value": {
      "iopt_lim": 0
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "无功限值布尔选项，0 为关闭。"
    },
    "active_power_control_dispatch": {
     "value": {
-     "iPST_at": 0
+     "iopt_apdist": 0
     },
-    "status": "待我核对",
-    "note": "按设定出力，不做二次调频"
+    "status": "已核对",
+    "note": "离网两点负荷试验中模式 0 的有功增量由参考机承担，另一台维持调度。"
    },
    "active_power_control_secondary": {
     "value": {
      "iopt_apdist": 1
     },
-    "status": "待我核对",
-    "note": "离网按二次调频、参与系数 ∝ Pn；对应框架 6.1 下垂 4% 统一时的分摊"
+    "status": "已核对",
+    "note": "离网两点有效潮流中，ElmSecctrl 配置参与机组及 75/25 权重。iopt_apdist=1 时两台机组实测承担增量的 75.0000024% 与 24.9999976%，模式 0 时为 100% 与 0%。"
    }
   },
   "short_circuit": {
@@ -631,37 +733,43 @@
     "value": {
      "iopt_mde": 1
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "PF2024 类型表 ShortCircuitCalcType.IEC60909=1。"
    },
    "method_complete": {
     "value": {
      "iopt_mde": 3
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "PF2024 类型表 ShortCircuitCalcType.FULL=3。"
    },
    "iec_edition_2016": {
     "value": {
-     "iec_pub": 2
+     "iec_pub": 2016
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "IEC 出版年直接写整数 2016；选项回读及本次原生短路有效性见试验记录。"
    },
    "kappa_method_c": {
     "value": {
-     "ipeak_meth": 2
+     "iopt_peak": "C(1)"
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "PF 2024 手册第 25.4 节 PDF 第 589 页：IEC 60909-0 的等效频率正序方法为 C(1)，C(012) 采用含负序/零序的扩展。原生 IEC 命令及结果已回读。"
    },
    "case_max": {
     "value": {
      "iopt_cur": 0
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "PF2024 类型表 ShortCircuitCurrentType.MAX_IK=0。"
    },
    "case_min": {
     "value": {
      "iopt_cur": 1
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "PF2024 类型表 ShortCircuitCurrentType.MIN_IK=1。"
    },
    "fault_types": {
     "value": {
@@ -670,82 +778,200 @@
      "2pgf": "2pgf",
      "spgf": "spgf"
     },
-    "status": "待我核对",
-    "note": "iopt_shc 的取值"
+    "status": "已核对",
+    "note": "四种故障代码逐项写入、回读、恢复，并与本机故障名称核对。"
    },
    "fault_type_attr": {
     "value": "iopt_shc",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "短路类型字段接受清单中的四种故障代码。"
    },
    "location_attr": {
     "value": "shcobj",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "短路用户选择引用已指向试验母线，回读全路径一致。"
    },
    "result_ik_ka": {
     "value": "m:Ikss",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "ElmTerm 的三相平衡短路电流，单位 kA。在不平衡故障中使用下列逐相通道。"
    },
    "result_ip_ka": {
     "value": "m:ip",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "ElmTerm 的三相平衡短路电流，单位 kA。在不平衡故障中使用下列逐相通道。"
    },
    "result_3i0_ka": {
     "value": "m:I0x3",
-    "status": "待我核对",
-    "note": "接地电流 3I0"
+    "status": "已核对",
+    "note": "在两相接地及单相接地诊断中，m:I0x3 单位 kA，与 3 × m:I0 一致。三相对称短路无此通道；该项供接地故障取数。"
+   },
+   "result_ik_ka_phases": {
+    "value": [
+     "m:Ikss:A",
+     "m:Ikss:B",
+     "m:Ikss:C"
+    ],
+    "status": "已核对",
+    "note": "ElmTerm 对应 A、B、C 相的原生 kA 读数。包 4 导出三相中的最大幅值，原始分相量随验收记录保留。"
+   },
+   "result_ip_ka_phases": {
+    "value": [
+     "m:ip:A",
+     "m:ip:B",
+     "m:ip:C"
+    ],
+    "status": "已核对",
+    "note": "ElmTerm 对应 A、B、C 相的原生 kA 读数。包 4 导出三相中的最大幅值，原始分相量随验收记录保留。"
+   },
+   "residual_current_ka": {
+    "value": "m:I0x3",
+    "status": "已核对",
+    "note": "ElmTerm 接地故障的 3I0 原生通道，单位 kA。"
    }
   },
   "quasi_dynamic": {
    "start": {
     "value": "startTime",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "开始时间可写入 Unix 秒并原值回读。"
    },
    "end": {
     "value": "endTime",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "结束时间可写入 Unix 秒并原值回读，非相对小时。"
    },
    "step": {
     "value": "stepSize",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "步长大小与 stepUnit 配套。"
    },
    "step_unit_hours": {
     "value": "stepUnit",
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机 Unit 标签顺序为秒、分、小时等；小时对应 2。pkg3 还须实际写入此选项。"
    }
   },
   "contingency": {
    "multiple_time_phases": {
     "value": {
-     "iopt_Linear": 0
+     "iopt_evts": 1
     },
-    "status": "待我核对"
+    "status": "已核对",
+    "note": "本机选项顺序为单时段、多时段；原 iopt_Linear 选择潮流计算方法。"
    },
    "result_object": {
-    "value": "p_res",
-    "status": "待我核对"
+    "value": "p_rescnt",
+    "status": "已核对",
+    "note": "AC 事故分析结果对象引用，已写入独立 ElmRes 并回读；DC 另有字段。"
    }
   },
   "pv_curves": {
    "scale_attr": {
-    "value": "iopt_scale",
-    "status": "待我核对"
+    "value": "frLoads",
+    "status": "已核对",
+    "note": "PV 负荷选择属性名称，通过本机 Scale loads 标签及写入回读核对。"
    },
    "scale_all_loads": {
     "value": 0,
-    "status": "待我核对",
-    "note": "全部负荷同倍数、恒功率因数"
+    "status": "已核对",
+    "note": "ComPvcurves.frLoads=0、scaleMot=1 包含四组普通负荷和两台电动机，按原点负荷总量及曲线首点独立复核。"
    },
    "scale_variable": {
-    "value": "c:scale",
-    "status": "待我核对",
-    "note": "曲线的负荷倍数变量"
+    "value": "b:totDemand",
+    "status": "已核对",
+    "note": "基础工况子 ElmRes 的 -1 列为可缩放需求 MW，除以首个样本需求得到无量纲倍数。"
    }
   },
   "motor_starting": {
    "motor_attr": {
-    "value": "p_mot",
-    "status": "待我核对",
-    "note": "要起动的电动机"
+    "value": "pMotor",
+    "status": "已核对",
+    "note": "Motor(s) 引用字段以单个异步电动机写入并回读。"
+   }
+  },
+  "pv_scan": {
+   "include_motors": {
+    "value": [
+     "scaleMot",
+     1
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "base_only": {
+    "value": [
+     "calcCont",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "initial_at_operating_point": {
+    "value": [
+     "frScaleini",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "record_all_buses": {
+    "value": [
+     "frSel_Busb",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "iteration_limit": {
+    "value": [
+     "maxIter",
+     3000
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "solved_tap": {
+    "value": "c:nntap",
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "solved_shunt": {
+    "value": "c:ncapa",
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "disable_secondary": {
+    "value": [
+     "iopt_apdist",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "disable_q_limits": {
+    "value": [
+     "iopt_lim",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "disable_tap": {
+    "value": [
+     "iopt_at",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
+   },
+   "disable_shunt": {
+    "value": [
+     "iopt_asht",
+     0
+    ],
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    }
   }
  },
@@ -918,23 +1144,987 @@
   "_readme": "app.GetProjectFolder 的键与对象类（待我核对）",
   "scenarios": {
    "value": "scen",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "GetProjectFolder 返回指定工程下的文件夹。"
   },
   "study_cases": {
    "value": "study",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "GetProjectFolder 返回指定工程下的文件夹。"
   },
   "characteristics": {
    "value": "chars",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "GetProjectFolder 返回指定工程下的文件夹。"
   },
   "folder_class": {
    "value": "IntFolder",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "类 ID 与本机说明已回读。"
   },
   "study_case_class": {
    "value": "IntCase",
-   "status": "待我核对"
+   "status": "已核对",
+   "note": "类 ID 与本机说明已回读。"
   }
+ },
+ "build": {
+  "classes": {
+   "bus": {
+    "value": "ElmTerm",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "line": {
+    "value": "ElmLne",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "transformer": {
+    "value": "ElmTr2",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "external_grid": {
+    "value": "ElmXnet",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "synchronous_machine": {
+    "value": "ElmSym",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "static_generator": {
+    "value": "ElmGenstat",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "load": {
+    "value": "ElmLod",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "motor": {
+    "value": "ElmAsm",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "shunt": {
+    "value": "ElmShnt",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "switch_bus_bus": {
+    "value": "ElmCoup",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "switch_cubicle": {
+    "value": "StaSwitch",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "earthing_transformer": {
+    "value": "ElmNec",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "cubicle": {
+    "value": "StaCubic",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "network": {
+    "value": "ElmNet",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "line_type": {
+    "value": "TypLne",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "transformer_type": {
+    "value": "TypTr2",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "synchronous_machine_type": {
+    "value": "TypSym",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "motor_type": {
+    "value": "TypAsmo",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "load_type": {
+    "value": "TypLod",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   },
+   "tap_controller": {
+    "value": "ElmTapctrl",
+    "status": "已核对",
+    "note": "两个独立工作库中均按实建对象的类及全路径复核。"
+   }
+  },
+  "fields": {
+   "common": {
+    "name": {
+     "value": "loc_name",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 99 条。原生说明 名称，单位 无量纲。"
+    },
+    "description": {
+     "value": "desc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 99 条。原生说明 描述，单位 无量纲。"
+    },
+    "type": {
+     "value": "typ_id",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 28 条。原生说明 类型，单位 TypLne,TypTow,TypGeo,TypCabsys。"
+    },
+    "single": {
+     "value": "bus1",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 24 条。原生说明 节点，单位 StaCubic。"
+    },
+    "end1": {
+     "value": "bus1",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 15 条。原生说明 节点i，单位 StaCubic。"
+    },
+    "end2": {
+     "value": "bus2",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 15 条。原生说明 节点j，单位 StaCubic。"
+    },
+    "hv": {
+     "value": "bushv",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 高压侧，单位 StaCubic。"
+    },
+    "lv": {
+     "value": "buslv",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 低压侧，单位 StaCubic。"
+    },
+    "connected": {
+     "value": "obj_id",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 74 条。原生说明 连接到，单位 Elm*,RelFuse,StaSua*。"
+    },
+    "closed": {
+     "value": "on_off",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 31 条。原生说明 闭合，单位 无量纲。"
+    }
+   },
+   "ElmTerm": {
+    "voltage": {
+     "value": "uknom",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 24 条。原生说明 标称电压: 线-线，单位 kV。"
+    }
+   },
+   "ElmNet": {
+    "frequency": {
+     "value": "frnom",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 标称频率，单位 Hz。"
+    }
+   },
+   "ComLdf": {
+    "fixed_temperature": {
+     "value": "iopt_tem",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 温度依赖性:线路/电缆电阻: 在，单位 无量纲。"
+    }
+   },
+   "TypLne": {
+    "rated_voltage": {
+     "value": "uline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 Rated Voltage，单位 kV。"
+    },
+    "frequency": {
+     "value": "frnom",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 标称频率，单位 Hz。"
+    },
+    "current_ground": {
+     "value": "sline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 额定电流，单位 kA。"
+    },
+    "line_family": {
+     "value": "aohl_",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 电缆 /架空线，单位 无量纲。"
+    },
+    "conductor_material": {
+     "value": "mlei",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度正负序参数: Conductor material，单位 无量纲。"
+    },
+    "conductor_area": {
+     "value": "qurs",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 Nominal cross section，单位 mm^2。"
+    },
+    "insulation_family": {
+     "value": "imiso",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 电缆设计参数: Insulation material:PVC:XLPE:Mineral:Paper:EPR，单位 无量纲。"
+    },
+    "r1": {
+     "value": "rline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度正负序参数: AC-电阻 R'(20°C)，单位 Ohm/km。"
+    },
+    "x1": {
+     "value": "xline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度正负序参数: 电抗 X'，单位 Ohm/km。"
+    },
+    "c1": {
+     "value": "cline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度正负序参数: 电容 C'，单位 uF/km。"
+    },
+    "r0": {
+     "value": "rline0",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度零序参数: AC-电阻 R0'，单位 Ohm/km。"
+    },
+    "x0": {
+     "value": "xline0",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度零序参数: 电抗 X0'，单位 Ohm/km。"
+    },
+    "c0": {
+     "value": "cline0",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度零序参数: 电容 C0'，单位 uF/km。"
+    },
+    "end_temperature": {
+     "value": "rtemp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 最大末端温度，单位 degC。"
+    },
+    "susceptance_readback": {
+     "value": "bline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 单位长度正负序参数: 电纳 B'，单位 uS/km。"
+    }
+   },
+   "ElmLne": {
+    "length": {
+     "value": "dline",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 参数: 线路长度，单位 km。"
+    },
+    "parallel": {
+     "value": "nlnum",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 的数量: 并联线路，单位 无量纲。"
+    },
+    "operating_temperature": {
+     "value": "Top",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 运行温度，单位 degC。"
+    },
+    "air_installation": {
+     "value": "inAir",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 参数: 敷设:地中:空中，单位 无量纲。"
+    }
+   },
+   "TypTr2": {
+    "rating": {
+     "value": "strn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 Rated Power，单位 MVA。"
+    },
+    "hv_voltage": {
+     "value": "utrn_h",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 额定电压: 高压侧，单位 kV。"
+    },
+    "lv_voltage": {
+     "value": "utrn_l",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 额定电压: 低压侧，单位 kV。"
+    },
+    "impedance": {
+     "value": "uktr",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 正序阻抗: 短路电压 uk，单位 %。"
+    },
+    "copper_loss": {
+     "value": "pcutr",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 正序阻抗: 铜损，单位 kW。"
+    },
+    "iron_loss": {
+     "value": "pfe",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 励磁阻抗: 无负荷损耗，单位 kW。"
+    },
+    "no_load_current": {
+     "value": "curmg",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 励磁阻抗: 空载电流，单位 %。"
+    },
+    "hv_winding": {
+     "value": "tr2cn_h",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 矢量组: 高压侧:Y :YN:Z :ZN:D，单位 无量纲。"
+    },
+    "lv_winding": {
+     "value": "tr2cn_l",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 矢量组: 低压侧:Y :YN:Z :ZN:D，单位 无量纲。"
+    },
+    "clock": {
+     "value": "nt2ag",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 矢量组: 相位移，单位 *30deg。"
+    },
+    "zero_impedance": {
+     "value": "uk0tr",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 零序阻抗: 短路电压uk0，单位 %。"
+    },
+    "tap_installed": {
+     "value": "itapch",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 分接头变换器 1，单位 无量纲。"
+    },
+    "on_load_tap": {
+     "value": "oltc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 有载分接头开关，单位 无量纲。"
+    },
+    "tap_side": {
+     "value": "tap_side",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头变换器 1: 侧:HV:LV，单位 无量纲。"
+    },
+    "tap_neutral": {
+     "value": "nntap0",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头变换器 1: 中性点位置，单位 无量纲。"
+    },
+    "tap_min": {
+     "value": "ntpmn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头变换器 1: 最小位置，单位 无量纲。"
+    },
+    "tap_max": {
+     "value": "ntpmx",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头变换器 1: 最大位置，单位 无量纲。"
+    },
+    "tap_step": {
+     "value": "dutap",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头变换器 1: 分接头单步调整电压，单位 %。"
+    },
+    "vector_readback": {
+     "value": "vecgrp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 矢量组: 名称，单位 无量纲。"
+    },
+    "resistance_readback": {
+     "value": "uktrr",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 正序阻抗: 短路-电压(Re(uk))ukr，单位 %。"
+    },
+    "xr_readback": {
+     "value": "xtor",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 10 条。原生说明 正序阻抗: 比值 X/R，单位 无量纲。"
+    }
+   },
+   "ElmTr2": {
+    "tap_position": {
+     "value": "nntap",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头切换器 1: 分接头位置，单位 无量纲。"
+    },
+    "tap_automatic": {
+     "value": "ntrcn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头自动调整，单位 无量纲。"
+    },
+    "control_side": {
+     "value": "t2ldc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 可控节点在:HV:LV:EXT，单位 无量纲。"
+    },
+    "control_mode": {
+     "value": "imldc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 控制模式:V:P:Q，单位 无量纲。"
+    },
+    "target_mode": {
+     "value": "uset_mode",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 给定值:本地:节点或母线给定电压，单位 无量纲。"
+    },
+    "continuous_tap": {
+     "value": "i_cont",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 分接头:离散:连续，单位 无量纲。"
+    },
+    "voltage_target": {
+     "value": "usetp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Voltage Setpoint，单位 p.u.。"
+    },
+    "lower_target": {
+     "value": "usp_low",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 电压下界，单位 p.u.。"
+    },
+    "upper_target": {
+     "value": "usp_up",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 电压上界，单位 p.u.。"
+    }
+   },
+   "ElmTapctrl": {
+    "transformers": {
+     "value": "ptrf",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 变压器，单位 ElmTr2,ElmTr2n,ElmTr3,ElmTr4。"
+    },
+    "auto_tap": {
+     "value": "isAutoTap",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 分接头自动变换，单位 无量纲。"
+    },
+    "target_mode": {
+     "value": "uset_mode",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 给定值:本地:节点或母线给定电压，单位 无量纲。"
+    },
+    "controlled_node": {
+     "value": "rembar",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 可控节点，单位 StaBar,ElmTerm。"
+    },
+    "tap_deviation": {
+     "value": "iDeltaTapMax",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 最大分接头偏差，单位 无量纲。"
+    },
+    "lower_target": {
+     "value": "usetp_mn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 电压下限，单位 p.u.。"
+    },
+    "upper_target": {
+     "value": "usetp_mx",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 1 条。原生说明 电压上限，单位 p.u.。"
+    }
+   },
+   "ElmXnet": {
+    "role": {
+     "value": "bustp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 母线类型:PQ:PV:SL，单位 无量纲。"
+    },
+    "voltage_setpoint": {
+     "value": "usetp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 运行点: 电压设定值，单位 p.u.。"
+    },
+    "angle_setpoint": {
+     "value": "phiini",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 运行点: 角度，单位 deg。"
+    },
+    "sc_power_max": {
+     "value": "snss",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 最大值: 短路功率 Sk''max，单位 MVA。"
+    },
+    "sc_power_min": {
+     "value": "snssmin",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 最小值: 短路功率 Sk''min，单位 MVA。"
+    },
+    "rx_max": {
+     "value": "rntxn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 最大值: R/X 比值 (最大值)，单位 无量纲。"
+    },
+    "rx_min": {
+     "value": "rntxnmin",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 最小值: R/X 比值 (最小值)，单位 无量纲。"
+    },
+    "c_max": {
+     "value": "cmax",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 最大值: c-因子 (max.)，单位 无量纲。"
+    },
+    "c_min": {
+     "value": "cmin",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 最小值: c-因数(min.)，单位 无量纲。"
+    },
+    "neutral_terminal": {
+     "value": "iintgnd",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Neutral Conductor: N-连接:无:在节点 (ABC-N):单独节点，单位 无量纲。"
+    },
+    "earthing": {
+     "value": "ignd",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Star Point:grounded:compensated:isolated，单位 无量纲。"
+    }
+   },
+   "TypSym": {
+    "rated_mva": {
+     "value": "sgn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Rated apparent power，单位 MVA。"
+    },
+    "rated_kv": {
+     "value": "ugn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Rated voltage，单位 kV。"
+    },
+    "rated_pf": {
+     "value": "cosn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Rated power factor，单位 无量纲。"
+    },
+    "xd_subtransient": {
+     "value": "xdss",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 次暂态电抗: xd''，单位 p.u.。"
+    },
+    "stator_resistance": {
+     "value": "rstr",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 定子参数: rstr，单位 p.u.。"
+    },
+    "xd_transient": {
+     "value": "xds",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Transient reactances: xd'，单位 p.u.。"
+    },
+    "zero_reactance": {
+     "value": "x0sy",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 零序数据: 电抗 x0，单位 p.u.。"
+    },
+    "negative_reactance": {
+     "value": "x2sy",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 负序数据: 电抗 x2，单位 p.u.。"
+    },
+    "use_saturated_subtransient": {
+     "value": "iusesat",
+     "status": "已核对",
+     "note": "PF 24.0.2，两台 TypSym 写后独立进程回读。静态短路启用饱和次暂态电抗，整数 1。"
+    },
+    "saturated_xd_subtransient": {
+     "value": "xdsss",
+     "status": "已核对",
+     "note": "PF 24.0.2，两台 TypSym 写后独立进程回读。静态短路的饱和次暂态电抗，单位 p.u.，采用交接 xdss_pu。"
+    }
+   },
+   "ElmSym": {
+    "p_max": {
+     "value": "Pmax_uc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 有功功率运行限值: Max.，单位 MW。"
+    },
+    "p_min": {
+     "value": "Pmin_uc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 有功功率运行限值: Min.，单位 MW。"
+    },
+    "neutral_terminal": {
+     "value": "iintgnd",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Neutral Conductor: N-连接:无:在节点 (ABC-N):单独节点，单位 无量纲。"
+    },
+    "earthing": {
+     "value": "ignd",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 中性点:&0&接地:&2&绝缘，单位 无量纲。"
+    },
+    "voltage_setpoint": {
+     "value": "usetp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 调度: 电压，单位 p.u.。"
+    },
+    "primary_frequency_bias": {
+     "value": "Kpf",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 调度: Prim. Frequency Bias，单位 MW/Hz。"
+    }
+   },
+   "ElmGenstat": {
+    "rated_mva": {
+     "value": "sgn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 等级: 额定视在功率，单位 MVA。"
+    },
+    "rated_pf": {
+     "value": "cosn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 等级: 额定功率〜Factor，单位 无量纲。"
+    },
+    "p_max": {
+     "value": "Pmax_uc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 有功功率运行限值: 最大值，单位 MW。"
+    },
+    "p_min": {
+     "value": "Pmin_uc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 有功功率运行限值: Min.，单位 MW。"
+    },
+    "q_min": {
+     "value": "q_min",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 无功功率运行极限: 最小，单位 p.u.。"
+    },
+    "q_max": {
+     "value": "q_max",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 无功功率运行极限: 最大值，单位 p.u.。"
+    },
+    "sc_model": {
+     "value": "iShcModel",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 短路型号:等效同步电机:动态电压支持:双馈异步发电机:全尺寸转换器，单位 无量纲。"
+    },
+    "current_limit": {
+     "value": "imax",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 故障贡献: 最大电流，单位 p.u.。"
+    },
+    "sc_3phase": {
+     "value": "Ikss3PF",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 初始对称短路电流贡献: 三相故障, Ik\"3PF，单位 kA。"
+    },
+    "sc_2phase": {
+     "value": "Ikss2PF",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 初始对称短路电流贡献: 两相故障, Ik\"2PF，单位 kA。"
+    },
+    "sc_1phase": {
+     "value": "Ikss1PF",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 初始对称短路电流贡献: 单相故障, Ik\"1PF，单位 kA。"
+    },
+    "use_hv_rating": {
+     "value": "searchBlockTrf",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 外部建模单元变压器，单位 无量纲。"
+    },
+    "primary_frequency_bias": {
+     "value": "Kpf",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 调度: Prim. Frequency Bias，单位 MW/Hz。"
+    },
+    "current_dip_gain": {
+     "value": "Kfactor",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 8 条。原生说明 故障贡献: K 系数，单位 无量纲。"
+    }
+   },
+   "ElmLod": {
+    "input_mode": {
+     "value": "mode_inp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 Input Mode，单位 无量纲。"
+    },
+    "rated_p": {
+     "value": "plini",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 运行点: 有功功率r，单位 MW。"
+    },
+    "rated_q": {
+     "value": "qlini",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 运行点: 无功功率，单位 Mvar。"
+    }
+   },
+   "TypLod": {
+    "p_fraction_a": {
+     "value": "aP",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 电压相关性P: 系数 aP，单位 无量纲。"
+    },
+    "p_fraction_b": {
+     "value": "bP",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 电压相关性P: 系数 bP，单位 无量纲。"
+    },
+    "p_exponent_c": {
+     "value": "kpu",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 电压相关性P: 指数e_cP，单位 无量纲。"
+    },
+    "q_fraction_a": {
+     "value": "aQ",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 Q的电压相关性: 系数 aQ，单位 无量纲。"
+    },
+    "q_fraction_b": {
+     "value": "bQ",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 Q的电压相关性: 系数 bQ，单位 无量纲。"
+    },
+    "q_exponent_c": {
+     "value": "kqu",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 Q的电压相关性: 指数e_cQ，单位 无量纲。"
+    }
+   },
+   "TypAsmo": {
+    "rating_input_mode": {
+     "value": "i_mode",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Input mode，单位 无量纲。"
+    },
+    "rating_power_basis": {
+     "value": "i_optpn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 额定功率，单位 无量纲。"
+    },
+    "mechanical_power_kw": {
+     "value": "pgn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 额定功率: Rated mechanical power，单位 kW。"
+    },
+    "transient_model": {
+     "value": "i_trans",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Consider transient parameter，单位 无量纲。"
+    },
+    "voltage": {
+     "value": "ugn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Rated voltage，单位 kV。"
+    },
+    "apparent_power_kva": {
+     "value": "sgn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 额定功率: Rated apparent power，单位 kVA。"
+    },
+    "rated_pf": {
+     "value": "cosn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Rated power factor，单位 无量纲。"
+    },
+    "efficiency_pct": {
+     "value": "effic",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 额定运行时的效率，单位 %。"
+    },
+    "fault_lrc": {
+     "value": "aiaznshc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 阻抗输入: 锁定转子电流 (Ilr/In)，单位 p.u.。"
+    },
+    "fault_rx": {
+     "value": "rtoxshc",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 阻抗输入: R/X 锁定转子，单位 无量纲。"
+    },
+    "starting_pf": {
+     "value": "coazn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 cos（phi）锁定转子，单位 p.u.。"
+    }
+   },
+   "ElmAsm": {
+    "motor_operation": {
+     "value": "i_mot",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 发电机/电动机，单位 无量纲。"
+    },
+    "bus_mode": {
+     "value": "bustp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 母线类型:AS:PQ，单位 无量纲。"
+    },
+    "power_input": {
+     "value": "pmode",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 输入方式:电功率:机械功率:机械转矩，单位 无量纲。"
+    },
+    "electric_p": {
+     "value": "pgini",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 调度: 有功功率，单位 MW。"
+    },
+    "electric_q": {
+     "value": "qgini",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 调度: 无功功率，单位 Mvar。"
+    }
+   },
+   "ElmShnt": {
+    "shunt_type": {
+     "value": "shtype",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 并联型，单位 无量纲。"
+    },
+    "input_mode": {
+     "value": "mode_inp",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 Input Mode，单位 无量纲。"
+    },
+    "voltage": {
+     "value": "ushnm",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 标称电压，单位 kV。"
+    },
+    "rated_q_per_step": {
+     "value": "qcapn",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 设计参数 (每步): 额定无功功率, C，单位 Mvar。"
+    },
+    "maximum_steps": {
+     "value": "ncapx",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 4 条。原生说明 控制器: 步骤的最大编号，单位 无量纲。"
+    }
+   },
+   "ElmNec": {
+    "voltage": {
+     "value": "Unom",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 额定〜电压，单位 kV。"
+    },
+    "star_point": {
+     "value": "ignd",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 中性点:&0&接地:&2&绝缘，单位 无量纲。"
+    },
+    "neutral_port": {
+     "value": "iintgnd",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Neutral Conductor: N-连接:无:在节点 (ABC-N):单独节点，单位 无量纲。"
+    },
+    "internal_r0": {
+     "value": "R0",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 零序电阻，单位 Ohm。"
+    },
+    "internal_x0": {
+     "value": "X0",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 零序电抗，单位 Ohm。"
+    },
+    "neutral_r": {
+     "value": "Re",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Internal Grounding Impedance: 电阻, Re，单位 Ohm。"
+    },
+    "neutral_x": {
+     "value": "Xe",
+     "status": "已核对",
+     "note": "PF 24.0.2；独立进程回读 2 条。原生说明 Internal Grounding Impedance: 电抗, Xe，单位 Ohm。"
+    }
+   }
+  },
+  "folders": {
+   "network": {
+    "value": "netdat",
+    "status": "已核对",
+    "note": "在已激活的 T4 工程定位电网数据目录及设备类型库，通过实际对象路径复核。"
+   },
+   "equipment": {
+    "value": "equip",
+    "status": "已核对",
+    "note": "在已激活的 T4 工程定位电网数据目录及设备类型库，通过实际对象路径复核。"
+   }
+  },
+  "ports": {
+   "line": {
+    "from_bus": "end1",
+    "to_bus": "end2"
+   },
+   "transformer": {
+    "hv_bus": "hv",
+    "lv_bus": "lv"
+   },
+   "switch_bus_bus": {
+    "bus": "end1",
+    "other_bus": "end2"
+   },
+   "external_grid": {
+    "bus": "single"
+   },
+   "synchronous_machine": {
+    "bus": "single"
+   },
+   "static_generator": {
+    "bus": "single"
+   },
+   "load": {
+    "bus": "single"
+   },
+   "motor": {
+    "bus": "single"
+   },
+   "shunt": {
+    "bus": "single"
+   },
+   "earthing_transformer": {
+    "bus": "single"
+   }
+  },
+  "planners": {
+   "line": 0,
+   "transformer": 0,
+   "external_grid": 1,
+   "synchronous_machine": 1,
+   "static_generator": 1,
+   "load": 2,
+   "motor": 2,
+   "shunt": 2,
+   "earthing_transformer": 2
+  }
+ },
+ "build_decisions": {
+  "diesel_x2_pu": {
+   "value": 0.18,
+   "status": "已核对",
+   "note": "2026-12-10 用户确认 GEN_A、GEN_B 均按机组自身基准取 0.18 p.u.。交接表 x2_pu 为 NA。"
+  },
+  "converter_voltage_support_gain": {
+   "value": 2.0,
+   "status": "已核对",
+   "basis": "研究假设",
+   "note": "用户授权按现有资料补充。采用本机 24.0.2 新建 ElmGenstat 的原生 Kfactor=2.0；尚无厂家电压跌落试验曲线，属于完全法模型假设。"
+  },
+  "line_temperature": {
+   "value": "fixed",
+   "status": "已核对",
+   "note": "2026-12-10 用户确认线路表阻抗原样录入，50 °C 单独登记，固定阻抗计算。"
+  }
+ },
+ "_additional_interface_files": {
+  "controlled_native_interface.json": "原生调节与事故结果通道（包 2、3、6、7）",
+  "pkg34_native_interface.json": "逐时特性和短路分相方法（包 3、4）"
  }
 }

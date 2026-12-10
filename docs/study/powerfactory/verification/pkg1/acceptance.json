@@ -1,0 +1,74 @@
+{
+  "PF": "PowerFactory 2024 (24.0.2)",
+  "source_build": "step2/replay_01",
+  "source_preserved": true,
+  "package": 1,
+  "methods": [
+    "IntScenario.Save",
+    "GetOperationValue",
+    "separate Engine reactivation"
+  ],
+  "independent_engine_processes": 2,
+  "project": "\\<user>.IntUser\\TR4_T4.IntPrj",
+  "case": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase",
+  "grid": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet",
+  "python": "3.10.11",
+  "bits": 64,
+  "run_id": "run_20261210_124058_989400",
+  "scenarios": 5,
+  "readback_pairs": 155,
+  "discrepancies": 0,
+  "both_processes_released": true,
+  "verified_csv_byte_identical": true,
+  "sha256_export": "4e1c37039037d36a493a67f17d885c929e8b8c4c484fad4bfcca9daed3eecb5e",
+  "sha256_source_db": "7c7910048d03da96831136c3a1ac8fef337567052bef62383a9153d252bcc92e",
+  "sha256_output_db": "f097471837e30574836d72259c23c8fc50f2f9df83345f8a0af1e02c7bc0adaf",
+  "sha256_handover": {
+    "modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "build/switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249"
+  },
+  "sha256_script": "966f800d3e7699951db622b3d41215f851b9c5b01002cdb68ce192315b75b343",
+  "sha256_common": "5ef1d4dea5d2500b5d346cda3792922ec1f22069d2b5dd6d1d498d5c947c7b05",
+  "sha256_verify": "2ee1ffb473e7874810448886bebd88a2e83a6a9e450efe8e4ca93f8b45bf5ae5",
+  "modes": [
+    {
+      "mode": "T4-M19",
+      "scenario": "T4_T4-M19",
+      "readbacks": 31,
+      "save_rc": 0,
+      "base_restored": true
+    },
+    {
+      "mode": "T4-M21",
+      "scenario": "T4_T4-M21",
+      "readbacks": 31,
+      "save_rc": 0,
+      "base_restored": true
+    },
+    {
+      "mode": "T4-M20",
+      "scenario": "T4_T4-M20",
+      "readbacks": 31,
+      "save_rc": 0,
+      "base_restored": true
+    },
+    {
+      "mode": "T4-M22",
+      "scenario": "T4_T4-M22",
+      "readbacks": 31,
+      "save_rc": 0,
+      "base_restored": true
+    },
+    {
+      "mode": "T4-M23",
+      "scenario": "T4_T4-M23",
+      "readbacks": 31,
+      "save_rc": 0,
+      "base_restored": true
+    }
+  ],
+  "sha256_published_script": "d7b72d1dc85d00c2dfd922bf761bf382ab456331247c48b0fbac5aa7f8f02b43",
+  "published_script_equivalence": "The run hash records the tested entry point. Verified matching Python AST after resolving registered study_time and grid class fields and ignoring the module docstring.",
+  "sha256_verify_raw": "6f6440f3222704068c2c1791e04650059a083f26003a53fa71d16e9981175a51",
+  "published_readback": "The workspace and PF user prefix are replaced by placeholders. All original 155 database values, switch paths within the project and operating inputs are preserved."
+}

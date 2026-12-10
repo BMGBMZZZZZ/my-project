@@ -1,0 +1,19 @@
+{
+  "baseline": "92b469d94dca5c423b2ac101a26552888e208684",
+  "manifest_sha256": "7d6add4a2d9bc8ec4272535333e34f821a7c2dc1dbd451ebba3d1e66b158f7c6",
+  "api_version": "24.0.2",
+  "research_python": "3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]",
+  "architecture": 64,
+  "powermcp": "0.5.1",
+  "powermcp_commit": "96867c11d774aa3b2c8cd0ef939adf6469193f06",
+  "compare_python": "CPython 3.12.10, repository .venv",
+  "lock_sha256": "e65b395b6ea121449ed457594ad34897d064fd4a452691f0b15f81b0cb77438d",
+  "lock_check": "29 package versions matched; pip check succeeded and pf-compare --help exited with 0",
+  "input_files": 30,
+  "original_environment_evidence_sha256": {
+    "compare-environment.json": "326b9363e9121b575b071b54376c972aa5a9d57b6319e719e8999dcec1888dd9",
+    "environment.json": "e10957f0361fc2d27797ef54b3ff20967c88e020bf797d89f2101e4aff2c917b",
+    "engine_readback.json": "d44d51ce68616bf11a351c45e4412205e6f2f45bec67d0b33079bfa1e3e1015d",
+    "mcp-inventory.json": "c07ff48ccb72939340c55d08f63ffbbcb1b849ec45d4b79628fc423692033f98"
+  }
+}

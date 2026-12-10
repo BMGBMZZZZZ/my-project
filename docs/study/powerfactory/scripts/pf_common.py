@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Shared helpers of the TR4 T4 PowerFactory 2024 scripts (pkg0-pkg7).
 
-未在 PowerFactory 中运行过。Every class, attribute, command and option name
-is read from pf_interface.json, where each one is marked 待我核对.
+各研究包的实际运行、前置检查和未测项目见 verification/study_status.json。
+Individual interface names and their verification status are in pf_interface.json.
 
 What the scripts do, and only that: put data in (from the handover
 package), call PowerFactory's own commands, take results out (to CSV with
@@ -21,8 +21,8 @@ import csv
 import json
 import os
 import sys
+from pathlib import Path
 
-NOT_RUN = "未在 PowerFactory 中运行过"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -88,24 +88,29 @@ class Context:
         return stream, w
 
     # ---- objects
-    def find(self, cls_key, ids):
-        """Objects of one class by name (= element ID); every missing name is collected, not raised one by one."""
+    def find(self, cls_key, ids, grid=None):
+        """Find each ID uniquely; a supplied grid also includes inactive elements."""
         cls = self.cls(cls_key)
-        have = {o.loc_name: o for o in self.app.GetCalcRelevantObjects("*." + cls)}
+        objects = (grid.GetContents("*." + cls, 1) if grid is not None
+                   else self.app.GetCalcRelevantObjects("*." + cls))
+        by_name = {}
+        for obj in objects:
+            by_name.setdefault(obj.loc_name, []).append(obj)
         found, missing = {}, []
         for i in ids:
-            if i in have:
-                found[i] = have[i]
+            candidates = by_name.get(i, [])
+            if len(candidates) == 1:
+                found[i] = candidates[0]
             else:
                 missing.append("%s.%s" % (i, cls))
         self._objects.update(found)
         return found, missing
 
-    def require(self, wanted):
+    def require(self, wanted, grid=None):
         """wanted: {class key: [IDs]}. Stops with the full list if any is missing."""
         found, missing = {}, []
         for cls_key, ids in wanted.items():
-            f, m = self.find(cls_key, ids)
+            f, m = self.find(cls_key, ids, grid)
             found.update(f)
             missing += m
         if missing:
@@ -135,7 +140,7 @@ class Context:
 
 
 def parse(pkg):
-    ap = argparse.ArgumentParser(description="%s (%s)" % (pkg, NOT_RUN))
+    ap = argparse.ArgumentParser(description=f"TR4 T4 · PowerFactory 2024 · {pkg}")
     ap.add_argument("--interface", default=os.path.join(HERE, "pf_interface.json"))
     args, _ = ap.parse_known_args()
     return Interface(args.interface)
@@ -150,18 +155,38 @@ def licensed(iface, pkg):
 def connect(iface):
     import importlib
 
+    mode = iface.v("connect.mode")
     pf = importlib.import_module(iface.v("connect.module"))
-    app = pf.GetApplication() if iface.v("connect.mode") == "inside" else pf.GetApplicationExt()
+    if mode == "inside":
+        app = pf.GetApplication()
+    elif mode == "engine":
+        workspace = Path(iface.v("paths").get("workspace") or "")
+        if not workspace.is_absolute() or not workspace.is_dir():
+            raise Stop("Engine 需要现有独立工作库的绝对路径", ["paths.workspace", str(workspace)])
+        workspace = workspace.resolve()
+        app = pf.GetApplicationExt(None, None, f'/general.workspacedirectory "{workspace}"')
+        if app is not None:
+            actual = app.GetWorkspaceDirectory()
+            if not actual or not Path(actual).is_absolute() or Path(actual).resolve() != workspace:
+                raise Stop("PowerFactory 工作库回读不一致", [str(workspace), str(actual)])
+    else:
+        raise Stop("未知的 PowerFactory 连接方式", [mode])
     if app is None:
-        raise Stop("拿不到 PowerFactory 应用对象", [iface.v("connect.mode")])
+        raise Stop("拿不到 PowerFactory 应用对象", [mode])
     project = iface.v("project.name")
     if app.ActivateProject(project) != 0:
         raise Stop("工程不能激活", [project])
+    active = app.GetActiveProject()
+    if active is None or project not in (active.loc_name, active.GetFullName()):
+        raise Stop("活动工程与配置不一致", [project])
     case_name = iface.v("project.study_case")
     cases = [c for c in app.GetProjectFolder(iface.v("folders.study_cases")).GetContents("*." + iface.v("folders.study_case_class"), 1) if c.loc_name == case_name]
-    if not cases:
-        raise Stop("找不到算例", [case_name])
-    cases[0].Activate()
+    if len(cases) != 1:
+        raise Stop("需要唯一匹配的算例", [case_name, str(len(cases))])
+    if app.GetActiveStudyCase() != cases[0]:
+        cases[0].Activate()
+    if app.GetActiveStudyCase() != cases[0]:
+        raise Stop("算例激活或回读失败", [case_name])
     return app
 
 
@@ -185,7 +210,7 @@ def main(pkg, body):
         for item in stop.items:
             print("  " + item)
         return 2
-    print("%s done (%s)" % (pkg, NOT_RUN))
+    print("%s done" % pkg)
     return 0
 
 

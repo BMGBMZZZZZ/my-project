@@ -1,0 +1,185 @@
+{
+  "accepted": true,
+  "run": "step2/diesel_rebuild_20261210_133512_503084/run",
+  "historical_build": "step2/replay_01",
+  "powerfactory": "24.0.2",
+  "repository_build_scripts_sha256": {
+    "branch_plan.py": "72351acde92d63369a3327caf148b26a4404c6262f30c0d1e1054166bd669804",
+    "build_network.py": "093b7c00eb732b039fbdce54d092c347a3055ff5a6b1994bd84a0b38b6ae3d1e",
+    "checklist_eval.py": "25b9182d2cb2894c1e7a5c5cfdd6509e79373898d769a07c909280bc96f81fde",
+    "evaluate_build.py": "b9a7142571238c6331935ad63c8337f4e4b314c6e50ee6b9f447d43eea3a3b78",
+    "load_plan.py": "4d4af7eb1bc1ad582e37ee4b257ab70bc8859784bb5edd318e8b105d62d579f2",
+    "mapping_eval.py": "cc9a1462dd4f47bfcb03db93485c2a23c5ae5a601800518ff092a395e3a7f8e0",
+    "source_plan.py": "3fd124b74e91f9fa81bc6f899552e833932ed4ee3190c22ec7356c39e2370bbd",
+    "topology_eval.py": "76dd864ec478ff1481dd620b9b63152e152d1aa6b100a3c98b1cd264f7fee1ee"
+  },
+  "build_and_reopen": [
+    {
+      "stage": "build",
+      "exitcode": 0,
+      "released": true
+    },
+    {
+      "stage": "readback",
+      "exitcode": 0,
+      "released": true
+    }
+  ],
+  "equipment": {
+    "bus": 24,
+    "line": 10,
+    "transformer": 10,
+    "external_grid": 2,
+    "synchronous_machine": 2,
+    "static_generator": 8,
+    "load": 4,
+    "motor": 2,
+    "shunt": 4,
+    "earthing_transformer": 2,
+    "switch": 31
+  },
+  "checklist": {
+    "通过": 32,
+    "仅资料核对": 1
+  },
+  "topology": {
+    "通过": 286
+  },
+  "parameter_rows": 2184,
+  "source_columns": 188,
+  "direct_native_checks": {
+    "通过": 1038
+  },
+  "unresolved_differences": 0,
+  "unchanged_prior_direct_readbacks": 1034,
+  "unchanged_native_observations": 42,
+  "new_direct_readbacks": [
+    {
+      "kind": "synchronous_machine",
+      "id": "GEN_A",
+      "role": "type",
+      "object": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_A.TypSym",
+      "cls": "TypSym",
+      "semantic": "use_saturated_subtransient",
+      "attribute": "iusesat",
+      "columns": "xdss_pu",
+      "conversion": "启用 TypSym 的饱和次暂态电抗输入，使静态短路采用交接值。",
+      "requested": 1,
+      "actual": 1,
+      "delta": 0,
+      "unit": " ",
+      "description": "次暂态电抗: 使用饱和值",
+      "result": "通过",
+      "error": ""
+    },
+    {
+      "kind": "synchronous_machine",
+      "id": "GEN_A",
+      "role": "type",
+      "object": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_A.TypSym",
+      "cls": "TypSym",
+      "semantic": "saturated_xd_subtransient",
+      "attribute": "xdsss",
+      "columns": "xdss_pu",
+      "conversion": "与 xdss 共用交接列 xdss_pu，按机组自身额定电压及容量基准录入。",
+      "requested": 0.18,
+      "actual": 0.18000000715255737,
+      "delta": 7.152557379708213e-09,
+      "unit": "p.u.",
+      "description": "次暂态电抗: 饱和值 xd''sat",
+      "result": "通过",
+      "error": ""
+    },
+    {
+      "kind": "synchronous_machine",
+      "id": "GEN_B",
+      "role": "type",
+      "object": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_B.TypSym",
+      "cls": "TypSym",
+      "semantic": "use_saturated_subtransient",
+      "attribute": "iusesat",
+      "columns": "xdss_pu",
+      "conversion": "启用 TypSym 的饱和次暂态电抗输入，使静态短路采用交接值。",
+      "requested": 1,
+      "actual": 1,
+      "delta": 0,
+      "unit": " ",
+      "description": "次暂态电抗: 使用饱和值",
+      "result": "通过",
+      "error": ""
+    },
+    {
+      "kind": "synchronous_machine",
+      "id": "GEN_B",
+      "role": "type",
+      "object": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_B.TypSym",
+      "cls": "TypSym",
+      "semantic": "saturated_xd_subtransient",
+      "attribute": "xdsss",
+      "columns": "xdss_pu",
+      "conversion": "与 xdss 共用交接列 xdss_pu，按机组自身额定电压及容量基准录入。",
+      "requested": 0.18,
+      "actual": 0.18000000715255737,
+      "delta": 7.152557379708213e-09,
+      "unit": "p.u.",
+      "description": "次暂态电抗: 饱和值 xd''sat",
+      "result": "通过",
+      "error": ""
+    }
+  ],
+  "amended_source_column_mapping": {
+    "kind": "synchronous_machine",
+    "columns": "xdss_pu",
+    "equipment_count": "2",
+    "covered_count": "2",
+    "native_fields": "TypSym.xdss | TypSym.iusesat | TypSym.xdsss",
+    "units": "p.u. |  ",
+    "status": "通过",
+    "status_counts": "{\"通过\":6}",
+    "conversion": "阻抗采用机组自身额定电压及容量基准。 | 启用 TypSym 的饱和次暂态电抗输入，使静态短路采用交接值。 | 与 xdss 共用交接列 xdss_pu，按机组自身额定电压及容量基准录入。",
+    "source_values": "0.18",
+    "actual": "0.18000000715255737 | 1"
+  },
+  "unchanged_export_sha256": {
+    "checklist.csv": "2b2351be0f64a299bd95d4674814367e7eb7ff410212e590024540627826435c",
+    "topology.csv": "6f6b929fd8d2e9ffa068e76ceda76554d265cad7e50f0fdf453bb8a6cca85fff",
+    "parameter_differences.csv": "12770ccbd423304eded8e7bdba4d1e7e923720219913f69b07bc7734d48bd781"
+  },
+  "new_evidence_sha256": {
+    "interface.json": "2df5d6764ae833e64bc17268d7164968a46b5118af0371944e2f8bd59d813f9d",
+    "readback.json": "26fac8831deb37524c811fc65923585349aea9b5c53f69a14883b226469a7cce",
+    "acceptance.json": "92cf44349b1a1176966553483418bb71af17cd29f7525d3d9d28d995fcd7a0d3",
+    "field_mapping.csv": "fd2b47bca867c56571176a8c9205c747fd6759eb861ce36ef0cb1ce8b1511951",
+    "parameter_readback.csv": "5754cb6d0427723cea50ddf29b2ba4f5b9feee0ec932aff4deedd74553c3fc8b",
+    "build_log.json": "58bc353f031f4525b15f34f547ef940fc14af4f8c2c063d643a21b44c8590a88",
+    "processes.json": "83317d85555ca57e001cbbd6d79edf2d3d4156e0e150bb34ec5d8804c8368aca",
+    "source_hashes.json": "d574357276a19f75b8e5efd54f7db4b4429dea361ebb1977bea381516cc4e6e7"
+  },
+  "input_files_sha256": {
+    "bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+    "earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    "transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4"
+  },
+  "portable_complete_reopened_evidence": {
+    "diesel_empty_database_readback.json.gz": {
+      "compressed_sha256": "7a1afa0b8cb987b94863776f309609e8101c8d568c2e4cc861730b5a11669ffb",
+      "raw_sha256": "26fac8831deb37524c811fc65923585349aea9b5c53f69a14883b226469a7cce"
+    },
+    "diesel_empty_database_field_mapping.csv.gz": {
+      "compressed_sha256": "6c63ad164f8de636325cda04ca90c29205913c5e2d84a4d97d83dc04627a9b60",
+      "raw_sha256": "fd2b47bca867c56571176a8c9205c747fd6759eb861ce36ef0cb1ce8b1511951"
+    },
+    "diesel_empty_database_parameter_readback.csv.gz": {
+      "compressed_sha256": "399b890afa9f05d9fbafd81434f4af60cc8c784347eb3ab90ff2f635b7e4d85f",
+      "raw_sha256": "5754cb6d0427723cea50ddf29b2ba4f5b9feee0ec932aff4deedd74553c3fc8b"
+    }
+  }
+}

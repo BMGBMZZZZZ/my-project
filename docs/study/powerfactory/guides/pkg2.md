@@ -1,84 +1,33 @@
-# pkg2 运行说明：带控制潮流 + 预想事故分析
+# 包 2　带控制潮流与预想事故
 
-> **未在 PowerFactory 中运行过。** 脚本只写未测，所有类名、属性名、命令名、选项值都在 `scripts/pf_interface.json`，标“待我核对”的要你在 PowerFactory 2024 里逐项核对后再运行。
-
-## 做什么
-
-各方式 × 42 张断面：自动调档（两台主变 OLTC）、并联电容器自动投切、离网有功按二次调频分摊；然后用预想事故分析跑 `contingencies.csv` 的 27 个事故（正式 11 + 补充 16），事后自动动作按 `post_actions.csv` 写成同一故障案例里的开关事件。导出各母线电压、支路负载率、控制状态和越限清单（限值取 `limits.csv`）。
-
-## 自带功能与许可
-
-- 脚本：`scripts/pkg2_contingency.py`（文档字符串里写了所用的自带功能）
-- 许可：`scripting_and_automation`、`contingency_analysis`。`pf_interface.json` 的 `licence` 里对应项填 `true` 才会运行；未填或 `false` 时脚本只写出 `pkg2_SKIPPED.txt` 后退出。
-
-## 运行前
-
-- 包 1 的运行方式已建好。
-- `pf_interface.json` 里的 `paths`（交接包、导出目录）、`project`（工程名、算例名）已改成你的值。
+PowerFactory 2024 在包 1 已回读的五个运行方式上计算了 42 个断面。每个组合含一个基态、10 个正式事故和 16 个补充事故。5,670 个最终状态都有有效的原生交流解。电压或负载率越限、开关方式被交接表标为禁止，以及稳态控制器振荡，请分别查看相应记录。[包 2 验收摘要](../verification/pkg2/acceptance.json)
 
 ## 运行
 
-在 PowerFactory 2024 内置的 Python 里运行（`connect.mode = inside`），或外部 Python 以 Engine 模式运行（`connect.mode = engine`，需把 PowerFactory 的 Python 目录加入搜索路径）：
+1. 用包 1 已验收工作库的独立副本激活 TR4 T4 工程、研究算例和运行方式。将交接包、导出目录和独立工作库配置到本机接口文件。运行所需许可为 Scripting and Automation 与 Contingency Analysis。
+2. 使用与 PowerFactory 2024 接口相匹配的 Python 执行 `python pkg2_contingency.py --interface <本机接口文件>`。脚本读入建网表、`modes.csv`、`sections.csv`、`contingencies.csv`、`post_actions.csv` 和 `limits.csv`。数据库副本可容纳独立的原生命令、监视器和场站控制器。
+3. 用仓库虚拟环境执行 `python -m perunit_study pf-compare --exports <导出目录> --out <对照目录>`。本次 `pkg2_cells.csv` 有 6,216 行，含引擎及 PF 两侧都有值的 1,848 行、仅 PF 有值的 4,368 行，重复 PF 主键为 0。多个外网可用状态可以对应同一个物理工况。[项目对照表](../../results/pf_compare/T4/pkg2_cells.csv)
 
-```bash
-python pkg2_contingency.py --interface pf_interface.json
-```
+## 计算与取数
 
-退出码：0 = 完成或因许可跳过；2 = 停止（打印原因和清单）。按对象名找不到元件时，缺的对象写到导出目录的 `pkg2_missing_objects.csv`，什么都不计算。
+使用 `ComLdf` 计算 210 个带控制基态，使用 `ComSimoutage` 标准 AC 法求各断面的最终稳态。每种方式下建立 26 个有名称、有独立编号的 `ComOutage`，由 `EvtSwitch` 描述事件。每个结果行都通过原生 `b:number`、`b:tmphase`、`b:inoconv` 绑定到对应事件。210 次事故批命令均返回 0，5,460 个原生事故行中 5,418 个报告收敛。母线故障、事故后须变更电压参考或唤起柴油机的工况，以及事故子工况未收敛的情况，按交接表录入最终开关、带电岛和电源角色，再运行带控制的 `ComLdf`。最终表有 210 个基态解、3,864 个直接取自事故结果文件的解和 1,596 个显式事后解。[逐格取数来源](../verification/pkg2/method_by_cell.csv)
 
-## 读入的交接包文件
+电容器在并网时按 0.95 到 1 的 PCC 功率因数带调节，在离网时使用本机原生本地电压带 0.95 到 1.05 p.u.。离网储能以所在段 35 kV 母线 1.00 p.u. 为目标，按容量分摊无功，有功由二次控制器按额定有功分摊。主变低压侧目标 1.00 p.u.，死区 ±1.25%，闭合母联时组控同步调档。柴油机作为电压调节机运行，构成独立供电参考时闭锁该岛的主变调压。PF 内置步进法每轮最多变动 1 档，外环迭代上限 100。实际动作读取 `c:nntap` 和 `c:ncapa`。初次直调法有 24 个最终状态未收敛，修正数值控制方式后逐格复核得到有效解。[初轮未收敛工况及原生消息](../verification/pkg2/direct_method_unresolved.csv)
 
-- `modes.csv`
-- `sections.csv`
-- `contingencies.csv`
-- `post_actions.csv`
-- `limits.csv`
-- `build/bus.csv`
-- `build/synchronous_machine.csv`
+## 结果
 
-## 导出（列名见 `pf_interface.json` 的 `exports`）
+| 导出 | 行数 | 说明 |
+|---|---:|---|
+| `pkg2_cases.csv` | 5,670 | 工况、收敛、网损、外网 P/Q |
+| `pkg2_bus.csv` | 136,080 | 每格 24 个母线电压 |
+| `pkg2_branch.csv` | 113,400 | 每格 20 条支路负载率 |
+| `pkg2_controls.csv` | 79,380 | 每格 10 台变压器实际档位、4 组电容实际级数 |
+| `pkg2_violations.csv` | 768 | 场站主母线电压和线路、变压器负载率越限明细 |
 
-- `pkg2_cases.csv`：`section_id`, `mode_id`, `event_id`, `converged`, `loss_mw`, `grid_p_mw`, `grid_q_mvar`
-- `pkg2_bus.csv`：`section_id`, `mode_id`, `event_id`, `bus_id`, `vm_pu`
-- `pkg2_branch.csv`：`section_id`, `mode_id`, `event_id`, `branch_id`, `loading_percent`
-- `pkg2_controls.csv`：`section_id`, `mode_id`, `event_id`, `element_id`, `quantity`, `value`
-- `pkg2_violations.csv`：`section_id`, `mode_id`, `event_id`, `element_id`, `quantity`, `value`, `limit`, `as_reported_by`
+投运状态的电压或热限值重新计算所得越限项逐条一致。210 个无事故基态中，141 个为调度匹配、69 个为未再调度，两类分别采用正常和事故后电压带；所有基态均无电压或热限值越限。768 条越限均为事故后场站主母线过压，对应 152 个物理工况。其中 52 个有引擎采用记录，覆盖 78 条引擎 P 记录。最大值为 2.21544 p.u.，有储能到 Q 上限和无法维持电压的原生警告。同一 S001 岛内保持原调度、负荷、Q 限值及自动控制，按实际事故前电容状态重复得到 2.21544 p.u.；改为 CAP_LOAD_I 单组初始投入则得到 1.00000 p.u.、BESS_C 无功 +4.50346 Mvar。该组原生试验确认静态解对离散设备的初值敏感，事故后的可达性与动态稳定性仍待验证。[多初值及功率平衡](../verification/pkg2/island_initialisation.json) · [过压格清单](../verification/pkg2/overvoltage_cells.csv)
 
-## 与引擎对照（第六部分）
+停电或原生命令没有观测值的设备保留 `NA`。有功、无功从外网流入站内记正。4,368 个有运行 PCC 的工况中，902 格有功倒送，986 格无功倒送，其中 84 格同时从外网取有功。66 格的功率因数幅值低于 0.95。按项目的单侧吸收无功判据，超过 `|P| × tan(acos(0.95)) + 0.01 Mvar` 的格数为 0。逐格表同时保留倒送方向和实际功率因数。[有运行 PCC 的逐格实测](../verification/pkg2/pcc_by_cell.csv)
 
-pkg2_cells：存活矩阵里 1,848 个采用格子（判据表首选方式 × 42 断面）的判定码与各项裕度，并排 PowerFactory 的收敛、场站主母线最低/最高电压、线路/主变最大负载率、越限条数和清单。补充事故只在 PF 侧出现。
+S002、T4-M19 的新能源站 35 kV I 段母线故障后，PF 外网实测为 +6.739239 MW、−12.218557 Mvar，引擎为 +6.734889 MW、+2.213740 Mvar。两边的两台剩余光伏均发 26 MW，两台剩余储能均充电 23 MW。PF 中储能各发 +5.040000 Mvar，引擎各发 +0.358993 Mvar。PF 额外投入 CAP_NEW_II，该组实发 +5.009761 Mvar。将四组电容及所有电源的实测差额加总，解释了 14.371777 Mvar，剩余差额 −0.060519 Mvar 尚未逐支路归因。PF 对三组电容报告振荡、对两台储能报告反复触及无功限值。单参数试验保留了切换方向、电容带宽和松弛设置下的结果。[功率差额分解](../verification/pkg2/reference_reconciliation.json) · [S002 原生调节试验](../verification/pkg2/S002_native_control_trials.json)
 
-```bash
-python -m perunit_study pf-compare --exports <导出目录> --out <对照输出目录>
-```
-
-对照表只列两侧数值和算术差（PF − 引擎），不设容差，不下结论。
-
-## 预期会有的差异
-
-- 电容器“最低电压母线先投”、离网枚举使储能无功最小、并网储能补 PCC 功率因数是本项目的规则，不是 PowerFactory 的控制算法，结果不同只报告差异（功能对照表 2.2）。
-- 光伏按储能充满同比例限功率不复现。
-- 越限清单只按 `limits.csv` 的限值列出，不做通过/不通过判定。
-
-## 本包用到的接口项（待我核对）
-
-公共项（连接、找对象、开关、档位等，`pf_common.py`）见 `README.md`。
-
-| 键 | 值 | 状态 | 说明 |
-| --- | --- | --- | --- |
-| `options.contingency.result_object` | `"p_res"` | 待我核对 |  |
-| `commands.contingency_analysis` | `"ComSimoutage"` | 待我核对 |  |
-| `classes.contingency` | `"ComOutage"` | 待我核对 |  |
-| `classes.event_outage` | `"EvtOutage"` | 待我核对 |  |
-| `classes.event_switch` | `"EvtSwitch"` | 待我核对 |  |
-| `attributes.bus.vm_pu` | `"m:u"` | 待我核对 |  |
-| `attributes.event.target` | `"p_target"` | 待我核对 | 事件作用的对象 |
-| `attributes.event.switch_action` | `"i_switch"` | 待我核对 | 开关事件：1 = 合，0 = 分 |
-| `attributes.command.contingencies` | `"p_cont"` | 待我核对 | 预想事故分析命令的事故集 |
-| `options.contingency.multiple_time_phases` | `{"iopt_Linear": 0}` | 待我核对 |  |
-| `project.contingency_folder` | （分组） | — | |
-| `folders.folder_class` | `"IntFolder"` | 待我核对 |  |
-| `attributes.line.loading_percent` | `"c:loading"` | 待我核对 |  |
-| `attributes.line.loss_mw` | `"c:Ploss"` | 待我核对 | 单位可能为 kW，读后核对 |
-| `attributes.transformer.loading_percent` | `"c:loading"` | 待我核对 |  |
-| `attributes.transformer.loss_mw` | `"c:Ploss"` | 待我核对 | 单位可能为 kW |
+S009、T4-M19 的无事故基态，初轮直调法实测 PCC 功率因数 0.8862，四组电容振荡后均停在 0 档。采用内置步进法后外网实测 +18.026534 MW、+5.925036 Mvar，功率因数 0.9500；引擎在该格投入一组电容，外网无功为 +4.336349 Mvar。PCC 有功反向的诊断工况还显示，固定功率因数的储能站控可能产生容性过补。[PCC 正负潮流与单变量试验](../verification/pkg2/pcc_direction_trials.json)

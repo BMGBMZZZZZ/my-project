@@ -1,0 +1,1006 @@
+{
+  "shunt_initial": {
+    "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_NEW_I.ElmShnt": {
+      "Tctrl": 0.5,
+      "pf_recap_mx": 0,
+      "pf_recap_mn": 0,
+      "pfsetp_mx": 1.0,
+      "pfsetp_mn": 0.949999988079071,
+      "iswitch": 1
+    },
+    "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_LOAD_I.ElmShnt": {
+      "Tctrl": 0.5,
+      "pf_recap_mx": 0,
+      "pf_recap_mn": 0,
+      "pfsetp_mx": 1.0,
+      "pfsetp_mn": 0.949999988079071,
+      "iswitch": 1
+    },
+    "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_NEW_II.ElmShnt": {
+      "Tctrl": 0.5,
+      "pf_recap_mx": 0,
+      "pf_recap_mn": 0,
+      "pfsetp_mx": 1.0,
+      "pfsetp_mn": 0.949999988079071,
+      "iswitch": 1
+    },
+    "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_LOAD_II.ElmShnt": {
+      "Tctrl": 0.5,
+      "pf_recap_mx": 0,
+      "pf_recap_mn": 0,
+      "pfsetp_mx": 1.0,
+      "pfsetp_mn": 0.949999988079071,
+      "iswitch": 1
+    }
+  },
+  "station_initial": {
+    "iQorient": 0,
+    "pf_recap": 0,
+    "pfsetp": 0.949999988079071,
+    "pf_over": 0.949999988079071,
+    "pf_under": 0.949999988079071,
+    "cosphi_char": 0
+  },
+  "ldf_relaxation": 1.0,
+  "trials": [
+    {
+      "iQorient": 0,
+      "variant": "standard",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.4830, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739239253291241,
+      "signed_q": -12.21855656621188,
+      "abs_pf": 0.48296562599764786,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739239253291241,
+          -12.21855656621188
+        ],
+        "BESS_C": [
+          -22.999999999998668,
+          5.040000438690436
+        ],
+        "BESS_D": [
+          -22.999999999998668,
+          5.040000438690436
+        ],
+        "PV_C": [
+          26.000000000000004,
+          1.7763568394002505e-15
+        ],
+        "PV_D": [
+          26.000000000000004,
+          1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "PF_band",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9516, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.73375893801472,
+      "signed_q": -2.174485434696678,
+      "abs_pf": 0.9516133921515146,
+      "sources": {
+        "GRID_35_MINE": [
+          6.73375893801472,
+          -2.174485434696678
+        ],
+        "BESS_C": [
+          -22.99999992992943,
+          1.0822018836620373e-08
+        ],
+        "BESS_D": [
+          -22.99999992992943,
+          1.0822018836620373e-08
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "damped",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739678078422235,
+      "signed_q": 2.9340776865481346,
+      "abs_pf": 0.9168817744176097,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739678078422235,
+          2.9340776865481346
+        ],
+        "BESS_C": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          26.0,
+          -1.7763568394002505e-15
+        ],
+        "PV_D": [
+          26.0,
+          -1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "staggered",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9532, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739825991828061,
+      "signed_q": -2.137280417691384,
+      "abs_pf": 0.953219944158194,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739825991828061,
+          -2.137280417691384
+        ],
+        "BESS_C": [
+          -23.0,
+          5.040000438690187
+        ],
+        "BESS_D": [
+          -23.0,
+          5.040000438690187
+        ],
+        "PV_C": [
+          25.999999999999993,
+          -1.7763568394002505e-15
+        ],
+        "PV_D": [
+          25.999999999999993,
+          -1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "PF_band_damped",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739678078392239,
+      "signed_q": 2.9340776864638802,
+      "abs_pf": 0.9168817744211545,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739678078392239,
+          2.9340776864638802
+        ],
+        "BESS_C": [
+          -23.000000000000004,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.000000000000004,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          26.0,
+          1.7763568394002505e-15
+        ],
+        "PV_D": [
+          26.0,
+          1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "station_only",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.7396719344922165,
+      "signed_q": 2.933928709064473,
+      "abs_pf": 0.9168890585962682,
+      "sources": {
+        "GRID_35_MINE": [
+          6.7396719344922165,
+          2.933928709064473
+        ],
+        "BESS_C": [
+          -23.000000000000004,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.000000000000004,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          25.999999999999993,
+          -1.7763568394002505e-15
+        ],
+        "PV_D": [
+          25.999999999999993,
+          -1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "shunts_only",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4608,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4608,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4608,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.737802541395524,
+      "signed_q": 12.978062713471514,
+      "abs_pf": 0.46077180464872863,
+      "sources": {
+        "GRID_35_MINE": [
+          6.737802541395524,
+          12.978062713471514
+        ],
+        "BESS_C": [
+          -23.0,
+          0.0
+        ],
+        "BESS_D": [
+          -23.0,
+          0.0
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 0,
+      "variant": "lowest_capacity_step",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9532, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739825220088218,
+      "signed_q": -2.1372994176910254,
+      "abs_pf": 0.9532191599041999,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739825220088218,
+          -2.1372994176910254
+        ],
+        "BESS_C": [
+          -22.999999999999996,
+          5.040000438690184
+        ],
+        "BESS_D": [
+          -22.999999999999996,
+          5.040000438690184
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "standard",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.4830, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739238642370561,
+      "signed_q": -12.218571603711723,
+      "abs_pf": 0.48296513668327834,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739238642370561,
+          -12.218571603711723
+        ],
+        "BESS_C": [
+          -22.999999999998664,
+          5.040000438690436
+        ],
+        "BESS_D": [
+          -22.999999999998664,
+          5.040000438690436
+        ],
+        "PV_C": [
+          26.000000000000007,
+          0.0
+        ],
+        "PV_D": [
+          26.000000000000007,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "PF_band",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739671934545716,
+      "signed_q": 2.933928709117976,
+      "abs_pf": 0.9168890585947639,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739671934545716,
+          2.933928709117976
+        ],
+        "BESS_C": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "damped",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739678078478826,
+      "signed_q": 2.934077686560112,
+      "abs_pf": 0.9168817744182399,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739678078478826,
+          2.934077686560112
+        ],
+        "BESS_C": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "staggered",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9532, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739825991965951,
+      "signed_q": -2.1372804176610165,
+      "abs_pf": 0.9532199441612134,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739825991965951,
+          -2.1372804176610165
+        ],
+        "BESS_C": [
+          -23.0,
+          5.040000438690184
+        ],
+        "BESS_D": [
+          -23.0,
+          5.040000438690184
+        ],
+        "PV_C": [
+          26.0,
+          -1.7763568394002505e-15
+        ],
+        "PV_D": [
+          26.0,
+          -1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "PF_band_damped",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9169,PFmin = 0.9500,PFmax = 0.9500)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.7396780783991215,
+      "signed_q": 2.93407768665517,
+      "abs_pf": 0.9168817744117795,
+      "sources": {
+        "GRID_35_MINE": [
+          6.7396780783991215,
+          2.93407768665517
+        ],
+        "BESS_C": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          26.0,
+          -1.7763568394002505e-15
+        ],
+        "PV_D": [
+          26.0,
+          -1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "station_only",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9169, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739671934576169,
+      "signed_q": 2.933928709093733,
+      "abs_pf": 0.916889058596631,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739671934576169,
+          2.933928709093733
+        ],
+        "BESS_C": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "shunts_only",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4608,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4608,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4608,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.737802541395524,
+      "signed_q": 12.978062713471514,
+      "abs_pf": 0.46077180464872863,
+      "sources": {
+        "GRID_35_MINE": [
+          6.737802541395524,
+          12.978062713471514
+        ],
+        "BESS_C": [
+          -23.0,
+          0.0
+        ],
+        "BESS_D": [
+          -23.0,
+          0.0
+        ],
+        "PV_C": [
+          26.0,
+          0.0
+        ],
+        "PV_D": [
+          26.0,
+          0.0
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    },
+    {
+      "iQorient": 1,
+      "variant": "lowest_capacity_step",
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9532,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.9532, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "signed_p": 6.739825220131205,
+      "signed_q": -2.137299417800934,
+      "abs_pf": 0.9532191599002765,
+      "sources": {
+        "GRID_35_MINE": [
+          6.739825220131205,
+          -2.137299417800934
+        ],
+        "BESS_C": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "BESS_D": [
+          -23.0,
+          5.0400004386901855
+        ],
+        "PV_C": [
+          25.999999999999993,
+          -1.7763568394002505e-15
+        ],
+        "PV_D": [
+          25.999999999999993,
+          -1.7763568394002505e-15
+        ]
+      },
+      "shunts": {
+        "CAP_NEW_I": null,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0,
+        "TR_BESS_A": null,
+        "TR_BESS_B": null,
+        "TR_BESS_C": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_A": null,
+        "TR_PV_B": null,
+        "TR_PV_C": 0,
+        "TR_PV_D": 0
+      }
+    }
+  ]
+}

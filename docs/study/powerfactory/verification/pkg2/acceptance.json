@@ -1,0 +1,360 @@
+{
+  "run": "final",
+  "worker_rc": 0,
+  "released": true,
+  "source_preserved": true,
+  "modes": 5,
+  "sections": 42,
+  "formal": 11,
+  "supplementary": 16,
+  "counts": {
+    "cases": 5670,
+    "bus": 136080,
+    "branch": 113400,
+    "controls": 79380,
+    "violations": 768
+  },
+  "na_by_table": {
+    "bus": {
+      "vm_pu": 11718
+    },
+    "branch": {
+      "loading_percent": 7602
+    },
+    "controls": {
+      "value": 4662
+    }
+  },
+  "validated_keys": 5670,
+  "valid": 5670,
+  "failed": 0,
+  "base_valid": 210,
+  "contingency": {
+    "commands": 210,
+    "zero_rc": 210,
+    "all_26_identified": 210,
+    "identified": 5460,
+    "native_converged": 5418
+  },
+  "method_counts": {
+    "ComLdf post-action replay": 1596,
+    "ComLdf base": 210,
+    "ComSimoutage": 3864
+  },
+  "failed_allowed": 0,
+  "failed_adopted": 0,
+  "sha256": {
+    "pkg2_branch.csv": "e67bae6d6f2815911f3ce0c10173e5884b96a2c96ad2f9a18cdb417a85fa3816",
+    "pkg2_bus.csv": "7a0e62fb52e0c0270488a5ebfc37e0318e71f1577c454ec030eddaf96892d013",
+    "pkg2_cases.csv": "7deb297289a06cb8624a3c78e47f62f816e56345ae7373e57943ea4c3ad40e85",
+    "pkg2_controls.csv": "b6b2a94c07d51207418295249d99ef95dc318e68fcddad456992f62d3aca3754",
+    "pkg2_violations.csv": "fa36bc8f6ce90d17265bcd92151ddee8301273eced9a5806a333bbf5dbb82f10"
+  },
+  "scope": "5 modes x 42 sections x (NONE + 10 formal + 16 supplementary)",
+  "sources": [
+    {
+      "run": "run_20261210_130423_015118",
+      "selector": "all sections except S004",
+      "execution_manifest_sha256": "c8978c55b8169eb7d3c10cb78efd6de3573d59f5f7c9de4f29d26c3d816c75db",
+      "code": {
+        "audit_pkg2.py": "2021c6f27a878c2aec3a6ff763bda8a80f2d224a344bca50f886211a3ddc108e",
+        "contingency.py": "701885ccf69bea6e8c7c276a4470ce95214787c257bc2a40eca6ca4cf7b14cb1",
+        "directions.py": "7d3f3e7553be01747f9e0d1eb6113416304a47d4522c7adbbca2d7f6fdd2d4c7",
+        "matrix.py": "e531f70ed305d611e5d38f4ea775d9b1221ca5ab02e87f616774f8835cdadaad",
+        "pkg2_native.py": "3d09415798e35769eaad721167e583155666a94703c11beb77ae9e546a689306",
+        "probe_pkg2.py": "c53a31cda22aecd277d8331e0c0f71e50f6cf67b3de156178aca7de5b312700b",
+        "publish_code.py": "a613d467a510a20ac08f18bf58890f060ac6f12d75681603937998e8f9f6e79b",
+        "reactive.py": "18f624691df33e4d749c1dd3cb769540a0139a9b55127b096e736db25581fe4a",
+        "retry_cases.py": "2ed502d145c7004ef493ebeb6430ce158a3e1703c182cab6af4c87e8feaf5789",
+        "run_pkg2.py": "056b629089dc1f2d63ee4fe43812d4c93368aeea5a07ffbd3cc2b420e96af6cf",
+        "pf_common.py": "5ef1d4dea5d2500b5d346cda3792922ec1f22069d2b5dd6d1d498d5c947c7b05"
+      }
+    },
+    {
+      "run": "run_20261210_131111_262296",
+      "selector": "S004 only",
+      "execution_manifest_sha256": "197f35ae4ee6e6344337275bf2d3e930bd703ada3fd39db135d4cf34379bece8",
+      "code": {
+        "audit_pkg2.py": "2021c6f27a878c2aec3a6ff763bda8a80f2d224a344bca50f886211a3ddc108e",
+        "contingency.py": "701885ccf69bea6e8c7c276a4470ce95214787c257bc2a40eca6ca4cf7b14cb1",
+        "directions.py": "7d3f3e7553be01747f9e0d1eb6113416304a47d4522c7adbbca2d7f6fdd2d4c7",
+        "focus.py": "d6485d9d7bc58814e948314ab6552834c8a0a119fee90dd0146c7b9c4d3041ea",
+        "matrix.py": "e531f70ed305d611e5d38f4ea775d9b1221ca5ab02e87f616774f8835cdadaad",
+        "package_evidence.py": "d8ae8ead901954e6a1b3fc6dce5a5c8260a0179c98f4f51cd1d33d38944eb2ca",
+        "pcc_band.py": "c48ad06e23e5439ddb8a1f58a145ed0fea02347e55f523f7c8c5720cd3bed0d4",
+        "pkg2_native.py": "2697174006236c9c61ca4210d2c0db37bd297d7b30fca536280f6036b0dd2538",
+        "probe_pkg2.py": "c53a31cda22aecd277d8331e0c0f71e50f6cf67b3de156178aca7de5b312700b",
+        "publish_code.py": "7fe8aea38e3e9bb9bb36b4955fbcdfeccf62e9e04ebad473754c26cb1a5f4a69",
+        "reactive.py": "18f624691df33e4d749c1dd3cb769540a0139a9b55127b096e736db25581fe4a",
+        "reference_reconcile.py": "adf082181da65657cca4cd76c40fc5c4109f05e1223bc68b377c1e77d35e6239",
+        "retry_cases.py": "2ed502d145c7004ef493ebeb6430ce158a3e1703c182cab6af4c87e8feaf5789",
+        "run_pkg2.py": "dc185ac3e924efbfb3e4c393ce39799126dd9cfd134cc2b744512d0dc82c1ebe",
+        "pf_common.py": "5ef1d4dea5d2500b5d346cda3792922ec1f22069d2b5dd6d1d498d5c947c7b05"
+      }
+    }
+  ],
+  "scope_of_violations_csv": "Station main-bus voltage and line/transformer loading. Signed PCC comparisons are in pcc_by_cell.csv. Physical non-convergence has no voltage/loading.",
+  "native_steady_state": "AC standard single eventual phase, no finite protection time assigned; all ordered trip actions precede close events. Faulted bus represented by interrupted adjacent branches and explicit breaker operations in ComSimoutage. Named final-state AC replays set the faulted bus out of service, statuses and designated references from post_actions.csv.",
+  "controls": {
+    "ldf": "stepped (itapopt=1), maximum one tap per iteration (imaxtstep=1), outer iteration limit 100; actual tap and shunt steps c:nntap/c:ncapa",
+    "shunt": "Each shunt controls the connected PCC PF between 0.95 and 1 on grid. Off grid, local PF reference voltage band 0.95–1.05 p.u. is the recorded native default used for this study. Local voltage thresholds are separate from the tabulated acceptance criteria.",
+    "bess": "Grid station PF setpoint 0.95, Q range 0..5.04 Mvar per active unit. Off grid, 1.00 p.u. at the 35-kV segment, proportional Q by rated power, explicit frequency controller rated-P shares.",
+    "oltc": "Disjoint LV segments individually regulated. When the LV tie and both main transformers are available, the synchronous group controls LV (iCtrlNode=2). OLTC blocked on generator-formed LV islands.",
+    "diesels": "Dispatched or started sets use PV voltage control at their tabulated setpoint, with one source designated as reference on each independent island.",
+    "project_differences": "No custom lowest-voltage-first shunt program, subset enumeration to minimize BESS Q or simultaneous PV curtailment. The native constant-PF station controller can supply capacitive reactive power when the project asks only for a positive importing-Q limit."
+  },
+  "pcc": {
+    "rule": {
+      "value": 0.95,
+      "allow_reverse_reactive_power": false,
+      "basis": "框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判",
+      "judged": true,
+      "tolerance_mvar": 0.01
+    },
+    "signed_counts": {
+      "all": {
+        "cells": 4368,
+        "export_active": 902,
+        "import_active": 3466,
+        "export_reactive": 986,
+        "import_active_export_reactive": 84,
+        "reverse_active_export_reactive": 902,
+        "excess_absorbed_reactive": 0,
+        "absolute_pf_below_target": 66
+      },
+      "T4-M19": {
+        "cells": 1092,
+        "export_active": 269,
+        "import_active": 823,
+        "export_reactive": 281,
+        "import_active_export_reactive": 12,
+        "reverse_active_export_reactive": 269,
+        "excess_absorbed_reactive": 0,
+        "absolute_pf_below_target": 6
+      },
+      "base": {
+        "cells": 168,
+        "export_active": 0,
+        "import_active": 168,
+        "export_reactive": 2,
+        "import_active_export_reactive": 2,
+        "reverse_active_export_reactive": 0,
+        "excess_absorbed_reactive": 0,
+        "absolute_pf_below_target": 2
+      },
+      "T4-M20": {
+        "cells": 1092,
+        "export_active": 303,
+        "import_active": 789,
+        "export_reactive": 309,
+        "import_active_export_reactive": 6,
+        "reverse_active_export_reactive": 303,
+        "excess_absorbed_reactive": 0,
+        "absolute_pf_below_target": 3
+      },
+      "T4-M22": {
+        "cells": 1092,
+        "export_active": 165,
+        "import_active": 927,
+        "export_reactive": 201,
+        "import_active_export_reactive": 36,
+        "reverse_active_export_reactive": 165,
+        "excess_absorbed_reactive": 0,
+        "absolute_pf_below_target": 30
+      },
+      "T4-M23": {
+        "cells": 1092,
+        "export_active": 165,
+        "import_active": 927,
+        "export_reactive": 195,
+        "import_active_export_reactive": 30,
+        "reverse_active_export_reactive": 165,
+        "excess_absorbed_reactive": 0,
+        "absolute_pf_below_target": 27
+      }
+    },
+    "minimum_active_mw": {
+      "section_id": "S002",
+      "mode_id": "T4-M23",
+      "event_id": "SUP_OUT_LINE_BESS_B",
+      "grid": "GRID_35_NEW",
+      "p_mw": -21.68213118615455,
+      "q_mvar": -7.126572658029086,
+      "absolute_pf": 0.9499999899826266,
+      "positive_q_limit_mvar": 7.126571887291932,
+      "tolerance_mvar": 0.01,
+      "active_export": 1,
+      "reactive_export": 1,
+      "absorbed_q_excess_mvar": 0,
+      "exceeds_absorbed_q_criterion": 0
+    },
+    "largest_absorbed_excess": {
+      "section_id": "S002",
+      "mode_id": "T4-M19",
+      "event_id": "SUP_OUT_LINE_PV_A",
+      "grid": "GRID_35_MINE",
+      "p_mw": 27.236060746870024,
+      "q_mvar": 8.952061306968101,
+      "absolute_pf": 0.9499999891174012,
+      "positive_q_limit_mvar": 8.952060255182134,
+      "tolerance_mvar": 0.01,
+      "active_export": 0,
+      "reactive_export": 0,
+      "absorbed_q_excess_mvar": 1.0517859667658058e-06,
+      "exceeds_absorbed_q_criterion": 0
+    },
+    "S002_BASE": [
+      {
+        "section_id": "S002",
+        "mode_id": "T4-M19",
+        "event_id": "NONE",
+        "grid": "GRID_35_MINE",
+        "p_mw": 1.465384628180542,
+        "q_mvar": 0.4816486917172572,
+        "absolute_pf": 0.9499999891421084,
+        "positive_q_limit_mvar": 0.48164863525638263,
+        "tolerance_mvar": 0.01,
+        "active_export": 0,
+        "reactive_export": 0,
+        "absorbed_q_excess_mvar": 5.646087458677229e-08,
+        "exceeds_absorbed_q_criterion": 0
+      },
+      {
+        "section_id": "S002",
+        "mode_id": "T4-M20",
+        "event_id": "NONE",
+        "grid": "GRID_35_NEW",
+        "p_mw": 1.4670264191805693,
+        "q_mvar": 0.48218832251474425,
+        "absolute_pf": 0.9499999891174253,
+        "positive_q_limit_mvar": 0.4821882658621173,
+        "tolerance_mvar": 0.01,
+        "active_export": 0,
+        "reactive_export": 0,
+        "absorbed_q_excess_mvar": 5.665262692300388e-08,
+        "exceeds_absorbed_q_criterion": 0
+      },
+      {
+        "section_id": "S002",
+        "mode_id": "T4-M22",
+        "event_id": "NONE",
+        "grid": "GRID_35_MINE",
+        "p_mw": 1.464815046652657,
+        "q_mvar": 0.48140263147079015,
+        "absolute_pf": 0.9500113099764029,
+        "positive_q_limit_mvar": 0.48146142286156335,
+        "tolerance_mvar": 0.01,
+        "active_export": 0,
+        "reactive_export": 0,
+        "absorbed_q_excess_mvar": 0,
+        "exceeds_absorbed_q_criterion": 0
+      },
+      {
+        "section_id": "S002",
+        "mode_id": "T4-M23",
+        "event_id": "NONE",
+        "grid": "GRID_35_NEW",
+        "p_mw": 1.4668979693277542,
+        "q_mvar": 0.4820871713967181,
+        "absolute_pf": 0.9500113099860297,
+        "positive_q_limit_mvar": 0.4821460464371844,
+        "tolerance_mvar": 0.01,
+        "active_export": 0,
+        "reactive_export": 0,
+        "absorbed_q_excess_mvar": 0,
+        "exceeds_absorbed_q_criterion": 0
+      }
+    ],
+    "S009_M19_base": {
+      "section_id": "S009",
+      "mode_id": "T4-M19",
+      "event_id": "NONE",
+      "grid": "GRID_35_MINE",
+      "p_mw": 18.02653399027679,
+      "q_mvar": 5.925035890208929,
+      "absolute_pf": 0.9499999891173936,
+      "positive_q_limit_mvar": 5.925035194070489,
+      "tolerance_mvar": 0.01,
+      "active_export": 0,
+      "reactive_export": 0,
+      "absorbed_q_excess_mvar": 6.961384402259796e-07,
+      "exceeds_absorbed_q_criterion": 0
+    }
+  },
+  "initial_direct": {
+    "run": "run_20261210_125511_391400",
+    "valid": 5646,
+    "failed": 24,
+    "failed_allowed": 10,
+    "failed_with_adopted_engine": 9
+  },
+  "native_log_sha256": {
+    "native_cases.jsonl.gz": "59b541e09ec2f898386d88e0b3f64f432c132c8b56b683bb930b37b222e9ff81",
+    "remedial_replay.jsonl.gz": "d8121433a8baaf84536c4a2e2090acef1abdb004bc2d068245589d4eaf27a51b"
+  },
+  "voltage_loading_audit": {
+    "counts": {
+      "formal_cells": 104,
+      "formal_voltage_rows": 496,
+      "adopted_distinct": 52,
+      "adopted_rows": 78,
+      "adopted_engine_P": 78,
+      "allowed": 100,
+      "supplementary_cells": 48,
+      "supplementary_voltage_rows": 272
+    },
+    "threshold_rows_verified": 768,
+    "actual_max": {
+      "section_id": "S001",
+      "mode_id": "T4-M23",
+      "event_id": "BUSFAULT_BUS_NEW_35_I",
+      "event_set": "formal",
+      "topology_allowed": "0",
+      "source_references": "BESS_C",
+      "voltage_observations": 5,
+      "max_bus": "BUS_NEW_35_II",
+      "max_voltage_pu": 2.215444011611943,
+      "reference_verdicts": "NA"
+    },
+    "min_station_voltage": [
+      0.9847887679096123,
+      [
+        "S032",
+        "T4-M23",
+        "BUSFAULT_BUS_LOAD_35_I"
+      ],
+      "BUS_LOAD_10_I"
+    ],
+    "maximum_loading": [
+      111.25790947008521,
+      [
+        "S003",
+        "T4-M23",
+        "BUSFAULT_BUS_LOAD_35_I"
+      ],
+      "TR_MAIN_II"
+    ],
+    "matched_base": 141,
+    "unmatched_base": 69,
+    "overvoltage_lower_than_0_9": 0,
+    "observed_quantities": {
+      "vm_pu": 768
+    }
+  },
+  "comparison": {
+    "rows": 6216,
+    "both": 1848,
+    "engine_only": 0,
+    "pf_only": 4368,
+    "pf_duplicate_keys": 0,
+    "status": "side_by_side"
+  },
+  "publication_status": "executed",
+  "voltage_control_sensitivity": {
+    "evidence": "island_initialisation.json",
+    "native": "island_initialisation_native.json.gz",
+    "solved_diagnostic_trials": 21,
+    "formal_substitution": false,
+    "design_status": "Post-fault reachability and stability require separate evidence; static numerical convergence alone does not establish either."
+  }
+}

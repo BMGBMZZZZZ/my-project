@@ -1,0 +1,514 @@
+{
+  "package": 7,
+  "publication_status": "executed",
+  "method": "ComMot static (iopt_styp=1); during starting view (iopt_view=1), IsShcValid required",
+  "version": "PowerFactory 2024 / 24.0.2",
+  "python": "3.10.11",
+  "run_id": "corrected_20261210_132948_485488",
+  "source_pkg1_unchanged": true,
+  "approved_physical_cases": 16,
+  "computed_valid_cases": 16,
+  "failed_computations": 0,
+  "paired_availability_rows": 28,
+  "engineering_passes_at_0_85pu": 9,
+  "native_simplified_motor_started": 9,
+  "error_free_command_executions": 16,
+  "rc": 0,
+  "seat_released": true,
+  "calculation_before": "ComLdf controlled prestart and independently repeated with frozen controls",
+  "voltage_before": "ElmAsm.c:uprestart at mapped 10 kV bus (p.u.)",
+  "voltage_during": "ElmTerm.m:u1 at verified ComMot start stage (p.u.)",
+  "current_during": "ElmAsm.c:Istart (kA); verified against constant locked-rotor impedance at measured bus voltage",
+  "raw_sha256": "a3e2f276b57746c4d8c247307d2a5ad1168b7e05f20cedf25d394799b4c4da31",
+  "sha256_csv": "acff21f3051104da9e0736c32c7ebca37a6725899cc16d5e33361b561431c570",
+  "sha256_compare": "7bf8b15ae79243bde617746bebc10cfa9e9b0d8e738ba5d974129b695b2dc32d",
+  "input_sha256": {
+    "build/bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+    "build/earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "build/external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "build/static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "build/switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "build/synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    "build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "limits.csv": "fd55237ae411c8b190f615163b79e72c36345000c5f9271252c417114bf1c7cc",
+    "modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "motor_start_states.csv": "d6ff350b74685a92e8ab39281531e4633c59197446139ed90bc89ac405a28f89",
+    "post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "sections.csv": "fddfc5109e974d44e370ddad5e769a55df95e7e2980c68a90f3c69cbc76ccb23"
+  },
+  "raw_code_sha256": {
+    "run_pkg7.py": "e41b4ce2334ef092b81a4dd014d840cae465ab3237af09fc77e23f9396107306",
+    "pkg7_native.py": "fedd3689d37860b591f98ec75d1774492c29eab0934c52d6f8cb1e56388d1d28",
+    "pkg7_controlled.py": "cbea938b2a087303170e069d5694ba62fe5cf7e3291823350d9c150810a4b28a",
+    "pf_common.py": "5795bc70be95fb96f94d51f3049b9f0ab46f81d87f197d9b59400973b707a36e",
+    "motor_start_controlled.py": "05763d910df619d2eb57c76d5dc3e073deeae6f6c33a8d2ddabff587454bdb68",
+    "motor_start_interface.py": "5c0ef60ebc3061fdac445023fd5e47612466a19a099dc5f5cc9451e72655ff4a",
+    "motor_start_native.py": "7a8a62010e34dd6237b18c0144c94ddcdf3e9ac2d87706ad1059caba2e168605",
+    "motor_start_native_interface.json": "0a50c4bf110daaeda7e486af3322fc494cdb710ec6e9775f4e2363ce147b52c9",
+    "controlled_contingencies.py": "10b7b113ec1b31e890f7db74fcf62c488e93c1fff73a00204c6cc579eef421d3",
+    "controlled_interface.py": "1282d178bc97dca3f0cf581d9a23e23b5ccceaffbeffce1ca33e3c7e64e23f22",
+    "controlled_matrix.py": "fedd15322b41271744df4f1f9e12619f45b98a1cb72a178a2e4ce5f21f8668fc",
+    "controlled_reactive.py": "22e39f802aefa54f3507418be821df8f9eec69bc7b7f6e793528a42e4e1f014b",
+    "controlled_state.py": "2e16b314c3a1cb0abb723e97d2bfe9da60ca6b14d190e1b3553c295023ef2f77",
+    "controlled_native_interface.json": "74380c5335cb2dc379f450be95219a81dcaa75ee5b1e49b60ef6b3e05cda072c"
+  },
+  "published_bodies_equivalent": "Python AST equal after restoring registered native attributes. Probe-only routine is omitted.",
+  "published_code_sha256": {
+    "pkg7_motor_start.py": "27b66d7323d1497956f834642a6ec62355c15fad624c9e0055d98f3c7f1b82f4",
+    "motor_start_controlled.py": "05763d910df619d2eb57c76d5dc3e073deeae6f6c33a8d2ddabff587454bdb68",
+    "motor_start_interface.py": "5c0ef60ebc3061fdac445023fd5e47612466a19a099dc5f5cc9451e72655ff4a",
+    "motor_start_native.py": "7a8a62010e34dd6237b18c0144c94ddcdf3e9ac2d87706ad1059caba2e168605",
+    "motor_start_native_interface.json": "0a50c4bf110daaeda7e486af3322fc494cdb710ec6e9775f4e2363ce147b52c9"
+  },
+  "diagnostic_sha256": "a963913b6541672f194277c791181e73468806436bd7785b6953f92ab91fb309",
+  "case_readings_sha256": "f3ad7a8f62047874d71006dc40315f2068518d394407edb5c510e4dd94a4785c",
+  "cases": [
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M19",
+      "availability": [
+        "BOTH",
+        "MINE_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M19",
+      "availability": [
+        "BOTH",
+        "MINE_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "availability": [
+        "BOTH",
+        "MINE_ONLY",
+        "NEW_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "availability": [
+        "BOTH",
+        "MINE_ONLY",
+        "NEW_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S004-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "availability": [
+        "NONE"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S004-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "availability": [
+        "NONE"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S036-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "availability": [
+        "NONE"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S036-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "availability": [
+        "NONE"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S039-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "availability": [
+        "NONE"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S039-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "availability": [
+        "NONE"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M20",
+      "availability": [
+        "BOTH",
+        "NEW_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M20",
+      "availability": [
+        "BOTH",
+        "NEW_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M22",
+      "availability": [
+        "BOTH",
+        "MINE_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M22",
+      "availability": [
+        "BOTH",
+        "MINE_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M23",
+      "availability": [
+        "BOTH",
+        "NEW_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M23",
+      "availability": [
+        "BOTH",
+        "NEW_ONLY"
+      ],
+      "pre_ldf_rc": 0,
+      "frozen_ldf_rc": 0,
+      "com_mot_rc": 0,
+      "valid_complete": true,
+      "static_report": true,
+      "restored": true,
+      "frozen_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "frozen_caps": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "pfc": 0.20000000298023224,
+      "initial_rx": 0.1,
+      "starting_rx": 0.20412414523193154
+    }
+  ],
+  "corrected_machine_xdsss_pu": {
+    "GEN_A": 0.18000000715255737,
+    "GEN_B": 0.18000000715255737
+  },
+  "source_db_sha256": "f1775c327af5846093d8cc0f0168ba2a850cba867198221f79b60d4a5dc0aff2",
+  "old_model_run_id": "run_20261210_132221_927743",
+  "old_model_csv_sha256": "acff21f3051104da9e0736c32c7ebca37a6725899cc16d5e33361b561431c570",
+  "corrected_csv_byte_identical": true,
+  "corrected_compare_byte_identical": true,
+  "max_raw_change_after_model_correction": {
+    "vm_before_pu": 0.0,
+    "vm_during_pu": 0.0,
+    "i_start_ka": 0.0
+  }
+}

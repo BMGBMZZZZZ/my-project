@@ -1,0 +1,116 @@
+{
+  "basis_C": 20.0,
+  "lines": {
+    "LINE_BESS_A": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_BESS_A.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_BESS_B": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_BESS_B.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_BESS_C": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_BESS_C.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_BESS_D": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_BESS_D.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_PV_A": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_PV_A.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_PV_B": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_PV_B.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_PV_C": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_PV_C.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_PV_D": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_PV_D.TypLne",
+      "r_ohm_km": 0.06922619789838791,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_STATION_I": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_STATION_I.TypLne",
+      "r_ohm_km": 0.04389449954032898,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    },
+    "LINE_STATION_II": {
+      "line_type": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_LINE_STATION_II.TypLne",
+      "r_ohm_km": 0.04389449954032898,
+      "operating_C": 50.0,
+      "end_C_before": 250.0,
+      "end_C_during": 20.0,
+      "restored_end_C": 250.0
+    }
+  },
+  "factor_observations": {
+    "0/BUS_BESS_A_HV": 1.100000023841858,
+    "0/BUS_BESS_B_HV": 1.100000023841858,
+    "0/BUS_BESS_C_HV": 1.100000023841858,
+    "0/BUS_BESS_D_HV": 1.100000023841858,
+    "0/BUS_LOAD_10_I": 1.100000023841858,
+    "0/BUS_LOAD_10_II": 1.100000023841858,
+    "0/BUS_LOAD_35_I": 1.100000023841858,
+    "0/BUS_LOAD_35_II": 1.100000023841858,
+    "0/BUS_NEW_35_I": 1.100000023841858,
+    "0/BUS_NEW_35_II": 1.100000023841858,
+    "0/BUS_PV_A_HV": 1.100000023841858,
+    "0/BUS_PV_B_HV": 1.100000023841858,
+    "0/BUS_PV_C_HV": 1.100000023841858,
+    "0/BUS_PV_D_HV": 1.100000023841858,
+    "1/BUS_BESS_A_HV": 1.0,
+    "1/BUS_BESS_B_HV": 1.0,
+    "1/BUS_BESS_C_HV": 1.0,
+    "1/BUS_BESS_D_HV": 1.0,
+    "1/BUS_LOAD_10_I": 1.0,
+    "1/BUS_LOAD_10_II": 1.0,
+    "1/BUS_LOAD_35_I": 1.0,
+    "1/BUS_LOAD_35_II": 1.0,
+    "1/BUS_NEW_35_I": 1.0,
+    "1/BUS_NEW_35_II": 1.0,
+    "1/BUS_PV_A_HV": 1.0,
+    "1/BUS_PV_B_HV": 1.0,
+    "1/BUS_PV_C_HV": 1.0,
+    "1/BUS_PV_D_HV": 1.0
+  },
+  "restored": true
+}

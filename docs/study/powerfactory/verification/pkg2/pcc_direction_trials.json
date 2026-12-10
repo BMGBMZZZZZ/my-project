@@ -1,0 +1,1263 @@
+{
+  "S009": [
+    {
+      "label": "fixed_q0",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.026780492992742,
+      "q": 9.422054916259022,
+      "pf": 0.8862463308636653,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9836320370841469
+    },
+    {
+      "label": "fixed_q1",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02708408289094,
+      "q": 8.425203921993555,
+      "pf": 0.9059410198691571,
+      "q_bess": {
+        "BESS_A": 1.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9836320370841466
+    },
+    {
+      "label": "station0",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.026534065336723,
+      "q": 5.925035914879934,
+      "pf": 0.9499999891173937,
+      "q_bess": {
+        "BESS_A": 0.8686183166122814,
+        "BESS_B": 0.8686183166122814,
+        "BESS_C": 0.8686183166122814,
+        "BESS_D": 0.8686183166122814
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811349925
+    },
+    {
+      "label": "station1",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.026534065336723,
+      "q": 5.925035914879934,
+      "pf": 0.9499999891173937,
+      "q_bess": {
+        "BESS_A": 0.8686183166122814,
+        "BESS_B": 0.8686183166122814,
+        "BESS_C": 0.8686183166122814,
+        "BESS_D": 0.8686183166122814
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811349925
+    },
+    {
+      "label": "station1_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 1,
+      "pf_recap": 1,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.04512921915866,
+      "q": -5.9311478470926575,
+      "pf": 0.9499999891173937,
+      "q_bess": {
+        "BESS_A": 3.8787011038632686,
+        "BESS_B": 3.8787011038632686,
+        "BESS_C": 3.8787011038632686,
+        "BESS_D": 3.8787011038632686
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811349636
+    },
+    {
+      "label": "station0_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 1,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.04512921915866,
+      "q": -5.9311478470926575,
+      "pf": 0.9499999891173937,
+      "q_bess": {
+        "BESS_A": 3.8787011038632686,
+        "BESS_B": 3.8787011038632686,
+        "BESS_C": 3.8787011038632686,
+        "BESS_D": 3.8787011038632686
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811349636
+    },
+    {
+      "label": "shunts_only",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n       'CAP_NEW_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_I.ElmTr2:\n       'TR_MAIN_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9836 p.u., vmin = 0.9875 p.u.)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9836 p.u., vmin = 0.9875 p.u.)\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02681680318287,
+      "q": 9.422717607436008,
+      "pf": 0.8862333390648304,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9836310423659687
+    },
+    {
+      "label": "one_shunt",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02276194414935,
+      "q": 4.335502012247243,
+      "pf": 0.9722642678089053,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0095991506992228
+    },
+    {
+      "label": "joint0",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n       'CAP_NEW_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8862,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_I.ElmTr2:\n       'TR_MAIN_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'TR_MAIN_I' 低压侧: 电压低于下限 ( v = 0.9836 p.u., vmin = 0.9875 p.u.)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\TR_MAIN_II.ElmTr2:\n       'TR_MAIN_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'TR_MAIN_II' 低压侧: 电压低于下限 ( v = 0.9836 p.u., vmin = 0.9875 p.u.)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.8862, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.026816803189885,
+      "q": 9.422717607409844,
+      "pf": 0.8862333390654323,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9836310423659685
+    },
+    {
+      "label": "joint1",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8594,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8594,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n       'CAP_NEW_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8594,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8594,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.8594, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.022205361375768,
+      "q": -10.722315084925171,
+      "pf": 0.8594016002143018,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 1,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9988390385389369
+    },
+    {
+      "label": "joint0_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 1,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8656,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8656,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8656,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.8656,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.8656, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.058251588168137,
+      "q": -10.445160091457565,
+      "pf": 0.8656261107201247,
+      "q_bess": {
+        "BESS_A": 5.0400004386901855,
+        "BESS_B": 5.0400004386901855,
+        "BESS_C": 5.0400004386901855,
+        "BESS_D": 5.0400004386901855
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0096829369836569
+    },
+    {
+      "label": "joint1_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 1,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9500,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9500,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9500,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.9500,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.045126948229793,
+      "q": -5.931147100396336,
+      "pf": 0.9499999891217352,
+      "q_bess": {
+        "BESS_A": 3.8786879029611505,
+        "BESS_B": 3.8786879029611505,
+        "BESS_C": 3.8786879029611505,
+        "BESS_D": 3.8786879029611505
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0096432286451635
+    },
+    {
+      "label": "joint0_step",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint1_step",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint0_damped",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint1_damped",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint0_spread",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint1_spread",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint0_deadband",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    },
+    {
+      "label": "joint1_deadband",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": 18.02653399027679,
+      "q": 5.925035890208929,
+      "pf": 0.9499999891173936,
+      "q_bess": {
+        "BESS_A": 0.8686180992709953,
+        "BESS_B": 0.8686180992709953,
+        "BESS_C": 0.8686180992709953,
+        "BESS_D": 0.8686180992709953
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124824366301
+    }
+  ],
+  "S009_diagnostic_plus32MW": [
+    {
+      "label": "fixed_q0",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.889848358250012,
+      "q": 10.264512390657504,
+      "pf": 0.804228647308649,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9836310555312248
+    },
+    {
+      "label": "fixed_q1",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.88968254200903,
+      "q": 9.266268720290304,
+      "pf": 0.8318711199781473,
+      "q_bess": {
+        "BESS_A": 1.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9836310555312244
+    },
+    {
+      "label": "station0",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967619130532,
+      "q": -4.560481852095245,
+      "pf": 0.9499999891173933,
+      "q_bess": {
+        "BESS_A": 3.7378316495382555,
+        "BESS_B": 3.7378316495382555,
+        "BESS_C": 3.737831649538256,
+        "BESS_D": 3.737831649538256
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811848914
+    },
+    {
+      "label": "station1",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967619130532,
+      "q": -4.560481852095245,
+      "pf": 0.9499999891173933,
+      "q_bess": {
+        "BESS_A": 3.7378316495382555,
+        "BESS_B": 3.7378316495382555,
+        "BESS_C": 3.737831649538256,
+        "BESS_D": 3.737831649538256
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811848914
+    },
+    {
+      "label": "station1_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 1,
+      "pf_recap": 1,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.889197862167135,
+      "q": 4.565159107343744,
+      "pf": 0.9499999891173934,
+      "q_bess": {
+        "BESS_A": 1.421195214627292,
+        "BESS_B": 1.421195214627292,
+        "BESS_C": 1.421195214627292,
+        "BESS_D": 1.421195214627292
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811849134
+    },
+    {
+      "label": "station0_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 1,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.889197862167135,
+      "q": 4.565159107343744,
+      "pf": 0.9499999891173934,
+      "q_bess": {
+        "BESS_A": 1.421195214627292,
+        "BESS_B": 1.421195214627292,
+        "BESS_C": 1.421195214627292,
+        "BESS_D": 1.421195214627292
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0097124811849134
+    },
+    {
+      "label": "shunts_only",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n       'CAP_NEW_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.894809706344466,
+      "q": -9.89271061144772,
+      "pf": 0.814624111156171,
+      "q_bess": {
+        "BESS_A": 4.440892098500626e-16,
+        "BESS_B": 4.440892098500626e-16,
+        "BESS_C": 4.440892098500626e-16,
+        "BESS_D": 4.440892098500626e-16
+      },
+      "shunts": {
+        "CAP_NEW_I": 1,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9988390385883861
+    },
+    {
+      "label": "one_shunt",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9370,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.893890109687506,
+      "q": 5.1781122750005855,
+      "pf": 0.9370389265821302,
+      "q_bess": {
+        "BESS_A": 0.0,
+        "BESS_B": 0.0,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0095991527846027
+    },
+    {
+      "label": "joint0",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8212,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8212,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8212,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8212,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.8212, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.861204888693443,
+      "q": -9.631702772674688,
+      "pf": 0.8212071105373,
+      "q_bess": {
+        "BESS_A": 5.040000438690185,
+        "BESS_B": 5.040000438690185,
+        "BESS_C": 5.040000438690185,
+        "BESS_D": 5.040000438690185
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0096258083688636
+    },
+    {
+      "label": "joint1",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874970474120863,
+      "q": -4.560482790485207,
+      "pf": 0.9499999891173951,
+      "q_bess": {
+        "BESS_A": 3.7378153993880368,
+        "BESS_B": 3.7378153993880368,
+        "BESS_C": 3.7378153993880368,
+        "BESS_D": 3.7378153993880368
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.0096243737811372
+    },
+    {
+      "label": "joint0_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 1,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n       'CAP_NEW_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8146,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.8146, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.89480970633038,
+      "q": -9.892710611505445,
+      "pf": 0.8146241111542943,
+      "q_bess": {
+        "BESS_A": 4.440892098500626e-16,
+        "BESS_B": 4.440892098500626e-16,
+        "BESS_C": 4.440892098500626e-16,
+        "BESS_D": 4.440892098500626e-16
+      },
+      "shunts": {
+        "CAP_NEW_I": 1,
+        "CAP_LOAD_I": 1,
+        "CAP_NEW_II": 1,
+        "CAP_LOAD_II": 1
+      },
+      "taps": {
+        "TR_MAIN_I": 0,
+        "TR_MAIN_II": 0
+      },
+      "voltage": 0.9988390385883857
+    },
+    {
+      "label": "joint1_flip_pf",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 1,
+      "msgs": [
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8052,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8052,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n       'CAP_NEW_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8052,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.8052,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.8052, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.891214409559119,
+      "q": 10.231388345027408,
+      "pf": 0.8051732793802284,
+      "q_bess": {
+        "BESS_A": -8.881784197001252e-16,
+        "BESS_B": -8.881784197001252e-16,
+        "BESS_C": 0.0,
+        "BESS_D": 0.0
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712481223828
+    },
+    {
+      "label": "joint0_step",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint1_step",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint0_damped",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint1_damped",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint0_spread",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint1_spread",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint0_deadband",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 1,
+      "iQorient": 0,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    },
+    {
+      "label": "joint1_deadband",
+      "rc": 0,
+      "valid": true,
+      "initial_iQorient": 0,
+      "iQorient": 1,
+      "pf_recap": 0,
+      "msgs": [],
+      "dq_sensor": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm\\GRID_35_MINE_single.StaCubic",
+      "p": -13.874967695602027,
+      "q": -4.560481877230206,
+      "pf": 0.9499999891173935,
+      "q_bess": {
+        "BESS_A": 3.737831428602895,
+        "BESS_B": 3.737831428602895,
+        "BESS_C": 3.737831428602895,
+        "BESS_D": 3.737831428602895
+      },
+      "shunts": {
+        "CAP_NEW_I": 0,
+        "CAP_LOAD_I": 0,
+        "CAP_NEW_II": 0,
+        "CAP_LOAD_II": 0
+      },
+      "taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "voltage": 1.009712482486878
+    }
+  ]
+}

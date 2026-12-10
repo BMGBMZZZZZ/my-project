@@ -1,0 +1,793 @@
+{
+  "physical_cases": 16,
+  "cases": [
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M19",
+      "before_pu": 1.0112878988068061,
+      "during_pu": 0.9302429798624374,
+      "after_pu": 1.0049069694615005,
+      "current_ka": 1.0796221156571095,
+      "motor_report_during_pu": 0.9296357206041523,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.581457671711346,
+      "locked_rotor_check_delta_pu": -2.074632785564745e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9302429798624374,
+        "BUS_LOAD_10_II": 0.9802408491906477
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": 1.3851364499828378e-11
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M19",
+      "before_pu": 1.0112878988081977,
+      "during_pu": 0.930242979861157,
+      "after_pu": 1.0049069694600146,
+      "current_ka": 1.0796221156556238,
+      "motor_report_during_pu": 0.929635720602872,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.5814576717036655,
+      "locked_rotor_check_delta_pu": -2.0746327678011767e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9802408491921322,
+        "BUS_LOAD_10_II": 0.930242979861157
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -4.440892098500626e-15
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "before_pu": 1.0102509417536591,
+      "during_pu": 0.46391964238440103,
+      "after_pu": 0.9959171837418636,
+      "current_ka": 0.5384162166749193,
+      "motor_report_during_pu": 0.0,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 0,
+      "current_over_nameplate": 2.783517750842804,
+      "locked_rotor_check_delta_pu": -1.0346360213020489e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.46391964238440103,
+        "BUS_LOAD_10_II": 0.5155092989291196
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3636731470306502,
+          "pu": 0.11209767334797148,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.370637441685448,
+          "pu": 0.11242795641959384,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3706374416854246,
+          "pu": 0.11242795641959272,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3706374416854246,
+          "pu": 0.11242795641959272,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [
+        "警告 - TR4_T4\\BESS_A.ElmGenstat:\n     'BESS_A' : 超出无功功率最大值 ( Q = 5.07 Mvar > Qmax = 5.04 Mvar )\n     -----------------------------------------------------------------"
+      ],
+      "before_delta_pu": -0.0001039546711030237
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "before_pu": 1.010250941753699,
+      "during_pu": 0.46391964238426925,
+      "after_pu": 0.9959171837418636,
+      "current_ka": 0.5384162166747665,
+      "motor_report_during_pu": 0.0,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 0,
+      "current_over_nameplate": 2.7835177508420137,
+      "locked_rotor_check_delta_pu": -1.0346360168611568e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.5155092989289904,
+        "BUS_LOAD_10_II": 0.46391964238426925
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3636731470274337,
+          "pu": 0.11209767334781894,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.370637441684465,
+          "pu": 0.11242795641954721,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.370637441684441,
+          "pu": 0.11242795641954607,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.370637441684441,
+          "pu": 0.11242795641954607,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [
+        "警告 - TR4_T4\\BESS_A.ElmGenstat:\n     'BESS_A' : 超出无功功率最大值 ( Q = 5.07 Mvar > Qmax = 5.04 Mvar )\n     -----------------------------------------------------------------"
+      ],
+      "before_delta_pu": -0.00010395467101265154
+    },
+    {
+      "state": "S004-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "before_pu": 1.0000010410759586,
+      "during_pu": 0.9057336193488765,
+      "after_pu": 1.0000006792308167,
+      "current_ka": 1.0511770231126154,
+      "motor_report_during_pu": 0.8655453838243653,
+      "cos_start": 0.20000000000005433,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.434401514096074,
+      "locked_rotor_check_delta_pu": -2.0199718431257452e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9057336193488765,
+        "BUS_LOAD_10_II": 0.9195057478115518
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 1.3674754650575263,
+          "pu": 0.06485279836002479,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 1.3628267579231825,
+          "pu": 0.06463233249126002,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 1.3628267579231712,
+          "pu": 0.06463233249125949,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 1.3628267579231712,
+          "pu": 0.06463233249125949,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [],
+      "before_delta_pu": -1.4256178280103171e-06
+    },
+    {
+      "state": "S004-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "before_pu": 1.011097810946279,
+      "during_pu": 0.8257476017493223,
+      "after_pu": 1.0010481417532204,
+      "current_ka": 0.9583467890628108,
+      "motor_report_during_pu": 0.7925632596964503,
+      "cos_start": 0.20000000000005433,
+      "native_motor_started": 0,
+      "current_over_nameplate": 4.954485426337271,
+      "locked_rotor_check_delta_pu": -1.8415866254173352e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9150852055786695,
+        "BUS_LOAD_10_II": 0.8257476017493223
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.922485435493228,
+          "pu": 0.04374905690581092,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.9186543012228625,
+          "pu": 0.04356736459419366,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.9186543012228573,
+          "pu": 0.04356736459419341,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.9186543012228573,
+          "pu": 0.04356736459419341,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0,
+          "pu": 0.0,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [],
+      "before_delta_pu": 6.79080704002466e-06
+    },
+    {
+      "state": "S036-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "before_pu": 1.010251344845188,
+      "during_pu": 0.4639197691836045,
+      "after_pu": 0.9959268519608114,
+      "current_ka": 0.5384163638356368,
+      "motor_report_during_pu": 0.0,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 0,
+      "current_over_nameplate": 2.783518511637997,
+      "locked_rotor_check_delta_pu": -1.0346363010782511e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.4639197691836045,
+        "BUS_LOAD_10_II": 0.5155094401408589
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3048741101738797,
+          "pu": 0.10930911722504653,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.311645283189613,
+          "pu": 0.10963024146417995,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3116452831895913,
+          "pu": 0.1096302414641789,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3116452831895913,
+          "pu": 0.1096302414641789,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109742,
+          "pu": 0.0030927334193990514,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109742,
+          "pu": 0.0030927334193990514,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109686,
+          "pu": 0.0030927334193990214,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109686,
+          "pu": 0.0030927334193990214,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [
+        "警告 - TR4_T4\\BESS_A.ElmGenstat:\n     'BESS_A' : 超出无功功率最大值 ( Q = 5.07 Mvar > Qmax = 5.04 Mvar )\n     -----------------------------------------------------------------"
+      ],
+      "before_delta_pu": -0.00010352065072316563
+    },
+    {
+      "state": "S036-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "before_pu": 1.0102513448451869,
+      "during_pu": 0.46391976918361044,
+      "after_pu": 0.9959268519608114,
+      "current_ka": 0.5384163638356436,
+      "motor_report_during_pu": 0.0,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 0,
+      "current_over_nameplate": 2.783518511638032,
+      "locked_rotor_check_delta_pu": -1.0346363099600353e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.5155094401408645,
+        "BUS_LOAD_10_II": 0.46391976918361044
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3048741101735497,
+          "pu": 0.1093091172250309,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3116452831891867,
+          "pu": 0.10963024146415973,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.311645283189165,
+          "pu": 0.10963024146415869,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.311645283189165,
+          "pu": 0.10963024146415869,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109825,
+          "pu": 0.0030927334193990965,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109825,
+          "pu": 0.0030927334193990965,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109771,
+          "pu": 0.003092733419399067,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05713889511109771,
+          "pu": 0.003092733419399067,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [
+        "警告 - TR4_T4\\BESS_A.ElmGenstat:\n     'BESS_A' : 超出无功功率最大值 ( Q = 5.07 Mvar > Qmax = 5.04 Mvar )\n     -----------------------------------------------------------------"
+      ],
+      "before_delta_pu": -0.0001035206506563302
+    },
+    {
+      "state": "S039-MS-MOTOR_I",
+      "mode": "T4-M21",
+      "before_pu": 1.010251326995107,
+      "during_pu": 0.4639197645569446,
+      "after_pu": 0.9959262713503971,
+      "current_ka": 0.5384163584660244,
+      "motor_report_during_pu": 0.0,
+      "cos_start": 0.20000000000005433,
+      "native_motor_started": 0,
+      "current_over_nameplate": 2.783518483878039,
+      "locked_rotor_check_delta_pu": -1.0346362877555748e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.4639197645569446,
+        "BUS_LOAD_10_II": 0.515509435031752
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.308446045944865,
+          "pu": 0.10947851699581385,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3152288121889657,
+          "pu": 0.10980019104612915,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.315228812188944,
+          "pu": 0.10980019104612812,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.315228812188944,
+          "pu": 0.10980019104612812,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0536561837285543,
+          "pu": 0.0029042261361908288,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.0536561837285543,
+          "pu": 0.0029042261361908288,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05365618372855379,
+          "pu": 0.002904226136190801,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05365618372855379,
+          "pu": 0.002904226136190801,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [
+        "警告 - TR4_T4\\BESS_A.ElmGenstat:\n     'BESS_A' : 超出无功功率最大值 ( Q = 5.07 Mvar > Qmax = 5.04 Mvar )\n     -----------------------------------------------------------------"
+      ],
+      "before_delta_pu": -0.00010354726950079218
+    },
+    {
+      "state": "S039-MS-MOTOR_II",
+      "mode": "T4-M21",
+      "before_pu": 1.010251326995082,
+      "during_pu": 0.4639197645570253,
+      "after_pu": 0.9959262713503971,
+      "current_ka": 0.538416358466118,
+      "motor_report_during_pu": 0.0,
+      "cos_start": 0.20000000000005433,
+      "native_motor_started": 0,
+      "current_over_nameplate": 2.783518483878523,
+      "locked_rotor_check_delta_pu": -1.0346362877555748e-07,
+      "target_meets_motor_voltage": false,
+      "threshold_pu": 0.85,
+      "check_all_10kv": false,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.5155094350318311,
+        "BUS_LOAD_10_II": 0.4639197645570253
+      },
+      "converter_current": {
+        "BESS_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3084460459473126,
+          "pu": 0.10947851699592993,
+          "limit": 1.5
+        },
+        "BESS_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.3152288121900004,
+          "pu": 0.10980019104617822,
+          "limit": 1.5
+        },
+        "BESS_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.31522881218998,
+          "pu": 0.10980019104617725,
+          "limit": 1.5
+        },
+        "BESS_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 2.31522881218998,
+          "pu": 0.10980019104617725,
+          "limit": 1.5
+        },
+        "PV_A": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05365618372856626,
+          "pu": 0.002904226136191476,
+          "limit": 1.2
+        },
+        "PV_B": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05365618372856626,
+          "pu": 0.002904226136191476,
+          "limit": 1.2
+        },
+        "PV_C": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05365618372856578,
+          "pu": 0.00290422613619145,
+          "limit": 1.2
+        },
+        "PV_D": {
+          "raw_field": "m:Ikss:bus1",
+          "current_ka": 0.05365618372856578,
+          "pu": 0.00290422613619145,
+          "limit": 1.2
+        }
+      },
+      "native_warnings": [
+        "警告 - TR4_T4\\BESS_A.ElmGenstat:\n     'BESS_A' : 超出无功功率最大值 ( Q = 5.07 Mvar > Qmax = 5.04 Mvar )\n     -----------------------------------------------------------------"
+      ],
+      "before_delta_pu": -0.00010354726955319471
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M20",
+      "before_pu": 1.0102630338798595,
+      "during_pu": 0.9285312481404233,
+      "after_pu": 1.0037066054268098,
+      "current_ka": 1.0776355127338266,
+      "motor_report_during_pu": 0.9278893366886998,
+      "cos_start": 0.20000000000005475,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.571187281761014,
+      "locked_rotor_check_delta_pu": -2.070815261490111e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9285312481404233,
+        "BUS_LOAD_10_II": 0.9784642948146427
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -9.15368737308686e-05
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M20",
+      "before_pu": 1.0102630338798595,
+      "during_pu": 0.9285312481404234,
+      "after_pu": 1.0037066054268098,
+      "current_ka": 1.0776355127338264,
+      "motor_report_during_pu": 0.9278893366886998,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.571187281761013,
+      "locked_rotor_check_delta_pu": -2.0708152792536794e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9784642948146427,
+        "BUS_LOAD_10_II": 0.9285312481404234
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -9.15368737308686e-05
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M22",
+      "before_pu": 1.0081158827450376,
+      "during_pu": 0.9555030684107934,
+      "after_pu": 1.0049069694607575,
+      "current_ka": 1.108938488723741,
+      "motor_report_during_pu": 0.9527651640354241,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.733018197367965,
+      "locked_rotor_check_delta_pu": -2.130967953206664e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9555030684107934,
+        "BUS_LOAD_10_II": 0.9555030684114529
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -3.552713678800501e-15
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M22",
+      "before_pu": 1.0081158827450376,
+      "during_pu": 0.9555030684107934,
+      "after_pu": 1.0049069694607575,
+      "current_ka": 1.1089384887237412,
+      "motor_report_during_pu": 0.9527651640354241,
+      "cos_start": 0.20000000000005433,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.733018197367967,
+      "locked_rotor_check_delta_pu": -2.1309679354430955e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9555030684114529,
+        "BUS_LOAD_10_II": 0.9555030684107934
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -3.552713678800501e-15
+    },
+    {
+      "state": "S001-MS-MOTOR_I",
+      "mode": "T4-M23",
+      "before_pu": 1.0070883448172274,
+      "during_pu": 0.953763961294114,
+      "after_pu": 1.00370660542681,
+      "current_ka": 1.1069201144437852,
+      "motor_report_during_pu": 0.9509530941911296,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.722583555055746,
+      "locked_rotor_check_delta_pu": -2.1270893846292438e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.953763961294114,
+        "BUS_LOAD_10_II": 0.9537639612947663
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -9.185179418658151e-05
+    },
+    {
+      "state": "S001-MS-MOTOR_II",
+      "mode": "T4-M23",
+      "before_pu": 1.0070883448172274,
+      "during_pu": 0.9537639612941146,
+      "after_pu": 1.00370660542681,
+      "current_ka": 1.106920114443786,
+      "motor_report_during_pu": 0.9509530941911302,
+      "cos_start": 0.20000000000005452,
+      "native_motor_started": 1,
+      "current_over_nameplate": 5.722583555055749,
+      "locked_rotor_check_delta_pu": -2.1270893846292438e-07,
+      "target_meets_motor_voltage": true,
+      "threshold_pu": 0.85,
+      "check_all_10kv": true,
+      "stage_bus_channel": "m:u1",
+      "observed_10kv": {
+        "BUS_LOAD_10_I": 0.9537639612947671,
+        "BUS_LOAD_10_II": 0.9537639612941146
+      },
+      "converter_current": {},
+      "native_warnings": [],
+      "before_delta_pu": -9.185179418658151e-05
+    }
+  ]
+}

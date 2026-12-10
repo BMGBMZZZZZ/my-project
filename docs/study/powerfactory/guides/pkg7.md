@@ -1,65 +1,31 @@
-# pkg7 运行说明：电动机起动
+# 包 7 电动机静态起动
 
-> **未在 PowerFactory 中运行过。** 脚本只写未测，所有类名、属性名、命令名、选项值都在 `scripts/pf_interface.json`，标“待我核对”的要你在 PowerFactory 2024 里逐项核对后再运行。
+PowerFactory 2024（24.0.2）在包 1 工作库的独立副本中完成 16 项物理计算。8 个起动前状态包含两台 10 kV 电动机。在 M19、M20、M22、M23 各计算两项，在 M21 计算八项。M21 的主动离网方式也可用于外网可用的 S001。按外网可用性展开得到 28 项，引擎与 PF 全部匹配。[验收记录](../verification/pkg7/acceptance.json) · [28 项逐行对照](../../results/pf_compare/T4/pkg7_motor.csv)
 
-## 做什么
+## 准备和运行
 
-`motor_start_states.csv` 的 8 个起动前状态 × 该状态外网条件允许的覆盖方式，无事故：静态电动机起动，起动倍数、起动功率因数取 `build/motor.csv`；导出电动机所在母线起动前、起动中的电压和起动电流。
+使用与安装匹配的 64 位 Python。本次采用 CPython 3.10.11。配置中 `licence.scripting_and_automation`、`licence.motor_starting` 两项应均为 `true`。从包 1 通过验收的工作库另建副本，填写本机接口配置中的 `paths.workspace`、`paths.handover`、`paths.exports`，确认工程 `TR4_T4`、算例 `TR4_T4_base` 处于基础状态。Engine 需要配置匹配版本的 PF Python 模块与安装目录 DLL。下列命令从仓库根目录运行。
 
-## 自带功能与许可
-
-- 脚本：`scripts/pkg7_motor_start.py`（文档字符串里写了所用的自带功能）
-- 许可：`scripting_and_automation`、`motor_starting`。`pf_interface.json` 的 `licence` 里对应项填 `true` 才会运行；未填或 `false` 时脚本只写出 `pkg7_SKIPPED.txt` 后退出。
-
-## 运行前
-
-- 包 1 的运行方式已建好。
-- `pf_interface.json` 里的 `paths`（交接包、导出目录）、`project`（工程名、算例名）已改成你的值。
-
-## 运行
-
-在 PowerFactory 2024 内置的 Python 里运行（`connect.mode = inside`），或外部 Python 以 Engine 模式运行（`connect.mode = engine`，需把 PowerFactory 的 Python 目录加入搜索路径）：
-
-```bash
-python pkg7_motor_start.py --interface pf_interface.json
+```powershell
+& $pfPython -B .\docs\study\powerfactory\scripts\pkg7_motor_start.py --interface $localInterface
+& .\.venv\Scripts\python.exe -B -m perunit_study pf-compare --exports $exports --out $compareOutput
 ```
 
-退出码：0 = 完成或因许可跳过；2 = 停止（打印原因和清单）。按对象名找不到元件时，缺的对象写到导出目录的 `pkg7_missing_objects.csv`，什么都不计算。
+输入取自 `motor_start_states.csv`、`modes.csv`、`build/*.csv` 和包 2 受控网络使用的拓扑及无事故动作表。每项计算使目标电机断开，按独立断面给定调用包 2 的受控潮流。将两台主变分接位置、各组电容级数以及机组的 P/Q 或参考电压固定后，重新计算起动前潮流，并核对冻结状态。接入时使用表内电机起动后的有功和额定功率因数。[受控潮流入口](../scripts/controlled_state.py) · [起动计算入口](../scripts/pkg7_motor_start.py)
 
-## 读入的交接包文件
+两台电机分别使用经核验的 `TypAsmo`，额定电压 10 kV、容量约 3.3503 MVA、堵转电流 6 p.u.、起动功率因数 0.2。完全法的起动 R/X 临时设为 0.204124，完成后恢复类型短路 R/X=0.1。每项计算结束均还原临时属性并退出场景。PowerFactory 静态电动机起动会使用活动算例的潮流和短路计算命令。[参数回读](../verification/step2/parameter_readback.csv) · [本次冻结和恢复证据](../verification/pkg7/acceptance.json)
 
-- `motor_start_states.csv`
-- `modes.csv`
-- `build/motor.csv`
-- `build/load.csv`
-- `build/synchronous_machine.csv`
+## 取数与判定
 
-## 导出（列名见 `pf_interface.json` 的 `exports`）
+`ComMot.iopt_styp=1` 选择静态仿真，`iopt_view=1` 显示接通瞬间的完全法结果。`pMotor` 指向目标 `ElmAsm`，`GetMotorTerminal` 与电机间隔母线一致。每项均检查受控及冻结潮流的返回码和有效性，再检查 `ComMot.Execute()`、`IsShcValid()`、本次原生静态标识与错误记录。结果由原生命令分别提供起动前、接通瞬间和起动后阶段。静态仿真读数反映接通瞬间，起动时间与加速过程需动态证据。[逐项测量](../verification/pkg7/case_measurements.json)
 
-- `pkg7_motor.csv`：`state_id`, `mode_id`, `motor_id`, `bus_id`, `vm_before_pu`, `vm_during_pu`, `i_start_ka`
+| 导出列 | 测量定义 |
+| --- | --- |
+| `state_id, mode_id, motor_id, bus_id` | 起动前状态、运行方式、电动机及其 10 kV 母线 |
+| `vm_before_pu` | `ElmAsm.c:uprestart`，原生起动前端子电压，并以独立冻结潮流的端子电压核对 |
+| `vm_during_pu` | `ElmTerm.m:u1`，有效接通瞬间目标母线的正序电压幅值（p.u.） |
+| `i_start_ka` | `ElmAsm.c:Istart`，原生起动电流（kA）。小写 `c:istart` 为额定电流基准的 p.u. |
 
-## 与引擎对照（第六部分）
+两段 10 kV 母线均达到 0.85 p.u. 的工况为 9/16，7 项低电压均在 M21。六个全变流器供电工况的原生电机报告 `c:ustart` 为 0，`c:started` 为 0。实际母线正序电压约 0.46392 p.u.，与堵转电流及额定阻抗关系一致。最大起动瞬间差为 −0.476996 p.u.。在同一 PF 控制点采用恒阻抗锁转负荷、理想参考母线重算，起动电压为 0.891836 p.u.。该对比单列于诊断证据。模型差异和六条 BESS_A 无功越上限告警均随实测保留。[原始导出](../../results/pf_exports/T4/pkg7_motor.csv) · [同控制点的独立复核](../verification/pkg7/matched_impedance_diagnostic.json)
 
-pkg7_motor：并排 `results/e4/T4/motor_start.csv` 的起动前、起动中电压。
-
-```bash
-python -m perunit_study pf-compare --exports <导出目录> --out <对照输出目录>
-```
-
-对照表只列两侧数值和算术差（PF − 引擎），不设容差，不下结论。
-
-## 预期会有的差异
-
-- 引擎起动时冻结档位、电容器（框架 6.5）；PowerFactory 静态起动的控制处理待我核对。
-
-## 本包用到的接口项（待我核对）
-
-公共项（连接、找对象、开关、档位等，`pf_common.py`）见 `README.md`。
-
-| 键 | 值 | 状态 | 说明 |
-| --- | --- | --- | --- |
-| `options.motor_starting.motor_attr` | `"p_mot"` | 待我核对 | 要起动的电动机 |
-| `commands.motor_starting` | `"ComMot"` | 待我核对 | Motor Starting Functions 的命令，类名把握低 |
-| `commands.load_flow` | `"ComLdf"` | 待我核对 |  |
-| `attributes.bus.vm_pu` | `"m:u"` | 待我核对 |  |
-| `attributes.motor.i_start_ka` | `"m:I:bus1"` | 待我核对 | 起动电流 |
+最终基库中 GEN_A、GEN_B 的 `TypSym.xdsss` 均由独立进程回读为 0.18000000715 p.u.。使用此库的副本重算全部 16 个工况，三列实测的修正前后最大变化均为 0，16 行导出和 28 行对照分别逐字节一致。按未舍入数据，最低值出现在 M21、S001-MS-MOTOR_II，为 0.463919642384269 p.u.。按六位小数，M21 的 S001、S036、S039 每个断面的两台电动机均显示 0.463920 p.u.。[最终工作库与文件校验](../verification/pkg7/acceptance.json)

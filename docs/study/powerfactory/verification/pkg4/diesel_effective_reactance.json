@@ -1,0 +1,1283 @@
+{
+  "scope": "10-kV single-diesel island and verified correction of both generator types",
+  "unchanged_main_model_before_correction": {
+    "mode": "T4-M21",
+    "event": "OUT_TR_MAIN_II",
+    "bus": "BUS_LOAD_10_II",
+    "variants": [
+      {
+        "case": "max",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "as-built",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 11.659446658995273,
+          "ip_ka": 29.79929404745446,
+          "i3i0_ka": "NA"
+        },
+        "readback": [],
+        "terminal": {
+          "m:R": {
+            "value": 0.024115126171172528,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.5441618443810338,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.5446959263574678,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 11.659446658995273,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 29.79929404745446,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 22.565166796909836,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.04431609165578798,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.100000023841858,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 10.385005511723016,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 26.646992431919923,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 10.385005511723016,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          },
+          "MOTOR_I": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          },
+          "MOTOR_II": {
+            "m:Ikss:bus1": {
+              "value": 1.276638876807434,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "max",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "without_auto_unit_detection",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 11.659446658995273,
+          "ip_ka": 29.79929404745446,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "i_autopsu",
+            "requested": 0,
+            "actual": 0
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.024115126171172528,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.5441618443810338,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.5446959263574678,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 11.659446658995273,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 29.79929404745446,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 22.565166796909836,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.04431609165578798,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.100000023841858,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 10.385005511723016,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 26.646992431919923,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 10.385005511723016,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          },
+          "MOTOR_I": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          },
+          "MOTOR_II": {
+            "m:Ikss:bus1": {
+              "value": 1.276638876807434,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "max",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "xdss_saturated_value_to_handover_with_flag",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 12.688090374811013,
+          "ip_ka": 32.43802130224237,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "iusesat",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "xdsss",
+            "requested": 0.18,
+            "actual": 0.18000000715255737
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.023755422343745496,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.49997252622738597,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.5005365591771733,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 12.688090374811013,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 32.43802130224237,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 21.046669639995788,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.047513455435232464,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.100000023841858,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 11.413384123503645,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 29.285719686731998,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 11.413384123503645,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          },
+          "MOTOR_I": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          },
+          "MOTOR_II": {
+            "m:Ikss:bus1": {
+              "value": 1.2766388767976493,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "max",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "use_unsaturated_entry",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 11.659446658995273,
+          "ip_ka": 29.79929404745446,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "iusesat",
+            "requested": 0,
+            "actual": 0
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.024115126171172528,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.5441618443810338,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.5446959263574678,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 11.659446658995273,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 29.79929404745446,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 22.565166796909836,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.04431609165578798,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.100000023841858,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 10.385005511723016,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 26.646992431919923,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 10.385005511723016,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          },
+          "MOTOR_I": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          },
+          "MOTOR_II": {
+            "m:Ikss:bus1": {
+              "value": 1.276638876807434,
+              "unit": "kA",
+              "description": "故障贡献: 初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "max",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "only_diesel_at_faulted_voltage_island",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 10.385005511756253,
+          "ip_ka": 26.646992431938042,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.022916666227392222,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.6111111209731508,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.6115406574938732,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 10.385005511756253,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 26.646992431938042,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 26.666667608165955,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.03749999867601667,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.100000023841858,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 10.385005511730075,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 26.646992431938042,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 10.385005511730075,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "min",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "as-built",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 8.830786819360515,
+          "ip_ka": 22.659006707032177,
+          "i3i0_ka": "NA"
+        },
+        "readback": [],
+        "terminal": {
+          "m:R": {
+            "value": 0.024499999497755512,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.6533333430652373,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.6537925566540117,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 8.830786819360515,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 26.666667610547922,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.03749999867266703,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.0,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "min",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "without_auto_unit_detection",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 8.830786819360515,
+          "ip_ka": 22.659006707032177,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "i_autopsu",
+            "requested": 0,
+            "actual": 0
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.024499999497755512,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.6533333430652373,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.6537925566540117,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 8.830786819360515,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 26.666667610547922,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.03749999867266703,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.0,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "min",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "xdss_saturated_value_to_handover_with_flag",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 9.810369487208625,
+          "ip_ka": 25.172527947542005,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "iusesat",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "xdsss",
+            "requested": 0.18,
+            "actual": 0.18000000715255737
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.024499999488834457,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.5880000233618515,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.5885102186440698,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 9.810369487208625,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 25.172527947542005,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 24.00000145427858,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.04166666414187762,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.0,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 9.810369487182184,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 25.172527947542005,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 9.810369487182184,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "min",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "use_unsaturated_entry",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 8.830786819360515,
+          "ip_ka": 22.659006707032177,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "iusesat",
+            "requested": 0,
+            "actual": 0
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.024499999497755512,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.6533333430652373,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.6537925566540117,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 8.830786819360515,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 26.666667610547922,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.03749999867266703,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.0,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          }
+        }
+      },
+      {
+        "case": "min",
+        "generator_set": "GEN_A GEN_B",
+        "variant": "only_diesel_at_faulted_voltage_island",
+        "gate": {
+          "rc": 0,
+          "valid": true,
+          "warnings": [],
+          "errors": []
+        },
+        "results_ka": {
+          "ik_ka": 8.830786819360515,
+          "ip_ka": 22.659006707032177,
+          "i3i0_ka": "NA"
+        },
+        "readback": [
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          },
+          {
+            "attr": "outserv",
+            "requested": 1,
+            "actual": 1
+          }
+        ],
+        "terminal": {
+          "m:R": {
+            "value": 0.024499999497755512,
+            "unit": "Ohm",
+            "description": "短路阻抗, 实部"
+          },
+          "m:X": {
+            "value": 0.6533333430652373,
+            "unit": "Ohm",
+            "description": "短路阻抗, 虚部"
+          },
+          "m:Z": {
+            "value": 0.6537925566540117,
+            "unit": "Ohm",
+            "description": "短路阻抗, 数值(或模值)"
+          },
+          "m:Ikss": {
+            "value": 8.830786819360515,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:XtoR": {
+            "value": 26.666667610547922,
+            "unit": "",
+            "description": "X/R比(最大值)"
+          },
+          "m:RtoX": {
+            "value": 0.03749999867266703,
+            "unit": "",
+            "description": "R/X 比 (峰值)"
+          },
+          "m:cfac": {
+            "value": 1.0,
+            "unit": "",
+            "description": "电压因数"
+          }
+        },
+        "GEN_B": {
+          "m:Ikss:bus1": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          },
+          "m:ip:bus1": {
+            "value": 22.659006707032177,
+            "unit": "kA",
+            "description": "短路电流峰值"
+          },
+          "m:Ikss:bus1:A": {
+            "value": 8.830786819336714,
+            "unit": "kA",
+            "description": "初始短路电流"
+          }
+        },
+        "other_sources": {
+          "GEN_A": {
+            "m:Ikss:bus1": {
+              "value": 0.0,
+              "unit": "kA",
+              "description": "初始短路电流"
+            }
+          }
+        }
+      }
+    ],
+    "machine": {
+      "sgn": {
+        "value": 33.75,
+        "unit": "MVA",
+        "description": "Rated apparent power"
+      },
+      "ugn": {
+        "value": 10.5,
+        "unit": "kV",
+        "description": "Rated voltage"
+      },
+      "cosn": {
+        "value": 0.800000011920929,
+        "unit": "",
+        "description": "Rated power factor"
+      },
+      "rstr": {
+        "value": 0.007499999832361937,
+        "unit": "p.u.",
+        "description": "定子参数: rstr"
+      },
+      "xdss": {
+        "value": 0.18000000715255737,
+        "unit": "p.u.",
+        "description": "次暂态电抗: xd''"
+      },
+      "xdsss": {
+        "value": 0.20000000298023224,
+        "unit": "p.u.",
+        "description": "次暂态电抗: 饱和值 xd''sat"
+      },
+      "iusesat": {
+        "value": 0,
+        "unit": "",
+        "description": "次暂态电抗: 使用饱和值"
+      },
+      "xds": {
+        "value": 0.25,
+        "unit": "p.u.",
+        "description": "Transient reactances: xd'"
+      },
+      "x2sy": {
+        "value": 0.18000000715255737,
+        "unit": "p.u.",
+        "description": "负序数据: 电抗 x2"
+      },
+      "satur": {
+        "value": 0,
+        "unit": "",
+        "description": "对单一馈电短路: 设备类型IEC909/IEC60909"
+      },
+      "isat": {
+        "value": 0,
+        "unit": "",
+        "description": "主磁通量饱和:&0&无饱和:&1&二次的 (SG10/SG12):&3&指数的 (SG10/SG12):&2&表格式输入"
+      },
+      "xqss": {
+        "value": 0.20000000298023224,
+        "unit": "p.u.",
+        "description": "次暂态电抗: xq''"
+      },
+      "r2sy": {
+        "value": 0.0,
+        "unit": "p.u.",
+        "description": "负序数据: 电阻 r2"
+      }
+    },
+    "generator": {
+      "ngnum": {
+        "value": 1,
+        "unit": "",
+        "description": "的数量: parallel Machines"
+      },
+      "pgini": {
+        "value": 0.0,
+        "unit": "MW",
+        "description": "调度: 有功功率"
+      },
+      "qgini": {
+        "value": 0.0,
+        "unit": "Mvar",
+        "description": "调度: 无功功率"
+      },
+      "ip_ctrl": {
+        "value": 0,
+        "unit": "",
+        "description": "参考电机"
+      },
+      "av_mode": {
+        "value": "constq",
+        "unit": "",
+        "description": "Local Controller"
+      },
+      "usetp": {
+        "value": 1.0,
+        "unit": "p.u.",
+        "description": "调度: 电压"
+      }
+    },
+    "command": {
+      "i_autopsu": {
+        "value": 1,
+        "unit": "",
+        "description": "发电厂机组检测: 自动"
+      },
+      "maxlenpsu": {
+        "value": 0.10000000149011612,
+        "unit": "km",
+        "description": "发电厂机组检测: 最大线路搜索距离"
+      },
+      "iopt_cdef": {
+        "value": 0,
+        "unit": "",
+        "description": "电压因数c"
+      },
+      "cfac": {
+        "value": 1.100000023841858,
+        "unit": "",
+        "description": "电压因数c: 等效电压源因数"
+      },
+      "cfac_def": {
+        "value": 0,
+        "unit": "",
+        "description": "用户自定义c因数"
+      },
+      "cfac_use": {
+        "value": 0,
+        "unit": "",
+        "description": "使用:全局:本地"
+      },
+      "cfac_min": {
+        "value": 0.949999988079071,
+        "unit": "",
+        "description": "等效电压源因子"
+      },
+      "cfacMax": {
+        "value": 1.100000023841858,
+        "unit": "",
+        "description": "最大短路电流计算"
+      },
+      "cfacMin": {
+        "value": 1.100000023841858,
+        "unit": "",
+        "description": "最小短路电流计算"
+      },
+      "iopt_mde": {
+        "value": 0,
+        "unit": "",
+        "description": "方法"
+      },
+      "iopt_cur": {
+        "value": 0,
+        "unit": "",
+        "description": "计算"
+      }
+    }
+  },
+  "persistent_correction": {
+    "fields": {
+      "GEN_A": {
+        "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_A.TypSym",
+        "basis": "own rated voltage and MVA",
+        "handover_xdss_pu": 0.18,
+        "prior": {
+          "iusesat": 0,
+          "xdsss": 0.20000000298023224,
+          "xdss": 0.18000000715255737
+        },
+        "actual": {
+          "iusesat": 1,
+          "xdsss": 0.18000000715255737,
+          "xdss": 0.18000000715255737
+        }
+      },
+      "GEN_B": {
+        "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_B.TypSym",
+        "basis": "own rated voltage and MVA",
+        "handover_xdss_pu": 0.18,
+        "prior": {
+          "iusesat": 0,
+          "xdsss": 0.20000000298023224,
+          "xdss": 0.18000000715255737
+        },
+        "actual": {
+          "iusesat": 1,
+          "xdsss": 0.18000000715255737,
+          "xdss": 0.18000000715255737
+        }
+      }
+    },
+    "commit_rc": null
+  },
+  "new_engine_readback": {
+    "GEN_A": {
+      "object": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_A.TypSym",
+      "values": {
+        "xdss": 0.18000000715255737,
+        "xdsss": 0.18000000715255737,
+        "iusesat": 1
+      }
+    },
+    "GEN_B": {
+      "object": "\\<user>.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_B.TypSym",
+      "values": {
+        "xdss": 0.18000000715255737,
+        "xdsss": 0.18000000715255737,
+        "iusesat": 1
+      }
+    }
+  },
+  "verified_mode_count": 5,
+  "verified_switch_records": 155,
+  "original_pkg1_unchanged": true,
+  "reference_engine": "pandapower 3.5.6, shortcircuit/ppc_conversion.py:186, standalone generator KG",
+  "illustrative_minimum_current_kA": {
+    "corrected_pf": 9.810369487208625,
+    "reference": 10.3758039,
+    "reference_kg_calculated": 0.9455045556128588,
+    "source_impedance_basis_ohm": 3.2666666666666666
+  }
+}

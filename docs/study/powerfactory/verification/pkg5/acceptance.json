@@ -1,0 +1,15 @@
+{
+  "publication_status": "awaiting_protection",
+  "scope": "TR4_T4 基础工作库和重新导入的工程归档",
+  "source_archive_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "source_inventory": "../pkg1/project_archive.json",
+  "relays": 0,
+  "relay_types": 0,
+  "overcurrent_functions": 0,
+  "tripping_times_read": 0,
+  "setting_groups_evaluated": 0,
+  "coordination_status": "未评估",
+  "native_faults_run_for_protection": 0,
+  "settings_calculated_or_written": false,
+  "next_input": "用户配置并提供有装置、安装侧、CT/VT与有效定值组的 T4 工作副本。"
+}

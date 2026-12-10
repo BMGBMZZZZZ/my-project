@@ -1,0 +1,251 @@
+{
+  "package": "pkg4",
+  "publication_status": "executed",
+  "powerfactory": "24.0.2",
+  "worker_return_code": 0,
+  "source_database_hashes_preserved": true,
+  "seat_released": true,
+  "source_package": "pkg1",
+  "source_mode_count": 5,
+  "run_id": "pkg4_run_20261210_132839_819616",
+  "replay_inputs_sha256": {
+    "build/bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+    "build/earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "build/external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "build/static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "build/switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "build/synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    "build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "build_checklist.csv": "560b4c4cc00176e9d1dc32ae16f5700fab88367037dd49d4036073b1f3459bf7",
+    "contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "hourly/element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "limits.csv": "fd55237ae411c8b190f615163b79e72c36345000c5f9271252c417114bf1c7cc",
+    "modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "motor_start_states.csv": "d6ff350b74685a92e8ab39281531e4633c59197446139ed90bc89ac405a28f89",
+    "post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "reference/adopted_margins.csv": "be449472b05193cb7b8eea2c490e3f34ee6f444844abaf3371f9fd9820a28630",
+    "reference/branch.csv": "f41f8014f7db1a078b73474e68a7c4b12e39fef94330d3dc365aba795fb7cade",
+    "reference/bus.csv": "02575baea67573736ede192ff40739ca2e14095d9e1d6102d6a644e6887404ab",
+    "reference/cells.csv": "b0d7f8057c937eed1565dd84fa9a139105029b8c89d16657ed71edde8cb3f5cb",
+    "reference/load.csv": "7cff42827a4fb42d6b04e3f5213624801f65177fa821e8991bba96efb78e7c62",
+    "reference/sc_max.csv": "ea57fce64be6360185efb96ba22fe764b393046f5be0b45b93888e49634b4e20",
+    "reference/sc_min.csv": "8fcd47a98bff47ed11d91602791cde7814b1a3df2c64b85b27cecc0f7a62ba4b",
+    "reference/shunt.csv": "2b8a1879b83249cc34cd0bc2fe255ec6e8f2299aa4442b4ffd819ed328e01401",
+    "reference/source.csv": "a0a3e30faed2ba308d356e7227b5e7e9489dc4685fd2f73d20e722707bd7e8e0",
+    "reference/state.csv": "d576567dde3222514c82eb2b923eb4ee2d638acda6ac859e323844f63c871311",
+    "sc_generator_choices.csv": "e51f63f38b855208057edab8bc4f95f21e7b1536ef1e7bb4ff32ed50213066d1",
+    "sections.csv": "fddfc5109e974d44e370ddad5e769a55df95e7e2980c68a90f3c69cbc76ccb23"
+  },
+  "code_sha256": {
+    "run_pkg34.py": "31dbc52196eea3e60da84f5155345d1ea4b7e3037da02315117c53eade65ed1c",
+    "pkg3_qds.py": "f556291b41d64b64a99f12ff8fcd88e625bb9f73de1508b0a224b3fc1aaeb00f",
+    "pkg4_short_circuit.py": "1d0a24539b1fdfde1961cb64c981171b6739e5f8baf504e681989f27745877f1",
+    "pf_common.py": "5795bc70be95fb96f94d51f3049b9f0ab46f81d87f197d9b59400973b707a36e",
+    "pkg0_model_check.py": "2c0153ed328cd218ffe57f3cd1842e62b0e1c5083cb9e2e6893bae26d9d74a0b",
+    "pkg34_native_interface.json": "46725a07f5f96140b2f7f30e0bbc4c68cb0b5c2ad1f05ee78bd51428e6eeab3b",
+    "controlled_contingencies.py": "10b7b113ec1b31e890f7db74fcf62c488e93c1fff73a00204c6cc579eef421d3",
+    "controlled_interface.py": "1282d178bc97dca3f0cf581d9a23e23b5ccceaffbeffce1ca33e3c7e64e23f22",
+    "controlled_matrix.py": "fedd15322b41271744df4f1f9e12619f45b98a1cb72a178a2e4ce5f21f8668fc",
+    "controlled_reactive.py": "22e39f802aefa54f3507418be821df8f9eec69bc7b7f6e793528a42e4e1f014b",
+    "controlled_state.py": "2e16b314c3a1cb0abb723e97d2bfe9da60ca6b14d190e1b3553c295023ef2f77",
+    "controlled_native_interface.json": "74380c5335cb2dc379f450be95219a81dcaa75ee5b1e49b60ef6b3e05cda072c",
+    "pkg2_native.py": "2697174006236c9c61ca4210d2c0db37bd297d7b30fca536280f6036b0dd2538",
+    "reactive.py": "18f624691df33e4d749c1dd3cb769540a0139a9b55127b096e736db25581fe4a"
+  },
+  "planned_solver_points": 5870,
+  "acquisitions": {
+    "faults": 5870,
+    "valid": 5870,
+    "with_new_connection_warnings": 100,
+    "with_verified_fault_boundary": 100,
+    "independent_repeats": 100,
+    "unassessed": 0
+  },
+  "complete_initialisation": "nominal voltage, no prefault load flow (ildfinit=0); 10 kV cable C0 unavailable",
+  "equipment_ratings": {
+    "10kV_ik_ka": {
+      "reference_limit_ka": 31.5,
+      "highest_ka": 33.788008519150154,
+      "minimum_margin_ka": -2.2880085191501536,
+      "evaluated_keys": 78,
+      "exceedance_count": 12,
+      "exceedance_keys": [
+        {
+          "mode": "T4-M22",
+          "event": "NONE",
+          "bus": "BUS_LOAD_10_I",
+          "ka": 33.78800851902125
+        },
+        {
+          "mode": "T4-M22",
+          "event": "NONE",
+          "bus": "BUS_LOAD_10_II",
+          "ka": 33.78800851902125
+        },
+        {
+          "mode": "T4-M22",
+          "event": "OUT_LINE_STATION_I",
+          "bus": "BUS_LOAD_10_I",
+          "ka": 33.78800851915014
+        },
+        {
+          "mode": "T4-M22",
+          "event": "OUT_LINE_STATION_I",
+          "bus": "BUS_LOAD_10_II",
+          "ka": 33.788008519150154
+        },
+        {
+          "mode": "T4-M22",
+          "event": "OUT_LINE_STATION_II",
+          "bus": "BUS_LOAD_10_I",
+          "ka": 33.788008518845196
+        },
+        {
+          "mode": "T4-M22",
+          "event": "OUT_LINE_STATION_II",
+          "bus": "BUS_LOAD_10_II",
+          "ka": 33.78800851884519
+        },
+        {
+          "mode": "T4-M23",
+          "event": "NONE",
+          "bus": "BUS_LOAD_10_I",
+          "ka": 33.22754565660044
+        },
+        {
+          "mode": "T4-M23",
+          "event": "NONE",
+          "bus": "BUS_LOAD_10_II",
+          "ka": 33.22754565660046
+        },
+        {
+          "mode": "T4-M23",
+          "event": "OUT_LINE_STATION_I",
+          "bus": "BUS_LOAD_10_I",
+          "ka": 32.685872611788646
+        },
+        {
+          "mode": "T4-M23",
+          "event": "OUT_LINE_STATION_I",
+          "bus": "BUS_LOAD_10_II",
+          "ka": 32.68587261178864
+        },
+        {
+          "mode": "T4-M23",
+          "event": "OUT_LINE_STATION_II",
+          "bus": "BUS_LOAD_10_I",
+          "ka": 32.685872612338954
+        },
+        {
+          "mode": "T4-M23",
+          "event": "OUT_LINE_STATION_II",
+          "bus": "BUS_LOAD_10_II",
+          "ka": 32.68587261233895
+        }
+      ]
+    },
+    "10kV_ip_ka": {
+      "reference_limit_ka": 80.0,
+      "highest_ka": 79.15143322339374,
+      "minimum_margin_ka": 0.8485667766062619,
+      "evaluated_keys": 78,
+      "exceedance_count": 0,
+      "exceedance_keys": []
+    },
+    "35kV_ik_ka": {
+      "reference_limit_ka": 31.5,
+      "highest_ka": 21.96887664161178,
+      "minimum_margin_ka": 9.531123358388221,
+      "evaluated_keys": 483,
+      "exceedance_count": 0,
+      "exceedance_keys": []
+    },
+    "35kV_ip_ka": {
+      "reference_limit_ka": 80.0,
+      "highest_ka": 49.48327772061116,
+      "minimum_margin_ka": 30.516722279388837,
+      "evaluated_keys": 483,
+      "exceedance_count": 0,
+      "exceedance_keys": []
+    }
+  },
+  "raw_rows": 5870,
+  "envelope_rows": 5370,
+  "raw_by_method": {
+    "IEC60909-2016": 4968,
+    "complete_nominal_prefault": 902
+  },
+  "envelope_by_method": {
+    "IEC60909-2016": 4488,
+    "complete_nominal_prefault": 882
+  },
+  "three_phase_reference": {
+    "min_ik_ka": {
+      "comparable": 561,
+      "reference_keys": 561,
+      "maximum_absolute_difference_ka": 0.5654344127913742,
+      "key": [
+        "T4-M21",
+        "OUT_TR_MAIN_II",
+        "BUS_LOAD_10_II"
+      ],
+      "pf_ka": 9.810369487208625,
+      "engine_ka": 10.3758039,
+      "pf_minus_engine_ka": -0.5654344127913742,
+      "reference_converter_sum_ka": "0"
+    },
+    "max_ik_ka": {
+      "comparable": 561,
+      "reference_keys": 561,
+      "maximum_absolute_difference_ka": 0.12093494018529682,
+      "key": [
+        "T4-M21",
+        "OUT_LINE_STATION_I",
+        "BUS_LOAD_10_II"
+      ],
+      "pf_ka": 28.920621340185296,
+      "engine_ka": 28.7996864,
+      "pf_minus_engine_ka": 0.12093494018529682,
+      "reference_converter_sum_ka": null
+    },
+    "max_ip_ka": {
+      "comparable": 561,
+      "reference_keys": 561,
+      "maximum_absolute_difference_ka": 0.299337368801325,
+      "key": [
+        "T4-M21",
+        "OUT_LINE_STATION_I",
+        "BUS_LOAD_10_II"
+      ],
+      "pf_ka": 56.737968268801325,
+      "engine_ka": 56.4386309,
+      "pf_minus_engine_ka": 0.299337368801325,
+      "reference_converter_sum_ka": null
+    }
+  },
+  "export_sha256": {
+    "pkg4_sc.csv": "38bceceedd064bd1111f4845bd19ae5332117a33f10f456366a1d2d4ab6bc4f6",
+    "pkg4_envelope.csv": "f3954e74d1618e657e818f99d4362c8931cea02a203c6400bb772e4f0659fb19"
+  },
+  "evidence_sha256": {
+    "diesel_effective_reactance.json": "aaf04065af7becb51241baf4416506d78207ec8035eeb10a1597ceae6d1ef93f",
+    "fault_acquisitions.jsonl": "466f9ae7e39e80a5be682e6eb6436cf637d8219e1286c722b1fe84882bb4582e",
+    "native_run.json": "02548bb4d437a7333a16400ae9e3a7148b74f1ba2fc0b141ca81cd17d2c9d586"
+  },
+  "published_entry": {
+    "name": "pkg4_short_circuit.py",
+    "sha256": "e02bb282ecf6d8fa9b645e1581c5cd3b9d8db7f205eda56ca30b27966e5b95a4",
+    "description": "Execution hash retained above. Published entry differs only in line endings or trailing blank lines and has the same Python AST."
+  },
+  "iec_line_temperature_sensitivity": {
+    "scope": "20 degC catalogue-base conductor resistance and 250 degC thermal end-temperature baseline",
+    "native_replay": "fixed_R/acceptance.json",
+    "factor_and_line_readback": "fixed_R/inputs.json",
+    "shared_min_3phase_buses": 561,
+    "matched_min_iec_envelope_keys": 2244
+  }
+}
