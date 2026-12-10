@@ -1,0 +1,11 @@
+{
+  "dataset_label": "交付 PFD 重开后，",
+  "analysis": "Offline; native PowerFactory calculated the supplied input runs.",
+  "raw_points_each": 5870,
+  "eligible_10kv_three_phase_max_keys": 78,
+  "above_device_rating": 12,
+  "comparable_one_switch_pairs": 12,
+  "source_terminal_observations": 132,
+  "source_terminal_opportunities": 168,
+  "source_current_injection_model": "Source terminal measurements, when present, are not arithmetically additive across voltage levels."
+}

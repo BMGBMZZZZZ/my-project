@@ -1,0 +1,53 @@
+{
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "native_workers": 5,
+  "all_native_workers_released": true,
+  "source_archive_and_import_database_intact": true,
+  "original_methods_repeated": 21,
+  "strict_capacitor_cases": 4,
+  "strict_mode_pairs": {
+    "T4-M21": {
+      "raw_inputs_differ_by": {
+        "CAP_LOAD_I": [
+          0,
+          1
+        ]
+      },
+      "prefault_snapshot_equal": true,
+      "same_post_contingency_switch_states": true,
+      "initial_main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "same_reactive_limits_and_solver_options": true,
+      "voltage_change_on_minus_off_pu": -1.2154440116246166,
+      "BESS_C_Q_change_on_minus_off_mvar": -0.5365351195916634
+    },
+    "T4-M23": {
+      "raw_inputs_differ_by": {
+        "CAP_LOAD_I": [
+          0,
+          1
+        ]
+      },
+      "prefault_snapshot_equal": true,
+      "same_post_contingency_switch_states": true,
+      "initial_main_taps": {
+        "TR_MAIN_I": -1,
+        "TR_MAIN_II": -1
+      },
+      "same_reactive_limits_and_solver_options": true,
+      "voltage_change_on_minus_off_pu": -1.2154440116224217,
+      "BESS_C_Q_change_on_minus_off_mvar": -0.6655718448374115
+    }
+  },
+  "historical_repeat_max_abs_voltage_delta_pu": 0.0,
+  "historical_repeat_max_abs_bess_c_q_delta_mvar": 0.0,
+  "origin_of_diagnostic_archive": "Current PFD source snapshots only. These diagnostics are separate from the 5,670 original package cases.",
+  "compact_evidence_sha256": {
+    "paired_trials.csv": "d28f5b5c81b1965abd33e22c173ea8417ba97104b42890a3a8028bffeb7d5521",
+    "warnings.csv": "e2524e39c140f402ef44ae0601651786e4d3c540ae970d90ee5a46c37f1e222b",
+    "protocol_repetition.csv": "b929a4a97ded23f22d0ecb49f3c48455c66b492ecde7d6bec6e439a635119d2c",
+    "processes.json": "33227b05fc256a1774c761baed356c380e531caa369b860d7fd2c52ae7158882"
+  }
+}

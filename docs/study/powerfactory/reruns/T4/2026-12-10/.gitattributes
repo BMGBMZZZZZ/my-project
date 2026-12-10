@@ -1,0 +1,4 @@
+*.csv -text whitespace=trailing-space,cr-at-eol
+*.png binary
+*.xlsx binary
+*.json -text whitespace=trailing-space,cr-at-eol
