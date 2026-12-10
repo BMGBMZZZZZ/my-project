@@ -1,0 +1,287 @@
+{
+  "publication_status": "executed",
+  "temperature_choice": "Fixed R for IEC: each line type short-circuit end temperature = catalogue resistance reference of 20 degC. Original operating temperature of 50 degC retained. Thermal IEC main table uses 250 degC.",
+  "worker_rc": 0,
+  "run_id": "pkg4_fixed_r_20261210_134016_592164",
+  "engine_version": "PowerFactory 2024 24.0.2",
+  "source_baseline_hashes_match": true,
+  "seat_released": true,
+  "restored_all_line_types": true,
+  "solver_points": 5870,
+  "zero_missing": true,
+  "fault_groups": {
+    "IEC60909-2016/max": 2484,
+    "complete_nominal_prefault/max": 451,
+    "IEC60909-2016/min": 2484,
+    "complete_nominal_prefault/min": 451
+  },
+  "native_warning_checks": {
+    "rechecked_points": 100,
+    "warnings": 500
+  },
+  "envelope_keys": 5370,
+  "iec_min_keys": 2244,
+  "matched_pf_compare_min_3_phase_keys": 561,
+  "three_phase_pf_compare_engine_only_not_allowed": 11,
+  "three_phase_voltage_factors": {
+    "0/BUS_BESS_A_HV": 1.100000023841858,
+    "0/BUS_BESS_B_HV": 1.100000023841858,
+    "0/BUS_BESS_C_HV": 1.100000023841858,
+    "0/BUS_BESS_D_HV": 1.100000023841858,
+    "0/BUS_LOAD_10_I": 1.100000023841858,
+    "0/BUS_LOAD_10_II": 1.100000023841858,
+    "0/BUS_LOAD_35_I": 1.100000023841858,
+    "0/BUS_LOAD_35_II": 1.100000023841858,
+    "0/BUS_NEW_35_I": 1.100000023841858,
+    "0/BUS_NEW_35_II": 1.100000023841858,
+    "0/BUS_PV_A_HV": 1.100000023841858,
+    "0/BUS_PV_B_HV": 1.100000023841858,
+    "0/BUS_PV_C_HV": 1.100000023841858,
+    "0/BUS_PV_D_HV": 1.100000023841858,
+    "1/BUS_BESS_A_HV": 1.0,
+    "1/BUS_BESS_B_HV": 1.0,
+    "1/BUS_BESS_C_HV": 1.0,
+    "1/BUS_BESS_D_HV": 1.0,
+    "1/BUS_LOAD_10_I": 1.0,
+    "1/BUS_LOAD_10_II": 1.0,
+    "1/BUS_LOAD_35_I": 1.0,
+    "1/BUS_LOAD_35_II": 1.0,
+    "1/BUS_NEW_35_I": 1.0,
+    "1/BUS_NEW_35_II": 1.0,
+    "1/BUS_PV_A_HV": 1.0,
+    "1/BUS_PV_B_HV": 1.0,
+    "1/BUS_PV_C_HV": 1.0,
+    "1/BUS_PV_D_HV": 1.0
+  },
+  "maximum_delta_fixed_R_minus_250C_by_fault_metric": {
+    "2pgf/ik_ka": {
+      "abs_ka": 0.13471963188616698,
+      "signed_ka": 0.13471963188616698,
+      "fixed_R_ka": 8.333141623330908,
+      "other_ka": 8.198421991444741,
+      "key": {
+        "mode_id": "T4-M22",
+        "event_id": "BUSFAULT_BUS_NEW_35_I",
+        "bus_id": "BUS_PV_D_HV",
+        "fault_type": "2pgf",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 8
+    },
+    "2pgf/ip_ka": {
+      "abs_ka": 1.7747816192580999,
+      "signed_ka": 1.7747816192580999,
+      "fixed_R_ka": 18.937941375713542,
+      "other_ka": 17.163159756455443,
+      "key": {
+        "mode_id": "T4-M22",
+        "event_id": "BUSFAULT_BUS_NEW_35_II",
+        "bus_id": "BUS_PV_B_HV",
+        "fault_type": "2pgf",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 8
+    },
+    "2pgf/i3i0_ka": {
+      "abs_ka": 0.0014010405079757093,
+      "signed_ka": 0.0014010405079757093,
+      "fixed_R_ka": 0.1864772378665544,
+      "other_ka": 0.1850761973585787,
+      "key": {
+        "mode_id": "T4-M21",
+        "event_id": "BUSFAULT_BUS_NEW_35_II",
+        "bus_id": "BUS_PV_B_HV",
+        "fault_type": "2pgf",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 4
+    },
+    "2psc/ik_ka": {
+      "abs_ka": 0.13528624292734825,
+      "signed_ka": 0.13528624292734825,
+      "fixed_R_ka": 8.331883274846115,
+      "other_ka": 8.196597031918767,
+      "key": {
+        "mode_id": "T4-M22",
+        "event_id": "OUT_LINE_STATION_I",
+        "bus_id": "BUS_PV_B_HV",
+        "fault_type": "2psc",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 28
+    },
+    "2psc/ip_ka": {
+      "abs_ka": 1.7757423893732138,
+      "signed_ka": 1.7757423893732138,
+      "fixed_R_ka": 18.935081647726765,
+      "other_ka": 17.15933925835355,
+      "key": {
+        "mode_id": "T4-M22",
+        "event_id": "BUSFAULT_BUS_LOAD_35_II",
+        "bus_id": "BUS_PV_B_HV",
+        "fault_type": "2psc",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 28
+    },
+    "3psc/ik_ka": {
+      "abs_ka": 0.15621509756464036,
+      "signed_ka": 0.15621509756464036,
+      "fixed_R_ka": 9.62083010343235,
+      "other_ka": 9.46461500586771,
+      "key": {
+        "mode_id": "T4-M19",
+        "event_id": "OUT_LINE_STATION_I",
+        "bus_id": "BUS_PV_B_HV",
+        "fault_type": "3psc",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 28
+    },
+    "3psc/ip_ka": {
+      "abs_ka": 2.0504506931224036,
+      "signed_ka": 2.0504506931224036,
+      "fixed_R_ka": 21.864348973458007,
+      "other_ka": 19.813898280335604,
+      "key": {
+        "mode_id": "T4-M22",
+        "event_id": "BUSFAULT_BUS_LOAD_35_II",
+        "bus_id": "BUS_PV_B_HV",
+        "fault_type": "3psc",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 28
+    },
+    "spgf/ik_ka": {
+      "abs_ka": 0.0030329514517600797,
+      "signed_ka": 0.0030329514517600797,
+      "fixed_R_ka": 0.36109449485359346,
+      "other_ka": 0.3580615434018334,
+      "key": {
+        "mode_id": "T4-M21",
+        "event_id": "BUSFAULT_BUS_LOAD_35_I",
+        "bus_id": "BUS_PV_C_HV",
+        "fault_type": "spgf",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 8
+    },
+    "spgf/ip_ka": {
+      "abs_ka": 0.025120288865357776,
+      "signed_ka": 0.025120288865357776,
+      "fixed_R_ka": 0.9209627280868848,
+      "other_ka": 0.8958424392215271,
+      "key": {
+        "mode_id": "T4-M21",
+        "event_id": "BUSFAULT_BUS_LOAD_35_I",
+        "bus_id": "BUS_PV_C_HV",
+        "fault_type": "spgf",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 8
+    },
+    "spgf/i3i0_ka": {
+      "abs_ka": 0.0030329514517600797,
+      "signed_ka": 0.0030329514517600797,
+      "fixed_R_ka": 0.36109449485359346,
+      "other_ka": 0.3580615434018334,
+      "key": {
+        "mode_id": "T4-M21",
+        "event_id": "BUSFAULT_BUS_LOAD_35_I",
+        "bus_id": "BUS_PV_C_HV",
+        "fault_type": "spgf",
+        "case": "min",
+        "method": "IEC60909-2016"
+      },
+      "tied_keys_at_1e-8_ka": 8
+    }
+  },
+  "largest_absolute_change_other_scans": {
+    "IEC60909-2016/max/ik_ka": 0.0,
+    "IEC60909-2016/max/ip_ka": 0.0,
+    "IEC60909-2016/max/i3i0_ka": 0.0,
+    "complete_nominal_prefault/max/ik_ka": 0.0,
+    "complete_nominal_prefault/max/ip_ka": 0.0,
+    "complete_nominal_prefault/max/i3i0_ka": 0.0,
+    "complete_nominal_prefault/min/ik_ka": 2.9207303947412222e-05,
+    "complete_nominal_prefault/min/ip_ka": 0.00882062831602104,
+    "complete_nominal_prefault/min/i3i0_ka": 2.9207303947405283e-05
+  },
+  "worst_fixed_R_vs_engine_min_3_phase": {
+    "abs_ka": 0.565434413,
+    "signed_ka": -0.565434413,
+    "fixed_R_ka": 9.810369487208625,
+    "other_ka": 10.3758039,
+    "key": {
+      "mode_id": "T4-M21",
+      "event_id": "OUT_TR_MAIN_II",
+      "bus_id": "BUS_LOAD_10_II",
+      "fault_type": "3psc",
+      "case": "min",
+      "method": "IEC60909-2016"
+    },
+    "tied_keys_at_1e-8_ka": 2
+  },
+  "pf_compare": {
+    "executable": "repository .venv/Scripts/python.exe",
+    "argv": [
+      "-m",
+      "perunit_study",
+      "pf-compare",
+      "--exports",
+      "<sensitivity-run>/exports",
+      "--out",
+      "<sensitivity-run>/comparison"
+    ],
+    "rc": 0,
+    "comparability": "Repository engine reference uses 250 degC end temperature. Engine exposes only three-phase minimum source Ik, without minimum ip or asymmetrical events."
+  },
+  "hashes": {
+    "results/pf_exports/T4_fixed_R/pkg4_envelope.csv": "2c4f4e121e9b345dddd840aa23f61325e1278ad112577247d07c17627c5dc6e0",
+    "results/pf_exports/T4_fixed_R/pkg4_sc.csv": "7f8d780024b3183507878cc30f9e51c23ce41db9194ad394820f64c2706135d1",
+    "results/pf_compare/T4_fixed_R/iec_min_20C_250C_engine.csv": "0c68a2fde6dc91c5acc1c5e1da6110759e3d9305f90178d4e32a80ad526beb9d",
+    "results/pf_compare/T4_fixed_R/pkg4_sc_max.csv": "80131ea2c9eb13914a551955ee0ab75c1f74814302ed137ad925636d8593f297",
+    "results/pf_compare/T4_fixed_R/pkg4_sc_min.csv": "52c4bd528695698f8d9a79fe9f7d6f3f6c82bbbd1e753288cba4917c48aee356",
+    "powerfactory/verification/pkg4/fixed_R/fault_acquisitions.jsonl": "565e8d7e46aad5783559be92218db4a5de1728c824e313ec894dc7b78f0fc59b",
+    "powerfactory/verification/pkg4/fixed_R/inputs.json": "b5ec9f069f648671e6926c30e3aae79bdf1348245a28797d01ad5555defe3dec",
+    "powerfactory/verification/pkg4/fixed_R/native_run.json": "02548bb4d437a7333a16400ae9e3a7148b74f1ba2fc0b141ca81cd17d2c9d586"
+  },
+  "calculation_script_sha256": {
+    "run_pkg34.py": "d39671104833815f7062e19d4abc94b3033e8832046fbaf5c21b3005cee493f5",
+    "pkg3_qds.py": "58a37252659e305b814baff9469f73b6893f513b8cab6dd7b12306698ec80305",
+    "pkg4_short_circuit.py": "e02bb282ecf6d8fa9b645e1581c5cd3b9d8db7f205eda56ca30b27966e5b95a4",
+    "pf_common.py": "5795bc70be95fb96f94d51f3049b9f0ab46f81d87f197d9b59400973b707a36e",
+    "pkg0_model_check.py": "2c0153ed328cd218ffe57f3cd1842e62b0e1c5083cb9e2e6893bae26d9d74a0b",
+    "pkg34_native_interface.json": "46725a07f5f96140b2f7f30e0bbc4c68cb0b5c2ad1f05ee78bd51428e6eeab3b",
+    "controlled_contingencies.py": "10b7b113ec1b31e890f7db74fcf62c488e93c1fff73a00204c6cc579eef421d3",
+    "controlled_interface.py": "1282d178bc97dca3f0cf581d9a23e23b5ccceaffbeffce1ca33e3c7e64e23f22",
+    "controlled_matrix.py": "fedd15322b41271744df4f1f9e12619f45b98a1cb72a178a2e4ce5f21f8668fc",
+    "controlled_reactive.py": "22e39f802aefa54f3507418be821df8f9eec69bc7b7f6e793528a42e4e1f014b",
+    "controlled_state.py": "2e16b314c3a1cb0abb723e97d2bfe9da60ca6b14d190e1b3553c295023ef2f77",
+    "controlled_native_interface.json": "74380c5335cb2dc379f450be95219a81dcaa75ee5b1e49b60ef6b3e05cda072c",
+    "pkg2_native.py": "2697174006236c9c61ca4210d2c0db37bd297d7b30fca536280f6036b0dd2538",
+    "reactive.py": "18f624691df33e4d749c1dd3cb769540a0139a9b55127b096e736db25581fe4a",
+    "fixed_r.py": "5c0293cab4fda178690ec1f76030aed742823a46c167a9f5a719d4eef87b15da"
+  },
+  "source_database_sha256": {
+    "README.txt": "36fdba45904fe3f843a50276339ef302fe4c42d2932b02762547044624f9d103",
+    "db\\dat\\db.bn": "f1775c327af5846093d8cc0f0168ba2a850cba867198221f79b60d4a5dc0aff2",
+    "db\\log\\User0002.log": "ad7cba7d23d77adf81f8e88d1221cf0a71c5ece79a5ae71a7a20b5a0c99c3758",
+    "db\\startuplog\\12408.log": "a6e3fc2dd3be2b0674da811805dd6b3de0a964f6f5231ed6a2026fe934b528a4",
+    "db\\startuplog\\31232.log": "56a25b03bab5ea82908a8a8d22260c5524bf52e015f41dac61d1b612d1895ee9",
+    "db\\startuplog\\35132.log": "07b48238913f72ba9b3cf742b5b88941a7d18b63a608c00a870bf17124de1540",
+    "db\\startuplog\\51000.log": "9ff340de4caecdcf8879c07926280a775b9f622100545418afc0e5283dd234f3",
+    "db\\startuplog\\7636.log": "95c97aeecb8233ed981856c581f731700ee7f5052f537a91ec1c93c6e503e00b",
+    "db\\startuplog\\8628.log": "cfa6e9faf4b6c32d8b616ed5d34185b25d89ba0c1cefb735841b38eae4517beb",
+    "db\\startuplog\\9772.log": "a362d263202ca3cbdbcb02b6ea9062c4359c977fe1ffb9daa8a80341c7d7b609"
+  }
+}

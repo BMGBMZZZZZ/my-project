@@ -240,5 +240,12 @@
     "name": "pkg4_short_circuit.py",
     "sha256": "e02bb282ecf6d8fa9b645e1581c5cd3b9d8db7f205eda56ca30b27966e5b95a4",
     "description": "Execution hash retained above. Published entry differs only in line endings or trailing blank lines and has the same Python AST."
+  },
+  "iec_line_temperature_sensitivity": {
+    "scope": "20 degC catalogue-base conductor resistance and 250 degC thermal end-temperature baseline",
+    "native_replay": "fixed_R/acceptance.json",
+    "factor_and_line_readback": "fixed_R/inputs.json",
+    "shared_min_3phase_buses": 561,
+    "matched_min_iec_envelope_keys": 2244
   }
 }
