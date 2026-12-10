@@ -1,0 +1,97 @@
+{
+  "source_archive": "TR4_T4_PF2024_IEC018.pfd",
+  "source_archive_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "source_revision": "b4094155f0b5118f37d0a8a1a17b33b8502aa6c7",
+  "publication_base": "9173e92c1c6062a41e8b87fef237865352331f16",
+  "powerfactory": "2024 (24.0.2)",
+  "python_for_native": "3.10.11",
+  "archive_import": {
+    "native_interface": 0,
+    "objects_by_class": {
+      "IntScenario": 5,
+      "IntCase": 1,
+      "ElmNet": 2,
+      "ElmTerm": 24,
+      "ElmCoup": 5,
+      "ElmLne": 10,
+      "ElmLod": 4,
+      "ElmGenstat": 8,
+      "ElmSym": 2,
+      "ElmXnet": 2,
+      "ElmTr2": 10,
+      "ElmAsm": 2,
+      "ElmShnt": 4,
+      "ElmNec": 2,
+      "ElmRelay": 0,
+      "TypRelay": 0,
+      "RelToc": 0,
+      "RelUlim": 0
+    },
+    "diesel_IEC": {
+      "GEN_A": {
+        "iusesat": 1,
+        "xdss": 0.18000000715255737,
+        "xdsss": 0.18000000715255737
+      },
+      "GEN_B": {
+        "iusesat": 1,
+        "xdss": 0.18000000715255737,
+        "xdsss": 0.18000000715255737
+      }
+    },
+    "scenarios": 5,
+    "switch_positions_verified": 155
+  },
+  "handover_sha256": {
+    "build/bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+    "build/earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "build/external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "build/static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "build/switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "build/synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    "build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "build_checklist.csv": "560b4c4cc00176e9d1dc32ae16f5700fab88367037dd49d4036073b1f3459bf7",
+    "contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "hourly/element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "limits.csv": "fd55237ae411c8b190f615163b79e72c36345000c5f9271252c417114bf1c7cc",
+    "modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "motor_start_states.csv": "d6ff350b74685a92e8ab39281531e4633c59197446139ed90bc89ac405a28f89",
+    "post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "reference/adopted_margins.csv": "be449472b05193cb7b8eea2c490e3f34ee6f444844abaf3371f9fd9820a28630",
+    "reference/branch.csv": "f41f8014f7db1a078b73474e68a7c4b12e39fef94330d3dc365aba795fb7cade",
+    "reference/bus.csv": "02575baea67573736ede192ff40739ca2e14095d9e1d6102d6a644e6887404ab",
+    "reference/cells.csv": "b0d7f8057c937eed1565dd84fa9a139105029b8c89d16657ed71edde8cb3f5cb",
+    "reference/load.csv": "7cff42827a4fb42d6b04e3f5213624801f65177fa821e8991bba96efb78e7c62",
+    "reference/sc_max.csv": "ea57fce64be6360185efb96ba22fe764b393046f5be0b45b93888e49634b4e20",
+    "reference/sc_min.csv": "8fcd47a98bff47ed11d91602791cde7814b1a3df2c64b85b27cecc0f7a62ba4b",
+    "reference/shunt.csv": "2b8a1879b83249cc34cd0bc2fe255ec6e8f2299aa4442b4ffd819ed328e01401",
+    "reference/source.csv": "a0a3e30faed2ba308d356e7227b5e7e9489dc4685fd2f73d20e722707bd7e8e0",
+    "reference/state.csv": "d576567dde3222514c82eb2b923eb4ee2d638acda6ac859e323844f63c871311",
+    "sc_generator_choices.csv": "e51f63f38b855208057edab8bc4f95f21e7b1536ef1e7bb4ff32ed50213066d1",
+    "sections.csv": "fddfc5109e974d44e370ddad5e769a55df95e7e2980c68a90f3c69cbc76ccb23"
+  },
+  "protected_source_integrity": true,
+  "package_process_return_codes": {
+    "import": 0,
+    "pkg0": 0,
+    "pkg1": 0,
+    "pkg2": 0,
+    "pkg3": 0,
+    "pkg4": 0,
+    "pkg4_fixed_R": 0,
+    "pkg5": 0,
+    "pkg6": 0,
+    "pkg7": 0
+  },
+  "protection_assessment": {
+    "status": "awaiting_user_settings",
+    "relays": 0,
+    "relay_types": 0,
+    "fault_points_evaluated": 0
+  },
+  "native_table_validation": "replay_verification.json"
+}

@@ -1,0 +1,23 @@
+{
+  "planned_sensitivity": 8,
+  "repeated_baselines": 2,
+  "executed": 10,
+  "static_command_rc0_valid": 10,
+  "all_restored": true,
+  "source_preserved": true,
+  "stabilized_prestart_max_difference": 0.0,
+  "initial_vs_repeat_frozen_prestart": {
+    "bus_pu": 6.780142423057356e-07,
+    "branch_loading_percent": 0.0003512974417603232,
+    "active_mw": 3.44824617473094e-05,
+    "reactive_mvar": 0.00011011854086273587,
+    "tap_steps": 0.0,
+    "shunt_steps": 0.0
+  },
+  "baseline_repeat_max_difference": 0.0,
+  "max_current_identity_error_ka": 2.0012978607653054e-08,
+  "max_history_baseline_difference_pu_or_ka": 0.0,
+  "voltage_threshold_pu": 0.85,
+  "both_bus_voltage_pass": 0,
+  "native_started_count": 0
+}

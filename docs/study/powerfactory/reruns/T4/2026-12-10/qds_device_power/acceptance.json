@@ -1,0 +1,25 @@
+{
+  "native_hours": 8760,
+  "measured_pq_columns": 30,
+  "pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "source_database_preserved": true,
+  "seat_released": true,
+  "standard_exports_byte_identical": {
+    "native_qds_pcc_GRID_35_MINE.csv": true,
+    "pkg3_hourly_branch.csv": true,
+    "pkg3_hourly_bus.csv": true,
+    "pkg3_hourly_controls.csv": true,
+    "pkg3_hourly_input_pf.csv": true,
+    "pkg3_summary.csv": true
+  },
+  "export_hashes": {
+    "native_qds_pcc_GRID_35_MINE.csv": "2022a96bfcebf3c5c08eea202fbb6e136224812c2fad0df283df375a759a35ff",
+    "pkg3_hourly_branch.csv": "ac214046a9f93c1266a25a5bbc88c790485b4365ba7a366a9cc0db8b0245031e",
+    "pkg3_hourly_bus.csv": "83d810f3e5e03955fa7bc1b2d0d67a7fd44ff90c661e5a0c7f0704199973ebe4",
+    "pkg3_hourly_controls.csv": "509688f0b4a4e2571f74062ecf5598579455cd387732ef8f309b8f1468e80006",
+    "pkg3_hourly_input_pf.csv": "0a40083df11bf89c6484abbdcbebfdfffda6bbc5b18c87597a4c9378ed552959",
+    "pkg3_run.json": "6aeb7ae5109bb1da87dc6129bcc8355ab9cc4b0a16636757e231446ef0ba54b1",
+    "pkg3_summary.csv": "ac35fa770906033a85a5a95968ee50ffe22a22973008ef0f2d517db7af724bdc",
+    "qds_measured_device_power.csv": "54d040df36585635a299d4e3d0badf52a6f9310eab4210ce6b1cb8180f47c63b"
+  }
+}

@@ -1,0 +1,78 @@
+﻿mode_id,variant,sequence,message
+T4-M21,capOff,1,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOff,2,"警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOff,3,"警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOff,4,"警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOff,5,"警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOff,6,"警告 - TR4_T4\CAP_LOAD_I.ElmShnt:
+     'BUS_LOAD_10_I' : 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0500 p.u.)
+     -----------------------------------------------------------------"
+T4-M21,capOff,7,"警告 - TR4_T4\CAP_LOAD_II.ElmShnt:
+     'BUS_LOAD_10_II' : 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0500 p.u.)
+     -----------------------------------------------------------------"
+T4-M21,capOff,8,"警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压超出上限 ( v = 2.2154 p.u., vmax = 1.0500 p.u.)
+     -----------------------------------------------------------------"
+T4-M21,capOff,9,"警告 - TR4_T4\TR_MAIN_I.ElmTr2:
+     'TR_MAIN_I' 低压侧: 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0125 p.u.)
+     -----------------------------------------------------------------"
+T4-M21,capOff,10,"警告 - TR4_T4\TR_MAIN_II.ElmTr2:
+     'TR_MAIN_II' 低压侧: 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0125 p.u.)
+     -----------------------------------------------------------------"
+T4-M21,capOff,11,"警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.
+     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 2.2154 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+T4-M21,capOn,1,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOn,2,"警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOn,3,"警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOn,4,"警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M21,capOn,5,"警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOff,1,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOff,2,"警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOff,3,"警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOff,4,"警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOff,5,"警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOff,6,"警告 - TR4_T4\CAP_LOAD_I.ElmShnt:
+     'BUS_LOAD_10_I' : 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0500 p.u.)
+     -----------------------------------------------------------------"
+T4-M23,capOff,7,"警告 - TR4_T4\CAP_LOAD_II.ElmShnt:
+     'BUS_LOAD_10_II' : 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0500 p.u.)
+     -----------------------------------------------------------------"
+T4-M23,capOff,8,"警告 - TR4_T4\CAP_NEW_II.ElmShnt:
+     'BUS_NEW_35_II' : 电压超出上限 ( v = 2.2154 p.u., vmax = 1.0500 p.u.)
+     -----------------------------------------------------------------"
+T4-M23,capOff,9,"警告 - TR4_T4\T4_OLTC.ElmTapctrl:
+     'BUS_LOAD_10_I' : 电压超出上限 ( v = 2.0501 p.u., vmax = 1.0125 p.u.)
+     -----------------------------------------------------------------"
+T4-M23,capOff,10,"警告 - TR4_T4\Pkg2_Q_BUS_NEW_35_II.ElmStactrl:
+     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.
+     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.
+     'BUS_NEW_35_II' : 不能将电压保持在设定值 ( v = 2.2154 p.u., vset = 1.0000 p.u. )
+     -----------------------------------------------------------------"
+T4-M23,capOn,1,"警告 - TR4_T4\LINE_BESS_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOn,2,"警告 - TR4_T4\LINE_BESS_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOn,3,"警告 - TR4_T4\LINE_PV_A.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOn,4,"警告 - TR4_T4\LINE_PV_B.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"
+T4-M23,capOn,5,"警告 - TR4_T4\LINE_STATION_I.ElmLne:
+     连接的终端'BUS_NEW_35_I'与计算无关。"

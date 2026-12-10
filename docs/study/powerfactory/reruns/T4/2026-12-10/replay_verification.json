@@ -1,0 +1,285 @@
+{
+  "native": {
+    "pkg0/pkg0_branch.csv": {
+      "rows": 220,
+      "sha256": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf",
+      "historical_sha256": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg0/pkg0_bus.csv": {
+      "rows": 264,
+      "sha256": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78",
+      "historical_sha256": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg0/pkg0_source.csv": {
+      "rows": 132,
+      "sha256": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364",
+      "historical_sha256": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg0/pkg0_summary.csv": {
+      "rows": 11,
+      "sha256": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d",
+      "historical_sha256": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg1/pkg1_scenarios.csv": {
+      "rows": 155,
+      "sha256": "4e1c37039037d36a493a67f17d885c929e8b8c4c484fad4bfcca9daed3eecb5e",
+      "historical_sha256": "4e1c37039037d36a493a67f17d885c929e8b8c4c484fad4bfcca9daed3eecb5e",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg2/pkg2_branch.csv": {
+      "rows": 113400,
+      "sha256": "d2ceb93e84cbe80ece7d6f744151fb63ba05a07403cf6db045825d0c03e96fec",
+      "historical_sha256": "e67bae6d6f2815911f3ce0c10173e5884b96a2c96ad2f9a18cdb417a85fa3816",
+      "byte_identical": false,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0,
+      "maximum_deltas": {},
+      "text_or_missing_examples": []
+    },
+    "pkg2/pkg2_bus.csv": {
+      "rows": 136080,
+      "sha256": "8f3cd805d54a7a8b15764afda31e7c5d16721c19f1014afb69f9f9877f9bf0da",
+      "historical_sha256": "7a0e62fb52e0c0270488a5ebfc37e0318e71f1577c454ec030eddaf96892d013",
+      "byte_identical": false,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0,
+      "maximum_deltas": {},
+      "text_or_missing_examples": []
+    },
+    "pkg2/pkg2_cases.csv": {
+      "rows": 5670,
+      "sha256": "31da80d3124764661e25163cedc3d30e7420102a3e2f4dcfa0ff8a82fba8e881",
+      "historical_sha256": "7deb297289a06cb8624a3c78e47f62f816e56345ae7373e57943ea4c3ad40e85",
+      "byte_identical": false,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0,
+      "maximum_deltas": {},
+      "text_or_missing_examples": []
+    },
+    "pkg2/pkg2_controls.csv": {
+      "rows": 79380,
+      "sha256": "449e36aab6dfa8faa4c21bb78d1fe94f21eff6fa7c7308da112a235242517c98",
+      "historical_sha256": "b6b2a94c07d51207418295249d99ef95dc318e68fcddad456992f62d3aca3754",
+      "byte_identical": false,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0,
+      "maximum_deltas": {},
+      "text_or_missing_examples": []
+    },
+    "pkg2/pkg2_violations.csv": {
+      "rows": 768,
+      "sha256": "fa36bc8f6ce90d17265bcd92151ddee8301273eced9a5806a333bbf5dbb82f10",
+      "historical_sha256": "fa36bc8f6ce90d17265bcd92151ddee8301273eced9a5806a333bbf5dbb82f10",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg3/pkg3_hourly_branch.csv": {
+      "rows": 175200,
+      "sha256": "ac214046a9f93c1266a25a5bbc88c790485b4365ba7a366a9cc0db8b0245031e",
+      "historical_sha256": "ac214046a9f93c1266a25a5bbc88c790485b4365ba7a366a9cc0db8b0245031e",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg3/pkg3_hourly_bus.csv": {
+      "rows": 210240,
+      "sha256": "83d810f3e5e03955fa7bc1b2d0d67a7fd44ff90c661e5a0c7f0704199973ebe4",
+      "historical_sha256": "83d810f3e5e03955fa7bc1b2d0d67a7fd44ff90c661e5a0c7f0704199973ebe4",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg3/pkg3_hourly_controls.csv": {
+      "rows": 122640,
+      "sha256": "509688f0b4a4e2571f74062ecf5598579455cd387732ef8f309b8f1468e80006",
+      "historical_sha256": "509688f0b4a4e2571f74062ecf5598579455cd387732ef8f309b8f1468e80006",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg3/pkg3_summary.csv": {
+      "rows": 40,
+      "sha256": "ac35fa770906033a85a5a95968ee50ffe22a22973008ef0f2d517db7af724bdc",
+      "historical_sha256": "ac35fa770906033a85a5a95968ee50ffe22a22973008ef0f2d517db7af724bdc",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg4/pkg4_envelope.csv": {
+      "rows": 5370,
+      "sha256": "f3954e74d1618e657e818f99d4362c8931cea02a203c6400bb772e4f0659fb19",
+      "historical_sha256": "f3954e74d1618e657e818f99d4362c8931cea02a203c6400bb772e4f0659fb19",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg4/pkg4_sc.csv": {
+      "rows": 5870,
+      "sha256": "38bceceedd064bd1111f4845bd19ae5332117a33f10f456366a1d2d4ab6bc4f6",
+      "historical_sha256": "38bceceedd064bd1111f4845bd19ae5332117a33f10f456366a1d2d4ab6bc4f6",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg4_fixed_R/pkg4_envelope.csv": {
+      "rows": 5370,
+      "sha256": "2c4f4e121e9b345dddd840aa23f61325e1278ad112577247d07c17627c5dc6e0",
+      "historical_sha256": "2c4f4e121e9b345dddd840aa23f61325e1278ad112577247d07c17627c5dc6e0",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg4_fixed_R/pkg4_sc.csv": {
+      "rows": 5870,
+      "sha256": "7f8d780024b3183507878cc30f9e51c23ce41db9194ad394820f64c2706135d1",
+      "historical_sha256": "7f8d780024b3183507878cc30f9e51c23ce41db9194ad394820f64c2706135d1",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg6/pkg6_nose.csv": {
+      "rows": 174,
+      "sha256": "e44eed758293c538c06d3861c204f32d9b693cef228063ae5e91597b6062fead",
+      "historical_sha256": "e44eed758293c538c06d3861c204f32d9b693cef228063ae5e91597b6062fead",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg6/pkg6_pv.csv": {
+      "rows": 39816,
+      "sha256": "2066b95b362cab0895d121551bce1005ee6e0e396ee3e1443b4433f1a8be7171",
+      "historical_sha256": "2066b95b362cab0895d121551bce1005ee6e0e396ee3e1443b4433f1a8be7171",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    },
+    "pkg7/pkg7_motor.csv": {
+      "rows": 16,
+      "sha256": "acff21f3051104da9e0736c32c7ebca37a6725899cc16d5e33361b561431c570",
+      "historical_sha256": "acff21f3051104da9e0736c32c7ebca37a6725899cc16d5e33361b561431c570",
+      "byte_identical": true,
+      "changed_values": 0,
+      "original_only_keys": 0,
+      "replay_only_keys": 0
+    }
+  },
+  "engine_pairing": {
+    "pkg0_bus": {
+      "rows": 264,
+      "both": 264,
+      "engine_only": 0,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg0_branch": {
+      "rows": 220,
+      "both": 220,
+      "engine_only": 0,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg0_source": {
+      "rows": 132,
+      "both": 132,
+      "engine_only": 0,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg0_summary": {
+      "rows": 11,
+      "both": 11,
+      "engine_only": 0,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg2_cells": {
+      "rows": 6216,
+      "both": 1848,
+      "engine_only": 0,
+      "pf_only": 4368,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg4_sc_max": {
+      "rows": 572,
+      "both": 561,
+      "engine_only": 11,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg4_sc_min": {
+      "rows": 572,
+      "both": 561,
+      "engine_only": 11,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg7_motor": {
+      "rows": 28,
+      "both": 28,
+      "engine_only": 0,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    }
+  },
+  "fixed_r_pairing": {
+    "pkg4_sc_max": {
+      "rows": 572,
+      "both": 561,
+      "engine_only": 11,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    },
+    "pkg4_sc_min": {
+      "rows": 572,
+      "both": 561,
+      "engine_only": 11,
+      "pf_only": 0,
+      "pf_duplicate_keys": 0,
+      "status": "side_by_side"
+    }
+  }
+}
