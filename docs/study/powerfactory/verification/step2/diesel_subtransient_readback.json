@@ -1,0 +1,76 @@
+{
+  "powerfactory": "24.0.2",
+  "scope": "Independent correction and reopening of two generator types",
+  "source_run": "pkg4_correct_20261210_132708_801004",
+  "source_table_sha256": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+  "source_evidence_sha256": {
+    "exports/corrected_correct.json": "d6550470c88ae91b84c0a3c25bfbbf4012135364b697f5a24f4fad276e19d035",
+    "exports/corrected_verify.json": "615e8aebc09383b1b98b4869bb1dfe9735c8534a8f98f3f53a799189f5d6a593",
+    "corrected_acceptance.json": "e2a2fb75b3a1c86bc0238a13b880e0798b47f02e2eb349c88b597f16d55457e9"
+  },
+  "corrected_values_and_prior_values": {
+    "GEN_A": {
+      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_A.TypSym",
+      "basis": "own rated voltage and MVA",
+      "handover_xdss_pu": 0.18,
+      "prior": {
+        "iusesat": 0,
+        "xdsss": 0.20000000298023224,
+        "xdss": 0.18000000715255737
+      },
+      "actual": {
+        "iusesat": 1,
+        "xdsss": 0.18000000715255737,
+        "xdss": 0.18000000715255737
+      }
+    },
+    "GEN_B": {
+      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_B.TypSym",
+      "basis": "own rated voltage and MVA",
+      "handover_xdss_pu": 0.18,
+      "prior": {
+        "iusesat": 0,
+        "xdsss": 0.20000000298023224,
+        "xdss": 0.18000000715255737
+      },
+      "actual": {
+        "iusesat": 1,
+        "xdsss": 0.18000000715255737,
+        "xdss": 0.18000000715255737
+      }
+    }
+  },
+  "readback_fresh_process": {
+    "GEN_A": {
+      "object": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_A.TypSym",
+      "values": {
+        "xdss": 0.18000000715255737,
+        "xdsss": 0.18000000715255737,
+        "iusesat": 1
+      }
+    },
+    "GEN_B": {
+      "object": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_GEN_B.TypSym",
+      "values": {
+        "xdss": 0.18000000715255737,
+        "xdsss": 0.18000000715255737,
+        "iusesat": 1
+      }
+    }
+  },
+  "saved_database_binary_sha256": "f1775c327af5846093d8cc0f0168ba2a850cba867198221f79b60d4a5dc0aff2",
+  "baseline_unchanged": true,
+  "fresh_process": true,
+  "modes_verified": 5,
+  "switch_positions_matched": 155,
+  "builder_input_checks": {
+    "tested_units": [
+      "GEN_A",
+      "GEN_B"
+    ],
+    "xd_transient_pu_preserved": 0.25,
+    "xdss_pu": 0.18,
+    "x2_pu_user_decision": 0.18
+  },
+  "mapping_sha256": "e091fb375d8832b27cd7daff9ad0cc29bb33ae137a604c7a997d5190521b25d2"
+}

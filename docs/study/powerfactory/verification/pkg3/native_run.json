@@ -1,0 +1,1287 @@
+{
+  "scope": "annual",
+  "mode": "T4-M19",
+  "first_timestamp": "2026-01-01 00:00",
+  "last_timestamp": "2026-12-31 23:00",
+  "planned": 8760,
+  "complete": true,
+  "controls": {
+    "source": "pkg2_native.ControlledState.prepare",
+    "mode": "T4-M19",
+    "base_hour": 0
+  },
+  "initial_solve": {
+    "mode": "T4-M19",
+    "section": "Y0001-hour0",
+    "event": "NONE",
+    "references": [
+      "GRID_35_MINE"
+    ],
+    "topology_allowed": true,
+    "rc": 0,
+    "valid": true,
+    "messages": [
+      "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+      "信息 - 电网分成1个孤立区域",
+      "信息 - 计算潮流...",
+      "信息 - -----------------------------------------------------------------",
+      "信息 - 启动牛顿-拉夫逊算法…",
+      "信息 - 潮流迭代: 0",
+      "信息 - 潮流迭代: 1",
+      "信息 - 潮流迭代: 2",
+      "信息 - 潮流迭代: 3",
+      "信息 - 牛顿-拉夫逊3次迭代收敛.",
+      "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+      "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+      "信息 - -----------------------------------------------------------------",
+      "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+      "信息 - -----------------------------------------------------------------",
+      "信息 - 外环: 迭代1",
+      "信息 - 潮流迭代: 0",
+      "信息 - 潮流迭代: 1",
+      "信息 - 潮流迭代: 2",
+      "信息 - 潮流迭代: 3",
+      "信息 - 牛顿-拉夫逊3次迭代收敛.",
+      "信息 - 潮流计算成功.",
+      "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+      "信息 - 添加的所有控制器的控制条件都能满足."
+    ]
+  },
+  "load_flow_settings": {
+    "study_case_command": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\T4_Load_Flow.ComLdf",
+    "embedded_commands": [],
+    "values": {
+      "itapopt": 1,
+      "imaxtstep": 1,
+      "ictrlx": 100,
+      "iopt_at": 1,
+      "iopt_asht": 1
+    }
+  },
+  "unenergized_entire_fixed_topology": [
+    "BUS_GRID_35_NEW"
+  ],
+  "command_inputs": {
+    "iopt_net": 0,
+    "stepSize": 1,
+    "stepUnit": 2,
+    "calcPeriod": 4,
+    "iEnableParal": 0,
+    "iopt_maint": 0,
+    "initType": 1,
+    "startTime": 1767196800,
+    "endTime": 1798732800,
+    "results": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\TR4_pkg3_8760h.ElmRes"
+  },
+  "command": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\准动态仿真.ComStatsim",
+  "result": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\TR4_pkg3_8760h.ElmRes",
+  "input_curve_count": 22,
+  "return_code": 0,
+  "output_tail": [
+    "信息 - 执行准动态模拟仿真 (8760时间点)",
+    "信息 - 研究案例的日期/时间现在是计算 (2026-12-31 23:00:00)的最后一个时间点。",
+    "信息 - 准动态仿真成功执行."
+  ],
+  "warnings": [],
+  "errors": [],
+  "native_rows": 8760,
+  "channels": [
+    {
+      "element": "BUS_BESS_A_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_A_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 6,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_A_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_A_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 2,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_B_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_B_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 7,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_B_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_B_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 3,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_C_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_C_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 8,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_C_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_C_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 4,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_D_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_D_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 9,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_BESS_D_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_BESS_D_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 5,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_GRID_35_MINE",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_GRID_35_MINE.ElmTerm",
+      "variable": "m:u",
+      "column": 24,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_LOAD_10_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm",
+      "variable": "m:u",
+      "column": 20,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_LOAD_10_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm",
+      "variable": "m:u",
+      "column": 21,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_LOAD_35_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm",
+      "variable": "m:u",
+      "column": 22,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_LOAD_35_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_II.ElmTerm",
+      "variable": "m:u",
+      "column": 23,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_NEW_35_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm",
+      "variable": "m:u",
+      "column": 18,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_NEW_35_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm",
+      "variable": "m:u",
+      "column": 19,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_A_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_A_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 14,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_A_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_A_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 10,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_B_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_B_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 15,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_B_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_B_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 11,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_C_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_C_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 16,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_C_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_C_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 12,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_D_HV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_D_HV.ElmTerm",
+      "variable": "m:u",
+      "column": 17,
+      "unit": "p.u."
+    },
+    {
+      "element": "BUS_PV_D_LV",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_PV_D_LV.ElmTerm",
+      "variable": "m:u",
+      "column": 13,
+      "unit": "p.u."
+    },
+    {
+      "element": "LINE_BESS_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_BESS_A.ElmLne",
+      "variable": "c:loading",
+      "column": 25,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_BESS_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_BESS_B.ElmLne",
+      "variable": "c:loading",
+      "column": 26,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_BESS_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_BESS_C.ElmLne",
+      "variable": "c:loading",
+      "column": 27,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_BESS_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_BESS_D.ElmLne",
+      "variable": "c:loading",
+      "column": 28,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_PV_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_PV_A.ElmLne",
+      "variable": "c:loading",
+      "column": 29,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_PV_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_PV_B.ElmLne",
+      "variable": "c:loading",
+      "column": 30,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_PV_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_PV_C.ElmLne",
+      "variable": "c:loading",
+      "column": 31,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_PV_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_PV_D.ElmLne",
+      "variable": "c:loading",
+      "column": 32,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_STATION_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_STATION_I.ElmLne",
+      "variable": "c:loading",
+      "column": 33,
+      "unit": "%"
+    },
+    {
+      "element": "LINE_STATION_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LINE_STATION_II.ElmLne",
+      "variable": "c:loading",
+      "column": 34,
+      "unit": "%"
+    },
+    {
+      "element": "TR_BESS_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_BESS_A.ElmTr2",
+      "variable": "c:loading",
+      "column": 39,
+      "unit": "%"
+    },
+    {
+      "element": "TR_BESS_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_BESS_B.ElmTr2",
+      "variable": "c:loading",
+      "column": 40,
+      "unit": "%"
+    },
+    {
+      "element": "TR_BESS_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_BESS_C.ElmTr2",
+      "variable": "c:loading",
+      "column": 41,
+      "unit": "%"
+    },
+    {
+      "element": "TR_BESS_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_BESS_D.ElmTr2",
+      "variable": "c:loading",
+      "column": 42,
+      "unit": "%"
+    },
+    {
+      "element": "TR_MAIN_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_I.ElmTr2",
+      "variable": "c:loading",
+      "column": 35,
+      "unit": "%"
+    },
+    {
+      "element": "TR_MAIN_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_II.ElmTr2",
+      "variable": "c:loading",
+      "column": 37,
+      "unit": "%"
+    },
+    {
+      "element": "TR_PV_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_PV_A.ElmTr2",
+      "variable": "c:loading",
+      "column": 43,
+      "unit": "%"
+    },
+    {
+      "element": "TR_PV_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_PV_B.ElmTr2",
+      "variable": "c:loading",
+      "column": 44,
+      "unit": "%"
+    },
+    {
+      "element": "TR_PV_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_PV_C.ElmTr2",
+      "variable": "c:loading",
+      "column": 45,
+      "unit": "%"
+    },
+    {
+      "element": "TR_PV_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_PV_D.ElmTr2",
+      "variable": "c:loading",
+      "column": 46,
+      "unit": "%"
+    },
+    {
+      "element": "TR_MAIN_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_I.ElmTr2",
+      "variable": "c:nntap",
+      "column": 36,
+      "unit": ""
+    },
+    {
+      "element": "TR_MAIN_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_II.ElmTr2",
+      "variable": "c:nntap",
+      "column": 38,
+      "unit": ""
+    },
+    {
+      "element": "CAP_LOAD_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_LOAD_I.ElmShnt",
+      "variable": "c:ncapa",
+      "column": 78,
+      "unit": ""
+    },
+    {
+      "element": "CAP_LOAD_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_LOAD_II.ElmShnt",
+      "variable": "c:ncapa",
+      "column": 80,
+      "unit": ""
+    },
+    {
+      "element": "CAP_NEW_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_NEW_I.ElmShnt",
+      "variable": "c:ncapa",
+      "column": 77,
+      "unit": ""
+    },
+    {
+      "element": "CAP_NEW_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CAP_NEW_II.ElmShnt",
+      "variable": "c:ncapa",
+      "column": 79,
+      "unit": ""
+    },
+    {
+      "element": "LOAD_I_IMPORTANT",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_I_IMPORTANT.ElmLod",
+      "variable": "m:P:bus1",
+      "column": 65,
+      "unit": "MW"
+    },
+    {
+      "element": "LOAD_I_IMPORTANT",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_I_IMPORTANT.ElmLod",
+      "variable": "m:Q:bus1",
+      "column": 66,
+      "unit": "Mvar"
+    },
+    {
+      "element": "LOAD_I_GENERAL",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_I_GENERAL.ElmLod",
+      "variable": "m:P:bus1",
+      "column": 67,
+      "unit": "MW"
+    },
+    {
+      "element": "LOAD_I_GENERAL",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_I_GENERAL.ElmLod",
+      "variable": "m:Q:bus1",
+      "column": 68,
+      "unit": "Mvar"
+    },
+    {
+      "element": "LOAD_II_IMPORTANT",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_II_IMPORTANT.ElmLod",
+      "variable": "m:P:bus1",
+      "column": 69,
+      "unit": "MW"
+    },
+    {
+      "element": "LOAD_II_IMPORTANT",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_II_IMPORTANT.ElmLod",
+      "variable": "m:Q:bus1",
+      "column": 70,
+      "unit": "Mvar"
+    },
+    {
+      "element": "LOAD_II_GENERAL",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_II_GENERAL.ElmLod",
+      "variable": "m:P:bus1",
+      "column": 71,
+      "unit": "MW"
+    },
+    {
+      "element": "LOAD_II_GENERAL",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\LOAD_II_GENERAL.ElmLod",
+      "variable": "m:Q:bus1",
+      "column": 72,
+      "unit": "Mvar"
+    },
+    {
+      "element": "MOTOR_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\MOTOR_I.ElmAsm",
+      "variable": "m:P:bus1",
+      "column": 73,
+      "unit": "MW"
+    },
+    {
+      "element": "MOTOR_I",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\MOTOR_I.ElmAsm",
+      "variable": "m:Q:bus1",
+      "column": 74,
+      "unit": "Mvar"
+    },
+    {
+      "element": "MOTOR_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\MOTOR_II.ElmAsm",
+      "variable": "m:P:bus1",
+      "column": 75,
+      "unit": "MW"
+    },
+    {
+      "element": "MOTOR_II",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\MOTOR_II.ElmAsm",
+      "variable": "m:Q:bus1",
+      "column": 76,
+      "unit": "Mvar"
+    },
+    {
+      "element": "BESS_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_A.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 49,
+      "unit": "MW"
+    },
+    {
+      "element": "BESS_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_A.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 50,
+      "unit": "Mvar"
+    },
+    {
+      "element": "BESS_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_B.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 51,
+      "unit": "MW"
+    },
+    {
+      "element": "BESS_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_B.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 52,
+      "unit": "Mvar"
+    },
+    {
+      "element": "BESS_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_C.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 53,
+      "unit": "MW"
+    },
+    {
+      "element": "BESS_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_C.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 54,
+      "unit": "Mvar"
+    },
+    {
+      "element": "BESS_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_D.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 55,
+      "unit": "MW"
+    },
+    {
+      "element": "BESS_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BESS_D.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 56,
+      "unit": "Mvar"
+    },
+    {
+      "element": "PV_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_A.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 57,
+      "unit": "MW"
+    },
+    {
+      "element": "PV_A",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_A.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 58,
+      "unit": "Mvar"
+    },
+    {
+      "element": "PV_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_B.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 59,
+      "unit": "MW"
+    },
+    {
+      "element": "PV_B",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_B.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 60,
+      "unit": "Mvar"
+    },
+    {
+      "element": "PV_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_C.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 61,
+      "unit": "MW"
+    },
+    {
+      "element": "PV_C",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_C.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 62,
+      "unit": "Mvar"
+    },
+    {
+      "element": "PV_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_D.ElmGenstat",
+      "variable": "m:P:bus1",
+      "column": 63,
+      "unit": "MW"
+    },
+    {
+      "element": "PV_D",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\PV_D.ElmGenstat",
+      "variable": "m:Q:bus1",
+      "column": 64,
+      "unit": "Mvar"
+    },
+    {
+      "element": "GRID_35_MINE",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\GRID_35_MINE.ElmXnet",
+      "variable": "m:P:bus1",
+      "column": 47,
+      "unit": "MW"
+    },
+    {
+      "element": "GRID_35_MINE",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\GRID_35_MINE.ElmXnet",
+      "variable": "m:Q:bus1",
+      "column": 48,
+      "unit": "Mvar"
+    }
+  ],
+  "pcc_ranges": {
+    "GRID_35_MINE": {
+      "p_mw": [
+        0.01464541236668838,
+        22.5458993826427
+      ],
+      "q_mvar": [
+        -18.555410921784613,
+        7.410479634701323
+      ]
+    }
+  },
+  "actual_injection_checks_all_hours": {
+    "LOAD_I_IMPORTANT.p": {
+      "hour": 17,
+      "timestamp": "2026-01-01 17:00",
+      "expected": 2.508,
+      "actual": 2.507999897003173,
+      "absolute_difference": 1.0299682706715885e-07
+    },
+    "LOAD_I_IMPORTANT.q": {
+      "hour": 176,
+      "timestamp": "2026-01-08 08:00",
+      "expected": 1.2146801333333332,
+      "actual": 1.2146800756454463,
+      "absolute_difference": 5.768788691185023e-08
+    },
+    "LOAD_I_GENERAL.p": {
+      "hour": 824,
+      "timestamp": "2026-02-04 08:00",
+      "expected": 5.852,
+      "actual": 5.852000236511232,
+      "absolute_difference": 2.3651123193246804e-07
+    },
+    "LOAD_I_GENERAL.q": {
+      "hour": 41,
+      "timestamp": "2026-01-02 17:00",
+      "expected": 2.834252715555556,
+      "actual": 2.8342528343200692,
+      "absolute_difference": 1.1876451333492355e-07
+    },
+    "LOAD_II_IMPORTANT.p": {
+      "hour": 2864,
+      "timestamp": "2026-04-30 08:00",
+      "expected": 2.508,
+      "actual": 2.507999897003173,
+      "absolute_difference": 1.0299682706715885e-07
+    },
+    "LOAD_II_IMPORTANT.q": {
+      "hour": 152,
+      "timestamp": "2026-01-07 08:00",
+      "expected": 1.2146801333333332,
+      "actual": 1.2146800756454463,
+      "absolute_difference": 5.768788691185023e-08
+    },
+    "LOAD_II_GENERAL.p": {
+      "hour": 632,
+      "timestamp": "2026-01-27 08:00",
+      "expected": 5.852,
+      "actual": 5.852000236511232,
+      "absolute_difference": 2.3651123193246804e-07
+    },
+    "LOAD_II_GENERAL.q": {
+      "hour": 113,
+      "timestamp": "2026-01-05 17:00",
+      "expected": 2.834252715555556,
+      "actual": 2.8342528343200692,
+      "absolute_difference": 1.1876451333492355e-07
+    },
+    "MOTOR_I.p": {
+      "hour": 750,
+      "timestamp": "2026-02-01 06:00",
+      "expected": 2.325,
+      "actual": 2.3249957735507474,
+      "absolute_difference": 4.226449252797693e-06
+    },
+    "MOTOR_I.q": {
+      "hour": 2238,
+      "timestamp": "2026-04-04 06:00",
+      "expected": 1.622859982898341,
+      "actual": 1.6228350659109727,
+      "absolute_difference": 2.4916987368284182e-05
+    },
+    "MOTOR_II.p": {
+      "hour": 1566,
+      "timestamp": "2026-03-07 06:00",
+      "expected": 2.325,
+      "actual": 2.32499577355074,
+      "absolute_difference": 4.226449260347209e-06
+    },
+    "MOTOR_II.q": {
+      "hour": 2262,
+      "timestamp": "2026-04-05 06:00",
+      "expected": 1.622859982898341,
+      "actual": 1.6228350659109654,
+      "absolute_difference": 2.4916987375611654e-05
+    },
+    "BESS_A.p": {
+      "hour": 49,
+      "timestamp": "2026-01-03 01:00",
+      "expected": 2.625,
+      "actual": 2.6250023086897847,
+      "absolute_difference": 2.30868978468024e-06
+    },
+    "BESS_B.p": {
+      "hour": 49,
+      "timestamp": "2026-01-03 01:00",
+      "expected": 2.625,
+      "actual": 2.6250023086897847,
+      "absolute_difference": 2.30868978468024e-06
+    },
+    "BESS_C.p": {
+      "hour": 49,
+      "timestamp": "2026-01-03 01:00",
+      "expected": 2.625,
+      "actual": 2.6250023086897847,
+      "absolute_difference": 2.30868978468024e-06
+    },
+    "BESS_D.p": {
+      "hour": 49,
+      "timestamp": "2026-01-03 01:00",
+      "expected": 2.625,
+      "actual": 2.6250023086897847,
+      "absolute_difference": 2.30868978468024e-06
+    },
+    "PV_A.p": {
+      "hour": 4140,
+      "timestamp": "2026-06-22 12:00",
+      "expected": 17.9917593,
+      "actual": 17.991758346557614,
+      "absolute_difference": 9.534423845991569e-07
+    },
+    "PV_B.p": {
+      "hour": 4140,
+      "timestamp": "2026-06-22 12:00",
+      "expected": 17.9917593,
+      "actual": 17.991758346557614,
+      "absolute_difference": 9.534423845991569e-07
+    },
+    "PV_C.p": {
+      "hour": 4140,
+      "timestamp": "2026-06-22 12:00",
+      "expected": 17.9917593,
+      "actual": 17.991758346557614,
+      "absolute_difference": 9.534423845991569e-07
+    },
+    "PV_D.p": {
+      "hour": 4140,
+      "timestamp": "2026-06-22 12:00",
+      "expected": 17.9917593,
+      "actual": 17.991758346557614,
+      "absolute_difference": 9.534423845991569e-07
+    }
+  },
+  "independent_anchor_numerical_tolerance": {
+    "absolute": 0.0001,
+    "relative": 0.0001
+  },
+  "independent_anchor_checks": [
+    {
+      "hour": 0,
+      "timestamp": "2026-01-01 00:00",
+      "max_absolute_differences": {
+        "bus": {
+          "element": "BUS_BESS_A_LV",
+          "channel": "m:u",
+          "native_value": 1.0082510448249091,
+          "ldf_value": 1.0082510447825472,
+          "abs_diff": 4.23618917722024e-11
+        },
+        "line": {
+          "element": "LINE_STATION_I",
+          "channel": "c:loading",
+          "native_value": 21.74717638062875,
+          "ldf_value": 21.7471763503538,
+          "abs_diff": 3.027495054652718e-08
+        },
+        "transformer": {
+          "element": "TR_BESS_A",
+          "channel": "c:loading",
+          "native_value": 17.490111953117914,
+          "ldf_value": 17.490111930242268,
+          "abs_diff": 2.287564626612948e-08
+        },
+        "load": {
+          "element": "LOAD_I_GENERAL",
+          "channel": "m:P:bus1",
+          "native_value": 3.920000076293945,
+          "ldf_value": 3.9200000762939458,
+          "abs_diff": 8.881784197001252e-16
+        },
+        "motor": {
+          "element": "MOTOR_I",
+          "channel": "m:P:bus1",
+          "native_value": 2.4000000953656575,
+          "ldf_value": 2.400000095379344,
+          "abs_diff": 1.368638535836908e-11
+        },
+        "static_generator": {
+          "element": "BESS_A",
+          "channel": "m:Q:bus1",
+          "native_value": 2.130598558095283,
+          "ldf_value": 2.130598545074463,
+          "abs_diff": 1.3020819977782594e-08
+        }
+      }
+    },
+    {
+      "hour": 210,
+      "timestamp": "2026-01-09 18:00",
+      "max_absolute_differences": {
+        "bus": {
+          "element": "BUS_BESS_A_LV",
+          "channel": "m:u",
+          "native_value": 1.0125225930403474,
+          "ldf_value": 1.0125225926967478,
+          "abs_diff": 3.435995932221658e-10
+        },
+        "line": {
+          "element": "LINE_STATION_II",
+          "channel": "c:loading",
+          "native_value": 31.90395587573503,
+          "ldf_value": 31.903955630623877,
+          "abs_diff": 2.4511115270797745e-07
+        },
+        "transformer": {
+          "element": "TR_BESS_A",
+          "channel": "c:loading",
+          "native_value": 25.868519660889707,
+          "ldf_value": 25.86851946998711,
+          "abs_diff": 1.9090259684162447e-07
+        },
+        "load": {
+          "element": "LOAD_II_GENERAL",
+          "channel": "m:Q:bus1",
+          "native_value": 3.0512290000915523,
+          "ldf_value": 3.0512290000915536,
+          "abs_diff": 1.3322676295501878e-15
+        },
+        "motor": {
+          "element": "MOTOR_I",
+          "channel": "m:Q:bus1",
+          "native_value": 1.9160218238809836,
+          "ldf_value": 1.9160218237600355,
+          "abs_diff": 1.209481403918744e-10
+        },
+        "static_generator": {
+          "element": "BESS_A",
+          "channel": "m:Q:bus1",
+          "native_value": 3.290339337814726,
+          "ldf_value": 3.2903392314910893,
+          "abs_diff": 1.0632363656171151e-07
+        }
+      }
+    },
+    {
+      "hour": 227,
+      "timestamp": "2026-01-10 11:00",
+      "max_absolute_differences": {
+        "bus": {
+          "element": "BUS_LOAD_10_II",
+          "channel": "m:u",
+          "native_value": 0.9867564569786801,
+          "ldf_value": 0.9867560098027071,
+          "abs_diff": 4.4717597302845746e-07
+        },
+        "line": {
+          "element": "LINE_BESS_A",
+          "channel": "c:loading",
+          "native_value": 69.35516716228976,
+          "ldf_value": 69.35517000220611,
+          "abs_diff": 2.83991634830727e-06
+        },
+        "transformer": {
+          "element": "TR_MAIN_II",
+          "channel": "c:loading",
+          "native_value": 33.32107727348043,
+          "ldf_value": 33.32139867510338,
+          "abs_diff": 0.0003214016229549088
+        },
+        "load": {
+          "element": "LOAD_I_GENERAL",
+          "channel": "m:P:bus1",
+          "native_value": 3.3687500953674316,
+          "ldf_value": 3.368750095367432,
+          "abs_diff": 4.440892098500626e-16
+        },
+        "motor": {
+          "element": "MOTOR_II",
+          "channel": "m:P:bus1",
+          "native_value": 2.3749980553558303,
+          "ldf_value": 2.374999999997675,
+          "abs_diff": 1.944641844886519e-06
+        },
+        "static_generator": {
+          "element": "BESS_A",
+          "channel": "m:P:bus1",
+          "native_value": -22.999999042735986,
+          "ldf_value": -23.0,
+          "abs_diff": 9.572640138344468e-07
+        }
+      }
+    },
+    {
+      "hour": 8759,
+      "timestamp": "2026-12-31 23:00",
+      "max_absolute_differences": {
+        "bus": {
+          "element": "BUS_LOAD_10_II",
+          "channel": "m:u",
+          "native_value": 1.0105573164701955,
+          "ldf_value": 1.0105578270345907,
+          "abs_diff": 5.105643952063588e-07
+        },
+        "line": {
+          "element": "LINE_STATION_I",
+          "channel": "c:loading",
+          "native_value": 4.977775688799393,
+          "ldf_value": 4.977775865114897,
+          "abs_diff": 1.7631550441876698e-07
+        },
+        "transformer": {
+          "element": "TR_MAIN_II",
+          "channel": "c:loading",
+          "native_value": 39.30424241854907,
+          "ldf_value": 39.303868799935685,
+          "abs_diff": 0.000373618613387805
+        },
+        "load": {
+          "element": "LOAD_I_GENERAL",
+          "channel": "m:P:bus1",
+          "native_value": 4.252500057220459,
+          "ldf_value": 4.252500057220458,
+          "abs_diff": 8.881784197001252e-16
+        },
+        "motor": {
+          "element": "MOTOR_I",
+          "channel": "m:P:bus1",
+          "native_value": 2.424999952314463,
+          "ldf_value": 2.425030039667832,
+          "abs_diff": 3.0087353369179226e-05
+        },
+        "static_generator": {
+          "element": "BESS_A",
+          "channel": "m:Q:bus1",
+          "native_value": 0.8103966498455714,
+          "ldf_value": 0.810396671295166,
+          "abs_diff": 2.1449594655997828e-08
+        }
+      }
+    }
+  ],
+  "independent_automatic_control_checks": [
+    {
+      "hour": 0,
+      "discrete_control_differences": {},
+      "actual_controls": {
+        "TR_MAIN_I": -1.0,
+        "TR_MAIN_II": -1.0,
+        "CAP_LOAD_I": 0.0,
+        "CAP_LOAD_II": 0.0,
+        "CAP_NEW_I": 0.0,
+        "CAP_NEW_II": 0.0,
+        "TR_PV_B": 0,
+        "TR_BESS_A": 0,
+        "TR_BESS_C": 0,
+        "TR_PV_D": 0,
+        "TR_PV_A": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_C": 0,
+        "TR_BESS_B": 0
+      },
+      "pcc": {
+        "GRID_35_MINE.p": {
+          "native": 0.0468447085456131,
+          "auto_ldf": 0.0468447085456131
+        },
+        "GRID_35_MINE.q": {
+          "native": 0.01539711244814432,
+          "auto_ldf": 0.01539711244814432
+        }
+      },
+      "source_q": {
+        "BESS_A": {
+          "native_mvar": 2.130598558095283,
+          "auto_ldf_mvar": 2.130598558095283,
+          "fixed_ldf_mvar": 2.130598545074463
+        },
+        "BESS_B": {
+          "native_mvar": 2.130598558095283,
+          "auto_ldf_mvar": 2.130598558095283,
+          "fixed_ldf_mvar": 2.130598545074463
+        },
+        "BESS_C": {
+          "native_mvar": 2.130598558095283,
+          "auto_ldf_mvar": 2.130598558095283,
+          "fixed_ldf_mvar": 2.130598545074463
+        },
+        "BESS_D": {
+          "native_mvar": 2.130598558095283,
+          "auto_ldf_mvar": 2.130598558095283,
+          "fixed_ldf_mvar": 2.130598545074463
+        },
+        "PV_A": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_B": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_C": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_D": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        }
+      }
+    },
+    {
+      "hour": 210,
+      "discrete_control_differences": {},
+      "actual_controls": {
+        "TR_MAIN_I": -1.0,
+        "TR_MAIN_II": -1.0,
+        "CAP_LOAD_I": 0.0,
+        "CAP_LOAD_II": 0.0,
+        "CAP_NEW_I": 0.0,
+        "CAP_NEW_II": 0.0,
+        "TR_PV_B": 0,
+        "TR_BESS_A": 0,
+        "TR_BESS_C": 0,
+        "TR_PV_D": 0,
+        "TR_PV_A": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_C": 0,
+        "TR_BESS_B": 0
+      },
+      "pcc": {
+        "GRID_35_MINE.p": {
+          "native": 0.10167540548740794,
+          "auto_ldf": 0.10167540537027858
+        },
+        "GRID_35_MINE.q": {
+          "native": 0.03341909349401852,
+          "auto_ldf": 0.03341909206301636
+        }
+      },
+      "source_q": {
+        "BESS_A": {
+          "native_mvar": 3.290339337814726,
+          "auto_ldf_mvar": 3.290339337955141,
+          "fixed_ldf_mvar": 3.2903392314910893
+        },
+        "BESS_B": {
+          "native_mvar": 3.290339337814726,
+          "auto_ldf_mvar": 3.290339337955141,
+          "fixed_ldf_mvar": 3.2903392314910893
+        },
+        "BESS_C": {
+          "native_mvar": 3.290339337814726,
+          "auto_ldf_mvar": 3.290339337955141,
+          "fixed_ldf_mvar": 3.2903392314910893
+        },
+        "BESS_D": {
+          "native_mvar": 3.290339337814726,
+          "auto_ldf_mvar": 3.290339337955141,
+          "fixed_ldf_mvar": 3.2903392314910893
+        },
+        "PV_A": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_B": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_C": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_D": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        }
+      }
+    },
+    {
+      "hour": 227,
+      "discrete_control_differences": {},
+      "actual_controls": {
+        "TR_MAIN_I": 0.0,
+        "TR_MAIN_II": 0.0,
+        "CAP_LOAD_I": 0.0,
+        "CAP_LOAD_II": 0.0,
+        "CAP_NEW_I": 0.0,
+        "CAP_NEW_II": 0.0,
+        "TR_PV_B": 0,
+        "TR_BESS_A": 0,
+        "TR_BESS_C": 0,
+        "TR_PV_D": 0,
+        "TR_PV_A": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_C": 0,
+        "TR_BESS_B": 0
+      },
+      "pcc": {
+        "GRID_35_MINE.p": {
+          "native": 1.465384628180542,
+          "auto_ldf": 1.4653846281287617
+        },
+        "GRID_35_MINE.q": {
+          "native": 0.4816486917172572,
+          "auto_ldf": 0.4816486917002373
+        }
+      },
+      "source_q": {
+        "BESS_A": {
+          "native_mvar": 4.779928148079321,
+          "auto_ldf_mvar": 4.779928148160046,
+          "fixed_ldf_mvar": 4.779928207397461
+        },
+        "BESS_B": {
+          "native_mvar": 4.779928148079321,
+          "auto_ldf_mvar": 4.779928148160046,
+          "fixed_ldf_mvar": 4.779928207397461
+        },
+        "BESS_C": {
+          "native_mvar": 4.779928148079321,
+          "auto_ldf_mvar": 4.779928148160046,
+          "fixed_ldf_mvar": 4.779928207397461
+        },
+        "BESS_D": {
+          "native_mvar": 4.779928148079321,
+          "auto_ldf_mvar": 4.779928148160046,
+          "fixed_ldf_mvar": 4.779928207397461
+        },
+        "PV_A": {
+          "native_mvar": 1.7763568394002505e-15,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_B": {
+          "native_mvar": 1.7763568394002505e-15,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_C": {
+          "native_mvar": 1.7763568394002505e-15,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_D": {
+          "native_mvar": 1.7763568394002505e-15,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        }
+      }
+    },
+    {
+      "hour": 8759,
+      "discrete_control_differences": {},
+      "actual_controls": {
+        "TR_MAIN_I": -1.0,
+        "TR_MAIN_II": -1.0,
+        "CAP_LOAD_I": 0.0,
+        "CAP_LOAD_II": 0.0,
+        "CAP_NEW_I": 0.0,
+        "CAP_NEW_II": 0.0,
+        "TR_PV_B": 0,
+        "TR_BESS_A": 0,
+        "TR_BESS_C": 0,
+        "TR_PV_D": 0,
+        "TR_PV_A": 0,
+        "TR_BESS_D": 0,
+        "TR_PV_C": 0,
+        "TR_BESS_B": 0
+      },
+      "pcc": {
+        "GRID_35_MINE.p": {
+          "native": 17.02366838840295,
+          "auto_ldf": 17.02365087197491
+        },
+        "GRID_35_MINE.q": {
+          "native": 5.5954098685142695,
+          "auto_ldf": 5.59471895199687
+        }
+      },
+      "source_q": {
+        "BESS_A": {
+          "native_mvar": 0.8103966498455714,
+          "auto_ldf_mvar": 0.8104829267770237,
+          "fixed_ldf_mvar": 0.810396671295166
+        },
+        "BESS_B": {
+          "native_mvar": 0.8103966498455714,
+          "auto_ldf_mvar": 0.8104829267770237,
+          "fixed_ldf_mvar": 0.810396671295166
+        },
+        "BESS_C": {
+          "native_mvar": 0.8103966498455714,
+          "auto_ldf_mvar": 0.8104829267770237,
+          "fixed_ldf_mvar": 0.810396671295166
+        },
+        "BESS_D": {
+          "native_mvar": 0.8103966498455714,
+          "auto_ldf_mvar": 0.8104829267770237,
+          "fixed_ldf_mvar": 0.810396671295166
+        },
+        "PV_A": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_B": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_C": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        },
+        "PV_D": {
+          "native_mvar": 0.0,
+          "auto_ldf_mvar": 0.0,
+          "fixed_ldf_mvar": 0.0
+        }
+      }
+    }
+  ],
+  "restored_study_time": 1796873847,
+  "scenario_released": true
+}

@@ -1,13 +1,13 @@
-# PowerFactory 研究包运行说明（包 0–包 7）
+# PowerFactory 2024 研究包运行说明
 
-> **未在 PowerFactory 中运行过。** 本目录的说明与 `../scripts/` 的脚本只写未测。
+本项目已在 TR4 T4 独立工作库运行包 0–4、6 和 7。包 5 已盘点保护设备，等待用户提供实际装置和定值组。[研究报告](../REPORT_DRAFT.md) · [逐包验收状态](../verification/study_status.json)
 
-## 顺序
+## 复现顺序
 
-1. 手工建网（`../BUILD_MANUAL.md`），按交接包 `build_checklist.csv` 核对。
-2. 填 `../scripts/pf_interface.json`：`licence`（许可模块）、`paths`、`project`；逐项核对标“待我核对”的名称，核对后改为“已核对”。
-3. 包 0 → 包 1 → 包 2；之后包 3–包 7 可按需单独运行。
-4. 把导出目录交给 `python -m perunit_study pf-compare`，得到并排对照表（第六部分）。
+1. 使用与 PowerFactory 24.0.2 相匹配的 64 位 CPython 3.10。由已验收的建网入口在空白工作库创建工程，核对清单、回读参数和拓扑。[建网核对和入口](../BUILD_VERIFICATION.md)
+2. 复制研究接口清单为本机配置，填写工作库、交接目录和本次导出目录的实际路径，核对许可模块、工程和研究工况。[接口清单](../scripts/pf_interface.json)
+3. 依次运行包 0 和包 1。包 0 先用仓库虚拟环境执行 `python -m perunit_study pf-compare`，确认固定注入模型。包 1 验证五种运行方式。其余包从已验收工程的独立副本执行，单一 PowerFactory 席位串行使用。
+4. 对本轮原生导出的 CSV 再次执行仓库虚拟环境中的 `pf-compare`，按工况键查看算术差及覆盖范围。[全部对照表](../../results/pf_compare/T4/COMPARE.md)
 
 | 包 | 说明 | 所需许可 |
 | --- | --- | --- |
@@ -19,24 +19,3 @@
 | pkg5 | [保护动作校验](pkg5.md) | scripting_and_automation、protection_functions |
 | pkg6 | [静态电压稳定 PV 曲线](pkg6.md) | scripting_and_automation、transmission_network_tools |
 | pkg7 | [电动机起动](pkg7.md) | scripting_and_automation、motor_starting |
-
-## 公共接口项（`pf_common.py`）
-
-| 键 | 值 | 状态 | 说明 |
-| --- | --- | --- | --- |
-| `attributes.result.load` | `"Load"` | 待我核对 |  |
-| `attributes.result.rows` | `"GetNumberOfRows"` | 待我核对 |  |
-| `attributes.result.find_column` | `"FindColumn"` | 待我核对 |  |
-| `attributes.result.get_value` | `"GetValue"` | 待我核对 |  |
-| `commands.load_flow` | `"ComLdf"` | 待我核对 |  |
-| `classes.scenario` | `"IntScenario"` | 待我核对 |  |
-| `packages` | （分组） | — | |
-| `licence` | （分组） | — | |
-| `connect.module` | `"powerfactory"` | 待我核对 |  |
-| `connect.mode` | `"inside"` | 待我核对 | inside = 在 PowerFactory 内运行（powerfactory.GetApplication()）；engine = 外部 Python 以 Engine 模式（powerfactory.GetApplicationExt()） |
-| `project.name` | （分组） | — | |
-| `project.study_case` | （分组） | — | |
-| `folders.study_cases` | `"study"` | 待我核对 |  |
-| `folders.study_case_class` | `"IntCase"` | 待我核对 |  |
-| `project.scenario_prefix` | （分组） | — | |
-| `folders.scenarios` | `"scen"` | 待我核对 |  |

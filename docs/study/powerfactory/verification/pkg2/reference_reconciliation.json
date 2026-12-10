@@ -1,0 +1,516 @@
+{
+  "S002": {
+    "cell": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+    "pf_grid_p_mw": 6.739239253291241,
+    "engine_grid_p_mw": 6.73488943,
+    "pf_grid_q_mvar": -12.21855656621188,
+    "engine_grid_q_mvar": 2.21373969,
+    "signed_delta_grid_q_mvar": -14.432296256211881,
+    "total_additional_internal_q_injection_mvar": 14.371777268815794,
+    "residual_delta_grid_q_plus_delta_internal_q_mvar": -0.06051898739608674,
+    "components": [
+      {
+        "id": "GEN_A",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "GEN_B",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "BESS_A",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "BESS_B",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "BESS_C",
+        "kind": "source",
+        "engine_role": "pq",
+        "pf_energized": true,
+        "pf_p_mw": -22.999999999998668,
+        "engine_p_mw": -23.0,
+        "pf_q_mvar": 5.040000438690436,
+        "engine_q_mvar": 0.358992519,
+        "delta_q_mvar": 4.681007919690436
+      },
+      {
+        "id": "BESS_D",
+        "kind": "source",
+        "engine_role": "pq",
+        "pf_energized": true,
+        "pf_p_mw": -22.999999999998668,
+        "engine_p_mw": -23.0,
+        "pf_q_mvar": 5.040000438690436,
+        "engine_q_mvar": 0.358992519,
+        "delta_q_mvar": 4.681007919690436
+      },
+      {
+        "id": "PV_A",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "PV_B",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "PV_C",
+        "kind": "source",
+        "engine_role": "pq",
+        "pf_energized": true,
+        "pf_p_mw": 26.000000000000004,
+        "engine_p_mw": 26.0,
+        "pf_q_mvar": 1.7763568394002505e-15,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 1.7763568394002505e-15
+      },
+      {
+        "id": "PV_D",
+        "kind": "source",
+        "engine_role": "pq",
+        "pf_energized": true,
+        "pf_p_mw": 26.000000000000004,
+        "engine_p_mw": 26.0,
+        "pf_q_mvar": 1.7763568394002505e-15,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 1.7763568394002505e-15
+      },
+      {
+        "id": "CAP_NEW_I",
+        "kind": "capacitor",
+        "engine_in": "0",
+        "native_steps": null,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "CAP_LOAD_I",
+        "kind": "capacitor",
+        "engine_in": "1",
+        "native_steps": 1,
+        "pf_q_mvar": 5.074945275506693,
+        "engine_q_mvar": 5.0749447,
+        "delta_q_mvar": 5.755066929680197e-07
+      },
+      {
+        "id": "CAP_NEW_II",
+        "kind": "capacitor",
+        "engine_in": "0",
+        "native_steps": 1,
+        "pf_q_mvar": 5.009760712346744,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 5.009760712346744
+      },
+      {
+        "id": "CAP_LOAD_II",
+        "kind": "capacitor",
+        "engine_in": "1",
+        "native_steps": 1,
+        "pf_q_mvar": 5.019658621581483,
+        "engine_q_mvar": 5.01965848,
+        "delta_q_mvar": 1.4158148253784475e-07
+      }
+    ],
+    "pcc_pf": 0.48296562599764786,
+    "actual_taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": null,
+      "TR_BESS_B": null,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": null,
+      "TR_PV_B": null,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "engine_main_taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0
+    },
+    "voltages": {
+      "BUS_BESS_C_LV": {
+        "engine_pu": 0.992231423,
+        "pf_pu": 1.0081291059130386
+      },
+      "BUS_BESS_D_LV": {
+        "engine_pu": 0.992231423,
+        "pf_pu": 1.0081291059130386
+      },
+      "BUS_BESS_C_HV": {
+        "engine_pu": 0.999367785,
+        "pf_pu": 1.0007809058715766
+      },
+      "BUS_BESS_D_HV": {
+        "engine_pu": 0.999367785,
+        "pf_pu": 1.0007809058715766
+      },
+      "BUS_PV_C_LV": {
+        "engine_pu": 1.00591849,
+        "pf_pu": 1.0072369582366183
+      },
+      "BUS_PV_D_LV": {
+        "engine_pu": 1.00591849,
+        "pf_pu": 1.0072369582366183
+      },
+      "BUS_PV_C_HV": {
+        "engine_pu": 1.00224426,
+        "pf_pu": 1.0035621107079458
+      },
+      "BUS_PV_D_HV": {
+        "engine_pu": 1.00224426,
+        "pf_pu": 1.0035621107079458
+      },
+      "BUS_NEW_35_II": {
+        "engine_pu": 0.999655348,
+        "pf_pu": 1.0009756057278512
+      },
+      "BUS_LOAD_10_I": {
+        "engine_pu": 1.00746659,
+        "pf_pu": 1.00746665210397
+      },
+      "BUS_LOAD_10_II": {
+        "engine_pu": 1.00196392,
+        "pf_pu": 1.0019639336405686
+      },
+      "BUS_LOAD_35_I": {
+        "engine_pu": 1.0,
+        "pf_pu": 0.9999999999932607
+      },
+      "BUS_LOAD_35_II": {
+        "engine_pu": 1.0,
+        "pf_pu": 0.9999999999913377
+      },
+      "BUS_GRID_35_MINE": {
+        "engine_pu": 1.0,
+        "pf_pu": 1.0
+      }
+    },
+    "diagnostic_messages": [
+      "警告 - TR4_T4\\LINE_BESS_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+      "警告 - TR4_T4\\LINE_BESS_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+      "警告 - TR4_T4\\LINE_PV_A.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+      "警告 - TR4_T4\\LINE_PV_B.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+      "警告 - TR4_T4\\LINE_STATION_I.ElmLne:\n     连接的终端'BUS_NEW_35_I'与计算无关。",
+      "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n       'CAP_LOAD_I' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+      "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n       'CAP_LOAD_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+      "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n       'CAP_NEW_II' :检测抽头选择.请扩大控制范围(上/下限).\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = 0.4830,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+      "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = 0.4830, PFset = 0.9500 )\n     -----------------------------------------------------------------"
+    ]
+  },
+  "S009": {
+    "cell": "S009|BOTH|NONE@T4-M19",
+    "pf_grid_p_mw": 18.02653399027679,
+    "engine_grid_p_mw": 18.0227669,
+    "pf_grid_q_mvar": 5.925035890208929,
+    "engine_grid_q_mvar": 4.3363486,
+    "signed_delta_grid_q_mvar": 1.588687290208929,
+    "total_additional_internal_q_injection_mvar": -1.5139247429160188,
+    "residual_delta_grid_q_plus_delta_internal_q_mvar": 0.07476254729291032,
+    "components": [
+      {
+        "id": "GEN_A",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "GEN_B",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": false,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "BESS_A",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 6.100620009164004e-12,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.8686180992709953,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.8686180992709953
+      },
+      {
+        "id": "BESS_B",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 6.100620009164004e-12,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.8686180992709953,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.8686180992709953
+      },
+      {
+        "id": "BESS_C",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 6.100620009164004e-12,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.8686180992709953,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.8686180992709953
+      },
+      {
+        "id": "BESS_D",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 6.100620009164004e-12,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.8686180992709953,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.8686180992709953
+      },
+      {
+        "id": "PV_A",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "PV_B",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "PV_C",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "PV_D",
+        "kind": "source",
+        "engine_role": "off",
+        "pf_energized": true,
+        "pf_p_mw": 0.0,
+        "engine_p_mw": 0.0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "CAP_NEW_I",
+        "kind": "capacitor",
+        "engine_in": "0",
+        "native_steps": 0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "CAP_LOAD_I",
+        "kind": "capacitor",
+        "engine_in": "1",
+        "native_steps": 0,
+        "pf_q_mvar": -0.0,
+        "engine_q_mvar": 4.98839714,
+        "delta_q_mvar": -4.98839714
+      },
+      {
+        "id": "CAP_NEW_II",
+        "kind": "capacitor",
+        "engine_in": "0",
+        "native_steps": 0,
+        "pf_q_mvar": 0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": 0.0
+      },
+      {
+        "id": "CAP_LOAD_II",
+        "kind": "capacitor",
+        "engine_in": "0",
+        "native_steps": 0,
+        "pf_q_mvar": -0.0,
+        "engine_q_mvar": 0.0,
+        "delta_q_mvar": -0.0
+      }
+    ],
+    "pcc_pf": 0.9499999891173936,
+    "actual_taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "engine_main_taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": -1
+    },
+    "voltages": {
+      "BUS_BESS_A_LV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.0029056633078663
+      },
+      "BUS_BESS_B_LV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.0029056633078663
+      },
+      "BUS_BESS_C_LV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.0029056633078663
+      },
+      "BUS_BESS_D_LV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.0029056633078663
+      },
+      "BUS_BESS_A_HV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.000217958785299
+      },
+      "BUS_BESS_B_HV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.000217958785299
+      },
+      "BUS_BESS_C_HV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.000217958785299
+      },
+      "BUS_BESS_D_HV": {
+        "engine_pu": 1.0000411,
+        "pf_pu": 1.000217958785299
+      },
+      "BUS_PV_A_LV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.0002182814214242
+      },
+      "BUS_PV_B_LV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.0002182814214242
+      },
+      "BUS_PV_C_LV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.0002182814214242
+      },
+      "BUS_PV_D_LV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.0002182814214242
+      },
+      "BUS_PV_A_HV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.000218281423914
+      },
+      "BUS_PV_B_HV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.000218281423914
+      },
+      "BUS_PV_C_HV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.000218281423914
+      },
+      "BUS_PV_D_HV": {
+        "engine_pu": 1.00005863,
+        "pf_pu": 1.000218281423914
+      },
+      "BUS_NEW_35_I": {
+        "engine_pu": 1.00004092,
+        "pf_pu": 1.0002005632206734
+      },
+      "BUS_NEW_35_II": {
+        "engine_pu": 1.00004092,
+        "pf_pu": 1.0002005632206734
+      },
+      "BUS_LOAD_10_I": {
+        "engine_pu": 0.99883904,
+        "pf_pu": 1.0097124824460426
+      },
+      "BUS_LOAD_10_II": {
+        "engine_pu": 1.00971248,
+        "pf_pu": 1.0097124824366301
+      },
+      "BUS_LOAD_35_I": {
+        "engine_pu": 1.0,
+        "pf_pu": 0.9999999999819734
+      },
+      "BUS_LOAD_35_II": {
+        "engine_pu": 1.0,
+        "pf_pu": 0.9999999999729601
+      },
+      "BUS_GRID_35_MINE": {
+        "engine_pu": 1.0,
+        "pf_pu": 1.0
+      }
+    },
+    "diagnostic_messages": []
+  }
+}

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Shared helpers of the TR4 T4 PowerFactory 2024 scripts (pkg0-pkg7).
 
-包 1 至包 7 未在 PowerFactory 中运行过。包 0 的实测见 PKG0_VERIFICATION.md。
+各研究包的实际运行、前置检查和未测项目见 verification/study_status.json。
 Individual interface names and their verification status are in pf_interface.json.
 
 What the scripts do, and only that: put data in (from the handover
@@ -23,7 +23,6 @@ import os
 import sys
 from pathlib import Path
 
-NOT_RUN = "未在 PowerFactory 中运行过"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -141,7 +140,7 @@ class Context:
 
 
 def parse(pkg):
-    ap = argparse.ArgumentParser(description="%s (%s)" % (pkg, NOT_RUN))
+    ap = argparse.ArgumentParser(description=f"TR4 T4 · PowerFactory 2024 · {pkg}")
     ap.add_argument("--interface", default=os.path.join(HERE, "pf_interface.json"))
     args, _ = ap.parse_known_args()
     return Interface(args.interface)

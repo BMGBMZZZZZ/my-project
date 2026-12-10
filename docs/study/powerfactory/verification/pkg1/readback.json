@@ -1,223 +1,223 @@
 {
-  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_t4_20261210_094015\\pkg1\\run_20261210_124058_989400\\workdb\\",
-  "project": "\\bumingguang.IntUser\\TR4_T4.IntPrj",
-  "study_case": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase",
-  "grid": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet",
+  "workspace": "<PKG1_WORKSPACE>",
+  "project": "\\<user>.IntUser\\TR4_T4.IntPrj",
+  "study_case": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase",
+  "grid": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet",
   "study_time": 1796873847,
   "verify_only": true,
   "inventory": {
     "SW_TIE_NEW_35": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_NEW_35.ElmCoup",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_NEW_35.ElmCoup",
       "cls": "ElmCoup",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_TIE_LOAD_35": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_LOAD_35.ElmCoup",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_LOAD_35.ElmCoup",
       "cls": "ElmCoup",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_TIE_LOAD_10": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_LOAD_10.ElmCoup",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_LOAD_10.ElmCoup",
       "cls": "ElmCoup",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_PCC_MINE_35": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_PCC_MINE_35.ElmCoup",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_PCC_MINE_35.ElmCoup",
       "cls": "ElmCoup",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_PCC_NEW_35": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_PCC_NEW_35.ElmCoup",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_PCC_NEW_35.ElmCoup",
       "cls": "ElmCoup",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_PV_A": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_PV_A_end2.StaCubic\\SW_LINE_PV_A.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_PV_A_end2.StaCubic\\SW_LINE_PV_A.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_PV_B": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_PV_B_end2.StaCubic\\SW_LINE_PV_B.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_PV_B_end2.StaCubic\\SW_LINE_PV_B.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_PV_C": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_PV_C_end2.StaCubic\\SW_LINE_PV_C.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_PV_C_end2.StaCubic\\SW_LINE_PV_C.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_PV_D": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_PV_D_end2.StaCubic\\SW_LINE_PV_D.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_PV_D_end2.StaCubic\\SW_LINE_PV_D.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_BESS_A": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_BESS_A_end2.StaCubic\\SW_LINE_BESS_A.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_BESS_A_end2.StaCubic\\SW_LINE_BESS_A.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_BESS_B": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_BESS_B_end2.StaCubic\\SW_LINE_BESS_B.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_BESS_B_end2.StaCubic\\SW_LINE_BESS_B.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_BESS_C": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_BESS_C_end2.StaCubic\\SW_LINE_BESS_C.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_BESS_C_end2.StaCubic\\SW_LINE_BESS_C.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_BESS_D": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_BESS_D_end2.StaCubic\\SW_LINE_BESS_D.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_BESS_D_end2.StaCubic\\SW_LINE_BESS_D.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_STATION_I": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\SW_LINE_STATION_I.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\SW_LINE_STATION_I.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LINE_STATION_II": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\SW_LINE_STATION_II.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\SW_LINE_STATION_II.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_ZIG_I": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\ZIG_I_single.StaCubic\\SW_ZIG_I.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\ZIG_I_single.StaCubic\\SW_ZIG_I.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_ZIG_II": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\ZIG_II_single.StaCubic\\SW_ZIG_II.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\ZIG_II_single.StaCubic\\SW_ZIG_II.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LOAD_I_IMPORTANT": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\SW_LOAD_I_IMPORTANT.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\SW_LOAD_I_IMPORTANT.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LOAD_I_GENERAL": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\SW_LOAD_I_GENERAL.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\SW_LOAD_I_GENERAL.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LOAD_II_IMPORTANT": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\LOAD_II_IMPORTANT_single.StaCubic\\SW_LOAD_II_IMPORTANT.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\LOAD_II_IMPORTANT_single.StaCubic\\SW_LOAD_II_IMPORTANT.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_LOAD_II_GENERAL": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\LOAD_II_GENERAL_single.StaCubic\\SW_LOAD_II_GENERAL.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\LOAD_II_GENERAL_single.StaCubic\\SW_LOAD_II_GENERAL.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_MOTOR_I": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\MOTOR_I_single.StaCubic\\SW_MOTOR_I.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\MOTOR_I_single.StaCubic\\SW_MOTOR_I.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_MOTOR_II": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\MOTOR_II_single.StaCubic\\SW_MOTOR_II.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\MOTOR_II_single.StaCubic\\SW_MOTOR_II.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_CAP_LOAD_I": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\CAP_LOAD_I_single.StaCubic\\SW_CAP_LOAD_I.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\CAP_LOAD_I_single.StaCubic\\SW_CAP_LOAD_I.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_CAP_LOAD_II": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\CAP_LOAD_II_single.StaCubic\\SW_CAP_LOAD_II.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\CAP_LOAD_II_single.StaCubic\\SW_CAP_LOAD_II.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_GEN_A": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\GEN_A_single.StaCubic\\SW_GEN_A.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\GEN_A_single.StaCubic\\SW_GEN_A.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_GEN_B": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\GEN_B_single.StaCubic\\SW_GEN_B.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\GEN_B_single.StaCubic\\SW_GEN_B.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_TR_MAIN_I_HV": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\TR_MAIN_I_hv.StaCubic\\SW_TR_MAIN_I_HV.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\TR_MAIN_I_hv.StaCubic\\SW_TR_MAIN_I_HV.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_TR_MAIN_I_LV": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\TR_MAIN_I_lv.StaCubic\\SW_TR_MAIN_I_LV.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\TR_MAIN_I_lv.StaCubic\\SW_TR_MAIN_I_LV.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_TR_MAIN_II_HV": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_II.ElmTerm\\TR_MAIN_II_hv.StaCubic\\SW_TR_MAIN_II_HV.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_II.ElmTerm\\TR_MAIN_II_hv.StaCubic\\SW_TR_MAIN_II_HV.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
       "description": "闭合"
     },
     "SW_TR_MAIN_II_LV": {
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\TR_MAIN_II_lv.StaCubic\\SW_TR_MAIN_II_LV.StaSwitch",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_II.ElmTerm\\TR_MAIN_II_lv.StaCubic\\SW_TR_MAIN_II_LV.StaSwitch",
       "cls": "StaSwitch",
       "attr": "on_off",
       "unit": " ",
@@ -261,7 +261,7 @@
     {
       "mode": "T4-M19",
       "name": "T4_T4-M19",
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M19.IntScenario",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M19.IntScenario",
       "existed": true,
       "switches": [
         {
@@ -549,7 +549,7 @@
     {
       "mode": "T4-M21",
       "name": "T4_T4-M21",
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M21.IntScenario",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M21.IntScenario",
       "existed": true,
       "switches": [
         {
@@ -837,7 +837,7 @@
     {
       "mode": "T4-M20",
       "name": "T4_T4-M20",
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M20.IntScenario",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M20.IntScenario",
       "existed": true,
       "switches": [
         {
@@ -1125,7 +1125,7 @@
     {
       "mode": "T4-M22",
       "name": "T4_T4-M22",
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M22.IntScenario",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M22.IntScenario",
       "existed": true,
       "switches": [
         {
@@ -1413,7 +1413,7 @@
     {
       "mode": "T4-M23",
       "name": "T4_T4-M23",
-      "path": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M23.IntScenario",
+      "path": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M23.IntScenario",
       "existed": true,
       "switches": [
         {

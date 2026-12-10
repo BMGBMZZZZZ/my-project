@@ -11,3 +11,4 @@ docs/study/results/pf_exports/T4/*.csv -text whitespace=trailing-space,cr-at-eol
 docs/study/results/pf_compare/T4/*.csv -text whitespace=trailing-space,cr-at-eol
 docs/study/powerfactory/verification/**/*.csv -text whitespace=trailing-space,cr-at-eol
 docs/study/powerfactory/verification/**/*.json -text whitespace=trailing-space,cr-at-eol
+docs/study/powerfactory/verification/**/*.jsonl -text whitespace=trailing-space,cr-at-eol

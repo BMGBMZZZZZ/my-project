@@ -1,6 +1,6 @@
 # TR4 T4 第 2 步建网验收
 
-2026-12-10，在 PowerFactory 2024（24.0.2）的独立工作库新建工程 `TR4_T4` 和算例 `TR4_T4_base`。网络输入来自 T4 的 11 张 `build/*.csv`。脚本先写入并记录原生属性，再退出 Engine，由新进程重新打开持久化工程并回读。正式入口在另一座新工作库重放，以下五张表逐字节一致。包 0 至包 7 均未运行。
+2026-12-10，在 PowerFactory 2024（24.0.2）的独立工作库新建工程 `TR4_T4` 和算例 `TR4_T4_base`。网络输入来自 T4 的 11 张 `build/*.csv`。脚本先写入并记录原生属性，再退出 Engine，由新进程重新打开持久化工程并回读。正式入口在另一座新工作库重放，以下五张表逐字节一致。这是研究包运行前的建网验收记录。后续实算见[研究报告](REPORT_DRAFT.md)。
 
 ## 清单核对
 
@@ -42,3 +42,13 @@
 ```
 
 原生逐次调用记录为运行目录中的 `build_log.json`，PF 新进程的原始记录为 `readback.json`，进程和席位释放凭据为 `processes.json`。两份新工作库的五张 CSV 全部一致。当前阶段只验收建网，包 0 等待用户确认。[建网脚本](build/build_network.py) · [验收汇总与文件摘要](verification/step2/acceptance.json)
+
+## 柴油机短路次暂态电抗补充验收
+
+两台柴油机的交接列 `xdss_pu` 均为 0.18 p.u.，基于每台 33.75 MVA、10.5 kV 的铭牌。首次建网已将 `TypSym.xdss` 写为 0.18。随后对 IEC 短路的原生参数诊断发现，类型的 `TypSym.iusesat` 原为 0，另一个饱和次暂态输入 `TypSym.xdsss` 保留了 0.20 p.u. 默认值。新建网程序显式置 `iusesat=1`，同时按同一交接列写入 `xdss` 和 `xdsss`。`TypSym.xds` 仍从独立的 `xd_transient_pu` 列取 0.25 p.u.，`TypSym.x2sy` 仍按用户确认取 0.18 p.u.。
+
+在既有工作库副本上修正后，两台类型在独立新进程中均读得 `iusesat=1`、`xdss=xdsss=0.18000000715255737` p.u.。另复核了五个场景共 155 个开关分合位，全部与原验收一致。以下证据仅补充这一笔修正，首次建网回读明细保留原始记录。[两台机组逐字段映射与差值](verification/step2/diesel_subtransient_mapping.csv) · [修正前、写后和重开读数](verification/step2/diesel_subtransient_readback.json)
+
+PF 2024《Synchronous Machine (ElmSym, TypSym)》第 2 章按稳态有功分担、电压或无功目标与运行限值建立交流潮流，§3.2 用次暂态阻抗建立 IEC 短路等值。此次修正的直接影响是包 4 的短路电流；包 2 受控潮流、包 3 逐时潮流和包 6 的稳态 P–V 扫描采用前述潮流方程。修正前后，包 0 的 11 个断面、包 2 的 5,670 个工况、包 3 的 8,760 个整点和包 6 的 174 条曲线均完成原生复算。15 张导出表按主键核对后，各项数值、NA 及控制状态全部一致。11 张文件逐字节相同，包 2 其余四张表仅行序有变化。[修正前后全量潮流导出核对](verification/step2/post_correction_ac_replay.json)
+
+另用仓库建网入口从空库重建，随后退出并启动独立 PF 进程重新打开。188 个源列全部映射，直接回读 1,038 条、逐参数明细 2,184 行，设备清单 32 项通过、1 项仅资料核对，拓扑 286 项全部通过。首次验收的 1,034 条直接回读和 42 项原生派生读数与重建结果逐项一致。新增的 4 条分别为两台机组的 `iusesat` 和 `xdsss`，未解决差异为 0 项。[空库重建验收及输入文件摘要](verification/step2/diesel_empty_database_rebuild.json) · [全量字段映射 CSV](verification/step2/diesel_empty_database_field_mapping.csv.gz) · [全量参数回读 CSV](verification/step2/diesel_empty_database_parameter_readback.csv.gz) · [新进程原生读数](verification/step2/diesel_empty_database_readback.json.gz)

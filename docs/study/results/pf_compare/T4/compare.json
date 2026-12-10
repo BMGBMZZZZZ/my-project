@@ -1,0 +1,69 @@
+{
+ "not_run_in_pf": "未在 PowerFactory 中运行过",
+ "tables": {
+  "pkg0_bus": {
+   "rows": 264,
+   "both": 264,
+   "engine_only": 0,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg0_branch": {
+   "rows": 220,
+   "both": 220,
+   "engine_only": 0,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg0_source": {
+   "rows": 132,
+   "both": 132,
+   "engine_only": 0,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg0_summary": {
+   "rows": 11,
+   "both": 11,
+   "engine_only": 0,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg2_cells": {
+   "rows": 6216,
+   "both": 1848,
+   "engine_only": 0,
+   "pf_only": 4368,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg4_sc_max": {
+   "rows": 572,
+   "both": 561,
+   "engine_only": 11,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg4_sc_min": {
+   "rows": 572,
+   "both": 561,
+   "engine_only": 11,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  },
+  "pkg7_motor": {
+   "rows": 28,
+   "both": 28,
+   "engine_only": 0,
+   "pf_only": 0,
+   "pf_duplicate_keys": 0,
+   "status": "side_by_side"
+  }
+ }
+}

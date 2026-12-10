@@ -1,0 +1,91 @@
+{
+  "publication_status": "executed",
+  "planned": 174,
+  "valid_curve_count": 174,
+  "qualified_native_critical_count": 174,
+  "native_result_objects": [
+    "\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\平衡的PV曲线.ElmRes\\基础工况.ElmRes"
+  ],
+  "station_count": 6,
+  "curve_rows": 39816,
+  "samples": 6636,
+  "max_frozen_base_difference_pu": 8.090376734326554e-06,
+  "min_critical_scale": {
+    "mode_id": "T4-M21",
+    "section_id": "S001",
+    "samples": 14,
+    "initial_MW": 23.49000027322243,
+    "last_sample_MW": 28.775250216562934,
+    "maximum_sample_scale": 1.224999994970858,
+    "critical_bus": "BUS_LOAD_10_I",
+    "native_summary": "信息 -  基础工况                     BUS_LOAD_10_I                          28.8",
+    "native_warnings": "",
+    "frozen_base_max_delta_pu": 5.3017663814713956e-08
+  },
+  "max_critical_scale": {
+    "mode_id": "T4-M19",
+    "section_id": "S018",
+    "samples": 975,
+    "initial_MW": 10.0,
+    "last_sample_MW": 203.72187066997867,
+    "maximum_sample_scale": 20.372187066997867,
+    "critical_bus": "BUS_LOAD_10_II",
+    "native_summary": "信息 -  基础工况                     BUS_LOAD_10_II                        203.7",
+    "native_warnings": "",
+    "frozen_base_max_delta_pu": 1.0655547555415978e-09
+  },
+  "source_db_unchanged": true,
+  "engine_released": true,
+  "sha256": {
+    "pkg6_pv.csv": "2066b95b362cab0895d121551bce1005ee6e0e396ee3e1443b4433f1a8be7171",
+    "pkg6_nose.csv": "e44eed758293c538c06d3861c204f32d9b693cef228063ae5e91597b6062fead"
+  },
+  "repeated_qualified_noses": 170,
+  "repeated_maximum_scale_difference": 0.0,
+  "extended_S018": [
+    {
+      "mode_id": "T4-M19",
+      "section_id": "S018",
+      "first_samples": 600,
+      "first_lower_bound_MW": 129.54999732784927,
+      "final_samples": 975,
+      "final_critical_MW": 203.72187066997867,
+      "summary": [
+        "信息 -  基础工况                     BUS_LOAD_10_II                        203.7"
+      ]
+    },
+    {
+      "mode_id": "T4-M20",
+      "section_id": "S018",
+      "first_samples": 600,
+      "first_lower_bound_MW": 129.54999732784927,
+      "final_samples": 938,
+      "final_critical_MW": 196.3390583349974,
+      "summary": [
+        "信息 -  基础工况                     BUS_LOAD_10_II                        196.3"
+      ]
+    },
+    {
+      "mode_id": "T4-M22",
+      "section_id": "S018",
+      "first_samples": 600,
+      "first_lower_bound_MW": 129.54999732784924,
+      "final_samples": 975,
+      "final_critical_MW": 203.72187066997864,
+      "summary": [
+        "信息 -  基础工况                     BUS_LOAD_10_I                         203.7"
+      ]
+    },
+    {
+      "mode_id": "T4-M23",
+      "section_id": "S018",
+      "first_samples": 600,
+      "first_lower_bound_MW": 129.54999732784927,
+      "final_samples": 938,
+      "final_critical_MW": 196.3390583349974,
+      "summary": [
+        "信息 -  基础工况                     BUS_LOAD_10_I                         196.3"
+      ]
+    }
+  ]
+}

@@ -33,7 +33,11 @@ def plan(kind, row, put, meta):
                               ("stator_resistance", "rdss_pu"), ("xd_transient", "xd_transient_pu"),
                               ("zero_reactance", "x0_pu")):
             put("type", field, float(row[column]), column,
-                "阻抗采用机组自身基准；TypSym 的 IEC 正序等效为 rstr+jxd″。" if column.endswith("_pu") else "")
+                "阻抗采用机组自身额定电压及容量基准。" if column.endswith("_pu") else "")
+        put("type", "use_saturated_subtransient", 1, "xdss_pu",
+            "启用 TypSym 的饱和次暂态电抗输入，使静态短路采用交接值。")
+        put("type", "saturated_xd_subtransient", float(row["xdss_pu"]), "xdss_pu",
+            "与 xdss 共用交接列 xdss_pu，按机组自身额定电压及容量基准录入。")
         if row["x2_pu"] == "NA":
             if row["gen_id"] not in ("GEN_A", "GEN_B"):
                 raise ValueError("Negative-sequence reactance not supplied for " + row["gen_id"])

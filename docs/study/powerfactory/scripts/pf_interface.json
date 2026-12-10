@@ -1,6 +1,6 @@
 {
  "_readme": "PF 24.0.2 接口。第 1 步原始 142 项核对以 INTERFACE_VERIFICATION.md 为准；第 2 步补证 ElmNec、异步机 PQ 输入及 build 下逐项参数，详见 BUILD_VERIFICATION.md。保留待核对的值不可直接用于正式结果。",
- "status": "T4 建网与回读通过；包 0 完成 11 个参考工况，包 1 至包 7 未运行。",
+ "status": "包 0 至 4、6、7 的实测状态及局限见 verification/study_status.json；包 5 等待用户配置保护。",
  "licence": {
   "_readme": "许可模块清单：true = 有，false = 没有（null 按没有处理，对应的包不运行，只写出 pkgN_SKIPPED.txt）。2026-12-09 你答复六项都有，全部填 true。名称按 PowerFactory 2024 Product Specification。",
   "scripting_and_automation": true,
@@ -551,9 +551,9 @@
     "note": "平衡潮流有效后读数，端口与母线路径见逐项记录。"
    },
    "i_start_ka": {
-    "value": "m:I:bus1",
-    "status": "待我核对",
-    "note": "普通潮流能读取 m:I:bus1；尚未证明它对应静态起动阶段。已查读 ComMot 类型及静态结果文件引用，未采用稳态运行电流。"
+    "value": "c:Istart",
+    "status": "已核对",
+    "note": "ElmAsm，ComMot 静态起动阶段的电流，单位 kA。c:istart 的单位为 p.u.。"
    }
   },
   "shunt": {
@@ -793,18 +793,41 @@
    },
    "result_ik_ka": {
     "value": "m:Ikss",
-    "status": "待我核对",
-    "note": "IEC B–C 短路中无相别 m:Ikss 为 0 kA，B、C 分相均为 9.275028 kA。该单字段不能覆盖事故集中不同的故障相。"
+    "status": "已核对",
+    "note": "ElmTerm 的三相平衡短路电流，单位 kA。在不平衡故障中使用下列逐相通道。"
    },
    "result_ip_ka": {
     "value": "m:ip",
-    "status": "待我核对",
-    "note": "IEC B–C 短路中无相别 m:ip 为 0 kA，B、C 分相均为 16.570374 kA。须保留故障相的峰值读数。"
+    "status": "已核对",
+    "note": "ElmTerm 的三相平衡短路电流，单位 kA。在不平衡故障中使用下列逐相通道。"
    },
    "result_3i0_ka": {
     "value": "m:I0x3",
     "status": "已核对",
     "note": "在两相接地及单相接地诊断中，m:I0x3 单位 kA，与 3 × m:I0 一致。三相对称短路无此通道；该项供接地故障取数。"
+   },
+   "result_ik_ka_phases": {
+    "value": [
+     "m:Ikss:A",
+     "m:Ikss:B",
+     "m:Ikss:C"
+    ],
+    "status": "已核对",
+    "note": "ElmTerm 对应 A、B、C 相的原生 kA 读数。包 4 导出三相中的最大幅值，原始分相量随验收记录保留。"
+   },
+   "result_ip_ka_phases": {
+    "value": [
+     "m:ip:A",
+     "m:ip:B",
+     "m:ip:C"
+    ],
+    "status": "已核对",
+    "note": "ElmTerm 对应 A、B、C 相的原生 kA 读数。包 4 导出三相中的最大幅值，原始分相量随验收记录保留。"
+   },
+   "residual_current_ka": {
+    "value": "m:I0x3",
+    "status": "已核对",
+    "note": "ElmTerm 接地故障的 3I0 原生通道，单位 kA。"
    }
   },
   "quasi_dynamic": {
@@ -851,13 +874,13 @@
    },
    "scale_all_loads": {
     "value": 0,
-    "status": "待我核对",
-    "note": "frLoads=0 在两台普通负荷上实证同倍数、恒功率因数，端点与独立潮流吻合。scaleMot 独立且本次为 0；清单规定“全部负荷”，含异步电动机的整体口径尚未验证。"
+    "status": "已核对",
+    "note": "ComPvcurves.frLoads=0、scaleMot=1 包含四组普通负荷和两台电动机，按原点负荷总量及曲线首点独立复核。"
    },
    "scale_variable": {
-    "value": "c:scale",
-    "status": "待我核对",
-    "note": "基础工况子 ElmRes 的 GetValue(row, -1) 为 b:totDemand（MW），两点除以起始可缩放需求后为 1 和 1.195。FindColumn(pv, 'c:scale') 返回 −1；原单字段接口不能直接给出无量纲倍数。"
+    "value": "b:totDemand",
+    "status": "已核对",
+    "note": "基础工况子 ElmRes 的 -1 列为可缩放需求 MW，除以首个样本需求得到无量纲倍数。"
    }
   },
   "motor_starting": {
@@ -873,82 +896,82 @@
      "scaleMot",
      1
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "base_only": {
     "value": [
      "calcCont",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "initial_at_operating_point": {
     "value": [
      "frScaleini",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "record_all_buses": {
     "value": [
      "frSel_Busb",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "iteration_limit": {
     "value": [
      "maxIter",
-     600
+     3000
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "solved_tap": {
     "value": "c:nntap",
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "solved_shunt": {
     "value": "c:ncapa",
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "disable_secondary": {
     "value": [
      "iopt_apdist",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "disable_q_limits": {
     "value": [
      "iopt_lim",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "disable_tap": {
     "value": [
      "iopt_at",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    },
    "disable_shunt": {
     "value": [
      "iopt_asht",
      0
     ],
-    "status": "待我核对",
-    "note": "按本机 PF 属性及接口试验设置，实跑回读后更新状态。"
+    "status": "已核对",
+    "note": "实测记录见包 6 的逐工况结果。"
    }
   }
  },
@@ -1709,6 +1732,16 @@
      "value": "x2sy",
      "status": "已核对",
      "note": "PF 24.0.2；独立进程回读 2 条。原生说明 负序数据: 电抗 x2，单位 p.u.。"
+    },
+    "use_saturated_subtransient": {
+     "value": "iusesat",
+     "status": "已核对",
+     "note": "PF 24.0.2，两台 TypSym 写后独立进程回读。静态短路启用饱和次暂态电抗，整数 1。"
+    },
+    "saturated_xd_subtransient": {
+     "value": "xdsss",
+     "status": "已核对",
+     "note": "PF 24.0.2，两台 TypSym 写后独立进程回读。静态短路的饱和次暂态电抗，单位 p.u.，采用交接 xdss_pu。"
     }
    },
    "ElmSym": {
@@ -2089,5 +2122,9 @@
    "status": "已核对",
    "note": "2026-12-10 用户确认线路表阻抗原样录入，50 °C 单独登记，固定阻抗计算。"
   }
+ },
+ "_additional_interface_files": {
+  "controlled_native_interface.json": "原生调节与事故结果通道（包 2、3、6、7）",
+  "pkg34_native_interface.json": "逐时特性和短路分相方法（包 3、4）"
  }
 }

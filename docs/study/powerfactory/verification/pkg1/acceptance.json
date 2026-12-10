@@ -9,9 +9,9 @@
     "separate Engine reactivation"
   ],
   "independent_engine_processes": 2,
-  "project": "\\bumingguang.IntUser\\TR4_T4.IntPrj",
-  "case": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase",
-  "grid": "\\bumingguang.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet",
+  "project": "\\<user>.IntUser\\TR4_T4.IntPrj",
+  "case": "\\<user>.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase",
+  "grid": "\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet",
   "python": "3.10.11",
   "bits": 64,
   "run_id": "run_20261210_124058_989400",
@@ -29,7 +29,7 @@
   },
   "sha256_script": "966f800d3e7699951db622b3d41215f851b9c5b01002cdb68ce192315b75b343",
   "sha256_common": "5ef1d4dea5d2500b5d346cda3792922ec1f22069d2b5dd6d1d498d5c947c7b05",
-  "sha256_verify": "6f6440f3222704068c2c1791e04650059a083f26003a53fa71d16e9981175a51",
+  "sha256_verify": "2ee1ffb473e7874810448886bebd88a2e83a6a9e450efe8e4ca93f8b45bf5ae5",
   "modes": [
     {
       "mode": "T4-M19",
@@ -68,5 +68,7 @@
     }
   ],
   "sha256_published_script": "d7b72d1dc85d00c2dfd922bf761bf382ab456331247c48b0fbac5aa7f8f02b43",
-  "published_script_equivalence": "The run hash records the tested entry point. Verified matching Python AST after resolving registered study_time and grid class fields and ignoring the module docstring."
+  "published_script_equivalence": "The run hash records the tested entry point. Verified matching Python AST after resolving registered study_time and grid class fields and ignoring the module docstring.",
+  "sha256_verify_raw": "6f6440f3222704068c2c1791e04650059a083f26003a53fa71d16e9981175a51",
+  "published_readback": "The workspace and PF user prefix are replaced by placeholders. All original 155 database values, switch paths within the project and operating inputs are preserved."
 }

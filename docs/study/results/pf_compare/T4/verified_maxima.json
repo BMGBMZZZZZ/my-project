@@ -1,0 +1,218 @@
+{
+  "pkg4_sc_max": {
+    "rows": 572,
+    "reference_only": 11,
+    "pf_only": 0,
+    "paired_keys": 561,
+    "metrics": {
+      "ik_ka": {
+        "numeric_pairs": 561,
+        "maxima": [
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_I",
+            "bus_id": "BUS_LOAD_10_I",
+            "engine": "28.7996864",
+            "pf": "28.92062134015767",
+            "signed_difference": "0.12093494"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_I",
+            "bus_id": "BUS_LOAD_10_II",
+            "engine": "28.7996864",
+            "pf": "28.920621340185296",
+            "signed_difference": "0.12093494"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_II",
+            "bus_id": "BUS_LOAD_10_I",
+            "engine": "28.7996864",
+            "pf": "28.920621340185235",
+            "signed_difference": "0.12093494"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_II",
+            "bus_id": "BUS_LOAD_10_II",
+            "engine": "28.7996864",
+            "pf": "28.92062134015778",
+            "signed_difference": "0.12093494"
+          }
+        ]
+      },
+      "ip_ka": {
+        "numeric_pairs": 561,
+        "maxima": [
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_I",
+            "bus_id": "BUS_LOAD_10_I",
+            "engine": "56.4386309",
+            "pf": "56.73796826876094",
+            "signed_difference": "0.299337369"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_I",
+            "bus_id": "BUS_LOAD_10_II",
+            "engine": "56.4386309",
+            "pf": "56.737968268801325",
+            "signed_difference": "0.299337369"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_II",
+            "bus_id": "BUS_LOAD_10_I",
+            "engine": "56.4386309",
+            "pf": "56.73796826880097",
+            "signed_difference": "0.299337369"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_LINE_STATION_II",
+            "bus_id": "BUS_LOAD_10_II",
+            "engine": "56.4386309",
+            "pf": "56.73796826876148",
+            "signed_difference": "0.299337369"
+          }
+        ]
+      }
+    }
+  },
+  "pkg4_sc_min": {
+    "rows": 572,
+    "reference_only": 11,
+    "pf_only": 0,
+    "paired_keys": 561,
+    "metrics": {
+      "ik_ka": {
+        "numeric_pairs": 561,
+        "maxima": [
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_TR_MAIN_I",
+            "bus_id": "BUS_LOAD_10_I",
+            "engine": "10.3758039",
+            "pf": "9.810369487208625",
+            "signed_difference": "-0.565434413"
+          },
+          {
+            "mode_id": "T4-M21",
+            "event_id": "OUT_TR_MAIN_II",
+            "bus_id": "BUS_LOAD_10_II",
+            "engine": "10.3758039",
+            "pf": "9.810369487208625",
+            "signed_difference": "-0.565434413"
+          }
+        ]
+      }
+    }
+  },
+  "pkg7_motor": {
+    "rows": 28,
+    "reference_only": 0,
+    "pf_only": 0,
+    "paired_keys": 28,
+    "metrics": {
+      "vm_before_pu": {
+        "numeric_pairs": 28,
+        "maxima": [
+          {
+            "state_id": "S001-MS-MOTOR_I",
+            "mode_id": "T4-M22",
+            "availability": "BOTH",
+            "engine": "0.997192",
+            "pf": "1.0081158827450376",
+            "signed_difference": "0.0109238827"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_I",
+            "mode_id": "T4-M22",
+            "availability": "MINE_ONLY",
+            "engine": "0.997192",
+            "pf": "1.0081158827450376",
+            "signed_difference": "0.0109238827"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_II",
+            "mode_id": "T4-M22",
+            "availability": "BOTH",
+            "engine": "0.997192",
+            "pf": "1.0081158827450376",
+            "signed_difference": "0.0109238827"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_II",
+            "mode_id": "T4-M22",
+            "availability": "MINE_ONLY",
+            "engine": "0.997192",
+            "pf": "1.0081158827450376",
+            "signed_difference": "0.0109238827"
+          }
+        ]
+      },
+      "vm_during_pu": {
+        "numeric_pairs": 28,
+        "maxima": [
+          {
+            "state_id": "S001-MS-MOTOR_I",
+            "mode_id": "T4-M21",
+            "availability": "BOTH",
+            "engine": "0.940916",
+            "pf": "0.46391964238440103",
+            "signed_difference": "-0.476996358"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_I",
+            "mode_id": "T4-M21",
+            "availability": "MINE_ONLY",
+            "engine": "0.940916",
+            "pf": "0.46391964238440103",
+            "signed_difference": "-0.476996358"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_I",
+            "mode_id": "T4-M21",
+            "availability": "NEW_ONLY",
+            "engine": "0.940916",
+            "pf": "0.46391964238440103",
+            "signed_difference": "-0.476996358"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_II",
+            "mode_id": "T4-M21",
+            "availability": "BOTH",
+            "engine": "0.940916",
+            "pf": "0.46391964238426925",
+            "signed_difference": "-0.476996358"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_II",
+            "mode_id": "T4-M21",
+            "availability": "MINE_ONLY",
+            "engine": "0.940916",
+            "pf": "0.46391964238426925",
+            "signed_difference": "-0.476996358"
+          },
+          {
+            "state_id": "S001-MS-MOTOR_II",
+            "mode_id": "T4-M21",
+            "availability": "NEW_ONLY",
+            "engine": "0.940916",
+            "pf": "0.46391964238426925",
+            "signed_difference": "-0.476996358"
+          }
+        ]
+      }
+    }
+  },
+  "pkg2_cells": {
+    "rows": 6216,
+    "reference_only": 0,
+    "pf_only": 4368,
+    "paired_keys": 1848,
+    "metrics": {}
+  }
+}

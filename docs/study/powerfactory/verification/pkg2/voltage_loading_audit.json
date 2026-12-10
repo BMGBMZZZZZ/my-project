@@ -1,0 +1,49 @@
+{
+  "counts": {
+    "formal_cells": 104,
+    "formal_voltage_rows": 496,
+    "adopted_distinct": 52,
+    "adopted_rows": 78,
+    "adopted_engine_P": 78,
+    "allowed": 100,
+    "supplementary_cells": 48,
+    "supplementary_voltage_rows": 272
+  },
+  "threshold_rows_verified": 768,
+  "actual_max": {
+    "section_id": "S001",
+    "mode_id": "T4-M23",
+    "event_id": "BUSFAULT_BUS_NEW_35_I",
+    "event_set": "formal",
+    "topology_allowed": "0",
+    "source_references": "BESS_C",
+    "voltage_observations": 5,
+    "max_bus": "BUS_NEW_35_II",
+    "max_voltage_pu": 2.215444011611943,
+    "reference_verdicts": "NA"
+  },
+  "min_station_voltage": [
+    0.9847887679096123,
+    [
+      "S032",
+      "T4-M23",
+      "BUSFAULT_BUS_LOAD_35_I"
+    ],
+    "BUS_LOAD_10_I"
+  ],
+  "maximum_loading": [
+    111.25790947008521,
+    [
+      "S003",
+      "T4-M23",
+      "BUSFAULT_BUS_LOAD_35_I"
+    ],
+    "TR_MAIN_II"
+  ],
+  "matched_base": 141,
+  "unmatched_base": 69,
+  "overvoltage_lower_than_0_9": 0,
+  "observed_quantities": {
+    "vm_pu": 768
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "pkg0": {
+    "status": "executed",
+    "evidence": "pkg0/acceptance.json"
+  },
+  "pkg1": {
+    "status": "executed",
+    "evidence": "pkg1/acceptance.json"
+  },
+  "pkg2": {
+    "status": "executed",
+    "evidence": "pkg2/acceptance.json"
+  },
+  "pkg3": {
+    "status": "executed",
+    "evidence": "pkg3/acceptance.json"
+  },
+  "pkg4": {
+    "status": "executed",
+    "evidence": "pkg4/acceptance.json"
+  },
+  "pkg5": {
+    "status": "awaiting_protection",
+    "evidence": "pkg5/acceptance.json"
+  },
+  "pkg6": {
+    "status": "executed",
+    "evidence": "pkg6/acceptance.json"
+  },
+  "pkg7": {
+    "status": "executed",
+    "evidence": "pkg7/acceptance.json"
+  }
+}
