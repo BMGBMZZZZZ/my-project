@@ -1,0 +1,42 @@
+{
+  "short_circuit_run": "short_circuit_20261210_173456_197617",
+  "ats_run": "ats_20261210_173606_312035",
+  "original_points": 5870,
+  "new_points": 5870,
+  "envelopes": 5370,
+  "verified_warning_repeats": 100,
+  "ten_kv_keys": 78,
+  "selected_keys": 56,
+  "selected_over_before": 0,
+  "selected_over_after": 0,
+  "selected_max_ik_change_ka": 4.828137889489881e-11,
+  "above_before": 12,
+  "above_after": 0,
+  "above_ip_after": 0,
+  "old_excess_cases_new_ik_span": [
+    20.61751812125463,
+    21.054521978129475
+  ],
+  "ats_count": 126,
+  "ats_v_pu": [
+    0.9246882952174997,
+    0.9455696717771283
+  ],
+  "ats_tie_current_ka": [
+    1.2237266426590778,
+    1.5378027874018383
+  ],
+  "ats_motor_current_ka": [
+    1.073175495354052,
+    1.0974100203815185
+  ],
+  "surviving_transformer_loading_pct": [
+    107.11883103548136,
+    162.2641488200522
+  ],
+  "ats_max_current_check_ka": 2.1303586605903035e-07,
+  "above_1p210_ka": 126,
+  "below_0p85_pu": 0,
+  "above_130_pct": 96,
+  "max_voltage_iteration_error": 8.593961053904309e-08
+}

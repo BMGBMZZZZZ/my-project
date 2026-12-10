@@ -1,0 +1,13 @@
+﻿kind,cell_id,hour,old_adopted,revised,solved,vm_min_pu,vm_max_pu,grid_p_mw,grid_q_mvar,bess_peak_mva,bess_pq,dispatch_matches_availability,capacitors_in,criterion_margins,failed,margin_voltage
+unadopted_high,S001|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M20,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S003|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M20,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S034|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M20,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S036|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M20,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S037|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M20,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S039|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M20,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S001|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M23,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S003|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M23,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S034|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M23,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S036|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M23,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S037|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M23,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,
+unadopted_high,S039|diagnostic|BUSFAULT_BUS_NEW_35_I@T4-M23,,,F:interlock|,0,,,,,,[],,,"{""interlock"":null,""supply"":null,""grounding"":null}",interlock,

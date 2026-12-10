@@ -1,0 +1,13 @@
+﻿bus,fault,sample,pv_on,solved,ik_ka
+L1,2ph,max|neg=suppressed,False,True,7.703753591858422
+L1,2phg,max|neg=suppressed,False,True,7.703965727699695
+F1,2ph,max|k_pcs=1.1,False,True,5.782033977172574
+F1,2phg,max|k_pcs=1.1,False,True,5.782203549717205
+X1,2ph,max|k_pcs=1.1,False,True,5.68593394967064
+X1,2phg,max|k_pcs=1.1,False,True,5.686052180055556
+L2,2ph,max|neg=suppressed,False,True,7.703753591934834
+L2,2phg,max|neg=suppressed,False,True,7.703965727819371
+F2,2ph,max|k_pcs=1.1,False,True,5.782033977706064
+F2,2phg,max|k_pcs=1.1,False,True,5.782203549610456
+X2,2ph,max|k_pcs=1.1,False,True,5.685933949797887
+X2,2phg,max|k_pcs=1.1,False,True,5.686052180149811

@@ -1,0 +1,57 @@
+{
+  "S2": {
+    "states": [
+      "I01",
+      "I05_one_T1",
+      "I09_one_T2",
+      "I01_DG1_conditional",
+      "I01_DG2_conditional"
+    ],
+    "partitions_tested": 52,
+    "common_numeric_functions": 54,
+    "individually_feasible_in_every_state": 41,
+    "single_state_empty_windows": {
+      "I01": 17,
+      "I05_one_T1": 15,
+      "I09_one_T2": 15,
+      "I01_DG1_conditional": 17,
+      "I01_DG2_conditional": 17
+    },
+    "minimum_groups_for_feasible_subset": 1,
+    "example_partition": [
+      [
+        "I01",
+        "I05_one_T1",
+        "I09_one_T2",
+        "I01_DG1_conditional",
+        "I01_DG2_conditional"
+      ]
+    ]
+  },
+  "S7": {
+    "states": [
+      "G01",
+      "I01_PV_2ESS",
+      "I01_2ESS",
+      "I01_ES2"
+    ],
+    "partitions_tested": 15,
+    "common_numeric_functions": 62,
+    "individually_feasible_in_every_state": 32,
+    "single_state_empty_windows": {
+      "G01": 17,
+      "I01_PV_2ESS": 26,
+      "I01_2ESS": 26,
+      "I01_ES2": 26
+    },
+    "minimum_groups_for_feasible_subset": 1,
+    "example_partition": [
+      [
+        "G01",
+        "I01_PV_2ESS",
+        "I01_2ESS",
+        "I01_ES2"
+      ]
+    ]
+  }
+}

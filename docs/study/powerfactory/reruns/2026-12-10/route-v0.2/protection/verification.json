@@ -1,0 +1,6 @@
+{
+  "n_station_line": 896,
+  "n_prefault_feeder_currents": 35072,
+  "n_window_rows": 24,
+  "max_branch_kcl_error_ka": 6.421979417768997e-12
+}

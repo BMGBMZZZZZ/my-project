@@ -1,0 +1,7 @@
+# The archive is hashed byte for byte, including CSV BOMs and recorded line endings.
+* -text whitespace=trailing-space,space-before-tab,cr-at-eol
+*.png binary
+*.gz binary
+*.zip binary
+# Keep original trailing blank lines in archived study scripts.
+*.py whitespace=-blank-at-eof,blank-at-eol,space-before-tab,cr-at-eol

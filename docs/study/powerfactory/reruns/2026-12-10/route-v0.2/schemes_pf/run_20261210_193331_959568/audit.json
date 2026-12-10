@@ -1,0 +1,1720 @@
+{
+  "topologies": {
+    "S2_Drawing2": {
+      "network_sha256": "fc822cf84a09f7fc67f077cdd3e07e6990265d246cd38683df0c3c31dfd02a0c",
+      "drawing": 2,
+      "blackstart": [
+        2,
+        4
+      ],
+      "projects_base_transformer": "YNd11",
+      "buses": [
+        "S1",
+        "L1",
+        "F1",
+        "X1",
+        "S2",
+        "L2",
+        "F2",
+        "X2",
+        "PV1",
+        "PV2",
+        "PV3",
+        "PV4",
+        "ESS1",
+        "ESS2",
+        "ESS3",
+        "ESS4"
+      ],
+      "lines": {
+        "C_PV1": [
+          "S1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "S1",
+          "PV2",
+          2.0
+        ],
+        "C_PV3": [
+          "S2",
+          "PV3",
+          2.0
+        ],
+        "C_PV4": [
+          "S2",
+          "PV4",
+          2.0
+        ],
+        "C_ESS1": [
+          "S1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "S1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "C_ESS3": [
+          "S2",
+          "ESS3",
+          0.20000000298023224
+        ],
+        "C_ESS4": [
+          "S2",
+          "ESS4",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "F1",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "transformers": {
+        "T1": {
+          "hv": "S1",
+          "lv": "L1",
+          "sn": 25.0,
+          "uk": 8.0,
+          "vector": "YNd11"
+        },
+        "T2": {
+          "hv": "S2",
+          "lv": "L2",
+          "sn": 25.0,
+          "uk": 8.0,
+          "vector": "YNd11"
+        }
+      },
+      "switches": {
+        "BC35": 1,
+        "BC10": 0
+      },
+      "switch_terminals": {
+        "BC35": [
+          "S1",
+          "S2"
+        ],
+        "BC10": [
+          "L1",
+          "L2"
+        ]
+      },
+      "ext_grid_available": []
+    },
+    "S2_R2": {
+      "network_sha256": "fc822cf84a09f7fc67f077cdd3e07e6990265d246cd38683df0c3c31dfd02a0c",
+      "drawing": 2,
+      "blackstart": [
+        2,
+        4
+      ],
+      "projects_base_transformer": "YNd11",
+      "buses": [
+        "S1",
+        "L1",
+        "F1",
+        "X1",
+        "S2",
+        "L2",
+        "F2",
+        "X2",
+        "H1",
+        "H2",
+        "PV1",
+        "PV2",
+        "PV3",
+        "PV4",
+        "ESS1",
+        "ESS2",
+        "ESS3",
+        "ESS4"
+      ],
+      "lines": {
+        "TL1": [
+          "S1",
+          "H1",
+          1.5
+        ],
+        "TL2": [
+          "S2",
+          "H2",
+          1.5
+        ],
+        "C_PV1": [
+          "S1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "S1",
+          "PV2",
+          2.0
+        ],
+        "C_PV3": [
+          "S2",
+          "PV3",
+          2.0
+        ],
+        "C_PV4": [
+          "S2",
+          "PV4",
+          2.0
+        ],
+        "C_ESS1": [
+          "S1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "S1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "C_ESS3": [
+          "S2",
+          "ESS3",
+          0.20000000298023224
+        ],
+        "C_ESS4": [
+          "S2",
+          "ESS4",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "F1",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "transformers": {
+        "T1": {
+          "hv": "H1",
+          "lv": "L1",
+          "sn": 25.0,
+          "uk": 8.0,
+          "vector": "YNd11"
+        },
+        "T2": {
+          "hv": "H2",
+          "lv": "L2",
+          "sn": 25.0,
+          "uk": 8.0,
+          "vector": "YNd11"
+        }
+      },
+      "switches": {
+        "BC35": 1,
+        "BC10": 0
+      },
+      "switch_terminals": {
+        "BC35": [
+          "S1",
+          "S2"
+        ],
+        "BC10": [
+          "L1",
+          "L2"
+        ]
+      },
+      "ext_grid_available": []
+    },
+    "S2_Drawing2_Split": {
+      "network_sha256": "fc822cf84a09f7fc67f077cdd3e07e6990265d246cd38683df0c3c31dfd02a0c",
+      "drawing": 2,
+      "blackstart": [
+        2,
+        4
+      ],
+      "projects_base_transformer": "YNd11",
+      "buses": [
+        "S1",
+        "L1",
+        "F1",
+        "X1",
+        "S2",
+        "L2",
+        "F2",
+        "X2",
+        "PV1",
+        "PV2",
+        "PV3",
+        "PV4",
+        "ESS1",
+        "ESS2",
+        "ESS3",
+        "ESS4"
+      ],
+      "lines": {
+        "C_PV1": [
+          "S1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "S1",
+          "PV2",
+          2.0
+        ],
+        "C_PV3": [
+          "S2",
+          "PV3",
+          2.0
+        ],
+        "C_PV4": [
+          "S2",
+          "PV4",
+          2.0
+        ],
+        "C_ESS1": [
+          "S1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "S1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "C_ESS3": [
+          "S2",
+          "ESS3",
+          0.20000000298023224
+        ],
+        "C_ESS4": [
+          "S2",
+          "ESS4",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "F1",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "transformers": {
+        "T1": {
+          "hv": "S1",
+          "lv": "L1",
+          "sn": 25.0,
+          "uk": 8.0,
+          "vector": "YNd11"
+        },
+        "T2": {
+          "hv": "S2",
+          "lv": "L2",
+          "sn": 25.0,
+          "uk": 8.0,
+          "vector": "YNd11"
+        }
+      },
+      "switches": {
+        "BC35": 0,
+        "BC10": 0
+      },
+      "switch_terminals": {
+        "BC35": [
+          "S1",
+          "S2"
+        ],
+        "BC10": [
+          "L1",
+          "L2"
+        ]
+      },
+      "ext_grid_available": []
+    },
+    "S7_Drawing7": {
+      "network_sha256": "32a3ebaaefb99566e22acd12b31734a359bba058509c57c09d9ef08e80dce65c",
+      "drawing": 7,
+      "blackstart": [
+        2
+      ],
+      "projects_base_transformer": "YNd11",
+      "buses": [
+        "L1",
+        "F1",
+        "X1",
+        "L2",
+        "F2",
+        "X2",
+        "PV1",
+        "PV2",
+        "ESS1",
+        "ESS2",
+        "GRID"
+      ],
+      "lines": {
+        "C_PV1": [
+          "L1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "L1",
+          "PV2",
+          2.0
+        ],
+        "C_ESS1": [
+          "L1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "L1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "F1",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "transformers": {},
+      "switches": {
+        "BC10": 1,
+        "PCC": 0
+      },
+      "switch_terminals": {
+        "BC10": [
+          "L1",
+          "L2"
+        ],
+        "PCC": [
+          "GRID",
+          "L2"
+        ]
+      },
+      "ext_grid_available": [
+        false
+      ]
+    },
+    "S7_Drawing7_Split": {
+      "network_sha256": "32a3ebaaefb99566e22acd12b31734a359bba058509c57c09d9ef08e80dce65c",
+      "drawing": 7,
+      "blackstart": [
+        2
+      ],
+      "projects_base_transformer": "YNd11",
+      "buses": [
+        "L1",
+        "F1",
+        "X1",
+        "L2",
+        "F2",
+        "X2",
+        "PV1",
+        "PV2",
+        "ESS1",
+        "ESS2",
+        "GRID"
+      ],
+      "lines": {
+        "C_PV1": [
+          "L1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "L1",
+          "PV2",
+          2.0
+        ],
+        "C_ESS1": [
+          "L1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "L1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "F1",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "transformers": {},
+      "switches": {
+        "BC10": 0,
+        "PCC": 0
+      },
+      "switch_terminals": {
+        "BC10": [
+          "L1",
+          "L2"
+        ],
+        "PCC": [
+          "GRID",
+          "L2"
+        ]
+      },
+      "ext_grid_available": [
+        false
+      ]
+    }
+  },
+  "commands": [
+    {
+      "row": 1,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536250853421981
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 2,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536293329707731
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 3,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536280130252626
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 4,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.453626335482735
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 5,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536263354907872
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 6,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185796484336211
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 7,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185854406424993
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 8,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185836407087992
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 9,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.618581353161902
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 10,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185813531651443
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 11,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536250853434434,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 12,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362632075009635,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 13,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536236856208052,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 14,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362033741414737,
+        "ESS4": 0.4536323641954939
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 15,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362033742965857,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 16,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185796484322991,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 17,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185813330960853,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 18,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185777397017589,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 19,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185731739969925,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 20,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185731739774374,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 21,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549385,
+        "ESS2": 0.45362508534361684,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 22,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549385,
+        "ESS2": 0.45362029703538914,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 23,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.4536150346809857,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 24,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549385,
+        "ESS2": 0.4536083539851896,
+        "ESS3": 0.4536323641954939,
+        "ESS4": 0.4536323641954939
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 25,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.4536083539940848,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 26,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185796484411061,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 27,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185731189186717,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 28,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185659430250696,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 29,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185568329185527,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 30,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185568329182228,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 31,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536222731610369
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 32,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362577336813564
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 33,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362309049521593
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 34,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45361971092403186
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 35,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536197109201926
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 36,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185758136302943
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 37,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185805866329728
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 38,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185769281831879
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 39,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185723196694096
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 40,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185723196698627
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 41,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536222731587951,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 42,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536192222925908,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 43,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45361386759056727,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 44,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.453607125636439,
+        "ESS4": 0.4536323641954939
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 45,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536071256302973,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 46,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185758136330556,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 47,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185716533581807,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 48,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185643514824155,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 49,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185551579018138,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 50,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185551579097162,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 51,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549396,
+        "ESS2": 0.45362227314860565,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 52,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.45360612449623783,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 53,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.4535954379361607,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 54,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549396,
+        "ESS2": 0.4535820002138574,
+        "ESS3": 0.4536323641954939,
+        "ESS4": 0.4536323641954939
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 55,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.45358200018708156,
+        "ESS3": 0.45363236419549396,
+        "ESS4": 0.45363236419549396
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 56,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185758136281633,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 57,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185537927024363,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 58,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185392201227085,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 59,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185208959493936,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 60,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185208959473749,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.618589574131742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 61,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362872480231475
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 62,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45363160638015454
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 63,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536312763241993
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 64,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45363085675692355
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 65,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.618584611313904
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 66,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185885407399512
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 67,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185880906604337
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 68,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185875185471508
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 69,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45362872480231475,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 70,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45363160638015454,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 71,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.4536312763241993,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 72,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.45363085675692355,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 73,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.0,
+        "ESS4": 0.45363085675692355
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 74,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.618584611313904,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 75,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185885407399512,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 76,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185880906604337,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 77,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6185875185471508,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 78,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.0,
+        "ESS4": 0.6185875185471508
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 79,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.45362872479941574,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 80,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549396,
+        "ESS2": 0.4536308532732914,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 81,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.4536323641954939,
+        "ESS2": 0.45363019424350054,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 82,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.45363236419549385,
+        "ESS2": 0.45362935646230723,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 83,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.0,
+        "ESS2": 0.0,
+        "ESS3": 0.45363236419549385,
+        "ESS4": 0.45362935646230723
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 84,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185846113229627,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 85,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185875137956587,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 86,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185866151088811,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 87,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.618589574131742,
+        "ESS2": 0.6185854726781181,
+        "ESS3": 0.0,
+        "ESS4": 0.0
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 88,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.0,
+        "ESS2": 0.0,
+        "ESS3": 0.618589574131742,
+        "ESS4": 0.6185854726781181
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 89,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6048353821244317
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 90,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6048130546040941
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 91,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6047891327531769
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 92,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6047891327464646
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 93,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247755031987014
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 94,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247450565672179
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 95,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247124358863178
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 96,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247124358539526
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 97,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606585,
+        "ESS2": 0.6048353821126746
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 98,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606585,
+        "ESS2": 0.6047907270753894
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 99,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606585,
+        "ESS2": 0.604742884140405
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 100,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606587,
+        "ESS2": 0.6047428841433297
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 101,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423226,
+        "ESS2": 0.8247755032052871
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 102,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423225,
+        "ESS2": 0.8247146099530172
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 103,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423225,
+        "ESS2": 0.8246493696256332
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 104,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423226,
+        "ESS2": 0.8246493695836407
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 105,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6048369096781582
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 106,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6048189715292018
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 107,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.6047997524215086
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 108,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247775862256637
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 109,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247531251044853
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 110,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS2": 0.8247269172392294
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 111,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606585,
+        "ESS2": 0.6048369096787742
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 112,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606585,
+        "ESS2": 0.6048010333709634
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 113,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.6048431522606585,
+        "ESS2": 0.6047625956586324
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 114,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423226,
+        "ESS2": 0.8247775862160579
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 115,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423227,
+        "ESS2": 0.8247286639912342
+      },
+      "warnings": [],
+      "errors": []
+    },
+    {
+      "row": 116,
+      "rc": 0,
+      "native_sources_ka": {
+        "ESS1": 0.8247860988423226,
+        "ESS2": 0.8246762489351598
+      },
+      "warnings": [],
+      "errors": []
+    }
+  ],
+  "workspace": "fresh temporary database",
+  "pf_version": "PowerFactory 2024"
+}

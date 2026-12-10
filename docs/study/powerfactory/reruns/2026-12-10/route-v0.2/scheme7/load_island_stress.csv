@@ -1,0 +1,10 @@
+﻿regime,scenario,branch,role,i_lmax_a,hour,rated_a,loading_pct
+island,stress,C_PV1,col_pv,552.7,1500,555.0,99.6
+island,stress,C_PV2,col_pv,552.7,1500,555.0,99.6
+island,stress,C_ESS1,col_ess,419.8,227,555.0,75.6
+island,stress,C_ESS2,col_ess,419.8,227,555.0,75.6
+island,stress,LF1,feeder,245.7,42,1200.0,20.5
+island,stress,FX1,feeder,112.9,42,800.0,14.1
+island,stress,LF2,feeder,245.7,42,1200.0,20.5
+island,stress,FX2,feeder,112.9,42,800.0,14.1
+island,stress,BC10,tie,245.5,42,1250.0,19.6

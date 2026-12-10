@@ -1,0 +1,714 @@
+{
+  "source": "run_20261210_142611_932075",
+  "scenario": "T4-M19 / S003, TR_MAIN_I LV incomer opens, tie restores section I",
+  "native_type": {
+    "frequ": {
+      "field": "frequ",
+      "description": "Nominal frequency",
+      "unit": "Hz",
+      "value": 50.0
+    },
+    "anend": {
+      "field": "anend",
+      "description": "Rated speed",
+      "unit": "rpm",
+      "value": 0.0
+    },
+    "i_mode": {
+      "field": "i_mode",
+      "description": "Input mode",
+      "unit": "",
+      "value": 0
+    },
+    "i_trans": {
+      "field": "i_trans",
+      "description": "Consider transient parameter",
+      "unit": "",
+      "value": 0
+    },
+    "puSI": {
+      "field": "puSI",
+      "description": "电流/扭矩值单位:p.u.:S.I。",
+      "unit": "",
+      "value": 0
+    },
+    "tag": {
+      "field": "tag",
+      "description": "加速时间常数",
+      "unit": "s",
+      "value": 2.003993034362793
+    },
+    "J": {
+      "field": "J",
+      "description": "Moment of inertia",
+      "unit": "kgm^2",
+      "value": 8.199999809265137
+    },
+    "sgn": {
+      "field": "sgn",
+      "description": "额定功率: Rated apparent power",
+      "unit": "kVA",
+      "value": 3350.30810546875
+    },
+    "pgn": {
+      "field": "pgn",
+      "description": "额定功率: Rated mechanical power",
+      "unit": "kW",
+      "value": 2500.0
+    },
+    "ugn": {
+      "field": "ugn",
+      "description": "Rated voltage",
+      "unit": "kV",
+      "value": 10.0
+    },
+    "slp": {
+      "field": "slp",
+      "description": "转差率",
+      "unit": "%",
+      "value": 0.0
+    },
+    "nppol": {
+      "field": "nppol",
+      "description": "No of pole pairs",
+      "unit": "",
+      "value": 1
+    },
+    "i_cage": {
+      "field": "i_cage",
+      "description": "转子",
+      "unit": "",
+      "value": 0
+    },
+    "aiazn": {
+      "field": "aiazn",
+      "description": "Consider transient parameter: Locked rotor current (Ilr/In)",
+      "unit": "p.u.",
+      "value": 9.258881568908691
+    },
+    "aiaznshc": {
+      "field": "aiaznshc",
+      "description": "阻抗输入: 锁定转子电流 (Ilr/In)",
+      "unit": "p.u.",
+      "value": 6.0
+    },
+    "coazn": {
+      "field": "coazn",
+      "description": "cos（phi）锁定转子",
+      "unit": "p.u.",
+      "value": 0.20000000298023224
+    },
+    "rs": {
+      "field": "rs",
+      "description": "电容启动电阻",
+      "unit": "p.u.",
+      "value": 0.03313799947500229
+    },
+    "rstr": {
+      "field": "rstr",
+      "description": "定子电阻Rs",
+      "unit": "p.u.",
+      "value": 0.0
+    },
+    "xstr": {
+      "field": "xstr",
+      "description": "定子电抗Xs",
+      "unit": "p.u.",
+      "value": 0.009999999776482582
+    },
+    "rrtrA": {
+      "field": "rrtrA",
+      "description": "保持架/转子运行数据: 转子电阻RrA",
+      "unit": "p.u.",
+      "value": 0.009999999776482582
+    },
+    "xrtrA": {
+      "field": "xrtrA",
+      "description": "保持架/转子运行数据: 转子电抗XrA",
+      "unit": "p.u.",
+      "value": 0.10000000149011612
+    },
+    "xm": {
+      "field": "xm",
+      "description": "磁电抗 Xm",
+      "unit": "p.u.",
+      "value": 4.0
+    },
+    "amkzn": {
+      "field": "amkzn",
+      "description": "Torque at stalling point",
+      "unit": "T/Tn",
+      "value": 0.0
+    },
+    "amazn": {
+      "field": "amazn",
+      "description": "最小起动转矩",
+      "unit": "T/Tn",
+      "value": 0.0
+    },
+    "effic": {
+      "field": "effic",
+      "description": "额定运行时的效率",
+      "unit": "%",
+      "value": 91.0
+    },
+    "cosn": {
+      "field": "cosn",
+      "description": "Rated power factor",
+      "unit": "",
+      "value": 0.8199999928474426
+    }
+  },
+  "native_machine": {
+    "mdmex": {
+      "field": "mdmex",
+      "description": "机械负荷: 指数",
+      "unit": "",
+      "value": 2.0
+    },
+    "mdmlp": {
+      "field": "mdmlp",
+      "description": "机械负荷: Proportional factor",
+      "unit": "p.u.",
+      "value": 1.0
+    },
+    "i_mot": {
+      "field": "i_mot",
+      "description": "发电机/电动机",
+      "unit": "",
+      "value": 1
+    },
+    "Jme": {
+      "field": "Jme",
+      "description": "机械负荷: 转动惯量",
+      "unit": "kgm^2",
+      "value": 0.0
+    },
+    "gratio": {
+      "field": "gratio",
+      "description": "机械负荷: 齿轮速比",
+      "unit": "",
+      "value": 1.0
+    },
+    "iHmcType": {
+      "field": "iHmcType",
+      "description": "谐波电流注入: 谐波模型:Norton 等效:理想电流源:阻抗",
+      "unit": "",
+      "value": 2
+    },
+    "pgini": {
+      "field": "pgini",
+      "description": "调度: 有功功率",
+      "unit": "MW",
+      "value": 2.744999885559082
+    }
+  },
+  "event_targets": [
+    "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\TR_MAIN_I_lv.StaCubic\\SW_TR_MAIN_I_LV.StaSwitch",
+    "\\PF_USER.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\SW_TIE_LOAD_10.ElmCoup"
+  ],
+  "original_events": [],
+  "studies": [
+    {
+      "tag": 1.0,
+      "mdmex": 0.0,
+      "initial_inputs": {
+        "tag": {
+          "field": "tag",
+          "description": "加速时间常数",
+          "unit": "s",
+          "value": 1.0
+        },
+        "J": {
+          "field": "J",
+          "description": "Moment of inertia",
+          "unit": "kgm^2",
+          "value": 103.38896179199219
+        },
+        "Jme": {
+          "field": "Jme",
+          "description": "机械负荷: 转动惯量",
+          "unit": "kgm^2",
+          "value": 0.0
+        },
+        "mdmex": {
+          "field": "mdmex",
+          "description": "机械负荷: 指数",
+          "unit": "",
+          "value": 0.0
+        }
+      },
+      "options": {
+        "dtgrd": {
+          "field": "dtgrd",
+          "description": "积分步长: 机电暂态",
+          "unit": "s",
+          "value": 0.005
+        },
+        "dtout": {
+          "field": "dtout",
+          "description": "输出采样步长",
+          "unit": "s",
+          "value": 0.01
+        },
+        "iopt_adapt": {
+          "field": "iopt_adapt",
+          "description": "自动步长适应",
+          "unit": "",
+          "value": 0
+        },
+        "tstart": {
+          "field": "tstart",
+          "description": "Start time",
+          "unit": "s",
+          "value": 0.0
+        },
+        "iopt_sim": {
+          "field": "iopt_sim",
+          "description": "仿真方法",
+          "unit": "",
+          "value": "rms"
+        },
+        "iopt_net": {
+          "field": "iopt_net",
+          "description": "Network representation",
+          "unit": "",
+          "value": "sym"
+        },
+        "iopt_sample": {
+          "field": "iopt_sample",
+          "description": "记录结果",
+          "unit": "",
+          "value": 0
+        },
+        "iopt_show": {
+          "field": "iopt_show",
+          "description": "验证初始条件",
+          "unit": "",
+          "value": 0
+        }
+      },
+      "init_rc": 0,
+      "init_messages": [
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 元件'GRID_35_MINE'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ],
+      "sim_rc": 0,
+      "sim_messages": [
+        "事件 - (t=200:000 ms) TR4_T4\\BUS_LOAD_10_I\\TR_MAIN_I_lv\\SW_TR_MAIN_I_LV.StaSwitch:\n                    断路器动作: '打开' - '所有相位'.",
+        "信息 - (t=200:000 ms) 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "警告 - (t=200:000 ms)    1区域未供电.",
+        "信息 - (t=200:000 ms) 电网分成2个孤立区域",
+        "信息 - (t=200:000 ms) 元件'GRID_35_MINE'是50.0 Hz系统的标准",
+        "事件 - (t=900:000 ms) TR4_T4\\SW_TIE_LOAD_10.ElmCoup:\n                    断路器动作: '关闭' - '所有相位'.",
+        "信息 - (t=900:000 ms) 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - (t=900:000 ms) 电网分成1个孤立区域",
+        "信息 - (t=900:000 ms) 元件'GRID_35_MINE'是50.0 Hz系统的标准",
+        "信息 - (t=06:000 s) 成功执行仿真."
+      ],
+      "columns": [
+        0,
+        1,
+        14,
+        15,
+        10,
+        11,
+        12,
+        13,
+        16,
+        17,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        18,
+        19,
+        4,
+        5,
+        20,
+        21
+      ],
+      "trace_units": {
+        "receiving_U_pu": "p.u.",
+        "healthy_U_pu": "p.u.",
+        "motor_speed_pu": "p.u.",
+        "motor_ka": "kA",
+        "LOAD_I_GENERAL_MW": "MW",
+        "LOAD_I_GENERAL_Mvar": "Mvar",
+        "LOAD_I_IMPORTANT_MW": "MW",
+        "LOAD_I_IMPORTANT_Mvar": "Mvar",
+        "MOTOR_I_MW": "MW",
+        "MOTOR_I_Mvar": "Mvar",
+        "CAP_LOAD_I_MW": "MW",
+        "CAP_LOAD_I_Mvar": "Mvar",
+        "LOAD_II_GENERAL_MW": "MW",
+        "LOAD_II_GENERAL_Mvar": "Mvar",
+        "LOAD_II_IMPORTANT_MW": "MW",
+        "LOAD_II_IMPORTANT_Mvar": "Mvar",
+        "MOTOR_II_MW": "MW",
+        "MOTOR_II_Mvar": "Mvar",
+        "CAP_LOAD_II_MW": "MW",
+        "CAP_LOAD_II_Mvar": "Mvar",
+        "TR_MAIN_II_LV_MW": "MW",
+        "TR_MAIN_II_LV_Mvar": "Mvar"
+      }
+    }
+  ],
+  "open_time_s": 0.2,
+  "close_time_s": 0.9,
+  "rms_equivalent": {
+    "frequ": {
+      "field": "frequ",
+      "description": "Nominal frequency",
+      "unit": "Hz",
+      "value": 50.0
+    },
+    "anend": {
+      "field": "anend",
+      "description": "Rated speed",
+      "unit": "rpm",
+      "value": 1470.0
+    },
+    "nppol": {
+      "field": "nppol",
+      "description": "No of pole pairs",
+      "unit": "",
+      "value": 2
+    },
+    "pgn": {
+      "field": "pgn",
+      "description": "额定功率: Rated mechanical power",
+      "unit": "kW",
+      "value": 2500.0
+    },
+    "slp": {
+      "field": "slp",
+      "description": "转差率",
+      "unit": "%",
+      "value": 0.0
+    },
+    "puSI": {
+      "field": "puSI",
+      "description": "电流/扭矩值单位:p.u.:S.I。",
+      "unit": "",
+      "value": 0
+    },
+    "i_cage": {
+      "field": "i_cage",
+      "description": "转子",
+      "unit": "",
+      "value": 0
+    },
+    "i_mode": {
+      "field": "i_mode",
+      "description": "Input mode",
+      "unit": "",
+      "value": 0
+    },
+    "i_trans": {
+      "field": "i_trans",
+      "description": "Consider transient parameter",
+      "unit": "",
+      "value": 0
+    },
+    "rstr": {
+      "field": "rstr",
+      "description": "定子电阻Rs",
+      "unit": "p.u.",
+      "value": 0.012000000104308128
+    },
+    "xstr": {
+      "field": "xstr",
+      "description": "定子电抗Xs",
+      "unit": "p.u.",
+      "value": 0.07999999821186066
+    },
+    "xm": {
+      "field": "xm",
+      "description": "磁电抗 Xm",
+      "unit": "p.u.",
+      "value": 4.0
+    },
+    "rrtrA": {
+      "field": "rrtrA",
+      "description": "保持架/转子运行数据: 转子电阻RrA",
+      "unit": "p.u.",
+      "value": 0.022249745205044746
+    },
+    "xrtrA": {
+      "field": "xrtrA",
+      "description": "保持架/转子运行数据: 转子电抗XrA",
+      "unit": "p.u.",
+      "value": 0.08494971692562103
+    },
+    "aiazn": {
+      "field": "aiazn",
+      "description": "Consider transient parameter: Locked rotor current (Ilr/In)",
+      "unit": "p.u.",
+      "value": 6.0
+    },
+    "coazn": {
+      "field": "coazn",
+      "description": "cos（phi）锁定转子",
+      "unit": "p.u.",
+      "value": 0.20000000298023224
+    }
+  },
+  "initialisation_repair": [
+    {
+      "field": "slp",
+      "old": {
+        "field": "slp",
+        "description": "转差率",
+        "unit": "%",
+        "value": 0.0
+      },
+      "applied": {
+        "field": "slp",
+        "description": "转差率",
+        "unit": "%",
+        "value": 2.0
+      },
+      "valid": false,
+      "messages": [
+        "错误 - TR4_T4\\MOTOR_I.ElmAsm:\n     功率设定值超过了极限负荷.",
+        "错误 - 计算无法实现!",
+        "错误 - 短路计算无法执行."
+      ]
+    },
+    {
+      "field": "aslkp",
+      "old": {
+        "field": "aslkp",
+        "description": "Slip at stalling point",
+        "unit": "",
+        "value": 0.13500000536441803
+      },
+      "requested": 13.58,
+      "applied": {
+        "field": "aslkp",
+        "description": "Slip at stalling point",
+        "unit": "",
+        "value": 0.13500000536441803
+      },
+      "valid": false,
+      "write_error": "输入回读失败"
+    },
+    {
+      "field": "amkzn",
+      "old": {
+        "field": "amkzn",
+        "description": "Torque at stalling point",
+        "unit": "T/Tn",
+        "value": 0.0
+      },
+      "applied": {
+        "field": "amkzn",
+        "description": "Torque at stalling point",
+        "unit": "T/Tn",
+        "value": 3.599294900894165
+      },
+      "valid": true,
+      "messages": [
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 潮流迭代: 3",
+        "信息 - 牛顿-拉夫逊3次迭代收敛.",
+        "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+        "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 外环: 迭代1",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 潮流迭代: 3",
+        "信息 - 牛顿-拉夫逊3次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足."
+      ]
+    }
+  ],
+  "effective_type": {
+    "frequ": {
+      "field": "frequ",
+      "description": "Nominal frequency",
+      "unit": "Hz",
+      "value": 50.0
+    },
+    "anend": {
+      "field": "anend",
+      "description": "Rated speed",
+      "unit": "rpm",
+      "value": 1470.0
+    },
+    "i_mode": {
+      "field": "i_mode",
+      "description": "Input mode",
+      "unit": "",
+      "value": 0
+    },
+    "i_trans": {
+      "field": "i_trans",
+      "description": "Consider transient parameter",
+      "unit": "",
+      "value": 0
+    },
+    "puSI": {
+      "field": "puSI",
+      "description": "电流/扭矩值单位:p.u.:S.I。",
+      "unit": "",
+      "value": 0
+    },
+    "tag": {
+      "field": "tag",
+      "description": "加速时间常数",
+      "unit": "s",
+      "value": 0.07931213825941086
+    },
+    "J": {
+      "field": "J",
+      "description": "Moment of inertia",
+      "unit": "kgm^2",
+      "value": 8.199999809265137
+    },
+    "sgn": {
+      "field": "sgn",
+      "description": "额定功率: Rated apparent power",
+      "unit": "kVA",
+      "value": 3350.30810546875
+    },
+    "pgn": {
+      "field": "pgn",
+      "description": "额定功率: Rated mechanical power",
+      "unit": "kW",
+      "value": 2500.0
+    },
+    "ugn": {
+      "field": "ugn",
+      "description": "Rated voltage",
+      "unit": "kV",
+      "value": 10.0
+    },
+    "slp": {
+      "field": "slp",
+      "description": "转差率",
+      "unit": "%",
+      "value": 2.0
+    },
+    "nppol": {
+      "field": "nppol",
+      "description": "No of pole pairs",
+      "unit": "",
+      "value": 2
+    },
+    "i_cage": {
+      "field": "i_cage",
+      "description": "转子",
+      "unit": "",
+      "value": 0
+    },
+    "aiazn": {
+      "field": "aiazn",
+      "description": "Consider transient parameter: Locked rotor current (Ilr/In)",
+      "unit": "p.u.",
+      "value": 6.0
+    },
+    "aiaznshc": {
+      "field": "aiaznshc",
+      "description": "阻抗输入: 锁定转子电流 (Ilr/In)",
+      "unit": "p.u.",
+      "value": 6.0
+    },
+    "coazn": {
+      "field": "coazn",
+      "description": "cos（phi）锁定转子",
+      "unit": "p.u.",
+      "value": 0.20000000298023224
+    },
+    "rs": {
+      "field": "rs",
+      "description": "电容启动电阻",
+      "unit": "p.u.",
+      "value": 0.03313799947500229
+    },
+    "rstr": {
+      "field": "rstr",
+      "description": "定子电阻Rs",
+      "unit": "p.u.",
+      "value": 0.012000000104308128
+    },
+    "xstr": {
+      "field": "xstr",
+      "description": "定子电抗Xs",
+      "unit": "p.u.",
+      "value": 0.07999999821186066
+    },
+    "rrtrA": {
+      "field": "rrtrA",
+      "description": "保持架/转子运行数据: 转子电阻RrA",
+      "unit": "p.u.",
+      "value": 0.022249745205044746
+    },
+    "xrtrA": {
+      "field": "xrtrA",
+      "description": "保持架/转子运行数据: 转子电抗XrA",
+      "unit": "p.u.",
+      "value": 0.08494971692562103
+    },
+    "xm": {
+      "field": "xm",
+      "description": "磁电抗 Xm",
+      "unit": "p.u.",
+      "value": 4.0
+    },
+    "amkzn": {
+      "field": "amkzn",
+      "description": "Torque at stalling point",
+      "unit": "T/Tn",
+      "value": 3.599294900894165
+    },
+    "amazn": {
+      "field": "amazn",
+      "description": "最小起动转矩",
+      "unit": "T/Tn",
+      "value": 1.0086302757263184
+    },
+    "effic": {
+      "field": "effic",
+      "description": "额定运行时的效率",
+      "unit": "%",
+      "value": 91.0
+    },
+    "cosn": {
+      "field": "cosn",
+      "description": "Rated power factor",
+      "unit": "",
+      "value": 0.8199999928474426
+    },
+    "aslkp": {
+      "field": "aslkp",
+      "description": "Slip at stalling point",
+      "unit": "",
+      "value": 0.13500000536441803
+    },
+    "asstl": {
+      "field": "asstl",
+      "description": "Slip at saddle point",
+      "unit": "",
+      "value": 0.0
+    }
+  }
+}

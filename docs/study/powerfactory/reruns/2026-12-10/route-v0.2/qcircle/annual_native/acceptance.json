@@ -1,0 +1,26 @@
+{
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "source_import_database_matches_replay": true,
+  "job": "annual",
+  "original_exports": {
+    "native_qds_pcc_GRID_35_MINE.csv": "ff434e4955495eba889da27737ce5ac672b41eb5041c1a146d0986c3e679b999",
+    "pkg3_hourly_branch.csv": "55484e7351f019af23b96ebc38055b8341269b1bbdfa26f0e0d296e5e5b79e52",
+    "pkg3_hourly_bus.csv": "156e4121782f4714decab6690691717dbdb44485d6cc37179dbaae5c946c0ace",
+    "pkg3_hourly_controls.csv": "501549bd986e3013c1606829f2a9f8e35c7bbb80fa3aba4519d50e1ed1a5532b",
+    "pkg3_hourly_input_pf.csv": "5f29fd582de2c1c24e18745cc7c9275f4141f80982e7a8362b96ca538548cc5e",
+    "pkg3_run.json": "de137b98ee3eaf33add0e0cb98f2d7e99849d616586427c384ba6d76e6e288e2",
+    "pkg3_summary.csv": "1d40da20e2ab14e2684d70d7ccff5c6c65446951783df59f4b9a25a20e913681",
+    "qds_measured_device_power.csv": "5896aa1ed6bb217a8492f662337c9329d30928e3ab9c1211429efc724caf4d10"
+  },
+  "public_exports": {
+    "native_qds_pcc_GRID_35_MINE.csv": "ff434e4955495eba889da27737ce5ac672b41eb5041c1a146d0986c3e679b999",
+    "pkg3_hourly_branch.csv": "55484e7351f019af23b96ebc38055b8341269b1bbdfa26f0e0d296e5e5b79e52",
+    "pkg3_hourly_bus.csv": "156e4121782f4714decab6690691717dbdb44485d6cc37179dbaae5c946c0ace",
+    "pkg3_hourly_controls.csv": "501549bd986e3013c1606829f2a9f8e35c7bbb80fa3aba4519d50e1ed1a5532b",
+    "pkg3_hourly_input_pf.csv": "5f29fd582de2c1c24e18745cc7c9275f4141f80982e7a8362b96ca538548cc5e",
+    "pkg3_run.json": "0db8a1d12b6487712a63a9e8094f00b7e378675c982c87403ccd79ec8ead8d0d",
+    "pkg3_summary.csv": "1d40da20e2ab14e2684d70d7ccff5c6c65446951783df59f4b9a25a20e913681",
+    "qds_measured_device_power.csv": "5896aa1ed6bb217a8492f662337c9329d30928e3ab9c1211429efc724caf4d10"
+  },
+  "public_note": "PF account labels in distributed evidence use PF_USER. Original and distributed SHA-256 values are listed separately."
+}

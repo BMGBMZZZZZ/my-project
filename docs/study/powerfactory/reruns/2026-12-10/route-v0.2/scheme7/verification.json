@@ -1,0 +1,22 @@
+{
+  "git_sha": "db74192b72d0fa40a12c8371b75938935f40ec91",
+  "input_hashes": {
+    "schemes/S7.json": "62b21a1039e8d38a3c6599bd4494fa6cd65de14aa46e0ddd8d0681d96b0ff42a",
+    "schemes/base.json": "52dceb156d62b86e4b982177ddd9841123b65735c8d0ffb5aadb4083e945ecb6",
+    "mgflow/sc.py": "0f0dc80fe0af1c94841d6d702e694cd6fc22917e7baf7adf7083925e1c34dfaf",
+    "mgflow/model.py": "d0e8e914db681e0c01257ed9f7175791edc5658111662ee5aab855925bae50a0",
+    "mgflow/protection.py": "c66d1eac8f3a8f26f4006a92dda08cc59c6308afe6da7b431b185754fb2ce548",
+    "results/S7/03_ilmax.csv": "cd4c494a3f96f64f42c792a6062b314fc7f37c356d3b858d3ccc8db42dd30683",
+    "results/S7/06_fault_levels.csv": "d7925c49b0131e262a5510b08ccb0fc2534d6aa018f7397ad9907e63552817b4"
+  },
+  "cases": 13,
+  "samples": 50,
+  "attempts": 1792,
+  "converged": 1736,
+  "missing": 56,
+  "paired_PV_block_converged": 56,
+  "measurements": 14848,
+  "windows": 106,
+  "original_replay_entries": 160,
+  "max_archive_delta_ka": 0.00049849319457973
+}

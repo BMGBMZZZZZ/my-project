@@ -1,0 +1,273 @@
+﻿state,relay,bay,formula,function,unit,lower,upper,status,mode_missing_faults,load_basis,basis_lower,basis_upper,note
+G01,FX1,1#负荷馈线（F1→X1）,F-1,过流Ⅰ段,A,14510.775661468506,4116.316795349121,empty,4,grid_annual_base_stress,1.3×末端三相最大 11162 A,出口两相最小 4116 A,
+G01,FX1,1#负荷馈线（F1→X1）,F-2,过流Ⅱ段,A,213.9157894736842,2993.5682736910308,nonempty,4,grid_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 3892 A / 1.3,
+G01,FX1,1#负荷馈线（F1→X1）,F-3,过流Ⅲ段,A,213.9157894736842,2594.425837198893,nonempty,4,grid_annual_base_stress,I_L.max 113 A,末端两相最小 3892 A / 1.5,
+G01,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,2594.425837198893,nonempty,4,grid_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 3892 A / 1.5,
+G01,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.20013688653707504,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.154,0.7 U_n,负序电压最小 0.463 p.u.，负序元件可用
+G01,FX1,1#负荷馈线（F1→X1）,F-5,零序过流,A,1.7118353247642517,1.0421388149261475,empty,4,grid_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 1.6 A,
+G01,FX1,1#负荷馈线（F1→X1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,1.9886190096537273,nonempty,4,grid_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 2.98,
+G01,FX2,2#负荷馈线（F2→X2）,F-1,过流Ⅰ段,A,14510.805416107178,4116.320610046387,empty,4,grid_annual_base_stress,1.3×末端三相最大 11162 A,出口两相最小 4116 A,
+G01,FX2,2#负荷馈线（F2→X2）,F-2,过流Ⅱ段,A,213.9157894736842,2993.5717582702637,nonempty,4,grid_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 3892 A / 1.3,
+G01,FX2,2#负荷馈线（F2→X2）,F-3,过流Ⅲ段,A,213.9157894736842,2594.428857167562,nonempty,4,grid_annual_base_stress,I_L.max 113 A,末端两相最小 3892 A / 1.5,
+G01,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,2594.428857167562,nonempty,4,grid_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 3892 A / 1.5,
+G01,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.20013688653707504,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.154,0.7 U_n,负序电压最小 0.463 p.u.，负序元件可用
+G01,FX2,2#负荷馈线（F2→X2）,F-5,零序过流,A,1.7118353247642517,1.0421388149261475,empty,4,grid_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 1.6 A,
+G01,FX2,2#负荷馈线（F2→X2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,1.9886190096537273,nonempty,4,grid_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 2.98,
+G01,LF1,1#负荷馈线（L1→F1）,F-1,过流Ⅰ段,A,16222.879886627197,4354.311943054199,empty,4,grid_annual_base_stress,1.3×末端三相最大 12479 A,出口两相最小 4354 A,
+G01,LF1,1#负荷馈线（L1→F1）,F-2,过流Ⅱ段,A,15961.853227615358,3176.286403949444,empty,4,grid_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 4129 A / 1.3,
+G01,LF1,1#负荷馈线（L1→F1）,F-3,过流Ⅲ段,A,465.53684210526313,2752.781550089518,nonempty,4,grid_annual_base_stress,I_L.max 246 A,末端两相最小 4129 A / 1.5,远后备灵敏度（下限处）8.39
+G01,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,2752.781550089518,nonempty,4,grid_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 4129 A / 1.5,
+G01,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.20173776745796204,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.155,0.7 U_n,负序电压最小 0.465 p.u.，负序元件可用
+G01,LF1,1#负荷馈线（L1→F1）,F-5,零序过流,A,3.138352632522583,1.3773221969604492,empty,4,grid_annual_base_stress,区外接地 3I0 最大 2.1 A,末端单相 3I0 最小 2.1 A,
+G01,LF1,1#负荷馈线（L1→F1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,1.989304542541504,nonempty,4,grid_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 2.98,
+G01,LF2,2#负荷馈线（L2→F2）,F-1,过流Ⅰ段,A,16222.907161712646,4354.315757751465,empty,4,grid_annual_base_stress,1.3×末端三相最大 12479 A,出口两相最小 4354 A,
+G01,LF2,2#负荷馈线（L2→F2）,F-2,过流Ⅱ段,A,15961.885957717897,3176.28970512977,empty,4,grid_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 4129 A / 1.3,
+G01,LF2,2#负荷馈线（L2→F2）,F-3,过流Ⅲ段,A,465.53684210526313,2752.7844111124673,nonempty,4,grid_annual_base_stress,I_L.max 246 A,末端两相最小 4129 A / 1.5,远后备灵敏度（下限处）8.39
+G01,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,2752.7844111124673,nonempty,4,grid_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 4129 A / 1.5,
+G01,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.20173776745796204,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.155,0.7 U_n,负序电压最小 0.465 p.u.，负序元件可用
+G01,LF2,2#负荷馈线（L2→F2）,F-5,零序过流,A,3.138352632522583,1.3773221969604492,empty,4,grid_annual_base_stress,区外接地 3I0 最大 2.1 A,末端单相 3I0 最小 2.1 A,
+G01,LF2,2#负荷馈线（L2→F2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,1.9893043835957844,nonempty,4,grid_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 2.98,
+G01,BC10,10 kV 母联 BC,B-1,充电/过流,A,463.8315789473684,361.64259910583496,empty,4,grid_annual_base_stress,I_L.max 245 A,末端两相最小 542 A / 1.5,远后备灵敏度（下限处）1.16
+G01,BC10,10 kV 母联 BC,B-2,复压闭锁过流（电流元件）,A,309.22105263157897,361.64259910583496,nonempty,4,grid_annual_base_stress,I_L.max 245 A，不乘自启动系数,末端两相最小 542 A / 1.5,
+G01,BC10,10 kV 母联 BC,B-2,复压闭锁过流（低电压元件）,p.u.,1.0539887716731755e-05,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.000,0.7 U_n,负序电压最小 0.495 p.u.，负序元件可用
+G01,BC10,10 kV 母联 BC,B-1,方向元件,A,9463.690757751465,,one_sided_or_function_rule,4,grid_annual_base_stress,反向故障最大电流 9464 A,,必须投入
+G01,PV1,1#光伏集电线路 PV1,C-1,过流Ⅰ段,A,12016.993522644043,4331.020832061768,empty,4,grid_annual_base_stress,1.3×末端三相最大 9244 A,出口两相最小 4331 A,
+G01,PV1,1#光伏集电线路 PV1,C-2,过流Ⅲ段,A,698.1473684210526,2414.77378209432,nonempty,4,grid_annual_base_stress,I_L.max 553 A,末端两相最小 3622 A / 1.5,
+G01,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,2414.77378209432,nonempty,4,grid_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 3622 A / 1.5,
+G01,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（低电压元件）,p.u.,0.5291413068771362,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.407,0.7 U_n,负序电压最小 0.370 p.u.，负序元件可用
+G01,PV1,1#光伏集电线路 PV1,C-4,方向元件,A,825.4344463348389,,one_sided_or_function_rule,4,grid_annual_base_stress,反向故障最大电流 825 A,,必须投入
+G01,PV1,1#光伏集电线路 PV1,C-5,零序过流,A,4.4032065868377686,1.6769649187723796,empty,4,grid_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 2.5 A,
+G01,PV1,1#光伏集电线路 PV1,C-6,纵联电流差动,A,120.0,1811.0803365707397,nonempty,4,grid_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 3622 A / 2,
+G01,PV2,2#光伏集电线路 PV2,C-1,过流Ⅰ段,A,12016.993522644043,4331.020832061768,empty,4,grid_annual_base_stress,1.3×末端三相最大 9244 A,出口两相最小 4331 A,
+G01,PV2,2#光伏集电线路 PV2,C-2,过流Ⅲ段,A,698.1473684210526,2414.77378209432,nonempty,4,grid_annual_base_stress,I_L.max 553 A,末端两相最小 3622 A / 1.5,
+G01,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,2414.77378209432,nonempty,4,grid_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 3622 A / 1.5,
+G01,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（低电压元件）,p.u.,0.5291413068771362,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.407,0.7 U_n,负序电压最小 0.370 p.u.，负序元件可用
+G01,PV2,2#光伏集电线路 PV2,C-4,方向元件,A,825.4344463348389,,one_sided_or_function_rule,4,grid_annual_base_stress,反向故障最大电流 825 A,,必须投入
+G01,PV2,2#光伏集电线路 PV2,C-5,零序过流,A,4.4032065868377686,1.6769649187723796,empty,4,grid_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 2.5 A,
+G01,PV2,2#光伏集电线路 PV2,C-6,纵联电流差动,A,120.0,1811.0803365707397,nonempty,4,grid_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 3622 A / 2,
+G01,ESS1,1#储能集电线路 ESS1,C-1,过流Ⅰ段,A,16411.22055053711,4331.020832061768,empty,4,grid_annual_base_stress,1.3×末端三相最大 12624 A,出口两相最小 4331 A,
+G01,ESS1,1#储能集电线路 ESS1,C-2,过流Ⅲ段,A,534.6947368421053,2833.096504211426,nonempty,4,grid_annual_base_stress,I_L.max 423 A,末端两相最小 4250 A / 1.5,
+G01,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（电流元件）,A,534.6947368421053,2833.096504211426,nonempty,4,grid_annual_base_stress,I_L.max 423 A，不乘自启动系数,末端两相最小 4250 A / 1.5,
+G01,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（低电压元件）,p.u.,0.07099482454359532,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.055,0.7 U_n,负序电压最小 0.484 p.u.，负序元件可用
+G01,ESS1,1#储能集电线路 ESS1,C-4,方向元件,A,824.8509168624878,,one_sided_or_function_rule,4,grid_annual_base_stress,反向故障最大电流 825 A,,必须投入
+G01,ESS1,1#储能集电线路 ESS1,C-5,零序过流,A,0.4403337836265564,0.74948517481486,nonempty,4,grid_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 1.1 A,
+G01,ESS1,1#储能集电线路 ESS1,C-6,纵联电流差动,A,120.0,2124.8223781585693,nonempty,4,grid_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 4250 A / 2,
+G01,ESS2,2#储能集电线路 ESS2,C-1,过流Ⅰ段,A,16411.22055053711,3815.0877952575684,empty,4,grid_annual_base_stress,1.3×末端三相最大 12624 A,出口两相最小 3815 A,
+G01,ESS2,2#储能集电线路 ESS2,C-2,过流Ⅲ段,A,534.6947368421053,2495.3794479370117,nonempty,4,grid_annual_base_stress,I_L.max 423 A,末端两相最小 3743 A / 1.5,
+G01,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（电流元件）,A,534.6947368421053,2495.3794479370117,nonempty,4,grid_annual_base_stress,I_L.max 423 A，不乘自启动系数,末端两相最小 3743 A / 1.5,
+G01,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（低电压元件）,p.u.,0.07099482454359532,0.7,nonempty,4,grid_annual_base_stress,末端两相故障保护处最高残压 0.055,0.7 U_n,负序电压最小 0.485 p.u.，负序元件可用
+G01,ESS2,2#储能集电线路 ESS2,C-4,方向元件,A,824.8509168624878,,one_sided_or_function_rule,4,grid_annual_base_stress,反向故障最大电流 825 A,,必须投入
+G01,ESS2,2#储能集电线路 ESS2,C-5,零序过流,A,0.4403337836265564,0.7496692339579264,nonempty,4,grid_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 1.1 A,
+G01,ESS2,2#储能集电线路 ESS2,C-6,纵联电流差动,A,120.0,2129.2386054992676,nonempty,4,grid_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 4258 A / 2,
+G01,IN1,电源进线 IN1,P-1,过流Ⅲ段（外网侧供给）,A,929.178947368421,3022.539814313253,nonempty,4,grid_annual_base_stress,I_L.max 490 A,10 kV 侧两相故障外网供给最小 3627 A / 1.2,
+G01,IN1,电源进线 IN1,P-2,方向元件,A,5718.320846557617,,one_sided_or_function_rule,4,grid_annual_base_stress,外网侧故障时微电网反送最大约 5718 A,,必须投入
+G01,IN1,电源进线 IN1,P-3,频率电压解列,Hz,49.2,50.2,nonempty,4,grid_annual_base_stress,f<,f>,取任务书 §2.2，不由短路计算得出
+G01,IN1,电源进线 IN1,P-4,零序过压,p.u.(3U0/U_ph),0.44999999999999996,1.9906935691833496,nonempty,4,grid_annual_base_stress,0.15 U_n,母线单相接地 3U0 最小 2.99,
+G01,SVG1,1#SVG VC1,SVG-1,速断,A,989.7433186107871,2165.510416030884,nonempty,4,grid_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 4331 A / 2,
+G01,SVG1,1#SVG VC1,SVG-2,过流,A,208.36701444437622,2887.3472213745117,nonempty,4,grid_annual_base_stress,1.2/0.95·I_n,4331 A / 1.5,
+G01,SVG2,2#SVG VC2,SVG-1,速断,A,989.7433186107871,2165.5123233795166,nonempty,4,grid_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 4331 A / 2,
+G01,SVG2,2#SVG VC2,SVG-2,过流,A,208.36701444437622,2887.349764506022,nonempty,4,grid_annual_base_stress,1.2/0.95·I_n,4331 A / 1.5,
+G01,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-1,速断,A,384.9001794597506,2165.510416030884,nonempty,4,grid_annual_base_stress,7×接地变额定（按 5 倍站用容量估）55.0 A,端部两相最小 4331 A / 2,
+G01,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-2,过流,A,69.45567148145874,2887.3472213745117,nonempty,4,grid_annual_base_stress,1.2/0.95·I_n,4331 A / 1.5,
+G01,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-4,零序过压（接地告警）,p.u.(3U0/U_ph),0.44999999999999996,1.9906935691833496,nonempty,4,grid_annual_base_stress,0.15 U_n,3U0 最小 2.99,
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-1,过流Ⅰ段,A,7044.887399673462,483.3109378814697,empty,24,island_annual_base_stress,1.3×末端三相最大 5419 A,出口两相最小 483 A,
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-2,过流Ⅱ段,A,213.9157894736842,369.67020768385663,nonempty,24,island_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 481 A / 1.3,
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-3,过流Ⅲ段,A,213.9157894736842,320.38084665934247,nonempty,24,island_annual_base_stress,I_L.max 113 A,末端两相最小 481 A / 1.5,
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,320.38084665934247,nonempty,24,island_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 481 A / 1.5,
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.03395987618714571,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.026,0.7 U_n,负序电压最小 0.422 p.u.，负序元件可用
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-5,零序过流,A,1.6944796442985535,2.705041249593099,nonempty,24,island_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 4.1 A,
+I01_PV_2ESS,FX1,1#负荷馈线（F1→X1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.162926991780599,nonempty,24,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.24,
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-1,过流Ⅰ段,A,7044.886779785156,483.31061005592346,empty,24,island_annual_base_stress,1.3×末端三相最大 5419 A,出口两相最小 483 A,
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-2,过流Ⅱ段,A,213.9157894736842,369.6699784352229,nonempty,24,island_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 481 A / 1.3,
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-3,过流Ⅲ段,A,213.9157894736842,320.3806479771932,nonempty,24,island_annual_base_stress,I_L.max 113 A,末端两相最小 481 A / 1.5,
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,320.3806479771932,nonempty,24,island_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 481 A / 1.5,
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.033959895558655265,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.026,0.7 U_n,负序电压最小 0.422 p.u.，负序元件可用
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-5,零序过流,A,1.6944796442985535,2.705040613810221,nonempty,24,island_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 4.1 A,
+I01_PV_2ESS,FX2,2#负荷馈线（F2→X2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.162926514943441,nonempty,24,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.24,
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-1,过流Ⅰ段,A,7245.984125137329,496.0969388484955,empty,24,island_annual_base_stress,1.3×末端三相最大 5574 A,出口两相最小 496 A,
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-2,过流Ⅱ段,A,7749.376139640809,380.2228890932523,empty,24,island_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 494 A / 1.3,
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-3,过流Ⅲ段,A,465.53684210526313,329.52650388081867,empty,24,island_annual_base_stress,I_L.max 246 A,末端两相最小 494 A / 1.5,远后备灵敏度（下限处）1.06
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,329.52650388081867,nonempty,24,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 494 A / 1.5,
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.03041439112275839,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.023,0.7 U_n,负序电压最小 0.428 p.u.，负序元件可用
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-5,零序过流,A,3.1065341234207153,3.3083718617757163,nonempty,24,island_annual_base_stress,区外接地 3I0 最大 2.1 A,末端单相 3I0 最小 5.0 A,
+I01_PV_2ESS,LF1,1#负荷馈线（L1→F1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.1645838419596353,nonempty,24,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.25,
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-1,过流Ⅰ段,A,7245.983505249023,496.0966408252716,empty,24,island_annual_base_stress,1.3×末端三相最大 5574 A,出口两相最小 496 A,
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-2,过流Ⅱ段,A,7749.375457763673,380.2226598446186,empty,24,island_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 494 A / 1.3,
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-3,过流Ⅲ段,A,465.53684210526313,329.52630519866943,empty,24,island_annual_base_stress,I_L.max 246 A,末端两相最小 494 A / 1.5,远后备灵敏度（下限处）1.06
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,329.52630519866943,nonempty,24,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 494 A / 1.5,
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.030414408072829247,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.023,0.7 U_n,负序电压最小 0.428 p.u.，负序元件可用
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-5,零序过流,A,3.1065341234207153,3.3083712259928384,nonempty,24,island_annual_base_stress,区外接地 3I0 最大 2.1 A,末端单相 3I0 最小 5.0 A,
+I01_PV_2ESS,LF2,2#负荷馈线（L2→F2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.164583365122477,nonempty,24,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.25,
+I01_PV_2ESS,BC10,10 kV 母联 BC,B-1,充电/过流,A,465.1578947368421,330.7310740152995,empty,24,island_annual_base_stress,I_L.max 246 A,末端两相最小 496 A / 1.5,远后备灵敏度（下限处）1.06
+I01_PV_2ESS,BC10,10 kV 母联 BC,B-2,复压闭锁过流（电流元件）,A,310.10526315789474,330.7310740152995,nonempty,24,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 496 A / 1.5,
+I01_PV_2ESS,BC10,10 kV 母联 BC,B-2,复压闭锁过流（低电压元件）,p.u.,4.3706344740712664e-06,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.000,0.7 U_n,负序电压最小 0.441 p.u.，负序元件可用
+I01_PV_2ESS,BC10,10 kV 母联 BC,B-1,方向元件,A,1215.846300125122,,one_sided_or_function_rule,24,island_annual_base_stress,反向故障最大电流 1216 A,,必须投入
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-1,过流Ⅰ段,A,5821.586179733276,549.8403906822205,empty,24,island_annual_base_stress,1.3×末端三相最大 4478 A,出口两相最小 550 A,
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-2,过流Ⅲ段,A,698.1473684210526,366.56026045481366,empty,24,island_annual_base_stress,I_L.max 553 A,末端两相最小 550 A / 1.5,
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,366.56026045481366,empty,24,island_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 550 A / 1.5,
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（低电压元件）,p.u.,0.08282665684819222,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.064,0.7 U_n,负序电压最小 0.447 p.u.，负序元件可用
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,24,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-5,零序过流,A,4.3585638999938965,3.893953005472819,empty,24,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 5.8 A,
+I01_PV_2ESS,PV1,1#光伏集电线路 PV1,C-6,纵联电流差动,A,120.0,236.81263625621796,nonempty,24,island_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 474 A / 2,
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-1,过流Ⅰ段,A,5821.586179733276,549.8403906822205,empty,24,island_annual_base_stress,1.3×末端三相最大 4478 A,出口两相最小 550 A,
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-2,过流Ⅲ段,A,698.1473684210526,366.56026045481366,empty,24,island_annual_base_stress,I_L.max 553 A,末端两相最小 550 A / 1.5,
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,366.56026045481366,empty,24,island_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 550 A / 1.5,
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（低电压元件）,p.u.,0.08282665684819222,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.064,0.7 U_n,负序电压最小 0.447 p.u.，负序元件可用
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,24,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-5,零序过流,A,4.3585638999938965,3.893953005472819,empty,24,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 5.8 A,
+I01_PV_2ESS,PV2,2#光伏集电线路 PV2,C-6,纵联电流差动,A,120.0,236.81263625621796,nonempty,24,island_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 474 A / 2,
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-1,过流Ⅰ段,A,6310.943365097046,787.1023416519165,empty,24,island_annual_base_stress,1.3×末端三相最大 4855 A,出口两相最小 787 A,
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-2,过流Ⅲ段,A,530.2736842105263,523.3872334162394,empty,24,island_annual_base_stress,I_L.max 420 A,末端两相最小 785 A / 1.5,
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（电流元件）,A,530.2736842105263,523.3872334162394,empty,24,island_annual_base_stress,I_L.max 420 A，不乘自启动系数,末端两相最小 785 A / 1.5,
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（低电压元件）,p.u.,0.008546251757070423,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.007,0.7 U_n,负序电压最小 0.434 p.u.，负序元件可用
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-4,方向元件,A,824.8236179351807,,one_sided_or_function_rule,24,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-5,零序过流,A,0.43586938083171844,2.181246280670166,nonempty,24,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 3.3 A,
+I01_PV_2ESS,ESS1,1#储能集电线路 ESS1,C-6,纵联电流差动,A,120.0,237.92755603790283,nonempty,24,island_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 476 A / 2,
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-1,过流Ⅰ段,A,6310.943365097046,787.1023416519165,empty,24,island_annual_base_stress,1.3×末端三相最大 4855 A,出口两相最小 787 A,
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-2,过流Ⅲ段,A,530.2736842105263,523.3872334162394,empty,24,island_annual_base_stress,I_L.max 420 A,末端两相最小 785 A / 1.5,
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（电流元件）,A,530.2736842105263,523.3872334162394,empty,24,island_annual_base_stress,I_L.max 420 A，不乘自启动系数,末端两相最小 785 A / 1.5,
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（低电压元件）,p.u.,0.008546251757070423,0.7,nonempty,24,island_annual_base_stress,末端两相故障保护处最高残压 0.007,0.7 U_n,负序电压最小 0.434 p.u.，负序元件可用
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-4,方向元件,A,824.8236179351807,,one_sided_or_function_rule,24,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-5,零序过流,A,0.43586938083171844,2.181246280670166,nonempty,24,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 3.3 A,
+I01_PV_2ESS,ESS2,2#储能集电线路 ESS2,C-6,纵联电流差动,A,120.0,237.92755603790283,nonempty,24,island_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 476 A / 2,
+I01_PV_2ESS,SVG1,1#SVG VC1,SVG-1,速断,A,989.7433186107871,238.31725120544434,empty,24,island_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 477 A / 2,
+I01_PV_2ESS,SVG1,1#SVG VC1,SVG-2,过流,A,208.36701444437622,317.75633494059247,nonempty,24,island_annual_base_stress,1.2/0.95·I_n,477 A / 1.5,
+I01_PV_2ESS,SVG2,2#SVG VC2,SVG-1,速断,A,989.7433186107871,238.3171021938324,empty,24,island_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 477 A / 2,
+I01_PV_2ESS,SVG2,2#SVG VC2,SVG-2,过流,A,208.36701444437622,317.7561362584432,nonempty,24,island_annual_base_stress,1.2/0.95·I_n,477 A / 1.5,
+I01_PV_2ESS,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-1,速断,A,384.9001794597506,238.31725120544434,empty,24,island_annual_base_stress,7×接地变额定（按 5 倍站用容量估）55.0 A,端部两相最小 477 A / 2,
+I01_PV_2ESS,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-2,过流,A,69.45567148145874,317.75633494059247,nonempty,24,island_annual_base_stress,1.2/0.95·I_n,477 A / 1.5,
+I01_PV_2ESS,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-4,零序过压（接地告警）,p.u.(3U0/U_ph),0.44999999999999996,2.1676074663798013,nonempty,24,island_annual_base_stress,0.15 U_n,3U0 最小 3.25,
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-1,过流Ⅰ段,A,7044.887399673462,483.8409423828125,empty,0,island_annual_base_stress,1.3×末端三相最大 5419 A,出口两相最小 484 A,
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-2,过流Ⅱ段,A,213.9157894736842,370.0815714322604,nonempty,0,island_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 481 A / 1.3,
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-3,过流Ⅲ段,A,213.9157894736842,320.737361907959,nonempty,0,island_annual_base_stress,I_L.max 113 A,末端两相最小 481 A / 1.5,
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,320.737361907959,nonempty,0,island_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 481 A / 1.5,
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.03175773750990629,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.024,0.7 U_n,负序电压最小 0.062 p.u.，负序元件灵敏度不足
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-5,零序过流,A,1.681797444820404,2.713313102722168,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 4.1 A,
+I01_2ESS,FX1,1#负荷馈线（F1→X1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.169541041056315,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.25,
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-1,过流Ⅰ段,A,7044.886779785156,483.8406443595886,empty,0,island_annual_base_stress,1.3×末端三相最大 5419 A,出口两相最小 484 A,
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-2,过流Ⅱ段,A,213.9157894736842,370.08131925876324,nonempty,0,island_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 481 A / 1.3,
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-3,过流Ⅲ段,A,213.9157894736842,320.7371433575948,nonempty,0,island_annual_base_stress,I_L.max 113 A,末端两相最小 481 A / 1.5,
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,320.7371433575948,nonempty,0,island_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 481 A / 1.5,
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.03175773024559021,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.024,0.7 U_n,负序电压最小 0.062 p.u.，负序元件灵敏度不足
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-5,零序过流,A,1.681797444820404,2.7133124669392905,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 4.1 A,
+I01_2ESS,FX2,2#负荷馈线（F2→X2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.1695405642191568,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.25,
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-1,过流Ⅰ段,A,7245.984125137329,496.6338276863098,empty,0,island_annual_base_stress,1.3×末端三相最大 5574 A,出口两相最小 497 A,
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-2,过流Ⅱ段,A,7749.376139640809,380.6398465083195,empty,0,island_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 495 A / 1.3,
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-3,过流Ⅲ段,A,465.53684210526313,329.88786697387695,empty,0,island_annual_base_stress,I_L.max 246 A,末端两相最小 495 A / 1.5,远后备灵敏度（下限处）1.06
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,329.88786697387695,nonempty,0,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 495 A / 1.5,
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.02847390342503786,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.022,0.7 U_n,负序电压最小 0.056 p.u.，负序元件灵敏度不足
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-5,零序过流,A,3.0832836627960205,3.3184887568155923,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 2.1 A,末端单相 3I0 最小 5.0 A,
+I01_2ESS,LF1,1#负荷馈线（L1→F1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.1712029774983725,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.26,
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-1,过流Ⅰ段,A,7245.983505249023,496.63349986076355,empty,0,island_annual_base_stress,1.3×末端三相最大 5574 A,出口两相最小 497 A,
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-2,过流Ⅱ段,A,7749.375457763673,380.6396172596858,empty,0,island_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 495 A / 1.3,
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-3,过流Ⅲ段,A,465.53684210526313,329.8876682917277,empty,0,island_annual_base_stress,I_L.max 246 A,末端两相最小 495 A / 1.5,远后备灵敏度（下限处）1.06
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,329.8876682917277,nonempty,0,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 495 A / 1.5,
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.028473896160721778,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.022,0.7 U_n,负序电压最小 0.056 p.u.，负序元件灵敏度不足
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-5,零序过流,A,3.0832836627960205,3.318487803141276,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 2.1 A,末端单相 3I0 最小 5.0 A,
+I01_2ESS,LF2,2#负荷馈线（L2→F2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.1712025006612143,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.26,
+I01_2ESS,BC10,10 kV 母联 BC,B-1,充电/过流,A,465.1578947368421,331.0889999071757,empty,0,island_annual_base_stress,I_L.max 246 A,末端两相最小 497 A / 1.5,远后备灵敏度（下限处）1.06
+I01_2ESS,BC10,10 kV 母联 BC,B-2,复压闭锁过流（电流元件）,A,310.10526315789474,331.0889999071757,nonempty,0,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 497 A / 1.5,
+I01_2ESS,BC10,10 kV 母联 BC,B-2,复压闭锁过流（低电压元件）,p.u.,4.094051314496028e-06,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.000,0.7 U_n,负序电压最小 0.056 p.u.，负序元件灵敏度不足
+I01_2ESS,BC10,10 kV 母联 BC,B-1,方向元件,A,1215.846300125122,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 1216 A,,必须投入
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-1,过流Ⅰ段,A,5821.586179733276,477.1503210067749,empty,0,island_annual_base_stress,1.3×末端三相最大 4478 A,出口两相最小 477 A,
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-2,过流Ⅲ段,A,698.1473684210526,312.27407852808636,empty,0,island_annual_base_stress,I_L.max 553 A,末端两相最小 468 A / 1.5,
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,312.27407852808636,empty,0,island_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 468 A / 1.5,
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（低电压元件）,p.u.,0.09816074669361115,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.076,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-5,零序过流,A,4.325942873954773,3.862034797668457,empty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 5.8 A,
+I01_2ESS,PV1,1#光伏集电线路 PV1,C-6,纵联电流差动,A,120.0,234.20555889606476,nonempty,0,island_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 468 A / 2,
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-1,过流Ⅰ段,A,5821.586179733276,477.1503210067749,empty,0,island_annual_base_stress,1.3×末端三相最大 4478 A,出口两相最小 477 A,
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-2,过流Ⅲ段,A,698.1473684210526,312.27407852808636,empty,0,island_annual_base_stress,I_L.max 553 A,末端两相最小 468 A / 1.5,
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,312.27407852808636,empty,0,island_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 468 A / 1.5,
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（低电压元件）,p.u.,0.09816074669361115,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.076,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-5,零序过流,A,4.325942873954773,3.862034797668457,empty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 5.8 A,
+I01_2ESS,PV2,2#光伏集电线路 PV2,C-6,纵联电流差动,A,120.0,234.20555889606476,nonempty,0,island_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 468 A / 2,
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-1,过流Ⅰ段,A,6310.943365097046,275.4828631877899,empty,0,island_annual_base_stress,1.3×末端三相最大 4855 A,出口两相最小 275 A,
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-2,过流Ⅲ段,A,530.2736842105263,185.65720319747925,empty,0,island_annual_base_stress,I_L.max 420 A,末端两相最小 278 A / 1.5,
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（电流元件）,A,530.2736842105263,185.65720319747925,empty,0,island_annual_base_stress,I_L.max 420 A，不乘自启动系数,末端两相最小 278 A / 1.5,
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（低电压元件）,p.u.,0.004950264864601195,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.004,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-4,方向元件,A,824.8242139816284,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-5,零序过流,A,0.43260718882083893,2.190351963043213,nonempty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 3.3 A,
+I01_2ESS,ESS1,1#储能集电线路 ESS1,C-6,纵联电流差动,A,120.0,238.468736410141,nonempty,0,island_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 477 A / 2,
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-1,过流Ⅰ段,A,6310.943365097046,275.4828631877899,empty,0,island_annual_base_stress,1.3×末端三相最大 4855 A,出口两相最小 275 A,
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-2,过流Ⅲ段,A,530.2736842105263,185.65720319747925,empty,0,island_annual_base_stress,I_L.max 420 A,末端两相最小 278 A / 1.5,
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（电流元件）,A,530.2736842105263,185.65720319747925,empty,0,island_annual_base_stress,I_L.max 420 A，不乘自启动系数,末端两相最小 278 A / 1.5,
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（低电压元件）,p.u.,0.004950264864601195,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.004,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-4,方向元件,A,824.8242139816284,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-5,零序过流,A,0.43260718882083893,2.190351963043213,nonempty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 3.3 A,
+I01_2ESS,ESS2,2#储能集电线路 ESS2,C-6,纵联电流差动,A,120.0,238.468736410141,nonempty,0,island_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 477 A / 2,
+I01_2ESS,SVG1,1#SVG VC1,SVG-1,速断,A,989.7433186107871,238.57516050338745,empty,0,island_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 477 A / 2,
+I01_2ESS,SVG1,1#SVG VC1,SVG-2,过流,A,208.36701444437622,318.1002140045166,nonempty,0,island_annual_base_stress,1.2/0.95·I_n,477 A / 1.5,
+I01_2ESS,SVG2,2#SVG VC2,SVG-1,速断,A,989.7433186107871,238.5750114917755,empty,0,island_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 477 A / 2,
+I01_2ESS,SVG2,2#SVG VC2,SVG-2,过流,A,208.36701444437622,318.10001532236737,nonempty,0,island_annual_base_stress,1.2/0.95·I_n,477 A / 1.5,
+I01_2ESS,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-1,速断,A,384.9001794597506,238.57516050338745,empty,0,island_annual_base_stress,7×接地变额定（按 5 倍站用容量估）55.0 A,端部两相最小 477 A / 2,
+I01_2ESS,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-2,过流,A,69.45567148145874,318.1002140045166,nonempty,0,island_annual_base_stress,1.2/0.95·I_n,477 A / 1.5,
+I01_2ESS,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-4,零序过压（接地告警）,p.u.(3U0/U_ph),0.44999999999999996,2.1742358207702637,nonempty,0,island_annual_base_stress,0.15 U_n,3U0 最小 3.26,
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-1,过流Ⅰ段,A,7044.887399673462,474.1101861000061,empty,0,island_annual_base_stress,1.3×末端三相最大 5419 A,出口两相最小 474 A,
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-2,过流Ⅱ段,A,213.9157894736842,362.63417739134564,nonempty,0,island_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 471 A / 1.3,
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-3,过流Ⅲ段,A,213.9157894736842,314.28295373916626,nonempty,0,island_annual_base_stress,I_L.max 113 A,末端两相最小 471 A / 1.5,
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,314.28295373916626,nonempty,0,island_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 471 A / 1.5,
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.01586718773469329,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.012,0.7 U_n,负序电压最小 0.058 p.u.，负序元件灵敏度不足
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-5,零序过流,A,1.6661843061447144,2.6870813369750977,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 4.0 A,
+I01_ES2,FX1,1#负荷馈线（F1→X1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.148566404978434,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.22,
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-1,过流Ⅰ段,A,7044.886779785156,474.1098880767822,empty,0,island_annual_base_stress,1.3×末端三相最大 5419 A,出口两相最小 474 A,
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-2,过流Ⅱ段,A,213.9157894736842,362.6339710675753,nonempty,0,island_annual_base_stress,无下一级，取Ⅲ段下限,末端两相最小 471 A / 1.3,
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-3,过流Ⅲ段,A,213.9157894736842,314.28277492523193,nonempty,0,island_annual_base_stress,I_L.max 113 A,末端两相最小 471 A / 1.5,
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（电流元件）,A,142.61052631578949,314.28277492523193,nonempty,0,island_annual_base_stress,I_L.max 113 A，不乘自启动系数,末端两相最小 471 A / 1.5,
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.015867184102535247,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.012,0.7 U_n,负序电压最小 0.058 p.u.，负序元件灵敏度不足
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-5,零序过流,A,1.6661843061447144,2.68708070119222,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 1.1 A,末端单相 3I0 最小 4.0 A,
+I01_ES2,FX2,2#负荷馈线（F2→X2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.148565928141276,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.22,
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-1,过流Ⅰ段,A,7245.984125137329,486.65672540664673,empty,0,island_annual_base_stress,1.3×末端三相最大 5574 A,出口两相最小 487 A,
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-2,过流Ⅱ段,A,7749.376139640809,372.9846156560458,empty,0,island_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 485 A / 1.3,
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-3,过流Ⅲ段,A,465.53684210526313,323.253333568573,empty,0,island_annual_base_stress,I_L.max 246 A,末端两相最小 485 A / 1.5,远后备灵敏度（下限处）1.04
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,323.253333568573,nonempty,0,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 485 A / 1.5,
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-4,复压闭锁过流（低电压元件）,p.u.,0.014227020181715488,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.011,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-5,零序过流,A,3.0546594858169556,3.286405881245931,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 2.0 A,末端单相 3I0 最小 4.9 A,
+I01_ES2,LF1,1#负荷馈线（L1→F1）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.150211970011393,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.23,
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-1,过流Ⅰ段,A,7245.983505249023,486.65642738342285,empty,0,island_annual_base_stress,1.3×末端三相最大 5574 A,出口两相最小 487 A,
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-2,过流Ⅱ段,A,7749.375457763673,372.984386407412,empty,0,island_annual_base_stress,1.1×下一级Ⅰ段,末端两相最小 485 A / 1.3,
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-3,过流Ⅲ段,A,465.53684210526313,323.25313488642377,empty,0,island_annual_base_stress,I_L.max 246 A,末端两相最小 485 A / 1.5,远后备灵敏度（下限处）1.04
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（电流元件）,A,310.35789473684207,323.25313488642377,nonempty,0,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 485 A / 1.5,
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-4,复压闭锁过流（低电压元件）,p.u.,0.014227017760276794,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.011,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-5,零序过流,A,3.0546594858169556,3.2864049275716147,nonempty,0,island_annual_base_stress,区外接地 3I0 最大 2.0 A,末端单相 3I0 最小 4.9 A,
+I01_ES2,LF2,2#负荷馈线（L2→F2）,F-6,零序过压,p.u.(3U0/U_ph),0.44999999999999996,2.150211493174235,nonempty,0,island_annual_base_stress,0.15 U_n（开口三角 100 V 的 15%）,单相接地 3U0 最小 3.23,
+I01_ES2,BC10,10 kV 母联 BC,B-1,充电/过流,A,465.1578947368421,324.43761825561523,empty,0,island_annual_base_stress,I_L.max 246 A,末端两相最小 487 A / 1.5,远后备灵敏度（下限处）1.04
+I01_ES2,BC10,10 kV 母联 BC,B-2,复压闭锁过流（电流元件）,A,310.10526315789474,324.43761825561523,nonempty,0,island_annual_base_stress,I_L.max 246 A，不乘自启动系数,末端两相最小 487 A / 1.5,
+I01_ES2,BC10,10 kV 母联 BC,B-2,复压闭锁过流（低电压元件）,p.u.,2.045676751549763e-06,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.000,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_ES2,BC10,10 kV 母联 BC,B-1,方向元件,A,1215.846300125122,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 1216 A,,必须投入
+I01_ES2,PV1,1#光伏集电线路 PV1,C-1,过流Ⅰ段,A,5821.586179733276,467.5646424293518,empty,0,island_annual_base_stress,1.3×末端三相最大 4478 A,出口两相最小 468 A,
+I01_ES2,PV1,1#光伏集电线路 PV1,C-2,过流Ⅲ段,A,698.1473684210526,305.97837766011554,empty,0,island_annual_base_stress,I_L.max 553 A,末端两相最小 459 A / 1.5,
+I01_ES2,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,305.97837766011554,empty,0,island_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 459 A / 1.5,
+I01_ES2,PV1,1#光伏集电线路 PV1,C-3,复压闭锁过流（低电压元件）,p.u.,0.049041596427559855,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.038,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_ES2,PV1,1#光伏集电线路 PV1,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_ES2,PV1,1#光伏集电线路 PV1,C-5,零序过流,A,4.285782694816589,3.8246965408325195,empty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 5.7 A,
+I01_ES2,PV1,1#光伏集电线路 PV1,C-6,纵联电流差动,A,120.0,229.48378324508667,nonempty,0,island_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 459 A / 2,
+I01_ES2,PV2,2#光伏集电线路 PV2,C-1,过流Ⅰ段,A,5821.586179733276,467.5646424293518,empty,0,island_annual_base_stress,1.3×末端三相最大 4478 A,出口两相最小 468 A,
+I01_ES2,PV2,2#光伏集电线路 PV2,C-2,过流Ⅲ段,A,698.1473684210526,305.97837766011554,empty,0,island_annual_base_stress,I_L.max 553 A,末端两相最小 459 A / 1.5,
+I01_ES2,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（电流元件）,A,698.1473684210526,305.97837766011554,empty,0,island_annual_base_stress,I_L.max 553 A，不乘自启动系数,末端两相最小 459 A / 1.5,
+I01_ES2,PV2,2#光伏集电线路 PV2,C-3,复压闭锁过流（低电压元件）,p.u.,0.049041596427559855,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.038,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_ES2,PV2,2#光伏集电线路 PV2,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_ES2,PV2,2#光伏集电线路 PV2,C-5,零序过流,A,4.285782694816589,3.8246965408325195,empty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 2.9 A,末端单相 3I0 最小 5.7 A,
+I01_ES2,PV2,2#光伏集电线路 PV2,C-6,纵联电流差动,A,120.0,229.48378324508667,nonempty,0,island_annual_base_stress,电容电流 0.9 A；0.2×CT 一次 600 A,区内两相最小 459 A / 2,
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-1,过流Ⅰ段,A,6310.943365097046,467.5646424293518,empty,0,island_annual_base_stress,1.3×末端三相最大 4855 A,出口两相最小 468 A,
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-2,过流Ⅲ段,A,530.2736842105263,311.12953027089435,empty,0,island_annual_base_stress,I_L.max 420 A,末端两相最小 467 A / 1.5,
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（电流元件）,A,530.2736842105263,311.12953027089435,empty,0,island_annual_base_stress,I_L.max 420 A，不乘自启动系数,末端两相最小 467 A / 1.5,
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-3,复压闭锁过流（低电压元件）,p.u.,0.004946330934762955,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.004,0.7 U_n,负序电压最小 0.055 p.u.，负序元件灵敏度不足
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-4,方向元件,A,824.786126613617,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-5,零序过流,A,0.4285910278558731,2.1681672732035318,nonempty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 3.3 A,
+I01_ES2,ESS1,1#储能集电线路 ESS1,C-6,纵联电流差动,A,120.0,233.34714770317078,nonempty,0,island_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 467 A / 2,
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-1,过流Ⅰ段,A,6310.943365097046,28.134027495980263,empty,0,island_annual_base_stress,1.3×末端三相最大 4855 A,出口两相最小 28 A,
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-2,过流Ⅲ段,A,530.2736842105263,18.349699676036835,empty,0,island_annual_base_stress,I_L.max 420 A,末端两相最小 28 A / 1.5,
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（电流元件）,A,530.2736842105263,18.349699676036835,empty,0,island_annual_base_stress,I_L.max 420 A，不乘自启动系数,末端两相最小 28 A / 1.5,
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-3,复压闭锁过流（低电压元件）,p.u.,9.732628214464967e-08,0.7,nonempty,0,island_annual_base_stress,末端两相故障保护处最高残压 0.000,0.7 U_n,负序电压最小 0.054 p.u.，负序元件灵敏度不足
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-4,方向元件,A,824.8242139816284,,one_sided_or_function_rule,0,island_annual_base_stress,反向故障最大电流 825 A,,必须投入
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-5,零序过流,A,0.4281988888978958,2.1701834996541343,nonempty,0,island_annual_base_stress,区外接地时流过本保护的 3I0 最大 0.3 A,末端单相 3I0 最小 3.3 A,
+I01_ES2,ESS2,2#储能集电线路 ESS2,C-6,纵联电流差动,A,120.0,234.00282859802246,nonempty,0,island_annual_base_stress,电容电流 0.1 A；0.2×CT 一次 600 A,区内两相最小 468 A / 2,
+I01_ES2,SVG1,1#SVG VC1,SVG-1,速断,A,989.7433186107871,233.7823063135147,empty,0,island_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 468 A / 2,
+I01_ES2,SVG1,1#SVG VC1,SVG-2,过流,A,208.36701444437622,311.70974175135296,nonempty,0,island_annual_base_stress,1.2/0.95·I_n,468 A / 1.5,
+I01_ES2,SVG2,2#SVG VC2,SVG-1,速断,A,989.7433186107871,233.78217220306396,empty,0,island_annual_base_stress,6·I_n，I_n 165 A,端部两相最小 468 A / 2,
+I01_ES2,SVG2,2#SVG VC2,SVG-2,过流,A,208.36701444437622,311.70956293741864,nonempty,0,island_annual_base_stress,1.2/0.95·I_n,468 A / 1.5,
+I01_ES2,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-1,速断,A,384.9001794597506,233.7823063135147,empty,0,island_annual_base_stress,7×接地变额定（按 5 倍站用容量估）55.0 A,端部两相最小 468 A / 2,
+I01_ES2,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-2,过流,A,69.45567148145874,311.70974175135296,nonempty,0,island_annual_base_stress,1.2/0.95·I_n,468 A / 1.5,
+I01_ES2,GS10_1,1#消弧线圈接地兼站用变 GS1,GS-4,零序过压（接地告警）,p.u.(3U0/U_ph),0.44999999999999996,2.153215249379476,nonempty,0,island_annual_base_stress,0.15 U_n,3U0 最小 3.23,

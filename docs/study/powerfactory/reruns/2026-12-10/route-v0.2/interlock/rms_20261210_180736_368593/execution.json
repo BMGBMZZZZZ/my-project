@@ -1,0 +1,14 @@
+{
+  "source_intact": true,
+  "archive_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "script_sha256": "ff64ae9d7e1a784e8a89287b2354fe500fd003d9d6961108d54c201cac010b1f",
+  "original_outputs": {
+    "run.json": "12338629cc44e5d815ecc99dcaee24f599de88ffb713ba0cbfa4dbd49f1507ea",
+    "traces.csv": "c4df665f44b56ec3d2a8275f03b4302e431c71fe1e25cf6afa1a4d4d26b1ff52"
+  },
+  "public_outputs": {
+    "run.json": "ff7ca570ded5e16747950f9dd2c5c2fbcd3f682263e6efeeca860d16a6092cca",
+    "traces.csv": "c4df665f44b56ec3d2a8275f03b4302e431c71fe1e25cf6afa1a4d4d26b1ff52"
+  },
+  "public_note": "PF account labels in distributed evidence use PF_USER. Original and distributed SHA-256 values are listed separately."
+}

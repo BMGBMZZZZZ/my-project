@@ -1,0 +1,9 @@
+﻿mode_id,section_id,event_id,native_command,iterations,circle_status,old_peak_station_pu,peak_station_pu,peak_station_bus,worst_bess_s_mva,old_grid_p_mw,grid_p_mw,old_grid_q_mvar,grid_q_mvar,topology_allowed,engine_adopted
+T4-M21,S002,SUP_OUT_LINE_BESS_A,ComLdf post-actions,2,active_power_exceeds_rating,1.2572984274048178,2.9108754999497237,BUS_NEW_35_I,30.602115530955164,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_LINE_BESS_B,ComLdf post-actions,2,active_power_exceeds_rating,1.2572985250929343,2.9108754999497237,BUS_NEW_35_I,30.602115530955164,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_LINE_BESS_C,ComLdf post-actions,2,active_power_exceeds_rating,1.2572985250911828,2.91087549995498,BUS_NEW_35_II,30.60211553093781,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_LINE_BESS_D,ComLdf post-actions,2,active_power_exceeds_rating,1.2572985250892519,2.91087549995498,BUS_NEW_35_II,30.60211553093781,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_TR_BESS_A,ComLdf post-actions,2,active_power_exceeds_rating,1.2557928145539574,2.889590639307206,BUS_NEW_35_I,30.601163128302872,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_TR_BESS_B,ComLdf post-actions,2,active_power_exceeds_rating,1.2557929083902901,2.8895906392574293,BUS_NEW_35_I,30.601163128366736,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_TR_BESS_C,ComLdf post-actions,2,active_power_exceeds_rating,1.2557929083901778,2.8895906392887887,BUS_NEW_35_II,30.60116312832613,NA,0.0,NA,0.0,1,0
+T4-M21,S002,SUP_OUT_TR_BESS_D,ComLdf post-actions,2,active_power_exceeds_rating,1.2557929083876702,2.889590639293007,BUS_NEW_35_II,30.60116312826599,NA,0.0,NA,0.0,1,0

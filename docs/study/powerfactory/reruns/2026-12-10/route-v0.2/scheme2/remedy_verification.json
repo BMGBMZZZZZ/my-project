@@ -1,0 +1,38 @@
+{
+  "original": {
+    "selected": 14,
+    "failed": 6,
+    "samples_failed": 12,
+    "neutral": {}
+  },
+  "A": {
+    "selected": 14,
+    "failed": 0,
+    "samples_failed": 12,
+    "neutral": {
+      "GS10_1": {
+        "rOhm": 606.2177826491071,
+        "x0Ohm": 4.41
+      },
+      "GS10_2": {
+        "rOhm": 606.2177826491071,
+        "x0Ohm": 4.41
+      }
+    }
+  },
+  "B": {
+    "selected": 14,
+    "failed": 0,
+    "samples_failed": 12,
+    "neutral": {
+      "GS10_1": {
+        "rOhm": 15.155444566227677,
+        "x0Ohm": 3.6
+      },
+      "GS10_2": {
+        "rOhm": 15.155444566227677,
+        "x0Ohm": 3.6
+      }
+    }
+  }
+}

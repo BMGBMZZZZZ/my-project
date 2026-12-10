@@ -1,0 +1,79 @@
+{
+  "api_interface_setting": 0,
+  "models": {
+    "ElmComp": [],
+    "ElmDsl": [],
+    "ElmGenstat": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D",
+      "PV_A",
+      "PV_B",
+      "PV_C",
+      "PV_D"
+    ],
+    "ElmSym": [
+      "GEN_A",
+      "GEN_B"
+    ],
+    "ElmAsm": [
+      "MOTOR_I",
+      "MOTOR_II"
+    ],
+    "ElmRelay": [],
+    "ElmLod": [
+      "LOAD_I_IMPORTANT",
+      "LOAD_I_GENERAL",
+      "LOAD_II_IMPORTANT",
+      "LOAD_II_GENERAL"
+    ],
+    "EvtSwitch": []
+  },
+  "tests": [
+    {
+      "mode": "T4-M19",
+      "section": "S003",
+      "purpose": "unperturbed solver availability",
+      "ldf_valid": true,
+      "simulation_mode": "rms",
+      "requested_stop_s": 0.1,
+      "initial_rc": 0,
+      "initial_output": [
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 元件'GRID_35_MINE'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ],
+      "sim_rc": 0,
+      "sim_output": [
+        "信息 - (t=100:000 ms) 成功执行仿真."
+      ],
+      "rows": 12,
+      "verified_last_time_s": 0.1,
+      "final_voltage_pu": 1.0049069026626183
+    },
+    {
+      "mode": "T4-M21",
+      "section": "S006",
+      "purpose": "unperturbed solver availability",
+      "ldf_valid": true,
+      "simulation_mode": "rms",
+      "requested_stop_s": 0.1,
+      "initial_rc": 0,
+      "initial_output": [
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 元件'BESS_A'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ],
+      "sim_rc": 0,
+      "sim_output": [
+        "信息 - (t=100:000 ms) 成功执行仿真."
+      ],
+      "rows": 12,
+      "verified_last_time_s": 0.1,
+      "final_voltage_pu": 1.0093267273686395
+    }
+  ]
+}
