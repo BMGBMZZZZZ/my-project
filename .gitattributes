@@ -5,3 +5,9 @@
 # keep out of the language statistics.
 validation/reference/** linguist-generated=true
 Cargo.lock linguist-generated=true
+
+# Preserve the actual bytes referenced by PowerFactory run and comparison digests.
+docs/study/results/pf_exports/T4/*.csv -text whitespace=trailing-space,cr-at-eol
+docs/study/results/pf_compare/T4/*.csv -text whitespace=trailing-space,cr-at-eol
+docs/study/powerfactory/verification/**/*.csv -text whitespace=trailing-space,cr-at-eol
+docs/study/powerfactory/verification/**/*.json -text whitespace=trailing-space,cr-at-eol

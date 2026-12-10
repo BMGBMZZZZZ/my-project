@@ -1,0 +1,189 @@
+﻿kind,columns,equipment_count,covered_count,native_fields,units,status,status_counts,conversion,source_values,actual
+bus,bus_id,24,24,ElmTerm.loc_name, ,通过,"{""通过"":24,""说明"":24}",元件编号是原生对象名；同名唯一匹配。,BUS_BESS_A_LV,BUS_BESS_A_LV
+bus,pf_name,24,24,ElmTerm.loc_name, ,通过,"{""通过"":24,""说明"":24}",元件编号是原生对象名；同名唯一匹配。,BUS_BESS_A_LV,BUS_BESS_A_LV
+bus,name,24,24,ElmTerm.desc, ,通过,"{""通过"":24,""说明"":24}",中文名称和交接假设保留在模型描述中。,储能系统箱变低压侧母线_A,"[""储能系统箱变低压侧母线_A"",""-""]"
+bus,vn_kv,24,24,ElmTerm.uknom,kV,通过,"{""通过"":24}",,0.69,0.6899999976158142
+bus,role,24,24,,,资料列,"{""资料列"":24}",母线分组和场站归属供研究包按交接表筛选。,converter_lv,
+bus,station,24,24,,,资料列,"{""资料列"":24}",母线分组和场站归属供研究包按交接表筛选。,新能源站,
+bus,assumed,24,24,ElmTerm.desc, ,通过,"{""通过"":24,""说明"":24}",中文名称和交接假设保留在模型描述中。,-,"[""储能系统箱变低压侧母线_A"",""-""]"
+earthing_transformer,zig_id,2,2,ElmNec.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,ZIG_I,ZIG_I
+earthing_transformer,pf_name,2,2,ElmNec.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,ZIG_I,ZIG_I
+earthing_transformer,name,2,2,ElmNec.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,1#Z型变压器,"[""1#Z型变压器"",""接地方式未经确认（actual_grounding_confirmed = false） | 联锁: 框架 7.4 第 1 条，并网全部退出、离网每岛一台（取编号小者）""]"
+earthing_transformer,bus,2,2,StaCubic.obj_id | ElmNec.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":8}",,BUS_NEW_35_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\ZIG_I.ElmNec | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_NEW_35_I.ElmTerm\ZIG_I_single.StaCubic | BUS_NEW_35_I | ZIG_I
+earthing_transformer,switch,2,2,连接回读,,通过,"{""通过"":4,""说明"":2}",另按 switch.csv 的母线和元件端构造、回读；NA 表示无单独端开关。,SW_ZIG_I,ZIG_I | BUS_NEW_35_I
+earthing_transformer,vn_kv,2,2,ElmNec.Unom,kV,通过,"{""通过"":2}",,35,35.0
+earthing_transformer,x0_ohm,2,2,ElmNec.X0,Ohm,通过,"{""通过"":2}",元件内部零序电抗；与 3 × 中性点电抗串联。,40,40.0
+earthing_transformer,neutral_resistance_ohm,2,2,ElmNec.iintgnd | ElmNec.ignd | ElmNec.Re | ElmNec.R0,  | Ohm,通过,"{""通过"":8}",星点在元件内部接地，外置中性线不接。 | ignd=0 为接地，用户确认 ElmNec 零序等效模型。 | 零序内部电阻 = 总零序电阻 − 3 × 中性点电阻。,50.5,0 | 50.5 | 0.0
+earthing_transformer,neutral_reactance_ohm,2,2,ElmNec.iintgnd | ElmNec.ignd | ElmNec.Xe | ElmNec.X0,  | Ohm,通过,"{""通过"":8}",星点在元件内部接地，外置中性线不接。 | ignd=0 为接地，用户确认 ElmNec 零序等效模型。 | 元件内部零序电抗；与 3 × 中性点电抗串联。,0,0 | 0.0 | 40.0
+earthing_transformer,seq0_total_r_ohm,2,2,ElmNec.R0 | ElmNec.R0 + 3 × ElmNec.Re,Ohm | Ω,通过；回读换算,"{""通过"":2,""回读换算"":2}",零序内部电阻 = 总零序电阻 − 3 × 中性点电阻。 | 按用户确认的 ElmNec 零序串联模型，由工作库独立回读计算内部阻抗 + 3 × 中性点阻抗。,151.5,0.0 | 151.5
+earthing_transformer,seq0_total_x_ohm,2,2,ElmNec.X0 | ElmNec.X0 + 3 × ElmNec.Xe,Ohm | Ω,通过；回读换算,"{""通过"":2,""回读换算"":2}",元件内部零序电抗；与 3 × 中性点电抗串联。 | 按用户确认的 ElmNec 零序串联模型，由工作库独立回读计算内部阻抗 + 3 × 中性点阻抗。,40,40.0
+earthing_transformer,interlock_grid,2,2,,,方式阶段,"{""方式阶段"":2}",场景联锁由方式包设置开关，并网全退、离网每岛投一台；初始位置由 switch.csv 给出。,all_open,
+earthing_transformer,interlock_island,2,2,,,方式阶段,"{""方式阶段"":2}",场景联锁由方式包设置开关，并网全退、离网每岛投一台；初始位置由 switch.csv 给出。,one_per_island,
+earthing_transformer,assumed,2,2,ElmNec.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,接地方式未经确认（actual_grounding_confirmed = false） | 联锁: 框架 7.4 第 1 条，并网全部退出、离网每岛一台（取编号小者）,"[""1#Z型变压器"",""接地方式未经确认（actual_grounding_confirmed = false） | 联锁: 框架 7.4 第 1 条，并网全部退出、离网每岛一台（取编号小者）""]"
+external_grid,grid_id,2,2,ElmXnet.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,GRID_35_MINE,GRID_35_MINE
+external_grid,pf_name,2,2,ElmXnet.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,GRID_35_MINE,GRID_35_MINE
+external_grid,name,2,2,ElmXnet.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,矿区负荷侧变电站35 kV外网等值,"[""矿区负荷侧变电站35 kV外网等值"",""全部参数: 初步研究假设值（parameter_status = assumed_for_preliminary_study，方案 C） | c_max 1.1、c_min 1.0: IEC 60909-0:2016 表 1（>1 kV） | zero_sequence open: 框架 7.4 第 7 条（上级为不接地系统，待电网侧核实）""]"
+external_grid,bus,2,2,StaCubic.obj_id | ElmXnet.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":10}",,BUS_GRID_35_MINE,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\GRID_35_MINE.ElmXnet | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_GRID_35_MINE.ElmTerm\GRID_35_MINE_single.StaCubic | BUS_GRID_35_MINE | GRID_35_MINE
+external_grid,pcc_bus,2,2,连接回读,,通过,"{""通过"":2,""说明"":4}",由 switch.csv 的并网点母线间开关及两端母线实现，拓扑逐端核对。 | 由独立 PCC 开关实际的两个端点复核。,BUS_LOAD_35_I,BUS_LOAD_35_I
+external_grid,pcc_switch,2,2,连接回读,,通过,"{""通过"":4,""说明"":4}",由 switch.csv 的并网点母线间开关及两端母线实现，拓扑逐端核对。 | 由独立 PCC 开关实际的两个端点复核。,SW_PCC_MINE_35,BUS_GRID_35_MINE | BUS_LOAD_35_I
+external_grid,vm_pu,2,2,ElmXnet.bustp | ElmXnet.usetp,  | p.u.,通过,"{""通过"":4}",并网等值外网为平衡节点，其投退取决于并网点开关。,1,SL | 1.0
+external_grid,va_degree,2,2,ElmXnet.bustp | ElmXnet.phiini,  | deg,通过,"{""通过"":4}",并网等值外网为平衡节点，其投退取决于并网点开关。,0,SL | 0.0
+external_grid,s_sc_max_mva,2,2,ElmXnet.snss,MVA,通过,"{""通过"":2}",,1016,1016.0
+external_grid,s_sc_min_mva,2,2,ElmXnet.snssmin,MVA,通过,"{""通过"":2}",,711.2,711.2000122070312
+external_grid,x_over_r_max,2,2,ElmXnet.rntxn, ,通过,"{""通过"":2}",R/X = 1/(X/R),10,0.10000000149011612
+external_grid,x_over_r_min,2,2,ElmXnet.rntxnmin, ,通过,"{""通过"":2}",R/X = 1/(X/R),10,0.10000000149011612
+external_grid,c_max,2,2,ElmXnet.cmax, ,通过,"{""通过"":2}",,1.1,1.100000023841858
+external_grid,c_min,2,2,ElmXnet.cmin, ,通过,"{""通过"":2}",,1,1.0
+external_grid,zero_sequence,2,2,ElmXnet.iintgnd | ElmXnet.ignd, ,通过,"{""通过"":4}",无外接 N 导体；零序开路由星点绝缘设置实现。 | ElmXnet 技术手册 §3.5，星点设置 isolated，零序接地支路断开。,open,0 | 2
+external_grid,assumed,2,2,ElmXnet.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,全部参数: 初步研究假设值（parameter_status = assumed_for_preliminary_study，方案 C） | c_max 1.1、c_min 1.0: IEC 60909-0:2016 表 1（>1 kV） | zero_sequence open: 框架 7.4 第 7 条（上级为不接地系统，待电网侧核实）,"[""矿区负荷侧变电站35 kV外网等值"",""全部参数: 初步研究假设值（parameter_status = assumed_for_preliminary_study，方案 C） | c_max 1.1、c_min 1.0: IEC 60909-0:2016 表 1（>1 kV） | zero_sequence open: 框架 7.4 第 7 条（上级为不接地系统，待电网侧核实）""]"
+line,line_id,10,10,ElmLne.loc_name, ,通过,"{""通过"":10,""说明"":10}",元件编号是原生对象名；同名唯一匹配。,LINE_BESS_A,LINE_BESS_A
+line,pf_name,10,10,ElmLne.loc_name, ,通过,"{""通过"":10,""说明"":10}",元件编号是原生对象名；同名唯一匹配。,LINE_BESS_A,LINE_BESS_A
+line,name,10,10,ElmLne.desc, ,通过,"{""通过"":10,""说明"":10}",中文名称和交接假设保留在模型描述中。,储能集电线路4#_B,"[""储能集电线路4#_B"",""c_nf_per_km: 由导出电纳按 50 Hz 换算（base.frequency_basis = assumption） | rated_current_ka: 取源数据额定电流，热稳定基准待确认（engineering_notes.line_ampacity） | r0/x0/c0: 源数据零序参数，非实测（engineering_notes.sequence）""]"
+line,from_bus,10,10,StaCubic.obj_id | ElmLne.bus1 | TypLne.uline | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic | kV",通过,"{""通过"":50}",由两端 bus.csv 的相同额定 kV 取值,BUS_BESS_A_HV,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\LINE_BESS_A.ElmLne | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_BESS_A_HV.ElmTerm\LINE_BESS_A_end1.StaCubic | 35.0 | BUS_BESS_A_HV | LINE_BESS_A
+line,to_bus,10,10,StaCubic.obj_id | ElmLne.bus2 | TypLne.uline | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic | kV",通过,"{""通过"":50}",由两端 bus.csv 的相同额定 kV 取值,BUS_NEW_35_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\LINE_BESS_A.ElmLne | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_NEW_35_I.ElmTerm\LINE_BESS_A_end2.StaCubic | 35.0 | BUS_NEW_35_I | LINE_BESS_A
+line,length_km,10,10,ElmLne.dline,km,通过,"{""通过"":10}",,0.2,0.20000000298023224
+line,parallel,10,10,ElmLne.nlnum, ,通过,"{""通过"":10}",,1,1
+line,r_ohm_per_km,10,10,TypLne.rline,Ohm/km,通过,"{""通过"":10}",用户确认以交接表原值作固定阻抗，不另作温度修正。PF 字段标签 R′(20°C)，运行温度另行登记。,0.0692262,0.06922619789838791
+line,x_ohm_per_km,10,10,TypLne.xline,Ohm/km,通过,"{""通过"":10}",,0.121782,0.12178199738264084
+line,c_nf_per_km,10,10,TypLne.frnom | TypLne.cline,Hz | uF/km,通过,"{""通过"":20}",按交接表 assumed 的 50 Hz 电纳换算基准 | nF/km ÷ 1000 = μF/km,231.50652,50.0 | 0.23150652647018433
+line,r0_ohm_per_km,10,10,TypLne.rline0,Ohm/km,通过,"{""通过"":10}",,0.623036,0.6230360269546509
+line,x0_ohm_per_km,10,10,TypLne.xline0,Ohm/km,通过,"{""通过"":10}",,1.09603,1.0960299968719482
+line,c0_nf_per_km,10,10,TypLne.cline0,uF/km,通过,"{""通过"":10}",nF/km ÷ 1000 = μF/km,231.50652,0.23150652647018433
+line,b1_us_per_km,10,10,"TypLne.frnom | TypLne.cline,TypLne.frnom | TypLne.bline",Hz | µS/km | uS/km,通过；派生量已核对；回读换算,"{""通过"":10,""回读换算"":10,""派生量已核对"":10,""说明"":10}",按交接表 assumed 的 50 Hz 电纳换算基准 | 由回读 μF/km 和频率计算正序电纳；源表按 50 Hz 由 nF/km 换算；source_arithmetic_delta 单独列出按交接值回算减目标。源表数值按写出程序 .9g 评估末位舍入，原生输入采集精度另见对应回读行。 | 原生派生属性与同设备已回读输入的独立换算核对，比较原始数及 IEEE 单精度中间舍入。源表格式 .9g。 | 同一正序电容的原始电纳，按 50 Hz 与 bline 回读交叉核对，避免覆盖 cline。,72.7299184,50.0 | 72.72992028168221 | 72.72991943359375
+line,rated_current_ka,10,10,TypLne.sline,kA,通过,"{""通过"":10}",,0.555,0.5550000071525574
+line,conductor_mm2,10,10,TypLne.qurs,mm^2,通过,"{""通过"":10}",类型截面积，仅作设计说明，阻抗取表列,300,300.0
+line,material,10,10,TypLne.mlei, ,通过,"{""通过"":10}",铜对应 PF 铜导体类别,铜,Cu
+line,insulation,10,10,TypLne.imiso, ,通过,"{""通过"":10}",PF 绝缘材料 XLPE；完整屏蔽及绝缘型号保留在交接表,XLPE_SHLD_133,1
+line,installation,10,10,TypLne.aohl_ | ElmLne.inAir, ,通过,"{""通过"":20}",掩埋线路采用电缆类型 | 掩埋对应 Ground,掩埋,cab | 0
+line,operating_temperature_c,10,10,ElmLne.Top,degC,通过,"{""通过"":10}",摄氏度；仅登记工作温度，不据此重算交接阻抗,50,50.0
+line,sc_end_temperature_c,10,10,TypLne.rtemp,degC,通过,"{""通过"":10}",,250,250.0
+line,assumed,10,10,ElmLne.desc, ,通过,"{""通过"":10,""说明"":10}",中文名称和交接假设保留在模型描述中。,c_nf_per_km: 由导出电纳按 50 Hz 换算（base.frequency_basis = assumption） | rated_current_ka: 取源数据额定电流，热稳定基准待确认（engineering_notes.line_ampacity） | r0/x0/c0: 源数据零序参数，非实测（engineering_notes.sequence）,"[""储能集电线路4#_B"",""c_nf_per_km: 由导出电纳按 50 Hz 换算（base.frequency_basis = assumption） | rated_current_ka: 取源数据额定电流，热稳定基准待确认（engineering_notes.line_ampacity） | r0/x0/c0: 源数据零序参数，非实测（engineering_notes.sequence）""]"
+load,load_id,4,4,ElmLod.loc_name, ,通过,"{""通过"":4,""说明"":4}",元件编号是原生对象名；同名唯一匹配。,LOAD_I_IMPORTANT,LOAD_I_IMPORTANT
+load,pf_name,4,4,ElmLod.loc_name, ,通过,"{""通过"":4,""说明"":4}",元件编号是原生对象名；同名唯一匹配。,LOAD_I_IMPORTANT,LOAD_I_IMPORTANT
+load,name,4,4,ElmLod.desc, ,通过,"{""通过"":4,""说明"":4}",中文名称和交接假设保留在模型描述中。,1#重要负载,"[""1#重要负载"",""Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）""]"
+load,bus,4,4,StaCubic.obj_id | ElmLod.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":16}",,BUS_LOAD_10_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\LOAD_I_IMPORTANT.ElmLod | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_10_I.ElmTerm\LOAD_I_IMPORTANT_single.StaCubic | BUS_LOAD_10_I | LOAD_I_IMPORTANT
+load,switch,4,4,连接回读,,通过,"{""通过"":8,""说明"":4}",另按 switch.csv 的母线和元件端构造、回读；NA 表示无单独端开关。,SW_LOAD_I_IMPORTANT,LOAD_I_IMPORTANT | BUS_LOAD_10_I
+load,p_rated_mw,4,4,ElmLod.plini,MW,通过,"{""通过"":4}",,2.7,2.700000047683716
+load,q_rated_mvar,4,4,ElmLod.qlini,Mvar,通过,"{""通过"":4}",,1.30767,1.307669997215271
+load,cos_phi,4,4,"ElmLod.plini,ElmLod.qlini",1,回读换算,"{""回读换算"":4,""说明"":4}","由回读 P、Q 计算 P/√(P²+Q²)；source_arithmetic_delta 单独列出按交接值回算减目标。源表数值按写出程序 .9g 评估末位舍入，原生输入采集精度另见对应回读行。 | 由给定 P、Q 决定，用 P/hypot(P,Q) 核对，避免二次写入覆盖 Q。",0.899999959,0.899999961939123
+load,model,4,4,TypLod.aP | TypLod.bP | TypLod.kpu | TypLod.aQ | TypLod.bQ | TypLod.kqu | ElmLod.mode_inp, ,通过,"{""通过"":28}",TypLod 电压多项式中 a=b=0，c=1，余项指数=0（一般负荷技术手册 §2.4）。 | 按交接包的 P、Q 输入运行点。,constant_pq,0.0 | PQ
+load,importance,4,4,,,资料列,"{""资料列"":4}",负荷业务分类，保留在交接表与对应元件的映射记录。,important,
+load,assumed,4,4,ElmLod.desc, ,通过,"{""通过"":4,""说明"":4}",中文名称和交接假设保留在模型描述中。,Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）,"[""1#重要负载"",""Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）""]"
+motor,motor_id,2,2,ElmAsm.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,MOTOR_I,MOTOR_I
+motor,pf_name,2,2,ElmAsm.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,MOTOR_I,MOTOR_I
+motor,name,2,2,ElmAsm.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,1#主生产工艺电动机类负载,"[""1#主生产工艺电动机类负载"",""潮流: 按电功率、额定 cosφ 的恒功率（引擎 pandapower motor 元件） | start_cos_phi 0.2: 配置 motor_start（框架 6.5）""]"
+motor,bus,2,2,StaCubic.obj_id | ElmAsm.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":8}",,BUS_LOAD_10_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\MOTOR_I.ElmAsm | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_10_I.ElmTerm\MOTOR_I_single.StaCubic | BUS_LOAD_10_I | MOTOR_I
+motor,switch,2,2,连接回读,,通过,"{""通过"":4,""说明"":2}",另按 switch.csv 的母线和元件端构造、回读；NA 表示无单独端开关。,SW_MOTOR_I,MOTOR_I | BUS_LOAD_10_I
+motor,pn_mech_mw,2,2,TypAsmo.i_mode | TypAsmo.i_optpn | TypAsmo.pgn,  | kW,通过,"{""通过"":6}",机械铭牌输入模式，避免电路参数反算覆盖铭牌。 | 选择机械功率为独立额定功率输入。 | 机械 MW × 1000 = 铭牌 kW。,2.5,0 | 1 | 2500.0
+motor,vn_kv,2,2,TypAsmo.ugn,kV,通过,"{""通过"":2}",,10,10.0
+motor,efficiency_percent,2,2,TypAsmo.i_mode | TypAsmo.effic,  | %,通过,"{""通过"":4}",机械铭牌输入模式，避免电路参数反算覆盖铭牌。,91,0 | 91.0
+motor,cos_phi,2,2,TypAsmo.i_mode | TypAsmo.cosn | ElmAsm.qgini,  | Mvar,通过,"{""通过"":6}",机械铭牌输入模式，避免电路参数反算覆盖铭牌。 | 感性吸收 Q=P_el × tan(acos(cosφ))。,0.82,0 | 0.8199999928474426 | 1.9175941944122314
+motor,p_el_rated_mw,2,2,ElmAsm.pgini | ElmAsm.qgini,MW | Mvar,通过,"{""通过"":4}",感性吸收 Q=P_el × tan(acos(cosφ))。,2.74725275,2.7472527027130127 | 1.9175941944122314
+motor,s_rated_mva,2,2,TypAsmo.sgn,kVA,派生量已核对,"{""派生量已核对"":2,""说明"":2}",只读 TypAsmo.sgn，单位 kVA；交接 MVA×1000。由回读 pgn×100/effic/cosn 交叉核对，保留单精度中间运算和 CSV .9g 导致的数值差。 | PF 按机械功率、效率、功率因数派生 TypAsmo.sgn。回读该值的 kVA 除以 1000，与交接 MVA 比较。,3.35030823,3350.30810546875
+motor,lrc_pu,2,2,TypAsmo.i_trans | TypAsmo.aiaznshc,  | p.u.,通过,"{""通过"":4}",稳态/准稳态简化异步机，短路输入直接取堵转电流倍数及 R/X。 | 简化异步机 IEC 与 Complete 短路堵转电流倍数，见电机技术手册式 52、72。,6,0 | 6.0
+motor,r_over_x,2,2,TypAsmo.i_trans | TypAsmo.rtoxshc, ,通过,"{""通过"":4}",稳态/准稳态简化异步机，短路输入直接取堵转电流倍数及 R/X。 | 短路研究基线 R/X，见电机技术手册式 53、73。,0.1,0 | 0.1
+motor,x_lr_pu,2,2,,,资料列,"{""资料列"":2}",原始 sc_reference 的堵转电抗参考（tables.motor_table），PF 简化短路以 1/lrc_pu 给 |Z| 并按 R/X 分解。,0.167,
+motor,start_cos_phi,2,2,TypAsmo.coazn,p.u.,通过,"{""通过"":2}",电机类型堵转功率因数。包 7 使用 Complete 时应独立临时按 cosφ/sqrt(1-cosφ²) 设启动 R/X，运行后恢复短路 R/X。,0.2,0.20000000298023224
+motor,load_flow_model,2,2,TypAsmo.i_trans | ElmAsm.i_mot | ElmAsm.pmode | ElmAsm.bustp | ElmAsm.qgini,  | Mvar,通过,"{""通过"":10}",稳态/准稳态简化异步机，短路输入直接取堵转电流倍数及 R/X。 | 按电功率输入。 | 普通异步机 PQ 型，见电机技术手册第 2 节。 | 感性吸收 Q=P_el × tan(acos(cosφ))。,pq_at_rated_cos_phi,0 | 1 | PQ | 1.9175941944122314
+motor,assumed,2,2,ElmAsm.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,潮流: 按电功率、额定 cosφ 的恒功率（引擎 pandapower motor 元件） | start_cos_phi 0.2: 配置 motor_start（框架 6.5）,"[""1#主生产工艺电动机类负载"",""潮流: 按电功率、额定 cosφ 的恒功率（引擎 pandapower motor 元件） | start_cos_phi 0.2: 配置 motor_start（框架 6.5）""]"
+shunt,cap_id,4,4,ElmShnt.loc_name, ,通过,"{""通过"":4,""说明"":4}",元件编号是原生对象名；同名唯一匹配。,CAP_NEW_I,CAP_NEW_I
+shunt,pf_name,4,4,ElmShnt.loc_name, ,通过,"{""通过"":4,""说明"":4}",元件编号是原生对象名；同名唯一匹配。,CAP_NEW_I,CAP_NEW_I
+shunt,name,4,4,ElmShnt.desc, ,通过,"{""通过"":4,""说明"":4}",中文名称和交接假设保留在模型描述中。,电容器-1,"[""电容器-1"",""投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法""]"
+shunt,bus,4,4,StaCubic.obj_id | ElmShnt.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":16}",,BUS_NEW_35_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\CAP_NEW_I.ElmShnt | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_NEW_35_I.ElmTerm\CAP_NEW_I_single.StaCubic | BUS_NEW_35_I | CAP_NEW_I
+shunt,switch,4,4,连接回读,,通过；源表 NA,"{""源表 NA"":2,""通过"":4,""说明"":2}",另按 switch.csv 的母线和元件端构造、回读；NA 表示无单独端开关。,NA,
+shunt,q_rated_mvar,4,4,ElmShnt.shtype | ElmShnt.mode_inp | ElmShnt.qcapn,  | Mvar,通过,"{""通过"":12}",纯电容器 C，本机 shtype_2。 | 按设计参数输入。 | 总额定 Mvar ÷ 组数 = 每组额定容性 Mvar。,5,2 | DES | 5.0
+shunt,vn_kv,4,4,ElmShnt.ushnm,kV,通过,"{""通过"":4}",,35,35.0
+shunt,steps,4,4,ElmShnt.ncapx | ElmShnt.qcapn,  | Mvar,通过,"{""通过"":8}",总额定 Mvar ÷ 组数 = 每组额定容性 Mvar。,1,1 | 5.0
+shunt,control_grid,4,4,,,方式阶段,"{""方式阶段"":4}",运行方式控制规则。并网考察 PCC 功率因数，离网考察储能无功。各方式按交接包给定投切状态。,pcc_power_factor,
+shunt,control_island,4,4,,,方式阶段,"{""方式阶段"":4}",运行方式控制规则。并网考察 PCC 功率因数，离网考察储能无功。各方式按交接包给定投切状态。,enumerate_min_abs_bess_q,
+shunt,assumed,4,4,ElmShnt.desc, ,通过,"{""通过"":4,""说明"":4}",中文名称和交接假设保留在模型描述中。,投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法,"[""电容器-1"",""投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法""]"
+static_generator,sgen_id,8,8,ElmGenstat.loc_name, ,通过,"{""通过"":8,""说明"":8}",元件编号是原生对象名；同名唯一匹配。,BESS_A,BESS_A
+static_generator,pf_name,8,8,ElmGenstat.loc_name, ,通过,"{""通过"":8,""说明"":8}",元件编号是原生对象名；同名唯一匹配。,BESS_A,BESS_A
+static_generator,name,8,8,ElmGenstat.desc, ,通过,"{""通过"":8,""说明"":8}",中文名称和交接假设保留在模型描述中。,储能系统变流器_A,"[""储能系统变流器_A"",""k_sc_pu: 源数据限流倍数，持续 0.2 s，控制未验证（框架 7.1） | sc_model: 短路一律按电流源，引擎为 k·In 与电压源按幅值相加（框架 7.1 v1.4），PowerFactory 为相量叠加 | p_min/p_max = ±Sn: 配置 droop.p_limits（network.json 无有功限值） | 离网控制: 所在段 35 kV 母线 1.00 p.u.，按额定容量分担无功（框架 6.1，2026-12-08 确认） | 并网无功: 补 PCC 功率因数到 0.95，只发不吸，上限 5.04 Mvar（框架 6.1） | droop_percent 4: 框架 6.1（v1.7），2026-12-08 确认 | dc_side: 直流侧不建模（框架 2），交流侧静止发电机""]"
+static_generator,kind,8,8,,,资料列,"{""资料列"":8}",储能或光伏分组，供容量清单、运行方式和约束核对。,bess,
+static_generator,bus,8,8,StaCubic.obj_id | ElmGenstat.bus1 | ElmGenstat.searchBlockTrf | ElmGenstat.Ikss3PF | ElmGenstat.Ikss2PF | ElmGenstat.Ikss1PF | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic |   | kA",通过,"{""通过"":64}",在变流器接入母线按低压侧电流录入，保留显式箱式变压器。 | IEC 初始电流 kA = k_sc_pu × sc_contribution_factor × Sn_MVA /(√3 × bus.csv.vn_kv)。,BUS_BESS_A_LV,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BESS_A.ElmGenstat | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_BESS_A_LV.ElmTerm\BESS_A_single.StaCubic | 0 | 31.62875387734472 | BUS_BESS_A_LV | BESS_A
+static_generator,switch,8,8,,,源表 NA,"{""源表 NA"":8}",另按 switch.csv 的母线和元件端构造、回读；NA 表示无单独端开关。,NA,
+static_generator,sn_mva,8,8,ElmGenstat.sgn | ElmGenstat.q_min | ElmGenstat.q_max | ElmGenstat.Ikss3PF | ElmGenstat.Ikss2PF | ElmGenstat.Ikss1PF,MVA | p.u. | kA,通过,"{""通过"":48}",无功能力上下限 q_min/q_max 单位 p.u.，以额定 MVA 为基准。 | IEC 初始电流 kA = k_sc_pu × sc_contribution_factor × Sn_MVA /(√3 × bus.csv.vn_kv)。,25.2,25.200000762939453 | -0.20000000298023224 | 0.20000000298023224 | 31.62875387734472
+static_generator,p_max_mw,8,8,ElmGenstat.Pmax_uc | ElmGenstat.Kpf,MW | MW/Hz,通过,"{""通过"":12}",Kpf=额定有功/(额定频率×下垂率)，T4 基准 50 Hz，单位 MW/Hz；二次分配方式另配参与权重。,25.2,25.200000762939453 | 12.600000381469727
+static_generator,p_min_mw,8,8,ElmGenstat.Pmin_uc,MW,通过,"{""通过"":8}",,-25.2,-25.200000762939453
+static_generator,q_min_mvar,8,8,ElmGenstat.q_min,p.u.,通过,"{""通过"":8}",无功能力上下限 q_min/q_max 单位 p.u.，以额定 MVA 为基准。,-5.04,-0.20000000298023224
+static_generator,q_max_mvar,8,8,ElmGenstat.q_max,p.u.,通过,"{""通过"":8}",无功能力上下限 q_min/q_max 单位 p.u.，以额定 MVA 为基准。,5.04,0.20000000298023224
+static_generator,cos_phi_default,8,8,ElmGenstat.cosn, ,通过,"{""通过"":8}",交接包的默认功率因数，作为额定功率换算基准。,1,1.0
+static_generator,k_sc_pu,8,8,ElmGenstat.imax | ElmGenstat.Ikss3PF | ElmGenstat.Ikss2PF | ElmGenstat.Ikss1PF,p.u. | kA,通过,"{""通过"":32}",完全法单位 p.u.；记录限幅上界。 | IEC 初始电流 kA = k_sc_pu × sc_contribution_factor × Sn_MVA /(√3 × bus.csv.vn_kv)。,1.5,1.5 | 31.62875387734472
+static_generator,sc_duration_s,8,8,,,资料列,"{""资料列"":8}",短路电流持续时间为资料参数；本次静态初始短路输入不指定时间过程。,0.2,
+static_generator,sc_x_over_r,8,8,,,资料列,"{""资料列"":8}",交接资料的来源 X/R。所选 IEC 全尺寸变流器为理想电流源，不能把该值填入双馈机型的阻抗。,46.3373,
+static_generator,sc_min_voltage_pu,8,8,,,资料列,"{""资料列"":8}",低电压资料值。本研究未启用低电压闭锁，光伏门槛为穿越起点。,0.3,
+static_generator,sc_model,8,8,ElmGenstat.iShcModel | ElmGenstat.searchBlockTrf | ElmGenstat.Kfactor, ,通过,"{""通过"":24}","全尺寸变流器，IEC 60909:2016 按故障类型使用电流源。 | 在变流器接入母线按低压侧电流录入，保留显式箱式变压器。 | 研究假设（2026-12-10 用户授权补全）：取配置 build_decisions.converter_voltage_support_gain。PF 24.0.2 新建 ElmGenstat 的 Kfactor=2。手册 §4.2.4–4.2.5 全尺寸变流器完全法采用 ΔI/In=min(K×Δu,imax)（无附加死区时）。K 仅是无量纲电压跌落斜率；未按厂家曲线标定。",current_source_k_times_in,3 | 0 | 2.0
+static_generator,sc_contribution_factor,8,8,ElmGenstat.imax | ElmGenstat.Ikss3PF | ElmGenstat.Ikss2PF | ElmGenstat.Ikss1PF,p.u. | kA,通过,"{""通过"":32}",完全法单位 p.u.；记录限幅上界。 | IEC 初始电流 kA = k_sc_pu × sc_contribution_factor × Sn_MVA /(√3 × bus.csv.vn_kv)。,1,1.5 | 31.62875387734472
+static_generator,island_role,8,8,,,方式阶段,"{""方式阶段"":8}",方式相关；离网储能稳定所在 35 kV 段目标并按额定容量分担 Q，并网补偿 PCC，光伏恒功率因数。在包 1/2 对应控制器与运行方式实施。,grid_forming,
+static_generator,island_voltage_target_pu,8,8,,,方式阶段；源表 NA,"{""方式阶段"":4,""源表 NA"":4}",方式相关；离网储能稳定所在 35 kV 段目标并按额定容量分担 Q，并网补偿 PCC，光伏恒功率因数。在包 1/2 对应控制器与运行方式实施。,1,
+static_generator,island_q_sharing,8,8,,,方式阶段；源表 NA,"{""方式阶段"":4,""源表 NA"":4}",方式相关；离网储能稳定所在 35 kV 段目标并按额定容量分担 Q，并网补偿 PCC，光伏恒功率因数。在包 1/2 对应控制器与运行方式实施。,proportional_to_sn,
+static_generator,grid_q_control,8,8,,,方式阶段,"{""方式阶段"":8}",方式相关；离网储能稳定所在 35 kV 段目标并按额定容量分担 Q，并网补偿 PCC，光伏恒功率因数。在包 1/2 对应控制器与运行方式实施。,compensate_to_power_factor,
+static_generator,droop_percent,8,8,ElmGenstat.Kpf,MW/Hz,通过；源表 NA,"{""通过"":4,""源表 NA"":4}",Kpf=额定有功/(额定频率×下垂率)，T4 基准 50 Hz，单位 MW/Hz；二次分配方式另配参与权重。 | 交接表 NA，光伏采用 PQ 方式。,4,12.600000381469727
+static_generator,efficiency_percent,8,8,,,资料列,"{""资料列"":8}",交接包给出 DC/AC 效率；本研究仅建交流侧静止发电机，执行交流侧功率输入。,98,
+static_generator,dc_side,8,8,,,资料列,"{""资料列"":8}",交接包给出 DC/AC 效率；本研究仅建交流侧静止发电机，执行交流侧功率输入。,not_modelled,
+static_generator,assumed,8,8,ElmGenstat.desc, ,通过,"{""通过"":8,""说明"":8}",中文名称和交接假设保留在模型描述中。,k_sc_pu: 源数据限流倍数，持续 0.2 s，控制未验证（框架 7.1） | sc_model: 短路一律按电流源，引擎为 k·In 与电压源按幅值相加（框架 7.1 v1.4），PowerFactory 为相量叠加 | p_min/p_max = ±Sn: 配置 droop.p_limits（network.json 无有功限值） | 离网控制: 所在段 35 kV 母线 1.00 p.u.，按额定容量分担无功（框架 6.1，2026-12-08 确认） | 并网无功: 补 PCC 功率因数到 0.95，只发不吸，上限 5.04 Mvar（框架 6.1） | droop_percent 4: 框架 6.1（v1.7），2026-12-08 确认 | dc_side: 直流侧不建模（框架 2），交流侧静止发电机,"[""储能系统变流器_A"",""k_sc_pu: 源数据限流倍数，持续 0.2 s，控制未验证（框架 7.1） | sc_model: 短路一律按电流源，引擎为 k·In 与电压源按幅值相加（框架 7.1 v1.4），PowerFactory 为相量叠加 | p_min/p_max = ±Sn: 配置 droop.p_limits（network.json 无有功限值） | 离网控制: 所在段 35 kV 母线 1.00 p.u.，按额定容量分担无功（框架 6.1，2026-12-08 确认） | 并网无功: 补 PCC 功率因数到 0.95，只发不吸，上限 5.04 Mvar（框架 6.1） | droop_percent 4: 框架 6.1（v1.7），2026-12-08 确认 | dc_side: 直流侧不建模（框架 2），交流侧静止发电机""]"
+switch,switch_id,31,31,ElmCoup.loc_name | StaSwitch.loc_name, ,通过,"{""通过"":31,""说明"":31}",元件编号是原生对象名；同名唯一匹配。,SW_TIE_NEW_35,SW_TIE_NEW_35
+switch,pf_name,31,31,ElmCoup.loc_name | StaSwitch.loc_name, ,通过,"{""通过"":31,""说明"":31}",元件编号是原生对象名；同名唯一匹配。,SW_TIE_NEW_35,SW_TIE_NEW_35
+switch,name,31,31,ElmCoup.desc | StaSwitch.desc, ,通过,"{""通过"":31,""说明"":31}",中文名称和交接假设保留在模型描述中。,新能源站35KV联络开关,"[""新能源站35KV联络开关"",""-""]"
+switch,kind,31,31,ElmCoup.GetClassName | StaSwitch.GetClassName,,通过,"{""通过"":31,""说明"":31}",bus_bus 建在母线之间，element 建在指定元件端的间隔内。,bus_bus,ElmCoup
+switch,role,31,31,,,资料列,"{""资料列"":31}",开关业务用途，由交接表与对象编号追溯。,bus_tie,
+switch,bus,31,31,StaCubic.obj_id | ElmCoup.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":46}",,BUS_NEW_35_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\SW_TIE_NEW_35.ElmCoup | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_NEW_35_I.ElmTerm\SW_TIE_NEW_35_end1.StaCubic | BUS_NEW_35_I | SW_TIE_NEW_35
+switch,other_bus,31,31,StaCubic.obj_id | ElmCoup.bus2 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过；源表 NA,"{""通过"":20,""源表 NA"":26}",元件端开关只对应一条母线，另一侧为表中元件。,BUS_NEW_35_II,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\SW_TIE_NEW_35.ElmCoup | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_NEW_35_II.ElmTerm\SW_TIE_NEW_35_end2.StaCubic | BUS_NEW_35_II | SW_TIE_NEW_35
+switch,element,31,31,连接回读,,通过；源表 NA,"{""源表 NA"":5,""通过"":26}",母线间开关仅连接 bus 与 other_bus。,NA,
+switch,default_closed,31,31,ElmCoup.on_off | StaSwitch.on_off, ,通过,"{""通过"":31}",,1,1
+switch,assumed,31,31,ElmCoup.desc | StaSwitch.desc, ,通过,"{""通过"":31,""说明"":31}",中文名称和交接假设保留在模型描述中。,-,"[""新能源站35KV联络开关"",""-""]"
+synchronous_machine,gen_id,2,2,ElmSym.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,GEN_A,GEN_A
+synchronous_machine,pf_name,2,2,ElmSym.loc_name, ,通过,"{""通过"":2,""说明"":2}",元件编号是原生对象名；同名唯一匹配。,GEN_A,GEN_A
+synchronous_machine,name,2,2,ElmSym.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,高压发电机_CASE 1_A,"[""高压发电机_CASE 1_A"",""vn_kv 10.5、xdss_pu 0.18: cases 研究用更正（订货要求 x″d ≥ 0.18，非设备资料；框架 7.1 v1.5） | neutral_earthing isolated: 框架 7.4 第 3 条（源数据 YG 15 Ω） | p_min/p_max = 0 至 Sn·cosφ: 配置 droop.p_limits | x2_pu: 源数据无（NA） | parallel_operation: 两台柴发不并列（2026-12-08 确认）""]"
+synchronous_machine,bus,2,2,StaCubic.obj_id | ElmSym.bus1 | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":8}",,BUS_LOAD_10_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\GEN_A.ElmSym | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_10_I.ElmTerm\GEN_A_single.StaCubic | BUS_LOAD_10_I | GEN_A
+synchronous_machine,switch,2,2,连接回读,,通过,"{""通过"":4,""说明"":2}",另按 switch.csv 的母线和元件端构造、回读；NA 表示无单独端开关。,SW_GEN_A,GEN_A | BUS_LOAD_10_I
+synchronous_machine,sn_mva,2,2,TypSym.sgn,MVA,通过,"{""通过"":2}",,33.75,33.75
+synchronous_machine,vn_kv,2,2,TypSym.ugn,kV,通过,"{""通过"":2}",,10.5,10.5
+synchronous_machine,cos_phi,2,2,TypSym.cosn, ,通过,"{""通过"":2}",,0.8,0.800000011920929
+synchronous_machine,p_max_mw,2,2,ElmSym.Pmax_uc | ElmSym.Kpf,MW | MW/Hz,通过,"{""通过"":4}",Kpf=额定有功/(额定频率×下垂率)，T4 基准 50 Hz，单位 MW/Hz；二次分配方式另配参与权重。,27,27.0 | 13.5
+synchronous_machine,p_min_mw,2,2,ElmSym.Pmin_uc,MW,通过,"{""通过"":2}",,0,0.0
+synchronous_machine,xdss_pu,2,2,TypSym.xdss,p.u.,通过,"{""通过"":2}",阻抗采用机组自身基准；TypSym 的 IEC 正序等效为 rstr+jxd″。,0.18,0.18000000715255737
+synchronous_machine,rdss_pu,2,2,TypSym.rstr,p.u.,通过,"{""通过"":2}",阻抗采用机组自身基准；TypSym 的 IEC 正序等效为 rstr+jxd″。,0.0075,0.007499999832361937
+synchronous_machine,xd_transient_pu,2,2,TypSym.xds,p.u.,通过,"{""通过"":2}",阻抗采用机组自身基准；TypSym 的 IEC 正序等效为 rstr+jxd″。,0.25,0.25
+synchronous_machine,x0_pu,2,2,TypSym.x0sy,p.u.,通过,"{""通过"":2}",阻抗采用机组自身基准；TypSym 的 IEC 正序等效为 rstr+jxd″。,0.08,0.07999999821186066
+synchronous_machine,x2_pu,2,2,TypSym.x2sy,p.u.,通过,"{""通过"":2}",源表 NA，2026-12-10 用户补充两台机组 X₂=0.18 p.u.（自身基准）。,NA,0.18000000715255737
+synchronous_machine,neutral_earthing,2,2,ElmSym.iintgnd | ElmSym.ignd, ,通过,"{""通过"":4}",无外接中性线。 | 内部星点绝缘。,isolated,0 | 2
+synchronous_machine,neutral_resistance_ohm_source,2,2,,,资料列,"{""资料列"":2}",交接表保留源设备 15 Ω；本研究按同表 neutral_earthing=isolated 断开中性点。,15,
+synchronous_machine,island_role,2,2,,,方式阶段,"{""方式阶段"":2}",运行方式约束；无储能时柴油机可作参考，两台柴油机禁止并列，由场景及机组组合实现。,reference_if_no_bess_else_droop,
+synchronous_machine,droop_percent,2,2,ElmSym.Kpf,MW/Hz,通过,"{""通过"":2}",Kpf=额定有功/(额定频率×下垂率)，T4 基准 50 Hz，单位 MW/Hz；二次分配方式另配参与权重。,4,13.5
+synchronous_machine,vm_setpoint_pu,2,2,ElmSym.usetp,p.u.,通过,"{""通过"":2}",,1,1.0
+synchronous_machine,parallel_operation,2,2,,,方式阶段,"{""方式阶段"":2}",运行方式约束；无储能时柴油机可作参考，两台柴油机禁止并列，由场景及机组组合实现。,forbidden,
+synchronous_machine,assumed,2,2,ElmSym.desc, ,通过,"{""通过"":2,""说明"":2}",中文名称和交接假设保留在模型描述中。,vn_kv 10.5、xdss_pu 0.18: cases 研究用更正（订货要求 x″d ≥ 0.18，非设备资料；框架 7.1 v1.5） | neutral_earthing isolated: 框架 7.4 第 3 条（源数据 YG 15 Ω） | p_min/p_max = 0 至 Sn·cosφ: 配置 droop.p_limits | x2_pu: 源数据无（NA） | parallel_operation: 两台柴发不并列（2026-12-08 确认）,"[""高压发电机_CASE 1_A"",""vn_kv 10.5、xdss_pu 0.18: cases 研究用更正（订货要求 x″d ≥ 0.18，非设备资料；框架 7.1 v1.5） | neutral_earthing isolated: 框架 7.4 第 3 条（源数据 YG 15 Ω） | p_min/p_max = 0 至 Sn·cosφ: 配置 droop.p_limits | x2_pu: 源数据无（NA） | parallel_operation: 两台柴发不并列（2026-12-08 确认）""]"
+transformer,tr_id,10,10,ElmTr2.loc_name | ElmTapctrl.ptrf,"  | ElmTr2,ElmTr2n,ElmTr3,ElmTr4",通过,"{""通过"":12,""说明"":10}",交接表中要求并列同步调档的主变 | 元件编号是原生对象名；同名唯一匹配。,TR_MAIN_I,"TR_MAIN_I | [""\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_I.ElmTr2"",""\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_II.ElmTr2""]"
+transformer,pf_name,10,10,ElmTr2.loc_name, ,通过,"{""通过"":10,""说明"":10}",元件编号是原生对象名；同名唯一匹配。,TR_MAIN_I,TR_MAIN_I
+transformer,name,10,10,ElmTr2.desc, ,通过,"{""通过"":10,""说明"":10}",中文名称和交接假设保留在模型描述中。,1#主变,"[""1#主变"",""pfe_kw = 0、i0_percent = 0: 源数据无空载损耗与空载电流（engineering_notes.trafo_losses） | ukr_percent、pcu_kw: 由 uk 与 X/R 推算 | uk0_percent: 源数据零序为高阻占位值，非实测 | oltc: 研究用更正，35 kV 侧 ±3×2.5%（典型值，假设；源数据“无”） | oltc 控制参数: 配置 tap_control（框架 6.3），目标 1.00、死区 ±1.25% 为 2026-12-07 确认的建议值""]"
+transformer,hv_bus,10,10,StaCubic.obj_id | ElmTr2.bushv | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic",通过,"{""通过"":40}",,BUS_LOAD_35_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\TR_MAIN_I.ElmTr2 | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_35_I.ElmTerm\TR_MAIN_I_hv.StaCubic | BUS_LOAD_35_I | TR_MAIN_I
+transformer,lv_bus,10,10,StaCubic.obj_id | ElmTr2.buslv | ElmTr2.t2ldc | 连接回读,"Elm*,RelFuse,StaSua* | StaCubic |  ",通过,"{""通过"":42}",受控节点为本台已连接的低压母线；t2ldc 为 LV。,BUS_LOAD_10_I,\<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\TR_MAIN_I.ElmTr2 | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_10_I.ElmTerm\TR_MAIN_I_lv.StaCubic | 1 | BUS_LOAD_10_I | TR_MAIN_I
+transformer,sn_mva,10,10,TypTr2.strn,MVA,通过,"{""通过"":10}",,25,25.0
+transformer,vn_hv_kv,10,10,TypTr2.utrn_h,kV,通过,"{""通过"":10}",,35,35.0
+transformer,vn_lv_kv,10,10,TypTr2.utrn_l,kV,通过,"{""通过"":10}",,10,10.0
+transformer,uk_percent,10,10,TypTr2.uktr,%,通过,"{""通过"":10}",,7.5,7.5
+transformer,ukr_percent,10,10,"TypTr2.pcutr,TypTr2.strn | TypTr2.uktrr",%,派生量已核对；回读换算,"{""回读换算"":10,""派生量已核对"":10,""说明"":10}",由回读铜损 kW 和容量 MVA 计算 ukr[%] = Pcu/(10×Sn)；source_arithmetic_delta 单独列出按交接值回算减目标。源表数值按写出程序 .9g 评估末位舍入，原生输入采集精度另见对应回读行。 | 原生派生属性与同设备已回读输入的独立换算核对，比较原始数及 IEEE 单精度中间舍入。源表格式 .9g。 | 同一正序阻抗的等价参数，以 uk 与 Pcu 录入；回读 uktrr 和 xtor 交叉核对。,0.309041166,0.3090411682128906 | 0.30904117226600647
+transformer,x_over_r,10,10,"TypTr2.uktr,TypTr2.pcutr,TypTr2.strn | TypTr2.xtor",1 |  ,派生量已核对；回读换算,"{""回读换算"":10,""派生量已核对"":10,""说明"":10}",由回读 uk 和 ukr 计算 X/R = √((uk/ukr)²−1)；source_arithmetic_delta 单独列出按交接值回算减目标。源表数值按写出程序 .9g 评估末位舍入，原生输入采集精度另见对应回读行。 | 原生派生属性与同设备已回读输入的独立换算核对，比较原始数及 IEEE 单精度中间舍入。源表格式 .9g。 | 同一正序阻抗的等价参数，以 uk 与 Pcu 录入；回读 uktrr 和 xtor 交叉核对。,24.248,24.247999844592375 | 24.24799919128418
+transformer,pcu_kw,10,10,TypTr2.pcutr,kW,通过,"{""通过"":10}",,77.2602916,77.26029205322266
+transformer,pfe_kw,10,10,TypTr2.pfe,kW,通过,"{""通过"":10}",,0,0.0
+transformer,i0_percent,10,10,TypTr2.curmg,%,通过,"{""通过"":10}",,0,0.0
+transformer,vector_group,10,10,TypTr2.tr2cn_h | TypTr2.tr2cn_l | TypTr2.nt2ag | TypTr2.vecgrp,  | *30deg,通过,"{""通过"":40}",度 ÷ 30 = 接线组钟点数 | 原生派生组别字符串与交接表原文核对。,Yd11,Y | D | 11.0 | Yd11
+transformer,hv_connection,10,10,TypTr2.tr2cn_h, ,通过,"{""通过"":10}",,Y,Y
+transformer,lv_connection,10,10,TypTr2.tr2cn_l, ,通过,"{""通过"":10}",,D,D
+transformer,phase_shift_degree,10,10,TypTr2.nt2ag,*30deg,通过,"{""通过"":10}",度 ÷ 30 = 接线组钟点数,330,11.0
+transformer,uk0_percent,10,10,TypTr2.uk0tr,%,通过,"{""通过"":10}",,6.375,6.375
+transformer,zero_sequence_placeholder,10,10,,,资料列,"{""资料列"":10}",交接表零序占位标志，在 type.uk0tr 原样录入对应 uk0_percent。,1,
+transformer,oltc,10,10,TypTr2.itapch | TypTr2.oltc | ElmTr2.ntrcn | ElmTr2.i_cont, ,通过,"{""通过"":24}",离散分接位置,1,1 | 0
+transformer,tap_side,10,10,TypTr2.tap_side, ,通过；源表 NA,"{""通过"":2,""源表 NA"":8}",HV 侧 | 交接表为 NA，此变压器无有载调压装置。,hv,0
+transformer,tap_neutral,10,10,TypTr2.nntap0 | ElmTr2.nntap, ,通过；源表 NA,"{""通过"":4,""源表 NA"":8}",从中性档位建网，运行方式另设 | 交接表为 NA，此变压器无有载调压装置。,0,0
+transformer,tap_min,10,10,TypTr2.ntpmn | ElmTr2.i_cont, ,通过；源表 NA,"{""通过"":4,""源表 NA"":8}",离散分接位置 | 交接表为 NA，此变压器无有载调压装置。,-3,-3 | 0
+transformer,tap_max,10,10,TypTr2.ntpmx | ElmTr2.i_cont, ,通过；源表 NA,"{""通过"":4,""源表 NA"":8}",离散分接位置 | 交接表为 NA，此变压器无有载调压装置。,3,3 | 0
+transformer,tap_step_percent,10,10,TypTr2.dutap,%,通过；源表 NA,"{""通过"":2,""源表 NA"":8}",交接表为 NA，此变压器无有载调压装置。,2.5,2.5
+transformer,oltc_controlled_bus,10,10,ElmTr2.t2ldc | ElmTapctrl.rembar,"  | StaBar,ElmTerm",通过；源表 NA,"{""通过"":4,""源表 NA"":8}",受控节点为本台已连接的低压母线；t2ldc 为 LV。 | 仅在低压母联合位、两低压母线等电位时启用；取交接表第一台的受控节点 | 交接表为 NA，此变压器无有载调压装置。,BUS_LOAD_10_I,1 | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_10_I.ElmTerm
+transformer,oltc_target_vm_pu,10,10,ElmTr2.imldc | ElmTr2.uset_mode | ElmTr2.usetp | ElmTr2.usp_low | ElmTr2.usp_up | ElmTapctrl.uset_mode | ElmTapctrl.usetp_mn | ElmTapctrl.usetp_mx,  | p.u.,通过；源表 NA,"{""通过"":16,""源表 NA"":8}",V 模式，直接控制低压母线电压 | local，取本台显式电压目标与上下界 | 设定值减去单侧死区 | 设定值加上单侧死区 | local，显式给出控制母线及电压带 | 交接表为 NA，此变压器无有载调压装置。,1,V | 0 | 1.0 | 0.987500011920929 | 1.0125000476837158
+transformer,oltc_deadband_pu,10,10,ElmTr2.usp_low | ElmTr2.usp_up | ElmTapctrl.uset_mode | ElmTapctrl.usetp_mn | ElmTapctrl.usetp_mx,p.u. |  ,通过；源表 NA,"{""通过"":10,""源表 NA"":8}",设定值减去单侧死区 | 设定值加上单侧死区 | local，显式给出控制母线及电压带 | 交接表为 NA，此变压器无有载调压装置。,0.0125,0.987500011920929 | 1.0125000476837158 | 0
+transformer,oltc_parallel,10,10,ElmTapctrl.ptrf | ElmTapctrl.iDeltaTapMax | ElmTapctrl.rembar | ElmTapctrl.isAutoTap,"ElmTr2,ElmTr2n,ElmTr3,ElmTr4 |   | StaBar,ElmTerm",通过；方式阶段；源表 NA,"{""通过"":8,""说明"":2,""方式阶段"":2,""源表 NA"":8}",交接表中要求并列同步调档的主变 | 同步档位，最大允许档差 0；TechRef_TapController §2.3.1 | 仅在低压母联合位、两低压母线等电位时启用；取交接表第一台的受控节点 | 新建基础网络未选择运行方式；同步控制器待并列且无闭锁的场景启用。 | 两主变并列时启用辅助 ElmTapctrl，iDeltaTapMax=0；分列时各自控制本机低压母线。 | 场景联锁：分列各自调档；并列无闭锁时启用组控；10 kV 由发电机构网时闭锁。正式控制响应待包 2，包 0 锁定全部档位。 | 交接表为 NA，此变压器无有载调压装置。,synchronous,"[""\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_I.ElmTr2"",""\\<user>.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\TR_MAIN_II.ElmTr2""] | 0 | \<user>.IntUser\TR4_T4.IntPrj\电网模型.IntPrjfolder\电网数据.IntPrjfolder\TR4_T4.ElmNet\BUS_LOAD_10_I.ElmTerm"
+transformer,oltc_blocked_when,10,10,ElmTapctrl.isAutoTap, ,通过；方式阶段；源表 NA,"{""通过"":2,""方式阶段"":4,""源表 NA"":8}",新建基础网络未选择运行方式；同步控制器待并列且无闭锁的场景启用。 | 运行方式条件：10 kV 母线由发电机构网时，包 2 需在目标场景闭锁调档。 | 场景联锁：分列各自调档；并列无闭锁时启用组控；10 kV 由发电机构网时闭锁。正式控制响应待包 2，包 0 锁定全部档位。 | 交接表为 NA，此变压器无有载调压装置。,10kV_formed_by_generator,0
+transformer,assumed,10,10,ElmTr2.desc, ,通过,"{""通过"":10,""说明"":10}",中文名称和交接假设保留在模型描述中。,pfe_kw = 0、i0_percent = 0: 源数据无空载损耗与空载电流（engineering_notes.trafo_losses） | ukr_percent、pcu_kw: 由 uk 与 X/R 推算 | uk0_percent: 源数据零序为高阻占位值，非实测 | oltc: 研究用更正，35 kV 侧 ±3×2.5%（典型值，假设；源数据“无”） | oltc 控制参数: 配置 tap_control（框架 6.3），目标 1.00、死区 ±1.25% 为 2026-12-07 确认的建议值,"[""1#主变"",""pfe_kw = 0、i0_percent = 0: 源数据无空载损耗与空载电流（engineering_notes.trafo_losses） | ukr_percent、pcu_kw: 由 uk 与 X/R 推算 | uk0_percent: 源数据零序为高阻占位值，非实测 | oltc: 研究用更正，35 kV 侧 ±3×2.5%（典型值，假设；源数据“无”） | oltc 控制参数: 配置 tap_control（框架 6.3），目标 1.00、死区 ±1.25% 为 2026-12-07 确认的建议值""]"

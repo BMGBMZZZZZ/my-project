@@ -1,0 +1,33 @@
+{
+  "sha256": "03fd9fe7c6644cfa4d70a945fdab6ff39cb38e0c51ba4536fa84c3c0ec53ad06",
+  "bytes": 51112,
+  "imported_project": "TR4_T4",
+  "packed_external_references": false,
+  "import_inventory_verified": true,
+  "classes": {
+    "IntScenario": 5,
+    "IntCase": 1,
+    "ElmNet": 2,
+    "ElmTerm": 24,
+    "ElmCoup": 5,
+    "ElmLne": 10,
+    "ElmLod": 4,
+    "ElmGenstat": 8,
+    "ElmSym": 2,
+    "ElmXnet": 2,
+    "ElmRelay": 0,
+    "TypRelay": 0,
+    "RelToc": 0,
+    "RelUlim": 0
+  },
+  "scenarios": [
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M19.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M20.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M21.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M22.IntScenario",
+    "\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M23.IntScenario"
+  ],
+  "source": "Package 1 verified baseline, including the five operation scenarios.",
+  "native_relay_inventory": [],
+  "protection_observation": "Source and reimported archive contain zero ElmRelay objects."
+}

@@ -1,0 +1,113 @@
+{
+  "equipment": {
+    "bus": 24,
+    "line": 10,
+    "transformer": 10,
+    "external_grid": 2,
+    "synchronous_machine": 2,
+    "static_generator": 8,
+    "load": 4,
+    "motor": 2,
+    "shunt": 4,
+    "earthing_transformer": 2,
+    "switch": 31
+  },
+  "checklist": {
+    "通过": 32,
+    "仅资料核对": 1
+  },
+  "topology": {
+    "通过": 286
+  },
+  "mapping_columns": 188,
+  "parameter_rows": 2180,
+  "parameter_status": {
+    "通过": 1303,
+    "回读换算": 38,
+    "派生量已核对": 32,
+    "说明": 485,
+    "资料列": 145,
+    "方式阶段": 44,
+    "源表 NA": 133
+  },
+  "discrepancies": 0,
+  "direct_checks": {
+    "通过": 1034
+  },
+  "accepted": true,
+  "pf_version": "24.0.2",
+  "project": "TR4_T4",
+  "case": "TR4_T4_base",
+  "pf_study_packages_run": [],
+  "solver_commands_executed": [],
+  "source_sha256": {
+    "bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+    "earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    "transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4"
+  },
+  "files": [
+    {
+      "file": "checklist.csv",
+      "matching_replays": 2,
+      "raw_sha256": "2b2351be0f64a299bd95d4674814367e7eb7ff410212e590024540627826435c",
+      "published_sha256": "042748e52915fa50e40ea00e4a18dcf4b3e756009119347edcc16c368f3b0832"
+    },
+    {
+      "file": "topology.csv",
+      "matching_replays": 2,
+      "raw_sha256": "6f6b929fd8d2e9ffa068e76ceda76554d265cad7e50f0fdf453bb8a6cca85fff",
+      "published_sha256": "66f43af2afabce83631a186baeff9bf9f209b4a5aff7c560ac852fcead61e0b7"
+    },
+    {
+      "file": "field_mapping.csv",
+      "matching_replays": 2,
+      "raw_sha256": "2cf0bb1560975e666fd86eaf8cc4aa0771dab9f8f53c8d50a223e652b9e78994",
+      "published_sha256": "befcaed2ed78abd1d0c0293c5254618ec95f58c9de2bb425e8437e1aa5a79369"
+    },
+    {
+      "file": "parameter_readback.csv",
+      "matching_replays": 2,
+      "raw_sha256": "d92aad14befd0dbb6cfc8c0c2b24b1ff8738c211fde4b14dcd4310b9ce7eb632",
+      "published_sha256": "c8bfa7c84f57c55f2b797369dc0564f741c60be51628eacd450361f30a2f695d"
+    },
+    {
+      "file": "parameter_differences.csv",
+      "matching_replays": 2,
+      "raw_sha256": "12770ccbd423304eded8e7bdba4d1e7e923720219913f69b07bc7734d48bd781",
+      "published_sha256": "e9bf3940bcfacced36567b62bac97b05285b95eec9b7275c705c48bdbcef50b2"
+    }
+  ],
+  "layout": {
+    "ports": 228,
+    "observations": 42,
+    "primary_workdirs": [
+      "run_04",
+      "replay_01"
+    ]
+  },
+  "scripts_sha256": {
+    "branch_plan.py": "72351acde92d63369a3327caf148b26a4404c6262f30c0d1e1054166bd669804",
+    "build_network.py": "093b7c00eb732b039fbdce54d092c347a3055ff5a6b1994bd84a0b38b6ae3d1e",
+    "checklist_eval.py": "25b9182d2cb2894c1e7a5c5cfdd6509e79373898d769a07c909280bc96f81fde",
+    "evaluate_build.py": "b9a7142571238c6331935ad63c8337f4e4b314c6e50ee6b9f447d43eea3a3b78",
+    "load_plan.py": "4d4af7eb1bc1ad582e37ee4b257ab70bc8859784bb5edd318e8b105d62d579f2",
+    "mapping_eval.py": "cc9a1462dd4f47bfcb03db93485c2a23c5ae5a601800518ff092a395e3a7f8e0",
+    "source_plan.py": "87df6956c622ced2d82f8ffa03bfeda36edae9746337ce808f85570939e37bab",
+    "topology_eval.py": "76dd864ec478ff1481dd620b9b63152e152d1aa6b100a3c98b1cd264f7fee1ee"
+  },
+  "local_raw_sha256": {
+    "build_log.json": "347b84a00f678d68956411c0d647104de3b427533fab5c21c3012455ed411350",
+    "readback.json": "5718b5e3f49361657ff18b29c2b775236326b84d7d783f13aa9ac4eb737b5cb6",
+    "build.json": "b8a2748345aef270845f761d62e5f83258b3dff922868ce2ce617273d24567cc",
+    "processes.json": "a570584ee2525ff58a01e4c6bf2eafa92881fc7b788186da3c1ee1435784fe36",
+    "acceptance.json": "9c7e50faee867cd3077a4b0da5cfc2571d89ddbd19df22e1afd06bc2e7ac0922"
+  }
+}

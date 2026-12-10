@@ -1,0 +1,696 @@
+{
+  "scope": "TR4 T4 包 0 固定注入潮流",
+  "PF": "2024 / 24.0.2",
+  "study_case": "TR4_T4_base",
+  "solver": "ComLdf",
+  "baseline": {
+    "run_id": "run_20261210_114510_160637",
+    "scenario_released": true,
+    "seat_released": true,
+    "baseline_preserved": true,
+    "cells": [
+      {
+        "cell_id": "S001|BOTH|BUSFAULT_BUS_LOAD_35_I@T4-M23",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S001|BOTH|BUSFAULT_BUS_LOAD_35_II@T4-M22",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S001|NEW_ONLY|OUT_TR_MAIN_I@T4-M23",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 120,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S001|NONE|NONE@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 117,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S002|NONE|BUSFAULT_BUS_LOAD_10_II@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 134,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S002|NONE|BUSFAULT_BUS_LOAD_35_II@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 138,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S004|NONE|NONE@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S009|BOTH|NONE@T4-M19",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 104,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S012|NEW_ONLY|NONE@T4-M20",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 136,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S036|NONE|NONE@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 133,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "cell_id": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+        "object": "ZIG_I",
+        "bus_id": "BUS_NEW_35_I",
+        "native_message": "警告 - TR4_T4\\ZIG_I.ElmNec:\n     未找到连接或连接的终端与计算无关。 元件未被纳入计算中。",
+        "native_bus_energized": 0,
+        "reference_bus_energized": 0,
+        "review": "故障隔离母线在 PF 和参考中均无电，原生命令明确将该端设备排除。"
+      },
+      {
+        "cell_id": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+        "object": "CAP_NEW_I",
+        "bus_id": "BUS_NEW_35_I",
+        "native_message": "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     未找到连接或连接的终端与计算无关。 元件未被纳入计算中。",
+        "native_bus_energized": 0,
+        "reference_bus_energized": 0,
+        "review": "故障隔离母线在 PF 和参考中均无电，原生命令明确将该端设备排除。"
+      },
+      {
+        "cell_id": "S002|NONE|BUSFAULT_BUS_LOAD_10_II@T4-M21",
+        "object": "CAP_LOAD_II",
+        "bus_id": "BUS_LOAD_10_II",
+        "native_message": "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     未找到连接或连接的终端与计算无关。 元件未被纳入计算中。",
+        "native_bus_energized": 0,
+        "reference_bus_energized": 0,
+        "review": "故障隔离母线在 PF 和参考中均无电，原生命令明确将该端设备排除。"
+      }
+    ],
+    "raw_run_sha256": "b0f8cca0a941c818dfb07b84ff27ec279d4d2c293d7ecc242f5ac1c09b76e9eb",
+    "environment_sha256": "b52f1355df63752e89ecc7ceb58370cdb20d270b9ef7edb2b4dca2db81b2dd8c",
+    "handover_sha256": {
+      "build/bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+      "build/earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+      "build/external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+      "build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+      "build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+      "build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+      "build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+      "build/static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+      "build/switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+      "build/synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+      "build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+      "contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+      "reference/adopted_margins.csv": "be449472b05193cb7b8eea2c490e3f34ee6f444844abaf3371f9fd9820a28630",
+      "reference/branch.csv": "f41f8014f7db1a078b73474e68a7c4b12e39fef94330d3dc365aba795fb7cade",
+      "reference/bus.csv": "02575baea67573736ede192ff40739ca2e14095d9e1d6102d6a644e6887404ab",
+      "reference/cells.csv": "b0d7f8057c937eed1565dd84fa9a139105029b8c89d16657ed71edde8cb3f5cb",
+      "reference/load.csv": "7cff42827a4fb42d6b04e3f5213624801f65177fa821e8991bba96efb78e7c62",
+      "reference/sc_max.csv": "ea57fce64be6360185efb96ba22fe764b393046f5be0b45b93888e49634b4e20",
+      "reference/sc_min.csv": "8fcd47a98bff47ed11d91602791cde7814b1a3df2c64b85b27cecc0f7a62ba4b",
+      "reference/shunt.csv": "2b8a1879b83249cc34cd0bc2fe255ec6e8f2299aa4442b4ffd819ed328e01401",
+      "reference/source.csv": "a0a3e30faed2ba308d356e7227b5e7e9489dc4685fd2f73d20e722707bd7e8e0",
+      "reference/state.csv": "d576567dde3222514c82eb2b923eb4ee2d638acda6ac859e323844f63c871311"
+    },
+    "model_db_sha256": {
+      "README.txt": "36fdba45904fe3f843a50276339ef302fe4c42d2932b02762547044624f9d103",
+      "db\\dat\\db.bn": "7c7910048d03da96831136c3a1ac8fef337567052bef62383a9153d252bcc92e",
+      "db\\log\\User0002.log": "57d2937a6ec2cb21ee3cbff5e41aa6f6696f90cd24f92607c075369baf037ee8",
+      "db\\startuplog\\35132.log": "07b48238913f72ba9b3cf742b5b88941a7d18b63a608c00a870bf17124de1540",
+      "db\\startuplog\\8628.log": "cfa6e9faf4b6c32d8b616ed5d34185b25d89ba0c1cefb735841b38eae4517beb"
+    },
+    "script_sha256": {
+      "pkg0_model_check.py": "79bf090507086799879abce7e7093fcc8a1fcf3fed24757243f3a60672b4292a",
+      "pf_common.py": "8a9dc7c9eb30bc340b783411d8d6ecaf98b860bb567b8ddf1c3e99afb2b7c0ec"
+    }
+  },
+  "final": {
+    "run_id": "run_20261210_115345_452739",
+    "scenario_released": true,
+    "seat_released": true,
+    "baseline_preserved": true,
+    "cells": [
+      {
+        "cell_id": "S001|BOTH|BUSFAULT_BUS_LOAD_35_I@T4-M23",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S001|BOTH|BUSFAULT_BUS_LOAD_35_II@T4-M22",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S001|NEW_ONLY|OUT_TR_MAIN_I@T4-M23",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 120,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S001|NONE|NONE@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 117,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S002|NONE|BUSFAULT_BUS_LOAD_10_II@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 134,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S002|NONE|BUSFAULT_BUS_LOAD_35_II@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 138,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S004|NONE|NONE@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 121,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S009|BOTH|NONE@T4-M19",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 104,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S012|NEW_ONLY|NONE@T4-M20",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 136,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      },
+      {
+        "cell_id": "S036|NONE|NONE@T4-M21",
+        "rc": 0,
+        "valid": true,
+        "status": "有效潮流",
+        "restored_attributes": 133,
+        "restoration_failures": 0,
+        "exported": {
+          "bus": 24,
+          "branch": 20,
+          "source": 12,
+          "summary": 1
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "cell_id": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+        "object": "ZIG_I",
+        "bus_id": "BUS_NEW_35_I",
+        "native_message": "警告 - TR4_T4\\ZIG_I.ElmNec:\n     未找到连接或连接的终端与计算无关。 元件未被纳入计算中。",
+        "native_bus_energized": 0,
+        "reference_bus_energized": 0,
+        "review": "故障隔离母线在 PF 和参考中均无电，原生命令明确将该端设备排除。"
+      },
+      {
+        "cell_id": "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19",
+        "object": "CAP_NEW_I",
+        "bus_id": "BUS_NEW_35_I",
+        "native_message": "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     未找到连接或连接的终端与计算无关。 元件未被纳入计算中。",
+        "native_bus_energized": 0,
+        "reference_bus_energized": 0,
+        "review": "故障隔离母线在 PF 和参考中均无电，原生命令明确将该端设备排除。"
+      },
+      {
+        "cell_id": "S002|NONE|BUSFAULT_BUS_LOAD_10_II@T4-M21",
+        "object": "CAP_LOAD_II",
+        "bus_id": "BUS_LOAD_10_II",
+        "native_message": "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     未找到连接或连接的终端与计算无关。 元件未被纳入计算中。",
+        "native_bus_energized": 0,
+        "reference_bus_energized": 0,
+        "review": "故障隔离母线在 PF 和参考中均无电，原生命令明确将该端设备排除。"
+      }
+    ],
+    "raw_run_sha256": "60b3fb0434e350b793d049845c35dd0e7a2be5e2dfcdd32b8808c937631edfe1",
+    "environment_sha256": "ceb244e318564c1d45412d9adabb14c542173a980c6436460c9fb528f740d7d8",
+    "handover_sha256": {
+      "build/bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+      "build/earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+      "build/external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+      "build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+      "build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+      "build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+      "build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+      "build/static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+      "build/switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+      "build/synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+      "build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+      "contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+      "reference/adopted_margins.csv": "be449472b05193cb7b8eea2c490e3f34ee6f444844abaf3371f9fd9820a28630",
+      "reference/branch.csv": "f41f8014f7db1a078b73474e68a7c4b12e39fef94330d3dc365aba795fb7cade",
+      "reference/bus.csv": "02575baea67573736ede192ff40739ca2e14095d9e1d6102d6a644e6887404ab",
+      "reference/cells.csv": "b0d7f8057c937eed1565dd84fa9a139105029b8c89d16657ed71edde8cb3f5cb",
+      "reference/load.csv": "7cff42827a4fb42d6b04e3f5213624801f65177fa821e8991bba96efb78e7c62",
+      "reference/sc_max.csv": "ea57fce64be6360185efb96ba22fe764b393046f5be0b45b93888e49634b4e20",
+      "reference/sc_min.csv": "8fcd47a98bff47ed11d91602791cde7814b1a3df2c64b85b27cecc0f7a62ba4b",
+      "reference/shunt.csv": "2b8a1879b83249cc34cd0bc2fe255ec6e8f2299aa4442b4ffd819ed328e01401",
+      "reference/source.csv": "a0a3e30faed2ba308d356e7227b5e7e9489dc4685fd2f73d20e722707bd7e8e0",
+      "reference/state.csv": "d576567dde3222514c82eb2b923eb4ee2d638acda6ac859e323844f63c871311"
+    },
+    "model_db_sha256": {
+      "README.txt": "36fdba45904fe3f843a50276339ef302fe4c42d2932b02762547044624f9d103",
+      "db\\dat\\db.bn": "7c7910048d03da96831136c3a1ac8fef337567052bef62383a9153d252bcc92e",
+      "db\\log\\User0002.log": "57d2937a6ec2cb21ee3cbff5e41aa6f6696f90cd24f92607c075369baf037ee8",
+      "db\\startuplog\\35132.log": "07b48238913f72ba9b3cf742b5b88941a7d18b63a608c00a870bf17124de1540",
+      "db\\startuplog\\8628.log": "cfa6e9faf4b6c32d8b616ed5d34185b25d89ba0c1cefb735841b38eae4517beb"
+    },
+    "script_sha256": {
+      "pkg0_model_check.py": "2c0153ed328cd218ffe57f3cd1842e62b0e1c5083cb9e2e6893bae26d9d74a0b",
+      "pf_common.py": "5ef1d4dea5d2500b5d346cda3792922ec1f22069d2b5dd6d1d498d5c947c7b05"
+    }
+  },
+  "signed_difference": "PF − 引擎，按物理量逐列比较。",
+  "publication_sha256": {
+    "docs/study/results/pf_exports/T4/pkg0_bus.csv": "adf12fbe39e52879f007944f21e0c21dbf1b351e43e5ace89ce942bf75125a78",
+    "docs/study/results/pf_compare/T4/pkg0_bus.csv": "9a3847648a1d0b57353dad87b7e84c74796a5cb02f7cb0c2cbc10a3b81f63976",
+    "docs/study/results/pf_exports/T4/pkg0_branch.csv": "597b8113d53bbc02ddab5aa2df255b85b6bfcfc7e8699fde22425ffe56afaccf",
+    "docs/study/results/pf_compare/T4/pkg0_branch.csv": "6dc5d9693c6de70fa2583c6dd08fc137128c723018760508921d96afd8cad67a",
+    "docs/study/results/pf_exports/T4/pkg0_source.csv": "d50e9f72fc73f5140df46a3a91f7a54415f4ae2e29125ea7234cff9121aaf364",
+    "docs/study/results/pf_compare/T4/pkg0_source.csv": "6ab002c582f507d9b8ac360b49a29a92709bc6d44e68449067312e844427e82a",
+    "docs/study/results/pf_exports/T4/pkg0_summary.csv": "e07bdb91e85c2bc1c6f4d543bad1be2435de9efb94e5585b41759a6d5908fc7d",
+    "docs/study/results/pf_compare/T4/pkg0_summary.csv": "5356ae5b541b0b344dae19e15f22af86eb8c45050e363e26877c6568ef17f3e9"
+  },
+  "reference_coverage": {
+    "pkg0_bus": {
+      "paired_keys": 264,
+      "engine_only": 0,
+      "pf_only": 0,
+      "metrics": {
+        "vm_pu": {
+          "numeric_pairs": 235,
+          "both_na": 29,
+          "engine_na": 0,
+          "pf_na": 0
+        },
+        "va_degree": {
+          "numeric_pairs": 235,
+          "both_na": 29,
+          "engine_na": 0,
+          "pf_na": 0
+        },
+        "u_kv": {
+          "numeric_pairs": 235,
+          "both_na": 29,
+          "engine_na": 0,
+          "pf_na": 0
+        }
+      }
+    },
+    "pkg0_branch": {
+      "paired_keys": 220,
+      "engine_only": 0,
+      "pf_only": 0,
+      "metrics": {
+        "p_from_mw": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "q_from_mvar": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "p_to_mw": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "q_to_mvar": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "i_from_ka": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "i_to_ka": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "loading_percent": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        },
+        "loss_mw": {
+          "numeric_pairs": 203,
+          "both_na": 16,
+          "engine_na": 0,
+          "pf_na": 1
+        }
+      }
+    },
+    "pkg0_source": {
+      "paired_keys": 132,
+      "engine_only": 0,
+      "pf_only": 0,
+      "metrics": {
+        "p_mw": {
+          "numeric_pairs": 64,
+          "both_na": 0,
+          "engine_na": 0,
+          "pf_na": 68
+        },
+        "q_mvar": {
+          "numeric_pairs": 64,
+          "both_na": 0,
+          "engine_na": 0,
+          "pf_na": 68
+        }
+      }
+    },
+    "pkg0_summary": {
+      "paired_keys": 11,
+      "engine_only": 0,
+      "pf_only": 0,
+      "metrics": {
+        "loss_mw": {
+          "numeric_pairs": 11,
+          "both_na": 0,
+          "engine_na": 0,
+          "pf_na": 0
+        }
+      }
+    }
+  },
+  "precision_diagnostic": {
+    "scope": "仅在 S009 重算收敛设置，正式包 0 和最大差异取原设置。",
+    "run_id": "precision_114738_446207",
+    "changes": [
+      {
+        "field": "errlf",
+        "old": 1.0,
+        "description": "最大允许潮流误差: 母线方程（HV）",
+        "unit": "kVA",
+        "actual": 0.0010000000474974513,
+        "restored": true
+      },
+      {
+        "field": "allowedBusErrMv",
+        "old": 1.0,
+        "description": "最大允许潮流误差: 总线方程（MV）",
+        "unit": "kVA",
+        "actual": 0.001,
+        "restored": true
+      },
+      {
+        "field": "allowedBusErrLv",
+        "old": 0.01,
+        "description": "最大允许潮流误差: 总线方程（LV）",
+        "unit": "kVA",
+        "actual": 1e-05,
+        "restored": true
+      },
+      {
+        "field": "erreq",
+        "old": 0.10000000149011612,
+        "description": "最大允许潮流误差: 模型方程",
+        "unit": "%",
+        "actual": 0.00010000000474974513,
+        "restored": true
+      }
+    ],
+    "comparisons": [
+      {
+        "table": "bus",
+        "cell_id": "S009|BOTH|NONE@T4-M19",
+        "object": "BUS_LOAD_10_II",
+        "metric": "vm_pu",
+        "engine": 1.00971248,
+        "baseline_pf": 1.0097130768004436,
+        "tighter_pf": 1.009712482437467,
+        "baseline_minus_engine": 5.968004437306718e-07,
+        "tighter_minus_engine": 2.4374671170335205e-09
+      },
+      {
+        "table": "branch",
+        "cell_id": "S009|BOTH|NONE@T4-M19",
+        "object": "TR_MAIN_II",
+        "metric": "q_from_mvar",
+        "engine": 5.19065087,
+        "baseline_pf": 5.190447748069277,
+        "tighter_pf": 5.190650842368974,
+        "baseline_minus_engine": -0.00020312193072324902,
+        "tighter_minus_engine": -2.7631025467655945e-08
+      },
+      {
+        "table": "source",
+        "cell_id": "S009|BOTH|NONE@T4-M19",
+        "object": "GRID_35_MINE",
+        "metric": "q_mvar",
+        "engine": 4.3363486,
+        "baseline_pf": 4.335958885496441,
+        "tighter_pf": 4.33634851783483,
+        "baseline_minus_engine": -0.0003897145035587357,
+        "tighter_minus_engine": -8.21651697791026e-08
+      },
+      {
+        "table": "summary",
+        "cell_id": "S009|BOTH|NONE@T4-M19",
+        "object": null,
+        "metric": "loss_mw",
+        "engine": 0.0227669174,
+        "baseline_pf": 0.022766629214473984,
+        "tighter_pf": 0.022766917936301374,
+        "baseline_minus_engine": -2.881855260157551e-07,
+        "tighter_minus_engine": 5.363013748371781e-10
+      }
+    ],
+    "rc": 0,
+    "valid": true,
+    "raw_run_sha256": "ab218a2e1bb92c7d1119b9f3ace09380a29b0f6bb091159edcd326ee7c797fa1",
+    "raw_precision_sha256": "aa3dea81b1df3efc3c60c2120ac3cb9b412ffb8d9893ec8c6f16fb33497d5ada"
+  },
+  "unavailable_observations": {
+    "bus_both_no_voltage": 29,
+    "branch_both_NA": 16,
+    "branch_engine_zero_pf_NA": {
+      "cell_id": "S001|NEW_ONLY|OUT_TR_MAIN_I@T4-M23",
+      "id": "TR_MAIN_I",
+      "status": "停运"
+    },
+    "source_off_engine_zero_pf_NA": 68,
+    "treatment": "两侧均有有限数值时计算差值及排名；缺失记录保留 NA。"
+  },
+  "evidence_sha256": {
+    "maxima.csv": "f32125adf711f2d754d520ae8600519133a29546e5832f3698d370c85f080a0f",
+    "key_counts.csv": "7b831c005f4cc94c37a1de54797442f69527aec4ed31e40be0facdf7bd629af7",
+    "missing_values.csv": "14fc7668db23e0142881bb97ea1a7ed7603b531315b3c54ecda376497dcd6672",
+    "coverage.json": "1958070cf02519288c0ca9ebc93172f6d3e2e4557b747b778e172b0495095372",
+    "terminal_power_balances.csv": "27b38c2d89a30bca6d92a8232f5aeba9876a7c5092090eb71dc579a31a776ce0",
+    "s009_tighter_terminal_balances.csv": "50701abccd0c7a06308251ccffec9de278f38c76ef0bbef20790e807b9ea2380",
+    "highest_measured_current_per_branch.csv": "01b609d86492d208da2a4a05d696876b9b62df14ad465b6e130886deb7418c1f"
+  },
+  "interpretation": "11 个工况均检查返回码、当次有效标志、工况恢复、席位释放及源工程摘要。模型差异由用户判读。"
+}
