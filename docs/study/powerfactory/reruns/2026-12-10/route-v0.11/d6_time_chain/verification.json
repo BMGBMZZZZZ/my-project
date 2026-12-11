@@ -1,0 +1,41 @@
+{
+  "timing_rows": 2332,
+  "pcs_rows": 3696,
+  "nominal_worst_with_failure": {
+    "scheme": "2",
+    "state": "I01_2ESS",
+    "section": "1",
+    "fault_bus": "S1",
+    "fault": "3ph",
+    "timing_zone": "孤岛时序",
+    "normal_zone_for_state": true,
+    "solved_samples": 11,
+    "samples": 11,
+    "additional_trip_path": "故障段本地电源",
+    "relay": "BC35",
+    "role": "后备1",
+    "event": "叠加断路器失灵预算",
+    "nominal_clear_s": 1.31,
+    "pcs_margin_to_2s": 0.69,
+    "evidence": "缺同口径整定；另需切除本地电源；失灵联跳路径待验"
+  },
+  "lowest_margin_with_static_evidence": {
+    "scheme": "7",
+    "state": "I01_PV_2ESS",
+    "section": "",
+    "fault_bus": "L2",
+    "fault": "2ph",
+    "timing_zone": "孤岛时序",
+    "normal_zone_for_state": true,
+    "solved_samples": 1,
+    "samples": 1,
+    "additional_trip_path": "",
+    "relay": "BC10",
+    "role": "后备1",
+    "event": "按该级切除",
+    "nominal_clear_s": 0.66,
+    "pcs_margin_to_2s": 1.34,
+    "evidence": "满足相量校核"
+  },
+  "rows_lacking_pickup_or_data": 1836
+}

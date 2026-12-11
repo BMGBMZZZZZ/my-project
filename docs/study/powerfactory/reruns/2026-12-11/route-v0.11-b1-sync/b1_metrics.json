@@ -1,0 +1,574 @@
+{
+  "criteria": {
+    "frequency_band_hz_around_50": 0.5,
+    "active_band_mw_around_prefault": 2.016,
+    "angle_band_deg_around_prefault_unwrapped": 2.0,
+    "minimum_hold_s": 0.5,
+    "one_pu_current_ka": 1.6627687752661222
+  },
+  "fault_cases": {
+    "fault_h2_20ms": {
+      "prefault_active_mw": 10.080000234485915,
+      "zero_voltage_sample_span_s": [
+        0.5005,
+        2.0
+      ],
+      "fault_voltage_max_pu": 2.9435854938983493e-09,
+      "fault_current_ka": [
+        2.4941532369225223,
+        2.4941535546548517
+      ],
+      "trip_signal_max": 0.0,
+      "frequency_and_active_recovery_after_clear_s": null,
+      "tail_8_to_10s_frequency_hz": [
+        49.504990693742826,
+        50.5072830528534
+      ],
+      "tail_8_to_10s_active_mw": [
+        -100.51496880400379,
+        100.96758158974436
+      ],
+      "tail_8_to_10s_at_steady_current_limit_fraction": 0.4362818590704648,
+      "last_sample": {
+        "time_s": 10.0,
+        "voltage_pu": 0.9969442693707021,
+        "current_ka": 1.5670935979823808,
+        "active_mw": -94.7034457957097,
+        "frequency_hz": 50.266315015499266,
+        "trip": 0.0,
+        "angle_rad": -0.12939940406981068,
+        "filtered_active_pu": -0.9735622596393071,
+        "damping_filter_pu": 0.0020875366595327406
+      },
+      "frequency_active_and_angle_recovery_after_clear_s": null,
+      "angle_just_before_clear_deg": 89.26345218283113,
+      "postclear_angle_deg": [
+        -32.54866388837741,
+        90.96550957776644
+      ],
+      "tail_8_to_10s_angle_deg": [
+        -9.707916294250415,
+        10.198959261746142
+      ]
+    },
+    "fault_h05_20ms": {
+      "prefault_active_mw": 10.080000244546358,
+      "zero_voltage_sample_span_s": [
+        0.5005,
+        2.0
+      ],
+      "fault_voltage_max_pu": 2.9435855075880454e-09,
+      "fault_current_ka": [
+        2.494153235591839,
+        2.494153556708445
+      ],
+      "trip_signal_max": 0.0,
+      "frequency_and_active_recovery_after_clear_s": 3.121166666666821,
+      "tail_8_to_10s_frequency_hz": [
+        49.99993718840227,
+        50.00007700476736
+      ],
+      "tail_8_to_10s_active_mw": [
+        10.064757791974763,
+        10.092432291303826
+      ],
+      "tail_8_to_10s_at_steady_current_limit_fraction": 0.0,
+      "last_sample": {
+        "time_s": 10.0,
+        "voltage_pu": 1.0000967250725934,
+        "current_ka": 0.16625359065018785,
+        "active_mw": 10.0795631598581,
+        "frequency_hz": 50.00000209082431,
+        "trip": 0.0,
+        "angle_rad": 0.012496901382193297,
+        "filtered_active_pu": 0.0999950269724772,
+        "damping_filter_pu": 1.3773914230081168e-08
+      },
+      "frequency_active_and_angle_recovery_after_clear_s": 3.121166666666821,
+      "angle_just_before_clear_deg": 97.86013631650145,
+      "postclear_angle_deg": [
+        -22.61953412558161,
+        98.76546626057042
+      ],
+      "tail_8_to_10s_angle_deg": [
+        -0.0011784507835885488,
+        0.0009612524594938361
+      ]
+    },
+    "fault_h2_10ms": {
+      "prefault_active_mw": 10.080000235920027,
+      "zero_voltage_sample_span_s": [
+        0.5005,
+        2.0
+      ],
+      "fault_voltage_max_pu": 2.943585494686314e-09,
+      "fault_current_ka": [
+        2.4941532363290193,
+        2.4941535536094426
+      ],
+      "trip_signal_max": 0.0,
+      "frequency_and_active_recovery_after_clear_s": 3.8841666666670758,
+      "tail_8_to_10s_frequency_hz": [
+        49.99947444039237,
+        50.000420889412446
+      ],
+      "tail_8_to_10s_active_mw": [
+        9.968469004218255,
+        10.169322838785893
+      ],
+      "tail_8_to_10s_at_steady_current_limit_fraction": 0.0,
+      "last_sample": {
+        "time_s": 10.0,
+        "voltage_pu": 1.0000966628818786,
+        "current_ka": 0.16617554540144305,
+        "active_mw": 10.074830832780135,
+        "frequency_hz": 49.999974626454254,
+        "trip": 0.0,
+        "angle_rad": 0.012490515154715429,
+        "filtered_active_pu": 0.099962256548722,
+        "damping_filter_pu": -6.168036474617753e-07
+      },
+      "frequency_active_and_angle_recovery_after_clear_s": 3.8841666666670758,
+      "angle_just_before_clear_deg": 89.9816189492917,
+      "postclear_angle_deg": [
+        -27.834274797056473,
+        91.28750063119706
+      ],
+      "tail_8_to_10s_angle_deg": [
+        -0.008623146208052343,
+        0.00690613611591307
+      ]
+    },
+    "fault_h2_10ms_dt05": {
+      "prefault_active_mw": 10.08000023596119,
+      "zero_voltage_sample_span_s": [
+        0.50025,
+        2.0
+      ],
+      "fault_voltage_max_pu": 2.9435854884646243e-09,
+      "fault_current_ka": [
+        2.494153237882513,
+        2.4941533171304506
+      ],
+      "trip_signal_max": 0.0,
+      "frequency_and_active_recovery_after_clear_s": 3.8835833333329566,
+      "tail_8_to_10s_frequency_hz": [
+        49.99947504225318,
+        50.00042038831209
+      ],
+      "tail_8_to_10s_active_mw": [
+        9.968598841079771,
+        10.169209501787723
+      ],
+      "tail_8_to_10s_at_steady_current_limit_fraction": 0.0,
+      "last_sample": {
+        "time_s": 10.0,
+        "voltage_pu": 1.0000966631617787,
+        "current_ka": 0.16617532767934792,
+        "active_mw": 10.074817635596043,
+        "frequency_hz": 49.999974777265834,
+        "trip": 0.0,
+        "angle_rad": 0.012490497282882665,
+        "filtered_active_pu": 0.0999620587551876,
+        "damping_filter_pu": -6.144597131947039e-07
+      },
+      "frequency_active_and_angle_recovery_after_clear_s": 3.8835833333329566,
+      "angle_just_before_clear_deg": 90.01154894442105,
+      "postclear_angle_deg": [
+        -27.836530651829822,
+        91.28795280448054
+      ],
+      "tail_8_to_10s_angle_deg": [
+        -0.008613134341961428,
+        0.006897394940427524
+      ]
+    }
+  },
+  "baseline_sample_max_absolute_differences": {
+    "fault_h2_20ms": {
+      "time_s": 0.0,
+      "voltage_pu": 0.0,
+      "current_ka": 0.0,
+      "active_mw": 0.0,
+      "frequency_hz": 0.0,
+      "trip": 0.0
+    },
+    "fault_h05_20ms": {
+      "time_s": 0.0,
+      "voltage_pu": 0.0,
+      "current_ka": 0.0,
+      "active_mw": 0.0,
+      "frequency_hz": 0.0,
+      "trip": 0.0
+    }
+  },
+  "fixed_step_size_resettling_difference_s": 0.000583333334119196,
+  "small_step_native": {
+    "step_h2_20ms": {
+      "positive_frequency_peaks_time_s": [
+        0.7631666666666669,
+        1.0981666666666563,
+        1.4321666666666195,
+        1.7661666666665827
+      ],
+      "positive_frequency_peaks_amplitude_hz": [
+        0.0011182998432275326,
+        0.001215416261061364,
+        0.0013209840154431163,
+        0.0014356454425907827
+      ],
+      "fitted_rate_per_s": 0.24908910995334446,
+      "fit_log_amplitude_intercept": -6.986110342230953,
+      "median_frequency_hz": 2.9940119760482338,
+      "maximum_current_pu": 0.10461566889640667,
+      "measured_p_theta_pu_per_rad": 7.3515985153880985,
+      "p_theta_fit_r_squared": 0.9999999980465789
+    },
+    "step_h05_20ms": {
+      "positive_frequency_peaks_time_s": [
+        0.6851666666666668,
+        0.928166666666667,
+        1.1711666666666483,
+        1.4141666666666215,
+        1.6561666666665948,
+        1.899166666666568
+      ],
+      "positive_frequency_peaks_amplitude_hz": [
+        0.001087473111425652,
+        0.0007232071727045764,
+        0.0004809389825055632,
+        0.0003198160939987815,
+        0.00021269655390199205,
+        0.00014145139267895956
+      ],
+      "fitted_rate_per_s": -1.6803290339106598,
+      "fit_log_amplitude_intercept": -5.672195843259134,
+      "median_frequency_hz": 4.115226337449013,
+      "maximum_current_pu": 0.10264111850443167,
+      "measured_p_theta_pu_per_rad": 7.3515575260438135,
+      "p_theta_fit_r_squared": 0.9999999968979485
+    },
+    "step_h2_10ms": {
+      "positive_frequency_peaks_time_s": [
+        0.7421666666666669,
+        1.06416666666666,
+        1.3871666666666245,
+        1.709166666666589
+      ],
+      "positive_frequency_peaks_amplitude_hz": [
+        0.0008216512856762392,
+        0.0005268282734505192,
+        0.00033781165201673957,
+        0.00021660450308758072
+      ],
+      "fitted_rate_per_s": -1.3784470349770277,
+      "fit_log_amplitude_intercept": -6.081305890721431,
+      "median_frequency_hz": 3.105590062111867,
+      "maximum_current_pu": 0.10264113648131865,
+      "measured_p_theta_pu_per_rad": 7.351600416427048,
+      "p_theta_fit_r_squared": 0.9999999978863365
+    }
+  },
+  "small_step_linearization": {
+    "step_h2_20ms": {
+      "p_theta_pu_per_rad": 8.000837851136755,
+      "q_theta_pu_per_rad": -0.12399166523480404,
+      "p_emf_pu_per_pu": 0.16399061863320297,
+      "q_emf_pu_per_pu": 7.99878333444241,
+      "state_order": [
+        "angle_rad",
+        "delta_speed_pu",
+        "damping_filter_pu",
+        "filtered_p_pu",
+        "filtered_q_pu"
+      ],
+      "state_matrix_per_s": [
+        [
+          0.0,
+          314.1592653589793,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -31.25,
+          25.0,
+          -0.25,
+          0.0
+        ],
+        [
+          0.0,
+          50.0,
+          -50.0,
+          0.0,
+          0.0
+        ],
+        [
+          400.0418925568377,
+          0.0,
+          0.0,
+          -50.0,
+          -0.4099765465830074
+        ],
+        [
+          -6.199583261740202,
+          0.0,
+          0.0,
+          0.0,
+          -69.99695833610603
+        ]
+      ],
+      "poles_re_im_per_s": [
+        [
+          0.427734036059628,
+          19.558074611429877
+        ],
+        [
+          0.427734036059628,
+          -19.558074611429877
+        ],
+        [
+          -49.99999999999999,
+          0.0
+        ],
+        [
+          -70.00004518161154,
+          0.0
+        ],
+        [
+          -82.10238122661376,
+          0.0
+        ]
+      ],
+      "dominant_oscillation_rate_per_s": 0.427734036059628,
+      "dominant_oscillation_frequency_hz": 3.1127642517691654,
+      "with_native_p_theta": {
+        "poles_re_im_per_s": [
+          [
+            0.2490816204777421,
+            18.791597467728568
+          ],
+          [
+            0.2490816204777421,
+            -18.791597467728568
+          ],
+          [
+            -50.00000000000005,
+            0.0
+          ],
+          [
+            -70.00017189818361,
+            0.0
+          ],
+          [
+            -81.74494967887784,
+            0.0
+          ]
+        ],
+        "dominant_oscillation_rate_per_s": 0.2490816204777421,
+        "dominant_oscillation_frequency_hz": 2.990775625582145
+      }
+    },
+    "step_h05_20ms": {
+      "p_theta_pu_per_rad": 8.000837851136755,
+      "q_theta_pu_per_rad": -0.12399166523480404,
+      "p_emf_pu_per_pu": 0.16399061863320297,
+      "q_emf_pu_per_pu": 7.99878333444241,
+      "state_order": [
+        "angle_rad",
+        "delta_speed_pu",
+        "damping_filter_pu",
+        "filtered_p_pu",
+        "filtered_q_pu"
+      ],
+      "state_matrix_per_s": [
+        [
+          0.0,
+          314.1592653589793,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -125.0,
+          100.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          50.0,
+          -50.0,
+          0.0,
+          0.0
+        ],
+        [
+          400.0418925568377,
+          0.0,
+          0.0,
+          -50.0,
+          -0.4099765465830074
+        ],
+        [
+          -6.199583261740202,
+          0.0,
+          0.0,
+          0.0,
+          -69.99695833610603
+        ]
+      ],
+      "poles_re_im_per_s": [
+        [
+          -1.5089932396627845,
+          26.991409762014197
+        ],
+        [
+          -1.5089932396627845,
+          -26.991409762014197
+        ],
+        [
+          -50.00000000000001,
+          0.0
+        ],
+        [
+          -69.9984031463904,
+          0.0
+        ],
+        [
+          -171.98056871039,
+          0.0
+        ]
+      ],
+      "dominant_oscillation_rate_per_s": -1.5089932396627845,
+      "dominant_oscillation_frequency_hz": 4.295816284643398,
+      "with_native_p_theta": {
+        "poles_re_im_per_s": [
+          [
+            -1.6808421718268751,
+            25.884963199886347
+          ],
+          [
+            -1.6808421718268751,
+            -25.884963199886347
+          ],
+          [
+            -50.0,
+            0.0
+          ],
+          [
+            -69.99843030963675,
+            0.0
+          ],
+          [
+            -171.63684368281548,
+            0.0
+          ]
+        ],
+        "dominant_oscillation_rate_per_s": -1.6808421718268751,
+        "dominant_oscillation_frequency_hz": 4.119719845013717
+      }
+    },
+    "step_h2_10ms": {
+      "p_theta_pu_per_rad": 8.000837851136755,
+      "q_theta_pu_per_rad": -0.12399166523480404,
+      "p_emf_pu_per_pu": 0.16399061863320297,
+      "q_emf_pu_per_pu": 7.99878333444241,
+      "state_order": [
+        "angle_rad",
+        "delta_speed_pu",
+        "damping_filter_pu",
+        "filtered_p_pu",
+        "filtered_q_pu"
+      ],
+      "state_matrix_per_s": [
+        [
+          0.0,
+          314.1592653589793,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -31.25,
+          25.0,
+          -0.25,
+          0.0
+        ],
+        [
+          0.0,
+          50.0,
+          -50.0,
+          0.0,
+          0.0
+        ],
+        [
+          800.0837851136754,
+          0.0,
+          0.0,
+          -100.0,
+          -0.8199530931660148
+        ],
+        [
+          -6.199583261740202,
+          0.0,
+          0.0,
+          0.0,
+          -69.99695833610603
+        ]
+      ],
+      "poles_re_im_per_s": [
+        [
+          -1.3094483591253123,
+          20.353600576104185
+        ],
+        [
+          -1.3094483591253123,
+          -20.353600576104185
+        ],
+        [
+          -68.7055429840709,
+          0.0
+        ],
+        [
+          -70.02714927128184,
+          0.0
+        ],
+        [
+          -109.89536936250285,
+          0.0
+        ]
+      ],
+      "dominant_oscillation_rate_per_s": -1.3094483591253123,
+      "dominant_oscillation_frequency_hz": 3.23937614140503,
+      "with_native_p_theta": {
+        "poles_re_im_per_s": [
+          [
+            -1.378630108356509,
+            19.48921247163982
+          ],
+          [
+            -1.378630108356509,
+            -19.48921247163982
+          ],
+          [
+            -69.16688466150836,
+            0.0
+          ],
+          [
+            -70.04507943659954,
+            0.0
+          ],
+          [
+            -109.27773402128516,
+            0.0
+          ]
+        ],
+        "dominant_oscillation_rate_per_s": -1.378630108356509,
+        "dominant_oscillation_frequency_hz": 3.1018045018296925
+      }
+    }
+  }
+}

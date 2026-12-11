@@ -1,0 +1,2 @@
+rank,topology,coverage_bus_fault,coverage_other,uninterrupted_load,mode_count,switch_count,retained_source_capacity,margin,weighted_exposure_h,separated_from_previous_by
+1,T4,1.000000,1.000000,0.838452,5,7,0.900000,0.020417,0.000000,

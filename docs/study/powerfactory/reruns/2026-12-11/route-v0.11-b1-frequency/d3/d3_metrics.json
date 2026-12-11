@@ -1,0 +1,193 @@
+{
+  "source_runner_sha256": "01195630852ea8d24d6882c38e1c5ea0fde8a4049ea3c802332fea2ecefd08e4",
+  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_week1\\runtime\\b1_frequency\\b1_rms_oa3ojfsk",
+  "mp": 0.025,
+  "original_criteria": {
+    "fault_voltage_max_pu": 0.0001,
+    "fault_current_in": 1.5,
+    "fault_current_relative_tolerance": 0.005,
+    "post_clear_voltage_min_pu": 0.85,
+    "frequency_band_hz": 0.5,
+    "active_band_mw": 2.016,
+    "angle_band_deg": 2.0,
+    "minimum_hold_s": 0.5
+  },
+  "cases": [
+    {
+      "case": "fault_h2_10ms",
+      "native_error": null,
+      "passes_study_gate": true,
+      "step_s": 0.001,
+      "parameters": {
+        "vsm": 1.0,
+        "p0": 0.09999999924311564,
+        "q0": 3.441911658684141e-20,
+        "e0": 1.0001468501778514,
+        "th0": 0.012497490234586496,
+        "xl": 0.1,
+        "mp": 0.025,
+        "mq": 0.05,
+        "H": 2.0,
+        "D1": 0.0,
+        "D2": 100.0,
+        "wd": 50.0,
+        "fn": 50.0,
+        "Tp": 0.01,
+        "Tq": 0.02,
+        "ImaxSS": 1.0,
+        "ImaxF": 1.5,
+        "Utrip": 0.3,
+        "Ttrip": 2.0
+      },
+      "native_rows": 10003,
+      "event": {
+        "on_s": 0.5,
+        "off_s": 2.0,
+        "duration_s": 1.5
+      },
+      "identical_event_and_integration": true,
+      "only_droop_changed": true,
+      "nonconvergence_messages": [],
+      "fault_current_in": [
+        1.5000000441831132,
+        1.5000001197474762
+      ],
+      "fault_voltage_max_pu": 2.9435854881234003e-09,
+      "trip_signal_max": 0.0,
+      "waveform_metrics": {
+        "prefault_active_mw": 10.08000023262214,
+        "zero_voltage_sample_span_s": [
+          0.5005,
+          2.0
+        ],
+        "fault_voltage_max_pu": 2.9435854881234003e-09,
+        "fault_current_ka": [
+          2.4941532363654844,
+          2.4941533620115477
+        ],
+        "trip_signal_max": 0.0,
+        "frequency_and_active_recovery_after_clear_s": 2.082166666666474,
+        "tail_8_to_10s_frequency_hz": [
+          49.99999983440089,
+          50.000000254813045
+        ],
+        "tail_8_to_10s_active_mw": [
+          10.079930585269873,
+          10.080048653842839
+        ],
+        "tail_8_to_10s_at_steady_current_limit_fraction": 0.0,
+        "last_sample": {
+          "time_s": 10.0,
+          "voltage_pu": 1.000096731266902,
+          "current_ka": 0.16626079509051878,
+          "active_mw": 10.080000010581378,
+          "frequency_hz": 50.000000001346905,
+          "trip": 0.0,
+          "angle_rad": 0.01249749085897235,
+          "filtered_active_pu": 0.09999999652809315,
+          "damping_filter_pu": 1.9017692912685434e-11
+        },
+        "frequency_active_and_angle_recovery_after_clear_s": 2.082166666666474,
+        "angle_just_before_clear_deg": 60.263017698925225,
+        "postclear_angle_deg": [
+          -14.770880354397997,
+          60.86914606318505
+        ],
+        "tail_8_to_10s_angle_deg": [
+          -5.341160349101325e-06,
+          3.7911773752206305e-06
+        ]
+      },
+      "recovery_after_clear_s": 2.082166666666474
+    },
+    {
+      "case": "fault_h2_10ms_dt05",
+      "native_error": null,
+      "passes_study_gate": true,
+      "step_s": 0.0005,
+      "parameters": {
+        "vsm": 1.0,
+        "p0": 0.09999999924311564,
+        "q0": 3.441911658684141e-20,
+        "e0": 1.0001468501778514,
+        "th0": 0.012497490234586496,
+        "xl": 0.1,
+        "mp": 0.025,
+        "mq": 0.05,
+        "H": 2.0,
+        "D1": 0.0,
+        "D2": 100.0,
+        "wd": 50.0,
+        "fn": 50.0,
+        "Tp": 0.01,
+        "Tq": 0.02,
+        "ImaxSS": 1.0,
+        "ImaxF": 1.5,
+        "Utrip": 0.3,
+        "Ttrip": 2.0
+      },
+      "native_rows": 20003,
+      "event": {
+        "on_s": 0.5,
+        "off_s": 2.0,
+        "duration_s": 1.5
+      },
+      "identical_event_and_integration": true,
+      "only_droop_changed": true,
+      "nonconvergence_messages": [],
+      "fault_current_in": [
+        1.500000045101167,
+        1.5000000639670612
+      ],
+      "fault_voltage_max_pu": 2.9435854850706282e-09,
+      "trip_signal_max": 0.0,
+      "waveform_metrics": {
+        "prefault_active_mw": 10.080000232590985,
+        "zero_voltage_sample_span_s": [
+          0.50025,
+          2.0
+        ],
+        "fault_voltage_max_pu": 2.9435854850706282e-09,
+        "fault_current_ka": [
+          2.4941532378919957,
+          2.4941532692616155
+        ],
+        "trip_signal_max": 0.0,
+        "frequency_and_active_recovery_after_clear_s": 2.082083333333955,
+        "tail_8_to_10s_frequency_hz": [
+          49.99999982997567,
+          50.00000026132197
+        ],
+        "tail_8_to_10s_active_mw": [
+          10.07992885189069,
+          10.080049926416786
+        ],
+        "tail_8_to_10s_at_steady_current_limit_fraction": 0.0,
+        "last_sample": {
+          "time_s": 10.0,
+          "voltage_pu": 1.000096731266008,
+          "current_ka": 0.1662607949662378,
+          "active_mw": 10.08000000303753,
+          "frequency_hz": 50.00000000140247,
+          "trip": 0.0,
+          "angle_rad": 0.01249749084905398,
+          "filtered_active_pu": 0.09999999643021594,
+          "damping_filter_pu": 1.984964052199764e-11
+        },
+        "frequency_active_and_angle_recovery_after_clear_s": 2.082083333333955,
+        "angle_just_before_clear_deg": 60.28176632974897,
+        "postclear_angle_deg": [
+          -14.77103529282484,
+          60.86958939903535
+        ],
+        "tail_8_to_10s_angle_deg": [
+          -5.47415354329903e-06,
+          3.889648708342829e-06
+        ]
+      },
+      "recovery_after_clear_s": 2.082083333333955
+    }
+  ],
+  "step_recovery_difference_s": 8.333333251897557e-05,
+  "all_study_gates_pass": true
+}

@@ -1,0 +1,91 @@
+{
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "commands": [
+    {
+      "bus": "BUS_LOAD_10_I",
+      "ground_cap_enabled": false,
+      "rc": 0,
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "output": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    {
+      "bus": "BUS_LOAD_10_II",
+      "ground_cap_enabled": false,
+      "rc": 0,
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "output": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    {
+      "bus": "BUS_LOAD_10_I",
+      "ground_cap_enabled": true,
+      "rc": 0,
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "output": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    {
+      "bus": "BUS_LOAD_10_II",
+      "ground_cap_enabled": true,
+      "rc": 0,
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "output": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "警告 - 节点TR4_T4\\BUS_LOAD_10_II.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     经过 10 次迭代后，瞬态迭代仍未收敛",
+        "信息 - 短路计算成功执行."
+      ]
+    }
+  ],
+  "shunts": [
+    {
+      "loc_name": "BUS_LOAD_10_I_TR4_phase_to_ground",
+      "ccap": 2.390000104904175,
+      "cgnd": 0,
+      "iintgnd": 0,
+      "qcapn": 0.07508406788110733,
+      "ushnm": 10.0
+    },
+    {
+      "loc_name": "BUS_LOAD_10_II_TR4_phase_to_ground",
+      "ccap": 2.390000104904175,
+      "cgnd": 0,
+      "iintgnd": 0,
+      "qcapn": 0.07508406788110733,
+      "ushnm": 10.0
+    }
+  ]
+}

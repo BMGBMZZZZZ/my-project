@@ -1,0 +1,87 @@
+--- a/projects/tr4-typical/mgflow/protection.py
++++ b/projects/tr4-typical/mgflow/protection.py
+@@ -84,6 +84,49 @@
+ def _nanmin(a):
+     a = np.asarray(a, float)
+     return float(np.nanmin(a)) if np.isfinite(a).any() else float("nan")
++
++
++def vcoc_window(
++    load_max_a: float,
++    end_current_min_a: float,
++    end_voltage_max_pu: float,
++    *,
++    external_current_low_voltage_max_a: float = 0.0,
++    directional: bool = False,
++    reliability: float = 1.2,
++    return_ratio: float = 0.95,
++    voltage_pickup_pu: float = 0.4,
++    voltage_sensitivity: float = 1.3,
++    current_sensitivity: float = 1.5,
++) -> dict:
++    """Return the current pickup window and low-voltage sensitivity check.
++
++    Currents are primary-side amperes. Use the minimum CT current for the
++    selected end faults and the maximum local line-to-line residual voltage.
++    The external maximum covers phase faults with local voltage strictly below
++    pickup. Set directional when that external set is blocked by direction.
++    The caller is responsible for verifying sample coverage and polarization.
++    """
++    measurements = (load_max_a, end_current_min_a, end_voltage_max_pu,
++                    external_current_low_voltage_max_a)
++    if any(not math.isfinite(value) or value < 0 for value in measurements):
++        raise ValueError("VCOC measurements must be finite and nonnegative")
++    factors = (reliability, return_ratio, voltage_pickup_pu,
++               voltage_sensitivity, current_sensitivity)
++    if (any(not math.isfinite(value) for value in factors)
++            or reliability < 1 or not 0 < return_ratio <= 1
++            or not 0 < voltage_pickup_pu <= 1
++            or voltage_sensitivity < 1 or current_sensitivity < 1):
++        raise ValueError("Invalid VCOC protection coefficients")
++
++    lower = reliability / return_ratio * load_max_a
++    if not directional:
++        lower = max(lower, reliability * external_current_low_voltage_max_a)
++    upper = end_current_min_a / current_sensitivity
++    voltage_ok = end_voltage_max_pu <= voltage_pickup_pu / voltage_sensitivity
++    voltage_ratio = voltage_pickup_pu / end_voltage_max_pu if end_voltage_max_pu else math.inf
++    return {"lo": lower, "hi": upper, "voltage_feasible": voltage_ok,
++            "voltage_sensitivity": voltage_ratio, "feasible": lower <= upper and voltage_ok}
+ 
+ 
+ def windows_for_mode(m: M.Model, scan: dict, ilmax: dict, regime: str) -> list:
+--- /dev/null
++++ b/projects/tr4-typical/verify/test_vcoc_window.py
+@@ -0,0 +1,32 @@
++"""Regression cases for the low-voltage-restrained overcurrent window."""
++import unittest
++
++from mgflow.protection import vcoc_window
++
++
++class VcocWindowTests(unittest.TestCase):
++    def test_appendix_c_single_storage_lf(self):
++        result = vcoc_window(245.7, 721.8, 0.039, external_current_low_voltage_max_a=29)
++        self.assertAlmostEqual(result["lo"], 310.4, places=1)
++        self.assertAlmostEqual(result["hi"], 481.2, places=1)
++        self.assertTrue(result["feasible"])
++
++    def test_reverse_fault_blocks_nondirectional_window(self):
++        args = (245.5, 722.4, 0.039)
++        reverse = {"external_current_low_voltage_max_a": 9000}
++        self.assertFalse(vcoc_window(*args, **reverse)["feasible"])
++        self.assertTrue(vcoc_window(*args, directional=True, **reverse)["feasible"])
++
++    def test_voltage_element_can_block_a_valid_current_window(self):
++        self.assertFalse(vcoc_window(100, 500, 0.35)["feasible"])
++        self.assertTrue(vcoc_window(100, 500, 0.35, voltage_pickup_pu=0.6)["feasible"])
++
++    def test_missing_samples_and_invalid_return_ratio_are_rejected(self):
++        with self.assertRaises(ValueError):
++            vcoc_window(100, float("nan"), 0.1)
++        with self.assertRaises(ValueError):
++            vcoc_window(100, 500, 0.1, return_ratio=0)
++
++
++if __name__ == "__main__":
++    unittest.main()

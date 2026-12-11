@@ -1,0 +1,303 @@
+{
+  "kind": "planned",
+  "controller": "B1",
+  "native_commands": [
+    {
+      "command": "BlkDef.Check",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "output": [
+        "",
+        "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+        "信息 - 模块正常"
+      ]
+    },
+    {
+      "command": "ComLdf",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "output": [
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足."
+      ]
+    },
+    {
+      "command": "ComLdf reactive balancing",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "output": [
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足."
+      ]
+    },
+    {
+      "command": "ComInc",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "output": [
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足.",
+        "信息 - 自动编译动态模型类型…",
+        "信息 - 动态模型类型的自动编译可能需要一些时间。",
+        "信息 - 已编译以下动态模型类型： (2对象)",
+        "信息 - 动态模型类型的自动编译成功完成。",
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 元件'GRID_35_MINE'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ]
+    },
+    {
+      "command": "ComSim",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - (t=500:000 ms)    1区域未供电."
+      ],
+      "output": [
+        "事件 - (t=500:000 ms) TR4_T4\\SW_PCC_MINE_35.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "警告 - (t=500:000 ms)    1区域未供电.",
+        "信息 - (t=500:000 ms) 电网分成2个孤立区域",
+        "事件 - (t=502:500 ms) TR4_T4\\GFM_BESS_A.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\GFM_BESS_B.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\GFM_BESS_C.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\GFM_BESS_D.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\PV_A.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\PV_B.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\PV_C.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "事件 - (t=502:500 ms) TR4_T4\\PV_D.ElmGenstat:\n                    达到电压关闭阈值。静电发电机已关闭。 ",
+        "信息 - (t=08:000 s) 成功执行仿真."
+      ]
+    }
+  ],
+  "integration": {
+    "step_s": 0.005,
+    "stop_s": 8.0
+  },
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_week1\\runtime\\followup\\d4_pkg2_a9_yiw3z\\workdb\\",
+  "operating_point": {
+    "mode": "T4-M19",
+    "section": "Y0001_H7048",
+    "hour": 7048,
+    "timestamp": "2026-10-21 16:00",
+    "annual_pcc_p_mw": 0.014648198542525949,
+    "annual_pcc_q_mvar": 0.004815282504785551
+  },
+  "capacitor_steps": {
+    "CAP_NEW_I": 0,
+    "CAP_LOAD_I": 0,
+    "CAP_NEW_II": 0,
+    "CAP_LOAD_II": 0
+  },
+  "pcc_initial_q_correction_error_mvar": 0.013448099405752423,
+  "gfm_readback": {
+    "BESS_A": {
+      "port": "GFM_port_BESS_A",
+      "port_u_pu": 1.0039226196852433,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_A",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 1.3955750465393069,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_A_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.003922619683853
+    },
+    "BESS_B": {
+      "port": "GFM_port_BESS_B",
+      "port_u_pu": 1.0039226196852433,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_B",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 1.3955750465393069,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_B_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.003922619683853
+    },
+    "BESS_C": {
+      "port": "GFM_port_BESS_C",
+      "port_u_pu": 1.0039226196852433,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_C",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 1.3955750465393069,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_C_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.003922619683853
+    },
+    "BESS_D": {
+      "port": "GFM_port_BESS_D",
+      "port_u_pu": 1.0039226196852433,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_D",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 1.3955750465393069,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_D_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.003922619683853
+    }
+  },
+  "parameters": {
+    "BESS_A": {
+      "vsm": 1.0,
+      "p0": 0.05537996048760913,
+      "q0": 0.04043927618997738,
+      "e0": 1.0079658414644204,
+      "th0": 0.5335244215705629,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.01,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    },
+    "BESS_B": {
+      "vsm": 1.0,
+      "p0": 0.05537996048760913,
+      "q0": 0.04043927618997738,
+      "e0": 1.0079658414644204,
+      "th0": 0.5335244215705629,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.01,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    },
+    "BESS_C": {
+      "vsm": 1.0,
+      "p0": 0.05537996048760913,
+      "q0": 0.04043927618997738,
+      "e0": 1.0079658414644204,
+      "th0": 0.5335244215705629,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.01,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    },
+    "BESS_D": {
+      "vsm": 1.0,
+      "p0": 0.05537996048760913,
+      "q0": 0.04043927618997738,
+      "e0": 1.0079658414644204,
+      "th0": 0.5335244215705629,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.01,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    }
+  },
+  "metrics": {
+    "frequency_min_hz": 49.99999985031082,
+    "frequency_max_hz": 50.11075992097521,
+    "max_frequency_abs_deviation_hz": 0.11075992097521237,
+    "max_sampled_rocof_hz_per_s": 0.4445739013036128,
+    "all_station_voltage_min_pu": 1.5415849366232756e-08,
+    "tail_frequency_hz": [
+      50.11075992097517,
+      50.11075992097521
+    ],
+    "voltage_recovery_above_09_s": null,
+    "frequency_recovery_band_05_s": 0.0,
+    "pcs_trips": {
+      "BESS_A": 1.0,
+      "BESS_B": 1.0,
+      "BESS_C": 1.0,
+      "BESS_D": 1.0
+    },
+    "pcs_last_active_mw": {
+      "BESS_A": -5.771785644888745e-31,
+      "BESS_B": -5.771785644888745e-31,
+      "BESS_C": 7.267487735169095e-31,
+      "BESS_D": 7.267487735169095e-31
+    },
+    "last_time_s": 8.0,
+    "prefault_pcc_mw_mvar": [
+      0.014658115164558366,
+      0.01831691715517852
+    ],
+    "island_pcc_last_mw": 1.1000467573330462e-08
+  }
+}

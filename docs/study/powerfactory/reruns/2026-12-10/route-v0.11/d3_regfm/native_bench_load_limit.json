@@ -1,0 +1,428 @@
+{
+  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_week1\\runtime\\d3_bench_9mdo2vil",
+  "modes": [
+    {
+      "mode": "A1",
+      "scenario": "sustained_limit",
+      "limit": 1.5,
+      "h_s": 2.0,
+      "inductive_load_mvar_nominal": 3225.60009765625,
+      "connections": [
+        {
+          "name": "ii",
+          "source": "Current measurement",
+          "target": "Power calculation",
+          "output": 1,
+          "input": 2
+        },
+        {
+          "name": "ir",
+          "source": "Current measurement",
+          "target": "Power calculation",
+          "output": 0,
+          "input": 1
+        },
+        {
+          "name": "p_mea",
+          "source": "Power calculation",
+          "target": "Grid-forming control",
+          "output": 0,
+          "input": 1
+        },
+        {
+          "name": "q_mea",
+          "source": "Power calculation",
+          "target": "Grid-forming control",
+          "output": 1,
+          "input": 2
+        },
+        {
+          "name": "u1i_in",
+          "source": "Grid-forming control",
+          "target": "Converter",
+          "output": 1,
+          "input": 1
+        },
+        {
+          "name": "u1r_in",
+          "source": "Grid-forming control",
+          "target": "Converter",
+          "output": 0,
+          "input": 0
+        },
+        {
+          "name": "ur;ui",
+          "source": "Voltage measurement",
+          "target": "Power calculation",
+          "output": 3,
+          "input": 0
+        },
+        {
+          "name": "ur;ui(1)",
+          "source": "Voltage measurement",
+          "target": "Grid-forming control",
+          "output": 3,
+          "input": 0
+        }
+      ],
+      "native_commands": [
+        {
+          "command": "Check controller",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ]
+        },
+        {
+          "command": "Check frame",
+          "rc": 1,
+          "errors": [
+            "错误 - 无定义和初始条件的内部变量: 'ii'",
+            "错误 - 无定义和初始条件的内部变量: 'ir'",
+            "错误 - 无定义和初始条件的内部变量: 'p_mea'",
+            "错误 - 无定义和初始条件的内部变量: 'q_mea'",
+            "错误 - 无定义和初始条件的内部变量: 'u1i_in'",
+            "错误 - 无定义和初始条件的内部变量: 'u1r_in'",
+            "错误 - 无定义和初始条件的内部变量: 'ur'",
+            "错误 - 无定义和初始条件的内部变量: 'ui'",
+            "错误 - 'TR4_REGFM_frame'模型包含错误"
+          ],
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_frame.BlkDef':",
+            "警告 - 变量从未使用: 'ii'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ii'",
+            "警告 - 变量从未使用: 'ir'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ir'",
+            "警告 - 变量从未使用: 'p_mea'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'p_mea'",
+            "警告 - 变量从未使用: 'q_mea'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'q_mea'",
+            "警告 - 变量从未使用: 'u1i_in'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'u1i_in'",
+            "警告 - 变量从未使用: 'u1r_in'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'u1r_in'",
+            "警告 - 变量从未使用: 'ur'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ur'",
+            "警告 - 变量从未使用: 'ui'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ui'",
+            "错误 - 'TR4_REGFM_frame'模型包含错误"
+          ]
+        },
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "信息 - 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "信息 - 添加的所有控制器的控制条件都能满足."
+          ]
+        },
+        {
+          "command": "sustained_limit:ComInc",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "信息 - 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "信息 - 添加的所有控制器的控制条件都能满足.",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 已编译以下动态模型类型： (2对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 元件'External_grid'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ]
+        },
+        {
+          "command": "sustained_limit:ComSim",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "事件 - (t=500:000 ms) TR4_REGFM_A1_sustained_limit\\Reactive_load_switch.ElmCoup:\n                    断路器动作: '关闭' - '所有相位'.",
+            "信息 - (t=500:000 ms) 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - (t=500:000 ms) 元件'External_grid'是50.0 Hz系统的标准",
+            "事件 - (t=03:100 s) TR4_REGFM_A1_sustained_limit\\Reactive_load_switch.ElmCoup:\n                  断路器动作: '打开' - '所有相位'.",
+            "信息 - (t=03:100 s) 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - (t=03:100 s) 电网分成2个孤立区域",
+            "信息 - (t=03:100 s) 元件'External_grid'是50.0 Hz系统的标准",
+            "信息 - (t=04:000 s) 成功执行仿真."
+          ]
+        }
+      ],
+      "initial": {
+        "u_pu": 1.000096865954777,
+        "p_pu": 0.09999999924311564,
+        "q_pu": 3.441911658684141e-20,
+        "parameters": [
+          0.0,
+          0.09999999924311564,
+          3.441911658684141e-20,
+          1.0001468501778514,
+          0.012497490234586496,
+          0.1,
+          0.04,
+          0.05,
+          2.0,
+          0.0,
+          100.0,
+          50.0,
+          50.0,
+          0.02,
+          0.02,
+          1.0,
+          1.5,
+          0.3,
+          2.0
+        ]
+      },
+      "completed_scenarios": [
+        "sustained_limit"
+      ]
+    },
+    {
+      "mode": "B1",
+      "scenario": "sustained_limit",
+      "limit": 1.5,
+      "h_s": 2.0,
+      "inductive_load_mvar_nominal": 3225.60009765625,
+      "connections": [
+        {
+          "name": "ii",
+          "source": "Current measurement",
+          "target": "Power calculation",
+          "output": 1,
+          "input": 2
+        },
+        {
+          "name": "ir",
+          "source": "Current measurement",
+          "target": "Power calculation",
+          "output": 0,
+          "input": 1
+        },
+        {
+          "name": "p_mea",
+          "source": "Power calculation",
+          "target": "Grid-forming control",
+          "output": 0,
+          "input": 1
+        },
+        {
+          "name": "q_mea",
+          "source": "Power calculation",
+          "target": "Grid-forming control",
+          "output": 1,
+          "input": 2
+        },
+        {
+          "name": "u1i_in",
+          "source": "Grid-forming control",
+          "target": "Converter",
+          "output": 1,
+          "input": 1
+        },
+        {
+          "name": "u1r_in",
+          "source": "Grid-forming control",
+          "target": "Converter",
+          "output": 0,
+          "input": 0
+        },
+        {
+          "name": "ur;ui",
+          "source": "Voltage measurement",
+          "target": "Power calculation",
+          "output": 3,
+          "input": 0
+        },
+        {
+          "name": "ur;ui(1)",
+          "source": "Voltage measurement",
+          "target": "Grid-forming control",
+          "output": 3,
+          "input": 0
+        }
+      ],
+      "native_commands": [
+        {
+          "command": "Check controller",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ]
+        },
+        {
+          "command": "Check frame",
+          "rc": 1,
+          "errors": [
+            "错误 - 无定义和初始条件的内部变量: 'ii'",
+            "错误 - 无定义和初始条件的内部变量: 'ir'",
+            "错误 - 无定义和初始条件的内部变量: 'p_mea'",
+            "错误 - 无定义和初始条件的内部变量: 'q_mea'",
+            "错误 - 无定义和初始条件的内部变量: 'u1i_in'",
+            "错误 - 无定义和初始条件的内部变量: 'u1r_in'",
+            "错误 - 无定义和初始条件的内部变量: 'ur'",
+            "错误 - 无定义和初始条件的内部变量: 'ui'",
+            "错误 - 'TR4_REGFM_frame'模型包含错误"
+          ],
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_frame.BlkDef':",
+            "警告 - 变量从未使用: 'ii'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ii'",
+            "警告 - 变量从未使用: 'ir'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ir'",
+            "警告 - 变量从未使用: 'p_mea'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'p_mea'",
+            "警告 - 变量从未使用: 'q_mea'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'q_mea'",
+            "警告 - 变量从未使用: 'u1i_in'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'u1i_in'",
+            "警告 - 变量从未使用: 'u1r_in'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'u1r_in'",
+            "警告 - 变量从未使用: 'ur'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ur'",
+            "警告 - 变量从未使用: 'ui'",
+            "信息 - 变量可能用于一个DSL程序('event()', 'fault()', 'limfix()', 'limits()', 'outfix()', 'output()').",
+            "错误 - 无定义和初始条件的内部变量: 'ui'",
+            "错误 - 'TR4_REGFM_frame'模型包含错误"
+          ]
+        },
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "信息 - 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "信息 - 添加的所有控制器的控制条件都能满足."
+          ]
+        },
+        {
+          "command": "sustained_limit:ComInc",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "信息 - 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "信息 - 添加的所有控制器的控制条件都能满足.",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (1对象)",
+            "信息 - 已编译以下动态模型类型： (1对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 元件'External_grid'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ]
+        },
+        {
+          "command": "sustained_limit:ComSim",
+          "rc": 0,
+          "errors": [],
+          "output": [
+            "事件 - (t=500:000 ms) TR4_REGFM_B1_sustained_limit\\Reactive_load_switch.ElmCoup:\n                    断路器动作: '关闭' - '所有相位'.",
+            "信息 - (t=500:000 ms) 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - (t=500:000 ms) 元件'External_grid'是50.0 Hz系统的标准",
+            "事件 - (t=03:100 s) TR4_REGFM_B1_sustained_limit\\Reactive_load_switch.ElmCoup:\n                  断路器动作: '打开' - '所有相位'.",
+            "信息 - (t=03:100 s) 元件'External_grid'是'Bench_grid'隔离区域内的本地参考",
+            "信息 - (t=03:100 s) 电网分成2个孤立区域",
+            "信息 - (t=03:100 s) 元件'External_grid'是50.0 Hz系统的标准",
+            "信息 - (t=04:000 s) 成功执行仿真."
+          ]
+        }
+      ],
+      "initial": {
+        "u_pu": 1.000096865954777,
+        "p_pu": 0.09999999924311564,
+        "q_pu": 3.441911658684141e-20,
+        "parameters": [
+          1.0,
+          0.09999999924311564,
+          3.441911658684141e-20,
+          1.0001468501778514,
+          0.012497490234586496,
+          0.1,
+          0.04,
+          0.05,
+          2.0,
+          0.0,
+          100.0,
+          50.0,
+          50.0,
+          0.02,
+          0.02,
+          1.0,
+          1.5,
+          0.3,
+          2.0
+        ]
+      },
+      "completed_scenarios": [
+        "sustained_limit"
+      ]
+    }
+  ]
+}

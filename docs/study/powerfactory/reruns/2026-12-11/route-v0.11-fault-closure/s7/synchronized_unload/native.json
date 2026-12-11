@@ -1,0 +1,1013 @@
+{
+  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_week1\\runtime\\fault_closure\\s7_closure_n2l785iu",
+  "cases": [
+    {
+      "case": "I01_ES2_A1_FX1_3ph_mdm15syncpost",
+      "state": "I01_ES2",
+      "mode": "A1",
+      "fault": "FX1_3ph",
+      "profile": "mdm15syncpost",
+      "native_commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "output_line_count": 12,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc calibration",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 已编译以下动态模型类型： (2对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 20,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (2对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 20,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - (t=760:000 ms)    1区域未供电."
+          ],
+          "warning_count": 1,
+          "output": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_A1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_A1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "警告 - (t=760:000 ms)    1区域未供电.",
+            "信息 - (t=760:000 ms) 电网分成2个孤立区域",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "事件 - (t=761:000 ms) S7_I01_ES2_base_J1_N0_A1\\X1.ElmTerm:\n                    清除短路. ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                    ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                    ",
+            "事件 - (t=01:960 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:020 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:460 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:520 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:960 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=03:020 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                  ",
+            "信息 - (t=08:000 s) 成功执行仿真."
+          ],
+          "output_line_count": 16,
+          "switching_event_messages": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_A1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_A1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'."
+          ]
+        }
+      ],
+      "step_s": 0.005,
+      "smooth_limiter": true,
+      "share": "base",
+      "exponent": 0.0,
+      "torque_channels": true,
+      "command_cap": false,
+      "trace": "synchronized_unload/I01_ES2_A1_FX1_3ph_mdm15syncpost.csv.gz",
+      "controller_parameters": {
+        "ESS2": {
+          "vsm": 0.0,
+          "p0": 0.7751670233981195,
+          "q0": 0.3498189011059054,
+          "e0": 1.0378807021996939,
+          "th0": 0.07475709995346481,
+          "xl": 0.1,
+          "mp": 0.04,
+          "mq": 0.05,
+          "H": 2.0,
+          "D1": 0.0,
+          "D2": 100.0,
+          "wd": 50.0,
+          "fn": 50.0,
+          "Tp": 0.02,
+          "Tq": 0.02,
+          "ImaxSS": 1.0,
+          "ImaxF": 1.5,
+          "Utrip": 0.3,
+          "Ttrip": 2.0
+        }
+      },
+      "on_s": 0.5,
+      "open_s": 0.76,
+      "clear_s": 0.761,
+      "fault_duration_s": 0.26,
+      "healthy": [
+        1,
+        2
+      ],
+      "mechanical_calibration": {
+        "1": {
+          "preload_torque_pu": 0.9701956037140487,
+          "initialized_speed_pu": 0.9838735582917739,
+          "event_coefficient": 0.9701956037140487
+        },
+        "2": {
+          "preload_torque_pu": 0.9701956037140491,
+          "initialized_speed_pu": 0.9838735582917776,
+          "event_coefficient": 0.9701956037140491
+        }
+      },
+      "torque_actions": {
+        "1": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140487,
+          "runback_fraction": 0.15,
+          "unload_s": 0.78
+        },
+        "2": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140491,
+          "runback_fraction": 0.15,
+          "unload_s": 0.78
+        }
+      },
+      "network": "sym",
+      "nameplate_current_ka": {
+        "ESS2": 0.549857399228215
+      },
+      "nonconvergence_warning": false,
+      "end_s": 8.0,
+      "fault_clear_motor_speed_pu": {
+        "motor1_speed_pu": 0.7235607775549933,
+        "motor2_speed_pu": 0.7229152307344635
+      },
+      "metrics": {
+        "fault_current_peak_ka": {
+          "LF1_current_ka": 1.7906421637201673,
+          "motor1_current_ka": 1.0139293853989368,
+          "LF2_current_ka": 0.9707870586177956,
+          "motor2_current_ka": 0.975870038249575,
+          "BC10_current_ka": 0.970787058598392,
+          "ESS2_current_ka": 0.8247861102442439
+        },
+        "voltage_below_042_after_clear_s": {
+          "L1": 0.3499999999999972,
+          "L2": 0.3499999999999972
+        },
+        "post_clear_joint_voltage_current_endurance_s": {
+          "LF1": 0.3499999999999972,
+          "LF2": 0.3499999999999972,
+          "BC10": 0.3499999999999972
+        },
+        "healthy_motor_min_tail_speed_pu": {
+          "motor1": 0.9896113427776442,
+          "motor2": 0.9895826776794898
+        },
+        "pcs_trip": 0.0,
+        "passes_study_gate": true
+      },
+      "terminal_checks": {
+        "healthy_bus_max_after_clear_pu": 1.018203679200568,
+        "healthy_bus_min_tail_pu": 1.008087896444339,
+        "actual_pcs_i_max_tail_pu": 0.6984427533188543,
+        "healthy_min_motor_current_tail_ka": 0.15122244310462682
+      }
+    },
+    {
+      "case": "I01_ES2_A1_FX1_3ph_mdm05syncpost",
+      "state": "I01_ES2",
+      "mode": "A1",
+      "fault": "FX1_3ph",
+      "profile": "mdm05syncpost",
+      "native_commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "output_line_count": 12,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc calibration",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (1对象)",
+            "信息 - 已编译以下动态模型类型： (1对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 21,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_A1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (2对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 20,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - (t=760:000 ms)    1区域未供电."
+          ],
+          "warning_count": 1,
+          "output": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_A1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_A1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "警告 - (t=760:000 ms)    1区域未供电.",
+            "信息 - (t=760:000 ms) 电网分成2个孤立区域",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "事件 - (t=761:000 ms) S7_I01_ES2_base_J1_N0_A1\\X1.ElmTerm:\n                    清除短路. ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                    ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                    ",
+            "事件 - (t=01:960 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:020 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:460 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:520 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:960 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=03:020 s) S7_I01_ES2_base_J1_N0_A1\\D7_Motor_2.ElmAsm:\n                  ",
+            "信息 - (t=08:000 s) 成功执行仿真."
+          ],
+          "output_line_count": 16,
+          "switching_event_messages": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_A1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_A1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'."
+          ]
+        }
+      ],
+      "step_s": 0.005,
+      "smooth_limiter": true,
+      "share": "base",
+      "exponent": 0.0,
+      "torque_channels": true,
+      "command_cap": false,
+      "trace": "synchronized_unload/I01_ES2_A1_FX1_3ph_mdm05syncpost.csv.gz",
+      "controller_parameters": {
+        "ESS2": {
+          "vsm": 0.0,
+          "p0": 0.7751670233981195,
+          "q0": 0.3498189011059054,
+          "e0": 1.0378807021996939,
+          "th0": 0.07475709995346481,
+          "xl": 0.1,
+          "mp": 0.04,
+          "mq": 0.05,
+          "H": 2.0,
+          "D1": 0.0,
+          "D2": 100.0,
+          "wd": 50.0,
+          "fn": 50.0,
+          "Tp": 0.02,
+          "Tq": 0.02,
+          "ImaxSS": 1.0,
+          "ImaxF": 1.5,
+          "Utrip": 0.3,
+          "Ttrip": 2.0
+        }
+      },
+      "on_s": 0.5,
+      "open_s": 0.76,
+      "clear_s": 0.761,
+      "fault_duration_s": 0.26,
+      "healthy": [
+        1,
+        2
+      ],
+      "mechanical_calibration": {
+        "1": {
+          "preload_torque_pu": 0.9701956037140487,
+          "initialized_speed_pu": 0.9838735582917739,
+          "event_coefficient": 0.9701956037140487
+        },
+        "2": {
+          "preload_torque_pu": 0.9701956037140491,
+          "initialized_speed_pu": 0.9838735582917776,
+          "event_coefficient": 0.9701956037140491
+        }
+      },
+      "torque_actions": {
+        "1": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140487,
+          "runback_fraction": 0.05,
+          "unload_s": 0.78
+        },
+        "2": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140491,
+          "runback_fraction": 0.05,
+          "unload_s": 0.78
+        }
+      },
+      "network": "sym",
+      "nameplate_current_ka": {
+        "ESS2": 0.549857399228215
+      },
+      "nonconvergence_warning": false,
+      "end_s": 8.0,
+      "fault_clear_motor_speed_pu": {
+        "motor1_speed_pu": 0.7235607775549933,
+        "motor2_speed_pu": 0.7229152307344635
+      },
+      "metrics": {
+        "fault_current_peak_ka": {
+          "LF1_current_ka": 1.7906421637201673,
+          "motor1_current_ka": 1.0139293853989368,
+          "LF2_current_ka": 0.9707870586177956,
+          "motor2_current_ka": 0.975870038249575,
+          "BC10_current_ka": 0.970787058598392,
+          "ESS2_current_ka": 0.8247861102442439
+        },
+        "voltage_below_042_after_clear_s": {
+          "L1": 0.20999999999999885,
+          "L2": 0.20999999999999885
+        },
+        "post_clear_joint_voltage_current_endurance_s": {
+          "LF1": 0.20999999999999885,
+          "LF2": 0.20999999999999885,
+          "BC10": 0.20999999999999885
+        },
+        "healthy_motor_min_tail_speed_pu": {
+          "motor1": 0.9896113427774413,
+          "motor2": 0.9895826776792871
+        },
+        "pcs_trip": 0.0,
+        "passes_study_gate": true
+      },
+      "terminal_checks": {
+        "healthy_bus_max_after_clear_pu": 1.0184678694435239,
+        "healthy_bus_min_tail_pu": 1.0080878964440638,
+        "actual_pcs_i_max_tail_pu": 0.6984427533162079,
+        "healthy_min_motor_current_tail_ka": 0.1512224431047694
+      }
+    },
+    {
+      "case": "I01_ES2_B1_FX1_3ph_mdm15syncpost",
+      "state": "I01_ES2",
+      "mode": "B1",
+      "fault": "FX1_3ph",
+      "profile": "mdm15syncpost",
+      "native_commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "output_line_count": 12,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc calibration",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (1对象)",
+            "信息 - 已编译以下动态模型类型： (1对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 21,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (1对象)",
+            "信息 - 已编译以下动态模型类型： (1对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 21,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - (t=760:000 ms)    1区域未供电."
+          ],
+          "warning_count": 1,
+          "output": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_B1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_B1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "警告 - (t=760:000 ms)    1区域未供电.",
+            "信息 - (t=760:000 ms) 电网分成2个孤立区域",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "事件 - (t=761:000 ms) S7_I01_ES2_base_J1_N0_B1\\X1.ElmTerm:\n                    清除短路. ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                    ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                    ",
+            "事件 - (t=01:960 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:020 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:460 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:520 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:960 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=03:020 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                  ",
+            "信息 - (t=08:000 s) 成功执行仿真."
+          ],
+          "output_line_count": 16,
+          "switching_event_messages": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_B1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_B1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'."
+          ]
+        }
+      ],
+      "step_s": 0.005,
+      "smooth_limiter": true,
+      "share": "base",
+      "exponent": 0.0,
+      "torque_channels": true,
+      "command_cap": false,
+      "trace": "synchronized_unload/I01_ES2_B1_FX1_3ph_mdm15syncpost.csv.gz",
+      "controller_parameters": {
+        "ESS2": {
+          "vsm": 1.0,
+          "p0": 0.7751670233981195,
+          "q0": 0.3498189011059054,
+          "e0": 1.0378807021996939,
+          "th0": 0.07475709995346481,
+          "xl": 0.1,
+          "mp": 0.04,
+          "mq": 0.05,
+          "H": 2.0,
+          "D1": 0.0,
+          "D2": 100.0,
+          "wd": 50.0,
+          "fn": 50.0,
+          "Tp": 0.01,
+          "Tq": 0.02,
+          "ImaxSS": 1.0,
+          "ImaxF": 1.5,
+          "Utrip": 0.3,
+          "Ttrip": 2.0
+        }
+      },
+      "on_s": 0.5,
+      "open_s": 0.76,
+      "clear_s": 0.761,
+      "fault_duration_s": 0.26,
+      "healthy": [
+        1,
+        2
+      ],
+      "mechanical_calibration": {
+        "1": {
+          "preload_torque_pu": 0.9701956037140487,
+          "initialized_speed_pu": 0.9838735582917739,
+          "event_coefficient": 0.9701956037140487
+        },
+        "2": {
+          "preload_torque_pu": 0.9701956037140491,
+          "initialized_speed_pu": 0.9838735582917776,
+          "event_coefficient": 0.9701956037140491
+        }
+      },
+      "torque_actions": {
+        "1": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140487,
+          "runback_fraction": 0.15,
+          "unload_s": 0.78
+        },
+        "2": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140491,
+          "runback_fraction": 0.15,
+          "unload_s": 0.78
+        }
+      },
+      "network": "sym",
+      "nameplate_current_ka": {
+        "ESS2": 0.549857399228215
+      },
+      "nonconvergence_warning": false,
+      "end_s": 8.0,
+      "fault_clear_motor_speed_pu": {
+        "motor1_speed_pu": 0.7234398275828927,
+        "motor2_speed_pu": 0.7226964473597907
+      },
+      "metrics": {
+        "fault_current_peak_ka": {
+          "LF1_current_ka": 1.7908282626804184,
+          "motor1_current_ka": 1.0139403365351671,
+          "LF2_current_ka": 0.9708030886279396,
+          "motor2_current_ka": 0.975889520879427,
+          "BC10_current_ka": 0.9708030886085021,
+          "ESS2_current_ka": 0.8247860994784688
+        },
+        "voltage_below_042_after_clear_s": {
+          "L1": 0.29499999999999704,
+          "L2": 0.29499999999999704
+        },
+        "post_clear_joint_voltage_current_endurance_s": {
+          "LF1": 0.29499999999999704,
+          "LF2": 0.29499999999999704,
+          "BC10": 0.29499999999999704
+        },
+        "healthy_motor_min_tail_speed_pu": {
+          "motor1": 0.9896109545982995,
+          "motor2": 0.9895822902266449
+        },
+        "pcs_trip": 0.0,
+        "passes_study_gate": true
+      },
+      "terminal_checks": {
+        "healthy_bus_max_after_clear_pu": 1.0181805793624468,
+        "healthy_bus_min_tail_pu": 1.0080858043006033,
+        "actual_pcs_i_max_tail_pu": 0.6984429552313082,
+        "healthy_min_motor_current_tail_ka": 0.151222798725803
+      }
+    },
+    {
+      "case": "I01_ES2_B1_FX1_3ph_mdm05syncpost",
+      "state": "I01_ES2",
+      "mode": "B1",
+      "fault": "FX1_3ph",
+      "profile": "mdm05syncpost",
+      "native_commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "output_line_count": 12,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc calibration",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (1对象)",
+            "信息 - 已编译以下动态模型类型： (1对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 21,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+          ],
+          "warning_count": 1,
+          "output": [
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 计算潮流...",
+            "信息 - -----------------------------------------------------------------",
+            "信息 - 启动牛顿-拉夫逊算法…",
+            "信息 - 潮流迭代: 0",
+            "信息 - 潮流迭代: 1",
+            "信息 - 潮流迭代: 2",
+            "信息 - 牛顿-拉夫逊2次迭代收敛.",
+            "信息 - 潮流计算成功.",
+            "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+            "警告 - S7_I01_ES2_base_J1_N0_B1\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 7.75 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "信息 - 自动编译动态模型类型…",
+            "信息 - 动态模型类型的自动编译可能需要一些时间。",
+            "信息 - 以下动态模型类型已经更新： (2对象)",
+            "信息 - 动态模型类型的自动编译成功完成。",
+            "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "信息 - (t=000:000 ms) 初始条件计算."
+          ],
+          "output_line_count": 20,
+          "switching_event_messages": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": [
+            "警告 - (t=760:000 ms)    1区域未供电."
+          ],
+          "warning_count": 1,
+          "output": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_B1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_B1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+            "警告 - (t=760:000 ms)    1区域未供电.",
+            "信息 - (t=760:000 ms) 电网分成2个孤立区域",
+            "信息 - (t=760:000 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+            "事件 - (t=761:000 ms) S7_I01_ES2_base_J1_N0_B1\\X1.ElmTerm:\n                    清除短路. ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                    ",
+            "事件 - (t=780:000 ms) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                    ",
+            "事件 - (t=01:960 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:020 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:460 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=02:520 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                  ",
+            "事件 - (t=02:960 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_1.ElmAsm:\n                  ",
+            "事件 - (t=03:020 s) S7_I01_ES2_base_J1_N0_B1\\D7_Motor_2.ElmAsm:\n                  ",
+            "信息 - (t=08:000 s) 成功执行仿真."
+          ],
+          "output_line_count": 16,
+          "switching_event_messages": [
+            "事件 - (t=500:000 ms) S7_I01_ES2_base_J1_N0_B1\\X1.ElmTerm:\n                    短路 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+            "事件 - (t=760:000 ms) S7_I01_ES2_base_J1_N0_B1\\FX1_cut.ElmCoup:\n                    断路器动作: '打开' - '所有相位'."
+          ]
+        }
+      ],
+      "step_s": 0.005,
+      "smooth_limiter": true,
+      "share": "base",
+      "exponent": 0.0,
+      "torque_channels": true,
+      "command_cap": false,
+      "trace": "synchronized_unload/I01_ES2_B1_FX1_3ph_mdm05syncpost.csv.gz",
+      "controller_parameters": {
+        "ESS2": {
+          "vsm": 1.0,
+          "p0": 0.7751670233981195,
+          "q0": 0.3498189011059054,
+          "e0": 1.0378807021996939,
+          "th0": 0.07475709995346481,
+          "xl": 0.1,
+          "mp": 0.04,
+          "mq": 0.05,
+          "H": 2.0,
+          "D1": 0.0,
+          "D2": 100.0,
+          "wd": 50.0,
+          "fn": 50.0,
+          "Tp": 0.01,
+          "Tq": 0.02,
+          "ImaxSS": 1.0,
+          "ImaxF": 1.5,
+          "Utrip": 0.3,
+          "Ttrip": 2.0
+        }
+      },
+      "on_s": 0.5,
+      "open_s": 0.76,
+      "clear_s": 0.761,
+      "fault_duration_s": 0.26,
+      "healthy": [
+        1,
+        2
+      ],
+      "mechanical_calibration": {
+        "1": {
+          "preload_torque_pu": 0.9701956037140487,
+          "initialized_speed_pu": 0.9838735582917739,
+          "event_coefficient": 0.9701956037140487
+        },
+        "2": {
+          "preload_torque_pu": 0.9701956037140491,
+          "initialized_speed_pu": 0.9838735582917776,
+          "event_coefficient": 0.9701956037140491
+        }
+      },
+      "torque_actions": {
+        "1": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140487,
+          "runback_fraction": 0.05,
+          "unload_s": 0.78
+        },
+        "2": {
+          "field": "mdmlp",
+          "restored_parameter": 0.9701956037140491,
+          "runback_fraction": 0.05,
+          "unload_s": 0.78
+        }
+      },
+      "network": "sym",
+      "nameplate_current_ka": {
+        "ESS2": 0.549857399228215
+      },
+      "nonconvergence_warning": false,
+      "end_s": 8.0,
+      "fault_clear_motor_speed_pu": {
+        "motor1_speed_pu": 0.7234398275828927,
+        "motor2_speed_pu": 0.7226964473597907
+      },
+      "metrics": {
+        "fault_current_peak_ka": {
+          "LF1_current_ka": 1.7908282626804184,
+          "motor1_current_ka": 1.0139403365351671,
+          "LF2_current_ka": 0.9708030886279396,
+          "motor2_current_ka": 0.975889520879427,
+          "BC10_current_ka": 0.9708030886085021,
+          "ESS2_current_ka": 0.8247860994784688
+        },
+        "voltage_below_042_after_clear_s": {
+          "L1": 0.20999999999999874,
+          "L2": 0.20999999999999874
+        },
+        "post_clear_joint_voltage_current_endurance_s": {
+          "LF1": 0.20999999999999874,
+          "LF2": 0.20999999999999874,
+          "BC10": 0.20999999999999874
+        },
+        "healthy_motor_min_tail_speed_pu": {
+          "motor1": 0.989610954000854,
+          "motor2": 0.9895822896267035
+        },
+        "pcs_trip": 0.0,
+        "passes_study_gate": true
+      },
+      "terminal_checks": {
+        "healthy_bus_max_after_clear_pu": 1.018457796799042,
+        "healthy_bus_min_tail_pu": 1.0080858187598707,
+        "actual_pcs_i_max_tail_pu": 0.6984429582155279,
+        "healthy_min_motor_current_tail_ka": 0.15122279895824134
+      }
+    }
+  ]
+}

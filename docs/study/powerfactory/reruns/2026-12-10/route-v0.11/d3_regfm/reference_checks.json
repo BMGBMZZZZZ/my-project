@@ -1,0 +1,182 @@
+{
+  "provenance": "positive_sequence_reference",
+  "cases": [
+    {
+      "mode": "A1",
+      "scenario": "no_event",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "max_combined_deviation": 0.0,
+      "accepted": true
+    },
+    {
+      "mode": "A1",
+      "scenario": "load_step",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "rocof_hz_per_s": null,
+      "expected_rocof_hz_per_s": null,
+      "final_frequency_hz": 49.96,
+      "expected_steady_hz": 49.96,
+      "accepted": true
+    },
+    {
+      "mode": "A1",
+      "scenario": "cleared_fault",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "plateau_ka": 2.494153162899183,
+      "target_ka": 2.494,
+      "deviation_pct": 0.006141254979263877,
+      "recovers_after_s": 0.3450000000000002,
+      "frequency_within_0p5_after_s": 0.22999999999999998,
+      "tripped": false,
+      "accepted": true
+    },
+    {
+      "mode": "A1",
+      "scenario": "sustained_limit",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "duration_s": 2.595,
+      "terminal_v_pu": 0.55,
+      "min_current_pu": 1.4999999999999998,
+      "tripped": false,
+      "accepted": true
+    },
+    {
+      "mode": "A1",
+      "scenario": "sustained_deep_sag",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "trip_delay_s": 2.0,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "no_event",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "max_combined_deviation": 0.0,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "load_step",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "rocof_hz_per_s": -0.24999999999999967,
+      "expected_rocof_hz_per_s": -0.25,
+      "final_frequency_hz": 49.96,
+      "expected_steady_hz": 49.96,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "cleared_fault",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "plateau_ka": 2.494153162899183,
+      "target_ka": 2.494,
+      "deviation_pct": 0.006141254979263877,
+      "recovers_after_s": null,
+      "frequency_within_0p5_after_s": null,
+      "tripped": false,
+      "accepted": false
+    },
+    {
+      "mode": "B1",
+      "scenario": "sustained_limit",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "duration_s": 2.595,
+      "terminal_v_pu": 0.55,
+      "min_current_pu": 1.4999999999999996,
+      "tripped": false,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "sustained_deep_sag",
+      "h_s": 2.0,
+      "imax_pu": 1.5,
+      "trip_delay_s": 2.0,
+      "accepted": true
+    },
+    {
+      "mode": "A1",
+      "scenario": "cleared_fault",
+      "h_s": 2.0,
+      "imax_pu": 1.1,
+      "plateau_ka": 1.8290456527927341,
+      "target_ka": 1.829,
+      "deviation_pct": 0.002496052090439349,
+      "recovers_after_s": 0.3450000000000002,
+      "frequency_within_0p5_after_s": 0.22999999999999998,
+      "tripped": false,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "cleared_fault",
+      "h_s": 2.0,
+      "imax_pu": 1.1,
+      "plateau_ka": 1.8290456527927341,
+      "target_ka": 1.829,
+      "deviation_pct": 0.002496052090439349,
+      "recovers_after_s": null,
+      "frequency_within_0p5_after_s": null,
+      "tripped": false,
+      "accepted": false
+    },
+    {
+      "mode": "B1",
+      "scenario": "load_step",
+      "h_s": 0.5,
+      "imax_pu": 1.5,
+      "rocof_hz_per_s": -0.9999999999999988,
+      "expected_rocof_hz_per_s": -1.0,
+      "final_frequency_hz": 49.96,
+      "expected_steady_hz": 49.96,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "cleared_fault",
+      "h_s": 0.5,
+      "imax_pu": 1.5,
+      "plateau_ka": 2.494153162899183,
+      "target_ka": 2.494,
+      "deviation_pct": 0.006141254979263877,
+      "recovers_after_s": 4.895,
+      "frequency_within_0p5_after_s": 0.9750000000000001,
+      "tripped": false,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "load_step",
+      "h_s": 5.0,
+      "imax_pu": 1.5,
+      "rocof_hz_per_s": -0.09999999999999987,
+      "expected_rocof_hz_per_s": -0.1,
+      "final_frequency_hz": 49.960000000116096,
+      "expected_steady_hz": 49.96,
+      "accepted": true
+    },
+    {
+      "mode": "B1",
+      "scenario": "cleared_fault",
+      "h_s": 5.0,
+      "imax_pu": 1.5,
+      "plateau_ka": 2.494153162899183,
+      "target_ka": 2.494,
+      "deviation_pct": 0.006141254979263877,
+      "recovers_after_s": null,
+      "frequency_within_0p5_after_s": null,
+      "tripped": false,
+      "accepted": false
+    }
+  ],
+  "passing": 13
+}

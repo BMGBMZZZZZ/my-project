@@ -1,0 +1,3 @@
+﻿case,state,motor_share,inertia_time_s,load_torque_exponent,controller,fault,step_s,status,study_gate_pass,maximum_hold_below_042_s,maximum_joint_gate_time_s,minimum_healthy_motor_tail_speed_pu,pcs_trips,load_shed_mw,sequence,trace,engine_error
+I01_2ESS_0p3_J1_N2_A1_FX1_3ph,I01_2ESS,0.3,1.0,2.0,A1,FX1_3ph,0.005,native RMS complete,True,0.004999999999999893,0.0,0.9865526026753147,0.0,,quality_replay,quality_replay_traces/I01_2ESS_0p3_J1_N2_A1_FX1_3ph.csv.gz,
+Iopen_ES2_0p3_J3_N2_A1_FX1_2ph,Iopen_ES2,0.3,3.0,2.0,A1,FX1_2ph,0.005,native RMS interrupted,,,,,,,quality_replay,,"RuntimeError(""ComSim returned 1: ['错误 - (t=762:500 ms) Droop Control:\\n                    系统矩阵反演失败。', '错误 - (t=762:500 ms) 仿真中断']"")"

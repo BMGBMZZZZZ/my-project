@@ -1,0 +1,8 @@
+# Preserve the bytes hashed by the frozen v0.11 research archives.
+2026-12-10/route-v0.11/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+2026-12-11/route-v0.11-*/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# These frozen files have intentional patch spaces or archived blank final lines.
+2026-12-10/route-v0.11/d1_vcoc_s7/cases_db74192_vcoc.patch -whitespace
+2026-12-10/route-v0.11/d7_motor_prep/verify_pfd.py -whitespace
+2026-12-11/route-v0.11-fault-closure/t4/report.py -whitespace

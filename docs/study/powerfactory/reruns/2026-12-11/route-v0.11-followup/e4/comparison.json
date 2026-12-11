@@ -1,0 +1,57 @@
+{
+  "old": {
+    "mode_count": 5,
+    "base_modes": {
+      "无外网": "T4-M21",
+      "有外网": "T4-M19"
+    },
+    "scenarios": 1848,
+    "scenarios_covered": 1848,
+    "switch_count": 7,
+    "margin": 0.02041691829004329,
+    "uncovered_scenarios": 0,
+    "with_grid": {
+      "grid_connected_mode_passes": 1302,
+      "no_mode": 0,
+      "off_grid_modes_only": 84,
+      "scenarios_with_grid": 1386
+    },
+    "modes": [
+      "T4-M19",
+      "T4-M21",
+      "T4-M20",
+      "T4-M22",
+      "T4-M23"
+    ]
+  },
+  "revised": {
+    "mode_count": 5,
+    "base_modes": {
+      "有外网": "T4-M19",
+      "无外网": "T4-M21"
+    },
+    "scenarios": 1848,
+    "scenarios_covered": 1848,
+    "switch_count": 7,
+    "margin": 0.02041691829004329,
+    "uncovered_scenarios": 0,
+    "with_grid": {
+      "scenarios_with_grid": 1386,
+      "grid_connected_mode_passes": 1302,
+      "off_grid_modes_only": 84,
+      "no_mode": 0
+    },
+    "modes": [
+      "T4-M19",
+      "T4-M21",
+      "T4-M20",
+      "T4-M22",
+      "T4-M23"
+    ]
+  },
+  "candidate_cells": 44352,
+  "eligible_cells": 29568,
+  "changed_cells": 338,
+  "new_passes": 0,
+  "lost_passes": 0
+}

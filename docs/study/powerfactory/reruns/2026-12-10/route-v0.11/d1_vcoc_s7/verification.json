@@ -1,0 +1,29 @@
+{
+  "k15": {
+    "grid_total": 120,
+    "grid_converged": 116,
+    "feasible_for_converged_samples": true,
+    "fx_min_a": 213.91578947368424,
+    "fx_max_a": 397.99341089028104,
+    "lf_min_a": 310.35789473684207,
+    "lf_max_a": 437.7927519793092,
+    "bc10_min_a": 341.3936842105263,
+    "bc10_max_a": 481.57202717724016,
+    "lf_load_hard_ceiling_a": 346.58592865028646,
+    "constraints": "LF>=1.1*FX; BC10>=1.1*LF; fixed setting for both feeders"
+  },
+  "k11": {
+    "grid_total": 120,
+    "grid_converged": 116,
+    "feasible_for_converged_samples": true,
+    "fx_min_a": 213.91578947368424,
+    "fx_max_a": 291.8618346531906,
+    "lf_min_a": 310.35789473684207,
+    "lf_max_a": 321.04801811850973,
+    "bc10_min_a": 341.3936842105263,
+    "bc10_max_a": 353.15281993036075,
+    "lf_load_hard_ceiling_a": 254.1630143438202,
+    "constraints": "LF>=1.1*FX; BC10>=1.1*LF; fixed setting for both feeders"
+  },
+  "appendix_c_compared_rows": 464
+}

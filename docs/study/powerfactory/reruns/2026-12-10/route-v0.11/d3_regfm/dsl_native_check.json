@@ -1,0 +1,106 @@
+{
+  "rc": 0,
+  "output": [
+    "",
+    "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+    "信息 - 模块正常"
+  ],
+  "input": [
+    "ur,ui,p_meas,q_meas"
+  ],
+  "output_signals": [
+    "u1r_in,u1i_in,speed,f_hz,trip"
+  ],
+  "templates": [
+    {
+      "template": "Droop Controlled Converter",
+      "composite": "Droop Control System",
+      "frame": "Grid-forming Converter Frame",
+      "objects": [
+        [
+          "ElmGenstat",
+          "Converter"
+        ],
+        [
+          "ElmDsl",
+          "Droop Control"
+        ],
+        [
+          "ElmDsl",
+          "Virtual Impedance"
+        ],
+        [
+          "ElmDsl",
+          "Power Calculation"
+        ],
+        [
+          "ElmDsl",
+          "Output Voltage Calculation"
+        ],
+        [
+          "StaVmea",
+          "Voltage Measurement"
+        ],
+        [
+          "StaImea",
+          "Current Measurement"
+        ]
+      ]
+    },
+    {
+      "template": "Virtual Synchronous Machine",
+      "composite": "VSM Control System",
+      "frame": "Grid-forming Converter Frame",
+      "objects": [
+        [
+          "ElmGenstat",
+          "Converter"
+        ],
+        [
+          "ElmDsl",
+          "Virtual Synchronous Machine"
+        ],
+        [
+          "ElmDsl",
+          "Virtual Impedance"
+        ],
+        [
+          "ElmDsl",
+          "Output Voltage Calculation"
+        ],
+        [
+          "ElmDsl",
+          "AC Voltage Controller (P Ctrl.)"
+        ],
+        [
+          "ElmDsl",
+          "DC Link"
+        ],
+        [
+          "ElmDsl",
+          "DC Voltage Controller"
+        ],
+        [
+          "ElmDsl",
+          "Frequency Sensitive Mode"
+        ],
+        [
+          "ElmDsl",
+          "Power Source"
+        ],
+        [
+          "ElmDsl",
+          "Power Calculation"
+        ],
+        [
+          "StaVmea",
+          "Voltage Measurement"
+        ],
+        [
+          "StaImea",
+          "Current Measurement"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1908 @@
+{
+  "mode": "T4-M21",
+  "frequency_hz": [
+    50,
+    2500
+  ],
+  "step_hz": 1.25,
+  "representative_operating_points": [
+    {
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": []
+    },
+    {
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ]
+    },
+    {
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ]
+    },
+    {
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ]
+    },
+    {
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ]
+    },
+    {
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ]
+    },
+    {
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ]
+    },
+    {
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ]
+    },
+    {
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ]
+    },
+    {
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "I001",
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": [],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.137821786213866e-12
+    },
+    {
+      "case_id": "I002",
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": [],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.137821786213866e-12
+    },
+    {
+      "case_id": "I003",
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": [],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.137821786213866e-12
+    },
+    {
+      "case_id": "I004",
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": [],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 2.7505173526591035e-11
+    },
+    {
+      "case_id": "I005",
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": [],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 2.7505173526591035e-11
+    },
+    {
+      "case_id": "I006",
+      "hour": 218,
+      "load_mw": 10.0,
+      "annual_occurrences": 238,
+      "cap_ids": [],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 2.7505173526591035e-11
+    },
+    {
+      "case_id": "I007",
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.136094946019532e-12
+    },
+    {
+      "case_id": "I008",
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1193844731768606e-12
+    },
+    {
+      "case_id": "I009",
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 7.824245797435673e-13
+    },
+    {
+      "case_id": "I010",
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0166258804073647e-11
+    },
+    {
+      "case_id": "I011",
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.2673111406888734e-11
+    },
+    {
+      "case_id": "I012",
+      "hour": 312,
+      "load_mw": 16.0,
+      "annual_occurrences": 1553,
+      "cap_ids": [
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0751072965326115e-11
+    },
+    {
+      "case_id": "I013",
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1442004327344773e-12
+    },
+    {
+      "case_id": "I014",
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.271432464667848e-13
+    },
+    {
+      "case_id": "I015",
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 7.689499802500456e-13
+    },
+    {
+      "case_id": "I016",
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.2553630679271342e-11
+    },
+    {
+      "case_id": "I017",
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 9.546479349037308e-12
+    },
+    {
+      "case_id": "I018",
+      "hour": 88,
+      "load_mw": 15.0,
+      "annual_occurrences": 1551,
+      "cap_ids": [
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.795675919258604e-12
+    },
+    {
+      "case_id": "I019",
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0387107484667177e-12
+    },
+    {
+      "case_id": "I020",
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0227890977141062e-12
+    },
+    {
+      "case_id": "I021",
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.676267351888374e-13
+    },
+    {
+      "case_id": "I022",
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.832014170252903e-12
+    },
+    {
+      "case_id": "I023",
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.302218450180518e-12
+    },
+    {
+      "case_id": "I024",
+      "hour": 325,
+      "load_mw": 20.0,
+      "annual_occurrences": 348,
+      "cap_ids": [
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.465030852026661e-12
+    },
+    {
+      "case_id": "I025",
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.2597799761522423e-12
+    },
+    {
+      "case_id": "I026",
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 9.747787061691411e-13
+    },
+    {
+      "case_id": "I027",
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 9.085532497374502e-13
+    },
+    {
+      "case_id": "I028",
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.2461779017555e-11
+    },
+    {
+      "case_id": "I029",
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0526131629236314e-11
+    },
+    {
+      "case_id": "I030",
+      "hour": 55,
+      "load_mw": 16.0,
+      "annual_occurrences": 861,
+      "cap_ids": [
+        "CAP_LOAD_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0167449265877144e-11
+    },
+    {
+      "case_id": "I031",
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 2.0608269315955348e-12
+    },
+    {
+      "case_id": "I032",
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.2226438288777857e-12
+    },
+    {
+      "case_id": "I033",
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.876007416102786e-13
+    },
+    {
+      "case_id": "I034",
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.611124934188825e-12
+    },
+    {
+      "case_id": "I035",
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.287224691230692e-12
+    },
+    {
+      "case_id": "I036",
+      "hour": 299,
+      "load_mw": 20.0,
+      "annual_occurrences": 1106,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.724093873381341e-12
+    },
+    {
+      "case_id": "I037",
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1870381083109074e-12
+    },
+    {
+      "case_id": "I038",
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0231540796024566e-12
+    },
+    {
+      "case_id": "I039",
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.39061080203377e-13
+    },
+    {
+      "case_id": "I040",
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.911107781066246e-12
+    },
+    {
+      "case_id": "I041",
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.518411329309545e-12
+    },
+    {
+      "case_id": "I042",
+      "hour": 39,
+      "load_mw": 20.0,
+      "annual_occurrences": 462,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.734086314389992e-12
+    },
+    {
+      "case_id": "I043",
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 7.794623638481772e-13
+    },
+    {
+      "case_id": "I044",
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 7.936148062924355e-13
+    },
+    {
+      "case_id": "I045",
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.916354158647948e-13
+    },
+    {
+      "case_id": "I046",
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.197999440566835e-12
+    },
+    {
+      "case_id": "I047",
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.746633673523607e-12
+    },
+    {
+      "case_id": "I048",
+      "hour": 948,
+      "load_mw": 20.0,
+      "annual_occurrences": 29,
+      "cap_ids": [
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.982393493475171e-12
+    },
+    {
+      "case_id": "I049",
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1442004327344773e-12
+    },
+    {
+      "case_id": "I050",
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.271432464667848e-13
+    },
+    {
+      "case_id": "I051",
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 7.689499802500456e-13
+    },
+    {
+      "case_id": "I052",
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.2553630679271342e-11
+    },
+    {
+      "case_id": "I053",
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 9.546479349037308e-12
+    },
+    {
+      "case_id": "I054",
+      "hour": 61,
+      "load_mw": 15.0,
+      "annual_occurrences": 355,
+      "cap_ids": [
+        "CAP_NEW_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.795675919258604e-12
+    },
+    {
+      "case_id": "I055",
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1122167389739815e-12
+    },
+    {
+      "case_id": "I056",
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.933630685496386e-13
+    },
+    {
+      "case_id": "I057",
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 7.495337732807322e-13
+    },
+    {
+      "case_id": "I058",
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.091214734782929e-12
+    },
+    {
+      "case_id": "I059",
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.0628422101727695e-12
+    },
+    {
+      "case_id": "I060",
+      "hour": 346,
+      "load_mw": 21.0,
+      "annual_occurrences": 644,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.2376033024181136e-12
+    },
+    {
+      "case_id": "I061",
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1519510974933138e-12
+    },
+    {
+      "case_id": "I062",
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1151429450323468e-12
+    },
+    {
+      "case_id": "I063",
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.829888098058482e-13
+    },
+    {
+      "case_id": "I064",
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.567867334704799e-12
+    },
+    {
+      "case_id": "I065",
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.3483302062584695e-12
+    },
+    {
+      "case_id": "I066",
+      "hour": 9,
+      "load_mw": 20.0,
+      "annual_occurrences": 543,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.229380732100957e-12
+    },
+    {
+      "case_id": "I067",
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1295366774188966e-12
+    },
+    {
+      "case_id": "I068",
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0735631877733856e-12
+    },
+    {
+      "case_id": "I069",
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.019960242922655e-13
+    },
+    {
+      "case_id": "I070",
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.9711978414396915e-12
+    },
+    {
+      "case_id": "I071",
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.4497454632126683e-12
+    },
+    {
+      "case_id": "I072",
+      "hour": 323,
+      "load_mw": 20.0,
+      "annual_occurrences": 253,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.760681160888209e-12
+    },
+    {
+      "case_id": "I073",
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1870381083109074e-12
+    },
+    {
+      "case_id": "I074",
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.0231540796024566e-12
+    },
+    {
+      "case_id": "I075",
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 6.39061080203377e-13
+    },
+    {
+      "case_id": "I076",
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.911107781066246e-12
+    },
+    {
+      "case_id": "I077",
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.518411329309545e-12
+    },
+    {
+      "case_id": "I078",
+      "hour": 129,
+      "load_mw": 20.0,
+      "annual_occurrences": 402,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.734086314389992e-12
+    },
+    {
+      "case_id": "I079",
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.148818201400125e-12
+    },
+    {
+      "case_id": "I080",
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.380915765492308e-12
+    },
+    {
+      "case_id": "I081",
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1853899328016838e-12
+    },
+    {
+      "case_id": "I082",
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.1546554121281276e-12
+    },
+    {
+      "case_id": "I083",
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.430098973508266e-12
+    },
+    {
+      "case_id": "I084",
+      "hour": 227,
+      "load_mw": 12.0,
+      "annual_occurrences": 6,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 5.634621454796764e-12
+    },
+    {
+      "case_id": "I085",
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.4470782550910215e-12
+    },
+    {
+      "case_id": "I086",
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1752209958432182e-12
+    },
+    {
+      "case_id": "I087",
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.227441604950527e-13
+    },
+    {
+      "case_id": "I088",
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.982415917399761e-12
+    },
+    {
+      "case_id": "I089",
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.428576133190646e-12
+    },
+    {
+      "case_id": "I090",
+      "hour": 36,
+      "load_mw": 20.0,
+      "annual_occurrences": 239,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.413398151824512e-12
+    },
+    {
+      "case_id": "I091",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 1.1328957529797666e-12
+    },
+    {
+      "case_id": "I092",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 9.118378667817543e-13
+    },
+    {
+      "case_id": "I093",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 8.503597203089573e-13
+    },
+    {
+      "case_id": "I094",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.316007711678843e-12
+    },
+    {
+      "case_id": "I095",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 4.1965217112436465e-12
+    },
+    {
+      "case_id": "I096",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.25,
+      "pcs_online": 4,
+      "residual_pu": 3.198143940017251e-12
+    },
+    {
+      "case_id": "I097",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.0,
+      "pcs_online": 3,
+      "residual_pu": 2.1798426496721203e-12
+    },
+    {
+      "case_id": "I098",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 0.0,
+      "pcs_online": 4,
+      "residual_pu": 2.466573276850661e-12
+    },
+    {
+      "case_id": "I099",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 1.0,
+      "pcs_online": 3,
+      "residual_pu": 4.48921441388958e-13
+    },
+    {
+      "case_id": "I100",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.0,
+      "damping": 1.0,
+      "pcs_online": 4,
+      "residual_pu": 5.707407112979477e-13
+    },
+    {
+      "case_id": "I101",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.0,
+      "pcs_online": 3,
+      "residual_pu": 8.766290000022943e-12
+    },
+    {
+      "case_id": "I102",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 0.0,
+      "pcs_online": 4,
+      "residual_pu": 5.681978373903569e-12
+    },
+    {
+      "case_id": "I103",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 1.0,
+      "pcs_online": 3,
+      "residual_pu": 5.102923862228887e-13
+    },
+    {
+      "case_id": "I104",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.06,
+      "damping": 1.0,
+      "pcs_online": 4,
+      "residual_pu": 4.2304822279925885e-13
+    },
+    {
+      "case_id": "I105",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.0,
+      "pcs_online": 3,
+      "residual_pu": 8.640570195522416e-12
+    },
+    {
+      "case_id": "I106",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 0.0,
+      "pcs_online": 4,
+      "residual_pu": 1.25679940460988e-11
+    },
+    {
+      "case_id": "I107",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 1.0,
+      "pcs_online": 3,
+      "residual_pu": 6.21257307440565e-13
+    },
+    {
+      "case_id": "I108",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "gfm_xv",
+      "series_reactor": 0.12,
+      "damping": 1.0,
+      "pcs_online": 4,
+      "residual_pu": 3.569101632355818e-13
+    },
+    {
+      "case_id": "I109",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 0.0,
+      "pcs_online": 4,
+      "residual_pu": 3.1345141047993905e-12
+    },
+    {
+      "case_id": "I110",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.0,
+      "damping": 1.0,
+      "pcs_online": 4,
+      "residual_pu": 3.0847908581640048e-12
+    },
+    {
+      "case_id": "I111",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 0.0,
+      "pcs_online": 4,
+      "residual_pu": 3.6104322701935345e-11
+    },
+    {
+      "case_id": "I112",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.06,
+      "damping": 1.0,
+      "pcs_online": 4,
+      "residual_pu": 1.7850071745692355e-12
+    },
+    {
+      "case_id": "I113",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 0.0,
+      "pcs_online": 4,
+      "residual_pu": 8.615672127000507e-11
+    },
+    {
+      "case_id": "I114",
+      "hour": 443,
+      "load_mw": 20.0,
+      "annual_occurrences": 170,
+      "cap_ids": [
+        "CAP_NEW_I",
+        "CAP_LOAD_I",
+        "CAP_NEW_II",
+        "CAP_LOAD_II"
+      ],
+      "boundary": "open",
+      "series_reactor": 0.12,
+      "damping": 1.0,
+      "pcs_online": 4,
+      "residual_pu": 2.5121588962527687e-12
+    }
+  ],
+  "input_sha256": {
+    "line": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "transformer": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "motor": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "load": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "static_generator": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "shunt": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "hourly": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "annual": "2ba76c9294ceb379962376512b98a1e9148c5b864dfa146815f4d7e8e9d8a527"
+  },
+  "drive_point_count": 894216,
+  "maximum_equation_residual_pu": 8.615672127000507e-11,
+  "refined_maximum_peak_order_difference": 0.012500000000000178
+}
