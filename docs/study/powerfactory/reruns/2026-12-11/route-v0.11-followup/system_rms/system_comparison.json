@@ -1,0 +1,83 @@
+{
+  "cases": [
+    {
+      "case": "s007",
+      "mode": "A1",
+      "peak_abs_frequency_deviation_hz": 0.35922506626639006,
+      "station_min_u_pu": 0.9749681991270369,
+      "voltage_09_recovery_s": 0.0,
+      "frequency_05_recovery_s": 0.0,
+      "tail_frequency_hz_min": 50.34100060720606,
+      "tail_frequency_hz_max": 50.34100637485596,
+      "tail_peak_accepted_pcs_mva": 23.175486179686626,
+      "uncommanded_pcs_trips": 0,
+      "maximum_sampled_rocof_hz_s": 13.570450407721056
+    },
+    {
+      "case": "s007",
+      "mode": "B1",
+      "peak_abs_frequency_deviation_hz": 0.34100642460516895,
+      "station_min_u_pu": 0.9749681917951268,
+      "voltage_09_recovery_s": 0.0,
+      "frequency_05_recovery_s": 0.0,
+      "tail_frequency_hz_min": 50.34099959812046,
+      "tail_frequency_hz_max": 50.34100154274613,
+      "tail_peak_accepted_pcs_mva": 23.17550728781087,
+      "uncommanded_pcs_trips": 0,
+      "maximum_sampled_rocof_hz_s": 1.6580267381229403
+    },
+    {
+      "case": "planned",
+      "mode": "A1",
+      "peak_abs_frequency_deviation_hz": 0.00024464960361569865,
+      "station_min_u_pu": 0.9919247113213794,
+      "voltage_09_recovery_s": 0.0,
+      "frequency_05_recovery_s": 0.0,
+      "tail_frequency_hz_min": 49.99976684372257,
+      "tail_frequency_hz_max": 49.99976684466057,
+      "tail_peak_accepted_pcs_mva": 2.012023220020632,
+      "uncommanded_pcs_trips": 0,
+      "maximum_sampled_rocof_hz_s": 0.00917095444918913
+    },
+    {
+      "case": "planned",
+      "mode": "B1",
+      "peak_abs_frequency_deviation_hz": 0.00023319311443970037,
+      "station_min_u_pu": 0.9919244288679572,
+      "voltage_09_recovery_s": 0.0,
+      "frequency_05_recovery_s": 0.0,
+      "tail_frequency_hz_min": 49.99976684302842,
+      "tail_frequency_hz_max": 49.999766843980844,
+      "tail_peak_accepted_pcs_mva": 2.012023218148111,
+      "uncommanded_pcs_trips": 0,
+      "maximum_sampled_rocof_hz_s": 0.0011171008793553472
+    },
+    {
+      "case": "unplanned",
+      "mode": "A1",
+      "peak_abs_frequency_deviation_hz": 0.3666950362657957,
+      "station_min_u_pu": 0.9930557791639493,
+      "voltage_09_recovery_s": 0.0,
+      "frequency_05_recovery_s": 0.0,
+      "tail_frequency_hz_min": 49.6490950571162,
+      "tail_frequency_hz_max": 49.649097817565064,
+      "tail_peak_accepted_pcs_mva": 4.705595663008408,
+      "uncommanded_pcs_trips": 0,
+      "maximum_sampled_rocof_hz_s": 13.663650232005851
+    },
+    {
+      "case": "unplanned",
+      "mode": "B1",
+      "peak_abs_frequency_deviation_hz": 0.35090460973010806,
+      "station_min_u_pu": 0.9920127742930023,
+      "voltage_09_recovery_s": 0.0,
+      "frequency_05_recovery_s": 0.0,
+      "tail_frequency_hz_min": 49.64909724592458,
+      "tail_frequency_hz_max": 49.64910099277527,
+      "tail_peak_accepted_pcs_mva": 4.705583243296432,
+      "uncommanded_pcs_trips": 0,
+      "maximum_sampled_rocof_hz_s": 1.6556666759747414
+    }
+  ],
+  "B1_unplanned_peak_reduction_pct": 4.306146790665055
+}

@@ -1,0 +1,661 @@
+{
+  "mp": 0.025,
+  "expected_cases": 14,
+  "passing_cases": 14,
+  "failed_cases": 0,
+  "missing_cases": 0,
+  "all_pass": true,
+  "cases": [
+    {
+      "group": "T4",
+      "case": "grid_fault_B1_BUS_LOAD_10_II_0.26 dt=0.005",
+      "baseline_record": "route-v0.11-fault-closure/t4/command_cap_accepted/grid_fault_B1_BUS_LOAD_10_II_0.26.json",
+      "candidate_record": "route-v0.11-b1-frequency/t4/mp0p025_step0p005/grid_fault_B1_BUS_LOAD_10_II_0.26.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_fault_current_voltage_frequency_and_trip_gates": true,
+        "native_convergence": true,
+        "actual_current_within_1p52_in": true,
+        "modulation_within_1p15_pu": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_dispatch": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "station_frequency_and_voltage_recovery_s": 0.025833333333333264,
+        "median_pcs_fault_current_pu": 1.4999999210980377,
+        "max_post_clear_station_voltage_pu": 1.0004533630128563,
+        "min_tail_station_voltage_pu": 0.9907126035038417,
+        "max_tail_station_voltage_pu": 1.0004533630128563,
+        "min_tail_frequency_hz": 50.000000001345754,
+        "max_tail_frequency_hz": 50.00000000134804,
+        "max_tail_pcs_apparent_pu": 0.19838454225160632,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 1.5000001064891768,
+        "peak_modulation_pu": 1.0096408689590042,
+        "native_convergence_warning_count": 0
+      },
+      "baseline_metrics": {
+        "station_frequency_and_voltage_recovery_s": 0.025833333333333264,
+        "median_pcs_fault_current_pu": 1.4999999890978781,
+        "max_post_clear_station_voltage_pu": 1.000453363004721,
+        "min_tail_station_voltage_pu": 0.9907126034987065,
+        "max_tail_station_voltage_pu": 1.0004533630047112,
+        "min_tail_frequency_hz": 49.99999999600713,
+        "max_tail_frequency_hz": 50.00000000658407,
+        "max_tail_pcs_apparent_pu": 0.1983845518217742,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 1.5000001321332546,
+        "peak_modulation_pu": 1.0096408781395958,
+        "native_convergence_warning_count": 0
+      },
+      "delta_vs_baseline": {
+        "station_frequency_and_voltage_recovery_s": 0.0,
+        "median_pcs_fault_current_pu": -6.799984042515916e-08,
+        "max_post_clear_station_voltage_pu": 8.135270235243297e-12,
+        "min_tail_station_voltage_pu": 5.135225578101199e-12,
+        "max_tail_station_voltage_pu": 8.145040197859998e-12,
+        "min_tail_frequency_hz": 5.338620212569367e-09,
+        "max_tail_frequency_hz": -5.236024946952966e-09,
+        "max_tail_pcs_apparent_pu": -9.570167880390557e-09,
+        "pcs_trip": 0,
+        "peak_actual_current_in": -2.564407775018651e-08,
+        "peak_modulation_pu": -9.180591620250311e-09,
+        "native_convergence_warning_count": 0
+      }
+    },
+    {
+      "group": "T4",
+      "case": "grid_fault_B1_BUS_LOAD_10_II_0.66 dt=0.005",
+      "baseline_record": "route-v0.11-fault-closure/t4/command_cap_ratings/grid_fault_B1_BUS_LOAD_10_II_0.66.json",
+      "candidate_record": "route-v0.11-b1-frequency/t4/mp0p025_step0p005/grid_fault_B1_BUS_LOAD_10_II_0.66.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_fault_current_voltage_frequency_and_trip_gates": true,
+        "native_convergence": true,
+        "actual_current_within_1p52_in": true,
+        "modulation_within_1p15_pu": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_dispatch": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "station_frequency_and_voltage_recovery_s": 0.02583333333333293,
+        "median_pcs_fault_current_pu": 1.4999997871658195,
+        "max_post_clear_station_voltage_pu": 1.0004533630128807,
+        "min_tail_station_voltage_pu": 0.990712603504043,
+        "max_tail_station_voltage_pu": 1.0004533630128807,
+        "min_tail_frequency_hz": 50.000000001343956,
+        "max_tail_frequency_hz": 50.00000000135123,
+        "max_tail_pcs_apparent_pu": 0.19838454225604174,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 1.5000006255289458,
+        "peak_modulation_pu": 1.009640869113156,
+        "native_convergence_warning_count": 0
+      },
+      "baseline_metrics": {
+        "station_frequency_and_voltage_recovery_s": 0.02583333333333293,
+        "median_pcs_fault_current_pu": 1.499999762414784,
+        "max_post_clear_station_voltage_pu": 1.0004533630046728,
+        "min_tail_station_voltage_pu": 0.9907126034990287,
+        "max_tail_station_voltage_pu": 1.000453363004644,
+        "min_tail_frequency_hz": 49.99999999186937,
+        "max_tail_frequency_hz": 50.00000000976969,
+        "max_tail_pcs_apparent_pu": 0.19838455977874078,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 1.500000666508464,
+        "peak_modulation_pu": 1.0096408758038882,
+        "native_convergence_warning_count": 0
+      },
+      "delta_vs_baseline": {
+        "station_frequency_and_voltage_recovery_s": 0.0,
+        "median_pcs_fault_current_pu": 2.4751035443415503e-08,
+        "max_post_clear_station_voltage_pu": 8.207878821053782e-12,
+        "min_tail_station_voltage_pu": 5.0143222907195195e-12,
+        "max_tail_station_voltage_pu": 8.236744619694036e-12,
+        "min_tail_frequency_hz": 9.474582896018546e-09,
+        "max_tail_frequency_hz": -8.418460595294164e-09,
+        "max_tail_pcs_apparent_pu": -1.752269904176096e-08,
+        "pcs_trip": 0,
+        "peak_actual_current_in": -4.097951822323864e-08,
+        "peak_modulation_pu": -6.69073219050631e-09,
+        "native_convergence_warning_count": 0
+      }
+    },
+    {
+      "group": "T4",
+      "case": "grid_fault_B1_BUS_LOAD_10_II_0.66 dt=0.0025",
+      "baseline_record": "route-v0.11-fault-closure/t4/command_cap_step2p5/grid_fault_B1_BUS_LOAD_10_II_0.66.json",
+      "candidate_record": "route-v0.11-b1-frequency/t4/mp0p025_step0p0025/grid_fault_B1_BUS_LOAD_10_II_0.66.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_fault_current_voltage_frequency_and_trip_gates": true,
+        "native_convergence": true,
+        "actual_current_within_1p52_in": true,
+        "modulation_within_1p15_pu": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_dispatch": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "station_frequency_and_voltage_recovery_s": 0.0254166666666662,
+        "median_pcs_fault_current_pu": 1.4999998563740475,
+        "max_post_clear_station_voltage_pu": 1.0004533630128845,
+        "min_tail_station_voltage_pu": 0.9907126035039695,
+        "max_tail_station_voltage_pu": 1.0004533630128845,
+        "min_tail_frequency_hz": 50.000000001335906,
+        "max_tail_frequency_hz": 50.00000000134157,
+        "max_tail_pcs_apparent_pu": 0.19838454225347552,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 1.5000006742370988,
+        "peak_modulation_pu": 1.0096408690269276,
+        "native_convergence_warning_count": 0
+      },
+      "baseline_metrics": {
+        "station_frequency_and_voltage_recovery_s": 0.0254166666666662,
+        "median_pcs_fault_current_pu": 1.4999997532557419,
+        "max_post_clear_station_voltage_pu": 1.00045336300462,
+        "min_tail_station_voltage_pu": 0.9907126034988634,
+        "max_tail_station_voltage_pu": 1.0004533630046124,
+        "min_tail_frequency_hz": 49.99999999449036,
+        "max_tail_frequency_hz": 50.00000000766705,
+        "max_tail_pcs_apparent_pu": 0.1983845549261016,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 1.5000006523300933,
+        "peak_modulation_pu": 1.0096408745175178,
+        "native_convergence_warning_count": 0
+      },
+      "delta_vs_baseline": {
+        "station_frequency_and_voltage_recovery_s": 0.0,
+        "median_pcs_fault_current_pu": 1.0311830567211189e-07,
+        "max_post_clear_station_voltage_pu": 8.264500195309665e-12,
+        "min_tail_station_voltage_pu": 5.10613773485602e-12,
+        "max_tail_station_voltage_pu": 8.272049711877116e-12,
+        "min_tail_frequency_hz": 6.845546351996745e-09,
+        "max_tail_frequency_hz": -6.325478807411855e-09,
+        "max_tail_pcs_apparent_pu": -1.26726260873955e-08,
+        "pcs_trip": 0,
+        "peak_actual_current_in": 2.190700554294267e-08,
+        "peak_modulation_pu": -5.490590204715318e-09,
+        "native_convergence_warning_count": 0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "calibrated_recheck/I01_ES2_B1_FX1_3ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/calibrated_recheck/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.006833333333333247,
+        "minimum_healthy_motor_tail_speed_pu": 0.987564719779431,
+        "healthy_bus_min_tail_pu": 1.0080920419783526,
+        "pcs_actual_max_tail_pu": 0.6984439554649395,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.006833333333333247,
+        "minimum_healthy_motor_tail_speed_pu": 0.9895822900255417,
+        "healthy_bus_min_tail_pu": 1.0080858095785812,
+        "pcs_actual_max_tail_pu": 0.6984429563153629,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.0020175702461106004,
+        "healthy_bus_min_tail_pu": 6.2323997713775725e-06,
+        "pcs_actual_max_tail_pu": 9.99149576630387e-07,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "calibrated_recheck/I01_ES2_B1_FX1_2ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/calibrated_recheck/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0010000000000000009,
+        "minimum_healthy_motor_tail_speed_pu": 0.9875647197794026,
+        "healthy_bus_min_tail_pu": 1.0080920419765003,
+        "pcs_actual_max_tail_pu": 0.6984439554630152,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0010000000000000009,
+        "minimum_healthy_motor_tail_speed_pu": 0.9895822900192964,
+        "healthy_bus_min_tail_pu": 1.0080858097208518,
+        "pcs_actual_max_tail_pu": 0.6984429563450003,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.0020175702398937956,
+        "healthy_bus_min_tail_pu": 6.232255648441765e-06,
+        "pcs_actual_max_tail_pu": 9.991180148771761e-07,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "calibrated_recheck/I01_ES2_B1_LF2_3ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/calibrated_recheck/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 0.9943105276145682,
+        "healthy_bus_min_tail_pu": 1.0273423214230173,
+        "pcs_actual_max_tail_pu": 0.4222633071179841,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4048651131304268e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 1.000008619922949,
+        "healthy_bus_min_tail_pu": 1.027317748711724,
+        "pcs_actual_max_tail_pu": 0.42226337817483245,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4048651131304268e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.005698092308380809,
+        "healthy_bus_min_tail_pu": 2.4572711293302518e-05,
+        "pcs_actual_max_tail_pu": -7.105684834973758e-08,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "calibrated_step2p5/I01_ES2_B1_FX1_3ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/calibrated_step2p5/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.006416666666666626,
+        "minimum_healthy_motor_tail_speed_pu": 0.9875647812910193,
+        "healthy_bus_min_tail_pu": 1.0080926565694752,
+        "pcs_actual_max_tail_pu": 0.6984416654773277,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.006416666666666626,
+        "minimum_healthy_motor_tail_speed_pu": 0.9895822206586697,
+        "healthy_bus_min_tail_pu": 1.0080904334247047,
+        "pcs_actual_max_tail_pu": 0.698468119886001,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.00201743936765042,
+        "healthy_bus_min_tail_pu": 2.2231447704967877e-06,
+        "pcs_actual_max_tail_pu": -2.645440867332649e-05,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "calibrated_step2p5/I01_ES2_B1_LF2_3ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/calibrated_step2p5/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 0.9943105260551472,
+        "healthy_bus_min_tail_pu": 1.0273556357664173,
+        "pcs_actual_max_tail_pu": 0.42226224395544076,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4048651131304268e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 1.0000078364588398,
+        "healthy_bus_min_tail_pu": 1.0273494426648726,
+        "pcs_actual_max_tail_pu": 0.42226244280977654,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4048651131304268e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.00569731040369259,
+        "healthy_bus_min_tail_pu": 6.19310154470476e-06,
+        "pcs_actual_max_tail_pu": -1.9885433577560008e-07,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "calibrated_split_cap/Iopen_ES2_B1_FX1_3ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/calibrated_split_cap/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 0.9876715881523338,
+        "healthy_bus_min_tail_pu": 1.0085787950467706,
+        "pcs_actual_max_tail_pu": 0.2731843189996243,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 2.079525440734642e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 0.9897277857462063,
+        "healthy_bus_min_tail_pu": 1.0085785513157868,
+        "pcs_actual_max_tail_pu": 0.273183199563859,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 2.079525440734642e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.002056197593872544,
+        "healthy_bus_min_tail_pu": 2.43730983839896e-07,
+        "pcs_actual_max_tail_pu": 1.1194357653065978e-06,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "split_asym_confirm/Iopen_ES2_B1_FX1_2ph_mdm15",
+      "baseline_record": "route-v0.11-fault-closure/s7/split_asym_confirm/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 0.9876714972419489,
+        "healthy_bus_min_tail_pu": 1.0085791906878308,
+        "pcs_actual_max_tail_pu": 0.27318379481708466,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 2.079525440734642e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": 0.9897272030879595,
+        "healthy_bus_min_tail_pu": 1.0085793492325925,
+        "pcs_actual_max_tail_pu": 0.27318353654376826,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 2.079525440734642e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.0,
+        "minimum_healthy_motor_tail_speed_pu": -0.002055705846010558,
+        "healthy_bus_min_tail_pu": -1.5854476176357934e-07,
+        "pcs_actual_max_tail_pu": 2.582733164002704e-07,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "synchronized_unload/I01_ES2_B1_FX1_3ph_mdm15syncpost",
+      "baseline_record": "route-v0.11-fault-closure/s7/synchronized_unload/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "mechanical_unloading_at_original_event": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.2599999999999977,
+        "minimum_healthy_motor_tail_speed_pu": 0.9875647197806771,
+        "healthy_bus_min_tail_pu": 1.008092042055618,
+        "pcs_actual_max_tail_pu": 0.698443955544447,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.29499999999999704,
+        "minimum_healthy_motor_tail_speed_pu": 0.9895822902266449,
+        "healthy_bus_min_tail_pu": 1.0080858043006033,
+        "pcs_actual_max_tail_pu": 0.6984429552313082,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": -0.034999999999999365,
+        "minimum_healthy_motor_tail_speed_pu": -0.0020175704459678423,
+        "healthy_bus_min_tail_pu": 6.237755014737445e-06,
+        "pcs_actual_max_tail_pu": 1.0003131388769404e-06,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "S7",
+      "case": "sync_half_step/I01_ES2_B1_FX1_3ph_mdm15syncpost",
+      "baseline_record": "route-v0.11-fault-closure/s7/sync_half_step/native.json",
+      "candidate_record": "route-v0.11-b1-frequency/s7/mp0p025/native.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "original_s7_protection_and_motor_gates": true,
+        "native_convergence": true,
+        "original_shaft_torque_restored": true,
+        "healthy_motors_powered": true,
+        "faulted_lf2_isolated": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_motor_settings": true,
+        "mechanical_unloading_at_original_event": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.26999999999999424,
+        "minimum_healthy_motor_tail_speed_pu": 0.9875647812958454,
+        "healthy_bus_min_tail_pu": 1.0080926565930675,
+        "pcs_actual_max_tail_pu": 0.698441665466701,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "baseline_metrics": {
+        "maximum_joint_low_voltage_and_pickup_s": 0.29749999999999366,
+        "minimum_healthy_motor_tail_speed_pu": 0.9895822184290366,
+        "healthy_bus_min_tail_pu": 1.0080904339460504,
+        "pcs_actual_max_tail_pu": 0.6984680779222632,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 1.4049095220514118e-11
+      },
+      "delta_vs_baseline": {
+        "maximum_joint_low_voltage_and_pickup_s": -0.027499999999999414,
+        "minimum_healthy_motor_tail_speed_pu": -0.0020174371331912466,
+        "healthy_bus_min_tail_pu": 2.22264701710273e-06,
+        "pcs_actual_max_tail_pu": -2.6412455562230264e-05,
+        "pcs_trip": 0.0,
+        "max_initial_or_restored_shaft_torque_error_pu": 0.0
+      }
+    },
+    {
+      "group": "D3",
+      "case": "fault_h2_10ms",
+      "baseline_record": "route-v0.11-b1-sync/native_audit.json",
+      "candidate_record": "route-v0.11-b1-frequency/d3/native_audit.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "native_convergence": true,
+        "frequency_active_power_angle_recovery": true,
+        "trace_covers_full_run": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_integration": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "joint_recovery_after_clear_s": 2.082166666666474,
+        "fault_voltage_max_pu": 2.9435854881234003e-09,
+        "fault_current_min_in": 1.5000000441831132,
+        "fault_current_max_in": 1.5000001197474762,
+        "abs_tail_angle_deviation_deg": 5.341160349101325e-06,
+        "pcs_trip": 0.0
+      },
+      "baseline_metrics": {
+        "joint_recovery_after_clear_s": 3.8841666666670758,
+        "fault_voltage_max_pu": 2.943585494686314e-09,
+        "fault_current_min_in": 1.500000044161183,
+        "fault_current_max_in": 1.5000002349757013,
+        "abs_tail_angle_deviation_deg": 0.008623146208052343,
+        "pcs_trip": 0.0
+      },
+      "delta_vs_baseline": {
+        "joint_recovery_after_clear_s": -1.8020000000006018,
+        "fault_voltage_max_pu": -6.5629138457222756e-18,
+        "fault_current_min_in": 2.1930235405420717e-11,
+        "fault_current_max_in": -1.1522822518372777e-07,
+        "abs_tail_angle_deviation_deg": -0.008617805047703242,
+        "pcs_trip": 0.0
+      }
+    },
+    {
+      "group": "D3",
+      "case": "fault_h2_10ms_dt05",
+      "baseline_record": "route-v0.11-b1-sync/native_audit.json",
+      "candidate_record": "route-v0.11-b1-frequency/d3/native_audit.json",
+      "status": "passed",
+      "reasons": [],
+      "checks": {
+        "native_commands_returned_zero": true,
+        "native_convergence": true,
+        "frequency_active_power_angle_recovery": true,
+        "trace_covers_full_run": true,
+        "only_b1_droop_changed": true,
+        "same_fault_and_integration": true,
+        "baseline_still_matches_original_gates": true
+      },
+      "metrics": {
+        "joint_recovery_after_clear_s": 2.082083333333955,
+        "fault_voltage_max_pu": 2.9435854850706282e-09,
+        "fault_current_min_in": 1.500000045101167,
+        "fault_current_max_in": 1.5000000639670612,
+        "abs_tail_angle_deviation_deg": 5.47415354329903e-06,
+        "pcs_trip": 0.0
+      },
+      "baseline_metrics": {
+        "joint_recovery_after_clear_s": 3.8835833333329566,
+        "fault_voltage_max_pu": 2.9435854884646243e-09,
+        "fault_current_min_in": 1.5000000450954643,
+        "fault_current_max_in": 1.5000000927556913,
+        "abs_tail_angle_deviation_deg": 0.008613134341961428,
+        "pcs_trip": 0.0
+      },
+      "delta_vs_baseline": {
+        "joint_recovery_after_clear_s": -1.8014999999990016,
+        "fault_voltage_max_pu": -3.393996085969896e-18,
+        "fault_current_min_in": 5.702771588289579e-12,
+        "fault_current_max_in": -2.8788630146436844e-08,
+        "abs_tail_angle_deviation_deg": -0.008607660188418128,
+        "pcs_trip": 0.0
+      }
+    }
+  ]
+}

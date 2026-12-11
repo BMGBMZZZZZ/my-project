@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "archive_date": "2026-12-11",
+  "predecessor_manifest_sha256": {
+    "../../2026-12-10/route-v0.11/manifest.json": "ab74351df7fc272133768744c41f118f53ad378f91523af04a63863e28720a88",
+    "../route-v0.11-b1-sync/manifest.json": "7343d3ba6a8d19a67eec4edf37a7fa9c4924a59468d0fcfe566ff3bf2932413a"
+  },
+  "files": [
+    {
+      "path": "a1_droop.csv",
+      "bytes": 697926,
+      "sha256": "1717986a9acfd9506be73fb90ea6981ceba8a9845454dbd27805dd519687777c"
+    },
+    {
+      "path": "b1_droop.csv",
+      "bytes": 698253,
+      "sha256": "ae3f5773962fdf863fe6ef66ee580eb8cbe475c4cfea3925953a787f184fc8f9"
+    },
+    {
+      "path": "b1_fault_k11.csv",
+      "bytes": 1785505,
+      "sha256": "7d4ff809ad8568f88cfb52174dfd96fe30cd1c63f1413b41ea41cdfa2b3be934"
+    },
+    {
+      "path": "b1_low_voltage_timer.csv",
+      "bytes": 616404,
+      "sha256": "94cf21848c74c58dfdac08ae5e24329e7802ed92091a84b500d8d34284e956e4"
+    },
+    {
+      "path": "b1_no_event.csv",
+      "bytes": 1744516,
+      "sha256": "9b79408f0ce13c32e72a892af3a67fe087ade2c8592bf73b8995d6d77a139926"
+    },
+    {
+      "path": "b1_sustained_limit.csv",
+      "bytes": 733982,
+      "sha256": "e823956a2e5001b26db61a92a1327428717f0abcde7aa1414275fe6f980fbb7b"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5693,
+      "sha256": "5ca4cb1abfe986e5f930d1a6d0bb4fed0e63e1a73841411d25cf72c39ae0c0de"
+    },
+    {
+      "path": "regfm_acceptance.json",
+      "bytes": 27180,
+      "sha256": "8512bf00bec9e744494ce282ef1889096e312347bc4ad73a9758d2d034ddaf80"
+    },
+    {
+      "path": "run_regfm_acceptance.py",
+      "bytes": 12867,
+      "sha256": "e4ff8db41a765ffbbad21408c79ea8aa8d1a69b4e27e6da90e871deb57f2ad85"
+    },
+    {
+      "path": "verify_archive.py",
+      "bytes": 3326,
+      "sha256": "ebddecd0f47a8dda789a66b7cda05a860b378956a672dd6f8e60cf4edf286458"
+    },
+    {
+      "path": "week1_recheck.json",
+      "bytes": 13338,
+      "sha256": "b01af9ce1212f18c3f5523c414de825def73252d0d5903761c674e8d6fa45f55"
+    }
+  ]
+}

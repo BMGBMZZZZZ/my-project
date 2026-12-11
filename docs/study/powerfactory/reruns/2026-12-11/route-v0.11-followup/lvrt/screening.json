@@ -1,0 +1,23 @@
+{
+  "residual_keys": 512,
+  "combinations": 3072,
+  "assessment_counts": {
+    "project 2 s timer margin at constant 1.5 In residual": 192,
+    "PV equipment ride-through curve required": 1536,
+    "unbalanced minimum line voltage retained; positive-sequence timer not evaluated": 1152,
+    "project timer not picked up at constant 1.5 In residual": 192
+  },
+  "project_timer_pickup_pu": 0.3,
+  "project_timer_delay_s": 2.0,
+  "timer_margin_min_s": 0.5,
+  "timer_margin_max_s": 1.74,
+  "duration_hypotheses_are_independent_of_T4_fault_location": true,
+  "durations_s": [
+    0.26,
+    0.66,
+    0.96,
+    1.06,
+    1.31,
+    1.5
+  ]
+}

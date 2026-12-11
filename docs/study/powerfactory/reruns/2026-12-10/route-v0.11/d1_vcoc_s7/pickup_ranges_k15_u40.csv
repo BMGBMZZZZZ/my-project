@@ -1,0 +1,2 @@
+﻿feasible_for_converged_samples,fx_min_a,fx_max_a,lf_min_a,lf_max_a,bc10_min_a,bc10_max_a,lf_load_hard_ceiling_a,constraints
+True,213.91578947368424,397.99341089028104,310.35789473684207,437.7927519793092,341.3936842105263,481.57202717724016,346.58592865028646,LF>=1.1*FX; BC10>=1.1*LF; fixed setting for both feeders

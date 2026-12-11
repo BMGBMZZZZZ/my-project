@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "archive_date": "2026-12-11",
+  "study": "TR4-PF route v0.11 D3 B1 native RMS resynchronization",
+  "baseline": {
+    "directory": "../../2026-12-10/route-v0.11",
+    "manifest": {
+      "path": "manifest.json",
+      "bytes": 18054,
+      "sha256": "ab74351df7fc272133768744c41f118f53ad378f91523af04a63863e28720a88"
+    },
+    "used_files": [
+      {
+        "path": "d3_regfm/check_native_dsl.py",
+        "bytes": 2917,
+        "sha256": "f3380dddb02395e58a882c49f1835dca91e2767b228ba0083ad507cb79ccd84b"
+      },
+      {
+        "path": "d3_regfm/native_bench_traces.csv",
+        "bytes": 4335013,
+        "sha256": "1cb2b4f9815718c608417f78496a6a10539633aaf895c486fccd1020b46c918b"
+      },
+      {
+        "path": "d3_regfm/native_bench_traces_sensitivity.csv",
+        "bytes": 4718042,
+        "sha256": "a6320aaf02ad63debe33a4f41eddd9fdffad6540f1345dfd22f641f6a9796fc1"
+      },
+      {
+        "path": "d3_regfm/regfm_common.dsl",
+        "bytes": 2109,
+        "sha256": "e5029bcea6af4dae1b6590b7bb70ef79e6aef9fa71ea5c5e224f7097793e6c82"
+      },
+      {
+        "path": "d3_regfm/run_native_bench.py",
+        "bytes": 13228,
+        "sha256": "563d19a1fb82c4d88816af1b4bc9f31fec4608d1ad6e42bfc926efd1d6c7f089"
+      },
+      {
+        "path": "study_io.py",
+        "bytes": 635,
+        "sha256": "6b0be08ad5a98a3ab70ea7ede9c184beff0e2c235c31a0aeeb5bf8637513e23d"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "analyze_b1.py",
+      "bytes": 14453,
+      "sha256": "ef56423dbc491a4a32a70ce36986f332aa214d8edc883496b4524f78d1c7cade"
+    },
+    {
+      "path": "b1_metrics.json",
+      "bytes": 15296,
+      "sha256": "a6a48c70882ee0e15a337440dce70e274db8469223ae85526b69427573b1994e"
+    },
+    {
+      "path": "fault_comparison.png",
+      "bytes": 474799,
+      "sha256": "1ba608e74a30643e0d626699006925b774d6b11bfcc09510a47953693f2cf299"
+    },
+    {
+      "path": "fault_h05_20ms.csv",
+      "bytes": 1806193,
+      "sha256": "e570334f522f861e6593dfd18abc490e920792ef4edc99a74749d089afcb2534"
+    },
+    {
+      "path": "fault_h2_10ms.csv",
+      "bytes": 1795132,
+      "sha256": "2cab168c496829498540e5ee03c33f6423dade6e9ec40ddb77a593ba1647bcf9"
+    },
+    {
+      "path": "fault_h2_10ms_dt05.csv",
+      "bytes": 3690166,
+      "sha256": "20251f287c52f25c51aa89cd222f6004343237ca77c6c09c614164c2b7222350"
+    },
+    {
+      "path": "fault_h2_20ms.csv",
+      "bytes": 1779429,
+      "sha256": "7b1a8c8bbc4fdb1073cba75fa0f3e2abb920ec5ee3ba80a8d57a66d97369118d"
+    },
+    {
+      "path": "native_audit.json",
+      "bytes": 34551,
+      "sha256": "4cbef1c1b396b1be4f0b934ff0a8a3a45fce65c9ce324fb5c67838e58c229afa"
+    },
+    {
+      "path": "pfd_readback.json",
+      "bytes": 3322,
+      "sha256": "00a9a78631b489cf674d2f7f3bee4f0c8af001464d0607c697dd3179259f63bb"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6255,
+      "sha256": "1a2380d201014ea0925705630da7be5dde30da8e3c42ce15e79af1e401c90bf5"
+    },
+    {
+      "path": "run_b1_rms.py",
+      "bytes": 8849,
+      "sha256": "01195630852ea8d24d6882c38e1c5ea0fde8a4049ea3c802332fea2ecefd08e4"
+    },
+    {
+      "path": "small_disturbance.png",
+      "bytes": 168959,
+      "sha256": "46d19175cc67c02d5d92a997d2735531b69f0c4bd581076bb88cc0d632b47218"
+    },
+    {
+      "path": "step_h05_20ms.csv",
+      "bytes": 539477,
+      "sha256": "fdc23c8744ce3ed2cd29e4d4c9a83d3fa83d359475c9ccd38903de76667f2639"
+    },
+    {
+      "path": "step_h2_10ms.csv",
+      "bytes": 536385,
+      "sha256": "86d408ed091f05fc271f68a615456b42ffea8dc958f51705f0ea829f264eba84"
+    },
+    {
+      "path": "step_h2_20ms.csv",
+      "bytes": 535906,
+      "sha256": "2f75cb5b8b80822641757d3ead69656980a3700b480b8d10f4933cf4d5b84f1a"
+    },
+    {
+      "path": "TR4_B1_H2_Tp10ms.pfd",
+      "bytes": 43448,
+      "sha256": "a52feda5ca8148a2f0c4e0a9056ef741ec146b21f9dd4f21474f214648de7bae"
+    },
+    {
+      "path": "verify_archive.py",
+      "bytes": 3867,
+      "sha256": "d2b1b33fcc9f73d9ef1a0401521864b8f29c5ebb3e4e11a30f62474c7013d439"
+    },
+    {
+      "path": "verify_pfd.py",
+      "bytes": 3837,
+      "sha256": "fc9b6a206bacd6d58f149c0be7a0167626c4c837137c6ab873a552f8d3b17846"
+    }
+  ]
+}

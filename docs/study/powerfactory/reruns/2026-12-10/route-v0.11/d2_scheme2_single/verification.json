@@ -1,0 +1,12 @@
+{
+  "regression_points": 960,
+  "regression_failures_retained": 12,
+  "max_regression_delta_ka": 1.3969838619232178e-09,
+  "cases": 10,
+  "simulated_faults": 4928,
+  "unsolved": 0,
+  "window_rows": 60,
+  "independent_negative_sequence_failures_1p5": [
+    "BC35"
+  ]
+}

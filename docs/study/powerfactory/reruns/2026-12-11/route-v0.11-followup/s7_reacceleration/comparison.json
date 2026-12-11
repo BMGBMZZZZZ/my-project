@@ -1,0 +1,102 @@
+{
+  "planned": 216,
+  "observed": 216,
+  "missing": [],
+  "baseline_status": {
+    "native RMS interrupted": 37,
+    "native RMS complete": 155,
+    "fault point not energized in this state": 24
+  },
+  "baseline_passes": 42,
+  "baseline_by_state": {
+    "I01_2ESS": {
+      "native RMS interrupted": 20,
+      "fails_gate": 28,
+      "pass": 24
+    },
+    "I01_ES2": {
+      "pass": 9,
+      "native RMS interrupted": 10,
+      "fails_gate": 53
+    },
+    "Iopen_ES2": {
+      "native RMS interrupted": 7,
+      "fails_gate": 32,
+      "fault point not energized in this state": 24,
+      "pass": 9
+    }
+  },
+  "static": {
+    "trials": 111,
+    "passes": 3,
+    "passes_after_prior_failed_gate": [
+      "I01_2ESS_0p3_J1_N0_B1_LF2_3ph",
+      "I01_2ESS_0p9_J1_N2_A1_LF2_3ph",
+      "I01_2ESS_base_J3_N2_A1_LF2_3ph"
+    ],
+    "passes_after_prior_interruption": [],
+    "status": {
+      "native RMS interrupted": 33,
+      "native RMS complete": 78
+    }
+  },
+  "staged": {
+    "trials": 3,
+    "passes": 0,
+    "passes_after_prior_failed_gate": [],
+    "passes_after_prior_interruption": [],
+    "status": {
+      "native RMS interrupted": 3
+    }
+  },
+  "refined": {
+    "trials": 37,
+    "passes": 0,
+    "passes_after_prior_failed_gate": [],
+    "passes_after_prior_interruption": [],
+    "status": {
+      "native RMS interrupted": 22,
+      "native RMS complete": 15
+    }
+  },
+  "quality_replay": {
+    "trials": 2,
+    "passes": 1,
+    "passes_after_prior_failed_gate": [],
+    "passes_after_prior_interruption": [],
+    "status": {
+      "native RMS complete": 1,
+      "native RMS interrupted": 1
+    }
+  },
+  "quality_flags_gt2pu": [
+    {
+      "case": "I01_2ESS_0p3_J1_N2_A1_FX1_3ph",
+      "sequence": "baseline",
+      "maximum_healthy_voltage_after_2s_pu": 2.23721954686861,
+      "max_tail_healthy_voltage_pu": 1.0086344567447791,
+      "extreme_voltage_gt2_pu": true
+    },
+    {
+      "case": "Iopen_ES2_0p3_J3_N2_A1_FX1_2ph",
+      "sequence": "baseline",
+      "maximum_healthy_voltage_after_2s_pu": 2.52843596691795,
+      "max_tail_healthy_voltage_pu": 2.5181341364220873,
+      "extreme_voltage_gt2_pu": true
+    },
+    {
+      "case": "I01_2ESS_0p3_J1_N0_B1_LF2_3ph",
+      "sequence": "static",
+      "maximum_healthy_voltage_after_2s_pu": 4.539071534410981,
+      "max_tail_healthy_voltage_pu": 1.7064228720772283,
+      "extreme_voltage_gt2_pu": true
+    },
+    {
+      "case": "I01_2ESS_0p3_J1_N2_A1_FX1_3ph",
+      "sequence": "quality_replay",
+      "maximum_healthy_voltage_after_2s_pu": 2.23721954686861,
+      "max_tail_healthy_voltage_pu": 1.0086344567447791,
+      "extreme_voltage_gt2_pu": true
+    }
+  ]
+}

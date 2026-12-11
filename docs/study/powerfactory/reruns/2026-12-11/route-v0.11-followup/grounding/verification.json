@@ -1,0 +1,27 @@
+{
+  "topology": "35 kV equivalent with no other effective neutral return path",
+  "line_c0_all_t4_nf_per_phase": 2576.81576,
+  "line_c0_all_t4_capacitive_a": 49.07518126598549,
+  "station_bounds_from_v011_a": [
+    24.5,
+    49.1
+  ],
+  "utility_assumption_a": [
+    0,
+    20,
+    50
+  ],
+  "network_damping_ratio": 0.03,
+  "bolted_checks": 108,
+  "sweep_rows": 2808,
+  "compensation_current_range_a_for_8pct_overcompensation": [
+    26.46,
+    107.028
+  ],
+  "resistance_study_values_ohm": {
+    "resistor_200A": 101.03629710818451,
+    "resistor_400A": 50.51814855409226,
+    "resistor_600A": 33.67876570272817,
+    "resistor_1000A": 20.207259421636902
+  }
+}

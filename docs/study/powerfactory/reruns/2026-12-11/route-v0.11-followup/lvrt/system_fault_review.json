@@ -1,0 +1,101 @@
+{
+  "scope": "native T4-M21 study faults",
+  "cases": [
+    {
+      "case": "grid_fault_A1_BUS_LOAD_10_II_0.26",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.26,
+      "min_pcs_residual_pu": 0.5507227632849278,
+      "median_pcs_fault_current_pu": 1.4999997284294686,
+      "max_post_clear_station_voltage_pu": 4.529536778174447,
+      "max_post_clear_pcs_current_pu": 1.7270715960892233,
+      "max_tail_pcs_active_pu": 5.571002160041136,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0,
+      "max_post_clear_dsl_current_request_pu": 1.5000000000000004
+    },
+    {
+      "case": "grid_fault_A1_BUS_LOAD_10_II_0.66",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.6600000000000001,
+      "min_pcs_residual_pu": 0.5506245728084029,
+      "median_pcs_fault_current_pu": 1.4999995883835577,
+      "max_post_clear_station_voltage_pu": 4.363031858445042,
+      "max_post_clear_pcs_current_pu": 1.6923179993301962,
+      "max_tail_pcs_active_pu": 5.309877262647053,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0
+    },
+    {
+      "case": "grid_fault_A1_BUS_LOAD_10_II_0.66_projection",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.6600000000000001,
+      "min_pcs_residual_pu": 0.5506252379581013,
+      "median_pcs_fault_current_pu": 1.499999619021727,
+      "max_post_clear_station_voltage_pu": 4.529469910575525,
+      "max_post_clear_pcs_current_pu": 1.7266209283150822,
+      "max_tail_pcs_active_pu": 5.630279745758738,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0,
+      "max_post_clear_dsl_current_request_pu": 1.5000000000000004
+    },
+    {
+      "case": "grid_fault_A1_BUS_LOAD_10_II_0.66_projection_current_guard",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.6600000000000001,
+      "min_pcs_residual_pu": 0.5506252379581551,
+      "median_pcs_fault_current_pu": 1.4999996190217226,
+      "max_post_clear_station_voltage_pu": 4.529215227997517,
+      "max_post_clear_pcs_current_pu": 1.7265974741378216,
+      "max_tail_pcs_active_pu": 5.632451055429437,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0,
+      "max_post_clear_dsl_current_request_pu": 1.5000000000000004
+    },
+    {
+      "case": "grid_fault_B1_BUS_LOAD_10_II_0.26",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.26,
+      "min_pcs_residual_pu": 0.5510415010613334,
+      "median_pcs_fault_current_pu": 1.4999999877572794,
+      "max_post_clear_station_voltage_pu": 4.474742570245246,
+      "max_post_clear_pcs_current_pu": 1.7033455663746149,
+      "max_tail_pcs_active_pu": 5.903160243647454,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0,
+      "max_post_clear_dsl_current_request_pu": 1.5000000000000002
+    },
+    {
+      "case": "grid_fault_B1_BUS_LOAD_10_II_0.66",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.6600000000000001,
+      "min_pcs_residual_pu": 0.550690905074085,
+      "median_pcs_fault_current_pu": 1.4999997949247268,
+      "max_post_clear_station_voltage_pu": 4.290831753536987,
+      "max_post_clear_pcs_current_pu": 1.6898114033869045,
+      "max_tail_pcs_active_pu": 5.52451814787656,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0
+    },
+    {
+      "case": "grid_fault_B1_BUS_LOAD_10_II_0.66_projection_current_guard",
+      "native_complete": true,
+      "error": "",
+      "fault_time_s": 0.6600000000000001,
+      "min_pcs_residual_pu": 0.55069163660666,
+      "median_pcs_fault_current_pu": 1.499999768079792,
+      "max_post_clear_station_voltage_pu": 4.475017417093419,
+      "max_post_clear_pcs_current_pu": 1.7269608113920911,
+      "max_tail_pcs_active_pu": 5.8991720688080065,
+      "station_frequency_and_voltage_recovery_s": null,
+      "trip": 0,
+      "max_post_clear_dsl_current_request_pu": 1.5000000000000004
+    }
+  ]
+}

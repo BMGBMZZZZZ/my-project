@@ -1,0 +1,301 @@
+{
+  "kind": "motor_start",
+  "controller": "A1",
+  "native_commands": [
+    {
+      "command": "BlkDef.Check",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "output": [
+        "",
+        "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+        "信息 - 模块正常"
+      ]
+    },
+    {
+      "command": "ComLdf",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - TR4_T4\\GFM_BESS_A.ElmGenstat:\n     'GFM_BESS_A' : 超出有功功率最大值 (P = 3.77 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ],
+      "output": [
+        "信息 - 元件'GFM_BESS_A'是'GFM_port_BESS_A'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 潮流迭代: 3",
+        "信息 - 牛顿-拉夫逊3次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\GFM_BESS_A.ElmGenstat:\n     'GFM_BESS_A' : 超出有功功率最大值 (P = 3.77 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ]
+    },
+    {
+      "command": "ComInc",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - TR4_T4\\GFM_BESS_A.ElmGenstat:\n     'GFM_BESS_A' : 超出有功功率最大值 (P = 3.77 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ],
+      "output": [
+        "信息 - 元件'GFM_BESS_A'是'GFM_port_BESS_A'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 潮流迭代: 3",
+        "信息 - 牛顿-拉夫逊3次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\GFM_BESS_A.ElmGenstat:\n     'GFM_BESS_A' : 超出有功功率最大值 (P = 3.77 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+        "信息 - 自动编译动态模型类型…",
+        "信息 - 动态模型类型的自动编译可能需要一些时间。",
+        "信息 - 已编译以下动态模型类型： (2对象)",
+        "信息 - 动态模型类型的自动编译成功完成。",
+        "信息 - 元件'GFM_BESS_A'是'GFM_port_BESS_A'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 元件'GFM_BESS_A'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ]
+    },
+    {
+      "command": "ComSim",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "output": [
+        "事件 - (t=500:000 ms) TR4_T4\\BUS_LOAD_10_I\\MOTOR_I_single\\SW_MOTOR_I.StaSwitch:\n                    断路器动作: '关闭' - '所有相位'.",
+        "信息 - (t=500:000 ms) 元件'GFM_BESS_A'是'GFM_port_BESS_A'隔离区域内的本地参考",
+        "信息 - (t=500:000 ms) 电网分成1个孤立区域",
+        "信息 - (t=500:000 ms) 元件'GFM_BESS_A'是50.0 Hz系统的标准",
+        "信息 - (t=08:000 s) 成功执行仿真."
+      ]
+    }
+  ],
+  "integration": {
+    "step_s": 0.005,
+    "stop_s": 8.0
+  },
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_week1\\runtime\\followup\\d4_pkg2_eo0k2mil\\workdb\\",
+  "operating_point": {
+    "mode": "T4-M21",
+    "section": "S006",
+    "archived_pcs_pq_mw_mvar": {
+      "BESS_A": [
+        4.389085104230546,
+        2.3584140751227265
+      ],
+      "BESS_B": [
+        4.3890851042309365,
+        2.3584140751365186
+      ],
+      "BESS_C": [
+        4.3890851042309365,
+        2.3584140751365186
+      ],
+      "BESS_D": [
+        4.3890851042309365,
+        2.3584140751365186
+      ]
+    }
+  },
+  "capacitor_steps": {
+    "CAP_NEW_I": 0,
+    "CAP_LOAD_I": 0,
+    "CAP_NEW_II": 0,
+    "CAP_LOAD_II": 0
+  },
+  "motor_start_model": {
+    "load_torque_exponent": 2.0,
+    "unloaded_prefault_mw_model_input": 2.437999963760376
+  },
+  "gfm_readback": {
+    "BESS_A": {
+      "port": "GFM_port_BESS_A",
+      "port_u_pu": 1.0,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_A",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 3.765267152315503,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_A_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 0.9999999999962348
+    },
+    "BESS_B": {
+      "port": "GFM_port_BESS_B",
+      "port_u_pu": 1.0059744394318082,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_B",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 3.7795851230621342,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_B_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.0059744394280512
+    },
+    "BESS_C": {
+      "port": "GFM_port_BESS_C",
+      "port_u_pu": 1.0059744394318149,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_C",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 3.7795851230621333,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_C_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.0059744394280579
+    },
+    "BESS_D": {
+      "port": "GFM_port_BESS_D",
+      "port_u_pu": 1.0059744394318149,
+      "port_is_energized": 1,
+      "unit_terminal": "GFM_port_BESS_D",
+      "unit_outserv": 0,
+      "unit_is_energized": 1,
+      "unit_p_mw": 3.7795851230621333,
+      "switch_closed": 1,
+      "switch_outserv": 0,
+      "original_bus": "BUS_BESS_D_LV",
+      "original_bus_is_energized": 1,
+      "original_bus_u_pu": 1.0059744394280579
+    }
+  },
+  "parameters": {
+    "BESS_A": {
+      "vsm": 0.0,
+      "p0": 0.1494153586635171,
+      "q0": 0.0171688804829858,
+      "e0": 1.0018283152792264,
+      "th0": 0.014914820848011767,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.02,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    },
+    "BESS_B": {
+      "vsm": 0.0,
+      "p0": 0.14998353208864207,
+      "q0": 0.09358786117953766,
+      "e0": 1.0153871090537983,
+      "th0": 0.014168841297607614,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.02,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    },
+    "BESS_C": {
+      "vsm": 0.0,
+      "p0": 0.14998353208864204,
+      "q0": 0.09358786117953766,
+      "e0": 1.0153871090538047,
+      "th0": 0.014168841296648109,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.02,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    },
+    "BESS_D": {
+      "vsm": 0.0,
+      "p0": 0.14998353208864204,
+      "q0": 0.09358786117953766,
+      "e0": 1.0153871090538047,
+      "th0": 0.014168841296648109,
+      "xl": 0.1,
+      "mp": 0.04,
+      "mq": 0.05,
+      "H": 2.0,
+      "D1": 0.0,
+      "D2": 100.0,
+      "wd": 50.0,
+      "fn": 50.0,
+      "Tp": 0.02,
+      "Tq": 0.02,
+      "ImaxSS": 1.0,
+      "ImaxF": 1.5,
+      "Utrip": 0.3,
+      "Ttrip": 2.0
+    }
+  },
+  "metrics": {
+    "frequency_min_hz": 49.92419334920133,
+    "frequency_max_hz": 49.99999999998775,
+    "max_frequency_abs_deviation_hz": 0.07580665079866833,
+    "max_sampled_rocof_hz_per_s": 2.069776541971178,
+    "all_station_voltage_min_pu": 0.9172477964074361,
+    "tail_frequency_hz": [
+      49.95306236299625,
+      49.95306237017873
+    ],
+    "voltage_recovery_above_09_s": 0.0,
+    "frequency_recovery_band_05_s": 0.0,
+    "pcs_trips": {
+      "BESS_A": 0.0,
+      "BESS_B": 0.0,
+      "BESS_C": 0.0,
+      "BESS_D": 0.0
+    },
+    "pcs_last_active_mw": {
+      "BESS_A": 4.356683408482168,
+      "BESS_B": 4.370999150475043,
+      "BESS_C": 4.370999150474691,
+      "BESS_D": 4.370999150474691
+    },
+    "last_time_s": 8.0
+  },
+  "motor_start": {
+    "MOTOR_I": {
+      "start_command_s": 0.5,
+      "maximum_current_ka": 1.0941124536449398,
+      "initial_speed_pu": 0.0,
+      "tail_min_speed_pu": 0.9816881207075482,
+      "time_to_hold_090_speed_s": 0.0658333333333333
+    }
+  }
+}

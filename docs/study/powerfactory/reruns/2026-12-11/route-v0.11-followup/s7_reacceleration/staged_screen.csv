@@ -1,0 +1,4 @@
+﻿case,state,motor_share,inertia_time_s,load_torque_exponent,controller,fault,step_s,status,study_gate_pass,maximum_hold_below_042_s,maximum_joint_gate_time_s,minimum_healthy_motor_tail_speed_pu,pcs_trips,load_shed_mw,sequence,trace,engine_error
+I01_ES2_base_J1_N0_B1_FX1_2ph,I01_ES2,base,1.0,0.0,B1,FX1_2ph,0.0025,native RMS interrupted,,,,,,1.3637040853500366,staged,,"RuntimeError(""ComSim returned 1: ['错误 - (t=01:223 s) 方程组无法求解。请检查控制条件。', '错误 - (t=01:223 s) 仿真中断']"")"
+I01_ES2_base_J1_N0_B1_FX1_3ph,I01_ES2,base,1.0,0.0,B1,FX1_3ph,0.0025,native RMS interrupted,,,,,,1.3637040853500366,staged,,"RuntimeError(""ComSim returned 1: ['错误 - (t=01:575 s) 方程组无法求解。请检查控制条件。', '错误 - (t=01:575 s) 仿真中断']"")"
+I01_ES2_base_J1_N0_B1_LF2_3ph,I01_ES2,base,1.0,0.0,B1,LF2_3ph,0.0025,native RMS interrupted,,,,,,1.3637040853500366,staged,,"RuntimeError(""ComSim returned 1: ['错误 - (t=01:420 s) 方程组无法求解。请检查控制条件。', '错误 - (t=01:420 s) 仿真中断']"")"

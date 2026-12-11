@@ -1,0 +1,487 @@
+{
+  "workspace": "D:\\工作\\2025年\\技术项目\\PF\\outputs\\tr4_week1\\runtime\\d7_97ey74qp",
+  "planned": 12,
+  "accepted": 12,
+  "cases": [
+    {
+      "case": "S7_D7_base_J1_N0",
+      "requested_share": "base",
+      "motor_shaft_kw": 2500.0,
+      "nominal_electrical_share": 0.6682757563248591,
+      "shaft_inertia_time_s": 1.0,
+      "torque_speed_exponent": 0.0,
+      "J_kgm2": 103.38896179199219,
+      "equivalent_static_load_mw": 1.3637040853500366,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962469707346426,
+      "feeder2_initial_pu": 0.9962469707307593,
+      "motor1_initial_speed_pu": 0.9838909395394734,
+      "motor2_initial_speed_pu": 0.9838909395393433,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 6.599301105580935e-10,
+      "max_speed_span_pu": 3.413948013175627e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_base_J1_N2",
+      "requested_share": "base",
+      "motor_shaft_kw": 2500.0,
+      "nominal_electrical_share": 0.6682757563248591,
+      "shaft_inertia_time_s": 1.0,
+      "torque_speed_exponent": 2.0,
+      "J_kgm2": 103.38896179199219,
+      "equivalent_static_load_mw": 1.3637040853500366,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962469707346426,
+      "feeder2_initial_pu": 0.9962469707307593,
+      "motor1_initial_speed_pu": 0.9838909395394734,
+      "motor2_initial_speed_pu": 0.9838909395393433,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 6.599337742940747e-10,
+      "max_speed_span_pu": 3.308515683642099e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_base_J3_N0",
+      "requested_share": "base",
+      "motor_shaft_kw": 2500.0,
+      "nominal_electrical_share": 0.6682757563248591,
+      "shaft_inertia_time_s": 3.0,
+      "torque_speed_exponent": 0.0,
+      "J_kgm2": 310.1669006347656,
+      "equivalent_static_load_mw": 1.3637040853500366,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962469707346426,
+      "feeder2_initial_pu": 0.9962469707307593,
+      "motor1_initial_speed_pu": 0.9838909395394734,
+      "motor2_initial_speed_pu": 0.9838909395393433,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 6.604338187443659e-10,
+      "max_speed_span_pu": 1.6942114378082351e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_base_J3_N2",
+      "requested_share": "base",
+      "motor_shaft_kw": 2500.0,
+      "nominal_electrical_share": 0.6682757563248591,
+      "shaft_inertia_time_s": 3.0,
+      "torque_speed_exponent": 2.0,
+      "J_kgm2": 310.1669006347656,
+      "equivalent_static_load_mw": 1.3637040853500366,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962469707346426,
+      "feeder2_initial_pu": 0.9962469707307593,
+      "motor1_initial_speed_pu": 0.9838909395394734,
+      "motor2_initial_speed_pu": 0.9838909395393433,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 6.604342628335758e-10,
+      "max_speed_span_pu": 1.659090642647243e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p3_J1_N0",
+      "requested_share": "0.3",
+      "motor_shaft_kw": 1122.2911992566935,
+      "nominal_electrical_share": 0.3,
+      "shaft_inertia_time_s": 1.0,
+      "torque_speed_exponent": 0.0,
+      "J_kgm2": 46.41300964355469,
+      "equivalent_static_load_mw": 2.8776698112487793,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9961582499800645,
+      "feeder2_initial_pu": 0.9961582499760351,
+      "motor1_initial_speed_pu": 0.9838879671464515,
+      "motor2_initial_speed_pu": 0.9838879671463164,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 1.8397835477301783e-09,
+      "max_speed_span_pu": 5.228832922199445e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p3_J1_N2",
+      "requested_share": "0.3",
+      "motor_shaft_kw": 1122.2911992566935,
+      "nominal_electrical_share": 0.3,
+      "shaft_inertia_time_s": 1.0,
+      "torque_speed_exponent": 2.0,
+      "J_kgm2": 46.41300964355469,
+      "equivalent_static_load_mw": 2.8776698112487793,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9961582499800645,
+      "feeder2_initial_pu": 0.9961582499760351,
+      "motor1_initial_speed_pu": 0.9838879671464515,
+      "motor2_initial_speed_pu": 0.9838879671463164,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 1.8397862122654374e-09,
+      "max_speed_span_pu": 5.068356845328026e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p3_J3_N0",
+      "requested_share": "0.3",
+      "motor_shaft_kw": 1122.2911992566935,
+      "nominal_electrical_share": 0.3,
+      "shaft_inertia_time_s": 3.0,
+      "torque_speed_exponent": 0.0,
+      "J_kgm2": 139.23902893066406,
+      "equivalent_static_load_mw": 2.8776698112487793,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9961582499800645,
+      "feeder2_initial_pu": 0.9961582499760351,
+      "motor1_initial_speed_pu": 0.9838879671464515,
+      "motor2_initial_speed_pu": 0.9838879671463164,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 1.8401361545627992e-09,
+      "max_speed_span_pu": 2.663843590156034e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p3_J3_N2",
+      "requested_share": "0.3",
+      "motor_shaft_kw": 1122.2911992566935,
+      "nominal_electrical_share": 0.3,
+      "shaft_inertia_time_s": 3.0,
+      "torque_speed_exponent": 2.0,
+      "J_kgm2": 139.23902893066406,
+      "equivalent_static_load_mw": 2.8776698112487793,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9961582499800645,
+      "feeder2_initial_pu": 0.9961582499760351,
+      "motor1_initial_speed_pu": 0.9838879671464515,
+      "motor2_initial_speed_pu": 0.9838879671463164,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 1.8401363766074041e-09,
+      "max_speed_span_pu": 2.6044044698636526e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p9_J1_N0",
+      "requested_share": "0.9",
+      "motor_shaft_kw": 3366.873597770081,
+      "nominal_electrical_share": 0.9000000000000001,
+      "shaft_inertia_time_s": 1.0,
+      "torque_speed_exponent": 0.0,
+      "J_kgm2": 139.23902893066406,
+      "equivalent_static_load_mw": 0.41109567880630493,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962998434775489,
+      "feeder2_initial_pu": 0.9962998434737563,
+      "motor1_initial_speed_pu": 0.9838927139156247,
+      "motor2_initial_speed_pu": 0.9838927139154975,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 4.071333270516675e-10,
+      "max_speed_span_pu": 2.8963764719946994e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p9_J1_N2",
+      "requested_share": "0.9",
+      "motor_shaft_kw": 3366.873597770081,
+      "nominal_electrical_share": 0.9000000000000001,
+      "shaft_inertia_time_s": 1.0,
+      "torque_speed_exponent": 2.0,
+      "J_kgm2": 139.23902893066406,
+      "equivalent_static_load_mw": 0.41109567880630493,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962998434775489,
+      "feeder2_initial_pu": 0.9962998434737563,
+      "motor1_initial_speed_pu": 0.9838927139156247,
+      "motor2_initial_speed_pu": 0.9838927139154975,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 4.0713754589916107e-10,
+      "max_speed_span_pu": 2.8068158908212126e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p9_J3_N0",
+      "requested_share": "0.9",
+      "motor_shaft_kw": 3366.873597770081,
+      "nominal_electrical_share": 0.9000000000000001,
+      "shaft_inertia_time_s": 3.0,
+      "torque_speed_exponent": 0.0,
+      "J_kgm2": 417.7170715332031,
+      "equivalent_static_load_mw": 0.41109567880630493,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962998434775489,
+      "feeder2_initial_pu": 0.9962998434737563,
+      "motor1_initial_speed_pu": 0.9838927139156247,
+      "motor2_initial_speed_pu": 0.9838927139154975,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 4.076986526158066e-10,
+      "max_speed_span_pu": 1.4286671845553656e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "case": "S7_D7_0p9_J3_N2",
+      "requested_share": "0.9",
+      "motor_shaft_kw": 3366.873597770081,
+      "nominal_electrical_share": 0.9000000000000001,
+      "shaft_inertia_time_s": 3.0,
+      "torque_speed_exponent": 2.0,
+      "J_kgm2": 417.7170715332031,
+      "equivalent_static_load_mw": 0.41109567880630493,
+      "reference": "ES2 terminal voltage reference (ElmXnet); ES1 scheduled",
+      "feeder_dispatch_mw": 4.110956773834042,
+      "feeder1_initial_pu": 0.9962998434775489,
+      "feeder2_initial_pu": 0.9962998434737563,
+      "motor1_initial_speed_pu": 0.9838927139156247,
+      "motor2_initial_speed_pu": 0.9838927139154975,
+      "last_time_s": 1.0,
+      "max_voltage_span_pu": 4.0769909670501647e-10,
+      "max_speed_span_pu": 1.398923199502633e-10,
+      "accepted": true,
+      "commands": [
+        {
+          "command": "ComLdf",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComInc",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        },
+        {
+          "command": "ComSim",
+          "rc": 0,
+          "errors": [],
+          "warnings": []
+        }
+      ]
+    }
+  ]
+}
