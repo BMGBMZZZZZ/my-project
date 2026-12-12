@@ -1,0 +1,9 @@
+﻿含义,数值,单位,来源文件,源行,说明
+重要馈线动作门槛,330,A,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json,3,LOAD_I_IMPORTANT.zones.1
+重要馈线整定延时,0.3,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/module_cards.md,15,分区定时限
+重要馈线区内三相保护出口,0.31000001169741154,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,2,以故障发生为零
+重要馈线区内三相断路器分位,0.37000001035630703,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,2,同次跟踪。并网工况无告警。
+一般馈线动作门槛,770,A,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json,40,LOAD_I_GENERAL.zones.1
+一般馈线整定延时,0.3,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/module_cards.md,15,分区定时限
+一般馈线区内三相保护出口,0.31000001169741154,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,21,以故障发生为零
+一般馈线区内三相断路器分位,0.37000001035630703,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,21,同次跟踪。并网工况无告警。

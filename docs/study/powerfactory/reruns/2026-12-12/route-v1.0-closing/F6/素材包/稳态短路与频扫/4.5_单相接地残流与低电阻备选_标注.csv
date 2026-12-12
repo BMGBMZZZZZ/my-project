@@ -1,0 +1,5 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+消弧线圈过补偿8%／残流范围下端,,2.093040255066334,A,12个并网边界点。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/grounding/option_ranges.csv,4
+消弧线圈过补偿8%／残流范围上端,,8.46435200203192,A,12个并网边界点。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/grounding/option_ranges.csv,4
+低电阻400 A档／残流范围下端,,401.0259927310765,A,12个并网边界点。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/grounding/option_ranges.csv,8
+低电阻400 A档／残流范围上端,,416.24977877382116,A,12个并网边界点。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/grounding/option_ranges.csv,8

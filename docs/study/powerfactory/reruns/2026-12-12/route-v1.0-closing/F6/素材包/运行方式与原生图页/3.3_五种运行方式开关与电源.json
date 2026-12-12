@@ -1,0 +1,172 @@
+{
+  "素材编号": "B2",
+  "节号": "3.3",
+  "图面标题": "五种运行方式的开关、接地点和代表断面电源",
+  "源PFD指纹": [
+    {
+      "工程": "TR4_T4",
+      "文件": "TR4_T4_PF2024_IEC018.pfd",
+      "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    }
+  ],
+  "工程": "TR4_T4",
+  "算例": "TR4_T4_base",
+  "运行方式": [
+    "矿区侧并网",
+    "新能源侧并网",
+    "四台储能孤岛",
+    "矿区侧转供",
+    "新能源侧转供"
+  ],
+  "时刻": "并网及转供代表断面取首年第354小时，孤岛代表断面取首年第6474小时。",
+  "故障位置和类型": "转供核对取Ⅰ号主变退出；其余为正常接线。",
+  "内部编号": [
+    "T4-M19",
+    "T4-M20",
+    "T4-M21",
+    "T4-M22",
+    "T4-M23"
+  ],
+  "生成时间": "2026-12-12T20:36:51+08:00",
+  "数据源文件及行号": [
+    {
+      "内部方式": "T4-M19",
+      "方式": "矿区侧并网",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 2,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_MINE",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。"
+    },
+    {
+      "内部方式": "T4-M20",
+      "方式": "新能源侧并网",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 4,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_NEW",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。"
+    },
+    {
+      "内部方式": "T4-M21",
+      "方式": "四台储能孤岛",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 3,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 7,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S006",
+      "参考源": "BESS_A",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。"
+    },
+    {
+      "内部方式": "T4-M22",
+      "方式": "矿区侧转供",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 5,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_MINE",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。"
+    },
+    {
+      "内部方式": "T4-M23",
+      "方式": "新能源侧转供",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 6,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_NEW",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。"
+    }
+  ],
+  "前置事故源": {
+    "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/t4/44行前置事故比对.csv",
+    "行号": [
+      2,
+      45
+    ],
+    "SHA256": "940bb84fdacb380bc35e1186512fe8ffe43751ef871ebf4e62da90ef55bf5268"
+  },
+  "与归档值核对结果": "五行逐个核对接入点、三母联、接地变、四路储能出力和断面；一致。并网光伏和柴油机列示归档有功零出力，柴油机投退随调度。表中两站母联只示基位，转供另叠加主变隔离。"
+}

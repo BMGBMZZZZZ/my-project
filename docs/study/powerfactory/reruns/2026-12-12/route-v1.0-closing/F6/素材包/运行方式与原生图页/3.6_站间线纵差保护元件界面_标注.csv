@@ -1,0 +1,6 @@
+﻿含义,读数,数据源文件,源行号
+最小起动定值（二次额定电流倍数）,0.125 p.u.,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/继保工程/W2_4台_空库回导.json,95、105、121
+一次等效起动电流,150 A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/继保工程/W2_4台_空库回导.json,121
+第一制动斜率,20 %,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/继保工程/W2_4台_空库回导.json,128
+第二制动斜率,20 %,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/继保工程/W2_4台_空库回导.json,129
+元件时限,0.03 s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/继保工程/W2_4台_空库回导.json,122

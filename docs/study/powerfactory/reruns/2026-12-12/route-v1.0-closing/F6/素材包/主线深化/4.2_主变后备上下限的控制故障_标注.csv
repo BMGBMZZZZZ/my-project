@@ -1,0 +1,9 @@
+﻿系列名,横轴值,含义,数值,单位,数据源文件,行号,字段
+上级电流配合下限,重要馈线三相短路,单台储能时控制主变后备的四个馈线末端故障,547.5899535048778,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,2,upstream_coord_floor_a
+上级电流配合下限,重要馈线两相短路,单台储能时控制主变后备的四个馈线末端故障,554.4486715769796,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,3,upstream_coord_floor_a
+上级电流配合下限,一般馈线三相短路,单台储能时控制主变后备的四个馈线末端故障,2217.2339436770567,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,4,upstream_coord_floor_a
+上级电流配合下限,一般馈线两相短路,单台储能时控制主变后备的四个馈线末端故障,2120.041145802517,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,5,upstream_coord_floor_a
+近后备灵敏上限,重要馈线三相短路,单台储能时控制主变后备的四个馈线末端故障,1621.3470787237165,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,2,upstream_near_ceiling_a
+近后备灵敏上限,重要馈线两相短路,单台储能时控制主变后备的四个馈线末端故障,1345.394945450158,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,3,upstream_near_ceiling_a
+近后备灵敏上限,一般馈线三相短路,单台储能时控制主变后备的四个馈线末端故障,1621.34781312082,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,4,upstream_near_ceiling_a
+近后备灵敏上限,一般馈线两相短路,单台储能时控制主变后备的四个馈线末端故障,1345.4054250162162,A,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv,5,upstream_near_ceiling_a

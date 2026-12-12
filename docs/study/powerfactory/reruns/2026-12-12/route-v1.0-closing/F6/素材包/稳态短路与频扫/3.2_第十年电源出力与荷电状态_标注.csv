@@ -1,0 +1,7 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+光伏年度最大出力,1500,104.0,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check_plan.csv,10262
+风电年度最大出力,0,0,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check_plan.csv,8762
+柴油机年度最大出力,0,0,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check_plan.csv,8762
+储能年度最大出力,210,23.49,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,8972
+电网进口年度最大出力,354,21.309,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,9116
+最低期末荷电状态,5888,0.2999999891,p.u.,基准为相应能量模型的满荷电状态。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,14649

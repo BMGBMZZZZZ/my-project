@@ -1,0 +1,4 @@
+﻿系列名,横轴值,含义,数值,单位,数据源文件,行号,字段
+设备端子无告警样本极值,支路开断电流双向取大,断路器端子的开断、峰值及热等效电流,21.41354071903347,kA,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/06_断路器包络.csv,3,最大值
+设备端子无告警样本极值,峰值电流,断路器端子的开断、峰值及热等效电流,52.861183641899935,kA,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/06_断路器包络.csv,4,最大值
+设备端子无告警样本极值,热等效电流双向取大,断路器端子的开断、峰值及热等效电流,24.624380828301653,kA,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/06_断路器包络.csv,6,最大值

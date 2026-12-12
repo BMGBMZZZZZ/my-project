@@ -1,0 +1,11 @@
+﻿系列名,含义,数值,单位,数据源文件,源行号
+新能源站 35 kV Ⅰ段,运行电压,0.9999999999999994,p.u.,docs/study/results/pf_exports/T4/pkg2_bus.csv,29178
+新能源站 35 kV Ⅱ段,运行电压,0.9999999999999994,p.u.,docs/study/results/pf_exports/T4/pkg2_bus.csv,29179
+矿区站 35 kV Ⅰ段,运行电压,0.9992244988762667,p.u.,docs/study/results/pf_exports/T4/pkg2_bus.csv,29182
+矿区站 35 kV Ⅱ段,运行电压,0.9992244988762667,p.u.,docs/study/results/pf_exports/T4/pkg2_bus.csv,29183
+矿区站 10 kV Ⅰ段,运行电压,1.0093267273689879,p.u.,docs/study/results/pf_exports/T4/pkg2_bus.csv,29180
+矿区站 10 kV Ⅱ段,运行电压,1.0093267273689879,p.u.,docs/study/results/pf_exports/T4/pkg2_bus.csv,29181
+站间Ⅰ回,负载率,23.85125412764091,%,docs/study/results/pf_exports/T4/pkg2_branch.csv,24310
+站间Ⅱ回,负载率,23.85125412764091,%,docs/study/results/pf_exports/T4/pkg2_branch.csv,24311
+Ⅰ号主变,负载率,40.4853515662888,%,docs/study/results/pf_exports/T4/pkg2_branch.csv,24312
+Ⅱ号主变,负载率,40.4853515662888,%,docs/study/results/pf_exports/T4/pkg2_branch.csv,24313

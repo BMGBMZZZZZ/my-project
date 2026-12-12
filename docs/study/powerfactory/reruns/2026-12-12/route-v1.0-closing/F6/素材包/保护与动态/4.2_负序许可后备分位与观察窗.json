@@ -1,0 +1,92 @@
+{
+  "素材编号": "D6b",
+  "节号": "4.2",
+  "图面标题": "负序许可复验的后备分位与观察窗",
+  "源PFD指纹": [
+    {
+      "文件": "outputs/tr4_closing_20261212/继保工程/W1_7号负序许可.pfd",
+      "SHA256": "3d9cd67a60bdabbd1090dadeba26c4879255744cd59f05a213ad7ade4a95e2a0"
+    }
+  ],
+  "工程": "7号单限流源",
+  "算例": "归档两相及两相接地负序许可复验",
+  "运行方式": "孤岛，仅一台储能，母联合位",
+  "时刻": "以各次故障投入为零",
+  "故障位置和类型": "负荷站Ⅱ段负荷馈线故障，馈线主保护退出",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      "源行": "逐点见数据行索引",
+      "SHA256": "833b72d8b32a3239859ad6e3bf03483fc62a94160385451e6506bf8863d69361"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/README.md",
+      "源行": "3–19",
+      "SHA256": "e67c3e1859f5fa5c789ebf521a28f09a442279b4b367227df3c6550046bdb0cc"
+    }
+  ],
+  "数据行索引": [
+    [
+      2,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      4,
+      "电阻_Ω；实际分位_s"
+    ],
+    [
+      3,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      5,
+      "电阻_Ω；实际分位_s"
+    ],
+    [
+      4,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      6,
+      "电阻_Ω；观察窗_s"
+    ],
+    [
+      5,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      7,
+      "电阻_Ω；实际分位_s"
+    ],
+    [
+      6,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      11,
+      "电阻_Ω；实际分位_s"
+    ],
+    [
+      7,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      12,
+      "电阻_Ω；实际分位_s"
+    ],
+    [
+      8,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      13,
+      "电阻_Ω；观察窗_s"
+    ],
+    [
+      9,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      14,
+      "电阻_Ω；观察窗_s"
+    ],
+    [
+      10,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv",
+      15,
+      "电阻_Ω；实际分位_s"
+    ]
+  ],
+  "内部编号": [
+    "W1",
+    "S7_F2_LL_BACKUP",
+    "S7_F2_LLG_BACKUP"
+  ],
+  "图注": "负序电压许可及最小线电压许可复验。实心点是实际分位；空心点是已观察至的末时刻，同工况没有分位时间。红色实心点实测分位超过2 s。",
+  "生成时间": "2026-12-12T20:49:10+08:00",
+  "与归档值核对结果": "逐个记录来自所引归档字段或原文显示精度。定值曲线以归档判据作图；同一图内的展示单位换算见数据行索引。"
+}

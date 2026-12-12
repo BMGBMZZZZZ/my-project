@@ -1,0 +1,13 @@
+﻿运行条件,事件,时刻,单位,说明,来源,行号
+四台储能，重要馈线,故障起始,0,s,原表出口和分位相对故障投入；以事件为零。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,2
+四台储能，一般馈线,故障起始,0,s,原表出口和分位相对故障投入；以事件为零。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,4
+单台储能，重要馈线,故障起始,0,s,原表出口和分位相对故障投入；以事件为零。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,6
+单台储能，一般馈线,故障起始,0,s,原表出口和分位相对故障投入；以事件为零。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,8
+四台储能，重要馈线,保护出口,0.210,s,本馈线出口_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,2
+四台储能，重要馈线,断路器分位,0.270,s,本馈线实际分位_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,2
+四台储能，一般馈线,保护出口,0.210,s,本馈线出口_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,4
+四台储能，一般馈线,断路器分位,0.270,s,本馈线实际分位_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,4
+单台储能，重要馈线,保护出口,0.210,s,本馈线出口_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,6
+单台储能，重要馈线,断路器分位,0.270,s,本馈线实际分位_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,6
+单台储能，一般馈线,保护出口,0.220,s,本馈线出口_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,8
+单台储能，一般馈线,断路器分位,0.280,s,本馈线实际分位_s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/原生逐点.csv,8

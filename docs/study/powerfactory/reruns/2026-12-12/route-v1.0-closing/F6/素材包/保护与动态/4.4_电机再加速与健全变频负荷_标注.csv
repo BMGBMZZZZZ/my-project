@@ -1,0 +1,15 @@
+﻿含义,数值,单位,来源文件,源行,说明
+0.5 MW故障起始,0,s,outputs/tr4_v03_20261211/e4_s7_reaccel/base/I01_ES2_B1_FX1_3ph_P05_J1_N2.json,109,原绝对时刻0.500 s
+0.5 MW保护出口,,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/README.md,22,归档为预设开关事件；无独立保护出口
+0.5 MW支路断路器分位,0.26,s,outputs/tr4_v03_20261211/e4_s7_reaccel/base/I01_ES2_B1_FX1_3ph_P05_J1_N2.json,125,原绝对时刻0.760 s
+0.5 MW尾段最低转速,0.9864631,p.u.,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/native_cases.csv,134,两段电机尾段的归档统计；转速以同步转速为基准
+0.5 MW健全变频负荷恢复至全量的原时刻,2.965,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/native_cases.csv,134,原始仿真绝对时标，故障发生于0.500 s
+0.5 MW两小时连续性,未通过,,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/native_cases.csv,134,健全变频负荷发生中断
+1.0 MW故障起始,0,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/base/I01_ES2_B1_FX1_3ph_P10_J1_N2.json,109,原绝对时刻0.500 s
+1.0 MW保护出口,,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/README.md,22,归档为预设开关事件；无独立保护出口
+1.0 MW支路断路器分位,0.26,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/base/I01_ES2_B1_FX1_3ph_P10_J1_N2.json,125,原绝对时刻0.760 s
+1.0 MW尾段最低转速,0.9857259,p.u.,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/native_cases.csv,138,两段电机尾段的归档统计；转速以同步转速为基准
+1.0 MW健全变频负荷恢复至全量的原时刻,3.05,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/native_cases.csv,138,原始仿真绝对时标，故障发生于0.500 s
+1.0 MW两小时连续性,未通过,,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/native_cases.csv,138,健全变频负荷发生中断
+0.5 MW 电机转速谷值,0.7770920791904756,p.u.,outputs/tr4_v03_20261211/e4_s7_reaccel/base/traces/I01_ES2_B1_FX1_3ph_P05_J1_N2.csv.gz,159,扰动后时刻 0.266833333 s
+1 MW 电机转速谷值,0.7763501578639717,p.u.,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/base/traces/I01_ES2_B1_FX1_3ph_P10_J1_N2.csv.gz,160,扰动后时刻 0.266833333 s

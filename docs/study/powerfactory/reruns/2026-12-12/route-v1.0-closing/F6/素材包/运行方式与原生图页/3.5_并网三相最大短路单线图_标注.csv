@@ -1,0 +1,13 @@
+﻿系列名,含义,数值,单位,数据源文件,源行号
+新能源站 35 kV Ⅰ段,初始对称短路电流,21.20344240529019,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,10
+新能源站 35 kV Ⅰ段,峰值短路电流,46.97133793030213,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,10
+新能源站 35 kV Ⅱ段,初始对称短路电流,21.203442405290186,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,11
+新能源站 35 kV Ⅱ段,峰值短路电流,46.97133793030212,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,11
+矿区站 35 kV Ⅰ段,初始对称短路电流,21.96887664161178,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,8
+矿区站 35 kV Ⅰ段,峰值短路电流,49.483277720611156,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,8
+矿区站 35 kV Ⅱ段,初始对称短路电流,21.96887663980048,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,9
+矿区站 35 kV Ⅱ段,峰值短路电流,49.483277666459585,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,9
+矿区站 10 kV Ⅰ段,初始对称短路电流,21.054521978015284,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,6
+矿区站 10 kV Ⅰ段,峰值短路电流,49.85828415607062,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,6
+矿区站 10 kV Ⅱ段,初始对称短路电流,21.05452197795037,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,7
+矿区站 10 kV Ⅱ段,峰值短路电流,49.858284142258945,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv,7

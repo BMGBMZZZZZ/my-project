@@ -1,0 +1,11 @@
+﻿系列名,项目,相对扰动时刻_s,数值,单位,含义,源文件,行号,源字段
+下垂系数 2.5%,公共连接点断路器分位,0,0.5,s,原仿真绝对时标，本图以该事件为零。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,4,native_pcc_opening_s
+下垂系数 2.5%,故障起始,,,,工况为非计划解列。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,4,
+下垂系数 2.5%,保护出口,,,,来自开关事件，归档未给独立继电保护出口。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,4,
+下垂系数 2.5%,图示储能最低频率,2.9679166666666035,49.76234310190743,Hz,图示两条曲线均取同一储能装置。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/mp0p025_step0p0025/unplanned_B1.csv,1390,BESS_A_frequency_hz
+下垂系数 2.5%,全电源最大频偏,3.1179166666666003,0.2376568998161659,Hz,额定频率 50 Hz；控制通道 BESS_D；支持波形 docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/mp0p025_step0p0025/unplanned_B1.csv 第 1450 行。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,4,maximum_absolute_deviation_hz
+下垂系数 4%,公共连接点断路器分位,0,0.5,s,原仿真绝对时标，本图以该事件为零。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,8,native_pcc_opening_s
+下垂系数 4%,故障起始,,,,工况为非计划解列。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,8,
+下垂系数 4%,保护出口,,,,来自开关事件，归档未给独立继电保护出口。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,8,
+下垂系数 4%,图示储能最低频率,2.5104166666666132,49.64909110505603,Hz,图示两条曲线均取同一储能装置。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/mp0p04_step0p0025/unplanned_B1.csv,1207,BESS_A_frequency_hz
+下垂系数 4%,全电源最大频偏,2.5104166666666132,0.35090889494397004,Hz,额定频率 50 Hz；控制通道 BESS_A；支持波形 docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/mp0p04_step0p0025/unplanned_B1.csv 第 1207 行。,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/unplanned_frequency_comparison.csv,8,maximum_absolute_deviation_hz

@@ -1,0 +1,7 @@
+﻿含义,数值,单位,来源文件,源行,说明
+扰动开始、低压进线分位,0,s,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/rms_20261210_180401_826203/exports/run.json,300,原绝对时刻0.200 s
+母联断路器合位,0.5,s,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/rms_20261210_180401_826203/exports/run.json,305,原绝对时刻0.700 s
+保护出口,,s,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/README.md,42,预设开关事件，归档无独立继电器动作时标
+失电段电压谷值,0.003527983796701681,p.u.,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/rms_20261210_180401_826203/exports/traces.csv,143,扰动后时刻 0.5 s
+电机转速谷值,0.37258973992624006,p.u.,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/rms_20261210_180401_826203/exports/traces.csv,146,扰动后时刻 0.510833333 s
+母联电流峰值,1.5630337976171331,kA,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/rms_20261210_180401_826203/exports/traces.csv,149,扰动后时刻 0.525833333 s

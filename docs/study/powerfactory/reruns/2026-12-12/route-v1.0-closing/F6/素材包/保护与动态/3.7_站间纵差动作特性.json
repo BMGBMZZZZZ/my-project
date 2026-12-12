@@ -1,0 +1,644 @@
+{
+  "素材编号": "D2",
+  "节号": "3.7",
+  "图面标题": "站间线纵差区内外动作特性",
+  "源PFD指纹": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/T4_Module_Relays.pfd",
+      "SHA256": "afe1902dc25ea8dbf12f25e6074f8528e86d2360f57273781c0d8b82f67b8b55"
+    }
+  ],
+  "工程": "双站双回微电网",
+  "算例": "IEC 最大及最小短路断面",
+  "运行方式": "矿区侧并网，两回进线",
+  "时刻": "静态相量",
+  "故障位置和类型": "35 kV 站间Ⅰ回，区内、区外相间故障",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      "源行": "逐点见数据行索引",
+      "SHA256": "5a764b43b63aab81dc4fd01760c3bc8def565516768609897da11eb4c2f3170f"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_windows.csv",
+      "源行": 2,
+      "SHA256": "c76c73554170c8bc146f50f09bdeaca0085a632b1e2274ee6ad593f2666329c5"
+    }
+  ],
+  "数据行索引": [
+    [
+      2,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      2,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      3,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      3,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      4,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      3,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      5,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      3,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      6,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      4,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      7,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      4,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      8,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      4,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      9,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      6,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      10,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      7,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      11,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      7,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      12,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      7,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      13,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      8,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      14,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      8,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      15,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      8,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      16,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      10,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      17,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      11,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      18,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      11,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      19,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      11,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      20,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      12,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      21,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      12,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      22,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      12,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      23,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      14,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      24,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      15,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      25,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      15,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      26,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      15,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      27,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      16,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      28,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      16,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      29,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      16,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      30,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      18,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      31,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      19,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      32,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      19,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      33,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      19,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      34,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      20,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      35,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      20,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      36,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      20,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      37,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      22,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      38,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      23,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      39,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      23,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      40,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      23,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      41,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      24,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      42,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      24,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      43,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      24,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      44,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      26,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      45,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      27,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      46,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      27,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      47,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      27,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      48,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      28,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      49,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      28,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      50,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      28,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      51,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      30,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      52,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      31,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      53,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      31,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      54,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      31,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      55,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      32,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      56,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      32,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      57,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      32,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      58,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      34,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      59,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      35,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      60,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      35,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      61,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      35,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      62,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      36,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      63,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      36,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      64,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      36,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      65,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      38,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      66,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      39,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      67,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      39,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      68,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      39,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      69,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      40,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      70,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      40,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      71,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      40,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      72,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      42,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      73,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      43,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      74,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      43,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      75,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      43,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      76,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      44,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      77,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      44,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      78,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      44,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      79,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      46,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      80,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      47,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      81,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      47,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      82,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      47,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      83,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      48,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      84,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      48,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      85,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      48,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      86,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      50,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      87,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      51,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      88,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      51,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      89,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      51,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      90,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      52,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      91,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      52,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      92,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      52,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      93,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      54,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      94,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      55,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      95,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      55,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      96,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      55,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      97,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      56,
+      "A_restraint_half_sum_a / A_ideal_diff_a"
+    ],
+    [
+      98,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      56,
+      "B_restraint_half_sum_a / B_ideal_diff_a"
+    ],
+    [
+      99,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_points.csv",
+      56,
+      "C_restraint_half_sum_a / C_ideal_diff_a"
+    ],
+    [
+      100,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_windows.csv",
+      2,
+      "max(study_pickup_a, study_restraint_slope × 制动电流)；端点为显示几何"
+    ],
+    [
+      101,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_windows.csv",
+      2,
+      "max(study_pickup_a, study_restraint_slope × 制动电流)；端点为显示几何"
+    ],
+    [
+      102,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_station_diff_windows.csv",
+      2,
+      "max(study_pickup_a, study_restraint_slope × 制动电流)；端点为显示几何"
+    ]
+  ],
+  "内部编号": [
+    "M19",
+    "S003",
+    "87L"
+  ],
+  "图注": "分相半和为制动电流，全差为差流。相间故障，实际多相动作取任一相越过门槛。",
+  "生成时间": "2026-12-12T20:37:31+08:00",
+  "与归档值核对结果": "逐个记录来自所引归档字段或原文显示精度。定值曲线以归档判据作图；同一图内的展示单位换算见数据行索引。"
+}

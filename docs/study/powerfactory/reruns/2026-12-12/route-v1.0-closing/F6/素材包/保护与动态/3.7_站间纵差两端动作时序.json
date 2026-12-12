@@ -1,0 +1,58 @@
+{
+  "素材编号": "D2",
+  "节号": "3.7",
+  "图面标题": "站间线纵差两端动作时序",
+  "源PFD指纹": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/T4_Module_Relays.pfd",
+      "SHA256": "afe1902dc25ea8dbf12f25e6074f8528e86d2360f57273781c0d8b82f67b8b55"
+    }
+  ],
+  "工程": "双站双回微电网",
+  "算例": "两端纵差投入，正常出口",
+  "运行方式": "矿区侧并网，两回进线",
+  "时刻": "以故障发生为零",
+  "故障位置和类型": "站间线Ⅰ回中点三相短路",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv",
+      "源行": "逐点见数据行索引",
+      "SHA256": "04dc3a9521fe766d1770fe0170acdd3b26622e15dcd16204d6ee7f1387024b25"
+    }
+  ],
+  "数据行索引": [
+    [
+      2,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv",
+      58,
+      "native_relay_s"
+    ],
+    [
+      3,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv",
+      58,
+      "trace_switch_confirmed_s"
+    ],
+    [
+      4,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv",
+      59,
+      "native_relay_s"
+    ],
+    [
+      5,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv",
+      59,
+      "trace_switch_confirmed_s"
+    ]
+  ],
+  "内部编号": [
+    "M19",
+    "S003",
+    "0.50",
+    "87L"
+  ],
+  "图注": "分相半和为制动电流，全差为差流。相间故障，实际多相动作取任一相越过门槛。",
+  "生成时间": "2026-12-12T20:37:31+08:00",
+  "与归档值核对结果": "逐个记录来自所引归档字段或原文显示精度。定值曲线以归档判据作图；同一图内的展示单位换算见数据行索引。"
+}
