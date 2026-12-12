@@ -1,0 +1,167 @@
+{
+  "素材编号": "C6",
+  "节号": "3.5",
+  "图面标题": "同一馈线末端短路的两种算法与手算边界",
+  "工程": "T4 双站微电网",
+  "算例": "四台储能和15 MW光伏同点对照",
+  "运行方式": "孤岛，储能限流为额定电流的1.5倍",
+  "时刻": "首年第6467小时",
+  "故障位置和类型": "Ⅰ段一般馈线末端金属性三相短路",
+  "源PFD指纹": {
+    "文件": "TR4_T4_PF2024_IEC018.pfd",
+    "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    "关联源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/s6/rerun_faults.py 第17行指向同一原生复核底模；相域数据另由冻结表追溯。"
+  },
+  "内部编号": [
+    "C6"
+  ],
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv",
+      "物理行号": 2,
+      "字段与换算": "pf_fault_ka、abc_fault_ka、pf_3ph_head_u_pu、k4_3ph_head_u_pu",
+      "SHA256": "94a89ef110cfdb29b03a142adf5ed75a35f65c7356f729c8a3a21c20c12283e9"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/README.md",
+      "物理行号": [
+        9,
+        17
+      ],
+      "字段与换算": "",
+      "SHA256": "21caa219e0d779420a5f5f6b48414675f90637e3bf3cc66735c4d736b525ec50"
+    },
+    {
+      "文件": "docs/study/results/pf_handover/T4/build/static_generator.csv",
+      "物理行号": [
+        2,
+        9
+      ],
+      "字段与换算": "四台储能和光伏的 sn_mva、k_sc_pu、cos_phi_default",
+      "SHA256": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179"
+    },
+    {
+      "文件": "docs/study/results/pf_handover/T4/build/transformer.csv",
+      "物理行号": 2,
+      "字段与换算": "1 号主变额定容量、短路阻抗、低压侧电压及 X/R",
+      "SHA256": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4"
+    },
+    {
+      "文件": "docs/study/results/pf_handover/T4/build/line.csv",
+      "物理行号": 10,
+      "字段与换算": "沿用归档的 1 km 馈线代理阻抗",
+      "SHA256": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b"
+    },
+    {
+      "文件": "docs/study/results/pf_handover/T4/build/motor.csv",
+      "物理行号": 2,
+      "字段与换算": "Ⅰ段电机的 s_rated_mva、lrc_pu",
+      "SHA256": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md",
+      "物理行号": [
+        17,
+        22
+      ],
+      "字段与换算": "变流器与电机定额换算及叠加，脚本复算",
+      "SHA256": "21d1c44a5270cb47b4a221d2e289c2be8adeb90116b3831b0a9fb8c0c6f28fdd"
+    }
+  ],
+  "绘图说明": "保留两种算法的归档电流与馈线首端电压，电压基准为安装处 10 kV 额定线电压。电流面板叠加仅储能、两类变流器电流正交、同相上界和含电机反馈上限四条手算参考线。手算边界用于量级对照。完全法异常电压保留为诊断对照。",
+  "关键读数与归档核对": [
+    {
+      "含义": "等效电压源完全法／故障点最大相电流",
+      "横轴值": "等效电压源完全法",
+      "数值": "16.82455112899655",
+      "单位": "kA",
+      "口径": "相同断面、故障点和限流档的归档读回。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv",
+      "源行号": 2,
+      "归档一致": true
+    },
+    {
+      "含义": "相域限流迭代法／故障点最大相电流",
+      "横轴值": "相域限流迭代法",
+      "数值": "10.51748768627459",
+      "单位": "kA",
+      "口径": "相同断面、故障点和限流档的归档读回。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv",
+      "源行号": 2,
+      "归档一致": true
+    },
+    {
+      "含义": "等效电压源完全法／馈线首端线电压",
+      "横轴值": "等效电压源完全法",
+      "数值": "1.6277215371398523",
+      "单位": "p.u.",
+      "口径": "电压基准为安装处 10 kV 额定线电压。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv",
+      "源行号": 2,
+      "归档一致": true
+    },
+    {
+      "含义": "相域限流迭代法／馈线首端线电压",
+      "横轴值": "相域限流迭代法",
+      "数值": "0.2206772272152261",
+      "单位": "p.u.",
+      "口径": "电压基准为安装处 10 kV 额定线电压。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv",
+      "源行号": 2,
+      "归档一致": true
+    },
+    {
+      "含义": "仅储能",
+      "横轴值": "电流参考线",
+      "数值": "8.729536070147143",
+      "单位": "kA",
+      "口径": "四台储能总定额按 1.5 倍额定电流折到 10 kV 侧。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md",
+      "源行号": 17,
+      "归档一致": true
+    },
+    {
+      "含义": "变流器正交",
+      "横轴值": "电流参考线",
+      "数值": "11.248842073742525",
+      "单位": "kA",
+      "口径": "四台储能与四台光伏满限流电流正交叠加。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md",
+      "源行号": 20,
+      "归档一致": true
+    },
+    {
+      "含义": "变流器同相上界",
+      "横轴值": "电流参考线",
+      "数值": "15.824016177949265",
+      "单位": "kA",
+      "口径": "四台储能与四台光伏满限流电流同相叠加。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md",
+      "源行号": 19,
+      "归档一致": true
+    },
+    {
+      "含义": "含电机反馈上限",
+      "横轴值": "电流参考线",
+      "数值": "16.984596993024496",
+      "单位": "kA",
+      "口径": "变流器同相上界再同相叠加Ⅰ段电机堵转电流。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md",
+      "源行号": 22,
+      "归档一致": true
+    },
+    {
+      "含义": "光伏满限流",
+      "横轴值": "图注",
+      "数值": "7.094480107802122",
+      "单位": "kA",
+      "口径": "四台光伏按 1.2 倍额定电流折算至 10 kV 侧。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md",
+      "源行号": 18,
+      "归档一致": true
+    }
+  ],
+  "与归档值核对结果": "两种算法读回逐项与归档配对表核对。手算参考线和图注按交接表源行复算。",
+  "长表样点数": 12,
+  "生成时间": "2026-12-12T21:23:26+08:00"
+}

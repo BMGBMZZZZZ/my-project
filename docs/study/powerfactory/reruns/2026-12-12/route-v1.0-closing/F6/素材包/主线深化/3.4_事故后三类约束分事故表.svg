@@ -1,0 +1,114 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080'>
+<rect x='0' y='0' width='1920' height='1080' fill='white'/>
+<line x1='75' y1='86' x2='1845' y2='86' stroke='#28364B' stroke-width='4'/>
+<rect x='75' y='89' width='1770' height='91' fill='#F2F4F8'/>
+<text x='96' y='134.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>事故类型</text>
+<text x='795.0' y='114.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>接入口反送</text>
+<text x='690.0' y='153.0' font-size='26' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>样本（个）</text>
+<text x='900.0' y='153.0' font-size='26' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>小时（h）</text>
+<text x='1215.0' y='114.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>负荷失供</text>
+<text x='1110.0' y='153.0' font-size='26' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>样本（个）</text>
+<text x='1320.0' y='153.0' font-size='26' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>小时（h）</text>
+<line x1='1005' y1='99' x2='1005' y2='169' stroke='#CBD0D7'/>
+<text x='1635.0' y='114.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>支路超铭牌</text>
+<text x='1530.0' y='153.0' font-size='26' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>样本（个）</text>
+<text x='1740.0' y='153.0' font-size='26' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>小时（h）</text>
+<line x1='1425' y1='99' x2='1425' y2='169' stroke='#CBD0D7'/>
+<line x1='75' y1='180' x2='1845' y2='180' stroke='#506477' stroke-width='2'/>
+<text x='96' y='212.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>负荷站 10 kV Ⅰ段母线故障</text>
+<text x='690.0' y='212.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>15,577</text>
+<text x='900.0' y='212.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>15,577</text>
+<text x='1110.0' y='212.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>17,520</text>
+<text x='1320.0' y='212.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>17,520</text>
+<text x='1530.0' y='212.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1740.0' y='212.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<line x1='75' y1='244' x2='1845' y2='244' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='245' width='1770' height='63' fill='#F7F8FA'/>
+<text x='96' y='276.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>负荷站 10 kV Ⅱ段母线故障</text>
+<text x='690.0' y='276.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>15,577</text>
+<text x='900.0' y='276.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>15,577</text>
+<text x='1110.0' y='276.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>17,520</text>
+<text x='1320.0' y='276.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>17,520</text>
+<text x='1530.0' y='276.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1740.0' y='276.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<line x1='75' y1='308' x2='1845' y2='308' stroke='#CBD0D7' stroke-width='1'/>
+<text x='96' y='340.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>负荷站 35 kV Ⅰ段母线故障</text>
+<text x='690.0' y='340.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='340.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='340.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='340.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='340.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<text x='1740.0' y='340.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<line x1='75' y1='372' x2='1845' y2='372' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='373' width='1770' height='63' fill='#F7F8FA'/>
+<text x='96' y='404.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>负荷站 35 kV Ⅱ段母线故障</text>
+<text x='690.0' y='404.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='404.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='404.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='404.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='404.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<text x='1740.0' y='404.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<line x1='75' y1='436' x2='1845' y2='436' stroke='#CBD0D7' stroke-width='1'/>
+<text x='96' y='468.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>新能源站 35 kV Ⅰ段母线故障</text>
+<text x='690.0' y='468.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='468.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='468.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='468.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='468.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1740.0' y='468.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<line x1='75' y1='500' x2='1845' y2='500' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='501' width='1770' height='63' fill='#F7F8FA'/>
+<text x='96' y='532.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>新能源站 35 kV Ⅱ段母线故障</text>
+<text x='690.0' y='532.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='532.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='532.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='532.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='532.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1740.0' y='532.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<line x1='75' y1='564' x2='1845' y2='564' stroke='#CBD0D7' stroke-width='1'/>
+<text x='96' y='596.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>站间 Ⅰ回线路退出</text>
+<text x='690.0' y='596.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='596.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='596.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='596.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='596.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1740.0' y='596.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<line x1='75' y1='628' x2='1845' y2='628' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='629' width='1770' height='63' fill='#F7F8FA'/>
+<text x='96' y='660.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>站间 Ⅱ回线路退出</text>
+<text x='690.0' y='660.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='660.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='660.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='660.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='660.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1740.0' y='660.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<line x1='75' y1='692' x2='1845' y2='692' stroke='#CBD0D7' stroke-width='1'/>
+<text x='96' y='724.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>Ⅰ号主变退出</text>
+<text x='690.0' y='724.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='724.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='724.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='724.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='724.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<text x='1740.0' y='724.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<line x1='75' y1='756' x2='1845' y2='756' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='757' width='1770' height='63' fill='#F7F8FA'/>
+<text x='96' y='788.0' font-size='29' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>Ⅱ号主变退出</text>
+<text x='690.0' y='788.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='900.0' y='788.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1110.0' y='788.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1320.0' y='788.0' font-size='31' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>0</text>
+<text x='1530.0' y='788.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<text x='1740.0' y='788.0' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<line x1='75' y1='820' x2='1845' y2='820' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='821' width='1770' height='63' fill='#E9EEF7'/>
+<text x='96' y='852.0' font-size='29' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>合计（小时按年次去重）</text>
+<text x='690.0' y='852.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>31,154</text>
+<text x='900.0' y='852.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>15,577</text>
+<text x='1110.0' y='852.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>35,040</text>
+<text x='1320.0' y='852.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>17,520</text>
+<text x='1530.0' y='852.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>10,040</text>
+<text x='1740.0' y='852.0' font-size='31' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>2,510</text>
+<line x1='75' y1='884' x2='1845' y2='884' stroke='#506477' stroke-width='2'/>
+<text x='76' y='920.0' font-size='26' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>负荷失供 35,040 个样本对应首年和第十年各 8,760 小时，每个时点对两段 10 kV 母线各施加一次故障。</text>
+<text x='76' y='959.0' font-size='26' fill='#506477' font-weight='400' dominant-baseline='central' text-anchor='start' font-family='Microsoft YaHei, sans-serif'>合计小时按研究年份和小时去重。各事故互斥，所占小时为仿真时点统计。</text>
+</svg>

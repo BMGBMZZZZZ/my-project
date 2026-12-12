@@ -1,0 +1,21 @@
+﻿系列名,含义,数值,单位,源文件,源行号
+矿区侧并网,公共连接点／两站母联／低压母联,合／分；合／合；分,分合位,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,2
+矿区侧并网,研究模型取值,两台接地变退出；外网零序开路,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,2
+矿区侧并网,研究模型零序／接地设备依据,两台接地变退出；外网零序开路,35 kV 接地,docs/study/results/pf_handover/T4/build/external_grid.csv,2
+矿区侧并网,结项采用口径,自动跟踪消弧线圈,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md,18
+新能源侧并网,公共连接点／两站母联／低压母联,分／合；合／合；分,分合位,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,4
+新能源侧并网,研究模型取值,两台接地变退出；外网零序开路,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,4
+新能源侧并网,研究模型零序／接地设备依据,两台接地变退出；外网零序开路,35 kV 接地,docs/study/results/pf_handover/T4/build/external_grid.csv,3
+新能源侧并网,结项采用口径,自动跟踪消弧线圈,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md,18
+四台储能孤岛,公共连接点／两站母联／低压母联,分／分；合／合；分,分合位,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,3
+四台储能孤岛,研究模型取值,Ⅰ段接地变,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,3
+四台储能孤岛,研究模型零序／接地设备依据,Ⅰ段接地变,35 kV 接地,docs/study/results/pf_handover/T4/build/earthing_transformer.csv,2
+四台储能孤岛,结项采用口径,自动跟踪消弧线圈,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md,18
+矿区侧转供,公共连接点／两站母联／低压母联,合／分；合／合；合,分合位,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,5
+矿区侧转供,研究模型取值,两台接地变退出；外网零序开路,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,5
+矿区侧转供,研究模型零序／接地设备依据,两台接地变退出；外网零序开路,35 kV 接地,docs/study/results/pf_handover/T4/build/external_grid.csv,2
+矿区侧转供,结项采用口径,自动跟踪消弧线圈,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md,18
+新能源侧转供,公共连接点／两站母联／低压母联,分／合；合／合；合,分合位,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,6
+新能源侧转供,研究模型取值,两台接地变退出；外网零序开路,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv,6
+新能源侧转供,研究模型零序／接地设备依据,两台接地变退出；外网零序开路,35 kV 接地,docs/study/results/pf_handover/T4/build/external_grid.csv,3
+新能源侧转供,结项采用口径,自动跟踪消弧线圈,35 kV 接地,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md,18

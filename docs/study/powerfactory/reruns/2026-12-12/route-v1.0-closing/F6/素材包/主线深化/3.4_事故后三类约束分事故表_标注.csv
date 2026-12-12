@@ -1,0 +1,67 @@
+﻿系列名,横轴值,含义,数值,单位,数据源文件,行号,字段
+接入口反送,负荷站 10 kV Ⅰ段母线故障,样本数,15577,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,2、13,reverse
+接入口反送,负荷站 10 kV Ⅰ段母线故障,所占小时数,15577,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,2、13,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,负荷站 10 kV Ⅰ段母线故障,样本数,17520,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,2、13,lost_load
+负荷失供,负荷站 10 kV Ⅰ段母线故障,所占小时数,17520,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,2、13,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,负荷站 10 kV Ⅰ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,2、13,above_nameplate
+支路超铭牌,负荷站 10 kV Ⅰ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,2、13,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,负荷站 10 kV Ⅱ段母线故障,样本数,15577,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,3、14,reverse
+接入口反送,负荷站 10 kV Ⅱ段母线故障,所占小时数,15577,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,3、14,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,负荷站 10 kV Ⅱ段母线故障,样本数,17520,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,3、14,lost_load
+负荷失供,负荷站 10 kV Ⅱ段母线故障,所占小时数,17520,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,3、14,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,负荷站 10 kV Ⅱ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,3、14,above_nameplate
+支路超铭牌,负荷站 10 kV Ⅱ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,3、14,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,负荷站 35 kV Ⅰ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,4、15,reverse
+接入口反送,负荷站 35 kV Ⅰ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,4、15,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,负荷站 35 kV Ⅰ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,4、15,lost_load
+负荷失供,负荷站 35 kV Ⅰ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,4、15,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,负荷站 35 kV Ⅰ段母线故障,样本数,2510,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,4、15,above_nameplate
+支路超铭牌,负荷站 35 kV Ⅰ段母线故障,所占小时数,2510,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,4、15,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,负荷站 35 kV Ⅱ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,5、16,reverse
+接入口反送,负荷站 35 kV Ⅱ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,5、16,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,负荷站 35 kV Ⅱ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,5、16,lost_load
+负荷失供,负荷站 35 kV Ⅱ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,5、16,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,负荷站 35 kV Ⅱ段母线故障,样本数,2510,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,5、16,above_nameplate
+支路超铭牌,负荷站 35 kV Ⅱ段母线故障,所占小时数,2510,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,5、16,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,新能源站 35 kV Ⅰ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,6、17,reverse
+接入口反送,新能源站 35 kV Ⅰ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,6、17,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,新能源站 35 kV Ⅰ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,6、17,lost_load
+负荷失供,新能源站 35 kV Ⅰ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,6、17,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,新能源站 35 kV Ⅰ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,6、17,above_nameplate
+支路超铭牌,新能源站 35 kV Ⅰ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,6、17,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,新能源站 35 kV Ⅱ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,7、18,reverse
+接入口反送,新能源站 35 kV Ⅱ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,7、18,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,新能源站 35 kV Ⅱ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,7、18,lost_load
+负荷失供,新能源站 35 kV Ⅱ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,7、18,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,新能源站 35 kV Ⅱ段母线故障,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,7、18,above_nameplate
+支路超铭牌,新能源站 35 kV Ⅱ段母线故障,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,7、18,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,站间 Ⅰ回线路退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,9、20,reverse
+接入口反送,站间 Ⅰ回线路退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,9、20,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,站间 Ⅰ回线路退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,9、20,lost_load
+负荷失供,站间 Ⅰ回线路退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,9、20,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,站间 Ⅰ回线路退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,9、20,above_nameplate
+支路超铭牌,站间 Ⅰ回线路退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,9、20,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,站间 Ⅱ回线路退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,10、21,reverse
+接入口反送,站间 Ⅱ回线路退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,10、21,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,站间 Ⅱ回线路退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,10、21,lost_load
+负荷失供,站间 Ⅱ回线路退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,10、21,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,站间 Ⅱ回线路退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,10、21,above_nameplate
+支路超铭牌,站间 Ⅱ回线路退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,10、21,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,Ⅰ号主变退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,11、22,reverse
+接入口反送,Ⅰ号主变退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,11、22,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,Ⅰ号主变退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,11、22,lost_load
+负荷失供,Ⅰ号主变退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,11、22,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,Ⅰ号主变退出,样本数,2510,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,11、22,above_nameplate
+支路超铭牌,Ⅰ号主变退出,所占小时数,2510,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,11、22,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,Ⅱ号主变退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,12、23,reverse
+接入口反送,Ⅱ号主变退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,12、23,reverse；同一事故的每个年次小时只有一个样本
+负荷失供,Ⅱ号主变退出,样本数,0,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,12、23,lost_load
+负荷失供,Ⅱ号主变退出,所占小时数,0,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,12、23,lost_load；同一事故的每个年次小时只有一个样本
+支路超铭牌,Ⅱ号主变退出,样本数,2510,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,12、23,above_nameplate
+支路超铭牌,Ⅱ号主变退出,所占小时数,2510,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_分年分事故进口与安全筛查.csv,12、23,above_nameplate；同一事故的每个年次小时只有一个样本
+接入口反送,合计（小时按年次去重）,样本数,31154,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/summary.json,29,b52.n1.reverse
+接入口反送,合计（小时按年次去重）,所占小时数,15577,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0001-n1/series/report.json；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0010-n1/series/report.json,7–608；7–608,按两份批次清单逐文件回读，按研究年份及小时去重
+负荷失供,合计（小时按年次去重）,样本数,35040,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/summary.json,31,b52.n1.lost_load
+负荷失供,合计（小时按年次去重）,所占小时数,17520,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0001-n1/series/report.json；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0010-n1/series/report.json,7–608；7–608,按两份批次清单逐文件回读，按研究年份及小时去重
+支路超铭牌,合计（小时按年次去重）,样本数,10040,个,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/summary.json,30,b52.n1.above_nameplate
+支路超铭牌,合计（小时按年次去重）,所占小时数,2510,h,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0001-n1/series/report.json；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0010-n1/series/report.json,7–608；7–608,按两份批次清单逐文件回读，按研究年份及小时去重

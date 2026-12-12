@@ -23,3 +23,6 @@
 Ⅱ段母差出口,-0.5,显示数据峰值,0.0,1,所用时窗内首个最大值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/selective/L1_LL_main_ok_R0.csv,2,0.0
 母联断路器合位,-0.5,显示数据谷值,1.0,1,所用时窗内首个最小值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/selective/L1_LL_main_ok_R0.csv,2,0.0
 母联断路器合位,-0.5,显示数据峰值,1.0,1,所用时窗内首个最大值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/selective/L1_LL_main_ok_R0.csv,2,0.0
+整组判定,,区内故障选择性,,,区内两相、单相接地两例选择性成立。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/selective/timing_and_actual_contacts.csv,6–7,
+整组判定,,原延时版母联分位及整组时限,150.250,ms,原延时版两例母联约 150 ms 分位，两例整组时限判定均未通过。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/selective/timing_and_actual_contacts.csv,6–7,
+整组判定,,单次机械延时版母联分位,90.250,ms,单次机械延时版本约 90 ms 分位，两例严格整组时限判定均未通过。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/one_mechanical_delay/timing_and_actual_contacts.csv,2–3,
