@@ -1,0 +1,243 @@
+{
+  "素材编号": "D6",
+  "节号": "4.2",
+  "图面标题": "高阻故障主后备实测分位时间",
+  "源PFD指纹": [
+    {
+      "文件": "outputs/tr4_closing_20261212/继保工程/S7_F2_1p1In_HardCap.pfd",
+      "SHA256": "6e6b043712c741a40b7e1c770fab5ba89fd13d1237dde64956035cef0f7af907"
+    }
+  ],
+  "工程": "7号单限流储能方案",
+  "算例": "主保护投入与后备分别单独试验",
+  "运行方式": "孤岛，单台储能，母联合位",
+  "时刻": "各次以故障发生为零",
+  "故障位置和类型": "Ⅱ段负荷馈线两相与两相接地，名义欠压门",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      "源行": "逐点见数据行索引",
+      "SHA256": "5c453b960566af5ebd716721594bec7b32ecc7bb29ff5ef70a6f84ce48f5cf63"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_复核.md",
+      "源行": "5–17",
+      "SHA256": "3a3c1145b47ef6ca39d910af30075fa82192b938b8d15c44f150e9f959f93f51"
+    }
+  ],
+  "数据行索引": [
+    [
+      2,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      10,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      3,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      11,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      4,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      12,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      5,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      13,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      6,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      14,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      7,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      15,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      8,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      16,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      9,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      17,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      10,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      18,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      11,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      10,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      12,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      11,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      13,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      12,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      14,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      13,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      15,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      14,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      16,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      15,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      17,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      16,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      18,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      17,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      19,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      18,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      20,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      36,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      21,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      37,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      22,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      38,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      23,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      39,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      24,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      40,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      25,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      41,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      26,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      42,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      27,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      43,
+      "电阻_ohm；主分位_ms ÷ 1000"
+    ],
+    [
+      28,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      36,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      29,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      37,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      30,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      38,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      31,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      39,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      32,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      40,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      33,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      41,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      34,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      42,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ],
+    [
+      35,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv",
+      43,
+      "电阻_ohm；后备分位_ms ÷ 1000"
+    ]
+  ],
+  "内部编号": [
+    "LF2",
+    "BC10",
+    "LL",
+    "LLG"
+  ],
+  "图注": "名义欠压门，0.5 ms 步长、1.9 s 观察。仅列主、后备按同点配对且2 s内实际分位并按判据恢复的离散点。其他点见全量配对表；同点分位时差为两次试验之差。",
+  "生成时间": "2026-12-12T20:37:32+08:00",
+  "与归档值核对结果": "逐个记录来自所引归档字段或原文显示精度。定值曲线以归档判据作图；同一图内的展示单位换算见数据行索引。"
+}

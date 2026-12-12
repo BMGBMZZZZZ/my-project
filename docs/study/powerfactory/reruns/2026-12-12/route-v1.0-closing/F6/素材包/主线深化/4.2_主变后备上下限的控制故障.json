@@ -1,0 +1,105 @@
+{
+  "内部编号": [
+    "第7步",
+    "M21",
+    "S006",
+    "W2"
+  ],
+  "节号": "4.2",
+  "图面标题": "单台储能时控制主变后备的四个馈线末端故障",
+  "源PFD指纹": [
+    {
+      "文件": "W2_T4单台储能.pfd",
+      "SHA256": "3b6ca199fbfa3b7c7bf9649f952d4753e4619ac7ea68ca011e86576397cde952"
+    },
+    {
+      "文件": "T4_Module_Relays.pfd",
+      "SHA256": "afe1902dc25ea8dbf12f25e6074f8528e86d2360f57273781c0d8b82f67b8b55"
+    }
+  ],
+  "工程": "T4 矿区微电网",
+  "算例": "冻结单台相域表为直接数据源，单台PFD为原生校核副本，T4继保工程为其父本",
+  "运行方式": "孤岛单台储能；一般负荷退出、电缆带电，10 kV 母联分位",
+  "时刻": "单台储能补充断面",
+  "故障位置和类型": "Ⅰ段重要及一般馈线末端的金属性三相、两相故障与配合边界。",
+  "图注": "各工况的上级配合下限取下级临界点的上级实流乘1.1。灵敏上限取同工况上级电流除以近后备系数1.3。共用下限、上限分别由不同故障控制。",
+  "数据源文件及SHA256": {
+    "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv": "ba6a6bc0f9aea6de1ce7842c4694a10cd656c7654ed13a9d1416feb2cbef4cb1"
+  },
+  "数据源文件及行号": [
+    {
+      "系列名": "上级电流配合下限",
+      "横轴": "重要馈线三相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 2,
+      "字段": "upstream_coord_floor_a",
+      "归档值": "547.5899535048778"
+    },
+    {
+      "系列名": "上级电流配合下限",
+      "横轴": "重要馈线两相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 3,
+      "字段": "upstream_coord_floor_a",
+      "归档值": "554.4486715769796"
+    },
+    {
+      "系列名": "上级电流配合下限",
+      "横轴": "一般馈线三相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 4,
+      "字段": "upstream_coord_floor_a",
+      "归档值": "2217.2339436770567"
+    },
+    {
+      "系列名": "上级电流配合下限",
+      "横轴": "一般馈线两相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 5,
+      "字段": "upstream_coord_floor_a",
+      "归档值": "2120.041145802517"
+    },
+    {
+      "系列名": "近后备灵敏上限",
+      "横轴": "重要馈线三相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 2,
+      "字段": "upstream_near_ceiling_a",
+      "归档值": "1621.3470787237165"
+    },
+    {
+      "系列名": "近后备灵敏上限",
+      "横轴": "重要馈线两相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 3,
+      "字段": "upstream_near_ceiling_a",
+      "归档值": "1345.394945450158"
+    },
+    {
+      "系列名": "近后备灵敏上限",
+      "横轴": "一般馈线三相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 4,
+      "字段": "upstream_near_ceiling_a",
+      "归档值": "1621.34781312082"
+    },
+    {
+      "系列名": "近后备灵敏上限",
+      "横轴": "一般馈线两相短路",
+      "单位": "A",
+      "源文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/single_k4.csv",
+      "原行": 5,
+      "字段": "upstream_near_ceiling_a",
+      "归档值": "1345.4054250162162"
+    }
+  ],
+  "生成时间": "2026-12-12T20:43:08+08:00",
+  "与归档值核对结果": "逐项按源表字段或指定JSON路径、原行复核。一致。"
+}

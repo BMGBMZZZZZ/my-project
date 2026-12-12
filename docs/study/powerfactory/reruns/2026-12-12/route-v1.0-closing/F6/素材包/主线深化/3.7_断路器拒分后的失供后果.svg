@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1152pt" height="648pt" viewBox="0 0 1152 648" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 648
+L 1152 648
+L 1152 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 161.28 531.36
+L 1105.92 531.36
+L 1105.92 84.24
+L 161.28 84.24
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; fill: #28374e" transform="translate(273.940255 555.350625)">重要馈线</text>
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; fill: #28374e" transform="translate(266.440255 573.468281)">断路器拒分</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; fill: #28374e" transform="translate(611.1 555.350625)">站间线</text>
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; fill: #28374e" transform="translate(588.6 573.468281)">新能源端拒分</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; fill: #28374e" transform="translate(940.759745 555.350625)">站间线</text>
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; fill: #28374e" transform="translate(925.759745 573.468281)">负荷端拒分</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_4">
+      <path d="M 161.28 531.36
+L 1105.92 531.36
+" clip-path="url(#p345b7f9143)" style="fill: none; stroke: #dce3ec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_5">
+      <defs>
+       <path id="ma79ee93bf2" d="M 0 0
+L -3.5 0
+" style="stroke: #28374e; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#ma79ee93bf2" x="161.28" y="531.36" style="fill: #28374e; stroke: #28374e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: end; fill: #28374e" x="154.28" y="537.355312" transform="rotate(-0 154.28 537.355312)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_6">
+      <path d="M 161.28 449.314816
+L 1105.92 449.314816
+" clip-path="url(#p345b7f9143)" style="fill: none; stroke: #dce3ec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#ma79ee93bf2" x="161.28" y="449.314816" style="fill: #28374e; stroke: #28374e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: end; fill: #28374e" x="154.28" y="455.310128" transform="rotate(-0 154.28 455.310128)">5</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <path d="M 161.28 367.269631
+L 1105.92 367.269631
+" clip-path="url(#p345b7f9143)" style="fill: none; stroke: #dce3ec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#ma79ee93bf2" x="161.28" y="367.269631" style="fill: #28374e; stroke: #28374e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: end; fill: #28374e" x="154.28" y="373.264944" transform="rotate(-0 154.28 373.264944)">10</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <path d="M 161.28 285.224447
+L 1105.92 285.224447
+" clip-path="url(#p345b7f9143)" style="fill: none; stroke: #dce3ec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#ma79ee93bf2" x="161.28" y="285.224447" style="fill: #28374e; stroke: #28374e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: end; fill: #28374e" x="154.28" y="291.21976" transform="rotate(-0 154.28 291.21976)">15</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_12">
+      <path d="M 161.28 203.179263
+L 1105.92 203.179263
+" clip-path="url(#p345b7f9143)" style="fill: none; stroke: #dce3ec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_13">
+      <g>
+       <use xlink:href="#ma79ee93bf2" x="161.28" y="203.179263" style="fill: #28374e; stroke: #28374e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: end; fill: #28374e" x="154.28" y="209.174575" transform="rotate(-0 154.28 209.174575)">20</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_14">
+      <path d="M 161.28 121.134078
+L 1105.92 121.134078
+" clip-path="url(#p345b7f9143)" style="fill: none; stroke: #dce3ec; stroke-width: 0.7; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_15">
+      <g>
+       <use xlink:href="#ma79ee93bf2" x="161.28" y="121.134078" style="fill: #28374e; stroke: #28374e; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: end; fill: #28374e" x="154.28" y="127.129391" transform="rotate(-0 154.28 127.129391)">25</text>
+     </g>
+    </g>
+    <g id="text_10">
+     <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: middle; fill: #18243a" x="128.958906" y="307.8" transform="rotate(-90 128.958906 307.8)">失供有功功率（MW）</text>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 161.28 531.36
+L 161.28 84.24
+" style="fill: none; stroke: #98a4b5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 161.28 531.36
+L 1105.92 531.36
+" style="fill: none; stroke: #98a4b5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 204.218182 531.36
+L 296.52291 531.36
+L 296.52291 338.635862
+L 204.218182 338.635862
+z
+" clip-path="url(#p345b7f9143)" style="fill: #1c3397; stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 533.877927 531.36
+L 626.182656 531.36
+L 626.182656 531.36
+L 533.877927 531.36
+z
+" clip-path="url(#p345b7f9143)" style="fill: #1c3397; stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 863.537672 531.36
+L 955.842401 531.36
+L 955.842401 145.911724
+L 863.537672 145.911724
+z
+" clip-path="url(#p345b7f9143)" style="fill: #1c3397; stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 311.357599 531.36
+L 403.662328 531.36
+L 403.662328 442.012794
+L 311.357599 442.012794
+z
+" clip-path="url(#p345b7f9143)" style="fill: url(#h7a2b9a0b4e); stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 641.017344 531.36
+L 733.322073 531.36
+L 733.322073 531.36
+L 641.017344 531.36
+z
+" clip-path="url(#p345b7f9143)" style="fill: url(#h7a2b9a0b4e); stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 970.67709 531.36
+L 1062.981818 531.36
+L 1062.981818 352.665589
+L 970.67709 352.665589
+z
+" clip-path="url(#p345b7f9143)" style="fill: url(#h7a2b9a0b4e); stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+   </g>
+   <g id="legend_1">
+    <g id="patch_11">
+     <path d="M 479.1 60.304294
+L 509.1 60.304294
+L 509.1 49.804294
+L 479.1 49.804294
+z
+" style="fill: #1c3397; stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_11">
+     <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: start" x="521.1" y="60.304294" transform="rotate(-0 521.1 60.304294)">失去的全部负荷</text>
+    </g>
+    <g id="patch_12">
+     <path d="M 656.1 60.304294
+L 686.1 60.304294
+L 686.1 49.804294
+L 656.1 49.804294
+z
+" style="fill: url(#h7a2b9a0b4e); stroke: #20293d; stroke-width: 1.15; stroke-linejoin: miter"/>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 15px; font-family: 'Microsoft YaHei'; text-anchor: start" x="698.1" y="60.304294" transform="rotate(-0 698.1 60.304294)">其中必保负荷</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p345b7f9143">
+   <rect x="161.28" y="84.24" width="944.64" height="447.12"/>
+  </clipPath>
+ </defs>
+ <defs>
+  <pattern id="h7a2b9a0b4e" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="#b4c2f3"/>
+   <path d="M -36 36
+L 36 -36
+M -30 42
+L 42 -30
+M -24 48
+L 48 -24
+M -18 54
+L 54 -18
+M -12 60
+L 60 -12
+M -6 66
+L 66 -6
+M 0 72
+L 72 0
+M 6 78
+L 78 6
+M 12 84
+L 84 12
+M 18 90
+L 90 18
+M 24 96
+L 96 24
+M 30 102
+L 102 30
+M 36 108
+L 108 36
+" style="fill: #20293d; stroke: #20293d; stroke-width: 1.0; stroke-linecap: butt; stroke-linejoin: miter"/>
+  </pattern>
+ </defs>
+</svg>

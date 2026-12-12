@@ -1,0 +1,221 @@
+{
+  "素材编号": "D1",
+  "节号": "3.7",
+  "图面标题": "并网馈线时间电流配合（原生静态绘图页）",
+  "源PFD指纹": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/T4_Module_Relays.pfd",
+      "SHA256": "afe1902dc25ea8dbf12f25e6074f8528e86d2360f57273781c0d8b82f67b8b55"
+    }
+  ],
+  "工程": "双站双回微电网",
+  "算例": "并网代表断面三相原生短路跟踪",
+  "运行方式": "并网",
+  "时刻": "以各次故障投入为零",
+  "故障位置和类型": "10 kV 重要及一般馈线末端相间故障",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      "源行": "所用源行逐点列于数据行索引",
+      "SHA256": "e0548baf386051030bc0bc9345094493378dcbd70dfe0938efb3f642bdbb127b"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv",
+      "源行": "逐事件行见标注表",
+      "SHA256": "04dc3a9521fe766d1770fe0170acdd3b26622e15dcd16204d6ee7f1387024b25"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json",
+      "源行": "3–76",
+      "SHA256": "70438ef636ff283a202bf9ebc83e5ca825cc803a289c41ddb9ec549459004256"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/module_cards.md",
+      "源行": "12–15、39",
+      "SHA256": "2814917c64dacd2a1db34ee072b72f89958d9333a817802eb2d464e898526a20"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W2/README.md",
+      "源行": "1–26",
+      "SHA256": "f8a05bc3eb4196a6a4c396543eee2620ecf498b905b4fa0dae72828717722908"
+    }
+  ],
+  "数据行索引": [
+    [
+      2,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json",
+      3,
+      "LOAD_I_IMPORTANT.zones.1；横向作图范围截止已归档最大横坐标"
+    ],
+    [
+      3,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json",
+      3,
+      "LOAD_I_IMPORTANT.zones.1；横向作图范围截止已归档最大横坐标"
+    ],
+    [
+      4,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      2,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      5,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      8,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      6,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      14,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      7,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      218,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      8,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      224,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      9,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      230,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      10,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json",
+      40,
+      "LOAD_I_GENERAL.zones.1；横向作图范围截止已归档最大横坐标"
+    ],
+    [
+      11,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t2_settings.json",
+      40,
+      "LOAD_I_GENERAL.zones.1；横向作图范围截止已归档最大横坐标"
+    ],
+    [
+      12,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      27,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      13,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      33,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      14,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      39,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      15,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      243,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      16,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      249,
+      "relay_primary_ka × 1000；native_relay_s"
+    ],
+    [
+      17,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_native_scan.csv",
+      255,
+      "relay_primary_ka × 1000；native_relay_s"
+    ]
+  ],
+  "内部编号": [
+    "M19",
+    "S003"
+  ],
+  "图注": "继电保护模型仿真校验按 330 / 770 A 完成；340 / 790 A 由馈线窗口计算和单台储能补充点确认。离散点是静态短路跟踪出口，直线段为已启用元件的定时限设定。",
+  "生成时间": "2026-12-12T20:37:31+08:00",
+  "与归档值核对结果": "逐个记录来自所引归档字段或原文显示精度。定值曲线以归档判据作图；同一图内的展示单位换算见数据行索引。",
+  "原生出图核对": {
+    "文件名": "3.7_并网时间电流配合_静态点原生图页",
+    "显示副本工程": "T4_Zone1_grid",
+    "横纵逐点核对": {
+      "重要馈线定时限": {
+        "样本数": 2,
+        "横纵坐标最大绝对差": 0
+      },
+      "重要馈线出口点": {
+        "样本数": 6,
+        "横纵坐标最大绝对差": 0
+      },
+      "一般馈线定时限": {
+        "样本数": 2,
+        "横纵坐标最大绝对差": 0
+      },
+      "一般馈线出口点": {
+        "样本数": 6,
+        "横纵坐标最大绝对差": 0
+      }
+    },
+    "坐标与图例": [
+      "0",
+      "2000",
+      "4000",
+      "6000",
+      "8000",
+      "10000",
+      "12000",
+      "14000",
+      "16000",
+      "18000",
+      "0.16",
+      "0.18",
+      "0.2",
+      "0.22",
+      "0.24",
+      "0.26",
+      "0.28",
+      "0.3",
+      "0.32",
+      "0.34",
+      "重要馈线定时限（A，s）",
+      "重要馈线出口点（A，s）",
+      "一般馈线定时限（A，s）",
+      "一般馈线出口点（A，s）"
+    ],
+    "几何": {
+      "polyline": 2,
+      "polygon": 11,
+      "circle": 0,
+      "ellipse": 0,
+      "path": 0,
+      "use": 0
+    },
+    "实际输出": {
+      "png": "f672381ef1a267b9327ea23ca72c3fa93224a50bbb3e08a1b8513abeb733e803",
+      "svg": "2c69e4d2e8a979461a6c5655534e5557f65cdb3d74cb8d6bec94c806760c5b64",
+      "emf": "cfa1580f68d754d3ff5418eb6fe442e718adad30b4ca5786a721f6b9a09e1af3"
+    }
+  },
+  "类型": "PowerFactory 原生 XY 绘图页回绘归档静态动作点或相量点",
+  "绘图接口": "独立显示结果 ElmRes 逐组读回两个坐标；GrpPage.GetOrInsertXYPlot、PltDataseries.AddXYCurve、ComWr。离散试验点仅使用点标记，定时限或比率制动特性用线段。横纵轴单位按图例括号从左至右排列。",
+  "源页说明": "归档工程无已保存曲线页。本页是冻结数据的原生绘图页，离散跟踪的事件时序及保护量测口径见标注表。图页在同一归档 PFD 的临时显示库中编排；对应试验运行方式见本页运行方式字段。",
+  "交付PNG_SHA256": "331897c11c1d40169bc99cdb23cdce39f63dc6e360eea4c9d05d249afccae9a7",
+  "交付PNG尺寸": [
+    3840,
+    2716
+  ],
+  "原生输出PNG尺寸": [
+    1753,
+    1240
+  ]
+}

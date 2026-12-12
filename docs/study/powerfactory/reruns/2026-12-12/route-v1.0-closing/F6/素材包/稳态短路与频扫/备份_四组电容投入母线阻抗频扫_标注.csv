@@ -1,0 +1,9 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+矿区站35 kV最高局部峰频率,253.75,253.75,Hz,驱动点阻抗，50 Hz基频。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,4
+矿区站35 kV最高局部峰阻抗,253.75,49.04092052968405,Ω,原峰值表保留比全频曲线更高的小数位数。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,4
+新能源站35 kV最高局部峰频率,626.25,626.25,Hz,驱动点阻抗，50 Hz基频。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,2
+新能源站35 kV最高局部峰阻抗,626.25,55.55410587019285,Ω,原峰值表保留比全频曲线更高的小数位数。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,2
+矿区站10 kV Ⅰ段最高局部峰频率,252.5,252.5,Hz,驱动点阻抗，50 Hz基频。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,6
+矿区站10 kV Ⅰ段最高局部峰阻抗,252.5,10.95560647923245,Ω,原峰值表保留比全频曲线更高的小数位数。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,6
+矿区站10 kV Ⅱ段最高局部峰频率,252.5,252.5,Hz,驱动点阻抗，50 Hz基频。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,9
+矿区站10 kV Ⅱ段最高局部峰阻抗,252.5,10.955606479232028,Ω,原峰值表保留比全频曲线更高的小数位数。,docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/peaks.csv,9

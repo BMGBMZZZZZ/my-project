@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg baseProfile='full' height='100.000000%' version='1.1' viewBox='0.000000 0.000000 1753.000000 1240.000000' width='100.000000%' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'>
+
+
+  <defs>
+    <clipPath id='clipPath-01'>
+      <polygon points='0.000000 0.000000, 0.000000 1240.157480, 1753.937008 1240.157480, 1753.937008 0.000000' />
+    </clipPath>
+    <clipPath id='clipPath-02'>
+      <polygon points='104.000000 1155.000000, 104.000000 35.000000, 1706.000000 35.000000, 1706.000000 1155.000000' />
+    </clipPath>
+  </defs>
+
+  <g id='站间纵差.PltLinebarplot'>
+    <g clip-path='url(#clipPath-01)'>
+      <polygon fill='#ffffff' points='0.000000 0.000000, 1753.937008 0.000000, 1753.937008 1240.157480, 0.000000 1240.157480' stroke='none' />
+      <g id='X-Axis'>
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='156.987717' x2='156.987717' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='210.425827' x2='210.425827' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='263.863937' x2='263.863937' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='317.302047' x2='317.302047' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='370.740157' x2='370.740157' y1='1154.971719' y2='35.433071' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='370.740157' x2='370.740157' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='424.178268' x2='424.178268' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='477.616378' x2='477.616378' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='531.054488' x2='531.054488' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='584.492598' x2='584.492598' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='637.930709' x2='637.930709' y1='1154.971719' y2='35.433071' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='637.930709' x2='637.930709' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='691.368819' x2='691.368819' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='744.806929' x2='744.806929' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='798.245039' x2='798.245039' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='851.683150' x2='851.683150' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='905.121260' x2='905.121260' y1='1154.971719' y2='35.433071' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='905.121260' x2='905.121260' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='958.559370' x2='958.559370' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1011.997480' x2='1011.997480' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1065.435591' x2='1065.435591' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1118.873701' x2='1118.873701' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1172.311811' x2='1172.311811' y1='1154.971719' y2='35.433071' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1172.311811' x2='1172.311811' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1225.749921' x2='1225.749921' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1279.188031' x2='1279.188031' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1332.626142' x2='1332.626142' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1386.064252' x2='1386.064252' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1439.502362' x2='1439.502362' y1='1154.971719' y2='35.433071' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1439.502362' x2='1439.502362' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1492.940472' x2='1492.940472' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1546.378583' x2='1546.378583' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1599.816693' x2='1599.816693' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1653.254803' x2='1653.254803' y1='1154.971719' y2='1146.113451' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1706.692913' x2='1706.692913' y1='1154.971719' y2='35.433071' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='1706.692913' x2='1706.692913' y1='1154.971719' y2='1146.113451' />
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='98.216273' y='1181.782743'>0</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='351.406824' y='1181.782743'>2000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='618.597375' y='1181.782743'>4000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='885.787927' y='1181.782743'>6000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='1152.978478' y='1181.782743'>8000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='1415.502362' y='1181.782743'>10000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='1682.692913' y='1181.782743'>12000</text>
+        <line fill='none' stroke='#000000' stroke-width='1.000000' x1='103.549606' x2='1706.692913' y1='1154.971719' y2='1154.971719' />
+      </g>
+      <g id='Y-Axis'>
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='1108.324275' y2='1108.324275' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='1061.676832' y2='1061.676832' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='1015.029388' y2='1015.029388' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='968.381944' y2='968.381944' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='1706.692913' y1='921.734501' y2='921.734501' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='921.734501' y2='921.734501' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='875.087057' y2='875.087057' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='828.439613' y2='828.439613' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='781.792170' y2='781.792170' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='735.144726' y2='735.144726' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='1706.692913' y1='688.497282' y2='688.497282' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='688.497282' y2='688.497282' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='641.849839' y2='641.849839' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='595.202395' y2='595.202395' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='548.554951' y2='548.554951' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='501.907508' y2='501.907508' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='1706.692913' y1='455.260064' y2='455.260064' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='455.260064' y2='455.260064' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='408.612620' y2='408.612620' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='361.965177' y2='361.965177' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='315.317733' y2='315.317733' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='268.670289' y2='268.670289' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='1706.692913' y1='222.022846' y2='222.022846' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='222.022846' y2='222.022846' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='175.375402' y2='175.375402' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='128.727958' y2='128.727958' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='82.080515' y2='82.080515' />
+        <line fill='none' stroke='#c0c0c0' stroke-width='1.000000' x1='103.549606' x2='112.407874' y1='35.433071' y2='35.433071' />
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='81.071916' y='1157.971719'>0</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='53.071916' y='930.734501'>5000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='45.738583' y='697.497282'>10000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='45.738583' y='464.260064'>15000</text>
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='43.738583' y='231.022846'>20000</text>
+        <line fill='none' stroke='#000000' stroke-width='1.000000' x1='103.549606' x2='103.549606' y1='1154.971719' y2='35.433071' />
+      </g>
+    </g>
+    <g clip-path='url(#clipPath-02)'>
+      <g id='Curves'>
+        <polyline fill='none' points='103.549606 1147.974603, 203.746063 1147.974603, 1565.181613 1052.900151' stroke='#b32030' stroke-width='5.019685' />
+        <polygon fill='#ffffff' points='1511.000000 158.000000, 1527.000000 158.000000, 1527.000000 174.000000, 1511.000000 174.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='398.000000 1147.000000, 414.000000 1147.000000, 414.000000 1163.000000, 398.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1331.000000 291.000000, 1347.000000 291.000000, 1347.000000 307.000000, 1331.000000 307.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='398.000000 1147.000000, 414.000000 1147.000000, 414.000000 1163.000000, 398.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1331.000000 291.000000, 1347.000000 291.000000, 1347.000000 307.000000, 1331.000000 307.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1521.000000 152.000000, 1537.000000 152.000000, 1537.000000 168.000000, 1521.000000 168.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='398.000000 1147.000000, 414.000000 1147.000000, 414.000000 1163.000000, 398.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1340.000000 285.000000, 1356.000000 285.000000, 1356.000000 301.000000, 1340.000000 301.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='398.000000 1147.000000, 414.000000 1147.000000, 414.000000 1163.000000, 398.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1340.000000 285.000000, 1356.000000 285.000000, 1356.000000 301.000000, 1340.000000 301.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1557.000000 126.000000, 1573.000000 126.000000, 1573.000000 142.000000, 1557.000000 142.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='398.000000 1147.000000, 414.000000 1147.000000, 414.000000 1163.000000, 398.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1381.000000 263.000000, 1397.000000 263.000000, 1397.000000 279.000000, 1381.000000 279.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='398.000000 1147.000000, 414.000000 1147.000000, 414.000000 1163.000000, 398.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='1381.000000 263.000000, 1397.000000 263.000000, 1397.000000 279.000000, 1381.000000 279.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='854.000000 618.000000, 870.000000 618.000000, 870.000000 634.000000, 854.000000 634.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='96.000000 1147.000000, 112.000000 1147.000000, 112.000000 1163.000000, 96.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='752.000000 689.000000, 768.000000 689.000000, 768.000000 705.000000, 752.000000 705.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='96.000000 1147.000000, 112.000000 1147.000000, 112.000000 1163.000000, 96.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='752.000000 688.000000, 768.000000 688.000000, 768.000000 704.000000, 752.000000 704.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='860.000000 613.000000, 876.000000 613.000000, 876.000000 629.000000, 860.000000 629.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='96.000000 1147.000000, 112.000000 1147.000000, 112.000000 1163.000000, 96.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='757.000000 685.000000, 773.000000 685.000000, 773.000000 701.000000, 757.000000 701.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='96.000000 1147.000000, 112.000000 1147.000000, 112.000000 1163.000000, 96.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='757.000000 685.000000, 773.000000 685.000000, 773.000000 701.000000, 757.000000 701.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='877.000000 602.000000, 893.000000 602.000000, 893.000000 618.000000, 877.000000 618.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='96.000000 1147.000000, 112.000000 1147.000000, 112.000000 1163.000000, 96.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='772.000000 675.000000, 788.000000 675.000000, 788.000000 691.000000, 772.000000 691.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='96.000000 1147.000000, 112.000000 1147.000000, 112.000000 1163.000000, 96.000000 1163.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='772.000000 675.000000, 788.000000 675.000000, 788.000000 691.000000, 772.000000 691.000000' stroke='#007e68' stroke-width='3.000000' />
+        <polygon fill='#ffffff' points='772.000000 675.000000, 788.000000 675.000000, 788.000000 691.000000, 772.000000 691.000000' stroke='#007e68' stroke-width='3.000000' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='1225.887512' x2='1209.887512' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='1209.887512' x2='1225.887512' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='413.550723' x2='397.550723' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='397.550723' x2='413.550723' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='1088.336973' x2='1072.336973' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='1072.336973' x2='1088.336973' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='414.230759' x2='398.230759' y1='1162.915841' y2='1146.915841' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='398.230759' x2='414.230759' y1='1162.915841' y2='1146.915841' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='1088.459027' x2='1072.459027' y1='1162.915841' y2='1146.915841' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='1072.459027' x2='1088.459027' y1='1162.915841' y2='1146.915841' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='413.551588' x2='397.551588' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='397.551588' x2='413.551588' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='869.491384' x2='853.491384' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='853.491384' x2='869.491384' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='111.549606' x2='95.549606' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='95.549606' x2='111.549606' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='767.946441' x2='751.946441' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='751.946441' x2='767.946441' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='112.039140' x2='96.039140' y1='1162.931745' y2='1146.931745' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='96.039140' x2='112.039140' y1='1162.931745' y2='1146.931745' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='767.982456' x2='751.982456' y1='1162.931745' y2='1146.931745' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='751.982456' x2='767.982456' y1='1162.931745' y2='1146.931745' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='111.549606' x2='95.549606' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='95.549606' x2='111.549606' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='111.549606' x2='95.549606' y1='1162.971719' y2='1146.971719' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='95.549606' x2='111.549606' y1='1162.971719' y2='1146.971719' />
+      </g>
+    </g>
+    <g clip-path='url(#clipPath-01)'>
+      <g id='Legend'>
+        <polygon fill='#ffffff' points='91.738583 1234.251969, 1050.780984 1234.251969, 1050.780984 1192.563255, 91.738583 1192.563255' stroke='none' />
+        <line fill='none' stroke='none' x1='103.549606' x2='162.604724' y1='1212.352056' y2='1212.352056' />
+        <polygon fill='#ffffff' points='125.077165 1204.352056, 141.077165 1204.352056, 141.077165 1220.352056, 125.077165 1220.352056' stroke='#007e68' stroke-width='3.000000' />
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='174.415748' y='1220.240945'>区内相间故障（A，A）</text>
+        <line fill='none' stroke='none' x1='418.269950' x2='477.325068' y1='1212.352056' y2='1212.352056' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='455.797509' x2='439.797509' y1='1220.352056' y2='1204.352056' />
+        <line fill='none' stroke='#1c3397' stroke-width='3.000000' x1='439.797509' x2='455.797509' y1='1220.352056' y2='1204.352056' />
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='489.136092' y='1220.240945'>区外相间故障（A，A）</text>
+        <line fill='none' stroke='#b32030' stroke-width='5.019685' x1='732.990294' x2='792.045412' y1='1212.352056' y2='1212.352056' />
+        <text fill='#000000' font-family='Arial' font-size='16.666667' text-anchor='start' x='803.856435' y='1220.240945'>比率制动动作边界（A，A）</text>
+      </g>
+    </g>
+  </g>
+  <polygon fill='none' points='0.500000 0.500000, 0.500000 1239.500000, 1752.500000 1239.500000, 1752.500000 0.500000' stroke='#808080' stroke-width='1.000000' />
+
+</svg>

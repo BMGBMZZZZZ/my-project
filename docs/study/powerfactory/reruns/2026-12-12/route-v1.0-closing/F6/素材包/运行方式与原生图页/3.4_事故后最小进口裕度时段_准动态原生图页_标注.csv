@@ -1,0 +1,4 @@
+﻿系列名,横轴值,数值,单位,含义,数据源文件,源行号
+矿区进口有功功率,354,22.44846851355765,MW,最小进口裕度时刻的进口功率,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0001-n1/series/SHIFT_Y0001_BUSFAULT_BUS_NEW_35_II_0000_2189.csv,356
+矿区进口裕度,354,51.53148644235017,kW,同一事故与时刻的归档裕度,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_余量小于52kW的原生点.csv,2
+研究进口限额,,22.5,MW,该组逐时事故后校核的研究进口限额,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/native_summary.csv,64

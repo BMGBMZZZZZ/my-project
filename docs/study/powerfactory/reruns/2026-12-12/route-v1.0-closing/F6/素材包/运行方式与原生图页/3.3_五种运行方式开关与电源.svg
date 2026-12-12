@@ -1,0 +1,65 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080' viewBox='0 0 1920 1080'>
+<rect width='1920' height='1080' fill='white'/>
+<line x1='75' y1='100' x2='1845' y2='100' stroke='#28364B' stroke-width='4'/>
+<rect x='75' y='103' width='1770' height='117' fill='#F2F4F8'/>
+<text x='205.0' y='160.0' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>运行方式</text>
+<text x='465.0' y='137.23' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>公共连接点</text>
+<text x='465.0' y='182.77' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>矿区／新能源</text>
+<text x='725.0' y='137.23' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>35 kV 母联</text>
+<text x='725.0' y='182.77' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>新能源／负荷站</text>
+<text x='942.5' y='137.23' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>10 kV</text>
+<text x='942.5' y='182.77' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>母联</text>
+<text x='1185.0' y='137.23' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>35 kV 有效</text>
+<text x='1185.0' y='182.77' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>接地点</text>
+<text x='1592.5' y='160.0' font-size='33' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>代表断面的电源</text>
+<line x1='75' y1='220' x2='1845' y2='220' stroke='#506477' stroke-width='2'/>
+<rect x='75' y='223' width='9' height='139' fill='#1C3397'/>
+<text x='205.0' y='292.5' font-size='34' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>矿区侧并网</text>
+<text x='465.0' y='292.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／分</text>
+<text x='725.0' y='292.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／合</text>
+<text x='942.5' y='292.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>分</text>
+<text x='1185.0' y='269.04' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>两台接地变退出</text>
+<text x='1185.0' y='315.96' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>外网零序开路</text>
+<text x='1592.5' y='271.11' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>矿区侧外网、四台储能</text>
+<text x='1592.5' y='313.89' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>光伏及柴油机零出力</text>
+<line x1='75' y1='365' x2='1845' y2='365' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='368' width='9' height='139' fill='#1C3397'/>
+<text x='205.0' y='437.5' font-size='34' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>新能源侧并网</text>
+<text x='465.0' y='437.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>分／合</text>
+<text x='725.0' y='437.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／合</text>
+<text x='942.5' y='437.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>分</text>
+<text x='1185.0' y='414.04' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>两台接地变退出</text>
+<text x='1185.0' y='460.96' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>外网零序开路</text>
+<text x='1592.5' y='416.11' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>新能源侧外网、四台储能</text>
+<text x='1592.5' y='458.89' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>光伏及柴油机零出力</text>
+<line x1='75' y1='510' x2='1845' y2='510' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='513' width='9' height='139' fill='#FFD329'/>
+<text x='205.0' y='582.5' font-size='34' fill='#563F00' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>四台储能孤岛</text>
+<text x='465.0' y='582.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>分／分</text>
+<text x='725.0' y='582.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／合</text>
+<text x='942.5' y='582.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>分</text>
+<text x='1185.0' y='582.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>Ⅰ段接地变</text>
+<text x='1592.5' y='561.11' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>四台储能构网</text>
+<text x='1592.5' y='603.89' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>光伏、柴油机停运</text>
+<line x1='75' y1='655' x2='1845' y2='655' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='658' width='9' height='139' fill='#1C3397'/>
+<text x='205.0' y='727.5' font-size='34' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>矿区侧转供</text>
+<text x='465.0' y='727.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／分</text>
+<text x='725.0' y='727.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／合</text>
+<text x='942.5' y='727.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合</text>
+<text x='1185.0' y='704.04' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>两台接地变退出</text>
+<text x='1185.0' y='750.96' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>外网零序开路</text>
+<text x='1592.5' y='706.11' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>矿区侧外网、四台储能</text>
+<text x='1592.5' y='748.89' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>光伏及柴油机零出力</text>
+<line x1='75' y1='800' x2='1845' y2='800' stroke='#CBD0D7' stroke-width='1'/>
+<rect x='75' y='803' width='9' height='139' fill='#1C3397'/>
+<text x='205.0' y='872.5' font-size='34' fill='#192B45' font-weight='600' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>新能源侧转供</text>
+<text x='465.0' y='872.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>分／合</text>
+<text x='725.0' y='872.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合／合</text>
+<text x='942.5' y='872.5' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>合</text>
+<text x='1185.0' y='849.04' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>两台接地变退出</text>
+<text x='1185.0' y='895.96' font-size='34' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>外网零序开路</text>
+<text x='1592.5' y='851.11' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>新能源侧外网、四台储能</text>
+<text x='1592.5' y='893.89' font-size='31' fill='#192B45' font-weight='400' dominant-baseline='central' text-anchor='middle' font-family='Microsoft YaHei, sans-serif'>光伏及柴油机零出力</text>
+<line x1='75' y1='945' x2='1845' y2='945' stroke='#506477' stroke-width='2'/>
+</svg>

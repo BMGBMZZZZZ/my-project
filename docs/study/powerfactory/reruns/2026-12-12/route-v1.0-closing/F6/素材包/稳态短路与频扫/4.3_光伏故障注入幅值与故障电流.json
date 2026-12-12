@@ -1,0 +1,90 @@
+{
+  "素材编号": "C6",
+  "节号": "4.3",
+  "图面标题": "两档储能限流下的光伏注入幅值敏感性",
+  "工程": "T4 双站微电网",
+  "算例": "归档相域网络注入幅值敏感性",
+  "运行方式": "孤岛，四台储能，光伏15 MW",
+  "时刻": "首年第6467小时",
+  "故障位置和类型": "Ⅰ段一般馈线末端三相短路",
+  "源PFD指纹": {
+    "文件": "TR4_T4_PF2024_IEC018.pfd",
+    "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    "关联源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/s6/rerun_faults.py 第17行，作为对照相量的原生底模；敏感性曲线取自独立相域结果表。"
+  },
+  "内部编号": [
+    "C6"
+  ],
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv",
+      "物理行号": "2–3、8–9",
+      "字段与换算": "pv_pu、fault_ka，分别锁定储能幅值与相对相角，仅改变光伏幅值。",
+      "SHA256": "9eb0c864a447a864658cb24e405c9b31423195fc5088a2f877e57864c2b71e55"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/README.md",
+      "物理行号": [
+        18,
+        30
+      ],
+      "字段与换算": "",
+      "SHA256": "e6eefb41c22d56e153b825ebb4aea5ff8e6ed9619041182663e82322f33506ed"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/recalculate.py",
+      "物理行号": [
+        147,
+        156
+      ],
+      "字段与换算": "四台光伏合计电流以该组总额定电流为基准。",
+      "SHA256": "b78ed940c62893c21b7690c62c2cee725e56fd854816ba5b3021f813e64fdc3a"
+    }
+  ],
+  "绘图说明": "同限流档仅有两个实测归档幅值点，以散点表示，不外推连续曲线。横轴基准为四台光伏总额定电流，网络计算采用100 MVA公共基准。",
+  "关键读数与归档核对": [
+    {
+      "含义": "储能限流 1.5 倍额定电流／故障点电流",
+      "横轴值": "0.46967332831222763",
+      "数值": "10.517487686275455",
+      "单位": "kA",
+      "口径": "横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv",
+      "源行号": 2,
+      "归档一致": true
+    },
+    {
+      "含义": "储能限流 1.5 倍额定电流／故障点电流",
+      "横轴值": "1.2000589848824486",
+      "数值": "14.507125180937612",
+      "单位": "kA",
+      "口径": "横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "储能限流 1.1 倍额定电流／故障点电流",
+      "横轴值": "0.6100074497451413",
+      "数值": "9.378281263321945",
+      "单位": "kA",
+      "口径": "横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv",
+      "源行号": 8,
+      "归档一致": true
+    },
+    {
+      "含义": "储能限流 1.1 倍额定电流／故障点电流",
+      "横轴值": "1.1997691871900904",
+      "数值": "12.634047008051708",
+      "单位": "kA",
+      "口径": "横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv",
+      "源行号": 9,
+      "归档一致": true
+    }
+  ],
+  "与归档值核对结果": "按列出的行号复制源表数值，单位换算与聚合方式见各项。",
+  "长表样点数": 4,
+  "生成时间": "2026-12-12T20:38:52+08:00"
+}

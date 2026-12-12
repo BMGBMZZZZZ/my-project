@@ -1,0 +1,9 @@
+﻿含义,数值,单位,来源文件,源行,说明
+两相已测最高共同通过阻值,14.0,Ω,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,18,此筛选口径的离散点
+两相主保护在最高同点的分位时间,0.961499999,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,18,主分位_ms，归档ms换算为s
+两相已测最高共同通过阻值,14.0,Ω,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,18,此筛选口径的离散点
+两相后备在最高同点的分位时间,1.5064999989999999,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,18,后备分位_ms，归档ms换算为s
+两相接地已测最高共同通过阻值,7.0,Ω,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,43,此筛选口径的离散点
+两相接地主保护在最高同点的分位时间,0.965999999,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,43,主分位_ms，归档ms换算为s
+两相接地已测最高共同通过阻值,7.0,Ω,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,43,此筛选口径的离散点
+两相接地后备在最高同点的分位时间,1.513999999,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_同点配对.csv,43,后备分位_ms，归档ms换算为s

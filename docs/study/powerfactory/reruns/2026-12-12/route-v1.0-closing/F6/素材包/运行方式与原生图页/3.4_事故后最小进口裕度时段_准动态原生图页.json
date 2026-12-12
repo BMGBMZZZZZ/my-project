@@ -1,0 +1,109 @@
+{
+  "节号": "3.4",
+  "图面标题": "最小进口裕度时段的事故后准动态有功功率",
+  "源PFD指纹": [
+    {
+      "工程": "TR4_T4",
+      "文件": "TR4_T4_PF2024_IEC018.pfd",
+      "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    }
+  ],
+  "工程": "TR4_T4",
+  "算例": "TR4_T4_base",
+  "运行方式": "矿区侧并网，两回站间线，新能源站35 kV Ⅱ段母线事故后运行",
+  "时刻": "首年第330至378小时，含2026-01-15 18:00控制点",
+  "故障位置和类型": "新能源站35 kV Ⅱ段母线事故，逐时稳态事故后校核",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/SHIFT-Y0001-n1/series/SHIFT_Y0001_BUSFAULT_BUS_NEW_35_II_0000_2189.csv",
+      "行号": [
+        332,
+        380
+      ],
+      "SHA256": "d76f81d6b3d06a236de2660fbfe8ffbe826674bed92145ee7e6ef5ad2ca2505b"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_native_rerun_20261212/step5/B52_annual/native_summary.csv",
+      "行号": 64,
+      "SHA256": "e8c9a1399326e08b6648dd348fb3f25e143668da483262df5eb5cf59c1b8d449"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/B52_余量小于52kW的原生点.csv",
+      "行号": 2,
+      "SHA256": "c882850ef726637a7dac39707a98d2239f97c9c02b6a09a302485438cb996e33"
+    }
+  ],
+  "内部编号": [
+    "C4",
+    "T4-M19",
+    "SHIFT-Y0001-n1",
+    "BUSFAULT_BUS_NEW_35_II"
+  ],
+  "生成时间": "2026-12-12T20:39:25+08:00",
+  "PF逐点回读": {
+    "原归档小时": {
+      "行数": 49,
+      "最大绝对差": 0
+    },
+    "矿区进口有功功率": {
+      "行数": 49,
+      "最大绝对差": 0
+    },
+    "研究进口限额": {
+      "行数": 49,
+      "最大绝对差": 0
+    }
+  },
+  "归档关键读数": {
+    "year": "Y0001",
+    "event": "BUSFAULT_BUS_NEW_35_II",
+    "pcc": "GRID_35_MINE",
+    "mode": "T4-M19",
+    "hour": "354",
+    "timestamp": "2026-01-15 18:00",
+    "pcc_p_mw": "22.44846851355765",
+    "headroom_kw": "51.53148644235017",
+    "worst_branch": "TR_MAIN_II",
+    "max_branch_load_pct": "54.36357276121358",
+    "unsupplied_load_mw": "0"
+  },
+  "实际导出接口": "SetDesktop、GrpPage、PltLinebarplot、ComWr；导出原始SVG、EMF，原生SVG白底栅格化为3840×2716 PNG",
+  "归档说明": "归档原逐时计算调用ComStatsim，分批导出时序后已删除结果对象。本页把对应49个原始进口功率读入临时显示用ElmRes，未进行研究计算。限额为同一校核的固定对照线。",
+  "图面可见中文与刻度": [
+    "330",
+    "336",
+    "342",
+    "348",
+    "354",
+    "360",
+    "366",
+    "372",
+    "378",
+    "h",
+    "0",
+    "4",
+    "8",
+    "12",
+    "16",
+    "20",
+    "24",
+    "矿区进口有功功率（MW）",
+    "研究进口限额（MW）"
+  ],
+  "原生曲线笔色和顶点": [
+    [
+      "#1c3397",
+      98
+    ],
+    [
+      "#b32939",
+      98
+    ]
+  ],
+  "导出指纹": {
+    ".svg": "c514f95bb49d7606089425ecd1e61e8d469a4f7e16ae8510137a56ed48e385b7",
+    ".emf": "0845187de49e6c121ba4a942f5cef732920e0abc3c414a9c5042005e7d7f6d1c",
+    ".png": "dd54134badbab649d59dd4a1c0a3c0f07ab66527253585e9f55c4e8f16392dc2"
+  },
+  "与归档值核对结果": "同一事故、小时、进口功率和归档裕度匹配。绘图时钟与两通道所有读回值完全一致。"
+}

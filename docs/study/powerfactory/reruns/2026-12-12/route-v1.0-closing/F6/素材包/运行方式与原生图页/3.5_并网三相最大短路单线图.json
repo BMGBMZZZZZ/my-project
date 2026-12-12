@@ -1,0 +1,333 @@
+{
+  "素材编号": "C5",
+  "节号": "3.5",
+  "图面标题": "并网三相最大短路单线图",
+  "源PFD指纹": [
+    {
+      "工程": "TR4_T4",
+      "文件": "TR4_T4_PF2024_IEC018.pfd",
+      "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    }
+  ],
+  "工程": "TR4_T4",
+  "算例": "TR4_T4_base",
+  "运行方式": "矿区侧并网，双回站间线",
+  "时刻": "并网短路最大运行条件，独立逐母线故障",
+  "故障位置及类型": "六个已列母线分别金属性三相短路",
+  "内部编号": [
+    "T4-M19",
+    "NONE",
+    "3psc",
+    "max",
+    "IEC60909-2016"
+  ],
+  "资料类别": "基于 PF 原生网架的归档结果叠示单线图",
+  "原生与叠示范围": {
+    "原生矢量": "PowerFactory 24.0.2 的 ComSgllayout 按导入 PFD 的24节点、49个边缘元件生成网架。在临时库打开对应 IntScenario、原始结果层并关闭英文对象名标签，使用 ComWr 导出（均与随附原件 SHA256 一致）。",
+    "原始可编辑底图": "原生网架/1.1_矿区侧并网原生网架",
+    "原生SVG_SHA256": "b3ad0f5c55e3938e61f5eff1d89b74f7bd8060e6aa68df7be308b8f2c201eeb4",
+    "原生EMF_SHA256": "e6090df025203ad708d65c677c880275ca722a5c3d0ee25321055a4c3246d16c",
+    "叠示": "汇报版保留上述 PF 电网元件层的导体、开关、变压器和电源几何坐标及拓扑，以同一比例缩放。运行方式着色、中文设备名、母线结果框与右栏读数均在汇报版 SVG/EMF 中叠加。原工程未保留带值的一次图；未启用新的潮流、短路仿真。",
+    "对照对象数": {
+      "母线": 6,
+      "支路": 0
+    },
+    "着色精度": "运行电压先按表内显示保留五位小数再入色组。",
+    "位图和矢量": "PNG 为汇报版 SVG 的 3840×2160 白底栅格化，配套 EMF 为同组图元与可选择的 Unicode 文本。"
+  },
+  "31个原生开关状态与表格对照": {
+    "SW_TIE_NEW_35": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "ElmCoup"
+    },
+    "SW_TIE_LOAD_35": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "ElmCoup"
+    },
+    "SW_TIE_LOAD_10": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "ElmCoup"
+    },
+    "SW_LINE_PV_A": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_PV_B": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_PV_C": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_PV_D": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_A": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_B": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_C": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_D": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_STATION_I": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_STATION_II": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_ZIG_I": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_ZIG_II": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_I_IMPORTANT": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_I_GENERAL": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_II_IMPORTANT": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_II_GENERAL": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_MOTOR_I": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_MOTOR_II": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_CAP_LOAD_I": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_CAP_LOAD_II": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_GEN_A": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_GEN_B": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_PCC_MINE_35": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "ElmCoup"
+    },
+    "SW_PCC_NEW_35": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "ElmCoup"
+    },
+    "SW_TR_MAIN_I_HV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_TR_MAIN_I_LV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_TR_MAIN_II_HV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_TR_MAIN_II_LV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    }
+  },
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "行号": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "SHA256": "8ff5363abb19b8aca3103c1df033950ff1893af871813e3d5818bcd56672e4ab"
+    }
+  ],
+  "方式归档": {
+    "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+    "行号": 2,
+    "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+  },
+  "逐项读数": [
+    {
+      "设备": "新能源站 35 kV Ⅰ段",
+      "字段": "初始对称短路电流",
+      "归档值": "21.20344240529019",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 10
+    },
+    {
+      "设备": "新能源站 35 kV Ⅰ段",
+      "字段": "峰值短路电流",
+      "归档值": "46.97133793030213",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 10
+    },
+    {
+      "设备": "新能源站 35 kV Ⅱ段",
+      "字段": "初始对称短路电流",
+      "归档值": "21.203442405290186",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 11
+    },
+    {
+      "设备": "新能源站 35 kV Ⅱ段",
+      "字段": "峰值短路电流",
+      "归档值": "46.97133793030212",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 11
+    },
+    {
+      "设备": "矿区站 35 kV Ⅰ段",
+      "字段": "初始对称短路电流",
+      "归档值": "21.96887664161178",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 8
+    },
+    {
+      "设备": "矿区站 35 kV Ⅰ段",
+      "字段": "峰值短路电流",
+      "归档值": "49.483277720611156",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 8
+    },
+    {
+      "设备": "矿区站 35 kV Ⅱ段",
+      "字段": "初始对称短路电流",
+      "归档值": "21.96887663980048",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 9
+    },
+    {
+      "设备": "矿区站 35 kV Ⅱ段",
+      "字段": "峰值短路电流",
+      "归档值": "49.483277666459585",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 9
+    },
+    {
+      "设备": "矿区站 10 kV Ⅰ段",
+      "字段": "初始对称短路电流",
+      "归档值": "21.054521978015284",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 6
+    },
+    {
+      "设备": "矿区站 10 kV Ⅰ段",
+      "字段": "峰值短路电流",
+      "归档值": "49.85828415607062",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 6
+    },
+    {
+      "设备": "矿区站 10 kV Ⅱ段",
+      "字段": "初始对称短路电流",
+      "归档值": "21.05452197795037",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 7
+    },
+    {
+      "设备": "矿区站 10 kV Ⅱ段",
+      "字段": "峰值短路电流",
+      "归档值": "49.858284142258945",
+      "单位": "kA",
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports/pkg4_sc.csv",
+      "源行": 7
+    }
+  ],
+  "对齐口径": "三相最大按基态矿区侧并网，归档的每个短路点为一个独立故障。",
+  "生成时间": "2026-12-12T20:57:54+08:00",
+  "与归档值核对结果": "31个开关状态相符，所有结果按原归档字段和设备键取值，显示数保留规定小数位。",
+  "导出指纹": {
+    ".svg": "ab9fec28f7f5829dcc99ba09b28b5e70130d470ee06edc986c4b8f9bd52ae7b7",
+    ".emf": "ea6b793351791d878890b7354f2c42a8902fb3943675b006b890fb6e19ed52f0",
+    ".png": "82a85cd835f2d60d3458ed89e87889346c7e33e0d63088006dcfd34853f81bad"
+  },
+  "原短路工程和输出的签名核对": {
+    "证据": {
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/execution.json",
+      "行号": [
+        2,
+        18
+      ],
+      "SHA256": "05a5aa1227870e78e41d12c84b5e930474494a811d5948535d88824c33e9db66"
+    },
+    "源PFD_SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    "公开短路表_SHA256": "8ff5363abb19b8aca3103c1df033950ff1893af871813e3d5818bcd56672e4ab",
+    "原命令返回码": 0
+  }
+}

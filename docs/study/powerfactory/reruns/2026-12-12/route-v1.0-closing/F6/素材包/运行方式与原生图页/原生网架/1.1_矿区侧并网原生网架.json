@@ -1,0 +1,203 @@
+{
+  "素材编号": "B1 原生网架底图",
+  "节号": "1.1",
+  "图面标题": "矿区侧并网原生网架",
+  "物理来源": "PF 24.0.2，导入原一次 PFD，激活该已有工况，ComSgllayout 生成图纸，ComWr 直接原生导出。PNG 自原生SVG栅格化。",
+  "源PFD指纹": [
+    {
+      "工程": "TR4_T4",
+      "文件": "TR4_T4_PF2024_IEC018.pfd",
+      "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    }
+  ],
+  "工程": "TR4_T4",
+  "算例": "TR4_T4_base",
+  "运行方式": "矿区侧并网",
+  "时刻": "静态拓扑，图元数和开关位已按档核对。",
+  "故障位置与类型": "无前置事故",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+      "行号": 2,
+      "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+    }
+  ],
+  "内部编号": [
+    "B1",
+    "T4-M19"
+  ],
+  "生成时间": "2026-12-12T20:57:56+08:00",
+  "与归档值核对结果": "归档31个开关均可在场景中一一定位，状态全数相同。两个原生图文件均与直接导出值逐字节相等。",
+  "原生底图图元对象数": 73,
+  "按拓扑拆分": {
+    "节点": 24,
+    "边缘元件": 49
+  },
+  "原生开关核对": {
+    "SW_TIE_NEW_35": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "ElmCoup"
+    },
+    "SW_TIE_LOAD_35": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "ElmCoup"
+    },
+    "SW_TIE_LOAD_10": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "ElmCoup"
+    },
+    "SW_LINE_PV_A": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_PV_B": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_PV_C": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_PV_D": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_A": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_B": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_C": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_BESS_D": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_STATION_I": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LINE_STATION_II": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_ZIG_I": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_ZIG_II": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_I_IMPORTANT": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_I_GENERAL": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_II_IMPORTANT": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_LOAD_II_GENERAL": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_MOTOR_I": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_MOTOR_II": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_CAP_LOAD_I": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_CAP_LOAD_II": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_GEN_A": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_GEN_B": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "StaSwitch"
+    },
+    "SW_PCC_MINE_35": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "ElmCoup"
+    },
+    "SW_PCC_NEW_35": {
+      "原表": 0,
+      "原生": 0,
+      "类型": "ElmCoup"
+    },
+    "SW_TR_MAIN_I_HV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_TR_MAIN_I_LV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_TR_MAIN_II_HV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    },
+    "SW_TR_MAIN_II_LV": {
+      "原表": 1,
+      "原生": 1,
+      "类型": "StaSwitch"
+    }
+  },
+  "说明": "证据附件采用 PF 的原图幅与原生设备符号。导出前仅关闭名字标签层，原生结果层具有现成空框。右侧表与逐设备定位的中文名称、着色及归档读数见同工况16:9汇报版。",
+  "PNG像素": [
+    3840,
+    3423
+  ],
+  "原生文件指纹": {
+    ".svg": "b3ad0f5c55e3938e61f5eff1d89b74f7bd8060e6aa68df7be308b8f2c201eeb4",
+    ".emf": "e6090df025203ad708d65c677c880275ca722a5c3d0ee25321055a4c3246d16c",
+    ".png": "e1c6ac0ec351e8499b065055ea2f15d9352db6ba44a89cf3a4702a83e4510b50"
+  }
+}

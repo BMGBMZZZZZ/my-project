@@ -1,0 +1,59 @@
+{
+  "素材编号": "D7",
+  "节号": "4.4",
+  "图面标题": "必保负荷两小时荷电状态预留",
+  "源PFD指纹": [
+    {
+      "文件": "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/T4/TR4_T4_PF2024_IEC018.pfd",
+      "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d7_motor_prep/S7_motor_cases.pfd",
+      "SHA256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32"
+    }
+  ],
+  "工程": "双站双回方案与7号单储能",
+  "算例": "寿命末期小时窗能量校核",
+  "运行方式": "并网转孤岛，计入可用储能",
+  "时刻": "寿命末期；两小时供电窗",
+  "故障位置和类型": "非计划解列，7号退出一台储能",
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/01_寿命末期保供.csv",
+      "源行": 4,
+      "SHA256": "7e279f9020183620eb96410aab5d5060052107aa31a7b8693888202e89736027"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s7_energy/reserve_comparison.csv",
+      "源行": 5,
+      "SHA256": "172f067e62b7efcbcca99dccba0a0afcfef0e8b6cc8666ae667d57ca8f74e5ea"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+      "源行": 20,
+      "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361"
+    }
+  ],
+  "数据行索引": [
+    [
+      2,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/01_寿命末期保供.csv",
+      4,
+      "reserve × 100"
+    ],
+    [
+      3,
+      "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s7_energy/reserve_comparison.csv",
+      5,
+      "reserve_rounded_up_percent"
+    ]
+  ],
+  "内部编号": [
+    "T4",
+    "S7",
+    "E4"
+  ],
+  "图注": "荷电状态以储能的寿命末期可用能量为基准。两组均为保两小时必保负荷所用研究预留，7号计入2%附加能耗。",
+  "生成时间": "2026-12-12T20:37:32+08:00",
+  "与归档值核对结果": "逐个记录来自所引归档字段或原文显示精度。定值曲线以归档判据作图；同一图内的展示单位换算见数据行索引。"
+}

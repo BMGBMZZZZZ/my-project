@@ -1,0 +1,727 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg baseProfile='full' height='100.000000%' version='1.1' viewBox='0.000000 0.000000 2285.000000 2037.000000' width='100.000000%' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink'>
+
+
+
+  <g id='Page Layer'>
+    <polygon fill='#ffffff' points='0.500000 0.500000, 0.500000 2036.500000, 2284.500000 2036.500000, 2284.500000 0.500000' stroke='#808080' stroke-width='1.000000' />
+  </g>
+  <g id='电网元件'>
+    <g id='TR4_T4\SW_PCC_MINE_35.ElmCoup'>
+      <polyline fill='none' points='1193.596404 422.112777, 1171.319392 590.551239' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1200.718236 397.277116, 1222.995249 228.838655' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1193.595557 422.115658, 1195.019937 417.148509' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1200.719083 397.274235, 1198.589839 404.699414' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1195.019937 417.148509, 1192.628956 402.990245' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1195.383784 406.495566, 1201.781243 402.954352' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1196.808164 401.528417, 1200.356863 407.921501' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_PCC_NEW_35.ElmCoup'>
+      <polyline fill='none' points='1343.944455 823.010020, 1364.242621 926.427210' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1346.645218 797.314881, 1326.346962 693.897691' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1343.944128 823.012926, 1344.484288 817.873910' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1346.645545 797.311975, 1345.838083 804.994069' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1344.484288 817.873910, 1339.670950 804.345910' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1342.992650 807.319631, 1348.677960 802.721365' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1343.532810 802.180616, 1348.137800 807.860381' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_TIE_NEW_35.ElmCoup'>
+      <polyline fill='none' points='1133.258101 998.889484, 1162.706779 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1109.474086 1008.984614, 1080.025408 1081.446888' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1133.260781 998.888311, 1128.503993 1000.907345' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1109.471406 1008.985787, 1116.582124 1005.967620' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1128.503993 1000.907345, 1116.582124 1005.967620' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1119.995704 1007.328710, 1113.217472 1004.585763' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1115.238916 1009.347744, 1117.974259 1002.566729' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_TIE_LOAD_10.ElmCoup'>
+      <polyline fill='none' points='784.283859 377.595442, 809.588394 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='761.685585 390.121225, 736.380960 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='784.286485 377.593983, 779.766813 380.099150' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='761.682959 390.122684, 768.439223 386.377816' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='779.766813 380.099150, 771.445577 391.801147' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='771.976382 387.374652, 764.948552 385.355213' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='767.456710 389.879820, 769.468224 382.850045' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_TIE_LOAD_35.ElmCoup'>
+      <polyline fill='none' points='1001.753030 661.798186, 1102.418309 590.551239' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='979.154755 674.323970, 878.489566 745.570917' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1001.755656 661.796727, 997.235984 664.301895' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='979.152129 674.325429, 985.908394 670.580561' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='997.235984 664.301895, 985.908394 670.580561' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='989.445553 671.577397, 982.417722 669.557958' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='984.925881 674.082565, 986.937395 667.052790' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_I_GENERAL.ElmLod'>
+      <polyline fill='none' points='990.453893 383.858333, 990.453893 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='990.453893 403.235498, 990.453893 383.828806' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='982.699561 403.235498, 998.208224 403.235498, 990.453893 422.616206, 982.699561 403.235498' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_II_GENERAL.ElmLod'>
+      <polyline fill='none' points='682.121310 538.878012, 682.121310 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='682.121310 558.255177, 682.121310 538.848485' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='674.366979 558.255177, 689.875642 558.255177, 682.121310 577.635885, 674.366979 558.255177' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_I_IMPORTANT.ElmLod'>
+      <polyline fill='none' points='990.453893 228.838655, 990.453893 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='990.453893 209.461490, 990.453893 228.868182' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='998.208224 209.461490, 982.699561 209.461490, 990.453893 190.080782, 998.208224 209.461490' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_II_IMPORTANT.ElmLod'>
+      <polyline fill='none' points='645.948211 383.858333, 645.948211 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='645.948211 364.481169, 645.948211 383.887861' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='653.702542 364.481169, 638.193879 364.481169, 645.948211 345.100461, 653.702542 364.481169' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\MOTOR_II.ElmAsm'>
+      <polyline fill='none' points='609.775111 538.878012, 609.775111 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='609.775111 538.848485, 609.775111 550.504193' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='609.775111' cy='564.714625' fill='none' rx='14.210565' ry='14.209842' stroke='#808080' stroke-width='1.000000' />
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='596.365692' y='569.663273'>AM</text>
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='604.275111' y='578.708154'>~</text>
+    </g>
+    <g id='TR4_T4\MOTOR_I.ElmAsm'>
+      <polyline fill='none' points='930.165423 383.858333, 930.165423 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='930.165423 383.828806, 930.165423 395.484514' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='930.165423' cy='409.694947' fill='none' rx='14.210565' ry='14.209842' stroke='#808080' stroke-width='1.000000' />
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='916.756004' y='414.643594'>AM</text>
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='924.665423' y='423.688476'>~</text>
+    </g>
+    <g id='TR4_T4\GRID_35_NEW.ElmXnet'>
+      <polyline fill='none' points='1360.797594 771.407531, 1360.797594 693.897691' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1360.797594 784.322884, 1360.797594 771.378003' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1341.418852 784.322884, 1380.176335 784.322884, 1380.176335 810.165403, 1341.418852 810.165403, 1341.418852 784.322884' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1360.797594 784.322884, 1380.176335 797.244144, 1360.797594 810.165403, 1341.418852 797.244144, 1360.797594 784.322884' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1380.176335 784.322884, 1341.418852 810.165403' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1380.176335 810.165403, 1341.418852 784.322884' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GRID_35_MINE.ElmXnet'>
+      <polyline fill='none' points='1257.445880 306.348494, 1257.445880 228.838655' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1257.445880 319.263848, 1257.445880 306.318966' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1238.067138 319.263848, 1276.824621 319.263848, 1276.824621 345.106366, 1238.067138 345.106366, 1238.067138 319.263848' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1257.445880 319.263848, 1276.824621 332.185107, 1257.445880 345.106366, 1238.067138 332.185107, 1257.445880 319.263848' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1276.824621 319.263848, 1238.067138 345.106366' stroke='#000000' stroke-width='1.000000' />
+      <polyline fill='none' points='1276.824621 345.106366, 1238.067138 319.263848' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_LOAD_I.ElmShnt'>
+      <polyline fill='none' points='869.876954 228.838655, 869.876954 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='869.876954 228.868182, 869.876954 208.198892' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='880.212125 208.198892, 859.541782 208.198892' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='880.212125 203.521726, 859.541782 203.521726' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='869.876954 203.521726, 869.876954 198.868183' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='877.631285 198.868183, 862.122622 198.868183' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_NEW_I.ElmShnt'>
+      <polyline fill='none' points='1271.226078 848.917370, 1271.226078 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1271.226078 848.946898, 1271.226078 828.277607' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1281.561250 828.277607, 1260.890907 828.277607' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1281.561250 823.600442, 1260.890907 823.600442' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1271.226078 823.600442, 1271.226078 818.946899' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1278.980410 818.946899, 1263.471747 818.946899' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_NEW_II.ElmShnt'>
+      <polyline fill='none' points='997.344037 1003.937049, 997.344037 1081.446888' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='997.344037 1003.966576, 997.344037 983.297286' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1007.679208 983.297286, 987.008866 983.297286' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1007.679208 978.620121, 987.008866 978.620121' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='997.344037 978.620121, 997.344037 973.966578' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1005.098368 973.966578, 989.589706 973.966578' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_LOAD_II.ElmShnt'>
+      <polyline fill='none' points='555.515461 383.858333, 555.515461 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='555.515461 383.887861, 555.515461 363.218570' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='565.850632 363.218570, 545.180290 363.218570' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='565.850632 358.541405, 545.180290 358.541405' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='555.515461 358.541405, 555.515461 353.887862' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='563.269792 353.887862, 547.761130 353.887862' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GEN_A.ElmSym'>
+      <polyline fill='none' points='869.876954 383.858333, 869.876954 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='869.876954 383.828806, 869.876954 395.484514' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='869.876954' cy='409.694947' fill='none' rx='14.210565' ry='14.209842' stroke='#808080' stroke-width='1.000000' />
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='857.967535' y='414.643594'>SG</text>
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='864.376954' y='423.688476'>~</text>
+    </g>
+    <g id='TR4_T4\PV_C.ElmGenstat'>
+      <polyline fill='none' points='266.991920 978.100436, 266.991920 900.590596' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='266.991920 978.070908, 266.991920 979.133900' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='266.991920 979.133900, 266.991920 987.401617' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='266.991920' cy='1003.937049' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='255.364556 997.477600, 278.619283 997.477600' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='255.364556 1010.396498, 261.794805 997.477600, 268.284111 1010.396498' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='265.699728 997.477600, 272.189034 1010.396498, 278.619283 997.477600' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='255.364556 1010.396498, 278.619283 1010.396498' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_A.ElmGenstat'>
+      <polyline fill='none' points='1800.042287 435.531560, 1800.042287 358.021720' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1800.042287 435.502032, 1800.042287 436.565024' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1800.042287 436.565024, 1800.042287 444.832740' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1800.042287' cy='461.368173' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1788.414923 454.908724, 1811.669650 454.908724' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1788.414923 467.827621, 1794.845172 454.908724, 1801.334478 467.827621' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1798.750095 454.908724, 1805.239401 467.827621, 1811.669650 454.908724' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1788.414923 467.827621, 1811.669650 467.827621' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GEN_B.ElmSym'>
+      <polyline fill='none' points='537.428911 538.878012, 537.428911 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='537.428911 538.848485, 537.428911 550.504193' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='537.428911' cy='564.714625' fill='none' rx='14.210565' ry='14.209842' stroke='#808080' stroke-width='1.000000' />
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='525.519492' y='569.663273'>SG</text>
+      <text fill='#808080' font-family='Arial' font-size='15.599465' text-anchor='start' x='531.928911' y='578.708154'>~</text>
+    </g>
+    <g id='TR4_T4\PV_B.ElmGenstat'>
+      <polyline fill='none' points='2032.583642 1003.937049, 2032.583642 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='2032.583642 1003.907521, 2032.583642 1004.970513' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='2032.583642 1004.970513, 2032.583642 1013.238230' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='2032.583642' cy='1029.773662' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='2020.956279 1023.314214, 2044.211005 1023.314214' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='2020.956279 1036.233111, 2027.386528 1023.314214, 2033.875834 1036.233111' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='2031.291451 1023.314214, 2037.780757 1036.233111, 2044.211005 1023.314214' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='2020.956279 1036.233111, 2044.211005 1036.233111' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\PV_A.ElmGenstat'>
+      <polyline fill='none' points='1989.520488 1210.629954, 1989.520488 1133.120115' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1989.520488 1210.600427, 1989.520488 1211.663419' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1989.520488 1211.663419, 1989.520488 1219.931135' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1989.520488' cy='1236.466567' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1977.893125 1230.007119, 2001.147851 1230.007119' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1977.893125 1242.926016, 1984.323374 1230.007119, 1990.812680 1242.926016' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1988.228297 1230.007119, 1994.717603 1242.926016, 2001.147851 1230.007119' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1977.893125 1242.926016, 2001.147851 1242.926016' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_D.ElmGenstat'>
+      <polyline fill='none' points='671.786139 1804.872056, 671.786139 1727.362217' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='671.786139 1804.842529, 671.786139 1805.905521' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='671.786139 1805.905521, 671.786139 1814.173237' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='671.786139' cy='1830.708670' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='660.158776 1824.249221, 683.413502 1824.249221' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='660.158776 1837.168118, 666.589024 1824.249221, 673.078331 1837.168118' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='670.493947 1824.249221, 676.983254 1837.168118, 683.413502 1824.249221' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='660.158776 1837.168118, 683.413502 1837.168118' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_C.ElmGenstat'>
+      <polyline fill='none' points='1111.030922 1882.381896, 1111.030922 1804.872056' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1111.030922 1882.352368, 1111.030922 1883.415360' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1111.030922 1883.415360, 1111.030922 1891.683077' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1111.030922' cy='1908.218509' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1099.403559 1901.759061, 1122.658285 1901.759061' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1099.403559 1914.677958, 1105.833807 1901.759061, 1112.323114 1914.677958' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1109.738730 1901.759061, 1116.228037 1914.677958, 1122.658285 1901.759061' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1099.403559 1914.677958, 1122.658285 1914.677958' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_B.ElmGenstat'>
+      <polyline fill='none' points='1679.465347 1624.015764, 1679.465347 1546.505925' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1679.465347 1623.986237, 1679.465347 1625.049229' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1679.465347 1625.049229, 1679.465347 1633.316945' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1679.465347' cy='1649.852378' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1667.837984 1643.392929, 1691.092710 1643.392929' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1667.837984 1656.311826, 1674.268233 1643.392929, 1680.757539 1656.311826' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1678.173156 1643.392929, 1684.662462 1656.311826, 1691.092710 1643.392929' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1667.837984 1656.311826, 1691.092710 1656.311826' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\ZIG_II.ElmNec'>
+      <polyline fill='none' points='997.344037 1158.956728, 997.344037 1081.446888' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='997.344037 1158.927200, 997.344037 1169.261846' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='997.344037' cy='1184.793341' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1003.545140 1182.206727, 1000.444588 1184.793341, 997.344037 1184.793341, 994.243486 1187.379955, 994.243486 1190.994128' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='994.243486 1178.592554, 997.344037 1181.692947, 997.344037 1184.793341' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='997.344037 1184.793341, 985.455637 1184.793341, 985.455637 1198.228380' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='none' points='984.422120 1198.228380, 984.422120 1204.948852, 986.489154 1204.948852, 986.489154 1198.228380' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='985.455637 1204.948852, 985.455637 1207.009876' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='979.774246 1207.009876, 991.142934 1207.009876' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='981.811751 1209.076805, 989.075900 1209.076805' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='983.908314 1211.143734, 987.008866 1211.143734' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\ZIG_I.ElmNec'>
+      <polyline fill='none' points='1240.220564 1003.937049, 1240.220564 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1240.220564 1003.907521, 1240.220564 1014.242167' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1240.220564' cy='1029.773662' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1246.421667 1027.187048, 1243.321116 1029.773662, 1240.220564 1029.773662, 1237.120013 1032.360276, 1237.120013 1035.974449' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1237.120013 1023.572875, 1240.220564 1026.673269, 1240.220564 1029.773662' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1240.220564 1029.773662, 1228.332164 1029.773662, 1228.332164 1043.208701' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='none' points='1227.298647 1043.208701, 1227.298647 1049.929173, 1229.365681 1049.929173, 1229.365681 1043.208701' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1228.332164 1049.929173, 1228.332164 1051.990197' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1222.650773 1051.990197, 1234.019461 1051.990197' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1224.688278 1054.057126, 1231.952427 1054.057126' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1226.784841 1056.124055, 1229.885393 1056.124055' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_D.ElmLne'>
+      <polyline fill='none' points='870.738188 1249.384874, 826.813709 1417.322859' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='870.738188 1249.384874, 914.662666 1081.446888' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_C.ElmLne'>
+      <polyline fill='none' points='1069.690237 1262.303180, 1059.355065 1443.159472' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1069.690237 1262.303180, 1080.025408 1081.446888' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_STATION_II.ElmLne'>
+      <polyline fill='none' points='883.657152 913.508903, 852.651638 745.570917' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='883.657152 913.508903, 914.662666 1081.446888' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_C.ElmLne'>
+      <polyline fill='none' points='726.045789 1029.773662, 620.110282 978.100436' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='726.045789 1029.773662, 831.981295 1081.446888' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_B.ElmLne'>
+      <polyline fill='none' points='1395.248135 1094.365195, 1472.761920 1262.303180, 1472.761920 1262.303180' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1395.248135 1094.365195, 1317.734349 926.427210, 1317.734349 926.427210' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_STATION_I.ElmLne'>
+      <polyline fill='none' points='1174.764509 758.489224, 1171.319392 590.551239' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1174.764509 758.489224, 1178.209536 926.427210' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_A.ElmLne'>
+      <polyline fill='none' points='1567.500931 926.427210, 1662.240122 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1567.500931 926.427210, 1472.761920 926.427210' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_B.ElmLne'>
+      <polyline fill='none' points='1502.906200 978.100436, 1610.564265 1029.773662' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1502.906200 978.100436, 1395.248135 926.427210' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_A.ElmLne'>
+      <polyline fill='none' points='1503.767434 771.407531, 1550.275705 616.387852' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1503.767434 771.407531, 1457.259163 926.427210' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_D.ElmLne'>
+      <polyline fill='none' points='738.964753 1158.956728, 645.948211 1236.466567' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='738.964753 1158.956728, 831.981295 1081.446888' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_D.ElmTr2'>
+      <polyline fill='none' points='760.854990 1549.233584, 826.813709 1417.322859, 826.813709 1417.322859' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='737.744859 1595.451493, 671.786139 1727.362217, 671.786139 1727.362217' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='761.043504 1549.295638, 760.324947 1550.705814' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='753.289658' cy='1564.512643' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='745.310190' cy='1580.172433' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='737.556344 1595.389438, 738.274901 1593.979263' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_C.ElmTr2'>
+      <polyline fill='none' points='1081.538989 1598.438806, 1059.355065 1443.159472, 1059.355065 1443.159472' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1088.846999 1649.592723, 1111.030922 1804.872056, 1111.030922 1804.872056' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1081.592939 1598.401351, 1081.813217 1599.968626' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1083.969920' cy='1615.313589' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1086.416067' cy='1632.717940' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1088.793048 1649.630178, 1088.572771 1648.062903' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_C.ElmTr2'>
+      <polyline fill='none' points='485.952120 945.157492, 620.110282 978.100436' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='435.600691 933.533540, 301.442506 900.590596' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='485.980881 945.164132, 484.438690 944.808107' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='469.339309' cy='941.322318' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='452.213501' cy='937.368714' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='435.571929 933.526900, 437.114121 933.882925' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_B.ElmTr2'>
+      <polyline fill='none' points='1560.916549 1383.509534, 1472.761920 1262.303180, 1472.761920 1262.303180' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1591.310719 1425.299571, 1679.465347 1546.505925, 1679.465347 1546.505925' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1560.909124 1383.478405, 1561.839445 1384.758818' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1570.948092' cy='1397.295157' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1581.279175' cy='1411.513949' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1591.318144 1425.330700, 1590.387822 1424.050287' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_MAIN_II.ElmTr2'>
+      <polyline fill='none' points='805.827782 624.371773, 826.813709 745.570917' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='775.453437 582.567318, 754.467510 461.368173' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='805.845120 624.395693, 804.914798 623.115280' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='795.806151' cy='610.578941' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='785.475068' cy='596.360149' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='775.436100 582.543398, 776.366421 583.823810' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_A.ElmTr2'>
+      <polyline fill='none' points='1640.644653 506.405088, 1550.275705 616.387852' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1675.222708 468.004484, 1765.591835 358.021720' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1640.624973 506.427075, 1641.684044 505.250916' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1652.053264' cy='493.735317' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1663.814096' cy='480.674255' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1675.242388 467.982497, 1674.183316 469.158656' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_A.ElmTr2'>
+      <polyline fill='none' points='1821.684976 1015.325992, 1696.690573 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1864.526265 1044.221332, 1989.520488 1133.120115' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1821.660527 1015.309500, 1822.972692 1016.194522' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1835.819919' cy='1024.859645' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1850.391322' cy='1034.687680' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1864.550715 1044.237824, 1863.238549 1043.352803' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_D.ElmTr2'>
+      <polyline fill='none' points='514.030771 1302.421929, 645.948211 1236.466567, 645.948211 1236.466567' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='467.810509 1325.530884, 335.893069 1391.486246, 335.893069 1391.486246' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='513.968713 1302.233425, 512.558466 1302.951945' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='498.750934' cy='1309.986876' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='483.090346' cy='1317.965937' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='467.872567 1325.719389, 469.282814 1325.000868' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_MAIN_I.ElmTr2'>
+      <polyline fill='none' points='1091.767553 469.352184, 1102.418309 590.551239' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1061.393208 427.547549, 1050.742452 306.348494' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1091.784891 469.376014, 1090.854569 468.095601' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1081.745922' cy='455.559262' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1071.414840' cy='441.340470' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1061.375871 427.523719, 1062.306192 428.804132' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_B.ElmTr2'>
+      <polyline fill='none' points='1796.608524 984.757563, 1645.014716 1029.773662, 1645.014716 1029.773662' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1846.539383 971.443309, 1998.133191 926.427210, 1998.133191 926.427210' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1796.587908 984.795086, 1798.116735 984.385459' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1813.085259' cy='980.374859' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1830.062649' cy='975.826013' fill='none' rx='15.531696' ry='15.530905' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='1846.559999 971.405786, 1845.031172 971.815413' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\PV_D.ElmGenstat'>
+      <polyline fill='none' points='335.893069 1468.996086, 335.893069 1391.486246' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='335.893069 1468.966558, 335.893069 1470.029550' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='335.893069 1470.029550, 335.893069 1478.297266' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='335.893069' cy='1494.832699' fill='none' rx='16.535684' ry='16.534842' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='324.265706 1488.373250, 347.520433 1488.373250' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='324.265706 1501.292147, 330.695955 1488.373250, 337.185261 1501.292147' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='334.600878 1488.373250, 341.090184 1501.292147, 347.520433 1488.373250' stroke='#808080' stroke-width='1.000000' />
+      <polyline fill='none' points='324.265706 1501.292147, 347.520433 1501.292147' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_C_HV.ElmTerm'>
+      <polyline fill='none' points='1007.659521 1443.159472, 1111.050610 1443.159472' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_B_LV.ElmTerm'>
+      <polyline fill='none' points='1627.769803 1546.505925, 1731.160892 1546.505925' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_B_HV.ElmTerm'>
+      <polyline fill='none' points='1421.066376 1262.303180, 1524.457464 1262.303180' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_D_LV.ElmTerm'>
+      <polyline fill='none' points='620.090595 1727.362217, 723.481683 1727.362217' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_D_HV.ElmTerm'>
+      <polyline fill='none' points='775.118165 1417.322859, 878.509254 1417.322859' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_A_LV.ElmTerm'>
+      <polyline fill='none' points='1731.121517 358.021720, 1834.512605 358.021720' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_A_HV.ElmTerm'>
+      <polyline fill='none' points='1498.580161 616.387852, 1601.971250 616.387852' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_C_LV.ElmTerm'>
+      <polyline fill='none' points='1059.335378 1804.872056, 1162.726467 1804.872056' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_D_HV.ElmTerm'>
+      <polyline fill='none' points='594.252666 1236.466567, 697.643755 1236.466567' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_C_HV.ElmTerm'>
+      <polyline fill='none' points='568.414738 978.100436, 671.805827 978.100436' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_B_HV.ElmTerm'>
+      <polyline fill='none' points='1576.093946 1029.773662, 1679.485035 1029.773662' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_A_HV.ElmTerm'>
+      <polyline fill='none' points='1627.769803 926.427210, 1731.160892 926.427210' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_D_LV.ElmTerm'>
+      <polyline fill='none' points='284.197525 1391.486246, 387.588614 1391.486246' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_C_LV.ElmTerm'>
+      <polyline fill='none' points='232.521668 900.590596, 335.912757 900.590596' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_A_LV.ElmTerm'>
+      <polyline fill='none' points='1937.824944 1133.120115, 2041.216033 1133.120115' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_PV_B_LV.ElmTerm'>
+      <polyline fill='none' points='1963.662872 926.427210, 2067.053961 926.427210' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_GRID_35_NEW.ElmTerm'>
+      <polyline fill='none' points='1291.876733 693.897691, 1395.267822 693.897691' stroke='#000000' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_NEW_35_I.ElmTerm'>
+      <polyline fill='none' points='1085.104406 926.427210, 1550.364292 926.427210' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_GRID_35_MINE.ElmTerm'>
+      <polyline fill='none' points='1188.525020 228.838655, 1291.916109 228.838655' stroke='#000000' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_35_I.ElmTerm'>
+      <polyline fill='none' points='1033.477762 590.551239, 1240.259939 590.551239' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_10_I.ElmTerm'>
+      <polyline fill='none' points='749.231029 306.348494, 1111.099817 306.348494' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_NEW_35_II.ElmTerm'>
+      <polyline fill='none' points='749.221174 1081.446888, 1162.785529 1081.446888' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_35_II.ElmTerm'>
+      <polyline fill='none' points='775.108324 745.570917, 930.194952 745.570917' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_10_II.ElmTerm'>
+      <polyline fill='none' points='465.013817 461.368173, 826.882604 461.368173' stroke='#808080' stroke-width='2.586746' />
+    </g>
+    <g id='TR4_T4\SW_PCC_MINE_35.ElmCoup::LineAttribs'>
+      <ellipse cx='1171.319392' cy='590.551239' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1222.995249' cy='228.838655' fill='#000000' rx='4.133478' ry='4.133268' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_PCC_NEW_35.ElmCoup::LineAttribs'>
+      <ellipse cx='1364.242621' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1326.346962' cy='693.897691' fill='#000000' rx='4.133478' ry='4.133268' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_TIE_NEW_35.ElmCoup::LineAttribs'>
+      <ellipse cx='1162.706779' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1080.025408' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_TIE_LOAD_10.ElmCoup::LineAttribs'>
+      <ellipse cx='809.588394' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='736.380960' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\SW_TIE_LOAD_35.ElmCoup::LineAttribs'>
+      <ellipse cx='1102.418309' cy='590.551239' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='878.489566' cy='745.570917' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_I_GENERAL.ElmLod::LineAttribs'>
+      <polygon fill='#808080' points='986.578203 323.142293, 986.578203 315.391309, 994.329582 315.391309, 994.329582 323.142293' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='990.453893' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_II_GENERAL.ElmLod::LineAttribs'>
+      <polygon fill='#808080' points='678.245621 478.161971, 678.245621 470.410987, 685.997000 470.410987, 685.997000 478.161971' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='682.121310' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_I_IMPORTANT.ElmLod::LineAttribs'>
+      <polygon fill='#808080' points='994.329582 289.554695, 994.329582 297.305679, 986.578203 297.305679, 986.578203 289.554695' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='990.453893' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LOAD_II_IMPORTANT.ElmLod::LineAttribs'>
+      <polygon fill='#808080' points='649.823900 444.574374, 649.823900 452.325358, 642.072521 452.325358, 642.072521 444.574374' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='645.948211' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\MOTOR_II.ElmAsm::LineAttribs'>
+      <polygon fill='#808080' points='605.899421 478.161971, 605.899421 470.410987, 613.650800 470.410987, 613.650800 478.161971' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='609.775111' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\MOTOR_I.ElmAsm::LineAttribs'>
+      <polygon fill='#808080' points='926.289734 323.142293, 926.289734 315.391309, 934.041112 315.391309, 934.041112 323.142293' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='930.165423' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GRID_35_NEW.ElmXnet::LineAttribs'>
+      <ellipse cx='1360.797594' cy='693.897691' fill='#000000' rx='4.133478' ry='4.133268' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GRID_35_MINE.ElmXnet::LineAttribs'>
+      <ellipse cx='1257.445880' cy='228.838655' fill='#000000' rx='4.133478' ry='4.133268' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_LOAD_I.ElmShnt::LineAttribs'>
+      <polygon fill='#808080' points='873.752643 289.554695, 873.752643 297.305679, 866.001264 297.305679, 866.001264 289.554695' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='869.876954' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_NEW_I.ElmShnt::LineAttribs'>
+      <ellipse cx='1271.226078' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_NEW_II.ElmShnt::LineAttribs'>
+      <ellipse cx='997.344037' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\CAP_LOAD_II.ElmShnt::LineAttribs'>
+      <polygon fill='#808080' points='559.391150 444.574374, 559.391150 452.325358, 551.639772 452.325358, 551.639772 444.574374' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='555.515461' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GEN_A.ElmSym::LineAttribs'>
+      <polygon fill='#ffffff' points='866.001264 323.142293, 866.001264 315.391309, 873.752643 315.391309, 873.752643 323.142293' stroke='none' />
+      <polygon fill='none' points='866.001264 323.142293, 866.001264 315.391309, 873.752643 315.391309, 873.752643 323.142293' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='869.876954' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\PV_C.ElmGenstat::LineAttribs'>
+      <ellipse cx='266.991920' cy='900.590596' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_A.ElmGenstat::LineAttribs'>
+      <ellipse cx='1800.042287' cy='358.021720' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\GEN_B.ElmSym::LineAttribs'>
+      <polygon fill='#ffffff' points='533.553222 478.161971, 533.553222 470.410987, 541.304600 470.410987, 541.304600 478.161971' stroke='none' />
+      <polygon fill='none' points='533.553222 478.161971, 533.553222 470.410987, 541.304600 470.410987, 541.304600 478.161971' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='537.428911' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\PV_B.ElmGenstat::LineAttribs'>
+      <ellipse cx='2032.583642' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\PV_A.ElmGenstat::LineAttribs'>
+      <ellipse cx='1989.520488' cy='1133.120115' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_D.ElmGenstat::LineAttribs'>
+      <ellipse cx='671.786139' cy='1727.362217' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_C.ElmGenstat::LineAttribs'>
+      <ellipse cx='1111.030922' cy='1804.872056' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BESS_B.ElmGenstat::LineAttribs'>
+      <ellipse cx='1679.465347' cy='1546.505925' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\ZIG_II.ElmNec::LineAttribs'>
+      <polygon fill='#ffffff' points='993.468348 1098.240687, 993.468348 1090.489703, 1001.219726 1090.489703, 1001.219726 1098.240687' stroke='none' />
+      <polygon fill='none' points='993.468348 1098.240687, 993.468348 1090.489703, 1001.219726 1090.489703, 1001.219726 1098.240687' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='997.344037' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\ZIG_I.ElmNec::LineAttribs'>
+      <polygon fill='#808080' points='1236.344875 943.221008, 1236.344875 935.470024, 1244.096253 935.470024, 1244.096253 943.221008' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1240.220564' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_D.ElmLne::LineAttribs'>
+      <ellipse cx='826.813709' cy='1417.322859' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='906.663582 1096.713593, 908.624896 1089.214834, 916.124037 1091.176048, 914.162723 1098.674807' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='914.662666' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_C.ElmLne::LineAttribs'>
+      <ellipse cx='1059.355065' cy='1443.159472' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1075.197899 1097.992239, 1075.640114 1090.253879, 1083.378868 1090.696071, 1082.936654 1098.434431' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1080.025408' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_STATION_II.ElmLne::LineAttribs'>
+      <ellipse cx='852.651638' cy='745.570917' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='915.424923 1064.228580, 916.832166 1071.850760, 909.209599 1073.257931, 907.802355 1065.635752' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='914.662666' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_C.ElmLne::LineAttribs'>
+      <ellipse cx='620.110282' cy='978.100436' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='818.585984 1070.600920, 825.552679 1073.999135, 822.154291 1080.965475, 815.187597 1077.567260' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='831.981295' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_B.ElmLne::LineAttribs'>
+      <ellipse cx='1472.761920' cy='1262.303180' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1321.253318 943.299353, 1318.005039 936.261774, 1325.042976 933.013661, 1328.291255 940.051240' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1317.734349' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_STATION_I.ElmLne::LineAttribs'>
+      <ellipse cx='1171.319392' cy='590.551239' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1181.739980 909.557463, 1181.898948 917.306817, 1174.149199 917.465777, 1173.990232 909.716423' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1178.209536' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_A.ElmLne::LineAttribs'>
+      <ellipse cx='1662.240122' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1489.556573 930.302701, 1481.805195 930.302701, 1481.805195 922.551718, 1489.556573 922.551718' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1472.761920' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_B.ElmLne::LineAttribs'>
+      <ellipse cx='1610.564265' cy='1029.773662' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1408.711772 937.188252, 1401.723725 933.834161, 1405.077987 926.846470, 1412.066034 930.200561' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1395.248135' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_BESS_A.ElmLne::LineAttribs'>
+      <ellipse cx='1550.275705' cy='616.387852' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1465.797308 911.455282, 1463.569966 918.879378, 1456.145492 916.652150, 1458.372834 909.228053' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1457.259163' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\LINE_PV_D.ElmLne::LineAttribs'>
+      <ellipse cx='645.948211' cy='1236.466567' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='816.598129 1089.220781, 822.552903 1084.258722, 827.515215 1090.213193, 821.560441 1095.175252' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='831.981295' cy='1081.446888' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_D.ElmTr2::LineAttribs'>
+      <ellipse cx='826.813709' cy='1417.322859' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='671.786139' cy='1727.362217' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_C.ElmTr2::LineAttribs'>
+      <ellipse cx='1059.355065' cy='1443.159472' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1111.030922' cy='1804.872056' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_C.ElmTr2::LineAttribs'>
+      <ellipse cx='620.110282' cy='978.100436' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='301.442506' cy='900.590596' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_B.ElmTr2::LineAttribs'>
+      <ellipse cx='1472.761920' cy='1262.303180' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1679.465347' cy='1546.505925' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_MAIN_II.ElmTr2::LineAttribs'>
+      <polygon fill='#808080' points='827.767323 728.362146, 829.089749 735.999496, 821.452010 737.321855, 820.129584 729.684504' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='826.813709' cy='745.570917' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='753.513896 478.576944, 752.191470 470.939594, 759.829210 469.617236, 761.151635 477.254586' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='754.467510' cy='461.368173' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_BESS_A.ElmTr2::LineAttribs'>
+      <ellipse cx='1550.275705' cy='616.387852' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1765.591835' cy='358.021720' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_A.ElmTr2::LineAttribs'>
+      <ellipse cx='1696.690573' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1989.520488' cy='1133.120115' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_D.ElmTr2::LineAttribs'>
+      <ellipse cx='645.948211' cy='1236.466567' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='335.893069' cy='1391.486246' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_MAIN_I.ElmTr2::LineAttribs'>
+      <polygon fill='#808080' points='1104.808977 573.482659, 1105.487505 581.203890, 1097.765882 581.882383, 1097.087354 574.161153' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1102.418309' cy='590.551239' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <polygon fill='#808080' points='1048.351785 323.417073, 1047.673257 315.695843, 1055.394880 315.017349, 1056.073408 322.738580' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1050.742452' cy='306.348494' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\TR_PV_B.ElmTr2::LineAttribs'>
+      <ellipse cx='1645.014716' cy='1029.773662' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+      <ellipse cx='1998.133191' cy='926.427210' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\PV_D.ElmGenstat::LineAttribs'>
+      <ellipse cx='335.893069' cy='1391.486246' fill='#808080' rx='4.133478' ry='4.133268' stroke='#808080' stroke-width='1.000000' />
+    </g>
+  </g>
+  <g id='结果'>
+    <g id='TR4_T4\BUS_BESS_C_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1007.679207 1476.578764, 1049.903616 1476.578764, 1049.903616 1444.452779, 1007.679207 1444.452779' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_B_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1627.789489 1579.925216, 1670.013898 1579.925216, 1670.013898 1547.799232, 1627.789489 1547.799232' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_B_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1421.086062 1295.722472, 1463.310471 1295.722472, 1463.310471 1263.596487, 1421.086062 1263.596487' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_D_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='620.110281 1760.781508, 662.334690 1760.781508, 662.334690 1728.655524, 620.110281 1728.655524' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_D_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='775.137851 1450.742151, 817.362261 1450.742151, 817.362261 1418.616166, 775.137851 1418.616166' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_A_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1731.141203 391.441012, 1773.365612 391.441012, 1773.365612 359.315027, 1731.141203 359.315027' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_A_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1498.599847 649.807143, 1540.824256 649.807143, 1540.824256 617.681159, 1498.599847 617.681159' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_BESS_C_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1059.355064 1838.291348, 1101.579473 1838.291348, 1101.579473 1806.165364, 1059.355064 1806.165364' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_D_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='594.272352 1269.885859, 636.496762 1269.885859, 636.496762 1237.759874, 594.272352 1237.759874' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_C_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='568.434424 1011.519727, 610.658833 1011.519727, 610.658833 979.393743, 568.434424 979.393743' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_B_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1576.113632 1063.192953, 1618.338042 1063.192953, 1618.338042 1031.066969, 1576.113632 1031.066969' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_A_HV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1627.789489 959.846501, 1670.013898 959.846501, 1670.013898 927.720517, 1627.789489 927.720517' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_D_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='284.217211 1424.905537, 326.441621 1424.905537, 326.441621 1392.779553, 284.217211 1392.779553' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_C_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='232.541354 934.009888, 274.765764 934.009888, 274.765764 901.883903, 232.541354 901.883903' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_A_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1937.844630 1166.539406, 1980.069039 1166.539406, 1980.069039 1134.413422, 1937.844630 1134.413422' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_PV_B_LV.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1963.682558 959.846501, 2005.906968 959.846501, 2005.906968 927.720517, 1963.682558 927.720517' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_GRID_35_NEW.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1291.896419 727.316982, 1334.120829 727.316982, 1334.120829 695.190998, 1291.896419 695.190998' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_NEW_35_I.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1085.192994 959.846501, 1127.417403 959.846501, 1127.417403 927.720517, 1085.192994 927.720517' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_GRID_35_MINE.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1188.544706 262.257946, 1230.769115 262.257946, 1230.769115 230.131962, 1188.544706 230.131962' stroke='#000000' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_35_I.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='1033.517134 623.970530, 1075.741543 623.970530, 1075.741543 591.844546, 1033.517134 591.844546' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_10_I.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='749.299930 339.767785, 791.524340 339.767785, 791.524340 307.641801, 749.299930 307.641801' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_NEW_35_II.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='749.299918 1114.866180, 791.524327 1114.866180, 791.524327 1082.740195, 749.299918 1082.740195' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_35_II.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='775.137853 778.990209, 817.362262 778.990209, 817.362262 746.864225, 775.137853 746.864225' stroke='#808080' stroke-width='1.000000' />
+    </g>
+    <g id='TR4_T4\BUS_LOAD_10_II.ElmTerm::ResultBox 1'>
+      <polygon fill='#ffffff' points='465.082718 494.787464, 507.307127 494.787464, 507.307127 462.661480, 465.082718 462.661480' stroke='#808080' stroke-width='1.000000' />
+    </g>
+  </g>
+
+</svg>

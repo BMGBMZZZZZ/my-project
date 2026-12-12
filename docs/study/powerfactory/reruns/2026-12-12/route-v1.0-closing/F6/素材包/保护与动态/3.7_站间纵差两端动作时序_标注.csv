@@ -1,0 +1,5 @@
+﻿含义,数值,单位,来源文件,源行,说明
+新能源站端保护出口,0.0549999987706542,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,58,故障后时间
+新能源站端断路器分位,0.1149999974295497,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,58,故障后时间
+负荷站端保护出口,0.0549999987706542,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,59,故障后时间
+负荷站端断路器分位,0.1149999974295497,s,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t4_trace_verified.csv,59,故障后时间

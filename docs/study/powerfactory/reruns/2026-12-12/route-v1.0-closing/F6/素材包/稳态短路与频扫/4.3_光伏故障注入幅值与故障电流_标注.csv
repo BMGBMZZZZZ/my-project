@@ -1,0 +1,5 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+储能限流 1.5 倍额定电流／故障点电流,0.46967332831222763,10.517487686275455,kA,横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv,2
+储能限流 1.5 倍额定电流／故障点电流,1.2000589848824486,14.507125180937612,kA,横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv,3
+储能限流 1.1 倍额定电流／故障点电流,0.6100074497451413,9.378281263321945,kA,横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv,8
+储能限流 1.1 倍额定电流／故障点电流,1.1997691871900904,12.634047008051708,kA,横轴为四台光伏合计正序注入幅值对其总额定基准的标幺值。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/source_injection_sensitivity.csv,9

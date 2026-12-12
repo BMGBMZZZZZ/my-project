@@ -1,0 +1,10 @@
+﻿含义,数值,单位,来源文件,源行,说明
+两相 15 Ω 实测分位,2.034999999,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,4,2 s后分位，健全侧恢复；实际分位时刻
+两相 16 Ω 实测分位,2.937999999,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,5,2 s后分位，健全侧恢复；实际分位时刻
+两相 32 Ω 观察窗末仍合位,2.700000,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,6,观察窗内保持合位；观察窗右端，切除时刻未测得
+两相 0 Ω 实测分位,0.679499999,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,7,2 s内选择性切除；实际分位时刻
+两相接地 7.5 Ω 实测分位,2.049499999,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,11,2 s后分位，健全侧恢复；实际分位时刻
+两相接地 8 Ω 实测分位,2.967499999,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,12,2 s后分位，健全侧恢复；实际分位时刻
+两相接地 16 Ω 观察窗末仍合位,2.700000,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,13,观察窗内保持合位；观察窗右端，切除时刻未测得
+两相接地 32 Ω 观察窗末仍合位,2.700000,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,14,观察窗内保持合位；观察窗右端，切除时刻未测得
+两相接地 0 Ω 实测分位,0.679499999,s,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W1/PF_14组.csv,15,2 s内选择性切除；实际分位时刻
