@@ -1,0 +1,1196 @@
+{
+  "archive": "S7_F2_1p1In_HardCap.pfd",
+  "sha256_before_and_after": "6e6b043712c741a40b7e1c770fab5ba89fd13d1237dde64956035cef0f7af907",
+  "bytes": 350024,
+  "empty_workspace_before_import": true,
+  "version": "24.0.2",
+  "executed_commands": [
+    {
+      "class": "ComPfdimport",
+      "return_code": 0
+    }
+  ],
+  "新增仿真数": 0,
+  "projects": {
+    "S7_F2_LLG_BACKUP": {
+      "project": "S7_F2_LLG_BACKUP",
+      "study_case": {
+        "name": "研究工况",
+        "class": "IntCase",
+        "path": "S7_F2_LLG_BACKUP.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase"
+      },
+      "scenario": null,
+      "relays": [
+        {
+          "relay": {
+            "name": "R_BC10",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_BC_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_BC_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "BC10",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "BC10",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            },
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.6639999747276306,
+              "Tset": 0.6000000238418579,
+              "idir": 1
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.3700000047683716,
+              "Usetr": 37.0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_FX1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_FX",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_FX.TypRelay"
+          },
+          "cubicle": {
+            "name": "FX1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "FX1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\FX1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.5400000214576721,
+              "Tset": 0.20000000298023224,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF2",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay"
+          },
+          "in_service": false,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF2_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF2_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        }
+      ]
+    },
+    "S7_F2_LLG_MAIN": {
+      "project": "S7_F2_LLG_MAIN",
+      "study_case": {
+        "name": "研究工况",
+        "class": "IntCase",
+        "path": "S7_F2_LLG_MAIN.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase"
+      },
+      "scenario": null,
+      "relays": [
+        {
+          "relay": {
+            "name": "R_BC10",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_BC_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_BC_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "BC10",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "BC10",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            },
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.6639999747276306,
+              "Tset": 0.6000000238418579,
+              "idir": 1
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.3700000047683716,
+              "Usetr": 37.0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_FX1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_FX",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_FX.TypRelay"
+          },
+          "cubicle": {
+            "name": "FX1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "FX1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\FX1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.5400000214576721,
+              "Tset": 0.20000000298023224,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF2",
+            "class": "ElmRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF2_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF2_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LLG_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        }
+      ]
+    },
+    "S7_F2_LL_BACKUP": {
+      "project": "S7_F2_LL_BACKUP",
+      "study_case": {
+        "name": "研究工况",
+        "class": "IntCase",
+        "path": "S7_F2_LL_BACKUP.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase"
+      },
+      "scenario": null,
+      "relays": [
+        {
+          "relay": {
+            "name": "R_BC10",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_BC_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_BC_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "BC10",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "BC10",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            },
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.6639999747276306,
+              "Tset": 0.6000000238418579,
+              "idir": 1
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.3700000047683716,
+              "Usetr": 37.0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_FX1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_FX",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_FX.TypRelay"
+          },
+          "cubicle": {
+            "name": "FX1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "FX1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\FX1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.5400000214576721,
+              "Tset": 0.20000000298023224,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF2",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay"
+          },
+          "in_service": false,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF2_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF2_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_BACKUP.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        }
+      ]
+    },
+    "S7_F2_LL_MAIN": {
+      "project": "S7_F2_LL_MAIN",
+      "study_case": {
+        "name": "研究工况",
+        "class": "IntCase",
+        "path": "S7_F2_LL_MAIN.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase"
+      },
+      "scenario": null,
+      "relays": [
+        {
+          "relay": {
+            "name": "R_BC10",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_BC_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_BC_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "BC10",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "BC10",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            },
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.6639999747276306,
+              "Tset": 0.6000000238418579,
+              "idir": 1
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.3700000047683716,
+              "Usetr": 37.0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_FX1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_FX",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_FX.TypRelay"
+          },
+          "cubicle": {
+            "name": "FX1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\F1.ElmTerm\\FX1_cut.StaCubic\\R_FX1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "FX1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\FX1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.5400000214576721,
+              "Tset": 0.20000000298023224,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF1",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF1_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\LF1_cut.StaCubic\\R_LF1.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF1_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF1_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "R_LF2",
+            "class": "ElmRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "S7_LF_P27Q_delta",
+            "class": "TypRelay",
+            "path": "S7_F2_LL_MAIN.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\S7_LF_P27Q_delta.TypRelay"
+          },
+          "cubicle": {
+            "name": "LF2_cut",
+            "class": "StaCubic",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 500.0,
+            "cctsec": 1.0,
+            "cvtprim": 10500.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "CT",
+              "class": "StaCt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+              "ptapset": 500.0,
+              "stapset": 1.0,
+              "cratio": "500A/1A"
+            },
+            {
+              "name": "VT",
+              "class": "StaVt",
+              "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+              "ptapset": 10500.0,
+              "stapset": 100.0,
+              "cratio": "10500V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "LF2_cut",
+            "class": "ElmCoup",
+            "path": "S7_F2_LL_MAIN.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I> (50-51)",
+              "class": "RelIoc",
+              "Ipsetr": 0.6600000262260437,
+              "Tset": 0.0,
+              "idir": 0
+            },
+            {
+              "name": "U< (I>)",
+              "class": "RelUlim",
+              "Uset": 0.4000000059604645,
+              "Usetr": 40.0
+            },
+            {
+              "name": "T-SEAL IN (I>)",
+              "class": "RelTimer",
+              "Tdelay": 4.0
+            },
+            {
+              "name": "tI>",
+              "class": "RelTimer",
+              "Tdelay": 0.4000000059604645
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

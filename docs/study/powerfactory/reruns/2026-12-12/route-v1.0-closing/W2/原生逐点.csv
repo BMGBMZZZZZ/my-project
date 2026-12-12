@@ -1,0 +1,9 @@
+﻿点号,储能台数,馈线,故障,初始告警,分位后告警,本馈线启动,本馈线出口_s,本馈线实际分位_s,主变低压初始启动,站间线87L初始启动端数,证据,判读
+1,4,IMPORTANT,3PH,0,1,1,0.210,0.270,1,0,native_points.json:3,分位读回；分位后状态受迭代告警限制
+2,4,IMPORTANT,LL,1,0,0,,,0,0,native_points.json:63,故障初始迭代告警；不判装置拒动
+3,4,GENERAL,3PH,0,1,1,0.210,0.270,1,0,native_points.json:92,分位读回；分位后状态受迭代告警限制
+4,4,GENERAL,LL,1,0,0,,,0,0,native_points.json:152,故障初始迭代告警；不判装置拒动
+5,1,IMPORTANT,3PH,0,1,1,0.210,0.270,0,0,native_points.json:181,分位读回；分位后状态受迭代告警限制
+6,1,IMPORTANT,LL,1,0,0,,,0,0,native_points.json:229,故障初始迭代告警；不判装置拒动
+7,1,GENERAL,3PH,0,1,1,0.220,0.280,0,0,native_points.json:258,分位读回；分位后状态受迭代告警限制
+8,1,GENERAL,LL,1,0,0,,,0,0,native_points.json:306,故障初始迭代告警；不判装置拒动

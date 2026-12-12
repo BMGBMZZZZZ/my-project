@@ -1,0 +1,106 @@
+{
+  "LL_main": {
+    "BC10": {
+      "old_type": "S7_BC_P27Q_delta",
+      "installed_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "breaker": "BC10",
+      "outserv": 0,
+      "minimum_line_pu": 0.3700000047683716,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker_s": 0.05999999865889549
+    },
+    "LF2": {
+      "old_type": "S7_LF_P27Q_delta",
+      "installed_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "breaker": "LF2_cut",
+      "outserv": 0,
+      "minimum_line_pu": 0.4000000059604645,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker_s": 0.05999999865889549
+    }
+  },
+  "LL_backup": {
+    "BC10": {
+      "old_type": "S7_BC_P27Q_delta",
+      "installed_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "breaker": "BC10",
+      "outserv": 0,
+      "minimum_line_pu": 0.3700000047683716,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker_s": 0.05999999865889549
+    },
+    "LF2": {
+      "old_type": "S7_LF_P27Q_delta",
+      "installed_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "breaker": "LF2_cut",
+      "outserv": 1,
+      "minimum_line_pu": 0.4000000059604645,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker_s": 0.05999999865889549
+    }
+  },
+  "LLG_main": {
+    "BC10": {
+      "old_type": "S7_BC_P27Q_delta",
+      "installed_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "breaker": "BC10",
+      "outserv": 0,
+      "minimum_line_pu": 0.3700000047683716,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker_s": 0.05999999865889549
+    },
+    "LF2": {
+      "old_type": "S7_LF_P27Q_delta",
+      "installed_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "breaker": "LF2_cut",
+      "outserv": 0,
+      "minimum_line_pu": 0.4000000059604645,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker_s": 0.05999999865889549
+    }
+  },
+  "LLG_backup": {
+    "BC10": {
+      "old_type": "S7_BC_P27Q_delta",
+      "installed_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "breaker": "BC10",
+      "outserv": 0,
+      "minimum_line_pu": 0.3700000047683716,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker_s": 0.05999999865889549
+    },
+    "LF2": {
+      "old_type": "S7_LF_P27Q_delta",
+      "installed_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "breaker": "LF2_cut",
+      "outserv": 1,
+      "minimum_line_pu": 0.4000000059604645,
+      "negative_pu": 0.05999999865889549,
+      "negative_phase_secondary_V": 3.464101552963257,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker_s": 0.05999999865889549
+    }
+  }
+}

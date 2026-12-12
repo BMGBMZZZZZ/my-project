@@ -1,0 +1,438 @@
+{
+  "S7_F2_LLG_BACKUP": {
+    "study_case": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "LF2": {
+      "project": "S7_F2_LLG_BACKUP",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay",
+      "relay_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "outserv": 1,
+      "low_pu": 0.4000000059604645,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ]
+    },
+    "BC10": {
+      "project": "S7_F2_LLG_BACKUP",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay",
+      "relay_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "outserv": 0,
+      "low_pu": 0.3700000047683716,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ],
+      "direction": 1,
+      "polarizing_angle": 45.0,
+      "VI_outserv": 0,
+      "PQ_outserv": 1
+    }
+  },
+  "S7_F2_LLG_MAIN": {
+    "study_case": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "LF2": {
+      "project": "S7_F2_LLG_MAIN",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay",
+      "relay_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "outserv": 0,
+      "low_pu": 0.4000000059604645,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ]
+    },
+    "BC10": {
+      "project": "S7_F2_LLG_MAIN",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay",
+      "relay_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "outserv": 0,
+      "low_pu": 0.3700000047683716,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ],
+      "direction": 1,
+      "polarizing_angle": 45.0,
+      "VI_outserv": 0,
+      "PQ_outserv": 1
+    }
+  },
+  "S7_F2_LL_BACKUP": {
+    "study_case": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "LF2": {
+      "project": "S7_F2_LL_BACKUP",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay",
+      "relay_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "outserv": 1,
+      "low_pu": 0.4000000059604645,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ]
+    },
+    "BC10": {
+      "project": "S7_F2_LL_BACKUP",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay",
+      "relay_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "outserv": 0,
+      "low_pu": 0.3700000047683716,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ],
+      "direction": 1,
+      "polarizing_angle": 45.0,
+      "VI_outserv": 0,
+      "PQ_outserv": 1
+    }
+  },
+  "S7_F2_LL_MAIN": {
+    "study_case": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "LF2": {
+      "project": "S7_F2_LL_MAIN",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\R_LF2.ElmRelay",
+      "relay_type": "S7_LF_P27Q_delta_P27Q_u2",
+      "outserv": 0,
+      "low_pu": 0.4000000059604645,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 330.00001311302185,
+      "timer_s": 0.4000000059604645,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L2.ElmTerm\\LF2_cut.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ]
+    },
+    "BC10": {
+      "project": "S7_F2_LL_MAIN",
+      "relay": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\R_BC10.ElmRelay",
+      "relay_type": "S7_BC_P27Q_delta_P27Q_u2",
+      "outserv": 0,
+      "low_pu": 0.3700000047683716,
+      "u2_pu": 0.05999999865889549,
+      "pickup_A": 331.9999873638153,
+      "timer_s": 0.6000000238418579,
+      "breaker": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "breaker_s": 0.05999999865889549,
+      "CT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\CT.StaCt",
+        500.0,
+        1.0,
+        500.0,
+        1.0
+      ],
+      "VT": [
+        "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\L1.ElmTerm\\BC10.StaCubic\\VT.StaVt",
+        10500.0,
+        100.0,
+        10500.0,
+        100.0
+      ],
+      "native_blocks": {
+        "Measurement Delta": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "Measurement U2": [
+          "RelMeasure",
+          "TypMeasure"
+        ],
+        "U< (I>)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "U2> (47)": [
+          "RelUlim",
+          "TypUlim"
+        ],
+        "Voltage Permission": [
+          "RelLogdip",
+          "TypLogdip"
+        ]
+      },
+      "logic": [
+        "yout = wlow.or.wneg"
+      ],
+      "direction": 1,
+      "polarizing_angle": 45.0,
+      "VI_outserv": 0,
+      "PQ_outserv": 1
+    }
+  }
+}

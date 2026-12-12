@@ -1,0 +1,29 @@
+﻿编号,对象,原始路径,文件行数,SHA256
+E01,八步计划、排名与签认,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/docs/TR4-PF后续完整任务计划-v0.3.md,171,7caf096b2a43cce61766089a35fe59eeb1b841732dc46a6721729b2e949d9796
+E02,V0.4 八步及逐时下限,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/TR4-PF八步收口复核_v0.4.md,208,4b4c46c82f29d1618a9b28ef54b873a3add9a7ce17713c3adb6506a77930a722
+E03,八步研究交接,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/八步研究交接.md,49,da63e42e8b8f5e59dd8c73b9b19fd01da235382990c2f8e0d9e4c6204f23b4a4
+E04,已冻结参数、标准与参数敏感性,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/inputs/TR4-PF后续开展路线-v0.12.md,654,24c822d6a3294ec26ad87dff5eba56088c92ef349753754540bf80c6eec17217
+E05,原始间隔模块卡,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/module_cards.md,73,2814917c64dacd2a1db34ee072b72f89958d9333a817802eb2d464e898526a20
+E06,寿命末期必保逐年结果,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/01_寿命末期保供.csv,5,7e279f9020183620eb96410aab5d5060052107aa31a7b8693888202e89736027
+E07,事故前SOC及两小时电量,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/supply_review.md,74,2755a42c43f04ca6aef79195f1ee5a49f8642b1932b67fcfc402515989c79410
+E08,同点短路与线首量测,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/README.md,33,21caa219e0d779420a5f5f6b48414675f90637e3bf3cc66735c4d736b525ec50
+E09,S042 初始化及相域对照,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/README.md,38,e6eefb41c22d56e153b825ebb4aea5ff8e6ed9619041182663e82322f33506ed
+E10,两年原生潮流计量,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/年度余量与S7长窗增补.md,49,c284b4f02a48cbce6a0f2243b0d07475e5294eba0ef88a8c7075a18cf80ff110
+E11,7号名义门与主后备同点,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_复核.md,38,3a3c1145b47ef6ca39d910af30075fa82192b938b8d15c44f150e9f959f93f51
+E12,2号母差原生动作,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/README.md,33,d0f1f14841744989ad40388ea992a14f18cbe4095332dba49776402f59636ede
+E13,7号直接起动和再加速,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/README.md,47,dc322a10979c88d3dd077c2c6a88128cc2cdc56395afbd616a2374dd07e49135
+E14,2号串联后备,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/s2/README.md,28,c5414a2f0fb20b4619586eab977e3acda6cfb9c01fc13a1430a1ff613f5115a2
+E15,图册既有应急模块索引,受控来源：典型网架图册引用（E15）,138,9d4ad049026009f5bda27527e083bd2ca912a68bd15ccfa66ff8ebb26ea823da
+E16,委托方结项口径（设计决定）,受控来源：结项委托口径（E16）,103,b43da70963998d590d87ecf1e16e4abc0620c408c1301895d3e676deda2249db
+E17,同一工况和保护实际动作,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/t4/README.md,27,109d3d019b59e9ab7a231d26e676b5eb4497645a6b588dd4763009bed215a737
+E18,现行逐时输入,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/05_B52逐时调度.csv,17521,119c5989459f41a37eba4ac6a384f9bebbbf3ec0a8e2a373f1dfe6ef68b6a769
+E19,7号高阻最终长窗,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s7_followup/README.md,34,8d80fc5369cde3935f1569e300292a0149e0bdcd44792664f66dffe90400caa5
+E20,一次、二次与工程回件,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/00_专家意见18项与签认条件.csv,19,e50dafbaddfd48b80117022eb790aa2c3c9701de9e79933088f376384f0f281e
+E21,T4 逐时负荷边界,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/07_馈线包络.csv,21,ff6c6551be215eb5280e6b7fe78921f757c2052d848e7a3ef4fac8603a61b2d6
+E22,三组频率实测比较,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/08_频偏同基准.csv,10,9b9a379504e52d99cb8e10aac323c4d800f5e7fa2ec0d810a6d3f4347d56416e
+E23,2号原生隔离与CT边界,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s2_protect_review.md,54,909ad20b965bd91b2d59c0b403688f020f40b5173fb8fa9ad5f2e3b311ccd507
+E24,T4 同时刻SOC修正,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check.md,58,f6694327bd262184921fe97576c6a3e9b3394a77178dd9321f8253c7bd04d99b
+E25,八对切区前置工况,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/t4_protect_异步缺组对照.csv,9,2a1880eca7b7201e1211102a47f27fe5a3052f11e7e5a5701314352979fe438b
+E26,7号再加速全矩阵,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/08_再加速288组合.csv,289,ea98fa1347b24a2632ddc0cfdf36bd644ac7736fa84dd62e8f08c7172568c023
+E27,恢复条件与双段失电路线,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/supply/README.md,28,a887adad4f6f71dfd4e7134ac4a8561f053ca92c512a43ecc0bb56664fc6e47b
+E28,7号能量边界,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s7_energy/README.md,15,2003cca1011101a771c71bda2881eb0044674e9264afe4eab9a5d99af79a12f6

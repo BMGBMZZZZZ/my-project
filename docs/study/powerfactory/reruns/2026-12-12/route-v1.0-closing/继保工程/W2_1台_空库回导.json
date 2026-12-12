@@ -1,0 +1,414 @@
+{
+  "verified": true,
+  "configuration_matches_export": true,
+  "configuration_matches_original_trial_settings": true,
+  "pfd": "W2_T4单台储能.pfd",
+  "pfd_sha256": "3b6ca199fbfa3b7c7bf9649f952d4753e4619ac7ea68ca011e86576397cde952",
+  "calculation_commands": 0,
+  "empty_workspace_before_import": true,
+  "import_rc": 0,
+  "snapshot": {
+    "project": "W2_1",
+    "scenario": "T4_T4-M21",
+    "case": "TR4_T4_base",
+    "count": 1,
+    "bess_online": {
+      "A": true,
+      "B": false,
+      "C": false,
+      "D": false
+    },
+    "general_outserv": [
+      1,
+      1
+    ],
+    "switches": {
+      "SW_TIE_LOAD_10": 0,
+      "SW_TR_MAIN_I_LV": 1,
+      "CB_LOAD_I_IMPORTANT": 1,
+      "CB_LOAD_I_GENERAL": 1,
+      "CB_ST35_NEW": 1,
+      "CB_ST35_LOAD": 1,
+      "W2_CB_TR_I_LV": 1
+    },
+    "transformer_lv_terminal": "W2_TR_I_CT_NODE",
+    "relays": {
+      "67_new": {
+        "name": "67_new",
+        "cls": "ElmRelay",
+        "type": "T4_directional",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Phase Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LINE_STATION_I_end2",
+            "terminal": "BUS_NEW_35_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          },
+          "Phase Vt": {
+            "name": "T4_VT",
+            "cls": "StaVt",
+            "parent": "LINE_STATION_I_end2",
+            "terminal": "BUS_NEW_35_I",
+            "primary_tap": 35000.0,
+            "secondary_tap": 100.0,
+            "ratio": "35000V/100V"
+          }
+        },
+        "breaker": {
+          "name": "CB_ST35_NEW",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_NEW_35_I",
+          "CB_ST35_NEW_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 859.9999666213989,
+        "time_s": 0.800000011920929,
+        "stage": {
+          "name": "I>>>",
+          "cls": "RelIoc",
+          "parent": "67_new"
+        },
+        "direction": 1,
+        "torque_deg": 45.0,
+        "direction_enabled": true
+      },
+      "87L_new": {
+        "name": "87L_new",
+        "cls": "ElmRelay",
+        "type": "T4_differential",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Phase Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LINE_STATION_I_end2",
+            "terminal": "BUS_NEW_35_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          },
+          "Phase Remote Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LINE_STATION_I_end1",
+            "terminal": "BUS_LOAD_35_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          }
+        },
+        "breaker": {
+          "name": "CB_ST35_NEW",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_NEW_35_I",
+          "CB_ST35_NEW_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 150.0,
+        "time_s": 0.029999999329447746,
+        "stage": {
+          "name": "Differential",
+          "cls": "RelBiasidiff",
+          "parent": "87L_new"
+        },
+        "slope1_percent": 20.0,
+        "slope2_percent": 20.0
+      },
+      "W2_TR_51V": {
+        "name": "W2_TR_51V",
+        "cls": "ElmRelay",
+        "type": "W2_LF_P27Q_delta",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "TR_MAIN_I_lv",
+            "terminal": "BUS_LOAD_10_I",
+            "primary_tap": 2400.0,
+            "secondary_tap": 1.0,
+            "ratio": "2400A/1A"
+          },
+          "Phase Vt": {
+            "name": "T4_VT",
+            "cls": "StaVt",
+            "parent": "TR_MAIN_I_lv",
+            "terminal": "BUS_LOAD_10_I",
+            "primary_tap": 10000.0,
+            "secondary_tap": 100.0,
+            "ratio": "10000V/100V"
+          }
+        },
+        "breaker": {
+          "name": "W2_CB_TR_I_LV",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_LOAD_10_I",
+          "W2_TR_I_CT_NODE"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 2217.233991622925,
+        "time_s": 0.6000000238418579,
+        "stage": {
+          "name": "I> (50-51)",
+          "cls": "RelIoc",
+          "parent": "W2_TR_51V"
+        },
+        "Ull_pu": 0.4000000059604645,
+        "uv_element": {
+          "name": "U< (I>)",
+          "cls": "RelUlim",
+          "parent": "W2_TR_51V"
+        },
+        "line_voltage_loop": 1,
+        "timer": {
+          "name": "tI>",
+          "cls": "RelTimer",
+          "parent": "W2_TR_51V"
+        }
+      },
+      "50_LOAD_I_IMPORTANT": {
+        "name": "50_LOAD_I_IMPORTANT",
+        "cls": "ElmRelay",
+        "type": "T4_oc",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LOAD_I_IMPORTANT_single",
+            "terminal": "BUS_LOAD_10_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          }
+        },
+        "breaker": {
+          "name": "CB_LOAD_I_IMPORTANT",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_LOAD_10_I",
+          "CB_LOAD_I_IMPORTANT_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 339.9999976158142,
+        "time_s": 0.20000000298023224,
+        "stage": {
+          "name": "I>>>",
+          "cls": "RelIoc",
+          "parent": "50_LOAD_I_IMPORTANT"
+        }
+      },
+      "50_LOAD_I_GENERAL": {
+        "name": "50_LOAD_I_GENERAL",
+        "cls": "ElmRelay",
+        "type": "T4_oc",
+        "type_class": "TypRelay",
+        "enabled": false,
+        "instrument_slots": {
+          "Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LOAD_I_GENERAL_single",
+            "terminal": "BUS_LOAD_10_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          }
+        },
+        "breaker": {
+          "name": "CB_LOAD_I_GENERAL",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_LOAD_10_I",
+          "CB_LOAD_I_GENERAL_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 790.0000333786011,
+        "time_s": 0.20000000298023224,
+        "stage": {
+          "name": "I>>>",
+          "cls": "RelIoc",
+          "parent": "50_LOAD_I_GENERAL"
+        }
+      },
+      "W2_GENERAL_51V": {
+        "name": "W2_GENERAL_51V",
+        "cls": "ElmRelay",
+        "type": "W2_LF_P27Q_delta",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LOAD_I_GENERAL_single",
+            "terminal": "BUS_LOAD_10_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          },
+          "Phase Vt": {
+            "name": "T4_VT",
+            "cls": "StaVt",
+            "parent": "LOAD_I_GENERAL_single",
+            "terminal": "BUS_LOAD_10_I",
+            "primary_tap": 10000.0,
+            "secondary_tap": 100.0,
+            "ratio": "10000V/100V"
+          }
+        },
+        "breaker": {
+          "name": "CB_LOAD_I_GENERAL",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_LOAD_10_I",
+          "CB_LOAD_I_GENERAL_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 790.0000333786011,
+        "time_s": 0.20000000298023224,
+        "stage": {
+          "name": "I> (50-51)",
+          "cls": "RelIoc",
+          "parent": "W2_GENERAL_51V"
+        },
+        "Ull_pu": 0.4000000059604645,
+        "uv_element": {
+          "name": "U< (I>)",
+          "cls": "RelUlim",
+          "parent": "W2_GENERAL_51V"
+        },
+        "line_voltage_loop": 1,
+        "timer": {
+          "name": "tI>",
+          "cls": "RelTimer",
+          "parent": "W2_GENERAL_51V"
+        }
+      },
+      "67_load": {
+        "name": "67_load",
+        "cls": "ElmRelay",
+        "type": "T4_directional",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Phase Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LINE_STATION_I_end1",
+            "terminal": "BUS_LOAD_35_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          },
+          "Phase Vt": {
+            "name": "T4_VT",
+            "cls": "StaVt",
+            "parent": "LINE_STATION_I_end1",
+            "terminal": "BUS_LOAD_35_I",
+            "primary_tap": 35000.0,
+            "secondary_tap": 100.0,
+            "ratio": "35000V/100V"
+          }
+        },
+        "breaker": {
+          "name": "CB_ST35_LOAD",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_LOAD_35_I",
+          "CB_ST35_LOAD_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 859.9999666213989,
+        "time_s": 0.800000011920929,
+        "stage": {
+          "name": "I>>>",
+          "cls": "RelIoc",
+          "parent": "67_load"
+        },
+        "direction": 1,
+        "torque_deg": 45.0,
+        "direction_enabled": true
+      },
+      "87L_load": {
+        "name": "87L_load",
+        "cls": "ElmRelay",
+        "type": "T4_differential",
+        "type_class": "TypRelay",
+        "enabled": true,
+        "instrument_slots": {
+          "Phase Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LINE_STATION_I_end1",
+            "terminal": "BUS_LOAD_35_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          },
+          "Phase Remote Ct": {
+            "name": "T4_CT",
+            "cls": "StaCt",
+            "parent": "LINE_STATION_I_end2",
+            "terminal": "BUS_NEW_35_I",
+            "primary_tap": 1200.0,
+            "secondary_tap": 1.0,
+            "ratio": "1200A/1A"
+          }
+        },
+        "breaker": {
+          "name": "CB_ST35_LOAD",
+          "cls": "ElmCoup",
+          "parent": "TR4_T4"
+        },
+        "breaker_terminals": [
+          "BUS_LOAD_35_I",
+          "CB_ST35_LOAD_CT_node"
+        ],
+        "breaker_closed": true,
+        "model_breaker_delay_s": 0.05999999865889549,
+        "I_A": 150.0,
+        "time_s": 0.029999999329447746,
+        "stage": {
+          "name": "Differential",
+          "cls": "RelBiasidiff",
+          "parent": "87L_load"
+        },
+        "slope1_percent": 20.0,
+        "slope2_percent": 20.0
+      }
+    }
+  }
+}

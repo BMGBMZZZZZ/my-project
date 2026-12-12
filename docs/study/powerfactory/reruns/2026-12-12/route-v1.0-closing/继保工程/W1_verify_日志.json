@@ -1,0 +1,47 @@
+{
+  "stage": "verify",
+  "source": "original native execution workspace copy",
+  "engine": "24.0.2",
+  "initial_project_count": 0,
+  "import_rc": 0,
+  "export_rc": null,
+  "project_count": 4,
+  "projects": [
+    "S7_F2_LLG_BACKUP",
+    "S7_F2_LLG_MAIN",
+    "S7_F2_LL_BACKUP",
+    "S7_F2_LL_MAIN"
+  ],
+  "relay_comparisons": 8,
+  "active_cases": {
+    "S7_F2_LLG_BACKUP": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "S7_F2_LLG_MAIN": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "S7_F2_LL_BACKUP": "研究工况.IntPrjfolder\\研究工况.IntCase",
+    "S7_F2_LL_MAIN": "研究工况.IntPrjfolder\\研究工况.IntCase"
+  },
+  "breaker_paths": {
+    "S7_F2_LLG_BACKUP": {
+      "BC10": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "LF2": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+    },
+    "S7_F2_LLG_MAIN": {
+      "BC10": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "LF2": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+    },
+    "S7_F2_LL_BACKUP": {
+      "BC10": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "LF2": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+    },
+    "S7_F2_LL_MAIN": {
+      "BC10": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\BC10.ElmCoup",
+      "LF2": "电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\LF2_cut.ElmCoup"
+    }
+  },
+  "package_bytes": 452984,
+  "package_sha256": "3d9cd67a60bdabbd1090dadeba26c4879255744cd59f05a213ad7ade4a95e2a0",
+  "simulation_commands": 0,
+  "rc": 0,
+  "export_rc_from_export_log": 0,
+  "retained_source_database_fingerprint_unchanged": true,
+  "configuration_matches_export": true
+}

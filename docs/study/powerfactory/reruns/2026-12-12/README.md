@@ -4,6 +4,7 @@
 
 | 内容 | 归档入口 |
 | --- | --- |
+| V1.0 结项材料与继保评审 | [总报告、专家意见、继保 PFD 导航及回导核验](route-v1.0-closing/README.md) |
 | V0.4 与后续 PF 原生复验 | [八步研究、脱敏对话和复算证据](route-v0.4-native/README.md) |
 | 八步方法与 18 项状态 | [V0.3](route-v0.3/docs/TR4-PF后续完整任务计划-v0.3.md) |
 | T4 原生核验、2 号母差与 7 号故障电阻 | [技术续核证据](route-v0.3/outputs/tr4_final_validation_20261211/README.md) |

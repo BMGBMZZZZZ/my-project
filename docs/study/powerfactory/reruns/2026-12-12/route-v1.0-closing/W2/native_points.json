@@ -1,0 +1,334 @@
+[
+  {
+    "point": 1,
+    "count": 4,
+    "feeder": "IMPORTANT",
+    "fault": "3PH",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 4.392110030620965,
+      "bess_q_mvar": 2.3270233720019204,
+      "general_outserv": [
+        0,
+        0
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [],
+      "errors": []
+    },
+    "started": {
+      "50_LOAD_I_IMPORTANT": {
+        "output_s": 0.21000000275671482,
+        "projected_switch_s": {
+          "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+        }
+      },
+      "W2_TR_51": {
+        "output_s": 0.6100000236183405,
+        "projected_switch_s": {
+          "W2_CB_TR_I_LV": 0.670000022277236
+        }
+      },
+      "67_new": {
+        "output_s": 0.8200000114738941,
+        "projected_switch_s": {
+          "CB_ST35_NEW": 0.8800000101327896
+        }
+      }
+    },
+    "steps": [
+      {
+        "code": 0,
+        "time_s": 0.2700000014156103,
+        "tripped": {
+          "50_LOAD_I_IMPORTANT": {
+            "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+          }
+        },
+        "warnings": [
+          "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "point": 2,
+    "count": 4,
+    "feeder": "IMPORTANT",
+    "fault": "LL",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 4.392110030620965,
+      "bess_q_mvar": 2.3270233720019204,
+      "general_outserv": [
+        0,
+        0
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [
+        "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "errors": []
+    },
+    "started": {},
+    "steps": []
+  },
+  {
+    "point": 3,
+    "count": 4,
+    "feeder": "GENERAL",
+    "fault": "3PH",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 4.392110030620965,
+      "bess_q_mvar": 2.3270233720019204,
+      "general_outserv": [
+        0,
+        0
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [],
+      "errors": []
+    },
+    "started": {
+      "50_LOAD_I_GENERAL": {
+        "output_s": 0.21000000275671482,
+        "projected_switch_s": {
+          "CB_LOAD_I_GENERAL": 0.2700000014156103
+        }
+      },
+      "W2_TR_51": {
+        "output_s": 0.6100000236183405,
+        "projected_switch_s": {
+          "W2_CB_TR_I_LV": 0.670000022277236
+        }
+      },
+      "67_new": {
+        "output_s": 0.8200000114738941,
+        "projected_switch_s": {
+          "CB_ST35_NEW": 0.8800000101327896
+        }
+      }
+    },
+    "steps": [
+      {
+        "code": 0,
+        "time_s": 0.2700000014156103,
+        "tripped": {
+          "50_LOAD_I_GENERAL": {
+            "CB_LOAD_I_GENERAL": 0.2700000014156103
+          }
+        },
+        "warnings": [
+          "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "point": 4,
+    "count": 4,
+    "feeder": "GENERAL",
+    "fault": "LL",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 4.392110030620965,
+      "bess_q_mvar": 2.3270233720019204,
+      "general_outserv": [
+        0,
+        0
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [
+        "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "errors": []
+    },
+    "started": {},
+    "steps": []
+  },
+  {
+    "point": 5,
+    "count": 1,
+    "feeder": "IMPORTANT",
+    "fault": "3PH",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 8.69664402663153,
+      "bess_q_mvar": 4.591845996960334,
+      "general_outserv": [
+        1,
+        1
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [],
+      "errors": []
+    },
+    "started": {
+      "50_LOAD_I_IMPORTANT": {
+        "output_s": 0.21000000275671482,
+        "projected_switch_s": {
+          "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+        }
+      }
+    },
+    "steps": [
+      {
+        "code": 0,
+        "time_s": 0.2700000014156103,
+        "tripped": {
+          "50_LOAD_I_IMPORTANT": {
+            "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+          }
+        },
+        "warnings": [
+          "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "point": 6,
+    "count": 1,
+    "feeder": "IMPORTANT",
+    "fault": "LL",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 8.69664402663153,
+      "bess_q_mvar": 4.591845996960334,
+      "general_outserv": [
+        1,
+        1
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [
+        "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "errors": []
+    },
+    "started": {},
+    "steps": []
+  },
+  {
+    "point": 7,
+    "count": 1,
+    "feeder": "GENERAL",
+    "fault": "3PH",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 8.69664402663153,
+      "bess_q_mvar": 4.591845996960334,
+      "general_outserv": [
+        1,
+        1
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [],
+      "errors": []
+    },
+    "started": {
+      "W2_GENERAL_51V": {
+        "output_s": 0.2200000025331974,
+        "projected_switch_s": {
+          "CB_LOAD_I_GENERAL": 0.2800000011920929
+        }
+      }
+    },
+    "steps": [
+      {
+        "code": 0,
+        "time_s": 0.2800000011920929,
+        "tripped": {
+          "W2_GENERAL_51V": {
+            "CB_LOAD_I_GENERAL": 0.2800000011920929
+          }
+        },
+        "warnings": [
+          "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  {
+    "point": 8,
+    "count": 1,
+    "feeder": "GENERAL",
+    "fault": "LL",
+    "pre": {
+      "code": 0,
+      "valid": true,
+      "warnings": [],
+      "errors": [],
+      "bess_p_mw": 8.69664402663153,
+      "bess_q_mvar": 4.591845996960334,
+      "general_outserv": [
+        1,
+        1
+      ]
+    },
+    "source": "T4_Module_Relays.pfd",
+    "status": "finished",
+    "initial_code": 0,
+    "initial_messages": {
+      "warnings": [
+        "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+      ],
+      "errors": []
+    },
+    "started": {},
+    "steps": []
+  }
+]

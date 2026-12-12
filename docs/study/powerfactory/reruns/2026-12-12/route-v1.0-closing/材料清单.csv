@@ -1,0 +1,143 @@
+﻿文件或入口,内容,状态,现行去向,差异与处置
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/README.md,TR4 PowerFactory · 路线 v0.11 第 1 周归档,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d0_submissions/README.md,D0 · 12 月 11 日分项材料,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d1_vcoc_s7/README.md,D1 · 7 号复压闭锁过流正式重算,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d2_scheme2_single/README.md,D2 · 2 号单源和分段窗口,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d3_regfm/README.md,D3a、D3b · A1 与 B1 构网控制,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d4_cap_rule/README.md,D4 · 并网电容规则和 10 kV 接地电容,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d5_wang3/README.md,D5 · 王 3 逆功率,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d6_time_chain/README.md,D6 · 切除时间与 PCS 保持裕度,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d7_motor_prep/README.md,D7 · 7 号等值电动机前置模型,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/README.md,TR4 PowerFactory 路线 v0.2 阶段归档,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/bess_loss/README.md,张 3 · 离网失去一台储能,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/harmonic/README.md,T4 并网母线阻抗频扫,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/interlock/README.md,T4 10 kV 主变进线与母联联锁回验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/k4/README.md,T4-M21 无柴发孤岛短路与接地回算,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/k4_pf/README.md,S006 纯储能孤岛短路的 PowerFactory 完全法回验,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/mode_checks/README.md,楼 2 的定值区与失配用例,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/protection/README.md,T4 保护模块卡的输入与选择性初筛,附录,F1 证据索引,原卡动作属于原始试验值；340/790 A与新准入边界见F1 §3及W2
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/qcircle/README.md,T4 储能 S 圆复算,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/review_closure/README.md,TR4 中期专家意见逐条销项核查,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/ride_through/README.md,楼 3 · 变流器端残压与保护切除时间,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/rms/README.md,本机 RMS 执行与 T4 动态模型,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/scheme2/README.md,2 号方案孤岛短路与保护窗口,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/scheme7/README.md,7 号方案并网转孤岛后的故障电流和保护窗口,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/scheme7_ground/README.md,7 号 10 kV 直配孤岛的 FX1 单相高阻接地,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/schemes_pf/README.md,2 号、7 号按图接线的 PowerFactory 三相短路校核,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-10/route-v0.2/station_lines/README.md,王 1 · 35 kV 双回站间线分流与 N−1,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/README.md,TR4-PF 路线 v0.11 结项归档,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/README.md,TR4-PF · B1 最大进口解列频偏复验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/README.md,T4-M19／H7674 · 最大进口解列对照,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-sync/README.md,TR4-PF 路线 v0.11 · D3 B1 故障后同步复核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-fault-closure/README.md,TR4-PF · 两项原生 RMS 故障复验,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-fault-closure/s7/README.md,7 号单源 · 电机失速、暂时卸载与再加速,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-fault-closure/t4/README.md,T4 · 多机故障切除后的过电压与 RMS 恢复,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/README.md,TR4-PF 路线 v0.11 · 第二周至结项汇总,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/e4/README.md,⑨ T4 E4 方式重排,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/grounding/README.md,⑫ 35 kV 并网中性点接地比选,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/harmonic/README.md,⑪ T4-M21 孤岛阻抗频扫,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/lvrt/README.md,⑩ 楼 3 · 端子残压、保护切除与 PCS 限流时间配合,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/s7_reacceleration/README.md,⑨′ D7 · 7 号孤岛故障后的原生 RMS 再加速,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-followup/system_rms/README.md,⑧ T4 系统原生 RMS · A1 与 B1 同工况,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-11/route-v0.11-week1-check/README.md,TR4-PF 路线 v0.11 · 第 1 周交付复核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/README.md,TR4 PowerFactory 研究归档,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/docs/TR4-PF后续完整任务计划-v0.2.md,TR4 后续任务计划 v0.2｜八步进度与结项复核,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/docs/TR4-PF后续完整任务计划-v0.3.md,TR4 后续完整任务计划 V0.3｜八步方法链与结项销项表,已被取代，作工作沿革,F1、F3,早期330/770 A、7号旧预留及三册版本已按F1、F5统一；原销项与签认条件归F3
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_closeout_20261212/TR4-PF八步复核与结项评审稿.md,TR4 矿山微电网八步复核与结项建议,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_closeout_20261212/TR4-PF八步复核与结项评审稿.pdf,TR4-PF八步复核与结项评审稿.pdf,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/README.md,TR4 技术续核与结项证据,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/TR4-PF结项评审稿-技术续核.pdf,TR4-PF结项评审稿-技术续核.pdf,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s2_native/README.md,2 号 35 kV 分段母差与开断复核,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s7_energy/README.md,7 号单 ES2｜两小时预留 SOC 对齐 E4 负荷,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/s7_f2_resistance/README.md,7 号 F2｜过渡电阻与主后备配合,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_earth_window/README.md,T4 35 kV 站间线接地保护的专用零序量测筛查,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md,T4 两张间隔卡｜弱馈、切区与失灵补验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_transfer_energy/README.md,T4 10 kV 候选转供后的两小时保供复核,附录,F1 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/README.md,TR4｜第 5–8 步及专项补算复核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/TR4-PF结项评审稿-补算复核.pdf,TR4-PF结项评审稿-补算复核.pdf,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/step5/README.md,TR4 第 5 步｜第 10 年、离网窗口和逐时网络 N−1,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/step5/reverse_dispatch/README.md,10 kV 母线隔离后的限逆流调度复验,附录,F1 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/step6/README.md,TR4 第 6 步补充校验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/step78/README.md,第 7–8 步｜全方式保护补核及 2 号故障隔离,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/supply/README.md,T4 连续保供与 7 号专项验证,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/README.md,TR4 剩余工况续核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/TR4-PF结项评审稿-剩余工况续核.pdf,TR4-PF结项评审稿-剩余工况续核.pdf,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/s2_fallback/README.md,2 号｜35 kV 分段母差、校验区与失灵替代出口复验,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/s7_relays/README.md,7 号单 ES2、1.1 In｜临界配合与原生继电器复验,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/t4_earth/README.md,T4 35 kV 站间线单相接地复验,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/t4_transfer/README.md,T4 10 kV 母线故障后的必保负荷转供,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_s7_f2_closure_20261211/README.md,7 号单 ES2、1.1 In｜F2 两相与两相接地主后备闭环,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_s7_f2_closure_20261211/solver/README.md,7 号 F2 的双序电压源试验,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_s7_f2_closure_20261211/voltage/README.md,7 号 F2 主后备｜最小线电压许可,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_s7_f2_hardcap_20261211/README.md,7 号 F2｜首积分点分相限流修正和 PF 主后备复验,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_s7_f2_hardcap_20261211/audit/README.md,7 号单 ES2 F2 瞬时 RMS 验收与前后对照,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/README.md,TR4-PF　2 号保护配合与 7 号必保负荷复核,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/TR4-PF结项评审稿-20261211.pdf,TR4-PF结项评审稿-20261211.pdf,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e2_scheme2_vcoc/README.md,E2　2 号孤岛区保护配合复算,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e3_time_chain/README.md,E3　2 号孤岛故障时序与电源隔离,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/e4_s7_reaccel/README.md,7 号孤岛复算｜电机能再加速，健全变频负荷仍发生中断,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/README.md,T4 两张间隔卡｜整定与 PowerFactory 校验,附录,F1 证据索引,原卡动作属于原始试验值；340/790 A与新准入边界见F1 §3及W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/TR4-PF结项评审稿-T4第7至8步.pdf,TR4-PF结项评审稿-T4第7至8步.pdf,已被取代，作工作沿革,F1、F3,原卡动作属于原始试验值；340/790 A与新准入边界见F1 §3及W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/module_cards.md,TR4 T4 两张间隔模块卡 · 第 7–8 步,附录,F1 证据索引,原卡动作属于原始试验值；340/790 A与新准入边界见F1 §3及W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/README.md,TR4 PowerFactory 八步研究与原生复验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/docs/TR4-PF后续完整任务计划-v0.3.md,TR4 后续完整任务计划 V0.3｜八步方法链与结项销项表,已被取代，作工作沿革,F1、F3,早期330/770 A、7号旧预留及三册版本已按F1、F5统一；原销项与签认条件归F3
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/00_专家意见18项复核.csv,00_专家意见18项复核.csv,已被取代，作工作沿革,F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/README.md,TR4 矿山微电网八步复核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/TR4-PF八步复核与结项评审稿.md,TR4 矿山微电网八步复核与结项建议,已被取代，作工作沿革,F1、F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/pf_recheck/README.md,PowerFactory 连接与归档工程核验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_final_validation_20261211/s7_f2_resistance/README.md,7 号 F2｜过渡电阻与主后备配合,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/00_专家意见18项与签认条件.csv,00_专家意见18项与签认条件.csv,已被取代，作工作沿革,F3,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/README.md,TR4 矿山微电网八步收口复核　V0.4,附录,F1 证据索引,当批新增原生为零；后续年度、S042、长窗的原生证据见八步交接和W1、W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/TR4-PF八步收口复核_v0.4.md,TR4 矿山微电网八步收口复核 V0.4,已被取代，作工作沿革,F1、F3,当批新增原生为零；后续年度、S042、长窗的原生证据见八步交接和W1、W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/acn1/README.md,第 5 步｜事故后并网点有功与网损复核,附录,F1 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/README.md,第 6 步专项｜M21 孤网同点差异,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/s2/README.md,2 号保护定值与开断路径复核,附录,F1 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/s7/README.md,7 号 F2 过渡电阻与恢复时间复核,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/t4/README.md,T4 第 6～8 步原始动作与开断追溯,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/三册/35kV矿区微电网典型一次设计方案_V2.3研究复核稿.md,35 kV矿区微电网典型一次设计方案,已被取代，作工作沿革,F5,逐处差异见F5/修改清单.md；原有1号示例保留本案身份
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/三册/35kV矿区微电网典型二次继保方案_V2.3研究复核稿.md,35 kV矿区微电网典型二次继保方案,已被取代，作工作沿革,F5,逐处差异见F5/修改清单.md；原有1号示例保留本案身份
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/三册/35kV矿区微电网定值整定书_V2.3研究复核稿.md,35 kV矿区微电网定值整定书,已被取代，作工作沿革,F5,逐处差异见F5/修改清单.md；原有1号示例保留本案身份
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_pf_recovery_20261212/README.md,TR4 PowerFactory 启动诊断与复验,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_pf_recovery_20261212/ac/README.md,T4 并网正常态交流复核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_pf_recovery_20261212/screen/README.md,TR4 并网点进口功率复核,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s6/README.md,S042 孤网三相短路复核,附录,F1 证据索引,按接地方式及故障位置引用；异常PF读回从门槛排除，见W3
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/s7_followup/README.md,S7 F2 两个高阻后备的 3.2 秒追录,附录,F1 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/supply/README.md,M22/M23 S003 单台柴发独立供电复验,附录,F1 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/八步研究交接.md,TR4 八步研究交接,已被取代，作工作沿革,F1、F3,保留年度冻结输入；S042处理、单台后备与7号高阻边界分别见W3、W2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_remaining_20261211/t4_transfer/README.md,T4 10 kV 母线故障后的必保负荷转供,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/T4/2026-12-10/README.md,TR4 T4 PowerFactory 2024 复跑与专项研究,附录,F1 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/inputs/TR4-PF后续开展路线-v0.12.md,已冻结参数、标准与参数敏感性,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/01_寿命末期保供.csv,寿命末期必保逐年结果,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/supply_review.md,事故前SOC及两小时电量,附录,W4 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/年度余量与S7长窗增补.md,两年原生潮流计量,附录,W4 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s7_protect_复核.md,7号名义门与主后备同点,附录,W4 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+受控来源：典型网架图册引用（E15）,图册既有应急模块索引,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+受控来源：结项委托口径（E16）,委托方结项口径（设计决定）,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/05_B52逐时调度.csv,现行逐时输入,附录,W4 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/07_馈线包络.csv,T4 逐时负荷边界,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/08_频偏同基准.csv,三组频率实测比较,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/s2_protect_review.md,2号原生隔离与CT边界,附录,W4 证据索引,单ES2合母联的串联后备与分区87B分开判读；纯离网能量边界见F1 §4.1
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check.md,T4 同时刻SOC修正,附录,W4 证据索引,事故前SOC、必保与全负荷、额定与寿命末期容量按F1 §2.1及W4区分
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/t4_protect_异步缺组对照.csv,八对切区前置工况,附录,W4 证据索引,归档前提按原记录保留；引用范围见归档总入口
+docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/08_再加速288组合.csv,7号再加速全矩阵,附录,W4 证据索引,区分PCS限流档、负荷口径、最大同点及观察时长；对应F1 §4.2、W1
+F1,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+F2,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+F3,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+F4,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+F5,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+F6,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+README.md,本轮结项文件，见归档入口,现行,README.md,结项口径见 W4 口径对照表
+outputs/tr4_finish_20261212/TR4-PF八步收口复核_v0.4.pdf,本机打印归档 · TR4-PF八步收口复核_v0.4,已被取代，作工作沿革,F1、F2、F6,当批新增原生为零；后续年度、S042、长窗的原生证据见八步交接和W1、W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/TR4-PF结项评审稿-技术续核.pdf,本机打印归档 · TR4-PF结项评审稿-技术续核,已被取代，作工作沿革,F1、F2、F6,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_closeout_20261212/TR4-PF八步复核与结项评审稿.pdf,本机打印归档 · TR4-PF八步复核与结项评审稿,已被取代，作工作沿革,F1、F2、F6,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_full_closure_20261211/TR4-PF结项评审稿-补算复核.pdf,本机打印归档 · TR4-PF结项评审稿-补算复核,已被取代，作工作沿革,F1、F2、F6,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_remaining_20261211/TR4-PF结项评审稿-剩余工况续核.pdf,本机打印归档 · TR4-PF结项评审稿-剩余工况续核,已被取代，作工作沿革,F1、F2、F6,旧阶段结论与当前差异由W4口径对照表登记
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/TR4-PF结项评审稿-T4第7至8步.pdf,本机打印归档 · TR4-PF结项评审稿-T4第7至8步,已被取代，作工作沿革,F1、F2、F6,原卡动作属于原始试验值；340/790 A与新准入边界见F1 §3及W2
+docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/TR4-PF结项评审稿-20261211.pdf,本机打印归档 · TR4-PF结项评审稿-20261211,已被取代，作工作沿革,F1、F2、F6,旧阶段结论与当前差异由W4口径对照表登记
+继保工程/导入与查看.md,继保研究 PFD 的入口、空库回导及界面对象定位,现行,README.md,统计及签认沿用原结项资料；本次为静态配置核验
+继保工程/T4_Module_Relays.pfd,T4 原间隔卡，并网及孤岛各一工程,附录,继保工程/导入与查看.md,已实跑的历史 PFD，逐字节归档；回导见 legacy_T4_static.json
+继保工程/S7_F2_1p1In_HardCap.pfd,7 号 F2 分相限流版本，主后备各两类故障,附录,继保工程/导入与查看.md,已实跑的历史 PFD，逐字节归档；回导见 legacy_S7_static.json
+继保工程/S2_native_87B_study.pfd,2 号分区母差和总校验区，单机械延时版本,附录,继保工程/导入与查看.md,已实跑的历史 PFD，逐字节归档；回导见 legacy_S2_static.json
+继保工程/W1_7号负序许可.pfd,7 号 W1 负序许可，四个实跑工程,附录,继保工程/导入与查看.md,从原实跑库的完整副本直接导出；回导见 W1_verify_日志.json
+继保工程/W2_T4四台储能.pfd,T4 W2 四台储能，实跑继保研究副本,附录,继保工程/导入与查看.md,从原实跑库的完整副本直接导出；回导见 W2_4台_空库回导.json
+继保工程/W2_T4单台储能.pfd,T4 W2 单台储能，实跑继保研究副本,附录,继保工程/导入与查看.md,从原实跑库的完整副本直接导出；回导见 W2_1台_空库回导.json
