@@ -35,8 +35,8 @@ z
     <g id="xtick_1">
      <g id="line2d_1"/>
      <g id="text_1">
-      <text style="font-weight: 600; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #783184" transform="translate(552.884 568.895875)">一般负荷退出，电缆带电</text>
-      <text style="font-weight: 600; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #783184" transform="translate(578.884 584.597844)">主变低压近后备</text>
+      <text style="font-weight: 600; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #006451" transform="translate(552.884 568.895875)">一般负荷退出，电缆带电</text>
+      <text style="font-weight: 600; font-size: 13px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; fill: #006451" transform="translate(578.884 584.597844)">主变低压近后备</text>
      </g>
     </g>
    </g>
@@ -58,7 +58,7 @@ L -3.5 0
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #223243" x="117.372" y="473.333796" transform="rotate(-0 117.372 473.333796)">1400</text>
+      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #131923" x="117.372" y="473.333796" transform="rotate(-0 117.372 473.333796)">1400</text>
      </g>
     </g>
     <g id="ytick_2">
@@ -73,7 +73,7 @@ L 1120.896 385.921205
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #223243" x="117.372" y="390.317767" transform="rotate(-0 117.372 390.317767)">1600</text>
+      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #131923" x="117.372" y="390.317767" transform="rotate(-0 117.372 390.317767)">1600</text>
      </g>
     </g>
     <g id="ytick_3">
@@ -88,7 +88,7 @@ L 1120.896 302.905176
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #223243" x="117.372" y="307.301739" transform="rotate(-0 117.372 307.301739)">1800</text>
+      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #131923" x="117.372" y="307.301739" transform="rotate(-0 117.372 307.301739)">1800</text>
      </g>
     </g>
     <g id="ytick_4">
@@ -103,7 +103,7 @@ L 1120.896 219.889147
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #223243" x="117.372" y="224.28571" transform="rotate(-0 117.372 224.28571)">2000</text>
+      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #131923" x="117.372" y="224.28571" transform="rotate(-0 117.372 224.28571)">2000</text>
      </g>
     </g>
     <g id="ytick_5">
@@ -118,22 +118,22 @@ L 1120.896 136.873118
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #223243" x="117.372" y="141.269681" transform="rotate(-0 117.372 141.269681)">2200</text>
+      <text style="font-size: 11px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: end; fill: #131923" x="117.372" y="141.269681" transform="rotate(-0 117.372 141.269681)">2200</text>
      </g>
     </g>
     <g id="text_7">
-     <text style="font-size: 14px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: middle; fill: #223243" x="75.089812" y="314.28" transform="rotate(-90 75.089812 314.28)">一次电流（A）</text>
+     <text style="font-size: 14px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: middle; fill: #131923" x="75.089812" y="314.28" transform="rotate(-90 75.089812 314.28)">一次电流（A）</text>
     </g>
    </g>
    <g id="FillBetweenPolyCollection_1">
-    <path d="M 601.544448 129.719651
-L 601.544448 491.602708
-L 647.223552 491.602708
-L 647.223552 129.719651
-L 647.223552 129.719651
-L 601.544448 129.719651
+    <path d="M 596.579328 129.719651
+L 596.579328 491.602708
+L 652.188672 491.602708
+L 652.188672 129.719651
+L 652.188672 129.719651
+L 596.579328 129.719651
 z
-" clip-path="url(#pb432aad93d)" style="fill: url(#hd90793b08f); stroke: #b32136; stroke-width: 1.8"/>
+" clip-path="url(#pb432aad93d)" style="fill: url(#h4dd7470a83); stroke: #b60e2c; stroke-width: 1.8"/>
    </g>
    <g id="patch_3">
     <path d="M 127.872 549.504
@@ -147,101 +147,106 @@ L 1120.896 549.504
    </g>
    <g id="line2d_12">
     <defs>
-     <path id="m5d01072b8c" d="M -4.75 4.75
-L 4.75 4.75
-L 4.75 -4.75
-L -4.75 -4.75
+     <path id="m43cba750aa" d="M -5 5
+L 5 5
+L 5 -5
+L -5 -5
 z
-" style="stroke: #b32136; stroke-width: 2.15; stroke-linejoin: miter"/>
+" style="stroke: #b60e2c; stroke-width: 2.15; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#m5d01072b8c" x="624.384" y="129.719651" style="fill: #ffffff; stroke: #b32136; stroke-width: 2.15; stroke-linejoin: miter"/>
+     <use xlink:href="#m43cba750aa" x="624.384" y="129.719651" style="fill: #ffffff; stroke: #b60e2c; stroke-width: 2.15; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="line2d_13">
     <defs>
-     <path id="md742ec99e4" d="M -0 4.75
-L 4.75 -4.75
-L -4.75 -4.75
+     <path id="md719819a5b" d="M -0 5
+L 5 -5
+L -5 -5
 z
-" style="stroke: #b32136; stroke-width: 2.15; stroke-linejoin: miter"/>
+" style="stroke: #b60e2c; stroke-width: 2.15; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#md742ec99e4" x="624.384" y="491.602708" style="fill: #ffffff; stroke: #b32136; stroke-width: 2.15; stroke-linejoin: miter"/>
+     <use xlink:href="#md719819a5b" x="624.384" y="491.602708" style="fill: #ffffff; stroke: #b60e2c; stroke-width: 2.15; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="line2d_14">
+    <path d="M 661.364214 129.719631
+L 701.402941 129.719631
+" clip-path="url(#pb432aad93d)" style="fill: none; stroke: #00ab86; stroke-width: 5"/>
+   </g>
+   <g id="line2d_15">
     <defs>
-     <path id="mf2e88f9c51" d="M 0 7.071068
+     <path id="m29b7c7db79" d="M 0 7.071068
 L 7.071068 0
 L 0 -7.071068
 L -7.071068 0
 z
-" style="stroke: #223243; stroke-linejoin: miter"/>
+" style="stroke: #ffffff; stroke-width: 0.9; stroke-linejoin: miter"/>
     </defs>
     <g clip-path="url(#pb432aad93d)">
-     <use xlink:href="#mf2e88f9c51" x="673.489037" y="129.719631" style="fill: #783184; stroke: #223243; stroke-linejoin: miter"/>
+     <use xlink:href="#m29b7c7db79" x="681.383578" y="129.719631" style="fill: #131923; stroke: #ffffff; stroke-width: 0.9; stroke-linejoin: miter"/>
     </g>
    </g>
   </g>
   <g id="legend_1">
-   <g id="line2d_15">
+   <g id="line2d_16">
     <defs>
-     <path id="m998ea78306" d="M -4.5 4.5
+     <path id="m8e277ee898" d="M -4.5 4.5
 L 4.5 4.5
 L 4.5 -4.5
 L -4.5 -4.5
 z
-" style="stroke: #223243; stroke-width: 1.65; stroke-linejoin: miter"/>
+" style="stroke: #131923; stroke-width: 1.65; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#m998ea78306" x="386.42" y="37.03525" style="fill: #ffffff; stroke: #223243; stroke-width: 1.65; stroke-linejoin: miter"/>
+     <use xlink:href="#m8e277ee898" x="370.41" y="38.384625" style="fill: #ffffff; stroke: #131923; stroke-width: 1.65; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="text_8">
-    <text style="font-size: 14px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #223243" x="404.69" y="41.93525" transform="rotate(-0 404.69 41.93525)">配合下限</text>
-   </g>
-   <g id="line2d_16">
-    <defs>
-     <path id="mdaa5021085" d="M -0 4.5
-L 4.5 -4.5
-L -4.5 -4.5
-z
-" style="stroke: #223243; stroke-width: 1.65; stroke-linejoin: miter"/>
-    </defs>
-    <g>
-     <use xlink:href="#mdaa5021085" x="500.94" y="37.03525" style="fill: #ffffff; stroke: #223243; stroke-width: 1.65; stroke-linejoin: miter"/>
-    </g>
-   </g>
-   <g id="text_9">
-    <text style="font-size: 14px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #223243" x="519.21" y="41.93525" transform="rotate(-0 519.21 41.93525)">灵敏上限</text>
+    <text style="font-size: 15px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #131923" x="389.985" y="43.634625" transform="rotate(-0 389.985 43.634625)">配合下限</text>
    </g>
    <g id="line2d_17">
     <defs>
-     <path id="me811c15596" d="M 0 6.363961
+     <path id="m338a5167af" d="M -0 4.5
+L 4.5 -4.5
+L -4.5 -4.5
+z
+" style="stroke: #131923; stroke-width: 1.65; stroke-linejoin: miter"/>
+    </defs>
+    <g>
+     <use xlink:href="#m338a5167af" x="493.11" y="38.384625" style="fill: #ffffff; stroke: #131923; stroke-width: 1.65; stroke-linejoin: miter"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 15px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #131923" x="512.685" y="43.634625" transform="rotate(-0 512.685 43.634625)">灵敏上限</text>
+   </g>
+   <g id="line2d_18">
+    <defs>
+     <path id="mbb8b35ef2a" d="M 0 6.363961
 L 6.363961 0
 L 0 -6.363961
 L -6.363961 0
 z
-" style="stroke: #223243; stroke-width: 1.65; stroke-linejoin: miter"/>
+" style="stroke: #131923; stroke-width: 1.65; stroke-linejoin: miter"/>
     </defs>
     <g>
-     <use xlink:href="#me811c15596" x="615.46" y="37.03525" style="fill: #223243; stroke: #223243; stroke-width: 1.65; stroke-linejoin: miter"/>
+     <use xlink:href="#mbb8b35ef2a" x="615.81" y="38.384625" style="fill: #131923; stroke: #131923; stroke-width: 1.65; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="text_10">
-    <text style="font-size: 14px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #223243" x="633.73" y="41.93525" transform="rotate(-0 633.73 41.93525)">模型对照输入</text>
+    <text style="font-size: 15px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #131923" x="635.385" y="43.634625" transform="rotate(-0 635.385 43.634625)">模型对照输入</text>
    </g>
    <g id="patch_5">
-    <path d="M 746.43 41.93525
-L 769.53 41.93525
-L 769.53 32.13525
-L 746.43 32.13525
+    <path d="M 756.135 43.634625
+L 780.885 43.634625
+L 780.885 33.134625
+L 756.135 33.134625
 z
-" style="fill: url(#hd90793b08f); stroke: #b32136; stroke-width: 1.65; stroke-linejoin: miter"/>
+" style="fill: url(#h4dd7470a83); stroke: #b60e2c; stroke-width: 1.8; stroke-linejoin: miter"/>
    </g>
    <g id="text_11">
-    <text style="font-size: 14px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #223243" x="776.25" y="41.93525" transform="rotate(-0 776.25 41.93525)">无可行区间</text>
+    <text style="font-size: 15px; font-family: 'Microsoft YaHei', 'DejaVu Sans'; text-anchor: start; fill: #131923" x="788.085" y="43.634625" transform="rotate(-0 788.085 43.634625)">无可行区间</text>
    </g>
   </g>
  </g>
@@ -251,8 +256,8 @@ z
   </clipPath>
  </defs>
  <defs>
-  <pattern id="hd90793b08f" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
-   <rect x="0" y="0" width="73" height="73" fill="#f3dbdf"/>
+  <pattern id="h4dd7470a83" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+   <rect x="0" y="0" width="73" height="73" fill="#ffe6ea"/>
    <path d="M -36 36
 L 36 -36
 M -32 40
@@ -291,7 +296,7 @@ M 32 104
 L 104 32
 M 36 108
 L 108 36
-" style="fill: #b32136; stroke: #b32136; stroke-width: 1.05; stroke-linecap: butt; stroke-linejoin: miter"/>
+" style="fill: #b60e2c; stroke: #b60e2c; stroke-width: 1.5; stroke-linecap: butt; stroke-linejoin: miter"/>
   </pattern>
  </defs>
 </svg>
