@@ -1,0 +1,9 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+光伏年度最大出力,227,104.0,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check_plan.csv,229
+风电年度最大出力,0,0,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check_plan.csv,2
+柴油机年度最大出力,0,0,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_closeout_20261212/soc_check_plan.csv,2
+储能年度最大出力,210,23.49,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,212
+电网进口年度最大出力,354,21.309,MW,出力正值；电网为进口。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,356
+最低期末荷电状态,5,0.3,p.u.,基准为相应能量模型的满荷电状态。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,6
+典型周小时数,,168,h,归档时标 11 月 16 日 00:00 至 11 月 22 日 23:00。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,7658–7825
+事发周参照时刻,18,7674,h,首年归档解列时刻；第十年取同一归档时标用于年度对照。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/依据/现行逐时调度.csv,7676

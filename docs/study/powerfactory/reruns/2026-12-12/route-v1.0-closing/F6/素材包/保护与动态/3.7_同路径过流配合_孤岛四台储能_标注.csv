@@ -1,0 +1,11 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+Ⅰ段一般馈线研究拾取值,0.2,770,A,原归档试验设置。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md,3
+Ⅰ段一般馈线研究动作时间,770,0.20,s,定时限研究预算。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md,3
+Ⅰ段一般馈线安装处最小故障电流,0.2,6541.396734823682000,A,feeder_i_max_ka × 1000。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/k4_island_feeders.csv,118
+Ⅰ段一般馈线安装处最大故障电流,0.2,10517.437363908243000,A,feeder_i_max_ka × 1000。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/k4_island_feeders.csv,274
+Ⅰ号主变低压侧后备研究拾取值,0.6,2200,A,原归档试验设置。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md,3
+Ⅰ号主变低压侧后备研究动作时间,2200,0.60,s,定时限研究预算。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md,3
+Ⅰ号主变低压侧后备安装处最小故障电流,0.6,6746.232769520016000,A,tr_main_i_lv_i_max_ka × 1000。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/k4_island_feeders.csv,118
+Ⅰ号主变低压侧后备安装处最大故障电流,0.6,10649.46441024968000,A,tr_main_i_lv_i_max_ka × 1000。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/k4_island_feeders.csv,178
+Ⅰ段一般馈线至Ⅰ号主变低压侧后备时间级差,,0.40,s,相邻在路径级的归档定时限相减。,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md,3
+10 kV 母联状态,,分位,,该方式不在本故障馈入路径。,docs/study/results/pf_handover/T4/modes.csv,3

@@ -1,0 +1,10 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+等效电压源完全法／故障点最大相电流,等效电压源完全法,16.82455112899655,kA,相同断面、故障点和限流档的归档读回。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv,2
+相域限流迭代法／故障点最大相电流,相域限流迭代法,10.51748768627459,kA,相同断面、故障点和限流档的归档读回。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv,2
+等效电压源完全法／馈线首端线电压,等效电压源完全法,1.6277215371398523,p.u.,电压基准为安装处 10 kV 额定线电压。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv,2
+相域限流迭代法／馈线首端线电压,相域限流迭代法,0.2206772272152261,p.u.,电压基准为安装处 10 kV 额定线电压。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/pairs_648.csv,2
+仅储能,电流参考线,8.729536070147143,kA,四台储能总定额按 1.5 倍额定电流折到 10 kV 侧。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md,17
+变流器正交,电流参考线,11.248842073742525,kA,四台储能与四台光伏满限流电流正交叠加。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md,20
+变流器同相上界,电流参考线,15.824016177949265,kA,四台储能与四台光伏满限流电流同相叠加。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md,19
+含电机反馈上限,电流参考线,16.984596993024496,kA,变流器同相上界再同相叠加Ⅰ段电机堵转电流。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md,22
+光伏满限流,图注,7.094480107802122,kA,四台光伏按 1.2 倍额定电流折算至 10 kV 侧。,docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W3/S042手算核对.md,18

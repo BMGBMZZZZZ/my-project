@@ -1,0 +1,225 @@
+{
+  "素材编号": "D1",
+  "节号": "3.7",
+  "图面标题": "并网转供同路径过流保护配合",
+  "工程": "T4 双站微电网",
+  "算例": "同一末端相间故障的电流和定时限配合",
+  "运行方式": "并网转供",
+  "时刻": "以故障时刻为零",
+  "故障位置和类型": "Ⅰ段一般馈线末端相间金属性短路",
+  "源PFD指纹": {
+    "文件": "TR4_T4_PF2024_IEC018.pfd",
+    "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    "关联源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md 第 3 行记录保护配置试验的底模指纹。"
+  },
+  "内部编号": [
+    "D1"
+  ],
+  "数据源文件及行号": [
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "物理行号": [
+        222,
+        223,
+        258,
+        259
+      ],
+      "字段与换算": "各安装处取最大相电流的最小值和最大值。",
+      "SHA256": "c94cb06cf76d80cf9a369a311fd08c019a6471ab190b305afb8e66bb3f2117a0"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md",
+      "物理行号": [
+        3,
+        26
+      ],
+      "字段与换算": "各定值区时限与同一故障的保护路径",
+      "SHA256": "fb8ad758153de1d42bd00066c2554508dda486e30706694cb1b5635688609f6a"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md",
+      "物理行号": 3,
+      "字段与换算": "馈线 330 / 770 A、母联 1300 A、主变低压 2200 A",
+      "SHA256": "b6c61651e95395b0cbf7549ab8a11a54bec01a2940d94870b341f8cefac3862e"
+    },
+    {
+      "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+      "物理行号": 15,
+      "字段与换算": "新研究门槛与归档仿真校验的对应关系",
+      "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361"
+    }
+  ],
+  "绘图说明": "归档两相与三相金属性故障，取最小及最大短路工况。各安装处取最大相电流的最小值和最大值。仿真校验按 330 / 770 A 完成，340 / 790 A 由窗口计算和单台储能补充点确认。",
+  "关键读数与归档核对": [
+    {
+      "含义": "Ⅰ段一般馈线研究拾取值",
+      "横轴值": 0.3,
+      "数值": 770,
+      "单位": "A",
+      "口径": "原归档试验设置。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅰ段一般馈线研究动作时间",
+      "横轴值": 770,
+      "数值": "0.30",
+      "单位": "s",
+      "口径": "定时限研究预算。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅰ段一般馈线安装处最小故障电流",
+      "横轴值": 0.3,
+      "数值": "8976.512681437955000",
+      "单位": "A",
+      "口径": "LOAD_I_GENERAL_max_ka × 1000。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "源行号": 259,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅰ段一般馈线安装处最大故障电流",
+      "横轴值": 0.3,
+      "数值": "16731.96726990588000",
+      "单位": "A",
+      "口径": "LOAD_I_GENERAL_max_ka × 1000。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "源行号": 222,
+      "归档一致": true
+    },
+    {
+      "含义": "10 kV 母联研究拾取值",
+      "横轴值": 0.6,
+      "数值": 1300,
+      "单位": "A",
+      "口径": "原归档试验设置。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "10 kV 母联研究动作时间",
+      "横轴值": 1300,
+      "数值": "0.60",
+      "单位": "s",
+      "口径": "定时限研究预算。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "10 kV 母联安装处最小故障电流",
+      "横轴值": 0.6,
+      "数值": "8976.512681333855000",
+      "单位": "A",
+      "口径": "tie10_max_ka × 1000。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "源行号": 259,
+      "归档一致": true
+    },
+    {
+      "含义": "10 kV 母联安装处最大故障电流",
+      "横轴值": 0.6,
+      "数值": "15849.099382313375000",
+      "单位": "A",
+      "口径": "tie10_max_ka × 1000。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "源行号": 222,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅱ号主变低压侧后备研究拾取值",
+      "横轴值": 0.9,
+      "数值": 2200,
+      "单位": "A",
+      "口径": "原归档试验设置。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_final_validation_20261211/t4_protection/README.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅱ号主变低压侧后备研究动作时间",
+      "横轴值": 2200,
+      "数值": "0.90",
+      "单位": "s",
+      "口径": "定时限研究预算。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅱ号主变低压侧后备安装处最小故障电流",
+      "横轴值": 0.9,
+      "数值": "8976.512681307836000",
+      "单位": "A",
+      "口径": "tr_II_lv_max_ka × 1000。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "源行号": 259,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅱ号主变低压侧后备安装处最大故障电流",
+      "横轴值": 0.9,
+      "数值": "14966.451557561138000",
+      "单位": "A",
+      "口径": "tr_II_lv_max_ka × 1000。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/t1_pf_faults.csv",
+      "源行号": 222,
+      "归档一致": true
+    },
+    {
+      "含义": "Ⅰ段一般馈线至10 kV 母联时间级差",
+      "横轴值": "",
+      "数值": "0.30",
+      "单位": "s",
+      "口径": "相邻在路径级的归档定时限相减。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md",
+      "源行号": 3,
+      "归档一致": true
+    },
+    {
+      "含义": "10 kV 母联至Ⅱ号主变低压侧后备时间级差",
+      "横轴值": "",
+      "数值": "0.30",
+      "单位": "s",
+      "口径": "相邻在路径级的归档定时限相减。",
+      "来源": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/time_chain.md",
+      "源行号": 3,
+      "归档一致": true
+    }
+  ],
+  "与归档值核对结果": "按列出的行号复制源表数值，单位换算与聚合方式见各项。",
+  "长表样点数": 16,
+  "生成时间": "2026-12-12T21:26:34+08:00",
+  "安装处上下界及源字段": [
+    {
+      "安装处": "Ⅰ段一般馈线",
+      "字段": "LOAD_I_GENERAL_max_ka",
+      "源行": [
+        259,
+        222
+      ]
+    },
+    {
+      "安装处": "10 kV 母联",
+      "字段": "tie10_max_ka",
+      "源行": [
+        259,
+        222
+      ]
+    },
+    {
+      "安装处": "Ⅱ号主变低压侧后备",
+      "字段": "tr_II_lv_max_ka",
+      "源行": [
+        259,
+        222
+      ]
+    }
+  ],
+  "定时限横线终点": "绘图区横轴终点，仅为定时限特性线的显示范围。"
+}

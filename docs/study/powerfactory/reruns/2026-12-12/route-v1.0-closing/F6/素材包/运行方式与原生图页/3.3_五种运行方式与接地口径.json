@@ -1,0 +1,243 @@
+{
+  "素材编号": "B2",
+  "节号": "3.3",
+  "图面标题": "五种运行方式的开关、接地口径和代表断面电源",
+  "源PFD指纹": [
+    {
+      "工程": "TR4_T4",
+      "文件": "TR4_T4_PF2024_IEC018.pfd",
+      "SHA256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    }
+  ],
+  "工程": "TR4_T4",
+  "算例": "TR4_T4_base",
+  "运行方式": [
+    "矿区侧并网",
+    "新能源侧并网",
+    "四台储能孤岛",
+    "矿区侧转供",
+    "新能源侧转供"
+  ],
+  "时刻": "并网及转供代表断面取首年第354小时，孤岛代表断面取首年第6474小时。",
+  "故障位置和类型": "转供核对取Ⅰ号主变退出；其余为正常接线。",
+  "内部编号": [
+    "T4-M19",
+    "T4-M20",
+    "T4-M21",
+    "T4-M22",
+    "T4-M23"
+  ],
+  "生成时间": "2026-12-12T21:22:25+08:00",
+  "数据源文件及行号": [
+    {
+      "内部方式": "T4-M19",
+      "方式": "矿区侧并网",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 2,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_MINE",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。",
+      "研究模型零序或接地设备依据": {
+        "文件": "docs/study/results/pf_handover/T4/build/external_grid.csv",
+        "行号": 2,
+        "SHA256": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+        "字段": "zero_sequence"
+      },
+      "结项接地口径": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+        "行号": 18,
+        "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361",
+        "归档值": "自动跟踪消弧线圈"
+      }
+    },
+    {
+      "内部方式": "T4-M20",
+      "方式": "新能源侧并网",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 4,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_NEW",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。",
+      "研究模型零序或接地设备依据": {
+        "文件": "docs/study/results/pf_handover/T4/build/external_grid.csv",
+        "行号": 3,
+        "SHA256": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+        "字段": "zero_sequence"
+      },
+      "结项接地口径": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+        "行号": 18,
+        "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361",
+        "归档值": "自动跟踪消弧线圈"
+      }
+    },
+    {
+      "内部方式": "T4-M21",
+      "方式": "四台储能孤岛",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 3,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 7,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S006",
+      "参考源": "BESS_A",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。",
+      "研究模型零序或接地设备依据": {
+        "文件": "docs/study/results/pf_handover/T4/build/earthing_transformer.csv",
+        "行号": 2,
+        "SHA256": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+        "字段": "bus / interlock_grid / interlock_island"
+      },
+      "结项接地口径": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+        "行号": 18,
+        "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361",
+        "归档值": "自动跟踪消弧线圈"
+      }
+    },
+    {
+      "内部方式": "T4-M22",
+      "方式": "矿区侧转供",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 5,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_MINE",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。",
+      "研究模型零序或接地设备依据": {
+        "文件": "docs/study/results/pf_handover/T4/build/external_grid.csv",
+        "行号": 2,
+        "SHA256": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+        "字段": "zero_sequence"
+      },
+      "结项接地口径": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+        "行号": 18,
+        "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361",
+        "归档值": "自动跟踪消弧线圈"
+      }
+    },
+    {
+      "内部方式": "T4-M23",
+      "方式": "新能源侧转供",
+      "运行开关源": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv",
+        "行号": 6,
+        "SHA256": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1"
+      },
+      "保护研究说明": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/probe_report.md",
+        "行号": [
+          23,
+          38
+        ],
+        "SHA256": "58debeec1f00c7d112d52afbeb1215d35e265278d4964440c755cee5e83aeeeb"
+      },
+      "代表断面": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv",
+        "行号": 4,
+        "SHA256": "4154a3d35190611ee903da12ad45ef79fdf1fecdcc0860f91217745cb8c02fb5"
+      },
+      "代表断面编号": "S003",
+      "参考源": "GRID_35_NEW",
+      "柴油机开关规则": "follow_dispatch",
+      "覆盖范围": "两种转供的代表断面为同一并网功率指令，接入口随方式；44行前置事故比对中的两种转供均另要求Ⅰ号主变退出。",
+      "研究模型零序或接地设备依据": {
+        "文件": "docs/study/results/pf_handover/T4/build/external_grid.csv",
+        "行号": 3,
+        "SHA256": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+        "字段": "zero_sequence"
+      },
+      "结项接地口径": {
+        "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v1.0-closing/W4/口径对照表.md",
+        "行号": 18,
+        "SHA256": "28ceb1673bddb726fa5828f83870fe09030ca09f77040b195ae4f49eb91f6361",
+        "归档值": "自动跟踪消弧线圈"
+      }
+    }
+  ],
+  "前置事故源": {
+    "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/t4/44行前置事故比对.csv",
+    "行号": [
+      2,
+      45
+    ],
+    "SHA256": "940bb84fdacb380bc35e1186512fe8ffe43751ef871ebf4e62da90ef55bf5268"
+  },
+  "与归档值核对结果": "逐行核对公共连接点、三母联、原模型接地变状态与外网零序方案及 v0.2 代表断面。结项接地口径按口径对照表第 18 行转录。",
+  "基线提交": "25d02d6c83aec72a24553700d49c4d7bcea3084e",
+  "图注": "并网及并网转供采用消弧线圈须经接入方同意。表列开关位置取研究模型代表断面。",
+  "结项口径决定": {
+    "文件": "docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/inputs/TR4-PF后续开展路线-v0.12.md",
+    "行号": [
+      21,
+      151,
+      492
+    ],
+    "SHA256": "24c822d6a3294ec26ad87dff5eba56088c92ef349753754540bf80c6eec17217"
+  }
+}

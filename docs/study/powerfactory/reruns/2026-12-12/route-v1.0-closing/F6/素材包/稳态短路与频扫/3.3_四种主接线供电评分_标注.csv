@@ -1,0 +1,5 @@
+﻿含义,横轴值,数值,单位,口径,来源,源行号
+两站均不分段供电评分,两站均不分段,0.578869,无量纲,基线供电评分。图面保留三位小数，数据保留原精度。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/03_接线与覆盖.csv,2
+仅新能源站分段供电评分,仅新能源站分段,0.677679,无量纲,基线供电评分。图面保留三位小数，数据保留原精度。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/03_接线与覆盖.csv,3
+仅负荷站分段供电评分,仅负荷站分段,0.739642,无量纲,基线供电评分。图面保留三位小数，数据保留原精度。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/03_接线与覆盖.csv,4
+两站均分段供电评分,两站均分段,0.838452,无量纲,基线供电评分。图面保留三位小数，数据保留原精度。,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/03_接线与覆盖.csv,5
