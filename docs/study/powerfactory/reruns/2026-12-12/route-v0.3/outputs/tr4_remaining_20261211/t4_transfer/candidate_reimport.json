@@ -1,0 +1,8 @@
+{
+  "project": "TR4_T4",
+  "scenario": "T4_T4-M21",
+  "voltage_pu": 0.9947286849149785,
+  "cable_current_a": 334.2875727678961,
+  "file_sha256": "c3349e5c2ed4eb0b53f526fb07d3a1a1316510dfa64eefd6909207583dd5b65b",
+  "existing_dead_bus": "BUS_LOAD_10_II"
+}

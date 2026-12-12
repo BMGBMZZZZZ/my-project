@@ -1,0 +1,188 @@
+{
+  "S7_historical_input_hash_match": {
+    "schemes/S7.json": true,
+    "schemes/base.json": true,
+    "mgflow/sc.py": true,
+    "mgflow/model.py": true,
+    "mgflow/protection.py": false,
+    "results/S7/03_ilmax.csv": true,
+    "results/S7/06_fault_levels.csv": true
+  },
+  "methods": "independent ABC augmented KCL and damped least-residual solver; archived topology and control equations shared",
+  "inputs": {
+    "inputs\\S7\\cases_db74192\\projects\\tr4-typical\\mgflow\\sc.py": "0f0dc80fe0af1c94841d6d702e694cd6fc22917e7baf7adf7083925e1c34dfaf",
+    "inputs\\S7\\cases_db74192\\projects\\tr4-typical\\mgflow\\model.py": "d0e8e914db681e0c01257ed9f7175791edc5658111662ee5aab855925bae50a0",
+    "inputs\\S7\\cases_db74192\\projects\\tr4-typical\\schemes\\base.json": "52dceb156d62b86e4b982177ddd9841123b65735c8d0ffb5aadb4083e945ecb6",
+    "inputs\\S7\\cases_db74192\\projects\\tr4-typical\\schemes\\S2.json": "298db044a89a938f0167c92cfc376ad2efaf4336853fc913b674d92080779228",
+    "inputs\\S7\\cases_db74192\\projects\\tr4-typical\\schemes\\S7.json": "62b21a1039e8d38a3c6599bd4494fa6cd65de14aa46e0ddd8d0681d96b0ff42a",
+    "docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.11\\d2_scheme2_single\\faults.csv": "a23c363ea160ecf6420ee297208533ba25f2eb819e4d8e3ff32ec5327c6d6277",
+    "docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.11\\d2_scheme2_single\\relay_measurements.csv": "7a1ab92ba051a4d9816fbccdea9da5523aca6e5eb586d45378d54ff576c4e2f0",
+    "docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.2\\scheme7\\faults.csv": "16086a9415e159dfdf545b1037fc52934dbffc9c5c68bce45d244850578299f5",
+    "docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.2\\scheme7\\relay_measurements.csv": "aab395411439e647185e2f502ac071a3ff8aa9a901f828c706edff7acde47071"
+  },
+  "schemes": {
+    "2": {
+      "fault_points": 3696,
+      "ct_points": 16896,
+      "both_fault_points": 3696,
+      "both_ct_points": 16896,
+      "archived_failure": 0,
+      "abc_failure": 0,
+      "abc_fallback_angle_assumption": 0,
+      "faults_over_half_amp": 0,
+      "ct_over_half_amp": 0,
+      "maximum_ik_error": {
+        "scheme": "2",
+        "state": "I01_ES2",
+        "sample": "max",
+        "fault_bus": "PV2",
+        "fault": "2phg",
+        "original_fault_line": 1125,
+        "abs_error_ik_ka": 3.860578800973791e-06
+      },
+      "maximum_3i0_error": null,
+      "maximum_ct_error": {
+        "scheme": "2",
+        "state": "I01_ES2",
+        "sample": "max|c_extra_nf=500.0",
+        "fault_bus": "PV3",
+        "fault": "2phg",
+        "original_fault_line": 1174,
+        "original_ct_line": 9336,
+        "relay": "BC35",
+        "abs_error_branch_a": 0.003880449996813695
+      },
+      "maximum_ct_i2_error": null,
+      "maximum_ct_3i0_error": null,
+      "maximum_pt_vpp_error": {
+        "scheme": "2",
+        "state": "I01_ES2",
+        "sample": "max",
+        "fault_bus": "PV4",
+        "fault": "2phg",
+        "original_fault_line": 1213,
+        "original_ct_line": 5140,
+        "relay": "FX1",
+        "abs_error_pt_vpp_pu": 4.83804202894289e-07
+      },
+      "maximum_pt_v2_error": {
+        "scheme": "2",
+        "state": "I01_ES2",
+        "sample": "max|c_extra_nf=500.0",
+        "fault_bus": "PV4",
+        "fault": "2phg",
+        "original_fault_line": 1218,
+        "original_ct_line": 9369,
+        "relay": "BC35",
+        "abs_error_pt_v2_pu": 4.812003666920806e-07
+      },
+      "maximum_local_vpp_error": {
+        "scheme": "2",
+        "state": "I01_ES2",
+        "sample": "max",
+        "fault_bus": "PV4",
+        "fault": "2phg",
+        "original_fault_line": 1213,
+        "original_ct_line": 5140,
+        "relay": "FX1",
+        "abs_error_local_vpp_pu": 4.83804202894289e-07
+      },
+      "maximum_local_v2_error": null,
+      "worst_phase_kcl": 1.4089680263960172e-10
+    },
+    "7": {
+      "fault_points": 1344,
+      "ct_points": 11520,
+      "both_fault_points": 1344,
+      "both_ct_points": 11520,
+      "archived_failure": 0,
+      "abc_failure": 0,
+      "abc_fallback_angle_assumption": 0,
+      "faults_over_half_amp": 0,
+      "ct_over_half_amp": 0,
+      "maximum_ik_error": {
+        "scheme": "7",
+        "layout": "workflow_S7",
+        "state": "G01",
+        "sample": "base",
+        "fault_bus": "PV2",
+        "fault": "2ph",
+        "original_fault_line": 111,
+        "abs_error_ik_ka": 4.447953376551794e-05
+      },
+      "maximum_3i0_error": {
+        "scheme": "7",
+        "layout": "workflow_S7",
+        "state": "G01",
+        "sample": "max",
+        "fault_bus": "ESS2",
+        "fault": "2phg",
+        "original_fault_line": 80,
+        "abs_error_3i0_a": 6.473571773035758e-05
+      },
+      "maximum_ct_error": {
+        "scheme": "7",
+        "layout": "drawing_5_2_7",
+        "state": "G01",
+        "sample": "base",
+        "fault_bus": "L1",
+        "fault": "2phg",
+        "original_fault_line": 684,
+        "original_ct_line": 6065,
+        "relay": "BC10",
+        "abs_error_branch_a": 0.08289999572662055
+      },
+      "maximum_ct_i2_error": {
+        "scheme": "7",
+        "layout": "drawing_5_2_7",
+        "state": "G01",
+        "sample": "base",
+        "fault_bus": "X2",
+        "fault": "2ph",
+        "original_fault_line": 703,
+        "original_ct_line": 6245,
+        "relay": "BC10",
+        "abs_error_branch_i2_a": 0.0771124016050635
+      },
+      "maximum_ct_3i0_error": {
+        "scheme": "7",
+        "layout": "workflow_S7",
+        "state": "G01",
+        "sample": "max",
+        "fault_bus": "ESS2",
+        "fault": "2phg",
+        "original_fault_line": 80,
+        "original_ct_line": 771,
+        "relay": "BC10",
+        "abs_error_branch_3i0_a": 0.00043871293193831207
+      },
+      "maximum_pt_vpp_error": null,
+      "maximum_pt_v2_error": null,
+      "maximum_local_vpp_error": {
+        "scheme": "7",
+        "layout": "drawing_5_2_7",
+        "state": "I01_PV_2ESS",
+        "sample": "short_y2",
+        "fault_bus": "F1",
+        "fault": "1ph",
+        "original_fault_line": 729,
+        "original_ct_line": 6471,
+        "relay": "PV1",
+        "abs_error_local_vpp_pu": 5.786121033191094e-06
+      },
+      "maximum_local_v2_error": {
+        "scheme": "7",
+        "layout": "workflow_S7",
+        "state": "G01",
+        "sample": "min",
+        "fault_bus": "PV1",
+        "fault": "2phg",
+        "original_fault_line": 28,
+        "original_ct_line": 264,
+        "relay": "PV2",
+        "abs_error_local_v2_pu": 1.096322654819959e-05
+      },
+      "worst_phase_kcl": 2.9103830456733704e-10
+    }
+  }
+}

@@ -1,0 +1,9 @@
+﻿feeder_group,tie_group,incomer_group,feeder_native_assumed_command_ms,tie_native_assumed_command_ms,incomer_native_assumed_command_ms,feeder_nominal_contact_ms,tie_nominal_contact_ms,incomer_nominal_contact_ms,tie_after_feeder_ms,incomer_after_tie_ms,corresponding_min_time_budget_ms,chronological_selectivity,two_second_pcs_budget_ms
+1,1,1,310,610,910,370,670,970,240,240,240,True,1030
+1,1,2,310,610,610,370,670,670,240,-60,-60,False,1330
+1,2,1,310,410,910,370,470,970,40,440,40,True,1030
+1,2,2,310,410,610,370,470,670,40,140,40,True,1330
+2,1,1,210,610,910,270,670,970,340,240,240,True,1030
+2,1,2,210,610,610,270,670,670,340,-60,-60,False,1330
+2,2,1,210,410,910,270,470,970,140,440,140,True,1030
+2,2,2,210,410,610,270,470,670,140,140,140,True,1330

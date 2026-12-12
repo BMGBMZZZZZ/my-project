@@ -1,0 +1,635 @@
+{
+  "graded/F2_LLG_refused": {
+    "observed_uv_s": {
+      "FX1": null,
+      "LF1": 0.2320000000000002,
+      "LF2": null,
+      "BC10": 0.3800000000000001
+    },
+    "observed_open_s": {
+      "FX1": null,
+      "LF1": null,
+      "LF2": null,
+      "BC10": null
+    },
+    "numerical_warnings": 3,
+    "assessment": "\u4e0d\u8db3",
+    "event_time_s": 0.5,
+    "offline_windows": {
+      "BC10": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": 0.3600000000000001,
+            "longest_interval_s": [
+              0.3600000000000001,
+              0.8999999999999999
+            ]
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.529617753625144,
+            "U2": 0.5188821337970235,
+            "Umin": 0.010911618209188246
+          },
+          759.3140907690496,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282887286,
+          "U2": 1.328228518815167e-13,
+          "Umin": 0.9989483282886193,
+          "recorded_U1": 0.9989483282887287
+        }
+      },
+      "LF2": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": 0.2120000000000002,
+            "longest_interval_s": [
+              0.2120000000000002,
+              0.8999999999999999
+            ]
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8999999999999999
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.5296177536211643,
+            "U2": 0.5188821337980186,
+            "Umin": 0.010911618201785135
+          },
+          759.3140907630223,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282863558,
+          "U2": 1.327735247136712e-13,
+          "Umin": 0.9989483282862467,
+          "recorded_U1": 0.9989483282863557
+        }
+      }
+    }
+  },
+  "long_llg/F2_LLG_refused": {
+    "observed_uv_s": {
+      "FX1": null,
+      "LF1": 0.2320000000000002,
+      "LF2": null,
+      "BC10": 0.3800000000000001
+    },
+    "observed_open_s": {
+      "FX1": null,
+      "LF1": null,
+      "LF2": null,
+      "BC10": 1.0389999986588647
+    },
+    "numerical_warnings": 3197,
+    "assessment": "\u4e0d\u8db3",
+    "event_time_s": 0.5,
+    "offline_windows": {
+      "BC10": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": 0.3600000000000001,
+            "longest_interval_s": [
+              0.3600000000000001,
+              1.0381666666666294
+            ]
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0381666666666294
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0381666666666294
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0381666666666294
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0381666666666294
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.529617753625144,
+            "U2": 0.5188821337970235,
+            "Umin": 0.010911618209188246
+          },
+          759.3140907690496,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282887286,
+          "U2": 1.328228518815167e-13,
+          "Umin": 0.9989483282886193,
+          "recorded_U1": 0.9989483282887287
+        }
+      },
+      "LF2": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": 0.2120000000000002,
+            "longest_interval_s": [
+              0.2120000000000002,
+              1.0389999986588647
+            ]
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0389999986588647
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0389999986588647
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0389999986588647
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              1.0389999986588647
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.5296177536211643,
+            "U2": 0.5188821337980186,
+            "Umin": 0.010911618201785135
+          },
+          759.3140907630223,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282863558,
+          "U2": 1.327735247136712e-13,
+          "Umin": 0.9989483282862467,
+          "recorded_U1": 0.9989483282863557
+        }
+      }
+    }
+  },
+  "graded/F2_LL": {
+    "observed_uv_s": {
+      "FX1": null,
+      "LF1": null,
+      "LF2": null,
+      "BC10": null
+    },
+    "observed_open_s": {
+      "FX1": null,
+      "LF1": null,
+      "LF2": null,
+      "BC10": null
+    },
+    "numerical_warnings": 85,
+    "assessment": "\u4e0d\u8db3",
+    "event_time_s": 0.5,
+    "offline_windows": {
+      "BC10": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": null,
+            "longest_interval_s": null
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.535,
+          {
+            "U1": 0.5471503335352326,
+            "U2": 0.5361734747266192,
+            "Umin": 0.011173136434472106
+          },
+          774.1055474296244,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282887286,
+          "U2": 1.328228518815167e-13,
+          "Umin": 0.9989483282886193,
+          "recorded_U1": 0.9989483282887287
+        }
+      },
+      "LF2": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": null,
+            "longest_interval_s": null
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.03500000000000003
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.535,
+          {
+            "U1": 0.5471503335312957,
+            "U2": 0.5361734747276632,
+            "Umin": 0.011173136426891514
+          },
+          774.1055467768725,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282863558,
+          "U2": 1.327735247136712e-13,
+          "Umin": 0.9989483282862467,
+          "recorded_U1": 0.9989483282863557
+        }
+      }
+    }
+  },
+  "candidate/F2_LLG_refused": {
+    "observed_uv_s": {
+      "FX1": null,
+      "LF1": 0.2320000000000002,
+      "LF2": null,
+      "BC10": 0.2320000000000002
+    },
+    "observed_open_s": {
+      "FX1": null,
+      "LF1": null,
+      "LF2": null,
+      "BC10": 0.890999998658881
+    },
+    "numerical_warnings": 424,
+    "assessment": "\u4e0d\u8db3",
+    "event_time_s": 0.5,
+    "offline_windows": {
+      "BC10": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": 0.2120000000000002,
+            "longest_interval_s": [
+              0.2120000000000002,
+              0.8901666666666457
+            ]
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8901666666666457
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8901666666666457
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8901666666666457
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.8901666666666457
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.529617753625144,
+            "U2": 0.5188821337970235,
+            "Umin": 0.010911618209188246
+          },
+          759.3140907690496,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282887286,
+          "U2": 1.328228518815167e-13,
+          "Umin": 0.9989483282886193,
+          "recorded_U1": 0.9989483282887287
+        }
+      },
+      "LF2": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": 0.2120000000000002,
+            "longest_interval_s": [
+              0.2120000000000002,
+              0.890999998658881
+            ]
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.890999998658881
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.890999998658881
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.890999998658881
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.890999998658881
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.5296177536211643,
+            "U2": 0.5188821337980186,
+            "Umin": 0.010911618201785135
+          },
+          759.3140907630223,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282863558,
+          "U2": 1.327735247136712e-13,
+          "Umin": 0.9989483282862467,
+          "recorded_U1": 0.9989483282863557
+        }
+      }
+    }
+  },
+  "candidate/X1_LL": {
+    "observed_uv_s": {
+      "FX1": null,
+      "LF1": 0.13500000000000012,
+      "LF2": 0.13500000000000012,
+      "BC10": 0.13500000000000012
+    },
+    "observed_open_s": {
+      "FX1": 0.2691666648785275,
+      "LF1": null,
+      "LF2": null,
+      "BC10": null
+    },
+    "numerical_warnings": 2,
+    "assessment": "\u4e0d\u8db3",
+    "event_time_s": 0.5,
+    "offline_windows": {
+      "BC10": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": null,
+            "longest_interval_s": null
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.01966666666666661
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.01966666666666661
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.01966666666666661
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.01966666666666661
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.5171374446108791,
+            "U2": 0.49216120740862845,
+            "Umin": 0.02585297995826375
+          },
+          358.2690325816811,
+          false
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282887103,
+          "U2": 1.327735247136712e-13,
+          "Umin": 0.9989483282886011,
+          "recorded_U1": 0.9989483282887104
+        }
+      },
+      "LF2": {
+        "model_gates": {
+          "installed_U1": {
+            "first_s": null,
+            "longest_interval_s": null
+          },
+          "minimum_LL_0p4": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.07500000000000007
+            ]
+          },
+          "negative_sequence_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.07500000000000007
+            ]
+          },
+          "negative_sequence_0p08": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.07500000000000007
+            ]
+          },
+          "Umin0p4_or_U2_0p06": {
+            "first_s": 0.005166666666666653,
+            "longest_interval_s": [
+              0.005166666666666653,
+              0.07500000000000007
+            ]
+          }
+        },
+        "screening_readback_50ms": [
+          0.55,
+          {
+            "U1": 0.5171374446085641,
+            "U2": 0.4921612074076888,
+            "Umin": 0.025852979958136683
+          },
+          358.2690320515905,
+          true
+        ],
+        "initial_second_power_quality": {
+          "U1": 0.9989483282863375,
+          "U2": 1.3289128451375095e-13,
+          "Umin": 0.9989483282862281,
+          "recorded_U1": 0.9989483282863375
+        }
+      }
+    }
+  }
+}

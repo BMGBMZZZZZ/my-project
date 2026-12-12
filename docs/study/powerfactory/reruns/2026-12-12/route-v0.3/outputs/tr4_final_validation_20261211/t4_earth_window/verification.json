@@ -1,0 +1,83 @@
+{
+  "source_sha256": "9767ef305e8b82388038d4d4d77a25650c5925ea57f6d701ac06ff3749fa1b56",
+  "counted_total": 7200,
+  "notes": [
+    {
+      "regime": "grid",
+      "neutral": "baseline",
+      "all": 1152,
+      "clean": 1152,
+      "clean_internal_lg": 384,
+      "clean_external": 768
+    },
+    {
+      "regime": "grid",
+      "neutral": "coil_49A",
+      "all": 2304,
+      "clean": 2304,
+      "clean_internal_lg": 768,
+      "clean_external": 1536
+    },
+    {
+      "regime": "grid",
+      "neutral": "res_400A",
+      "all": 2304,
+      "clean": 2304,
+      "clean_internal_lg": 768,
+      "clean_external": 1536
+    },
+    {
+      "regime": "island",
+      "neutral": "baseline",
+      "all": 288,
+      "clean": 16,
+      "clean_internal_lg": 0,
+      "clean_external": 16
+    },
+    {
+      "regime": "island",
+      "neutral": "coil_49A",
+      "all": 576,
+      "clean": 32,
+      "clean_internal_lg": 0,
+      "clean_external": 32
+    },
+    {
+      "regime": "island",
+      "neutral": "res_400A",
+      "all": 576,
+      "clean": 32,
+      "clean_internal_lg": 0,
+      "clean_external": 32
+    }
+  ],
+  "windows": 144,
+  "security": 1.2,
+  "sensitivity": 1.5,
+  "study_values": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.05,
+      0.0
+    ],
+    [
+      0.05,
+      0.1
+    ],
+    [
+      0.05,
+      0.5
+    ],
+    [
+      0.05,
+      1.0
+    ],
+    [
+      0.05,
+      2.0
+    ]
+  ]
+}

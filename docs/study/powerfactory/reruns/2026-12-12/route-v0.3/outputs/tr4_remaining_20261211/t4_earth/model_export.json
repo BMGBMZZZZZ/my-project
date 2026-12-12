@@ -1,0 +1,21 @@
+{
+  "name": "T4_35kV_NGR_Study",
+  "sourced": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "pfd_sha": "b86b615109df6c90fded3a662898898a359e17d6465da554f71bfbac39be38d5",
+  "neutral": {
+    "name": "ZIG_I",
+    "bus": "BUS_NEW_35_I",
+    "neutral_ohm": [
+      50.51814855409226,
+      0.0
+    ],
+    "internal_ohm": [
+      0.0,
+      40.0
+    ],
+    "in_service": true,
+    "iintgnd": 0,
+    "ignd": 0
+  },
+  "fault_event_code": 2
+}

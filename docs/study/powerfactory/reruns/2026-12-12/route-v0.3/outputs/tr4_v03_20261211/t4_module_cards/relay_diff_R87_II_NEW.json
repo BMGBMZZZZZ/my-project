@@ -1,0 +1,392 @@
+{
+  "before": {
+    "stage": {
+      "Idiff": {
+        "value": 0.019999999552965164,
+        "unit": "p.u.",
+        "description": "释放阈值"
+      },
+      "Idiffr": {
+        "value": 0.019999999552965164,
+        "unit": "sec.A",
+        "description": "释放阈值"
+      },
+      "Idiffr2": {
+        "value": Infinity,
+        "unit": "tap",
+        "description": "释放阈值"
+      },
+      "Idiffunrest": {
+        "value": 0.10000000149011612,
+        "unit": "p.u.",
+        "description": "无约束差分阈值"
+      },
+      "Idiffunrestr": {
+        "value": 0.10000000149011612,
+        "unit": "sec.A",
+        "description": "无约束差分阈值"
+      },
+      "Idiffunrestr2": {
+        "value": Infinity,
+        "unit": "tap",
+        "description": "无约束差分阈值"
+      },
+      "Idiffunrestr3": {
+        "value": 5.0,
+        "unit": "Idiff",
+        "description": "无约束差分阈值"
+      },
+      "Itap": {
+        "value": 0.0,
+        "unit": "p.u.",
+        "description": "差动电流"
+      },
+      "Itapr": {
+        "value": 0.0,
+        "unit": "sec.A",
+        "description": "差动电流"
+      },
+      "tap1": {
+        "value": 20.0,
+        "unit": "A",
+        "description": "分接头1"
+      },
+      "Irestrpercent1": {
+        "value": 20.0,
+        "unit": "%",
+        "description": "第一斜率约束"
+      },
+      "Irestrpercent2": {
+        "value": 40.0,
+        "unit": "%",
+        "description": "第二斜率约束"
+      },
+      "Tset": {
+        "value": 0.0,
+        "unit": "s",
+        "description": "时间设置"
+      },
+      "Ipset1": {
+        "value": 0.0,
+        "unit": "p.u.",
+        "description": "第一斜率约束阈值"
+      },
+      "Ipset2": {
+        "value": 0.10000000149011612,
+        "unit": "p.u.",
+        "description": "第二斜率约束阈值"
+      },
+      "outserv": {
+        "value": 0,
+        "unit": " ",
+        "description": "退出运行"
+      }
+    },
+    "type": {
+      "rIdiff": {
+        "value": "0.001-1000;0.000001",
+        "unit": " ",
+        "description": "释放阈值范围"
+      },
+      "rItap": {
+        "value": "",
+        "unit": " ",
+        "description": "差动电流范围"
+      },
+      "rtap1": {
+        "value": "",
+        "unit": "A",
+        "description": "分接头1范围"
+      },
+      "rIdiffunrest": {
+        "value": "0.001-1000;0.000001",
+        "unit": " ",
+        "description": "无约束差分阈值范围"
+      },
+      "iunitidiff": {
+        "value": 0,
+        "unit": " ",
+        "description": "单位:p.u.:sec.A:分接头"
+      },
+      "iunitidifunrest": {
+        "value": 0,
+        "unit": " ",
+        "description": "单位:p.u.:sec.A:分接头:差分"
+      },
+      "iunititap": {
+        "value": 1,
+        "unit": " ",
+        "description": "单位:p.u.:sec.A"
+      },
+      "Ts": {
+        "value": 0.004999999888241291,
+        "unit": "s",
+        "description": "起始时间"
+      },
+      "imethod": {
+        "value": 0,
+        "unit": " ",
+        "description": "约束类型:平均:数积:最大值:数和"
+      },
+      "islopetype": {
+        "value": 0,
+        "unit": " ",
+        "description": "特性:标准:独立的第二斜率:全部斜率都是独立的:过渡区:东芝"
+      },
+      "atype": {
+        "value": "3ph",
+        "unit": " ",
+        "description": "类型"
+      },
+      "rTset": {
+        "value": "0-100;0.01",
+        "unit": " ",
+        "description": "时间设置范围"
+      },
+      "rIrestrpercent1": {
+        "value": "0-150;1",
+        "unit": "%",
+        "description": "第1个斜率约束范围"
+      },
+      "rIrestrpercent2": {
+        "value": "0-150;1",
+        "unit": "%",
+        "description": "第2个斜率约束范围"
+      },
+      "rIpset1": {
+        "value": "0-30;0.01",
+        "unit": " ",
+        "description": "第1个斜率阈值范围"
+      },
+      "rIpset2": {
+        "value": "0.1-30;0.01",
+        "unit": " ",
+        "description": "第2个斜率阈值范围"
+      },
+      "iincTs": {
+        "value": 0,
+        "unit": " ",
+        "description": "定时器包括启动时间"
+      }
+    },
+    "measurements": {
+      "Measurement": 1.0,
+      "Remote Measurement": 1.0,
+      "Differential RMS": 1.0,
+      "Differential RMS 2nd harm": 1.0
+    },
+    "slots": {
+      "Phase Ct": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\T4_CT.StaCt",
+      "Phase Remote Ct": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_II.ElmTerm\\LINE_STATION_II_end1.StaCubic\\T4_CT.StaCt",
+      "Measurement": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Measurement.RelMeasure",
+      "Remote Measurement": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Remote Measurement.RelMeasure",
+      "Differential": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Differential.RelBiasidiff",
+      "Output Logic": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Output Logic.RelLogdip",
+      "Differential RMS": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Differential RMS.RelMeasure",
+      "Differential RMS 2nd harm": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Differential RMS 2nd harm.RelMeasure"
+    }
+  },
+  "release_attempts": [
+    {
+      "attr": "Idiff",
+      "value": 0.125,
+      "status": null,
+      "observed": 0.125
+    }
+  ],
+  "unrestrained_attempts": [
+    {
+      "attr": "Idiffunrest",
+      "value": 33.333333333333336,
+      "status": null,
+      "observed": 33.33333206176758
+    }
+  ],
+  "after": {
+    "stage": {
+      "Idiff": {
+        "value": 0.125,
+        "unit": "p.u.",
+        "description": "释放阈值"
+      },
+      "Idiffr": {
+        "value": 0.125,
+        "unit": "sec.A",
+        "description": "释放阈值"
+      },
+      "Idiffr2": {
+        "value": Infinity,
+        "unit": "tap",
+        "description": "释放阈值"
+      },
+      "Idiffunrest": {
+        "value": 33.33333206176758,
+        "unit": "p.u.",
+        "description": "无约束差分阈值"
+      },
+      "Idiffunrestr": {
+        "value": 33.33333206176758,
+        "unit": "sec.A",
+        "description": "无约束差分阈值"
+      },
+      "Idiffunrestr2": {
+        "value": Infinity,
+        "unit": "tap",
+        "description": "无约束差分阈值"
+      },
+      "Idiffunrestr3": {
+        "value": 266.6666564941406,
+        "unit": "Idiff",
+        "description": "无约束差分阈值"
+      },
+      "Itap": {
+        "value": 0.0,
+        "unit": "p.u.",
+        "description": "差动电流"
+      },
+      "Itapr": {
+        "value": 0.0,
+        "unit": "sec.A",
+        "description": "差动电流"
+      },
+      "tap1": {
+        "value": 20.0,
+        "unit": "A",
+        "description": "分接头1"
+      },
+      "Irestrpercent1": {
+        "value": 20.0,
+        "unit": "%",
+        "description": "第一斜率约束"
+      },
+      "Irestrpercent2": {
+        "value": 20.0,
+        "unit": "%",
+        "description": "第二斜率约束"
+      },
+      "Tset": {
+        "value": 0.0,
+        "unit": "s",
+        "description": "时间设置"
+      },
+      "Ipset1": {
+        "value": 0.0,
+        "unit": "p.u.",
+        "description": "第一斜率约束阈值"
+      },
+      "Ipset2": {
+        "value": 0.10000000149011612,
+        "unit": "p.u.",
+        "description": "第二斜率约束阈值"
+      },
+      "outserv": {
+        "value": 0,
+        "unit": " ",
+        "description": "退出运行"
+      }
+    },
+    "type": {
+      "rIdiff": {
+        "value": "0.001-1000;0.000001",
+        "unit": " ",
+        "description": "释放阈值范围"
+      },
+      "rItap": {
+        "value": "",
+        "unit": " ",
+        "description": "差动电流范围"
+      },
+      "rtap1": {
+        "value": "",
+        "unit": "A",
+        "description": "分接头1范围"
+      },
+      "rIdiffunrest": {
+        "value": "0.001-1000;0.000001",
+        "unit": " ",
+        "description": "无约束差分阈值范围"
+      },
+      "iunitidiff": {
+        "value": 0,
+        "unit": " ",
+        "description": "单位:p.u.:sec.A:分接头"
+      },
+      "iunitidifunrest": {
+        "value": 0,
+        "unit": " ",
+        "description": "单位:p.u.:sec.A:分接头:差分"
+      },
+      "iunititap": {
+        "value": 1,
+        "unit": " ",
+        "description": "单位:p.u.:sec.A"
+      },
+      "Ts": {
+        "value": 0.004999999888241291,
+        "unit": "s",
+        "description": "起始时间"
+      },
+      "imethod": {
+        "value": 0,
+        "unit": " ",
+        "description": "约束类型:平均:数积:最大值:数和"
+      },
+      "islopetype": {
+        "value": 0,
+        "unit": " ",
+        "description": "特性:标准:独立的第二斜率:全部斜率都是独立的:过渡区:东芝"
+      },
+      "atype": {
+        "value": "3ph",
+        "unit": " ",
+        "description": "类型"
+      },
+      "rTset": {
+        "value": "0-100;0.01",
+        "unit": " ",
+        "description": "时间设置范围"
+      },
+      "rIrestrpercent1": {
+        "value": "0-150;1",
+        "unit": "%",
+        "description": "第1个斜率约束范围"
+      },
+      "rIrestrpercent2": {
+        "value": "0-150;1",
+        "unit": "%",
+        "description": "第2个斜率约束范围"
+      },
+      "rIpset1": {
+        "value": "0-30;0.01",
+        "unit": " ",
+        "description": "第1个斜率阈值范围"
+      },
+      "rIpset2": {
+        "value": "0.1-30;0.01",
+        "unit": " ",
+        "description": "第2个斜率阈值范围"
+      },
+      "iincTs": {
+        "value": 0,
+        "unit": " ",
+        "description": "定时器包括启动时间"
+      }
+    },
+    "measurements": {
+      "Measurement": 1.0,
+      "Remote Measurement": 1.0,
+      "Differential RMS": 1.0,
+      "Differential RMS 2nd harm": 1.0
+    },
+    "slots": {
+      "Phase Ct": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\T4_CT.StaCt",
+      "Phase Remote Ct": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_II.ElmTerm\\LINE_STATION_II_end1.StaCubic\\T4_CT.StaCt",
+      "Measurement": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Measurement.RelMeasure",
+      "Remote Measurement": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Remote Measurement.RelMeasure",
+      "Differential": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Differential.RelBiasidiff",
+      "Output Logic": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Output Logic.RelLogdip",
+      "Differential RMS": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Differential RMS.RelMeasure",
+      "Differential RMS 2nd harm": "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_II.ElmTerm\\LINE_STATION_II_end2.StaCubic\\R87_II_NEW.ElmRelay\\Differential RMS 2nd harm.RelMeasure"
+    }
+  }
+}

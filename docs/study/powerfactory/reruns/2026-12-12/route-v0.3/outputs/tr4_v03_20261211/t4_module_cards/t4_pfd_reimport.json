@@ -1,0 +1,75 @@
+{
+  "T4_Zone1_grid": {
+    "scenario": "T4_T4-M19",
+    "short_circuit": 3,
+    "fault": "ST35_P50",
+    "ldf_rc": 0,
+    "trace_rc": 0,
+    "started": {
+      "87L_load": {
+        "command_s": 0.0549999987706542,
+        "switch_s": {
+          "CB_ST35_LOAD": 0.1149999974295497
+        }
+      },
+      "87L_new": {
+        "command_s": 0.0549999987706542,
+        "switch_s": {
+          "CB_ST35_NEW": 0.1149999974295497
+        }
+      },
+      "67_load": {
+        "command_s": 0.9199999757111073,
+        "switch_s": {
+          "CB_ST35_LOAD": 0.9799999743700027
+        }
+      },
+      "67_new": {
+        "command_s": 0.9199999757111073,
+        "switch_s": {
+          "CB_ST35_NEW": 0.9799999743700027
+        }
+      }
+    },
+    "steps": [
+      {
+        "at_s": 0.1149999974295497,
+        "tripped": [
+          "87L_load",
+          "87L_new"
+        ]
+      }
+    ],
+    "verified": true
+  },
+  "T4_Zone2_island_default": {
+    "scenario": "T4_T4-M21",
+    "short_circuit": 3,
+    "fault": "END_LOAD_I_IMPORTANT",
+    "ldf_rc": 0,
+    "trace_rc": 0,
+    "started": {
+      "50_LOAD_I_IMPORTANT": {
+        "command_s": 0.21000000275671482,
+        "switch_s": {
+          "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+        }
+      },
+      "67_new": {
+        "command_s": 0.6200000233948231,
+        "switch_s": {
+          "CB_ST35_NEW": 0.6800000220537186
+        }
+      }
+    },
+    "steps": [
+      {
+        "at_s": 0.2700000014156103,
+        "tripped": [
+          "50_LOAD_I_IMPORTANT"
+        ]
+      }
+    ],
+    "verified": true
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "calendar": "T4 Y0001 H7674 2026-11-16 18:00 through H7675; blockwise constant 1 h",
+  "post_island_mode": "T4-M21",
+  "capacities_mwh_bol": 400.0,
+  "capacities_basis": "sections/projects/tr4/README.md registry 100 MW / 400 MWh, equal-unit assumption; source topology batteries[].energy_mwh absent",
+  "soc_prefault_from_dispatch": [
+    0.3,
+    0.3
+  ],
+  "soc_range": [
+    0.05,
+    0.95
+  ],
+  "conservative_floor": 0.1,
+  "efficiency_assumption": 0.95,
+  "soh_assumption": 0.8,
+  "vendor_confirmed": false,
+  "auxiliary_load_included": false,
+  "static_losses_included_in_powerfactory_readback": true,
+  "source_dispatch_sha256": "5ad37812074d3e5f3050f4d79b8e9025bb4612eba5b05c6e2615c52164302ad3",
+  "critical_load_mapping_from_aggregate": [
+    "LOAD_I_IMPORTANT",
+    "MOTOR_I",
+    "LOAD_II_IMPORTANT",
+    "MOTOR_II"
+  ],
+  "dynamic_first_seconds_scope": "power and bus-voltage screen without equipment-specific low-voltage transfer/trip curves"
+}

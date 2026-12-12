@@ -1,0 +1,90 @@
+{
+  "source_files_sha256": {
+    "tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\S7\\cases_db74192\\projects\\tr4-typical\\profiles\\tr4_shapes_8760.csv": "acc440f33a6522d005e7d6242a9f50070ba594ba8c94b768706da265e645348b",
+    "tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\S7\\cases_db74192\\projects\\tr4-typical\\schemes\\base.json": "52dceb156d62b86e4b982177ddd9841123b65735c8d0ffb5aadb4083e945ecb6",
+    "tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\S7\\cases_db74192\\projects\\tr4-typical\\schemes\\S7.json": "62b21a1039e8d38a3c6599bd4494fa6cd65de14aa46e0ddd8d0681d96b0ff42a",
+    "tr4_v03_20261211\\e4_s7_reaccel\\direct_start.csv": "a3276eeaf9c1bba9707f36bc62307e03c18ad435bb48358d45c32b5a45f891d1"
+  },
+  "no_source_mutations": true,
+  "demand_2h_reference_window_count": 8759,
+  "one_bess_usable_capacity_at_EOL_mwh": 32.0,
+  "one_bess_active_power_cap_mw": 10.0,
+  "reserve_from_original_study": 0.38,
+  "discharge_efficiency": 0.95,
+  "lower_soc": 0.1,
+  "load_shape_scaling_e4_to_original": 1.1419324305555556,
+  "results": [
+    {
+      "mode": "original_peak",
+      "losses_proportional": 0.0,
+      "tested_windows": 8759,
+      "worst_start_hour": 7,
+      "peak_critical_mw": 4.32,
+      "max_two_hour_dc_mwh": 8.806297263157894,
+      "min_required_soc": 0.3751967894736842,
+      "reserve_rounded_up_percent": 38,
+      "windows_requiring_more_than_38_percent": 0,
+      "worst_start_timestamp": "2026-01-01 07:00"
+    },
+    {
+      "mode": "original_peak",
+      "losses_proportional": 0.02,
+      "tested_windows": 8759,
+      "worst_start_hour": 7,
+      "peak_critical_mw": 4.32,
+      "max_two_hour_dc_mwh": 8.982423208421052,
+      "min_required_soc": 0.3807007252631579,
+      "reserve_rounded_up_percent": 39,
+      "windows_requiring_more_than_38_percent": 502,
+      "worst_start_timestamp": "2026-01-01 07:00"
+    },
+    {
+      "mode": "e4_peak_reusing_hourly_shape",
+      "losses_proportional": 0.0,
+      "tested_windows": 8759,
+      "worst_start_hour": 7,
+      "peak_critical_mw": 4.9331481,
+      "max_two_hour_dc_mwh": 10.056196437912632,
+      "min_required_soc": 0.41425613868476974,
+      "reserve_rounded_up_percent": 42,
+      "windows_requiring_more_than_38_percent": 2761,
+      "worst_start_timestamp": "2026-01-01 07:00"
+    },
+    {
+      "mode": "e4_peak_reusing_hourly_shape",
+      "losses_proportional": 0.02,
+      "tested_windows": 8759,
+      "worst_start_hour": 7,
+      "peak_critical_mw": 4.9331481,
+      "max_two_hour_dc_mwh": 10.257320366670886,
+      "min_required_soc": 0.42054126145846515,
+      "reserve_rounded_up_percent": 43,
+      "windows_requiring_more_than_38_percent": 3514,
+      "worst_start_timestamp": "2026-01-01 07:00"
+    },
+    {
+      "mode": "e4_peak_maintained_for_2h",
+      "losses_proportional": 0.0,
+      "tested_windows": 1,
+      "worst_start_hour": 0,
+      "peak_critical_mw": 4.9331481,
+      "max_two_hour_dc_mwh": 10.385574947368422,
+      "min_required_soc": 0.42454921710526317,
+      "reserve_rounded_up_percent": 43,
+      "windows_requiring_more_than_38_percent": 1,
+      "worst_start_timestamp": null
+    },
+    {
+      "mode": "e4_peak_maintained_for_2h",
+      "losses_proportional": 0.02,
+      "tested_windows": 1,
+      "worst_start_hour": 0,
+      "peak_critical_mw": 4.9331481,
+      "max_two_hour_dc_mwh": 10.59328644631579,
+      "min_required_soc": 0.43104020144736843,
+      "reserve_rounded_up_percent": 44,
+      "windows_requiring_more_than_38_percent": 1,
+      "worst_start_timestamp": null
+    }
+  ]
+}

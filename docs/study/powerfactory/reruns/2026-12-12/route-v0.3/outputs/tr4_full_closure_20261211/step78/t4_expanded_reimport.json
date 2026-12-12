@@ -1,0 +1,719 @@
+{
+  "source_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "package_sha256": "820e94f83bbb846e72717ce429761ea772fcb21a9df734a65c783dadbb92e8d4",
+  "references": {
+    "T4_Expanded_M19_Z1": {
+      "mode": "M19",
+      "zone": 1,
+      "location": "II_0.50",
+      "breakers_confirmed_s": {
+        "R87_II_LOAD": 0.1149999974295497,
+        "R87_II_NEW": 0.1149999974295497
+      },
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.1149999974295497,
+            "relay": {
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 0.1149999974295497
+                }
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+                "信息 - 电网分成1个孤立区域",
+                "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_LOAD": 0.9799999743700027
+            }
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.9799999743700027
+            }
+          },
+          "R87_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.1149999974295497
+            }
+          },
+          "R67_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_NEW": 0.9799999743700027
+            }
+          },
+          "R87_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_NEW": 0.1149999974295497
+            }
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    },
+    "T4_Expanded_M19_Default_Z2": {
+      "mode": "M19",
+      "zone": 2,
+      "location": "LOAD_II_IMPORTANT",
+      "breakers_confirmed_s": {
+        "R_LOAD_II_IMPORTANT": 0.2700000014156103
+      },
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.2700000014156103,
+            "relay": {
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.21000000275671482,
+                "switches": {
+                  "CB_LOAD_II_IMPORTANT": 0.2700000014156103
+                }
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+                "信息 - 电网分成1个孤立区域",
+                "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.21000000275671482,
+            "switches": {
+              "CB_LOAD_II_IMPORTANT": 0.2700000014156103
+            }
+          },
+          "R67_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_II_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_II_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_II_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_II_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    },
+    "T4_Expanded_M21_Z2": {
+      "mode": "M21",
+      "zone": 2,
+      "location": "LOAD_II_GENERAL",
+      "breakers_confirmed_s": {
+        "R_LOAD_II_GENERAL": 0.2700000014156103
+      },
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.2700000014156103,
+            "relay": {
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.21000000275671482,
+                "switches": {
+                  "CB_LOAD_II_GENERAL": 0.2700000014156103
+                }
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ],
+              "text": [
+                "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+                "信息 - 电网分成1个孤立区域",
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+            "信息 - 电网分成1个孤立区域",
+            "信息 - 次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.21000000275671482,
+            "switches": {
+              "CB_LOAD_II_GENERAL": 0.2700000014156103
+            }
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_II_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_II_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.6200000233948231,
+            "switches": {
+              "CB_ST35_NEW": 0.6800000220537186
+            }
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.6200000233948231,
+            "switches": {
+              "CB_ST35_II_NEW": 0.6800000220537186
+            }
+          },
+          "R87_II_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    }
+  }
+}

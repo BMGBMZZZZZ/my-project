@@ -1,0 +1,68 @@
+{
+  "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+  "model": {
+    "lag_s": 0.00025,
+    "feedthrough": 0.4,
+    "negative_feedthrough": 0.0,
+    "ceiling_guard": 0.002,
+    "voltage_change_filter_s": 0.0,
+    "X1": 0.1,
+    "R2": 0.0,
+    "X2": 0.20000000298023224,
+    "sequence_uses_series_reactor": false,
+    "terminal_projection": true,
+    "terminal_guard_pu": 0.0001,
+    "terminal_soft_knee_pu": 0.0
+  },
+  "source_unchanged": true,
+  "cases": {
+    "LL_main": {
+      "quality": "有效",
+      "end_s": 2.4,
+      "error": null,
+      "closed_loop": true,
+      "phases_capped": true,
+      "max_A": 604.788199727175,
+      "switches": {
+        "LF2": 0.47999999865889553
+      },
+      "numeric": {}
+    },
+    "LL_backup": {
+      "quality": "有效",
+      "end_s": 2.4,
+      "error": null,
+      "closed_loop": true,
+      "phases_capped": true,
+      "max_A": 604.7881997271751,
+      "switches": {
+        "BC10": 0.6799999986589267
+      },
+      "numeric": {}
+    },
+    "LLG_main": {
+      "quality": "有效",
+      "end_s": 2.4,
+      "error": null,
+      "closed_loop": true,
+      "phases_capped": true,
+      "max_A": 604.788200568002,
+      "switches": {
+        "LF2": 0.47999999865889553
+      },
+      "numeric": {}
+    },
+    "LLG_backup": {
+      "quality": "有效",
+      "end_s": 2.4,
+      "error": null,
+      "closed_loop": true,
+      "phases_capped": true,
+      "max_A": 604.788200568002,
+      "switches": {
+        "BC10": 0.6799999986589267
+      },
+      "numeric": {}
+    }
+  }
+}

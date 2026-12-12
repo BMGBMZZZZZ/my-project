@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "case": "lag1_2ph_main",
+      "fault": "2ph",
+      "outlet": "LF2",
+      "LF2_effective_minLL_pickup_pu": 0.39,
+      "BC10_effective_minLL_pickup_pu": 0.38,
+      "measured_minLL_pu_50ms": {
+        "LF2": 0.011276872174669376,
+        "BC10": 0.011276872182320296
+      },
+      "native_permission_s": 0.020583333333331844,
+      "native_trip_s": 0.42000000000000004,
+      "native_open_s": 0.47999999865889553,
+      "nominal_open_s": 0.47999999865889553,
+      "delta_open_ms": 0.0,
+      "healthy_post_final_pu": 1.0207454167617207,
+      "phase_limit_model": "legacy positive-sequence limiter with 1ms electrical output lag"
+    },
+    {
+      "case": "lag1_2ph_refused",
+      "fault": "2ph",
+      "outlet": "BC10",
+      "LF2_effective_minLL_pickup_pu": 0.39,
+      "BC10_effective_minLL_pickup_pu": 0.38,
+      "measured_minLL_pu_50ms": {
+        "BC10": 0.011276872182320296
+      },
+      "native_permission_s": 0.020583333333331844,
+      "native_trip_s": 0.6199999999999781,
+      "native_open_s": 0.6799999986588736,
+      "nominal_open_s": 0.6799999986588736,
+      "delta_open_ms": 0.0,
+      "healthy_post_final_pu": 1.0207454199696464,
+      "phase_limit_model": "legacy positive-sequence limiter with 1ms electrical output lag"
+    },
+    {
+      "case": "lag1_2phg_main",
+      "fault": "2phg",
+      "outlet": "LF2",
+      "LF2_effective_minLL_pickup_pu": 0.39,
+      "BC10_effective_minLL_pickup_pu": 0.38,
+      "measured_minLL_pu_50ms": {
+        "LF2": 0.011283873281006591,
+        "BC10": 0.011283873288662262
+      },
+      "native_permission_s": 0.020583333333331844,
+      "native_trip_s": 0.42000000000000004,
+      "native_open_s": 0.47999999865889553,
+      "nominal_open_s": 0.47999999865889553,
+      "delta_open_ms": 0.0,
+      "healthy_post_final_pu": 1.0207454166528405,
+      "phase_limit_model": "legacy positive-sequence limiter with 1ms electrical output lag"
+    },
+    {
+      "case": "lag1_2phg_refused",
+      "fault": "2phg",
+      "outlet": "BC10",
+      "LF2_effective_minLL_pickup_pu": 0.39,
+      "BC10_effective_minLL_pickup_pu": 0.38,
+      "measured_minLL_pu_50ms": {
+        "BC10": 0.011283873288662262
+      },
+      "native_permission_s": 0.020583333333331844,
+      "native_trip_s": 0.6199999999999781,
+      "native_open_s": 0.6799999986588736,
+      "nominal_open_s": 0.6799999986588736,
+      "delta_open_ms": 0.0,
+      "healthy_post_final_pu": 1.0207454200482318,
+      "phase_limit_model": "legacy positive-sequence limiter with 1ms electrical output lag"
+    }
+  ]
+}

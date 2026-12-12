@@ -1,0 +1,22 @@
+{
+  "source_sha": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "grounding_original": {
+    "ZIG_I": {
+      "R0": 0.0,
+      "X0": 40.0,
+      "Re": 50.5,
+      "Xe": 0.0,
+      "ignd": 0
+    },
+    "ZIG_II": {
+      "R0": 0.0,
+      "X0": 40.0,
+      "Re": 50.5,
+      "Xe": 0.0,
+      "ignd": 0
+    }
+  },
+  "phase_current_setting_a": 150.0,
+  "phase_bias": 0.2,
+  "per_phase_CT_error": 0.05
+}

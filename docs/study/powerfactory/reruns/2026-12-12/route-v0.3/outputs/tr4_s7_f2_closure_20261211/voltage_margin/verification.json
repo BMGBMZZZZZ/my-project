@@ -1,0 +1,32 @@
+{
+  "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+  "source_unchanged": true,
+  "study_model": {
+    "lag_s": 0.00025,
+    "feedthrough": 0.4,
+    "negative_feedthrough": 0.0,
+    "ceiling_guard": 0.002,
+    "voltage_change_filter_s": 0.0,
+    "X1": 0.1,
+    "R2": 0.0,
+    "X2": 0.20000000298023224,
+    "sequence_uses_series_reactor": false,
+    "fault_limit_guard_pu": 0.002
+  },
+  "design_primary_A": 330.0,
+  "design_backup_A": 332.0,
+  "ct_A": 500,
+  "lf_voltage_pu": 0.39,
+  "bc_voltage_pu": 0.38,
+  "pc_limit_A": 604.8431391510364,
+  "rms_converged_selective": 4,
+  "all_primary_limit_after_50ms": true,
+  "all_phase_limit_at_first_fault_sample": false,
+  "used_preset_VFD_drop": true,
+  "case_files": {
+    "LL_main": "LL_main.json",
+    "LL_backup": "LL_backup.json",
+    "LLG_main": "LLG_main.json",
+    "LLG_backup": "LLG_backup.json"
+  }
+}

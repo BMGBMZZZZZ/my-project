@@ -1,0 +1,42 @@
+{
+  "t1_points": 1080,
+  "t4_measurements": 6480,
+  "trace_cases": 157,
+  "native_protect_readback": {
+    "feeder_phase": {
+      "checked": 80,
+      "expected": 80,
+      "output": 80,
+      "warnings": 4
+    },
+    "feeder_earth_iec": {
+      "checked": 16,
+      "expected": 16,
+      "output": 0,
+      "warnings": 0
+    },
+    "line_internal_phase": {
+      "checked": 240,
+      "expected": 240,
+      "output": 240,
+      "warnings": 0
+    },
+    "line_external_and_feeder": {
+      "checked": 576,
+      "expected": 576,
+      "output": 0,
+      "warnings": 12
+    },
+    "line_internal_earth_iec": {
+      "checked": 48,
+      "output": 0,
+      "no_output": 48
+    }
+  },
+  "assessments": {
+    "timed_output": 939,
+    "no_output": 2481,
+    "reference_only_model_limits": 3060
+  },
+  "budget_compared_rows": 2220
+}

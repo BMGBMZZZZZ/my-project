@@ -1,0 +1,725 @@
+{
+  "source_pfd_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "prior_evidence_sha256": {
+    "t4_trace_verified.csv": "04dc3a9521fe766d1770fe0170acdd3b26622e15dcd16204d6ee7f1387024b25",
+    "t4_relay_readback.json": "2e40c963c00d3348bf89954a3cb1c8ce6ee2cb97fffc973f5dd65334b94d3f6d",
+    "k4_island_checks.json": "fa053a8d524257406d6eb82151427947ef34e3d5e64db731a905ef9d9f6d11f9"
+  },
+  "converged_pf_command_return": 2472,
+  "warning_counts": {
+    "iec_eq_frequency_250ms": 267,
+    "no_warning": 1069,
+    "iteration+iec_eq_frequency_250ms": 117,
+    "iteration": 1019
+  },
+  "warning_counts_terminal": {
+    "iec_eq_frequency_250ms": 207,
+    "no_warning": 821,
+    "iteration+iec_eq_frequency_250ms": 109,
+    "iteration": 975
+  },
+  "warning_counts_trace": {
+    "iec_eq_frequency_250ms": 60,
+    "no_warning": 248,
+    "iteration": 44,
+    "iteration+iec_eq_frequency_250ms": 8
+  },
+  "terminal_nominal_methods": [
+    [
+      "M19",
+      "S003",
+      "complete",
+      "",
+      "4"
+    ],
+    [
+      "M19",
+      "S003",
+      "iec_max",
+      "",
+      "4"
+    ],
+    [
+      "M20",
+      "S003",
+      "complete",
+      "",
+      "4"
+    ],
+    [
+      "M20",
+      "S003",
+      "iec_max",
+      "",
+      "4"
+    ],
+    [
+      "M21",
+      "S005",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S005",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S006",
+      "complete",
+      "1.1",
+      "1"
+    ],
+    [
+      "M21",
+      "S006",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S006",
+      "complete",
+      "1.5",
+      "1"
+    ],
+    [
+      "M21",
+      "S006",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S007",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S007",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S035",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S035",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S036",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S036",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S038",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S038",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S039",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S039",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M21",
+      "S042",
+      "complete",
+      "1.1",
+      "4"
+    ],
+    [
+      "M21",
+      "S042",
+      "complete",
+      "1.5",
+      "4"
+    ],
+    [
+      "M22",
+      "S003",
+      "complete",
+      "",
+      "4"
+    ],
+    [
+      "M22",
+      "S003",
+      "iec_max",
+      "",
+      "4"
+    ],
+    [
+      "M23",
+      "S003",
+      "complete",
+      "",
+      "4"
+    ],
+    [
+      "M23",
+      "S003",
+      "iec_max",
+      "",
+      "4"
+    ]
+  ],
+  "trace_opening_scenarios": {
+    "normal": 170,
+    "main_refused": 5,
+    "fail_CB_ST35_LOAD": 2,
+    "fail_CB_ST35_NEW": 2,
+    "fail_CB_LOAD_I_IMPORTANT": 1
+  },
+  "trace_prior_breaker_reconfigurations": 1,
+  "trace_remote_phase_records": 1056,
+  "terminal_warning_free": {
+    "records": 793,
+    "extrema": {
+      "ikss_ka": {
+        "source_line": 419,
+        "mode": "M22",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_LOAD_I_IMPORTANT",
+        "breaker": "CB_LOAD_I_IMPORTANT",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_LOAD_I_IMPORTANT_CT_node",
+        "breaking_time_s": "0.35",
+        "final_interruption_assumed_s": "0.37",
+        "value": 22.309248649627573
+      },
+      "ib_ka": {
+        "source_line": 627,
+        "mode": "M23",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 21.413540677244903
+      },
+      "ib_worst_both_directions_ka": {
+        "source_line": 619,
+        "mode": "M23",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus1",
+        "terminal": "BUS_NEW_35_I",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 21.41354071903347
+      },
+      "ip_ka": {
+        "source_line": 419,
+        "mode": "M22",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_LOAD_I_IMPORTANT",
+        "breaker": "CB_LOAD_I_IMPORTANT",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_LOAD_I_IMPORTANT_CT_node",
+        "breaking_time_s": "0.35",
+        "final_interruption_assumed_s": "0.37",
+        "value": 52.861183641899935
+      },
+      "ith_ka": {
+        "source_line": 282,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.115",
+        "final_interruption_assumed_s": "0.115",
+        "value": 24.624380754317748
+      },
+      "ith_worst_both_directions_ka": {
+        "source_line": 274,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus1",
+        "terminal": "BUS_NEW_35_I",
+        "breaking_time_s": "0.115",
+        "final_interruption_assumed_s": "0.115",
+        "value": 24.624380828301653
+      },
+      "branch_thermal_max_ka2s": {
+        "source_line": 147,
+        "mode": "M19",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "TR_MAIN_I",
+        "breaker": "SW_TR_MAIN_I_LV",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "buslv",
+        "terminal": "BUS_LOAD_10_I",
+        "breaking_time_s": "0.94",
+        "final_interruption_assumed_s": "0.96",
+        "value": 397.8923125644962
+      },
+      "branch_screening_dc_45ms_ka": {
+        "source_line": 283,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 3.7034931216719484
+      },
+      "branch_screening_dc_60ms_ka": {
+        "source_line": 283,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 6.278017456485265
+      }
+    }
+  },
+  "terminal_all": {
+    "records": 2112,
+    "extrema": {
+      "ikss_ka": {
+        "source_line": 418,
+        "mode": "M22",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "2",
+        "branch": "CB_LOAD_I_IMPORTANT",
+        "breaker": "CB_LOAD_I_IMPORTANT",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_LOAD_I_IMPORTANT_CT_node",
+        "breaking_time_s": "0.37",
+        "final_interruption_assumed_s": "0.37",
+        "value": 22.309248649627573
+      },
+      "ib_ka": {
+        "source_line": 627,
+        "mode": "M23",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 21.413540677244903
+      },
+      "ib_worst_both_directions_ka": {
+        "source_line": 619,
+        "mode": "M23",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus1",
+        "terminal": "BUS_NEW_35_I",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 21.41354071903347
+      },
+      "ip_ka": {
+        "source_line": 418,
+        "mode": "M22",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "2",
+        "branch": "CB_LOAD_I_IMPORTANT",
+        "breaker": "CB_LOAD_I_IMPORTANT",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_LOAD_I_IMPORTANT_CT_node",
+        "breaking_time_s": "0.37",
+        "final_interruption_assumed_s": "0.37",
+        "value": 52.861183641899935
+      },
+      "ith_ka": {
+        "source_line": 282,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.115",
+        "final_interruption_assumed_s": "0.115",
+        "value": 24.624380754317748
+      },
+      "ith_worst_both_directions_ka": {
+        "source_line": 274,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus1",
+        "terminal": "BUS_NEW_35_I",
+        "breaking_time_s": "0.115",
+        "final_interruption_assumed_s": "0.115",
+        "value": 24.624380828301653
+      },
+      "branch_thermal_max_ka2s": {
+        "source_line": 146,
+        "mode": "M19",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "2",
+        "branch": "TR_MAIN_I",
+        "breaker": "SW_TR_MAIN_I_LV",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "buslv",
+        "terminal": "BUS_LOAD_10_I",
+        "breaking_time_s": "0.96",
+        "final_interruption_assumed_s": "0.96",
+        "value": 397.8923125644962
+      },
+      "branch_screening_dc_45ms_ka": {
+        "source_line": 283,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 3.7034931216719484
+      },
+      "branch_screening_dc_60ms_ka": {
+        "source_line": 283,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "branch": "CB_ST35_NEW",
+        "breaker": "CB_ST35_NEW",
+        "method": "iec_max",
+        "bess_count": "4",
+        "branch_side": "bus2",
+        "terminal": "CB_ST35_NEW_CT_node",
+        "breaking_time_s": "0.095",
+        "final_interruption_assumed_s": "0.115",
+        "value": 6.278017456485265
+      }
+    }
+  },
+  "trace_warning_free": {
+    "records": 612,
+    "extrema": {
+      "ib_ka": {
+        "source_line": 233,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.09499999742954969",
+        "value": 19.364389967205483
+      },
+      "ib_screening_upper_ka": {
+        "source_line": 230,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.1149999974295497",
+        "value": 19.613014881069216
+      },
+      "idc_screening_45ms_ka": {
+        "source_line": 233,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.09499999742954969",
+        "value": 3.3590423104786784
+      },
+      "idc_screening_60ms_ka": {
+        "source_line": 233,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.09499999742954969",
+        "value": 5.694117760800143
+      },
+      "ith_screening_45ms_ka": {
+        "source_line": 230,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.1149999974295497",
+        "value": 23.114626884793182
+      },
+      "thermal_screening_45ms_ka2s": {
+        "source_line": 1031,
+        "mode": "M19",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_LOAD",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.50",
+        "scenario": "main_refused",
+        "contact_time_s": "0.9599999743700027",
+        "value": 164.63593964899587
+      }
+    }
+  },
+  "trace_all": {
+    "records": 1080,
+    "extrema": {
+      "ib_ka": {
+        "source_line": 233,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.09499999742954969",
+        "value": 19.364389967205483
+      },
+      "ib_screening_upper_ka": {
+        "source_line": 230,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.1149999974295497",
+        "value": 19.613014881069216
+      },
+      "idc_screening_45ms_ka": {
+        "source_line": 233,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.09499999742954969",
+        "value": 3.3590423104786784
+      },
+      "idc_screening_60ms_ka": {
+        "source_line": 233,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.09499999742954969",
+        "value": 5.694117760800143
+      },
+      "ith_screening_45ms_ka": {
+        "source_line": 230,
+        "mode": "M20",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "0",
+        "breaker": "CB_ST35_NEW",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.05",
+        "scenario": "normal",
+        "contact_time_s": "0.1149999974295497",
+        "value": 23.114626884793182
+      },
+      "thermal_screening_45ms_ka2s": {
+        "source_line": 1028,
+        "mode": "M19",
+        "section": "S003",
+        "fault": "3PH",
+        "pf_warning_count": "2",
+        "breaker": "CB_ST35_LOAD",
+        "phase": "A",
+        "bess_count": "4",
+        "fault_location": "0.50",
+        "scenario": "main_refused",
+        "contact_time_s": "0.9799999743700027",
+        "value": 164.63593964899587
+      }
+    }
+  },
+  "cross_model_by_fault": {
+    "3PH": {
+      "records": 162,
+      "warned": 6,
+      "max_abs_delta_no_warning_ka": 6.30706344272196
+    },
+    "LL": {
+      "records": 162,
+      "warned": 162,
+      "max_abs_delta_no_warning_ka": null
+    },
+    "LLG": {
+      "records": 162,
+      "warned": 162,
+      "max_abs_delta_no_warning_ka": null
+    },
+    "LG": {
+      "records": 162,
+      "warned": 162,
+      "max_abs_delta_no_warning_ka": null
+    }
+  },
+  "files_sha256": {
+    "branch_terminal_duties.csv": "322be5fb869b636984c85433373d92a782e5a637ac734db3930f4419110a9621",
+    "branch_trace_duties.csv": "ba61848eda9e2ff35f84e8a61b5bf6b17c07e9864fac37aa958c78a936a703ad",
+    "duty_comshc_log.json": "c60b209c158d59d1baec0832336823fb7c147fe23522f57165f3178d2e732a6c",
+    "abc_crosscheck.csv": "02e25fef3519be8d1bde67edcd20d69bb31c8d887472d6912cc8f571a1b7e446",
+    "abc_pf_model_comparison.csv": "100b8dab2e8b1a6e82b3977b539d2a4d36dd7e113dd85e306b86713697e8522f"
+  }
+}

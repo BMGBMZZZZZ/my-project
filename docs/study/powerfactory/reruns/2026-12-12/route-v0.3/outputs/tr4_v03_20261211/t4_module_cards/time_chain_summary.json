@@ -1,0 +1,210 @@
+{
+  "points": 2376,
+  "scenario_rows": 7920,
+  "contacts_s": 0.06,
+  "bf_extra_s": 0.25,
+  "raw_pcs_timer_s": 2.0,
+  "quality_counts": {
+    "PF 原生不对称模型对照，按 K4 判限流": 432,
+    "单机仅在 S 圆无功能力下静态成立": 72,
+    "故障前电压控制异常，仅敏感性": 72,
+    "有效": 1152,
+    "负序抑制对照，非基准": 648
+  },
+  "zone_minima": {
+    "10 kV 负荷馈线/区1 并网/normal": {
+      "rows": 96,
+      "time_budget_rows": 72,
+      "static_full_isolation_rows": 72,
+      "min_nominal_margin_2s_s": 1.64,
+      "min_nominal_margin_point": "M19/S003/NONE/iec_max/-/4//LOAD_I_IMPORTANT/3PH/0.0",
+      "min_nominal_margin_scenario": "normal",
+      "min_nominal_margin_outlet": "LOAD_I_IMPORTANT 过流",
+      "min_nominal_margin_source": "t1_pf_faults.csv:2",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "10 kV 负荷馈线/区1 并网/primary_refusal": {
+      "rows": 96,
+      "time_budget_rows": 72,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.04,
+      "min_nominal_margin_point": "M19/S003/NONE/iec_max/-/4//LOAD_I_IMPORTANT/3PH/0.0",
+      "min_nominal_margin_scenario": "primary_refusal",
+      "min_nominal_margin_outlet": "Ⅰ号主变低压后备",
+      "min_nominal_margin_source": "t1_pf_faults.csv:2",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "10 kV 负荷馈线/区1 并网/breaker_failure": {
+      "rows": 96,
+      "time_budget_rows": 72,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.39,
+      "min_nominal_margin_point": "M19/S003/NONE/iec_max/-/4//LOAD_I_IMPORTANT/3PH/0.0",
+      "min_nominal_margin_scenario": "breaker_failure",
+      "min_nominal_margin_outlet": "馈线断路器失灵联跳",
+      "min_nominal_margin_source": "t1_pf_faults.csv:2",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "10 kV 负荷馈线/区2 孤岛/normal": {
+      "rows": 432,
+      "time_budget_rows": 324,
+      "static_full_isolation_rows": 140,
+      "min_nominal_margin_2s_s": 1.74,
+      "min_nominal_margin_point": "M21/S005/NONE/complete/1.5/4/native/LOAD_I_IMPORTANT/3PH/0.0",
+      "min_nominal_margin_scenario": "normal",
+      "min_nominal_margin_outlet": "LOAD_I_IMPORTANT 过流",
+      "min_nominal_margin_source": "t1_pf_faults.csv:434",
+      "min_conditional_margin_2s_s": 1.74,
+      "min_conditional_margin_point": "M21/S006/NONE/K4/1.5/1/admittance_0.5/LOAD_I_IMPORTANT/3PH/0.0",
+      "min_conditional_margin_source": "k4_island_feeders.csv:66"
+    },
+    "10 kV 负荷馈线/区2 孤岛/primary_refusal": {
+      "rows": 432,
+      "time_budget_rows": 324,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.34,
+      "min_nominal_margin_point": "M21/S005/NONE/complete/1.5/4/native/LOAD_I_IMPORTANT/3PH/0.0",
+      "min_nominal_margin_scenario": "primary_refusal",
+      "min_nominal_margin_outlet": "Ⅰ号主变低压后备",
+      "min_nominal_margin_source": "t1_pf_faults.csv:434",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "10 kV 负荷馈线/区2 孤岛/breaker_failure": {
+      "rows": 432,
+      "time_budget_rows": 324,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.49,
+      "min_nominal_margin_point": "M21/S005/NONE/complete/1.5/4/native/LOAD_I_IMPORTANT/3PH/0.0",
+      "min_nominal_margin_scenario": "breaker_failure",
+      "min_nominal_margin_outlet": "馈线断路器失灵联跳",
+      "min_nominal_margin_source": "t1_pf_faults.csv:434",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "35 kV 站间Ⅰ回/区1 并网/normal": {
+      "rows": 336,
+      "time_budget_rows": 312,
+      "static_full_isolation_rows": 108,
+      "min_nominal_margin_2s_s": 1.91,
+      "min_nominal_margin_point": "M19/S003/NONE/iec_max/-/4//0.05/3PH/0.0",
+      "min_nominal_margin_scenario": "normal",
+      "min_nominal_margin_outlet": "站间Ⅰ回 87L",
+      "min_nominal_margin_source": "t1_pf_faults.csv:10",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "35 kV 站间Ⅰ回/区1 并网/primary_refusal": {
+      "rows": 336,
+      "time_budget_rows": 312,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.04,
+      "min_nominal_margin_point": "M19/S003/NONE/iec_max/-/4//0.05/3PH/0.0",
+      "min_nominal_margin_scenario": "primary_refusal",
+      "min_nominal_margin_outlet": "两端 67 或独立远跳",
+      "min_nominal_margin_source": "t1_pf_faults.csv:10",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "35 kV 站间Ⅰ回/区1 并网/breaker_failure": {
+      "rows": 480,
+      "time_budget_rows": 456,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.66,
+      "min_nominal_margin_point": "M19/S003/NONE/iec_max/-/4//0.05/3PH/0.0",
+      "min_nominal_margin_scenario": "breaker_failure_new",
+      "min_nominal_margin_outlet": "新能源站端线路开关失灵联跳",
+      "min_nominal_margin_source": "t1_pf_faults.csv:10",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "35 kV 站间Ⅰ回/区2 孤岛/normal": {
+      "rows": 1512,
+      "time_budget_rows": 1404,
+      "static_full_isolation_rows": 210,
+      "min_nominal_margin_2s_s": 1.91,
+      "min_nominal_margin_point": "M21/S005/NONE/complete/1.5/4/native/0.05/3PH/0.0",
+      "min_nominal_margin_scenario": "normal",
+      "min_nominal_margin_outlet": "站间Ⅰ回 87L",
+      "min_nominal_margin_source": "t1_pf_faults.csv:442",
+      "min_conditional_margin_2s_s": 1.91,
+      "min_conditional_margin_point": "M21/S005/NONE/complete/1.5/4/native/0.05/3PH/0.0",
+      "min_conditional_margin_source": "t1_pf_faults.csv:442"
+    },
+    "35 kV 站间Ⅰ回/区2 孤岛/primary_refusal": {
+      "rows": 1512,
+      "time_budget_rows": 1404,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.34,
+      "min_nominal_margin_point": "M21/S005/NONE/complete/1.5/4/native/0.05/3PH/0.0",
+      "min_nominal_margin_scenario": "primary_refusal",
+      "min_nominal_margin_outlet": "两端 67 或独立远跳",
+      "min_nominal_margin_source": "t1_pf_faults.csv:442",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    },
+    "35 kV 站间Ⅰ回/区2 孤岛/breaker_failure": {
+      "rows": 2160,
+      "time_budget_rows": 2052,
+      "static_full_isolation_rows": 0,
+      "min_nominal_margin_2s_s": 1.66,
+      "min_nominal_margin_point": "M21/S005/NONE/complete/1.5/4/native/0.05/3PH/0.0",
+      "min_nominal_margin_scenario": "breaker_failure_new",
+      "min_nominal_margin_outlet": "新能源站端线路开关失灵联跳",
+      "min_nominal_margin_source": "t1_pf_faults.csv:442",
+      "min_conditional_margin_2s_s": null,
+      "min_conditional_margin_point": null,
+      "min_conditional_margin_source": null
+    }
+  },
+  "k4_coordination": {
+    "primary_4pcs_1p5": {
+      "points": 32,
+      "lower_a": 1998.472331077269,
+      "upper_a": 4806.180424735559,
+      "window_exists": true,
+      "n_point_no_window": 0,
+      "lower_source": "k4_coordination_boundary.csv:46",
+      "upper_source": "k4_coordination_boundary.csv:27"
+    },
+    "conservative_4pcs_1p1": {
+      "points": 32,
+      "lower_a": 1998.472331077269,
+      "upper_a": 3401.241948558459,
+      "window_exists": true,
+      "n_point_no_window": 0,
+      "lower_source": "k4_coordination_boundary.csv:48",
+      "upper_source": "k4_coordination_boundary.csv:29"
+    },
+    "conditional_single_s_circle": {
+      "points": 8,
+      "lower_a": 1682.0140348690952,
+      "upper_a": 884.3657018886144,
+      "window_exists": false,
+      "n_point_no_window": 5,
+      "lower_source": "k4_coordination_boundary.csv:22",
+      "upper_source": "k4_coordination_boundary.csv:21"
+    }
+  },
+  "sha256": {
+    "t2_settings.json": "70438ef636ff283a202bf9ebc83e5ca825cc803a289c41ddb9ec549459004256",
+    "t1_pf_faults.csv": "c94cb06cf76d80cf9a369a311fd08c019a6471ab190b305afb8e66bb3f2117a0",
+    "k4_island_feeders.csv": "0e4927c82b51b577e6a19c9a594701f2f73ea6e1918ac09d352968aba3933a69",
+    "k4_island_station_line.csv": "1d103b6221bf2e9d4394b27012c75f8e762d17ae8c05620c5a8ba4e064dea9b0",
+    "t1_pf_log.json": "2402eb9453a08297b2a81a867fd5575236349748ead1e4383001c4ed7e20ca7b",
+    "coordination_boundary.csv": "852fe07f684d20d932aa63a15ea7aa573f98be148729f635c7b18e5c464afcbc",
+    "k4_coordination_boundary.csv": "fc374e15416e5fe40f4328bc6b2774db0da523b394fa641f41845f70fe147a5b"
+  }
+}

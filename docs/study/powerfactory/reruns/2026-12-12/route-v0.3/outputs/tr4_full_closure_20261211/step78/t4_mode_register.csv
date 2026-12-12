@@ -1,0 +1,25 @@
+﻿mode,old_legal,old_violations,pcc,mode_class,covers_requirements,case_basis,refs,tiebits
+M01,0,SPLIT_WHEN_GRID_CONNECTED,MINE,not_admitted,False,"legacy candidate topology, no admission inferred",GRID_35_MINE;BESS_C,000
+M02,0,SPLIT_WHEN_GRID_CONNECTED,NEW,not_admitted,False,"legacy candidate topology, no admission inferred",GRID_35_NEW;BESS_C,000
+M03,1,,ISLAND,candidate,True,"legacy candidate topology, no admission inferred",BESS_A;BESS_C,000
+M04,1,,MINE,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_MINE,001
+M05,1,,NEW,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_NEW,001
+M06,1,,ISLAND,candidate,True,"legacy candidate topology, no admission inferred",BESS_A,001
+M07,1,,MINE,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_MINE,010
+M08,1,,NEW,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_NEW,010
+M09,1,,ISLAND,candidate,True,"legacy candidate topology, no admission inferred",BESS_A,010
+M10,1,,MINE,candidate,False,post-transfer with main transformer I disconnected,GRID_35_MINE,011
+M11,1,,NEW,candidate,False,post-transfer with main transformer I disconnected,GRID_35_NEW,011
+M12,1,,ISLAND,candidate,True,post-transfer with main transformer I disconnected,BESS_A,011
+M13,1,,MINE,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_MINE,100
+M14,1,,NEW,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_NEW,100
+M15,1,,ISLAND,candidate,True,"legacy candidate topology, no admission inferred",BESS_A,100
+M16,0,EM_RING_35_10,MINE,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_MINE,101
+M17,0,EM_RING_35_10,NEW,candidate,False,"legacy candidate topology, no admission inferred",GRID_35_NEW,101
+M18,0,EM_RING_35_10,ISLAND,not_admitted,True,"legacy candidate topology, no admission inferred",BESS_A,101
+M19,0,STATION_RING_VIA_BOTH_TIES,MINE,cover,True,existing five-way PF handover with previous interlock,,
+M20,0,STATION_RING_VIA_BOTH_TIES,NEW,cover,True,existing five-way PF handover with previous interlock,,
+M21,0,STATION_RING_VIA_BOTH_TIES,ISLAND,cover,True,existing five-way PF handover with previous interlock,,
+M22,0,STATION_RING_VIA_BOTH_TIES,MINE,cover,True,existing five-way PF handover with previous interlock,,
+M23,0,STATION_RING_VIA_BOTH_TIES,NEW,cover,True,existing five-way PF handover with previous interlock,,
+M24,0,STATION_RING_VIA_BOTH_TIES,ISLAND,not_admitted,True,"legacy candidate topology, no admission inferred",BESS_A,111

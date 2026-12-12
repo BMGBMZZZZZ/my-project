@@ -1,0 +1,188 @@
+{
+  "h7674_energy": {
+    "original_pf_snapshots": 20,
+    "post_island_cases": 10,
+    "worst_all_load_soc_at_2h": 0.10394228365081451,
+    "worst_critical_soc_at_2h": 0.20861696276646008
+  },
+  "h7674_transients": [
+    {
+      "tag": "B1_four",
+      "final_frequency_hz": 49.560055765196665,
+      "min_frequency_hz": 49.56003760488017,
+      "minimum_critical_p_from_open_mw": {
+        "LOAD_I_IMPORTANT": 2.6517133195875497,
+        "MOTOR_I": 2.0811596051567944,
+        "LOAD_II_IMPORTANT": 2.651713319646523,
+        "MOTOR_II": 2.0811596051861656
+      },
+      "general_load_current_window_end_mw": 12.376375462365552,
+      "first_time_general_total_below_1kw_s": null
+    },
+    {
+      "tag": "B1_three",
+      "final_frequency_hz": 49.410713070727375,
+      "min_frequency_hz": 49.41070997217017,
+      "minimum_critical_p_from_open_mw": {
+        "LOAD_I_IMPORTANT": 2.6329176689846907,
+        "MOTOR_I": 1.8730346162897415,
+        "LOAD_II_IMPORTANT": 2.6329176690436706,
+        "MOTOR_II": 1.8730346163215192
+      },
+      "general_load_current_window_end_mw": 12.289734926211738,
+      "first_time_general_total_below_1kw_s": null
+    },
+    {
+      "tag": "B1_three_critical",
+      "final_frequency_hz": 49.725951422017815,
+      "min_frequency_hz": 49.72594883296172,
+      "minimum_critical_p_from_open_mw": {
+        "LOAD_I_IMPORTANT": 2.6357832741136344,
+        "MOTOR_I": 1.8730346162897415,
+        "LOAD_II_IMPORTANT": 2.6357832741712794,
+        "MOTOR_II": 1.8730346163215192
+      },
+      "general_load_current_window_end_mw": 0.0,
+      "first_time_general_total_below_1kw_s": 0.55125
+    }
+  ],
+  "s7": {
+    "coverage_rows": 126,
+    "refinements": 22,
+    "previously_indeterminate": 8,
+    "confirmed_two_steps": [
+      "I01_ES2_A1_FX1_3ph_P10_J1_N2",
+      "I01_ES2_B1_LF2_3ph_P10_J1_N2"
+    ],
+    "original_archive_pfd_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32"
+  },
+  "s7_native_extension": {
+    "fine_provenance_sha256": "753c1bfa1cacfa18901e993779dfe5dd0111db35e9a03a2c38414dd709698ee3",
+    "source_pfd_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+    "cases": [
+      {
+        "case": "X1_3ph_15_all",
+        "quality": "有效",
+        "end_s": 1.4,
+        "numerical_warnings": 0,
+        "observed_open_s": {
+          "FX1": 0.26950137293638987,
+          "LF1": null,
+          "LF2": null,
+          "BC10": null
+        }
+      },
+      {
+        "case": "F2_3ph_15_LF2",
+        "quality": "有效",
+        "end_s": 1.4,
+        "numerical_warnings": 0,
+        "observed_open_s": {
+          "FX1": null,
+          "LF1": null,
+          "LF2": null,
+          "BC10": 0.6796666653255494
+        }
+      },
+      {
+        "case": "X1_3ph_11_all",
+        "quality": "有效",
+        "end_s": 1.4,
+        "numerical_warnings": 0,
+        "observed_open_s": {
+          "FX1": 0.26950241879116055,
+          "LF1": null,
+          "LF2": null,
+          "BC10": null
+        }
+      },
+      {
+        "case": "F2_3ph_11_LF2",
+        "quality": "不足",
+        "end_s": 1.4,
+        "numerical_warnings": 127,
+        "observed_open_s": {
+          "FX1": null,
+          "LF1": null,
+          "LF2": null,
+          "BC10": 0.6796666653255494
+        }
+      },
+      {
+        "case": "X1_2ph_11_all",
+        "quality": "不足",
+        "end_s": 1.4,
+        "numerical_warnings": 2,
+        "observed_open_s": {
+          "FX1": 0.2691666648785275,
+          "LF1": null,
+          "LF2": null,
+          "BC10": null
+        }
+      },
+      {
+        "case": "F2_2ph_11_all",
+        "quality": "不足",
+        "end_s": 0.535,
+        "numerical_warnings": 85,
+        "observed_open_s": {
+          "FX1": null,
+          "LF1": null,
+          "LF2": null,
+          "BC10": null
+        }
+      },
+      {
+        "case": "F2_1phg_11_all",
+        "quality": "有效",
+        "end_s": 1.4,
+        "numerical_warnings": 0,
+        "observed_open_s": {
+          "FX1": null,
+          "LF1": null,
+          "LF2": null,
+          "BC10": null
+        }
+      },
+      {
+        "case": "F2_2phg_11_all",
+        "quality": "不足",
+        "end_s": 1.2,
+        "numerical_warnings": 424,
+        "observed_open_s": {
+          "FX1": null,
+          "LF1": null,
+          "LF2": 0.6909999986588813,
+          "BC10": null
+        }
+      },
+      {
+        "case": "F2_2phg_11_LF2",
+        "quality": "不足",
+        "end_s": 1.4,
+        "numerical_warnings": 424,
+        "observed_open_s": {
+          "FX1": null,
+          "LF1": null,
+          "LF2": null,
+          "BC10": 0.890999998658881
+        }
+      }
+    ],
+    "provenance_sha256": "d04c1b3a874cdf687ccd1c5e931bd623b794a09c423eaf744724858e70850c62"
+  },
+  "sha256": {
+    "h7674_2h_limits.csv": "cd76a641b63b8982d670b98d4c8c6843da86e15363c1039834aee3edc8fe558f",
+    "h7674_2h_units.csv": "c6534ff539de679acbd9654afecbbabab8fef47491d5fded216530989e12f6f9",
+    "h7674_dynamic_B1_four.csv": "bc466f690ea85199b7719dbfc9d2221411acf6fd90b12b1eb2b092ab5c3ee961",
+    "h7674_dynamic_B1_four.json": "02c1aade01d90867657c7908c388cf83489d64ec32aa2eb03081b0779a1e3b3a",
+    "h7674_dynamic_B1_three.csv": "3e3d0d9408f38b46bb356f0b94382a50bd936ba0387abb4fe85965956a01fcfc",
+    "h7674_dynamic_B1_three.json": "38c1c587f9030d906ab317eb967be811f3ee01379eb795395562ce1d34c0b8f3",
+    "h7674_dynamic_B1_three_critical.csv": "6fab012f2a45da74a324ecf36a94533b8c02a571e052177b4677f0f4a79e72c1",
+    "h7674_dynamic_B1_three_critical.json": "5f13d090ff3b0c9e25c5d3c65b1c7ecd8ed51504fb11f5cf01ab50c926fe54b6",
+    "h7674_energy_assumptions.json": "b475b6db5d45f4464d8b4425fb829563ad5297153aba785659a6dac9e7cbf9b3",
+    "h7674_pf_static.json": "b449f792644683f32aab5273d6c9f904a364e3416ffd1acfa5025f4016220316",
+    "s7_coverage.csv": "03483947bb5d14b86bcb6e15d09c79fadedf1f63ae2e68c44c084a935c75964e",
+    "s7_step_refinement.csv": "3958918258a12ae500e952c204b65f0916c7c3f8a131d9963d11a5eb3b3a97c9"
+  }
+}

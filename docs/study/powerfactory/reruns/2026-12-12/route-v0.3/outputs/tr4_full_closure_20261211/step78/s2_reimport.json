@@ -1,0 +1,625 @@
+{
+  "project": "S2_Drawing2_Full",
+  "pfd_sha256": "b99db8ca902e7df9ae40e43b5feaa9c050456082eeff4849792e9f8497633dc5",
+  "verified": {
+    "X1": {
+      "switch_time_s": 0.2700000014156103,
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.2700000014156103,
+            "relay": {
+              "R_FX1": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.21000000275671482,
+                "switches": {
+                  "CB_FX1": 0.2700000014156103
+                }
+              },
+              "R_FX2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LF1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LF2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_BC35_S1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_BC35_S2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_T1H": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_T2H": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ],
+              "text": [
+                "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+            "信息 - 次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_FX1": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.21000000275671482,
+            "switches": {
+              "CB_FX1": 0.2700000014156103
+            }
+          },
+          "R_FX2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LF1": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.41000000573694706,
+            "switches": {
+              "CB_LF1": 0.47000000439584255
+            }
+          },
+          "R_LF2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_BC35_S1": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 1.0199999995529652,
+            "switches": {
+              "BC35": 1.0799999982118607
+            }
+          },
+          "R_BC35_S2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_T1H": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.6200000233948231,
+            "switches": {
+              "CB_T1H": 0.6800000220537186
+            }
+          },
+          "R_T2H": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    },
+    "F1": {
+      "switch_time_s": 0.47000000439584255,
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.47000000439584255,
+            "relay": {
+              "R_FX1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_FX2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LF1": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.41000000573694706,
+                "switches": {
+                  "CB_LF1": 0.47000000439584255
+                }
+              },
+              "R_LF2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_BC35_S1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_BC35_S2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_T1H": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_T2H": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ],
+              "text": [
+                "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_FX1": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_FX2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LF1": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.41000000573694706,
+            "switches": {
+              "CB_LF1": 0.47000000439584255
+            }
+          },
+          "R_LF2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_BC35_S1": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 1.0199999995529652,
+            "switches": {
+              "BC35": 1.0799999982118607
+            }
+          },
+          "R_BC35_S2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_T1H": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.6200000233948231,
+            "switches": {
+              "CB_T1H": 0.6800000220537186
+            }
+          },
+          "R_T2H": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    },
+    "L1": {
+      "switch_time_s": 0.6800000220537186,
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.6800000220537186,
+            "relay": {
+              "R_FX1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_FX2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LF1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LF2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_BC35_S1": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_BC35_S2": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_T1H": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.6200000233948231,
+                "switches": {
+                  "CB_T1H": 0.6800000220537186
+                }
+              },
+              "R_T2H": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ],
+              "text": [
+                "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+                "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_FX1": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_FX2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LF1": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LF2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_BC35_S1": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 1.0199999995529652,
+            "switches": {
+              "BC35": 1.0799999982118607
+            }
+          },
+          "R_BC35_S2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_T1H": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.6200000233948231,
+            "switches": {
+              "CB_T1H": 0.6800000220537186
+            }
+          },
+          "R_T2H": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    },
+    "S1": {
+      "switch_time_s": null,
+      "trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 元件'Inverter_ESS2'是'ESS2'隔离区域内的本地参考",
+            "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_FX1": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_FX2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LF1": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LF2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_BC35_S1": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_BC35_S2": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_T1H": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_T2H": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "remaining_step": false
+      }
+    }
+  }
+}

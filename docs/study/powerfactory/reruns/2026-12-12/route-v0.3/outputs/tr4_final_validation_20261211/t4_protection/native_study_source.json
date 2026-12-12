@@ -1,0 +1,187 @@
+{
+  "source": "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\T4\\TR4_T4_PF2024_IEC018.pfd",
+  "sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "relay_readback": {
+    "LOAD_I_IMPORTANT": {
+      "relay": "R_LOAD_I_IMPORTANT",
+      "type": "T4_oc",
+      "breaker": "CB_LOAD_I_IMPORTANT",
+      "tripping_reference": "CB_LOAD_I_IMPORTANT",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.20000000298023224,
+      "setting_secondary_a": 0.2750000059604645,
+      "setting_primary_a": 330.0000071525574
+    },
+    "LOAD_I_GENERAL": {
+      "relay": "R_LOAD_I_GENERAL",
+      "type": "T4_oc",
+      "breaker": "CB_LOAD_I_GENERAL",
+      "tripping_reference": "CB_LOAD_I_GENERAL",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.20000000298023224,
+      "setting_secondary_a": 0.6416666507720947,
+      "setting_primary_a": 769.9999809265137
+    },
+    "LOAD_II_IMPORTANT": {
+      "relay": "R_LOAD_II_IMPORTANT",
+      "type": "T4_oc",
+      "breaker": "CB_LOAD_II_IMPORTANT",
+      "tripping_reference": "CB_LOAD_II_IMPORTANT",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.20000000298023224,
+      "setting_secondary_a": 0.2750000059604645,
+      "setting_primary_a": 330.0000071525574
+    },
+    "LOAD_II_GENERAL": {
+      "relay": "R_LOAD_II_GENERAL",
+      "type": "T4_oc",
+      "breaker": "CB_LOAD_II_GENERAL",
+      "tripping_reference": "CB_LOAD_II_GENERAL",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.20000000298023224,
+      "setting_secondary_a": 0.6416666507720947,
+      "setting_primary_a": 769.9999809265137
+    },
+    "87_I_NEW": {
+      "relay": "R87_I_NEW",
+      "type": "T4_differential",
+      "breaker": "CB_ST35_NEW",
+      "tripping_reference": "CB_ST35_NEW",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.029999999329447746,
+      "setting_secondary_a": 0.125,
+      "setting_primary_a": 150.0
+    },
+    "67_I_NEW": {
+      "relay": "R67_I_NEW",
+      "type": "T4_directional",
+      "breaker": "CB_ST35_NEW",
+      "tripping_reference": "CB_ST35_NEW",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.7166666388511658,
+      "setting_primary_a": 859.9999666213989,
+      "direction_mode": 1,
+      "maximum_torque_angle_deg": 45.0
+    },
+    "87_I_LOAD": {
+      "relay": "R87_I_LOAD",
+      "type": "T4_differential",
+      "breaker": "CB_ST35_LOAD",
+      "tripping_reference": "CB_ST35_LOAD",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.029999999329447746,
+      "setting_secondary_a": 0.125,
+      "setting_primary_a": 150.0
+    },
+    "67_I_LOAD": {
+      "relay": "R67_I_LOAD",
+      "type": "T4_directional",
+      "breaker": "CB_ST35_LOAD",
+      "tripping_reference": "CB_ST35_LOAD",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.7166666388511658,
+      "setting_primary_a": 859.9999666213989,
+      "direction_mode": 1,
+      "maximum_torque_angle_deg": 45.0
+    },
+    "87_II_NEW": {
+      "relay": "R87_II_NEW",
+      "type": "T4_differential",
+      "breaker": "CB_ST35_II_NEW",
+      "tripping_reference": "CB_ST35_II_NEW",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.029999999329447746,
+      "setting_secondary_a": 0.125,
+      "setting_primary_a": 150.0
+    },
+    "67_II_NEW": {
+      "relay": "R67_II_NEW",
+      "type": "T4_directional",
+      "breaker": "CB_ST35_II_NEW",
+      "tripping_reference": "CB_ST35_II_NEW",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.7166666388511658,
+      "setting_primary_a": 859.9999666213989,
+      "direction_mode": 1,
+      "maximum_torque_angle_deg": 45.0
+    },
+    "87_II_LOAD": {
+      "relay": "R87_II_LOAD",
+      "type": "T4_differential",
+      "breaker": "CB_ST35_II_LOAD",
+      "tripping_reference": "CB_ST35_II_LOAD",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.029999999329447746,
+      "setting_secondary_a": 0.125,
+      "setting_primary_a": 150.0
+    },
+    "67_II_LOAD": {
+      "relay": "R67_II_LOAD",
+      "type": "T4_directional",
+      "breaker": "CB_ST35_II_LOAD",
+      "tripping_reference": "CB_ST35_II_LOAD",
+      "ct": "1200A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.7166666388511658,
+      "setting_primary_a": 859.9999666213989,
+      "direction_mode": 1,
+      "maximum_torque_angle_deg": 45.0
+    },
+    "SW_TR_MAIN_I_LV": {
+      "relay": "R_SW_TR_MAIN_I_LV",
+      "type": "T4_oc(1)",
+      "breaker": "CB_STUDY_TR_I_LV",
+      "tripping_reference": "CB_STUDY_TR_I_LV",
+      "ct": "2400A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.9166666865348816,
+      "setting_primary_a": 2200.000047683716
+    },
+    "SW_TR_MAIN_II_LV": {
+      "relay": "R_SW_TR_MAIN_II_LV",
+      "type": "T4_oc(1)",
+      "breaker": "CB_STUDY_TR_II_LV",
+      "tripping_reference": "CB_STUDY_TR_II_LV",
+      "ct": "2400A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.9166666865348816,
+      "setting_primary_a": 2200.000047683716
+    },
+    "SW_TIE_LOAD_10": {
+      "relay": "R_SW_TIE_LOAD_10",
+      "type": "T4_oc(1)",
+      "breaker": "SW_TIE_LOAD_10",
+      "tripping_reference": "SW_TIE_LOAD_10",
+      "ct": "2400A/1A",
+      "switching_delay_s": 0.05999999865889549,
+      "operating_delay_s": 0.6000000238418579,
+      "setting_secondary_a": 0.5416666865348816,
+      "setting_primary_a": 1300.0000476837158
+    }
+  },
+  "commands": [
+    "BlockSwitch",
+    "GetBlockedSwitches",
+    "GetDeviceSwitches",
+    "GetSwitchTime",
+    "SwitchOff",
+    "SwitchOn"
+  ]
+}

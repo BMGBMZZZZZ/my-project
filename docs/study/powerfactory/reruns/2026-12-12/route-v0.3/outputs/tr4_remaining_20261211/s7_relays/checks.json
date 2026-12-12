@@ -1,0 +1,12 @@
+{
+  "points": 570,
+  "solved": 570,
+  "max_archive_error_A": 0.0,
+  "windows": 70,
+  "source_files": {
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.2\\scheme7\\study_s7.py": "0ef2ea89070ebb110ed7171174ba786726c2bf8e977211930553bf106711e692",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.2\\scheme7\\relay_measurements.csv": "aab395411439e647185e2f502ac071a3ff8aa9a901f828c706edff7acde47071",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.11\\d1_vcoc_s7\\windows_k11_u40.csv": "e8643999247baf3384739dfd7558134cdc30041b3d07908bf400182781b7c849",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\S7\\cases_db74192\\projects\\tr4-typical\\mgflow\\sc.py": "0f0dc80fe0af1c94841d6d702e694cd6fc22917e7baf7adf7083925e1c34dfaf"
+  }
+}

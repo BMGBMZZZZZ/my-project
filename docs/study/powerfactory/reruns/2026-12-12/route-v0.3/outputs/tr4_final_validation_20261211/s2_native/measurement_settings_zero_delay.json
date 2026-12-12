@@ -1,0 +1,8 @@
+{
+  "location_attr": "pcubic",
+  "scale_attr": "i_mode",
+  "scale_val": 2,
+  "base_attr": "Inom",
+  "base_val": 1.0,
+  "dsl_event_delay_s": 0.0
+}

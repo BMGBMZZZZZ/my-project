@@ -1,0 +1,8 @@
+{
+  "mixed_timing_cases": 8,
+  "negative_tie_to_transformer_cases": 2,
+  "smallest_tie_clear_margin_ms": 40,
+  "smallest_transformer_clear_margin_ms": -60,
+  "guard_logic_cases": 128,
+  "smallest_guarded_clear_margin_ms": 140
+}

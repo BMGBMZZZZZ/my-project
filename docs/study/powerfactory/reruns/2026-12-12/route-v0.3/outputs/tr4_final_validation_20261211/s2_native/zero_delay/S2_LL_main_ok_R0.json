@@ -1,0 +1,472 @@
+{
+  "name": "S2_LL_main_ok_R0",
+  "point": "S2",
+  "fault": "LL",
+  "variant": "main",
+  "failed": "",
+  "resistance_ohm": 0.0,
+  "step_s": 0.0005,
+  "commands": [
+    {
+      "command": "87B BlkDef.Check",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "",
+        "信息 - 检查 '动态模型\\S2_87B_logic_S2_LL_main_ok_R0.BlkDef':",
+        "信息 - 模块正常"
+      ],
+      "output_line_count": 3,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComLdf",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成2个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足."
+      ],
+      "output_line_count": 12,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComInc",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+      ],
+      "warning_count": 1,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成2个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足.",
+        "警告 - 在平衡潮流下进行不平衡仿真的初始化.",
+        "信息 - 自动编译动态模型类型…",
+        "信息 - 动态模型类型的自动编译可能需要一些时间。",
+        "信息 - 已编译以下动态模型类型： (3对象)",
+        "信息 - 动态模型类型的自动编译成功完成。",
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成2个孤立区域",
+        "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ],
+      "output_line_count": 21,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.55",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "事件 - (t=500:000 ms) S2_Drawing2_Full\\S2.ElmTerm:\n                    两相短路. 相: a-b 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_BC35' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_ESS3' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_ESS4' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_PV3' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_PV4' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_T2H' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\BC35.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_T2H.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "信息 - (t=530:250 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - (t=530:250 ms) 电网分成6个孤立区域",
+        "信息 - (t=530:250 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=550:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 17,
+      "switching_event_messages": [
+        "事件 - (t=500:000 ms) S2_Drawing2_Full\\S2.ElmTerm:\n                    两相短路. 相: a-b 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\BC35.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_T2H.ElmCoup:\n                    断路器动作: '打开' - '所有相位'."
+      ]
+    },
+    {
+      "command": "ComSim 0.615",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - (t=590:250 ms)    1区域未供电."
+      ],
+      "warning_count": 1,
+      "output": [
+        "信息 - (t=590:250 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "警告 - (t=590:250 ms)    1区域未供电.",
+        "信息 - (t=590:250 ms) 电网分成8个孤立区域",
+        "信息 - (t=590:250 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=615:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 5,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.72",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=720:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.88",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=880:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 1.2",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=01:200 s) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    }
+  ],
+  "dsl_slots": [
+    "S2_87B_S2_LL_main_ok_R0",
+    "S2CT_S2_LL_main_ok_R0_S1_BC35",
+    "S2CT_S2_LL_main_ok_R0_S1_C_ESS1",
+    "S2CT_S2_LL_main_ok_R0_S1_C_ESS2",
+    "S2CT_S2_LL_main_ok_R0_S1_C_PV1",
+    "S2CT_S2_LL_main_ok_R0_S1_C_PV2",
+    "S2CT_S2_LL_main_ok_R0_S1_G35_S1",
+    "S2CT_S2_LL_main_ok_R0_S1_T1H",
+    "S2CT_S2_LL_main_ok_R0_S2_BC35",
+    "S2CT_S2_LL_main_ok_R0_S2_C_ESS3",
+    "S2CT_S2_LL_main_ok_R0_S2_C_ESS4",
+    "S2CT_S2_LL_main_ok_R0_S2_C_PV3",
+    "S2CT_S2_LL_main_ok_R0_S2_C_PV4",
+    "S2CT_S2_LL_main_ok_R0_S2_T2H"
+  ],
+  "dsl_events_in_control": [
+    "Trip1_BC35",
+    "Trip1_C_ESS1",
+    "Trip1_C_ESS2",
+    "Trip1_C_PV1",
+    "Trip1_C_PV2",
+    "Trip1_G35_S1",
+    "Trip1_T1H",
+    "Trip2_BC35",
+    "Trip2_C_ESS3",
+    "Trip2_C_ESS4",
+    "Trip2_C_PV3",
+    "Trip2_C_PV4",
+    "Trip2_T2H"
+  ],
+  "number_of_cts": 13,
+  "input_study_events": [
+    "Fault_S2.EvtShc"
+  ],
+  "end_s": 1.2,
+  "opens_s": {
+    "BC35": 0.09024999865889538,
+    "C_ESS1": null,
+    "C_ESS2": null,
+    "C_ESS3": 0.030249999999999888,
+    "C_ESS4": 0.030249999999999888,
+    "C_PV1": null,
+    "C_PV2": null,
+    "C_PV3": 0.030249999999999888,
+    "C_PV4": 0.030249999999999888,
+    "FX1": null,
+    "FX2": null,
+    "G35_S1": null,
+    "LF1": null,
+    "LF2": null,
+    "REMOTE_C_ESS1": null,
+    "REMOTE_C_ESS2": null,
+    "REMOTE_C_ESS3": null,
+    "REMOTE_C_ESS4": null,
+    "REMOTE_C_PV1": null,
+    "REMOTE_C_PV2": null,
+    "REMOTE_C_PV3": null,
+    "REMOTE_C_PV4": null,
+    "T1H": null,
+    "T1L": null,
+    "T2H": 0.09024999865889538,
+    "T2L": null
+  },
+  "on_s": {
+    "trip1": null,
+    "trip2": 0.03049999999999986,
+    "backup": null,
+    "failure": null
+  },
+  "generated_event_times": [
+    {
+      "name": "Trip2_BC35",
+      "target": "BC35",
+      "time_s": 0.5302499999999999
+    },
+    {
+      "name": "Trip2_C_ESS3",
+      "target": "CB_C_ESS3",
+      "time_s": 0.5302499999999999
+    },
+    {
+      "name": "Trip2_C_ESS4",
+      "target": "CB_C_ESS4",
+      "time_s": 0.5302499999999999
+    },
+    {
+      "name": "Trip2_C_PV3",
+      "target": "CB_C_PV3",
+      "time_s": 0.5302499999999999
+    },
+    {
+      "name": "Trip2_C_PV4",
+      "target": "CB_C_PV4",
+      "time_s": 0.5302499999999999
+    },
+    {
+      "name": "Trip2_T2H",
+      "target": "CB_T2H",
+      "time_s": 0.5302499999999999
+    }
+  ],
+  "numerical_warnings": 0,
+  "end_bus_u1_pu": {
+    "S1": 1.0086911501233387,
+    "S2": 0.0,
+    "L1": 1.0016136716388886,
+    "L2": 0.0
+  },
+  "peak_phase_current_A": {
+    "ESS2": 453.5923260823754
+  },
+  "limit_A": {
+    "ESS2": 453.6323543632774
+  },
+  "prefault_zones": {
+    "time_s": 0.4900000000000004,
+    "S1": {
+      "difference_A": [
+        1.814184411870441e-07,
+        1.8141842774706363e-07,
+        1.8143189745579256e-07
+      ],
+      "restraint_A": [
+        154.66051221905252,
+        154.66051221912707,
+        154.66051221921646
+      ],
+      "threshold_A": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "ideal_pickup": false,
+      "assured_trip_A": -115.46605104048682,
+      "assured_hold_A": 84.53394859664645
+    },
+    "S2": {
+      "difference_A": [
+        1.8142140905487187e-07,
+        1.8142139082721484e-07,
+        1.8142895278742754e-07
+      ],
+      "restraint_A": [
+        79.55604563752364,
+        79.55604563770916,
+        79.55604563750812
+      ],
+      "threshold_A": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "ideal_pickup": false,
+      "assured_trip_A": -107.95560438232187,
+      "assured_hold_A": 92.0443952548077
+    },
+    "Check": {
+      "difference_A": [
+        3.628427625872153e-07,
+        3.628427779239356e-07,
+        3.6285790037151745e-07
+      ],
+      "restraint_A": [
+        159.0105045478517,
+        159.01050454806398,
+        159.01050454793898
+      ],
+      "threshold_A": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "ideal_pickup": false,
+      "assured_trip_A": -115.901050091936,
+      "assured_hold_A": 84.09894918234819
+    }
+  },
+  "fault_zones": {
+    "time_s": 0.5200833333333311,
+    "S1": {
+      "difference_A": [
+        3.816696111775947e-08,
+        3.8169892782493704e-08,
+        7.63303741136076e-08
+      ],
+      "restraint_A": [
+        459.0400416586718,
+        433.04596124220706,
+        38.49466887302988
+      ],
+      "threshold_A": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "ideal_pickup": false,
+      "assured_trip_A": -103.84946681097261,
+      "assured_hold_A": 54.09599579596586
+    },
+    "S2": {
+      "difference_A": [
+        446.11064971411247,
+        446.110649638319,
+        7.63297961560972e-08
+      ],
+      "restraint_A": [
+        232.75461441026536,
+        224.17799016726337,
+        20.16502410129571
+      ],
+      "threshold_A": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "ideal_pickup": true,
+      "assured_trip_A": 323.69285062159264,
+      "assured_hold_A": -369.386111155139
+    },
+    "Check": {
+      "difference_A": [
+        446.11064975200793,
+        446.11064960042114,
+        1.5265958891953844e-07
+      ],
+      "restraint_A": [
+        242.6175532617702,
+        225.3285079414043,
+        40.283703707446165
+      ],
+      "threshold_A": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "ideal_pickup": true,
+      "assured_trip_A": 323.5777988062807,
+      "assured_hold_A": -370.37240507818495
+    }
+  },
+  "pick_comparison": [
+    {
+      "instant": "prefault",
+      "side": "S1",
+      "dsl_diff_A": 3.162277660168379e-05,
+      "external_diff_A": 1.8143189745579256e-07,
+      "discrepancy_A": 3.1441344704228e-05
+    },
+    {
+      "instant": "prefault",
+      "side": "S2",
+      "dsl_diff_A": 3.162277660168379e-05,
+      "external_diff_A": 1.8142895278742754e-07,
+      "discrepancy_A": 3.1441347648896364e-05
+    },
+    {
+      "instant": "prefault",
+      "side": "Check",
+      "dsl_diff_A": 3.162277660168379e-05,
+      "external_diff_A": 3.6285790037151745e-07,
+      "discrepancy_A": 3.125991870131227e-05
+    },
+    {
+      "instant": "fault_prior_to_first_trip",
+      "side": "S1",
+      "dsl_diff_A": 3.162277660168379e-05,
+      "external_diff_A": 7.63303741136076e-08,
+      "discrepancy_A": 3.154644622757018e-05
+    },
+    {
+      "instant": "fault_prior_to_first_trip",
+      "side": "S2",
+      "dsl_diff_A": 446.1106497141152,
+      "external_diff_A": 446.11064971411247,
+      "discrepancy_A": 2.7284841053187847e-12
+    },
+    {
+      "instant": "fault_prior_to_first_trip",
+      "side": "Check",
+      "dsl_diff_A": 446.1106497520132,
+      "external_diff_A": 446.11064975200793,
+      "discrepancy_A": 5.286437954055145e-12
+    }
+  ],
+  "expected_contacts": [
+    "BC35",
+    "C_ESS3",
+    "C_ESS4",
+    "C_PV3",
+    "C_PV4",
+    "T2H"
+  ],
+  "switch_selective": true,
+  "timing_ok": true,
+  "physical_timing_ok": false,
+  "match_actual_phasors": true,
+  "fault_isolated": true,
+  "qualified": false,
+  "exportable": true
+}

@@ -1,0 +1,65 @@
+{
+  "source_files_sha256": {
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\input\\p_curves.csv": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\source\\TR4_load_8760_v0_2.csv": "68d2781b2c7aa81da0f0411c2bb040fb8db0eed10be6286658ac986e54d7d9ed",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\hourly\\element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\T4\\TR4_T4_PF2024_IEC018.pfd": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    "outputs\\tr4_t4_followup\\run_20261210_142611_932075\\pkg3\\interface.json": "a09117a065ab872f2aa10654f5998abc7711989ec0248de170dabe245593539c",
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\source\\delivery\\p_curves.csv": "5ad37812074d3e5f3050f4d79b8e9025bb4612eba5b05c6e2615c52164302ad3",
+    "outputs\\tr4_full_closure_20261211\\supply\\h7674_energy_assumptions.json": "b475b6db5d45f4464d8b4425fb829563ad5297153aba785659a6dac9e7cbf9b3",
+    "outputs\\tr4_full_closure_20261211\\supply\\h7674_2h_limits.csv": "cd76a641b63b8982d670b98d4c8c6843da86e15363c1039834aee3edc8fe558f",
+    "outputs\\tr4_remaining_20261211\\t4_transfer\\transfer_readback.json": "73741f10f241cd75b4534c7a639151bfcaa1a24af4ca4a399d126307293ecc7a",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179"
+  },
+  "unchanged": true,
+  "source_mode": "T4-M21",
+  "hours": [
+    7674,
+    7675
+  ],
+  "passed_pf": 40,
+  "total_pf": 40,
+  "passed_energy": 20,
+  "total_energy": 20,
+  "starting_soc_source": [
+    0.3,
+    0.3
+  ],
+  "starting_soc": 0.3,
+  "basis": {
+    "calendar": "T4 Y0001 H7674 2026-11-16 18:00 through H7675; blockwise constant 1 h",
+    "post_island_mode": "T4-M21",
+    "capacities_mwh_bol": 400.0,
+    "capacities_basis": "sections/projects/tr4/README.md registry 100 MW / 400 MWh, equal-unit assumption; source topology batteries[].energy_mwh absent",
+    "soc_prefault_from_dispatch": [
+      0.3,
+      0.3
+    ],
+    "soc_range": [
+      0.05,
+      0.95
+    ],
+    "conservative_floor": 0.1,
+    "efficiency_assumption": 0.95,
+    "soh_assumption": 0.8,
+    "vendor_confirmed": false,
+    "auxiliary_load_included": false,
+    "static_losses_included_in_powerfactory_readback": true,
+    "source_dispatch_sha256": "5ad37812074d3e5f3050f4d79b8e9025bb4612eba5b05c6e2615c52164302ad3",
+    "critical_load_mapping_from_aggregate": [
+      "LOAD_I_IMPORTANT",
+      "MOTOR_I",
+      "LOAD_II_IMPORTANT",
+      "MOTOR_II"
+    ],
+    "dynamic_first_seconds_scope": "power and bus-voltage screen without equipment-specific low-voltage transfer/trip curves"
+  }
+}

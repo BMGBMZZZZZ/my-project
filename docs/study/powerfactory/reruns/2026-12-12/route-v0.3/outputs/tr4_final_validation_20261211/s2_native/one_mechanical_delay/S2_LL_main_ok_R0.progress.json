@@ -1,0 +1,208 @@
+{
+  "name": "S2_LL_main_ok_R0",
+  "point": "S2",
+  "fault": "LL",
+  "variant": "main",
+  "failed": "",
+  "resistance_ohm": 0.0,
+  "step_s": 0.0005,
+  "commands": [
+    {
+      "command": "87B BlkDef.Check",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "",
+        "信息 - 检查 '动态模型\\S2_87B_logic_S2_LL_main_ok_R0.BlkDef':",
+        "信息 - 模块正常"
+      ],
+      "output_line_count": 3,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComLdf",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成2个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足."
+      ],
+      "output_line_count": 12,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComInc",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+      ],
+      "warning_count": 1,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成2个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "信息 - 添加的所有控制器的控制条件都能满足.",
+        "警告 - 在平衡潮流下进行不平衡仿真的初始化.",
+        "信息 - 自动编译动态模型类型…",
+        "信息 - 动态模型类型的自动编译可能需要一些时间。",
+        "信息 - 已编译以下动态模型类型： (3对象)",
+        "信息 - 动态模型类型的自动编译成功完成。",
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成2个孤立区域",
+        "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ],
+      "output_line_count": 21,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.55",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "事件 - (t=500:000 ms) S2_Drawing2_Full\\S2.ElmTerm:\n                    两相短路. 相: a-b 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_BC35' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_ESS3' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_ESS4' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_PV3' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_C_PV4' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:375 ms) S2_Drawing2_Full\\S2_87B_Composite_S2_LL_main_ok_R0\\S2_87B_S2_LL_main_ok_R0.ElmDsl:\n                    模型触发事件'Trip2_T2H' (t 530:250 ms, 触发数 1)。",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\BC35.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_T2H.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "信息 - (t=530:250 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - (t=530:250 ms) 电网分成6个孤立区域",
+        "信息 - (t=530:250 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=550:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 17,
+      "switching_event_messages": [
+        "事件 - (t=500:000 ms) S2_Drawing2_Full\\S2.ElmTerm:\n                    两相短路. 相: a-b 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\BC35.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_ESS4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV3.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_C_PV4.ElmCoup:\n                    断路器动作: '打开' - '所有相位'.",
+        "事件 - (t=530:250 ms) S2_Drawing2_Full\\CB_T2H.ElmCoup:\n                    断路器动作: '打开' - '所有相位'."
+      ]
+    },
+    {
+      "command": "ComSim 0.615",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - (t=590:250 ms)    1区域未供电."
+      ],
+      "warning_count": 1,
+      "output": [
+        "信息 - (t=590:250 ms) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "警告 - (t=590:250 ms)    1区域未供电.",
+        "信息 - (t=590:250 ms) 电网分成8个孤立区域",
+        "信息 - (t=590:250 ms) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=615:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 5,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.72",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=720:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.88",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=880:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 1.2",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=01:200 s) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    }
+  ],
+  "dsl_event_delay_s": 0.0,
+  "dsl_slots": [
+    "S2_87B_S2_LL_main_ok_R0",
+    "S2CT_S2_LL_main_ok_R0_S1_BC35",
+    "S2CT_S2_LL_main_ok_R0_S1_C_ESS1",
+    "S2CT_S2_LL_main_ok_R0_S1_C_ESS2",
+    "S2CT_S2_LL_main_ok_R0_S1_C_PV1",
+    "S2CT_S2_LL_main_ok_R0_S1_C_PV2",
+    "S2CT_S2_LL_main_ok_R0_S1_G35_S1",
+    "S2CT_S2_LL_main_ok_R0_S1_T1H",
+    "S2CT_S2_LL_main_ok_R0_S2_BC35",
+    "S2CT_S2_LL_main_ok_R0_S2_C_ESS3",
+    "S2CT_S2_LL_main_ok_R0_S2_C_ESS4",
+    "S2CT_S2_LL_main_ok_R0_S2_C_PV3",
+    "S2CT_S2_LL_main_ok_R0_S2_C_PV4",
+    "S2CT_S2_LL_main_ok_R0_S2_T2H"
+  ],
+  "dsl_events_in_control": [
+    "Trip1_BC35",
+    "Trip1_C_ESS1",
+    "Trip1_C_ESS2",
+    "Trip1_C_PV1",
+    "Trip1_C_PV2",
+    "Trip1_G35_S1",
+    "Trip1_T1H",
+    "Trip2_BC35",
+    "Trip2_C_ESS3",
+    "Trip2_C_ESS4",
+    "Trip2_C_PV3",
+    "Trip2_C_PV4",
+    "Trip2_T2H"
+  ],
+  "number_of_cts": 13,
+  "input_study_events": [
+    "Fault_S2.EvtShc"
+  ]
+}

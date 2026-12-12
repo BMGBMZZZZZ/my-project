@@ -1,0 +1,3806 @@
+{
+  "GFM_ESS2": {
+    "EDS": [
+      0.0,
+      "发电随机模型: 降额状态期望",
+      "h/a"
+    ],
+    "FAY": [
+      0.0,
+      "发电随机模型: 完整可用性期望",
+      "h/a"
+    ],
+    "FOE": [
+      0.0,
+      "发电随机模型: 强迫停电期望",
+      "h/a"
+    ],
+    "GPSlat": [
+      0.0,
+      "地理位置: 维度/北纬",
+      "deg"
+    ],
+    "GPSlon": [
+      0.0,
+      "地理位置: 经度/东经",
+      "deg"
+    ],
+    "Ik": [
+      0.0,
+      "故障贡献: 稳态SHC电流",
+      "kA"
+    ],
+    "IkPFmax": [
+      0.0,
+      "稳态短路电流贡献: 最大电流",
+      "kA"
+    ],
+    "IkPFmin": [
+      0.0,
+      "稳态短路电流贡献: 最小电流",
+      "kA"
+    ],
+    "IkWDmax": [
+      0.0,
+      "稳态短路电流贡献: 最大电流",
+      "kA"
+    ],
+    "IkWDmin": [
+      0.0,
+      "稳态短路电流贡献: 最小电流",
+      "kA"
+    ],
+    "Iks": [
+      0.0,
+      "故障贡献: 暂态短路电流",
+      "kA"
+    ],
+    "Ikss": [
+      0.0,
+      "最大故障贡献: 次暂态短路电流",
+      "kA"
+    ],
+    "Ikss1PF": [
+      0.0,
+      "初始对称短路电流贡献: 单相故障, Ik\"1PF",
+      "kA"
+    ],
+    "Ikss2PF": [
+      0.0,
+      "初始对称短路电流贡献: 两相故障, Ik\"2PF",
+      "kA"
+    ],
+    "Ikss3PF": [
+      0.0,
+      "初始对称短路电流贡献: 三相故障, Ik\"3PF",
+      "kA"
+    ],
+    "Inom": [
+      0.5498573780059814,
+      "标称电流",
+      "kA"
+    ],
+    "Irated": [
+      0.5498573780059814,
+      "谐波源: 额定电流",
+      "kA"
+    ],
+    "Irze": [
+      [
+        0.0
+      ],
+      "Rated Current of Grounding",
+      "kA"
+    ],
+    "Kd": [
+      1.0,
+      "Current controller: Kd: d-Axis, proportional gain",
+      " "
+    ],
+    "Kfactor": [
+      2.0,
+      "故障贡献: K 系数",
+      " "
+    ],
+    "Ki_plli": [
+      30.0,
+      "电流锁相环 : 积分增益",
+      " "
+    ],
+    "Ki_pllu": [
+      30.0,
+      "电压锁相环: 积分增益",
+      " "
+    ],
+    "Kp_plli": [
+      10.0,
+      "电流锁相环 : 比例增益",
+      " "
+    ],
+    "Kp_pllu": [
+      10.0,
+      "电压锁相环: 比例增益",
+      " "
+    ],
+    "Kpf": [
+      0.0,
+      "调度: Prim. Frequency Bias",
+      "MW/Hz"
+    ],
+    "Kq": [
+      1.0,
+      "Current controller: Kq: q-Axis, proportional gain",
+      " "
+    ],
+    "P_max": [
+      8.0,
+      "有功功率: 额定: 最大值",
+      "MW"
+    ],
+    "Pcu": [
+      0.0,
+      "串联电抗器: 铜损",
+      "kW"
+    ],
+    "PmaxInv": [
+      0.0,
+      "独立消纳模式: 最大",
+      "MW"
+    ],
+    "PmaxInvPU": [
+      0.0,
+      "独立消纳模式: 最大",
+      "p.u."
+    ],
+    "Pmax_a": [
+      0.07999999821186066,
+      "Pmax(act.)",
+      "MW"
+    ],
+    "Pmax_uc": [
+      0.07999999821186066,
+      "有功功率运行限值: 最大值",
+      "MW"
+    ],
+    "Pmax_ucPU": [
+      0.009999999776482582,
+      "有功功率运行限值: 最大",
+      "p.u."
+    ],
+    "PminInv": [
+      0.0,
+      "独立消纳模式: 最小",
+      "MW"
+    ],
+    "PminInvPU": [
+      0.0,
+      "独立消纳模式: 最小",
+      "p.u."
+    ],
+    "Pmin_a": [
+      0.0,
+      "Pmin(act.)",
+      "MW"
+    ],
+    "Pmin_uc": [
+      0.0,
+      "有功功率运行限值: Min.",
+      "MW"
+    ],
+    "Pmin_ucPU": [
+      0.0,
+      "有功功率运行限值: 最小",
+      "p.u."
+    ],
+    "Pngrel": [
+      8.0,
+      "发电随机模型: 基于额定有功功率（Pr）",
+      "MW"
+    ],
+    "Pnom": [
+      8.0,
+      "有功功率运行限值: Pr（额定）",
+      "MW"
+    ],
+    "Qfu_max": [
+      9999.0,
+      "Q(V)-特性: Q 最大值",
+      "Mvar"
+    ],
+    "Qfu_min": [
+      -9999.0,
+      "Q(V)-特性: Q 最小值",
+      "Mvar"
+    ],
+    "Qmax_a": [
+      6.0,
+      "Qmax(act.)",
+      "Mvar"
+    ],
+    "Qmin_a": [
+      -6.0,
+      "Qmin(act.)",
+      "Mvar"
+    ],
+    "QtargetBase": [
+      0,
+      "无功功率备用优化: 基础:无功功率限制:额定视功率",
+      " "
+    ],
+    "QtargetRPR": [
+      50.0,
+      "无功功率备用优化: Q目标值",
+      "%"
+    ],
+    "R0hmc": [
+      1102488.875,
+      "诺顿等效: 电阻, R0h",
+      "Ohm"
+    ],
+    "R0toR1": [
+      1.0,
+      "串联电抗器: R0/R1",
+      " "
+    ],
+    "R1hmc": [
+      1102488.875,
+      "诺顿等效: 电阻, R1h",
+      "Ohm"
+    ],
+    "R2hmc": [
+      1102488.875,
+      "诺顿等效: 电阻, R2h",
+      "Ohm"
+    ],
+    "Sk": [
+      0.0,
+      "故障贡献: 稳态短路容量",
+      "MVA"
+    ],
+    "Sks": [
+      0.0,
+      "故障贡献: 暂态短路水平",
+      "MVA"
+    ],
+    "Skss": [
+      0.0,
+      "最大故障贡献: 次暂态短路水平",
+      "MVA"
+    ],
+    "T1_plli": [
+      2.250791072845459,
+      "电流锁相环 : 低通过滤器时间常数",
+      "ms"
+    ],
+    "T1_pllu": [
+      2.250791072845459,
+      "电压锁相环: 低通过滤器时间常数",
+      "ms"
+    ],
+    "Td": [
+      0.009999999776482582,
+      "Current controller: Td: d-Axis, integration time constant",
+      "s"
+    ],
+    "Tdelay": [
+      0.009999999776482582,
+      "电流源模型: 延迟时间常数",
+      "s"
+    ],
+    "Tondelay": [
+      0.0,
+      "最小运行电压: 开关闭合延时",
+      "s"
+    ],
+    "Tq": [
+      0.009999999776482582,
+      "Current controller: Tq: q-Axis, integration time constant",
+      "s"
+    ],
+    "X0hmc": [
+      1102488.875,
+      "诺顿等效: 电抗, X0h",
+      "Ohm"
+    ],
+    "X0toX1": [
+      1.0,
+      "串联电抗器: X0/X1 比值",
+      " "
+    ],
+    "X1hmc": [
+      1102488.875,
+      "诺顿等效: 电抗, X1h",
+      "Ohm"
+    ],
+    "X2hmc": [
+      1102488.875,
+      "诺顿等效: 电抗, X2h",
+      "Ohm"
+    ],
+    "aCategory": [
+      "stg",
+      "电厂分类",
+      " "
+    ],
+    "aSubCategory": [
+      "",
+      "子类",
+      " "
+    ],
+    "allowConsumMode": [
+      0,
+      "独立消纳模式",
+      " "
+    ],
+    "allowGenMode": [
+      0,
+      "独立发电方式",
+      " "
+    ],
+    "appr_modby": [
+      "",
+      "认证信息: 通过以下方式修改",
+      " "
+    ],
+    "appr_modif": [
+      1705335691,
+      "认证信息: 修改",
+      " "
+    ],
+    "appr_status": [
+      0,
+      "认证信息: 状态",
+      " "
+    ],
+    "av_mode": [
+      "constv",
+      "Local Controller",
+      " "
+    ],
+    "availFactor": [
+      100.0,
+      "使用效率",
+      "%"
+    ],
+    "avgCosts": [
+      0.0,
+      "平均成本",
+      "USD/MWh"
+    ],
+    "avgCostsUc": [
+      0.0,
+      "LP的分段线性化: 平均成本",
+      "USD/MWh"
+    ],
+    "beta": [
+      2.0,
+      "风模型 风速的威布尔分布: β",
+      " "
+    ],
+    "bus1": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_port_ESS2.ElmTerm\\Cub_1.StaCubic",
+      "节点",
+      "StaCubic"
+    ],
+    "bus1n": [
+      null,
+      "Neutral Conductor: 中性点",
+      "StaCubic"
+    ],
+    "bustp": [
+      "SL",
+      "相应母线类型:",
+      " "
+    ],
+    "cCategory": [
+      "其他静态发电机",
+      "电厂种类",
+      " "
+    ],
+    "cCtrlUsageP": [
+      0,
+      "控制使用: 有功功率:仅预防:仅补偿:预防和补偿",
+      " "
+    ],
+    "cCtrlUsageQ": [
+      0,
+      "控制使用: 无功功率:仅预防:仅补偿:预防和补偿",
+      " "
+    ],
+    "cCurativeLimP_PU": [
+      1249.875,
+      "控制使用: 最大有功功率修复偏差",
+      "p.u."
+    ],
+    "cCurativeLimQ_PU": [
+      999.9,
+      "控制使用: 最大无功功率修复偏差",
+      "p.u."
+    ],
+    "cDisplayName": [
+      "GFM_ESS2",
+      "显示名字",
+      " "
+    ],
+    "cIsDiscreteCtrlP": [
+      0,
+      "对离散有功功率值的限制",
+      " "
+    ],
+    "cIsMustRunUC": [
+      0,
+      "控件的附加约束: 必须运行",
+      " "
+    ],
+    "cIsPcurrAllowed": [
+      1,
+      "允许当前有功功率值",
+      " "
+    ],
+    "cQ_max": [
+      6.0,
+      "无功功率运行极限: 最大值",
+      "Mvar"
+    ],
+    "cQ_min": [
+      -6.0,
+      "无功功率运行极限: 最小值",
+      "Mvar"
+    ],
+    "cStorage": [
+      null,
+      "发电机使用: 储存方式",
+      "ElmStorage"
+    ],
+    "cSubCategory": [
+      "",
+      "子类别",
+      " "
+    ],
+    "cTypHmc": [
+      "",
+      "谐波源: 谐波源类型",
+      " "
+    ],
+    "cUserDefIndex": [
+      0,
+      "用户自定义指数",
+      " "
+    ],
+    "cVecDiscreteCtrlPvals": [
+      [],
+      "有效有功功率值",
+      "%"
+    ],
+    "c_pCtrlHV": [
+      null,
+      "可控高压母线",
+      " "
+    ],
+    "c_pmod": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_frame_ESS2.ElmComp",
+      "模型",
+      " "
+    ],
+    "c_psecc": [
+      null,
+      "外部二级控制器",
+      "ElmSecctrl"
+    ],
+    "c_pstac": [
+      null,
+      "External Station Controller",
+      "ElmStactrl"
+    ],
+    "ccost": [
+      [],
+      "成本",
+      null
+    ],
+    "cfixedCosts": [
+      0.0,
+      "用电模式: 固定成本",
+      "USD/h"
+    ],
+    "charact": [
+      [],
+      "特征",
+      " "
+    ],
+    "chr_name": [
+      "",
+      "特征名称",
+      " "
+    ],
+    "ciDist": [
+      0,
+      "用母线数表示的与馈入的距离",
+      " "
+    ],
+    "ciDistAll": [
+      0,
+      "与馈入的距离(母线个数, 包含断路器)",
+      " "
+    ],
+    "ciDistAllRoot": [
+      0,
+      "与第一个馈入的距离(母线个数, 包含断路器)",
+      " "
+    ],
+    "ciDistRoot": [
+      0,
+      "与第一个馈入的距离(母线个数)",
+      " "
+    ],
+    "ciEarthed": [
+      0,
+      "接地的",
+      " "
+    ],
+    "ciEnergized": [
+      1,
+      "通电",
+      " "
+    ],
+    "ciLater": [
+      0,
+      "侧面或横向索引",
+      " "
+    ],
+    "ciOutaged": [
+      0,
+      "计划停电",
+      " "
+    ],
+    "ciScenarioType": [
+      3,
+      "运行方式类型",
+      " "
+    ],
+    "cimRdfId": [
+      [],
+      "RDF ID",
+      " "
+    ],
+    "cnwsamples": [
+      1,
+      "风模型 时间序列特性: 年样本: 采样数",
+      " "
+    ],
+    "coldStartTime": [
+      1.0,
+      "启动成本: 冷启动时间",
+      "h"
+    ],
+    "commissionDate": [
+      "1970-01-01T00:00:00Z",
+      "投产日期",
+      " "
+    ],
+    "constr": [
+      0,
+      "建设的年份",
+      " "
+    ],
+    "consumCosts": [
+      0.0,
+      "用电模式: 用电成本",
+      "USD/MWh"
+    ],
+    "cosgini": [
+      1.0,
+      "调度: Power Factor",
+      " "
+    ],
+    "cosgini_a": [
+      1.0,
+      "实际调度: 功率因数(act.)",
+      " "
+    ],
+    "cosn": [
+      0.800000011920929,
+      "等级: 额定功率〜Factor",
+      " "
+    ],
+    "costColdStart": [
+      0.0,
+      "启动成本: 冷启动成本",
+      "USD"
+    ],
+    "costCurtailment": [
+      150.0,
+      "削减成本",
+      "USD/MWh"
+    ],
+    "costRedispatchDown": [
+      0.0,
+      "附加再调度成本: 向下有功功率再调度成本",
+      "USD/MWh"
+    ],
+    "costRedispatchP": [
+      0.0,
+      "重新分配有功功率变化的成本",
+      "USD/MWh"
+    ],
+    "costRedispatchQ": [
+      0.0,
+      "无功功率变化的再调度成本",
+      "USD/Mvarh"
+    ],
+    "costRedispatchUp": [
+      0.0,
+      "附加再调度成本: 向上有功功率再调度成本",
+      "USD/MWh"
+    ],
+    "costShutDown": [
+      0.0,
+      "停机成本",
+      "USD"
+    ],
+    "cost_up": [
+      0.0,
+      "启动成本: 热启动成本",
+      "USD"
+    ],
+    "cpArea": [
+      null,
+      "地区",
+      "ElmArea"
+    ],
+    "cpBranch": [
+      null,
+      "支路",
+      "ElmBranch"
+    ],
+    "cpFeed": [
+      null,
+      "馈线",
+      "ElmFeeder"
+    ],
+    "cpGrid": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet",
+      "电网",
+      "ElmNet"
+    ],
+    "cpHeadFold": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet",
+      "主文件夹",
+      " "
+    ],
+    "cpMeteostat": [
+      null,
+      "风模型: 气象站",
+      "ElmMeteostat"
+    ],
+    "cpOperator": [
+      null,
+      "操作员",
+      "ElmOperator"
+    ],
+    "cpOwner": [
+      null,
+      "业主",
+      "ElmOwner"
+    ],
+    "cpSite": [
+      null,
+      "地点",
+      "ElmSite"
+    ],
+    "cpSubstat": [
+      null,
+      "变电站",
+      "ElmSubstat,ElmTrfstat"
+    ],
+    "cpSupplySubstation": [
+      null,
+      "供给变电站",
+      "ElmSubstat"
+    ],
+    "cpSupplyTransformer": [
+      null,
+      "供给变压器",
+      "ElmTr*"
+    ],
+    "cpSupplyTrfStation": [
+      null,
+      "供给二级变电站",
+      "ElmTrfstat"
+    ],
+    "cpZone": [
+      null,
+      "区域",
+      "ElmZone"
+    ],
+    "cpower": [
+      [],
+      "功率",
+      null
+    ],
+    "ctrlUsageP": [
+      0,
+      "控制使用: 有功功率:仅预防:仅补偿:预防和补偿",
+      " "
+    ],
+    "ctrlUsageQ": [
+      0,
+      "控制使用: 无功功率:仅预防:仅补偿:预防和补偿",
+      " "
+    ],
+    "curativeCosts": [
+      0.0,
+      "控制使用: 补偿功率偏差的成本",
+      "USD/MVAh"
+    ],
+    "curativeLimP": [
+      9999.0,
+      "控制使用: 最大有功功率补偿偏差",
+      "MW"
+    ],
+    "curativeLimQ": [
+      9999.0,
+      "控制使用: 最大无功功率补偿偏差",
+      "Mvar"
+    ],
+    "dat_src": [
+      "MAN",
+      "数据源",
+      " "
+    ],
+    "dataExtDesc": [
+      [],
+      "描述",
+      " "
+    ],
+    "dataExtUnit": [
+      [],
+      "单位",
+      " "
+    ],
+    "ddroop": [
+      1.0,
+      "电压下降: 跌落",
+      "%"
+    ],
+    "ddroopoe": [
+      1.0,
+      "Q(V)-特性: 跌落(过励)",
+      "%"
+    ],
+    "ddroopue": [
+      1.0,
+      "Q(V)-特性: 跌落(欠励)",
+      "%"
+    ],
+    "desc": [
+      [],
+      "描述",
+      " "
+    ],
+    "discMethCostOp": [
+      0,
+      "LP的分段线性化",
+      " "
+    ],
+    "dispatch": [
+      0,
+      "发电机调度",
+      " "
+    ],
+    "doc_id": [
+      null,
+      "附加数据",
+      " "
+    ],
+    "dpl1": [
+      0.0,
+      "dpl1",
+      " "
+    ],
+    "dpl2": [
+      0.0,
+      "dpl2",
+      " "
+    ],
+    "dpl3": [
+      0.0,
+      "dpl3",
+      " "
+    ],
+    "dpl4": [
+      0.0,
+      "dpl4",
+      " "
+    ],
+    "dpl5": [
+      0.0,
+      "dpl5",
+      " "
+    ],
+    "dsecres": [
+      0.0,
+      "备用",
+      " "
+    ],
+    "efficiencyCurveConsum": [
+      null,
+      "效率: 效率曲线（消耗量）",
+      "IntEffcurve"
+    ],
+    "efficiencyCurveGen": [
+      null,
+      "效率: 效率曲线（生成）",
+      "IntEffcurve"
+    ],
+    "efficiencyLPconsum": [
+      1.0,
+      "效率: 使用效率（消耗量）",
+      " "
+    ],
+    "efficiencyLPgen": [
+      1.0,
+      "效率: 使用效率（发电）",
+      " "
+    ],
+    "fcharr0": [
+      null,
+      "诺顿等效: 频率相关性,r0h(f)",
+      "ChaPol,ChaVec,ChaMat"
+    ],
+    "fcharr1": [
+      null,
+      "诺顿等效: 频率相关性, r1h(f)",
+      "ChaPol,ChaVec,ChaMat"
+    ],
+    "fcharr2": [
+      null,
+      "诺顿等效: 频率相关性, r2h(f)",
+      "ChaPol,ChaVec,ChaMat"
+    ],
+    "fcharx0": [
+      null,
+      "诺顿等效: 频率相关性,r0h(f)",
+      "ChaPol,ChaVec,ChaMat"
+    ],
+    "fcharx1": [
+      null,
+      "诺顿等效: 频率相关性, x1h(f)",
+      "ChaPol,ChaVec,ChaMat"
+    ],
+    "fcharx2": [
+      null,
+      "诺顿等效: 频率相关性, x2h(f)",
+      "ChaPol,ChaVec,ChaMat"
+    ],
+    "fixed": [
+      0,
+      "必须运行",
+      " "
+    ],
+    "fixedCosts": [
+      0.0,
+      "固定成本",
+      "USD/h"
+    ],
+    "fold_id": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet",
+      "文件夹",
+      " "
+    ],
+    "for_name": [
+      "",
+      "外部键",
+      " "
+    ],
+    "genShiftKey": [
+      100.0,
+      "发电转换键",
+      "%"
+    ],
+    "gnrl_modby": [
+      "",
+      "修改者",
+      " "
+    ],
+    "gnrl_modif": [
+      1796989843,
+      "对象被修改",
+      " "
+    ],
+    "iAstabint": [
+      1,
+      "A稳定积分算法",
+      " "
+    ],
+    "iComDate": [
+      0,
+      "投产日期",
+      " "
+    ],
+    "iDelay": [
+      0,
+      "电流源模型: dq参考角延迟(如果未连接dq参考信号)",
+      " "
+    ],
+    "iInterPol": [
+      2,
+      "近似:样条曲线:分段线性:多项式:厄米特",
+      " "
+    ],
+    "iNoShcContr": [
+      0,
+      "无短路贡献",
+      " "
+    ],
+    "iOPFCPmax": [
+      0,
+      "有功功率运行限值: 最大",
+      " "
+    ],
+    "iOPFCPmin": [
+      0,
+      "有功功率运行限值: 最小",
+      " "
+    ],
+    "iOPFCQmax": [
+      0,
+      "无功功率运行极限: 最大值",
+      " "
+    ],
+    "iOPFCQmin": [
+      0,
+      "无功功率运行极限: 最小",
+      " "
+    ],
+    "iSchemeStatus": [
+      0,
+      "计划状态",
+      " "
+    ],
+    "iShcModel": [
+      0,
+      "短路型号:等效同步电机:动态电压支持:双馈异步发电机:全尺寸转换器",
+      " "
+    ],
+    "iSimModel": [
+      2,
+      "模型:根据连接的输入信号:电流源:电压源:恒定阻抗:恒定功率",
+      " "
+    ],
+    "iUseNegSeqAngle": [
+      0,
+      "负序: 电流源模型:负序电流源采用负序角",
+      " "
+    ],
+    "iUseZsr": [
+      1,
+      "负序: 如果负序电压信号连接,使用串联电抗器阻抗.",
+      " "
+    ],
+    "iWDmax": [
+      0.0,
+      "初始对称短路电流贡献: 最大瞬时短路电流,iWDmax",
+      "kA"
+    ],
+    "iconfed": [
+      0,
+      "静态变频器供电驱动",
+      " "
+    ],
+    "ictpg": [
+      0,
+      "控制装置: 有功功率",
+      " "
+    ],
+    "ictqg": [
+      0,
+      "控制装置: 无功功率",
+      " "
+    ],
+    "icurref": [
+      0,
+      "谐波源: 折算到…的谐波电流",
+      " "
+    ],
+    "iearthed": [
+      0,
+      "接地的",
+      " "
+    ],
+    "iestp": [
+      0,
+      "状态估计: 估计有功功率",
+      " "
+    ],
+    "iestq": [
+      0,
+      "状态估计: 估计无功功率",
+      " "
+    ],
+    "imax": [
+      1.0,
+      "故障贡献: 最大电流",
+      "p.u."
+    ],
+    "installCost": [
+      1000.0,
+      "一般损耗: 安装费用",
+      "USD"
+    ],
+    "iopt_tdr": [
+      0,
+      "Q(V)-特性: 对过励磁/欠励磁运行使用不同的下垂值",
+      " "
+    ],
+    "iopt_windm": [
+      0,
+      "风模型: 风模型",
+      " "
+    ],
+    "ip_ctrl": [
+      1,
+      "参考电机",
+      " "
+    ],
+    "ip_mode": [
+      0,
+      "强制电压角控制（const. phi）",
+      " "
+    ],
+    "is4SpinReserve": [
+      0,
+      "考虑区域旋转备用",
+      " "
+    ],
+    "isConsCostOp": [
+      0,
+      "运行成本",
+      " "
+    ],
+    "isConsCostsRedispatch": [
+      0,
+      "附加再调度成本",
+      " "
+    ],
+    "isConsShutDownCost": [
+      0,
+      "关停成本",
+      " "
+    ],
+    "isConsStartUpCost": [
+      0,
+      "启动成本",
+      " "
+    ],
+    "isConstrRamp": [
+      0,
+      "爬坡约束",
+      " "
+    ],
+    "isConstrUpDown": [
+      0,
+      "启动/停机次数约束",
+      " "
+    ],
+    "isCtrlFixedToLdfVal": [
+      0,
+      "控件的附加约束: 潮流数值的固定控制",
+      " "
+    ],
+    "isCtrlP": [
+      0,
+      "控制装置: 有功功率",
+      " "
+    ],
+    "isCtrlPplacement": [
+      1,
+      "优化有功功率",
+      " "
+    ],
+    "isCtrlQ": [
+      0,
+      "控制装置: 无功功率",
+      " "
+    ],
+    "isDiscreteCtrlP": [
+      0,
+      "对离散有功功率值的限制",
+      " "
+    ],
+    "isLimPmax": [
+      0,
+      "有功功率运行限值: 最大",
+      " "
+    ],
+    "isLimPmin": [
+      0,
+      "有功功率运行限值: 最小",
+      " "
+    ],
+    "isLimQmax": [
+      0,
+      "无功功率运行极限: 最大",
+      " "
+    ],
+    "isLimQmin": [
+      0,
+      "无功功率运行极限: 最小",
+      " "
+    ],
+    "isMustRunUC": [
+      0,
+      "控件的附加约束: 必须运行",
+      " "
+    ],
+    "isPcurrAllowed": [
+      1,
+      "对离散有功功率值的限制: 允许当前有功功率值",
+      " "
+    ],
+    "isRPR": [
+      1,
+      "无功功率后备优化",
+      " "
+    ],
+    "isVRE": [
+      1,
+      "发电机使用: 发电机用途:单个火电机组:可变可再生能源（VRE）:与存储模型耦合:虚拟电厂的一部分",
+      " "
+    ],
+    "iv_mode": [
+      1,
+      "Local Controller",
+      " "
+    ],
+    "kWD": [
+      1.7,
+      "初始对称短路电流贡献: 系数 kappaWD",
+      " "
+    ],
+    "lambda": [
+      10.0,
+      "风模型 风速的威布尔分布: λ",
+      "m/s"
+    ],
+    "lifeSpan": [
+      10.0,
+      "预期寿命",
+      "a"
+    ],
+    "limRampDown": [
+      9999.0,
+      "爬坡约束: 斜坡下降限制",
+      "MW/h"
+    ],
+    "limRampDownPU": [
+      1249.875,
+      "爬坡约束: 斜坡下降限制",
+      "p.u./h"
+    ],
+    "limRampShutDown": [
+      9999.0,
+      "爬坡约束: 斜坡关停限制",
+      "MW"
+    ],
+    "limRampShutDownPU": [
+      1249.875,
+      "爬坡约束: 斜坡关停限制",
+      "p.u."
+    ],
+    "limRampStartUp": [
+      9999.0,
+      "爬坡约束: 斜坡启动限制",
+      "MW"
+    ],
+    "limRampStartUpPU": [
+      1249.875,
+      "爬坡约束: 斜坡启动限制",
+      "p.u."
+    ],
+    "limRampUp": [
+      9999.0,
+      "爬坡约束: 斜坡限制",
+      "MW/h"
+    ],
+    "limRampUpPU": [
+      1249.875,
+      "爬坡约束: 斜坡限制",
+      "p.u./h"
+    ],
+    "loc_name": [
+      "GFM_ESS2",
+      "名称",
+      " "
+    ],
+    "maintenCost": [
+      0.0,
+      "一般损耗: 维修费用",
+      "USD/a"
+    ],
+    "mean": [
+      8.862269401550293,
+      "风模型 风速的威布尔分布: 平均",
+      "m/s"
+    ],
+    "minDownTime": [
+      0.0,
+      "启动/停机次数约束: 最短停机时间",
+      "h"
+    ],
+    "minUpTime": [
+      0.0,
+      "启动/停机次数约束: 最短正常运行时间",
+      "h"
+    ],
+    "mode_inp": [
+      "DEF",
+      "调度: Input Mode",
+      " "
+    ],
+    "mode_pgi": [
+      0,
+      "型号:有功输入:风速输入",
+      " "
+    ],
+    "ngnum": [
+      1,
+      "的数量: 并联单元",
+      " "
+    ],
+    "nneutral": [
+      0,
+      "Neutral Conductor: 中性点连接:无:在端子 (ABC-N):单独端子",
+      " "
+    ],
+    "nphase": [
+      3,
+      "相数",
+      " "
+    ],
+    "numBreakpointsCostOp": [
+      3,
+      "LP的分段线性化: 断开点的数量",
+      " "
+    ],
+    "oid_": [
+      1470074,
+      "对象ID",
+      " "
+    ],
+    "originalValue": [
+      0.0,
+      "初始值",
+      "USD"
+    ],
+    "outServPzero": [
+      0,
+      "有功功率为零时退出运行",
+      " "
+    ],
+    "outserv": [
+      0,
+      "退出运行",
+      " "
+    ],
+    "pBMU": [
+      null,
+      "虚拟电厂",
+      "ElmBmu"
+    ],
+    "pCharYrMW": [
+      [
+        null
+      ],
+      "风模型 时间序列特性: 年样本: 有功功率分配(MW)的时间序列特性",
+      "ChaVec,ChaVecfile,ChaTime,ChaProfile"
+    ],
+    "pCharYrWS": [
+      [
+        null
+      ],
+      "风模型 时间序列特性: 年样本: 风速 (m/s)的时间序列特性",
+      "ChaVec,ChaVecfile,ChaTime,ChaProfile"
+    ],
+    "pFlicker": [
+      null,
+      "闪变系数",
+      "TypFlicker"
+    ],
+    "pGRStoch": [
+      null,
+      "发电随机模型: 随机模型",
+      "StoGen"
+    ],
+    "pMeteostat": [
+      null,
+      "气象站(相关性)",
+      "ElmMeteostat"
+    ],
+    "pOpCostCurve": [
+      null,
+      "运行成本: 发电机成本曲线",
+      "IntCostcurvegen"
+    ],
+    "pOperator": [
+      null,
+      "操作员",
+      "ElmOperator"
+    ],
+    "pOwner": [
+      null,
+      "业主",
+      "ElmOwner"
+    ],
+    "pPowerCrv": [
+      null,
+      "风功率曲线",
+      "TypPowercurve"
+    ],
+    "pQPcurve": [
+      null,
+      "Q(P)-特性: Q(P)-Curve",
+      "IntQpcurve"
+    ],
+    "pQVcurve": [
+      null,
+      "Q(V)-特性: Q(V)-曲线",
+      "IntQvcurve"
+    ],
+    "pQlimType": [
+      null,
+      "无功功率运行极限: Capability Curve",
+      "IntQlim"
+    ],
+    "pStorage": [
+      null,
+      "储存模式",
+      "ElmStorage"
+    ],
+    "pSubModel": [
+      null,
+      "子模型",
+      "ElmSubmodel"
+    ],
+    "p_direc": [
+      0,
+      "调度: Power Direction:P>=0:P<0",
+      " "
+    ],
+    "p_over": [
+      5.0,
+      "cosφ(P)-特性 过励: 有功功率",
+      "MW"
+    ],
+    "p_under": [
+      15.0,
+      "cosφ(P)-特性 欠励磁: 有功功率",
+      "MW"
+    ],
+    "pblocktrf": [
+      null,
+      "外部建模单元变压器: 单元变压器",
+      " "
+    ],
+    "penaltyCosts": [
+      0.0,
+      "惩罚成本",
+      "USD/MWh"
+    ],
+    "pf_over": [
+      0.949999988079071,
+      "cosφ(P)-特性 过励: 最小功率因数",
+      " "
+    ],
+    "pf_recap": [
+      0,
+      "调度: Power Factor:ind.:cap.",
+      " "
+    ],
+    "pf_recap_a": [
+      "ind.",
+      "实际调度: 功率因数 Ind/Cap (act.)",
+      " "
+    ],
+    "pf_under": [
+      0.949999988079071,
+      "cosφ(P)-特性 欠励磁: 最小功率因数",
+      " "
+    ],
+    "pgini": [
+      4.93314790725708,
+      "调度: 有功功率",
+      "MW"
+    ],
+    "pgini_a": [
+      4.93314790725708,
+      "实际调度: 有功功率 (act.)",
+      "MW"
+    ],
+    "phiini": [
+      0.0,
+      "调度: 角度",
+      "deg"
+    ],
+    "phmc": [
+      null,
+      "谐波源: 谐波电流",
+      "TypHmccur"
+    ],
+    "phtech": [
+      0,
+      "技术:3PH:3PH-E:1PH PH-E:1PH PH-N:1PH PH-PH",
+      " "
+    ],
+    "pid_": [
+      1468052,
+      "目标ID",
+      " "
+    ],
+    "pinput": [
+      0,
+      "输入信号解读: 有功功率信号:单位 MW:单位 p.u. 基于 Snom:单位 p.u. 基于 Pnom",
+      " "
+    ],
+    "pmaxratf": [
+      1.0,
+      "有功功率: 额定: Rating Factor",
+      " "
+    ],
+    "polyDegree": [
+      2,
+      "多项式",
+      " "
+    ],
+    "priority": [
+      0,
+      "优先顺序",
+      " "
+    ],
+    "psutype": [
+      "fsce",
+      "发电厂机组类型",
+      " "
+    ],
+    "q_max": [
+      0.6000000238418579,
+      "无功功率运行极限: 最大值",
+      "p.u."
+    ],
+    "q_min": [
+      -0.6000000238418579,
+      "无功功率运行极限: 最小",
+      "p.u."
+    ],
+    "qdslCtrl": [
+      null,
+      "准动态模型",
+      " "
+    ],
+    "qgini": [
+      0.0,
+      "调度: 无功功率",
+      "Mvar"
+    ],
+    "qgini_a": [
+      0.0,
+      "实际调度: 无功功率(act.)",
+      "Mvar"
+    ],
+    "qinput": [
+      0,
+      "输入信号解读: 无功功率信号:单位 Mvar:单位 p.u. 基于 Snom:单位 p.u. 基于 Pnom:作为 cosφ",
+      " "
+    ],
+    "r0": [
+      0.0,
+      "零序: 电阻, r0",
+      "p.u."
+    ],
+    "r0hmc": [
+      99999.0,
+      "诺顿等效: 电阻, r0h",
+      "p.u."
+    ],
+    "r0iec": [
+      99999.0,
+      "零序短路阻抗: 电阻，r0",
+      "p.u."
+    ],
+    "r1hmc": [
+      99999.0,
+      "诺顿等效: 电阻, r1h",
+      "p.u."
+    ],
+    "r2": [
+      99999.0,
+      "负序: 电阻 r2",
+      "p.u."
+    ],
+    "r2hmc": [
+      99999.0,
+      "诺顿等效: 电阻, r2h",
+      "p.u."
+    ],
+    "r2iec": [
+      99999.0,
+      "负序短路阻抗: 电阻，r2",
+      "p.u."
+    ],
+    "r2shc": [
+      99999.0,
+      "负序短路阻抗: 电阻，r2",
+      "p.u."
+    ],
+    "root_id": [
+      null,
+      "初始位置",
+      " "
+    ],
+    "rtox": [
+      0.10000000149011612,
+      "最大故障贡献: R 与 X'' 比",
+      " "
+    ],
+    "rxWD": [
+      0.1,
+      "初始对称短路电流贡献: 比率 RWD/XWD",
+      " "
+    ],
+    "sOpComment": [
+      [],
+      "Operator Comment",
+      " "
+    ],
+    "scale0": [
+      1.0,
+      "调度: 比例因子",
+      " "
+    ],
+    "scale0_a": [
+      1.0,
+      "实际调度: 比例因子（动作）",
+      " "
+    ],
+    "scaleQmax": [
+      100.0,
+      "无功功率运行极限: Scaling Factor (max.)",
+      "%"
+    ],
+    "scaleQmin": [
+      100.0,
+      "无功功率运行极限: Scaling Factor (min.)",
+      "%"
+    ],
+    "scrapValue": [
+      0.0,
+      "残值",
+      "USD"
+    ],
+    "searchBlockTrf": [
+      1,
+      "外部建模单元变压器",
+      " "
+    ],
+    "sernum": [
+      "",
+      "序号",
+      " "
+    ],
+    "sgini": [
+      4.93314790725708,
+      "调度: Apparent Power",
+      "MVA"
+    ],
+    "sgini_a": [
+      4.93314790725708,
+      "实际调度: 视在功率(act.)",
+      "MVA"
+    ],
+    "sgn": [
+      10.0,
+      "等级: 额定视在功率",
+      "MVA"
+    ],
+    "shcDeadband": [
+      0,
+      "电压死区",
+      " "
+    ],
+    "smoothfac": [
+      10.0,
+      "Smoothing factor",
+      "%"
+    ],
+    "stowind": [
+      0,
+      "风模型",
+      " "
+    ],
+    "tds": [
+      1.2000000476837158,
+      "时间常数: Td'",
+      "s"
+    ],
+    "tdss": [
+      0.029999999329447746,
+      "时间常数: Td''",
+      "s"
+    ],
+    "tid_": [
+      4294967294,
+      "时间ID",
+      " "
+    ],
+    "u0qvref": [
+      1.0,
+      "Q(V)-特性: 参考电压",
+      "p.u."
+    ],
+    "uDeadband": [
+      0.10000000149011612,
+      "电压死区: 死区",
+      "p.u."
+    ],
+    "udeadblow": [
+      0.8999999761581421,
+      "Q(V)-特性 电压死区: 下限",
+      "p.u."
+    ],
+    "udeadbup": [
+      1.100000023841858,
+      "Q(V)-特性 电压死区: 上限",
+      "p.u."
+    ],
+    "uk": [
+      10.0,
+      "串联电抗器: 短路阻抗",
+      "%"
+    ],
+    "umin": [
+      0.0,
+      "最小运行电压: 关闭阀值",
+      "p.u."
+    ],
+    "uonthr": [
+      0.10000000149011612,
+      "最小运行电压: 开启阈值",
+      "p.u."
+    ],
+    "usetp": [
+      1.0,
+      "调度: 电压",
+      "p.u."
+    ],
+    "usp_max": [
+      1.100000023841858,
+      "Voltage Setpoint Limits: Max. Voltage Setpoint",
+      "p.u."
+    ],
+    "usp_min": [
+      0.8999999761581421,
+      "Voltage Setpoint Limits: Min. Voltage Setpoint",
+      "p.u."
+    ],
+    "variance": [
+      4.632513523101807,
+      "风模型 风速的威布尔分布: 方差",
+      "m/s"
+    ],
+    "vecBreakpointsP": [
+      [],
+      "LP的分段线性化: 电力",
+      null
+    ],
+    "vecCostRedispatchDown": [
+      [],
+      "成本",
+      null
+    ],
+    "vecCostRedispatchUp": [
+      [],
+      "成本",
+      null
+    ],
+    "vecDiscreteCtrlPvals": [
+      [],
+      "对离散有功功率值的限制: 有效有功功率值",
+      null
+    ],
+    "vecPowerRedispatchDown": [
+      [],
+      "再调度",
+      null
+    ],
+    "vecPowerRedispatchUp": [
+      [],
+      "再调度",
+      null
+    ],
+    "vecStartUpCosts": [
+      [],
+      "启动成本: 启动成本",
+      null
+    ],
+    "vecStartUpTimes": [
+      [],
+      "启动成本: 停机时间",
+      null
+    ],
+    "windspeed": [
+      0.0,
+      "调度: 风速",
+      "m/s"
+    ],
+    "windspeed_a": [
+      0.0,
+      "实际调度: 风速（实际值）",
+      "m/s"
+    ],
+    "x0": [
+      0.10000000149011612,
+      "零序: 电抗，X1",
+      "p.u."
+    ],
+    "x0hmc": [
+      99999.0,
+      "诺顿等效: 电抗, x0h",
+      "p.u."
+    ],
+    "x0iec": [
+      99999.0,
+      "零序短路阻抗: 电抗，x0",
+      "p.u."
+    ],
+    "x1hmc": [
+      99999.0,
+      "诺顿等效: 电抗, x1h",
+      "p.u."
+    ],
+    "x2": [
+      99999.0,
+      "负序: 电抗 x2",
+      "p.u."
+    ],
+    "x2hmc": [
+      99999.0,
+      "诺顿等效: 电抗, x2h",
+      "p.u."
+    ],
+    "x2iec": [
+      99999.0,
+      "负序短路阻抗: 电抗，x2",
+      "p.u."
+    ],
+    "x2shc": [
+      99999.0,
+      "负序短路阻抗: 电抗，x2",
+      "p.u."
+    ],
+    "xtor": [
+      10.0,
+      "最大故障贡献: X'' 与R 的比率",
+      " "
+    ]
+  },
+  "Droop Control": {
+    "appr_modby": [
+      "",
+      "认证信息: 通过以下方式修改",
+      " "
+    ],
+    "appr_modif": [
+      1705335691,
+      "认证信息: 修改",
+      " "
+    ],
+    "appr_status": [
+      0,
+      "认证信息: 状态",
+      " "
+    ],
+    "cDisplayName": [
+      "Droop Control",
+      "显示名字",
+      " "
+    ],
+    "cUserDefIndex": [
+      0,
+      "用户自定义指数",
+      " "
+    ],
+    "charact": [
+      [],
+      "特征",
+      " "
+    ],
+    "chr_name": [
+      "",
+      "特征名称",
+      " "
+    ],
+    "ciDist": [
+      0,
+      "用母线数表示的与馈入的距离",
+      " "
+    ],
+    "ciDistAll": [
+      0,
+      "与馈入的距离(母线个数, 包含断路器)",
+      " "
+    ],
+    "ciDistAllRoot": [
+      0,
+      "与第一个馈入的距离(母线个数, 包含断路器)",
+      " "
+    ],
+    "ciDistRoot": [
+      0,
+      "与第一个馈入的距离(母线个数)",
+      " "
+    ],
+    "ciEarthed": [
+      0,
+      "接地的",
+      " "
+    ],
+    "ciEnergized": [
+      0,
+      "通电",
+      " "
+    ],
+    "ciLater": [
+      0,
+      "侧面或横向索引",
+      " "
+    ],
+    "ciOutaged": [
+      0,
+      "计划停电",
+      " "
+    ],
+    "configScript": [
+      null,
+      "配置脚本",
+      " "
+    ],
+    "contents": [
+      [],
+      "事件",
+      " "
+    ],
+    "cpArea": [
+      null,
+      "地区",
+      "ElmArea"
+    ],
+    "cpBranch": [
+      null,
+      "支路",
+      "ElmBranch"
+    ],
+    "cpFeed": [
+      null,
+      "馈线",
+      "ElmFeeder"
+    ],
+    "cpGrid": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet",
+      "电网",
+      "ElmNet"
+    ],
+    "cpHeadFold": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet",
+      "主文件夹",
+      " "
+    ],
+    "cpMeteostat": [
+      null,
+      "气象站",
+      "ElmMeteostat"
+    ],
+    "cpOperator": [
+      null,
+      "操作员",
+      "ElmOperator"
+    ],
+    "cpOwner": [
+      null,
+      "业主",
+      "ElmOwner"
+    ],
+    "cpSite": [
+      null,
+      "地点",
+      "ElmSite"
+    ],
+    "cpSubstat": [
+      null,
+      "变电站",
+      "ElmSubstat,ElmTrfstat"
+    ],
+    "cpSupplySubstation": [
+      null,
+      "供给变电站",
+      "ElmSubstat"
+    ],
+    "cpSupplyTransformer": [
+      null,
+      "供给变压器",
+      "ElmTr*"
+    ],
+    "cpSupplyTrfStation": [
+      null,
+      "供给二级变电站",
+      "ElmTrfstat"
+    ],
+    "cpZone": [
+      null,
+      "区域",
+      "ElmZone"
+    ],
+    "dat_src": [
+      "MAN",
+      "数据源",
+      " "
+    ],
+    "dataExtDesc": [
+      [],
+      "描述",
+      " "
+    ],
+    "dataExtUnit": [
+      [],
+      "单位",
+      " "
+    ],
+    "desc": [
+      [],
+      "描述",
+      " "
+    ],
+    "fold_id": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_frame_ESS2.ElmComp",
+      "文件夹",
+      " "
+    ],
+    "for_name": [
+      "",
+      "外部键",
+      " "
+    ],
+    "gnrl_modby": [
+      "",
+      "修改者",
+      " "
+    ],
+    "gnrl_modif": [
+      1796989843,
+      "对象被修改",
+      " "
+    ],
+    "iAstabint": [
+      1,
+      "A稳定积分算法",
+      " "
+    ],
+    "iSchemeStatus": [
+      0,
+      "计划状态",
+      " "
+    ],
+    "loc_name": [
+      "Droop Control",
+      "名称",
+      " "
+    ],
+    "matrix": [
+      [
+        []
+      ],
+      "特征",
+      null
+    ],
+    "matrix2": [
+      [
+        []
+      ],
+      "二维特性",
+      null
+    ],
+    "oarrmat": [
+      [],
+      "阵列/矩阵",
+      "IntMat"
+    ],
+    "oid_": [
+      1470079,
+      "对象ID",
+      " "
+    ],
+    "outserv": [
+      0,
+      "退出运行",
+      " "
+    ],
+    "parameterNames": [
+      [
+        "vsm,p0,q0,e0,th0,xl,mp,mq,H,D1,D2,wd,fn,Tp,Tq,ImaxSS,ImaxF,Utrip,Ttrip"
+      ],
+      "参数名称",
+      " "
+    ],
+    "params": [
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.01,
+        0.05,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "参数",
+      " "
+    ],
+    "parnam": [
+      [
+        "vsm,p0,q0,e0,th0,xl,mp,mq,H,D1,D2,wd,fn,Tp,Tq,ImaxSS,ImaxF,Utrip,Ttrip"
+      ],
+      "参数名称",
+      " "
+    ],
+    "pelm": [
+      [
+        null,
+        null
+      ],
+      "网元",
+      "Elm*,Sta*,IntRef"
+    ],
+    "pid_": [
+      1468052,
+      "目标ID",
+      " "
+    ],
+    "root_id": [
+      null,
+      "初始位置",
+      " "
+    ],
+    "signal": [
+      [],
+      "信号名称",
+      " "
+    ],
+    "tid_": [
+      4294967294,
+      "时间ID",
+      " "
+    ],
+    "typ_id": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\TR4_REGFM_Control.BlkDef",
+      "类型",
+      "BlkDef*"
+    ]
+  },
+  "初始条件计算": {
+    "addoptions": [
+      "",
+      "附加参数",
+      " "
+    ],
+    "advancedNewtonUpdt": [
+      0,
+      "高级牛顿更新",
+      " "
+    ],
+    "allowedBusErrLv": [
+      0.01,
+      "最大可接受的方程式误差: 母线方程式（LV）",
+      "kVA"
+    ],
+    "allowedBusErrLv_emt": [
+      0.01,
+      "最大可接受的方程式误差: 母线方程式（LV）",
+      "kVA"
+    ],
+    "allowedBusErrMv": [
+      1.0,
+      "最大可接受的方程式误差: 母线方程式（MV）",
+      "kVA"
+    ],
+    "allowedBusErrMv_emt": [
+      1.0,
+      "最大可接受的方程式误差: 母线方程式（MV）",
+      "kVA"
+    ],
+    "allowedErrAllGridEq": [
+      0.1,
+      "电网误差阈值以重新计算雅可比矩阵",
+      "%"
+    ],
+    "alpha_emt": [
+      0.99,
+      "积分: 阻尼系数",
+      " "
+    ],
+    "alpha_rms": [
+      1.0,
+      "积分: 阻尼系数",
+      " "
+    ],
+    "automaticCompilation": [
+      1,
+      "DSL: 自动编译",
+      " "
+    ],
+    "charact": [
+      [],
+      "特征",
+      " "
+    ],
+    "chr_name": [
+      "",
+      "特征名称",
+      " "
+    ],
+    "ciopt_sample": [
+      0,
+      "记录结果",
+      " "
+    ],
+    "ckres": [
+      0.0,
+      "事件: 分辨率因子（相对于最小步长）",
+      " "
+    ],
+    "cloadSnap": [
+      0,
+      "负荷简介初始化",
+      " "
+    ],
+    "clockedEventType": [
+      0,
+      "事件类型时钟:间隔:后处理:按配置",
+      " "
+    ],
+    "com_init": [
+      1,
+      "界面: 初始化后发送与接收",
+      " "
+    ],
+    "com_inter": [
+      1.0,
+      "界面 更新: 区间",
+      "s"
+    ],
+    "copt_adapt": [
+      0,
+      "自动调整步长",
+      " "
+    ],
+    "copt_coiref": [
+      0,
+      "参考",
+      " "
+    ],
+    "copt_fastcon": [
+      1,
+      "简化: A-稳定模型输出的快速连接",
+      " "
+    ],
+    "copt_lt": [
+      2,
+      "A-稳定的整合算法",
+      " "
+    ],
+    "copt_net": [
+      0,
+      "网络表示",
+      " "
+    ],
+    "copt_real": [
+      0,
+      "实时仿真",
+      " "
+    ],
+    "copt_reinc": [
+      0,
+      "在中断时重新初始化代数方程",
+      " "
+    ],
+    "copt_sim": [
+      1,
+      "仿真方法",
+      " "
+    ],
+    "cpHeadFold": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase",
+      "主文件夹",
+      " "
+    ],
+    "crndNumGen": [
+      [
+        "Mersenne素数法"
+      ],
+      "全局随机数发生器: 实际使用的方法:",
+      " "
+    ],
+    "ctstart": [
+      0.0,
+      "开始时间",
+      " "
+    ],
+    "cvoltLevHv": [
+      66.0,
+      "最大可接受的方程式误差: >",
+      "kV"
+    ],
+    "cvoltLevLv": [
+      0.0,
+      "最大可接受的方程式误差: >",
+      "kV"
+    ],
+    "cvoltLevMv": [
+      1.0,
+      "最大可接受的方程式误差: >",
+      "kV"
+    ],
+    "dat_src": [
+      "MAN",
+      "数据源",
+      " "
+    ],
+    "dataExtDesc": [
+      [],
+      "描述",
+      " "
+    ],
+    "dataExtUnit": [
+      [],
+      "单位",
+      " "
+    ],
+    "ddtemt_max": [
+      0.001,
+      "步长最大增幅",
+      "s"
+    ],
+    "ddtgrd_max": [
+      0.05,
+      "步长最大增幅",
+      "s"
+    ],
+    "disablePreciseLanding": [
+      0,
+      "禁止精确着陆",
+      " "
+    ],
+    "dtemt": [
+      0.0001,
+      "积分步长: 电磁暂态",
+      "s"
+    ],
+    "dtemt_max": [
+      0.008,
+      "积分步长: 最大步长",
+      "s"
+    ],
+    "dtgrd": [
+      0.005,
+      "积分步长: 机电暂态",
+      "s"
+    ],
+    "dtgrd_max": [
+      0.1,
+      "积分步长: 最大步长",
+      "s"
+    ],
+    "dtout": [
+      0.01,
+      "输出采样步长",
+      "s"
+    ],
+    "dtout_emt": [
+      0.0002,
+      "输出采样步长",
+      "s"
+    ],
+    "erreq": [
+      1.0,
+      "最大可接受的方程式误差: 网络模型方程",
+      "%"
+    ],
+    "erreq_emt": [
+      0.1,
+      "最大可接受的方程式误差: 网络模型方程",
+      "%"
+    ],
+    "errinc": [
+      0.001,
+      "预测误差最小值",
+      " "
+    ],
+    "errmax": [
+      0.01,
+      "最大预测误差",
+      " "
+    ],
+    "errseq": [
+      0.1,
+      "积分: 动态模型方程最大误差",
+      "%"
+    ],
+    "errsm": [
+      1.0,
+      "最大可接受的方程式误差: 母线方程（HV）",
+      "kVA"
+    ],
+    "errsm_emt": [
+      1.0,
+      "最大可接受的方程式误差: 母线方程（HV）",
+      "kVA"
+    ],
+    "fdec": [
+      2.0,
+      "速度系数: 下降",
+      " "
+    ],
+    "finc": [
+      1.5,
+      "速度系数: 加大",
+      " "
+    ],
+    "fold_id": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase",
+      "文件夹",
+      " "
+    ],
+    "for_name": [
+      "",
+      "外部键",
+      " "
+    ],
+    "gnrl_modby": [
+      "",
+      "修改者",
+      " "
+    ],
+    "gnrl_modif": [
+      1796916196,
+      "对象被修改",
+      " "
+    ],
+    "iReuseLdf": [
+      0,
+      "重新使用先前的潮流结果",
+      " "
+    ],
+    "iSchemeStatus": [
+      0,
+      "计划状态",
+      " "
+    ],
+    "i_deldirect": [
+      0,
+      "DSL: 快速直接插入缓冲区(延迟和移动)",
+      " "
+    ],
+    "i_multincw": [
+      0,
+      "初始化: 发出信号多重初始化警告",
+      " "
+    ],
+    "i_rndseed": [
+      0,
+      "全局随机数发生器: 种子",
+      " "
+    ],
+    "i_sedirect": [
+      1,
+      "DSL: 直接应用事件",
+      " "
+    ],
+    "iac": [
+      1,
+      "积分: 应用AC-适应",
+      " "
+    ],
+    "iinftag": [
+      0,
+      "认为惯量无穷大",
+      " "
+    ],
+    "iopt_adapt": [
+      0,
+      "自动步长适应",
+      " "
+    ],
+    "iopt_adaptadv": [
+      0,
+      "高级步长算法",
+      " "
+    ],
+    "iopt_adaptreset": [
+      1,
+      "中断时自动复归步长",
+      " "
+    ],
+    "iopt_all": [
+      0,
+      "A-稳定积分算法: 应用于所有元件",
+      " "
+    ],
+    "iopt_coiref": [
+      0,
+      "参考",
+      " "
+    ],
+    "iopt_conn": [
+      0,
+      "A-稳定积分算法: 应用每个元件和复合模型",
+      " "
+    ],
+    "iopt_dfrotx": [
+      0,
+      "计算最大转子角偏差(dfrotx)",
+      " "
+    ],
+    "iopt_eulmax": [
+      2,
+      "复归后的积分公式恢复步骤",
+      " "
+    ],
+    "iopt_expref": [
+      0,
+      "参考系统计算方法",
+      " "
+    ],
+    "iopt_fastchk": [
+      1,
+      "简化: 快速收敛检查",
+      " "
+    ],
+    "iopt_fastcon": [
+      1,
+      "简化: A-稳定模型输出的快速联接",
+      " "
+    ],
+    "iopt_fastout": [
+      1,
+      "简化: 快速输出计算",
+      " "
+    ],
+    "iopt_fastsol": [
+      0,
+      "简化: 电网和动态模型的快速独立解决方案",
+      " "
+    ],
+    "iopt_int": [
+      1,
+      "界面: 更新",
+      " "
+    ],
+    "iopt_load": [
+      0,
+      "快照选择",
+      " "
+    ],
+    "iopt_locref": [
+      1,
+      "参考系统区域",
+      " "
+    ],
+    "iopt_lt": [
+      2,
+      "A-稳定积分算法",
+      " "
+    ],
+    "iopt_net": [
+      "sym",
+      "Network representation",
+      " "
+    ],
+    "iopt_only": [
+      0,
+      "A-稳定积分算法: 按元件应用",
+      " "
+    ],
+    "iopt_outofstep": [
+      1,
+      "同步机失步检测",
+      " "
+    ],
+    "iopt_partinc": [
+      0,
+      "初始化: 死锁情况下启用部分初始化",
+      " "
+    ],
+    "iopt_real": [
+      0,
+      "实时仿真",
+      " "
+    ],
+    "iopt_reinc": [
+      0,
+      "中断时重新初始化代数方程式",
+      " "
+    ],
+    "iopt_reinf": [
+      0,
+      "事件: 代数方程式重新初始化之后重置积分公式",
+      " "
+    ],
+    "iopt_rnd": [
+      0,
+      "全局随机数发生器: 播种类型:自动:用户自定义",
+      " "
+    ],
+    "iopt_sample": [
+      0,
+      "记录结果",
+      " "
+    ],
+    "iopt_save": [
+      0,
+      "通过事件保持快照",
+      " "
+    ],
+    "iopt_show": [
+      0,
+      "验证初始条件",
+      " "
+    ],
+    "iopt_sim": [
+      "rms",
+      "仿真方法",
+      " "
+    ],
+    "iopt_simscn": [
+      0,
+      "激活的",
+      " "
+    ],
+    "iopt_solvinc": [
+      0,
+      "初始化: 初始化时解动态模型方程",
+      " "
+    ],
+    "iopt_startmax": [
+      0,
+      "在启动时采用最大步长",
+      " "
+    ],
+    "iopt_sync": [
+      0,
+      "强制同步",
+      " "
+    ],
+    "iopt_vdhnm": [
+      0,
+      "简化牛顿法",
+      " "
+    ],
+    "ipolate": [
+      1,
+      "用户自定义事件时的性能",
+      " "
+    ],
+    "itrjx": [
+      5,
+      "迭代: 重新计算雅可比矩阵的迭代极限",
+      " "
+    ],
+    "itrlx": [
+      25,
+      "迭代: 最大迭代次数",
+      " "
+    ],
+    "itrmx": [
+      4,
+      "事件: 重复事件环最大数量",
+      " "
+    ],
+    "itrmxdisc": [
+      100,
+      "事件: 最大离散事件迭代次数",
+      " "
+    ],
+    "itrmxint": [
+      4,
+      "事件: 零长度中断最大数量",
+      " "
+    ],
+    "itrmxmin": [
+      100,
+      "事件: 重新计划事件最大数量",
+      " "
+    ],
+    "jacobianUpdateMode": [
+      0,
+      "模拟矩阵的局部更新",
+      " "
+    ],
+    "kres": [
+      0.001,
+      "事件: 分辨率(相对于最小步)",
+      " "
+    ],
+    "lastSeed": [
+      [
+        "-"
+      ],
+      "全局随机数发生器: 最后使用的种子",
+      " "
+    ],
+    "loadSnap": [
+      0,
+      "初始化时加载快照",
+      " "
+    ],
+    "loc_name": [
+      "初始条件计算",
+      "名称",
+      " "
+    ],
+    "mult_out": [
+      2,
+      "记录结果: 采样率(输出步长比积分步长)",
+      " "
+    ],
+    "mult_out_emt": [
+      2,
+      "记录结果: 采样率(输出步长比积分步长)",
+      " "
+    ],
+    "ninc": [
+      10,
+      "步长增加延迟(步数)",
+      " "
+    ],
+    "oid_": [
+      1468382,
+      "对象ID",
+      " "
+    ],
+    "order": [
+      -1000000.0,
+      "命令",
+      " "
+    ],
+    "outofstepdet": [
+      360.0,
+      "同步机失步检测: 检测角度",
+      "deg"
+    ],
+    "outputstep": [
+      0.01,
+      "记录结果: 样本输出步长",
+      "s"
+    ],
+    "p_event": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase\\仿真事件/故障.IntEvt",
+      "仿真事件选择: 事件",
+      "IntEvt"
+    ],
+    "p_resvar": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase\\D7_no_disturbance.ElmRes",
+      "Result variables",
+      "ElmRes*"
+    ],
+    "p_simscn": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase\\仿真扫描.IntScn",
+      "模块",
+      "IntScn"
+    ],
+    "pid_": [
+      1468052,
+      "目标ID",
+      " "
+    ],
+    "quasiNewton": [
+      0,
+      "EMT,RMS,EMT 和 RMS",
+      " "
+    ],
+    "reincEvtType": [
+      1,
+      "事件类型:全部:中断",
+      " "
+    ],
+    "reincIter": [
+      1,
+      "重新初始化迭代:在每个离散事件迭代步骤中重新初始化:在离散事件迭代完成后重新初始化",
+      " "
+    ],
+    "rndNumGen": [
+      0,
+      "全局随机数发生器: 方法",
+      " "
+    ],
+    "root_id": [
+      null,
+      "初始位置",
+      " "
+    ],
+    "rt_factor": [
+      100.0,
+      "与系统时间同步: 实时和计算时间比",
+      "%"
+    ],
+    "rt_inter": [
+      1.0,
+      "与系统时间同步: 用于同步的时间间隔",
+      "s"
+    ],
+    "sigTypeConComp": [
+      0,
+      "连接组件的信号类型:所有类型:离散或时钟",
+      " "
+    ],
+    "sigbuf": [
+      50,
+      "信号缓冲",
+      " "
+    ],
+    "snapFile": [
+      "",
+      "快照选择: 文件",
+      " "
+    ],
+    "snapPath": [
+      "",
+      "通过事件保持快照: 目录",
+      " "
+    ],
+    "solveInitDisc": [
+      0,
+      "在初始化时解决离散状态",
+      " "
+    ],
+    "syncperiod": [
+      1.0,
+      "强制同步: 时段",
+      "s"
+    ],
+    "syncresult": [
+      1,
+      "只在同步的时间点写结果",
+      " "
+    ],
+    "systemSolvingMode": [
+      0,
+      "事件: 方程组的加速求解",
+      " "
+    ],
+    "systemSolvingModeFlags": [
+      0,
+      "根据调试设置的系统解决方案",
+      " "
+    ],
+    "tcemt": [
+      0.01,
+      "EMT仿真时间常数",
+      "s"
+    ],
+    "tcgrd": [
+      10.0,
+      "RMS仿真时间常数",
+      "s"
+    ],
+    "tid_": [
+      4294967294,
+      "时间ID",
+      " "
+    ],
+    "tstart": [
+      0.0,
+      "Start time",
+      "s"
+    ],
+    "tsync": [
+      10.0,
+      "缓冲区容量",
+      "s"
+    ],
+    "updateRng": [
+      1,
+      "全局随机数发生器: 更新全局随机数发生器",
+      " "
+    ]
+  },
+  "运行仿真": {
+    "addoptions": [
+      "",
+      "附加参数",
+      " "
+    ],
+    "charact": [
+      [],
+      "特征",
+      " "
+    ],
+    "chr_name": [
+      "",
+      "特征名称",
+      " "
+    ],
+    "cominc": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase\\初始条件计算.ComInc",
+      "初始条件",
+      " "
+    ],
+    "cpHeadFold": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase",
+      "主文件夹",
+      " "
+    ],
+    "dat_src": [
+      "MAN",
+      "数据源",
+      " "
+    ],
+    "dataExtDesc": [
+      [],
+      "描述",
+      " "
+    ],
+    "dataExtUnit": [
+      [],
+      "单位",
+      " "
+    ],
+    "dtstop": [
+      1.0,
+      "停止时间: 相对的",
+      "s"
+    ],
+    "dynw": [
+      0,
+      "内部动态模型警告",
+      " "
+    ],
+    "fold_id": [
+      "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase",
+      "文件夹",
+      " "
+    ],
+    "for_name": [
+      "",
+      "外部键",
+      " "
+    ],
+    "gnrl_modby": [
+      "",
+      "修改者",
+      " "
+    ],
+    "gnrl_modif": [
+      1796916196,
+      "对象被修改",
+      " "
+    ],
+    "iSchemeStatus": [
+      0,
+      "计划状态",
+      " "
+    ],
+    "iTrialMsg": [
+      0,
+      "试探步期间显示消息(检查文本)",
+      " "
+    ],
+    "iopt_action": [
+      1,
+      "处理动作",
+      " "
+    ],
+    "iopt_auto": [
+      0,
+      "在输出窗口显示: 显示步长自动适应事件",
+      " "
+    ],
+    "iopt_dbev": [
+      0,
+      "在输出窗口显示: 显示内部DSL事件",
+      " "
+    ],
+    "iopt_dslw": [
+      0,
+      "内部动态模型警告",
+      " "
+    ],
+    "iopt_show": [
+      0,
+      "在输出窗口显示: 显示结果变量",
+      " "
+    ],
+    "loc_name": [
+      "运行仿真",
+      "名称",
+      " "
+    ],
+    "oid_": [
+      1468386,
+      "对象ID",
+      " "
+    ],
+    "order": [
+      -1000000.0,
+      "命令",
+      " "
+    ],
+    "pid_": [
+      1468052,
+      "目标ID",
+      " "
+    ],
+    "root_id": [
+      null,
+      "初始位置",
+      " "
+    ],
+    "tid_": [
+      4294967294,
+      "时间ID",
+      " "
+    ],
+    "tstop": [
+      1.0,
+      "停止时间: 绝对的",
+      "s"
+    ]
+  },
+  "stock_slots": {
+    "Converter": [
+      [
+        "u1r_in,u1i_in"
+      ],
+      []
+    ],
+    "Current measurement": [
+      [],
+      [
+        "ir,ii,i"
+      ]
+    ],
+    "Grid-forming control": [
+      [
+        "ur;ui,p_meas,q_meas"
+      ],
+      [
+        "u1r_in,u1i_in,speed,f_hz,trip"
+      ]
+    ],
+    "Output voltage calculation": [
+      [
+        "u_mag,cos_utheta,sin_utheta,u_vi_r,u_vi_i,ur_terminal;ui_terminal,u_terminal,Fnom"
+      ],
+      [
+        "ur,ui,FlagLimit"
+      ]
+    ],
+    "Power calculation": [
+      [
+        "ur;ui,ir,ii"
+      ],
+      [
+        "p,q"
+      ]
+    ],
+    "Virtual impedance": [
+      [
+        "ir,ii,i"
+      ],
+      [
+        "u_vi_r,u_vi_i"
+      ]
+    ],
+    "Voltage control": [
+      [
+        "u_ref,u,p,q"
+      ],
+      [
+        "u_set"
+      ]
+    ],
+    "Voltage measurement": [
+      [],
+      [
+        "u,Fnom,fref,ur;ui"
+      ]
+    ]
+  },
+  "stock_assignments": {
+    "Converter": "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_ESS2.ElmGenstat",
+    "Current measurement": "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_frame_ESS2.ElmComp\\Droop Control.ElmDsl",
+    "Grid-forming control": null,
+    "Output voltage calculation": null,
+    "Power calculation": "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_frame_ESS2.ElmComp\\Power Calculation.ElmDsl",
+    "Virtual impedance": null,
+    "Voltage control": "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_frame_ESS2.ElmComp\\Voltage Measurement.StaVmea",
+    "Voltage measurement": "\\PFStudyUser.IntUser\\S7_D7_0p3_J1_N2.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S7_D7_0p3_J1_N2.ElmNet\\GFM_frame_ESS2.ElmComp\\Current Measurement.StaImea"
+  },
+  "network": [
+    [
+      "C_PV1",
+      "Type_C_PV1",
+      {
+        "cline": [
+          0.23149999976158142,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.23149999976158142,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.06920000165700912,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.2768000066280365,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          0.5550000071525574,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.121799997985363,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.3653999865055084,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "C_PV2",
+      "Type_C_PV2",
+      {
+        "cline": [
+          0.23149999976158142,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.23149999976158142,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.06920000165700912,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.2768000066280365,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          0.5550000071525574,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.121799997985363,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.3653999865055084,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "C_ESS1",
+      "Type_C_ESS1",
+      {
+        "cline": [
+          0.23149999976158142,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.23149999976158142,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.06920000165700912,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.2768000066280365,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          0.5550000071525574,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.121799997985363,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.3653999865055084,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "C_ESS2",
+      "Type_C_ESS2",
+      {
+        "cline": [
+          0.23149999976158142,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.23149999976158142,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.06920000165700912,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.2768000066280365,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          0.5550000071525574,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.121799997985363,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.3653999865055084,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "LF1",
+      "Type_LF1",
+      {
+        "cline": [
+          0.30000001192092896,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.30000001192092896,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.07999999821186066,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.3199999928474426,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          1.2000000476837158,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.14000000059604645,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.41999998688697815,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "FX1",
+      "Type_FX1",
+      {
+        "cline": [
+          0.30000001192092896,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.30000001192092896,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.0833333358168602,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.3333333432674408,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          0.800000011920929,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.125,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.375,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "LF2",
+      "Type_LF2",
+      {
+        "cline": [
+          0.30000001192092896,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.30000001192092896,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.07999999821186066,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.3199999928474426,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          1.2000000476837158,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.14000000059604645,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.41999998688697815,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ],
+    [
+      "FX2",
+      "Type_FX2",
+      {
+        "cline": [
+          0.30000001192092896,
+          "单位长度正负序参数: 电容 C'",
+          "uF/km"
+        ],
+        "cline0": [
+          0.30000001192092896,
+          "单位长度零序参数: 电容 C0'",
+          "uF/km"
+        ],
+        "rectancond": [
+          0,
+          "矩形导体",
+          " "
+        ],
+        "rlin1": [
+          0.0,
+          "回路电阻(sev)",
+          "Ohm/km"
+        ],
+        "rline": [
+          0.0833333358168602,
+          "单位长度正负序参数: AC-电阻 R'(20°C)",
+          "Ohm/km"
+        ],
+        "rline0": [
+          0.3333333432674408,
+          "单位长度零序参数: AC-电阻 R0'",
+          "Ohm/km"
+        ],
+        "rline_tmax": [
+          0.0,
+          "单位长度正负序参数: AC-电阻 R' 最大运行温度",
+          "Ohm/km"
+        ],
+        "rnline": [
+          0.0,
+          "单位长度参数, 中性点: AC-电阻 Rn'",
+          "Ohm/km"
+        ],
+        "root_id": [
+          null,
+          "初始位置",
+          " "
+        ],
+        "rpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: AC-电阻 Rpn'",
+          "Ohm/km"
+        ],
+        "rtemp": [
+          20.0,
+          "最大末端温度",
+          "degC"
+        ],
+        "sline": [
+          0.800000011920929,
+          "额定电流",
+          "kA"
+        ],
+        "uline": [
+          10.5,
+          "Rated Voltage",
+          "kV"
+        ],
+        "xlin1": [
+          0.0,
+          "回路电抗(sev)",
+          "Ohm/km"
+        ],
+        "xline": [
+          0.125,
+          "单位长度正负序参数: 电抗 X'",
+          "Ohm/km"
+        ],
+        "xline0": [
+          0.375,
+          "单位长度零序参数: 电抗 X0'",
+          "Ohm/km"
+        ],
+        "xnline": [
+          0.0,
+          "单位长度参数, 中性点: 电抗Xn'",
+          "Ohm/km"
+        ],
+        "xpnline": [
+          0.0,
+          "单位长度参数, 相对中性点耦合: 电抗 Xpn'",
+          "Ohm/km"
+        ]
+      }
+    ]
+  ]
+}

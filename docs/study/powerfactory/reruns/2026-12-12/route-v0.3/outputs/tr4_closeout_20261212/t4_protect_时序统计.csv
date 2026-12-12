@@ -1,0 +1,6 @@
+﻿情景,条数,有时限预算,静态路径获支持,有条件静态裕度
+normal,2376,2112,530,100
+primary_refusal,2376,2112,0,0
+breaker_failure,1584,1320,0,0
+breaker_failure_new,792,792,0,0
+breaker_failure_load,792,792,0,0

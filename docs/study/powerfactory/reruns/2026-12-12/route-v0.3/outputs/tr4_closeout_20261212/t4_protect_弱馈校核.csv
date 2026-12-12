@@ -1,0 +1,3 @@
+﻿来源,判据,点数,复核下限,最小值
+weak_feed_K4_external.csv,biased_external_security,216,1.2,1.8569652473085865
+weak_feed_K4_phasors.csv,biased_internal_sensitivity,162,1.5,2.4901099109905744

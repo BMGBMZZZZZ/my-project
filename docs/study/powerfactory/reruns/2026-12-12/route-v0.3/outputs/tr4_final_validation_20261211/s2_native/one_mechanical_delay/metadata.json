@@ -1,0 +1,5482 @@
+{
+  "measurement": {
+    "Gfll": [
+      "46.0",
+      " ",
+      "FLL比例增益"
+    ],
+    "Inom": [
+      "1.0",
+      "kA",
+      "当前值"
+    ],
+    "Ksogi": [
+      "1.414214",
+      " ",
+      "FLL SOGI比例增益"
+    ],
+    "cDisplayName": [
+      "Current Measurement",
+      " ",
+      "显示名字"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "0",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "clockPeriod": [
+      "0.019999999552965164",
+      "s",
+      "更新输出: 计算（更新）输出周期"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_frame_ESS2.ElmComp</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "iAstabint": [
+      "1",
+      " ",
+      "A稳定积分算法"
+    ],
+    "iFreq": [
+      "0",
+      " ",
+      "频率计算:使用标称频率:相位角导数:锁相环:快速傅里叶变换"
+    ],
+    "iOutput": [
+      "0",
+      " ",
+      "输出"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "iValues": [
+      "0",
+      " ",
+      "输出值:瞬时:真RMS振幅:RMS相量（DFT），对称补偿。和频率"
+    ],
+    "i_interOutput": [
+      "0",
+      " ",
+      "更新输出: 插值输出"
+    ],
+    "i_mode": [
+      "1",
+      " ",
+      "输出基数"
+    ],
+    "it2p": [
+      "0",
+      " ",
+      "测量相位:a:b:c:n"
+    ],
+    "loc_name": [
+      "Current Measurement",
+      " ",
+      "名称"
+    ],
+    "nominalFreq": [
+      "50.0",
+      "Hz",
+      "样本和频率: 额定频率"
+    ],
+    "nphase": [
+      "3",
+      " ",
+      "No. of phases:1:3"
+    ],
+    "oid_": [
+      "1469230",
+      " ",
+      "对象ID"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pcubic": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_port_ESS2.ElmTerm\\Cub_1.StaCubic</l3>",
+      "StaCubic",
+      "测量点"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "rateLim": [
+      "100.0",
+      "Hz/s",
+      "FLL频率限制器"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "samplesForUpdate": [
+      "20",
+      "samples",
+      "更新输出: 每天计算（更新）输出"
+    ],
+    "samplesPerPeriod": [
+      "20",
+      " ",
+      "样本和频率: 每个周期的样本数"
+    ],
+    "samplesPerWindow": [
+      "100",
+      " ",
+      "样本和频率: FFT窗口的采样数"
+    ],
+    "samplingFreq": [
+      "1000.0",
+      "Hz",
+      "样本和频率: 采样频率"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "windowLength": [
+      "0.10000000149011612",
+      "s",
+      "样本和频率: 用于计算的FFT窗口长度"
+    ]
+  },
+  "measurement_slot": {
+    "cDisplayName": [
+      "Current measurement",
+      " ",
+      "显示名字"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "0",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "None",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "element": [
+      "None",
+      " ",
+      "元件"
+    ],
+    "filtmod": [
+      "StaImea",
+      " ",
+      "过滤器为: 类别名称"
+    ],
+    "filtnam": [
+      "*",
+      " ",
+      "过滤器为: 模型名称"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "isAutom": [
+      "1",
+      " ",
+      "分类: 将自动创建模型"
+    ],
+    "isLinear": [
+      "1",
+      " ",
+      "分类: 线性"
+    ],
+    "isLocal": [
+      "1",
+      " ",
+      "分类: 局部, 模型必须存储在内部"
+    ],
+    "isMain": [
+      "0",
+      " ",
+      "分类: 主槽"
+    ],
+    "loc_name": [
+      "Current measurement",
+      " ",
+      "名称"
+    ],
+    "oid_": [
+      "1469247",
+      " ",
+      "对象ID"
+    ],
+    "order": [
+      "7.0",
+      " ",
+      "序列"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pDsl": [
+      "None",
+      "BlkDef",
+      "类型"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "sInput": [
+      "[]",
+      " ",
+      "变量: Input Signals"
+    ],
+    "sLowLimInp": [
+      "[]",
+      " ",
+      "Lower Limitation: 受限输入信号"
+    ],
+    "sOutput": [
+      "['ir,ii,i']",
+      " ",
+      "变量: Output Signals"
+    ],
+    "sUpLimInp": [
+      "[]",
+      " ",
+      "Upper Limitation: 受限输入信号"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "typ_id": [
+      "None",
+      "Elm*",
+      "网元"
+    ]
+  },
+  "logic_slot": {
+    "cDisplayName": [
+      "Grid-forming control",
+      " ",
+      "显示名字"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "0",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "None",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "element": [
+      "None",
+      " ",
+      "元件"
+    ],
+    "filtmod": [
+      "ElmGfc*",
+      " ",
+      "过滤器为: 类别名称"
+    ],
+    "filtnam": [
+      "*",
+      " ",
+      "过滤器为: 模型名称"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "isAutom": [
+      "0",
+      " ",
+      "分类: 将自动创建模型"
+    ],
+    "isLinear": [
+      "1",
+      " ",
+      "分类: 线性"
+    ],
+    "isLocal": [
+      "1",
+      " ",
+      "分类: 局部, 模型必须存储在内部"
+    ],
+    "isMain": [
+      "0",
+      " ",
+      "分类: 主槽"
+    ],
+    "loc_name": [
+      "Grid-forming control",
+      " ",
+      "名称"
+    ],
+    "oid_": [
+      "1469241",
+      " ",
+      "对象ID"
+    ],
+    "order": [
+      "1.0",
+      " ",
+      "序列"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pDsl": [
+      "None",
+      "BlkDef",
+      "类型"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "sInput": [
+      "['ur;ui,p_meas,q_meas,u2r,u2i']",
+      " ",
+      "变量: Input Signals"
+    ],
+    "sLowLimInp": [
+      "[]",
+      " ",
+      "Lower Limitation: 受限输入信号"
+    ],
+    "sOutput": [
+      "['u1r_in,u1i_in,speed,f_hz,trip,u2r_in,u2i_in']",
+      " ",
+      "变量: Output Signals"
+    ],
+    "sUpLimInp": [
+      "[]",
+      " ",
+      "Upper Limitation: 受限输入信号"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "typ_id": [
+      "None",
+      "Elm*",
+      "网元"
+    ]
+  },
+  "comp": {
+    "appr_modby": [
+      "",
+      " ",
+      "认证信息: 通过以下方式修改"
+    ],
+    "appr_modif": [
+      "1705335691",
+      " ",
+      "认证信息: 修改"
+    ],
+    "appr_status": [
+      "0",
+      " ",
+      "认证信息: 状态"
+    ],
+    "cDisplayName": [
+      "GFM_frame_ESS2",
+      " ",
+      "显示名字"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "0",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "contents": [
+      "[]",
+      " ",
+      "内容"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "desc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "loc_name": [
+      "GFM_frame_ESS2",
+      " ",
+      "名称"
+    ],
+    "oid_": [
+      "1469224",
+      " ",
+      "对象ID"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pblk": [
+      "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Converter.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Grid-forming control.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Virtual impedance.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Voltage control.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Power calculation.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Output voltage calculation.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Voltage measurement.BlkSlot</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef\\Current measurement.BlkSlot</l1>>]",
+      "BlkSlot",
+      "插槽"
+    ],
+    "pelm": [
+      "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_ESS2.ElmGenstat</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_frame_ESS2.ElmComp\\Droop Control.ElmDsl</l1>>, None, None, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_frame_ESS2.ElmComp\\Power Calculation.ElmDsl</l1>>, None, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_frame_ESS2.ElmComp\\Voltage Measurement.StaVmea</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_frame_ESS2.ElmComp\\Current Measurement.StaImea</l1>>]",
+      "Elm*,Sta*,IntRef,IntVecobj",
+      "网元"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "typ_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\GFM_model_ESS2.BlkDef</l3>",
+      "BlkDef,BlkFrame",
+      "框架, 结构, 外壳"
+    ]
+  },
+  "frame": {
+    "algloop": [
+      "1",
+      " ",
+      "初始化: 允许在初始化时使用迭代解算器"
+    ],
+    "autoCompCheckSum": [
+      "[]",
+      " ",
+      "自动编译校验和"
+    ],
+    "cCheckSum": [
+      "['0000-0000-0000-0000']",
+      " ",
+      "DSL信息: 校验:"
+    ],
+    "cInput": [
+      "[]",
+      " ",
+      "变量: 输入信号"
+    ],
+    "cIntern": [
+      "['FlagLimit,Fnom,cos_utheta,fref,i,ii,ir,p_mea,q_mea,sin_utheta,u,u1i_in,u1r_in,u_mag,u_set,u_vi_i,u_vi_r,ur;ui']",
+      " ",
+      "变量: 内部变量"
+    ],
+    "cOutput": [
+      "[]",
+      " ",
+      "变量: 输出信号"
+    ],
+    "cParams": [
+      "[]",
+      " ",
+      "变量: 参数"
+    ],
+    "cStates": [
+      "[]",
+      " ",
+      "变量: 状态变量"
+    ],
+    "cUsage": [
+      "1",
+      " ",
+      "用法"
+    ],
+    "cconfigScript": [
+      "None",
+      "ComDpl",
+      "初始化: 配置脚本"
+    ],
+    "cdisName": [
+      "['GFM_model_ESS2']",
+      " ",
+      "显示名称"
+    ],
+    "cdlllevel": [
+      "6",
+      " ",
+      "分类: DLL 等级:"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "configScript": [
+      "None",
+      "ComDpl",
+      "配置脚本"
+    ],
+    "contents": [
+      "[]",
+      " ",
+      "内容"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "desc": [
+      "['Frame for grid-forming control of a converter', '', ' - Implementation by DIgSILENT GmbH', ' - Last modification: August 2022', '']",
+      " ",
+      "描述"
+    ],
+    "disName": [
+      "",
+      " ",
+      "模型类型: 显示名称"
+    ],
+    "display3rdParty": [
+      "['无（无许可）']",
+      " ",
+      "第三方许可（仅在加密后适用）: 第三方模块"
+    ],
+    "displayCopyright": [
+      "['(c) DIgSILENT GmbH']",
+      " ",
+      "版权"
+    ],
+    "displayModule": [
+      "['无（无许可）']",
+      " ",
+      "编译选项: 模块"
+    ],
+    "elm_name": [
+      "['GFM_model_ESS2']",
+      " ",
+      "模型名称"
+    ],
+    "fDllName": [
+      "",
+      " ",
+      "模型类型: DLL-文件"
+    ],
+    "fMatlab": [
+      "",
+      " ",
+      "模型类型: M-文件"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "i_autoinc": [
+      "0",
+      " ",
+      "初始化: 初始条件自动计算"
+    ],
+    "i_partinc": [
+      "0",
+      " ",
+      "初始化: 死锁情况下进行部分初始化"
+    ],
+    "iecTa": [
+      "-1.0",
+      "s",
+      "IEC61400-27接口: 采样时间"
+    ],
+    "intVersion": [
+      "",
+      " ",
+      "版本"
+    ],
+    "interpo": [
+      "0",
+      " ",
+      "内部变量的内插"
+    ],
+    "iopt_modtyp": [
+      "0",
+      " ",
+      "模型类型"
+    ],
+    "isCompiled": [
+      "0",
+      " ",
+      "编译模型"
+    ],
+    "isLinear": [
+      "1",
+      " ",
+      "分类: 线性"
+    ],
+    "isMacro": [
+      "0",
+      " ",
+      "模型类型: 宏"
+    ],
+    "isMatlab": [
+      "0",
+      " ",
+      "MATLAB"
+    ],
+    "level": [
+      "6",
+      " ",
+      "分类: DSL级别:&0&0:&1&1:&2&2:&3&3:&4&4:&5&5:&6&6:&7&7"
+    ],
+    "loc_name": [
+      "GFM_model_ESS2",
+      " ",
+      "名称"
+    ],
+    "maxerror": [
+      "0.001",
+      " ",
+      "迭代解算器选项: 最大误差"
+    ],
+    "maxiteration": [
+      "10",
+      " ",
+      "迭代解算器选项: 最大迭代次数"
+    ],
+    "oid_": [
+      "1469239",
+      " ",
+      "对象ID"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "sAddEquat": [
+      "[]",
+      " ",
+      "附加方程"
+    ],
+    "sAddInter": [
+      "[]",
+      " ",
+      "附加内部变量"
+    ],
+    "sAddParam": [
+      "[]",
+      " ",
+      "附加参数"
+    ],
+    "sAuthor": [
+      "[]",
+      " ",
+      "编译选项: 作者"
+    ],
+    "sCompany": [
+      "[]",
+      " ",
+      "编译选项: 公司"
+    ],
+    "sCopyright": [
+      "[]",
+      " ",
+      "编译选项: 版权"
+    ],
+    "sInput": [
+      "[]",
+      " ",
+      "变量: 输入信号"
+    ],
+    "sInterf": [
+      "[]",
+      " ",
+      "扩展的附加方程"
+    ],
+    "sIntern": [
+      "['FlagLimit,Fnom,cos_utheta,fref,i,ii,ir,p_mea,q_mea,sin_utheta,u,u1i_in,u1r_in,u_mag,u_set,u_vi_i,u_vi_r,ur;ui']",
+      " ",
+      "变量: 内部变量"
+    ],
+    "sLowLimInp": [
+      "[]",
+      " ",
+      "限值参数/输入信号 下限: 受限输入信号"
+    ],
+    "sLowLimPar": [
+      "[]",
+      " ",
+      "限值参数/输入信号 下限: 受限参数"
+    ],
+    "sOutput": [
+      "[]",
+      " ",
+      "变量: 输出信号"
+    ],
+    "sPSSEParam": [
+      "[]",
+      " ",
+      "参数映像"
+    ],
+    "sParams": [
+      "[]",
+      " ",
+      "变量: 参数"
+    ],
+    "sStates": [
+      "[]",
+      " ",
+      "变量: 状态变量"
+    ],
+    "sTitle": [
+      "Frame for grid-forming control of a converter",
+      " ",
+      "标题"
+    ],
+    "sUpLimInp": [
+      "[]",
+      " ",
+      "限值参数/输入信号 上限: 输入信号"
+    ],
+    "sUpLimPar": [
+      "[]",
+      " ",
+      "限值参数/输入信号 上限: 参数"
+    ],
+    "sVersion": [
+      "[]",
+      " ",
+      "编译选项: 版本"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "typemetadata_changeLog": [
+      "[]",
+      " ",
+      "登录变更"
+    ],
+    "typemetadata_key": [
+      "[]",
+      " ",
+      "键入秘钥"
+    ],
+    "typemetadata_version": [
+      "[]",
+      " ",
+      "版本"
+    ],
+    "usage": [
+      "0",
+      " ",
+      "用法"
+    ]
+  },
+  "breaker": {
+    "GPSlat": [
+      "0.0",
+      "deg",
+      "地理位置: 维度/北纬"
+    ],
+    "GPSlon": [
+      "0.0",
+      "deg",
+      "地理位置: 经度/东经"
+    ],
+    "Inom": [
+      "0.0",
+      "kA",
+      "标称电流"
+    ],
+    "InomPre": [
+      "0.0",
+      "kA",
+      "故障前额定电流"
+    ],
+    "Tb": [
+      "0.0",
+      "s",
+      "开断时间"
+    ],
+    "Tclear": [
+      "0.1599999986588955",
+      "s",
+      "故障清除时间"
+    ],
+    "Tprot": [
+      "0.1",
+      "s",
+      "保护跳闸时间"
+    ],
+    "Tswitch": [
+      "30.0",
+      "min",
+      "故障分离/供电恢复: 投切开关时间"
+    ],
+    "aUsage": [
+      "cbk",
+      " ",
+      "开关类别"
+    ],
+    "appr_modby": [
+      "",
+      " ",
+      "认证信息: 通过以下方式修改"
+    ],
+    "appr_modif": [
+      "1796995764",
+      " ",
+      "认证信息: 修改"
+    ],
+    "appr_status": [
+      "0",
+      " ",
+      "认证信息: 状态"
+    ],
+    "bus1": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S1.ElmTerm\\BC35.StaCubic</l3>",
+      "StaCubic",
+      "节点i"
+    ],
+    "bus2": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2.ElmTerm\\BC35.StaCubic</l3>",
+      "StaCubic",
+      "节点j"
+    ],
+    "cDisplayName": [
+      "BC35",
+      " ",
+      "显示名字"
+    ],
+    "cTswitch": [
+      "0.0",
+      "min",
+      "故障分离/供电恢复: 打开遥控开关时间"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "1",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "ciScenarioType": [
+      "4",
+      " ",
+      "运行方式类型"
+    ],
+    "cimRdfId": [
+      "[]",
+      " ",
+      "RDF ID"
+    ],
+    "commissionDate": [
+      "1970-01-01T00:00:00Z",
+      " ",
+      "投产日期"
+    ],
+    "constr": [
+      "0",
+      " ",
+      "建设的年份"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBay": [
+      "None",
+      " ",
+      "间隔"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "ctrl_type": [
+      "1",
+      " ",
+      "故障分离/供电恢复: 分段:遥控 (第1段):短路指标(第2段):手控(第3段)"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "deltaFlow": [
+      "0.0",
+      "kW",
+      "有功功率最大变化"
+    ],
+    "deltaFlowrel": [
+      "0.0",
+      "%",
+      "有功功率最大变化"
+    ],
+    "dep_protOver": [
+      "0.0",
+      "%",
+      "保护失效数据: 不必要的后备保护误操作"
+    ],
+    "desc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "doc_id": [
+      "None",
+      " ",
+      "附加数据"
+    ],
+    "dpl1": [
+      "0.0",
+      " ",
+      "dpl1"
+    ],
+    "dpl2": [
+      "0.0",
+      " ",
+      "dpl2"
+    ],
+    "dpl3": [
+      "0.0",
+      " ",
+      "dpl3"
+    ],
+    "dpl4": [
+      "0.0",
+      " ",
+      "dpl4"
+    ],
+    "dpl5": [
+      "0.0",
+      " ",
+      "dpl5"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995765",
+      " ",
+      "对象被修改"
+    ],
+    "iAreaBus": [
+      "0",
+      " ",
+      "地区"
+    ],
+    "iComDate": [
+      "0",
+      " ",
+      "投产日期"
+    ],
+    "iExclRA": [
+      "0",
+      " ",
+      "从运行安排排除"
+    ],
+    "iNeutInter": [
+      "0",
+      " ",
+      "开关中断零线"
+    ],
+    "iNoOpt": [
+      "0",
+      " ",
+      "从优化中排除"
+    ],
+    "iNormOpenSwt": [
+      "0",
+      " ",
+      "常开开关"
+    ],
+    "iResDir": [
+      "0",
+      " ",
+      "故障分离/供电恢复: 供电恢复"
+    ],
+    "iRestore": [
+      "0",
+      " ",
+      "用作恢复供电开关"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "iSep": [
+      "1",
+      " ",
+      "故障分离/供电恢复: 使用选择"
+    ],
+    "iZoneBus": [
+      "0",
+      " ",
+      "区域"
+    ],
+    "idetail": [
+      "1",
+      " ",
+      "计算细节"
+    ],
+    "isclosed": [
+      "1",
+      " ",
+      "实际(当前)状态:开断:闭合"
+    ],
+    "limitRevFlow": [
+      "0",
+      " ",
+      "限制倒流"
+    ],
+    "loc_name": [
+      "BC35",
+      " ",
+      "名称"
+    ],
+    "logEnvCurve": [
+      "0",
+      " ",
+      "记录TRV包络线:否:仅适用于第一个打开事件:适用于所有打开事件"
+    ],
+    "nneutral": [
+      "0",
+      " ",
+      "中性点数量:0:1"
+    ],
+    "nphase": [
+      "3",
+      " ",
+      "相数:1:2:3"
+    ],
+    "oid_": [
+      "1468204",
+      " ",
+      "对象ID"
+    ],
+    "on_off": [
+      "1",
+      " ",
+      "闭合"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pCBrating": [
+      "None",
+      "IntCbrating",
+      "额定值"
+    ],
+    "pOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "pOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "pRating": [
+      "None",
+      "IntThrating",
+      "耐热等级"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "prot_fail": [
+      "0.0",
+      "%",
+      "保护失效数据: 断路器分断失败."
+    ],
+    "reclAttempts": [
+      "3",
+      " ",
+      "故障清除: 最大重合尝试次数"
+    ],
+    "rel_hasProt": [
+      "0",
+      " ",
+      "故障清除: 考虑为带保护装置的开关"
+    ],
+    "rel_hasRecl": [
+      "0",
+      " ",
+      "故障清除: 考虑自动重合闸作为开关"
+    ],
+    "revFlowChk": [
+      "0",
+      " ",
+      "与反向潮流分析相关"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "sernum": [
+      "",
+      " ",
+      "序号"
+    ],
+    "shownValues": [
+      "0",
+      " ",
+      "值的表示"
+    ],
+    "spon_prot_f": [
+      "0.0",
+      "1/a",
+      "保护失效数据: 虚假保护操作频率"
+    ],
+    "spon_prot_t": [
+      "0.0",
+      "min",
+      "独立的不必要打开: 到闭合的时间"
+    ],
+    "t_del_a": [
+      "0.0",
+      "ms",
+      "分散: a相"
+    ],
+    "t_del_b": [
+      "0.0",
+      "ms",
+      "分散: b相"
+    ],
+    "t_del_c": [
+      "0.0",
+      "ms",
+      "分散: c相"
+    ],
+    "t_del_n": [
+      "0.0",
+      "ms",
+      "分散: 中性"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "typ_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CB_35000V.TypSwitch</l3>",
+      "TypSwitch",
+      "类型"
+    ]
+  },
+  "local_event": {
+    "Ilim": [
+      "0.0",
+      "A",
+      "电流阈值（绝对值）"
+    ],
+    "Ulim": [
+      "0.0",
+      "kV",
+      "电压阈值(abs)"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "ctrl_type": [
+      "0",
+      " ",
+      "逐级采用:未知:维护:保护:变电站自动化:遥控(第1段):短路指标(第2段):手控(第3段)"
+    ],
+    "d_2ndph": [
+      "0.0",
+      "ms",
+      "方案: 第二相触发器"
+    ],
+    "d_3rdph": [
+      "0.0",
+      "ms",
+      "方案: 第三相触发器"
+    ],
+    "d_nph": [
+      "0.0",
+      "ms",
+      "方案: 中性延迟"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dhrtime": [
+      "0.0",
+      "h",
+      "执行时间处理时间: 相对的"
+    ],
+    "dmtime": [
+      "0",
+      "min",
+      "执行时间处理时间: 相对的"
+    ],
+    "dtime": [
+      "0.0",
+      "s",
+      "执行时间处理时间: 相对的"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_event_probe.ElmDsl</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "hrtact": [
+      "0.0",
+      "h",
+      "执行时间处理时间: 现在"
+    ],
+    "hrtime": [
+      "0",
+      "h",
+      "执行时间处理时间: 绝对"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "i_a": [
+      "1",
+      " ",
+      "A相"
+    ],
+    "i_allph": [
+      "1",
+      " ",
+      "所有相位"
+    ],
+    "i_b": [
+      "1",
+      " ",
+      "b相"
+    ],
+    "i_c": [
+      "1",
+      " ",
+      "C相"
+    ],
+    "i_halfw": [
+      "0",
+      " ",
+      "考虑半波:正和负:仅正:仅负"
+    ],
+    "i_inst": [
+      "0",
+      " ",
+      "在…时触发器闭合"
+    ],
+    "i_larlow": [
+      "0",
+      " ",
+      "大于或小于阈值:较大:较低"
+    ],
+    "i_n": [
+      "1",
+      " ",
+      "中性"
+    ],
+    "i_open": [
+      "0",
+      " ",
+      "触发器打开于"
+    ],
+    "i_phase": [
+      "0",
+      " ",
+      "方案: 触发相"
+    ],
+    "i_scheme": [
+      "1",
+      " ",
+      "方案"
+    ],
+    "i_switch": [
+      "0",
+      " ",
+      "动作"
+    ],
+    "loc_name": [
+      "ProbeLocalEvent",
+      " ",
+      "名称"
+    ],
+    "mtact": [
+      "0",
+      "min",
+      "执行时间处理时间: 现在"
+    ],
+    "mtime": [
+      "0",
+      "min",
+      "执行时间处理时间: 绝对"
+    ],
+    "oid_": [
+      "1469446",
+      " ",
+      "对象ID"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "p_from": [
+      "None",
+      "Elm*",
+      "事件定义:"
+    ],
+    "p_switch": [
+      "None",
+      "StaSwitch*",
+      "断路器"
+    ],
+    "p_target": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\BC35.ElmCoup</l3>",
+      "StaSwitch,StaCubic,RelFuse,Elm*",
+      "断路器或元件"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "tDateTime": [
+      "-1",
+      " ",
+      "执行时间"
+    ],
+    "tact": [
+      "0.0",
+      "s",
+      "执行时间处理时间: 现在"
+    ],
+    "target": [
+      "",
+      " ",
+      "在插槽中的断路器或元件"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "time": [
+      "0.0",
+      "s",
+      "执行时间处理时间: 绝对"
+    ],
+    "tottime": [
+      "0.0",
+      " ",
+      "时间"
+    ],
+    "v_lim": [
+      "0.0",
+      "p.u.",
+      "幅度阈值"
+    ]
+  },
+  "sim": {
+    "addoptions": [
+      "",
+      " ",
+      "附加参数"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "cominc": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase\\初始条件计算.ComInc</l3>",
+      " ",
+      "初始条件"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "dtstop": [
+      "0.0",
+      "s",
+      "停止时间: 相对的"
+    ],
+    "dynw": [
+      "0",
+      " ",
+      "内部动态模型警告"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995791",
+      " ",
+      "对象被修改"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "iTrialMsg": [
+      "0",
+      " ",
+      "试探步期间显示消息(检查文本)"
+    ],
+    "iopt_action": [
+      "1",
+      " ",
+      "处理动作"
+    ],
+    "iopt_auto": [
+      "0",
+      " ",
+      "在输出窗口显示: 显示步长自动适应事件"
+    ],
+    "iopt_dbev": [
+      "0",
+      " ",
+      "在输出窗口显示: 显示内部DSL事件"
+    ],
+    "iopt_dslw": [
+      "0",
+      " ",
+      "内部动态模型警告"
+    ],
+    "iopt_show": [
+      "0",
+      " ",
+      "在输出窗口显示: 显示结果变量"
+    ],
+    "loc_name": [
+      "运行仿真",
+      " ",
+      "名称"
+    ],
+    "oid_": [
+      "1469447",
+      " ",
+      "对象ID"
+    ],
+    "order": [
+      "-1000000.0",
+      " ",
+      "命令"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "tstop": [
+      "0.0",
+      "s",
+      "停止时间: 绝对的"
+    ]
+  },
+  "trafo": {
+    "CCEarFr": [
+      "0.0",
+      "1/a",
+      "失败 两相接地故障: 单一接地故障的频率"
+    ],
+    "CCEarProb": [
+      "0.0",
+      "%",
+      "失败 两相接地故障: 第二次接地故障的条件概率"
+    ],
+    "CCEarRepMu": [
+      "0.0",
+      "h",
+      "失败 两相接地故障: 修复时间"
+    ],
+    "Cc0_hl": [
+      "0.0",
+      "uF",
+      "考虑电容: 电容 高压-低压, 0-序"
+    ],
+    "Cc1_hl": [
+      "0.0",
+      "uF",
+      "考虑电容: 电容 高压-低压, 正序"
+    ],
+    "Cg_h": [
+      "0.0",
+      "uF",
+      "考虑电容: 电容 高压对地"
+    ],
+    "Cg_l": [
+      "0.0",
+      "uF",
+      "考虑电容: 电容 低压对地"
+    ],
+    "FOD": [
+      "0.0",
+      "h",
+      "失败 变压器故障: 强迫停电时间"
+    ],
+    "FOE": [
+      "0.0",
+      "h/a",
+      "失败 变压器故障: 强迫停电期望"
+    ],
+    "FOR1": [
+      "0.0",
+      "1/a",
+      "失败 变压器故障: 强迫停电率"
+    ],
+    "GPSlat": [
+      "0.0",
+      "deg",
+      "地理位置: 维度/北纬"
+    ],
+    "GPSlon": [
+      "0.0",
+      "deg",
+      "地理位置: 经度/东经"
+    ],
+    "Ib_lv": [
+      "0.0",
+      "kA",
+      "低压侧值: 最高工作电流"
+    ],
+    "InomPre_h": [
+      "0.41239306330680847",
+      "kA",
+      "高压侧，故障前的标称电流"
+    ],
+    "InomPre_l": [
+      "1.3746434450149536",
+      "kA",
+      "低压侧故障前的标称电流"
+    ],
+    "Inom_h": [
+      "0.41239306330680847",
+      "kA",
+      "高压侧, 额定电流"
+    ],
+    "Inom_h_a": [
+      "0.41239306330680847",
+      "kA",
+      "高压侧额定电流(act.)"
+    ],
+    "Inom_l": [
+      "1.3746434450149536",
+      "kA",
+      "低压侧, 额定电流"
+    ],
+    "Inom_l_a": [
+      "1.3746434450149536",
+      "kA",
+      "低压侧额定电流"
+    ],
+    "Irze": [
+      "[0.0, 0.0]",
+      "kA",
+      "Rated Current of Grounding"
+    ],
+    "Kpart": [
+      "1.0",
+      " ",
+      "参与因子"
+    ],
+    "Kpart2": [
+      "1.0",
+      " ",
+      "参与系数"
+    ],
+    "Kpctrl": [
+      "0.10000000149011612",
+      "tap/MW",
+      "控制器灵敏度 dtap/dP"
+    ],
+    "Kpctrl2": [
+      "0.10000000149011612",
+      "tap/MW",
+      "控制器灵敏度 dtap/dP"
+    ],
+    "Kqctrl": [
+      "0.10000000149011612",
+      "tap/Mvar",
+      "控制器灵敏度 dtap/dQ"
+    ],
+    "Kqctrl2": [
+      "0.10000000149011612",
+      "tap/Mvar",
+      "控制器灵敏度 dtap/dQ"
+    ],
+    "PsiresA": [
+      "0.0",
+      "p.u.",
+      "剩磁: A相"
+    ],
+    "PsiresB": [
+      "0.0",
+      "p.u.",
+      "剩磁: B相"
+    ],
+    "PsiresC": [
+      "0.0",
+      "p.u.",
+      "剩磁: C相"
+    ],
+    "Ptolerance": [
+      "10.0",
+      "MW",
+      "公差 (+/-)"
+    ],
+    "Ptolerance2": [
+      "10.0",
+      "MW",
+      "公差 (+/-)"
+    ],
+    "Snom": [
+      "25.0",
+      "MVA",
+      "额定功率"
+    ],
+    "Snom_a": [
+      "25.0",
+      "MVA",
+      "标称功率（作用）"
+    ],
+    "Tctrl": [
+      "0.5",
+      "s",
+      "控制器时间常数"
+    ],
+    "Tctrl2": [
+      "0.5",
+      "s",
+      "控制器时间常数"
+    ],
+    "Ub_lv": [
+      "0.0",
+      "kV",
+      "低压侧值: 最高工作电压"
+    ],
+    "Ubqmin_hv": [
+      "0.0",
+      "kV",
+      "高压侧值(只适用于厂用变压器): 运行电压最小值"
+    ],
+    "Vtolerance": [
+      "2.0",
+      "%",
+      "LDC/电流组合补偿: 公差(+/-)"
+    ],
+    "Vtolerance2": [
+      "2.0",
+      "%",
+      "LDC/电流组合补偿: 公差 (+/-)"
+    ],
+    "allowCntConstrFilt": [
+      "1",
+      " ",
+      "限制过滤: 允许根据关键制约因素的数量进行应急筛选"
+    ],
+    "allowMarginFilt": [
+      "1",
+      " ",
+      "限制过滤: 允许按限制边距筛选"
+    ],
+    "allowOutDistFacFilt": [
+      "1",
+      " ",
+      "限制过滤: 允许按停电分布系数筛选"
+    ],
+    "appr_modby": [
+      "",
+      " ",
+      "认证信息: 通过以下方式修改"
+    ],
+    "appr_modif": [
+      "1796995764",
+      " ",
+      "认证信息: 修改"
+    ],
+    "appr_status": [
+      "0",
+      " ",
+      "认证信息: 状态"
+    ],
+    "availFactor": [
+      "100.0",
+      "%",
+      "使用效率"
+    ],
+    "bSbasepu": [
+      "-0.0",
+      "p.u.",
+      "b (Sbase)"
+    ],
+    "bushv": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\T1H_CT_node.ElmTerm\\Output.StaCubic</l3>",
+      "StaCubic",
+      "高压侧"
+    ],
+    "bushvn": [
+      "None",
+      "StaCubic",
+      "Neutral Conductor: HV-中性"
+    ],
+    "buslv": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\T1L_CT_node.ElmTerm\\Output.StaCubic</l3>",
+      "StaCubic",
+      "低压侧"
+    ],
+    "buslvn": [
+      "None",
+      "StaCubic",
+      "LV-中性"
+    ],
+    "cAllowCntConstrFilt": [
+      "0",
+      " ",
+      "限制过滤: 允许根据关键制约因素的数量进行应急筛选"
+    ],
+    "cAllowMarginFilt": [
+      "0",
+      " ",
+      "限制过滤: 允许按限制边距筛选"
+    ],
+    "cAllowOutDistFacFilt": [
+      "0",
+      " ",
+      "限制过滤: 允许按停电分布系数进行筛选"
+    ],
+    "cCtrlTapCont": [
+      "1",
+      " ",
+      "单位任务提醒控件: 控制模式:离散型:连续型"
+    ],
+    "cCtrlTapContOpf": [
+      "1",
+      " ",
+      "最优潮流控制: 控制模式:离散型:连续型"
+    ],
+    "cCtrlUsage": [
+      "0",
+      " ",
+      "控制使用: 分接变换器 1:仅预防:仅补偿:预防和补偿"
+    ],
+    "cDisplayName": [
+      "T1",
+      " ",
+      "显示名字"
+    ],
+    "cIsSepCntConstrType": [
+      "0",
+      " ",
+      "突发事件的最大负载限制: 单独约束类型"
+    ],
+    "cIsSepCntMaxAllowedLoading": [
+      "0",
+      " ",
+      "突发事件的最大负载限制: 单独的最大允许载荷"
+    ],
+    "cOptOnlyPre": [
+      "1",
+      " ",
+      "最优潮流控制: 在DC OPF中优化:故障前和故障后位置:仅故障前位置"
+    ],
+    "cPsiresC": [
+      "-0.0",
+      "p.u.",
+      "剩磁: C相"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "c_plcc": [
+      "None",
+      " ",
+      "外部LCC控制器"
+    ],
+    "c_pstac": [
+      "None",
+      " ",
+      "External Station Controller"
+    ],
+    "c_ptapc": [
+      "None",
+      "ElmTapctrl",
+      "外部分接头控制器"
+    ],
+    "cgnd_h": [
+      "0",
+      " ",
+      "内部接地阻抗, HV侧: 中性点:连接:断开"
+    ],
+    "cgnd_l": [
+      "0",
+      " ",
+      "内部接地阻抗, LV侧: 中性点:连接:断开"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "1",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "cimRdfId": [
+      "[]",
+      " ",
+      "RDF ID"
+    ],
+    "cneutcon": [
+      "0",
+      " ",
+      "N-连接"
+    ],
+    "cntConstrType": [
+      "0",
+      " ",
+      "突发事件的最大负载限制: 应急约束类型:关闭:软约束"
+    ],
+    "cntMaxAllowedLoading": [
+      "100.0",
+      "%",
+      "突发事件的最大负载限制: 紧急情况下的最大允许载荷"
+    ],
+    "coldloadtab2": [
+      "[[]]",
+      "None",
+      "值"
+    ],
+    "commissionDate": [
+      "1970-01-01T00:00:00Z",
+      " ",
+      "投产日期"
+    ],
+    "constr": [
+      "0",
+      " ",
+      "建设的年份"
+    ],
+    "cosphib_lv": [
+      "0.8999999761581421",
+      " ",
+      "低压侧值: 功率因数"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpCtrlNode": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\C_ESS1_CT_node.ElmTerm</l3>",
+      " ",
+      "目标节点"
+    ],
+    "cpCtrlNode2": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\C_ESS1_CT_node.ElmTerm</l3>",
+      " ",
+      "目标节点"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "cpeter_h": [
+      "0",
+      " ",
+      "内部接地阻抗, HV侧: 消弧线圈"
+    ],
+    "cpeter_l": [
+      "0",
+      " ",
+      "内部接地阻抗, LV侧: 消弧线圈"
+    ],
+    "ctrlUsage": [
+      "0",
+      " ",
+      "控制使用: 分接变换器 1:仅预防:仅补偿:预防和补偿"
+    ],
+    "curativeCosts": [
+      "0.0",
+      "USD",
+      "控制使用: 每次补偿分接头偏差的成本"
+    ],
+    "curativeLim": [
+      "9999",
+      " ",
+      "控制使用: 最大分接偏差补偿"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "desc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "doc_id": [
+      "None",
+      " ",
+      "附加数据"
+    ],
+    "dpl1": [
+      "0.0",
+      " ",
+      "dpl1"
+    ],
+    "dpl2": [
+      "0.0",
+      " ",
+      "dpl2"
+    ],
+    "dpl3": [
+      "0.0",
+      " ",
+      "dpl3"
+    ],
+    "dpl4": [
+      "0.0",
+      " ",
+      "dpl4"
+    ],
+    "dpl5": [
+      "0.0",
+      " ",
+      "dpl5"
+    ],
+    "drawInr": [
+      "1",
+      " ",
+      "Time-overcurrent plot: 绘制冲击电流"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "fr_coldload": [
+      "0",
+      " ",
+      "Time-overcurrent plot: 冷负荷曲线"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995764",
+      " ",
+      "对象被修改"
+    ],
+    "iAreaBus": [
+      "0",
+      " ",
+      "地区"
+    ],
+    "iAstabint": [
+      "0",
+      " ",
+      "A稳定积分算法"
+    ],
+    "iComDate": [
+      "0",
+      " ",
+      "投产日期"
+    ],
+    "iIntTapCtrl": [
+      "0",
+      " ",
+      "分接头切换器 1, 测量表格: 使用集成分接头控制器"
+    ],
+    "iMeasLoc": [
+      "0",
+      " ",
+      "分接头切换器 1, 测量表格: 在…测得"
+    ],
+    "iOPFCload": [
+      "1",
+      " ",
+      "最大负荷限制"
+    ],
+    "iPpart": [
+      "0",
+      " ",
+      "有功参与"
+    ],
+    "iPpart2": [
+      "0",
+      " ",
+      "有功参与"
+    ],
+    "iResFlux": [
+      "0",
+      " ",
+      "剩磁"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "iTaps": [
+      "0",
+      " ",
+      "分接头切换器 1: 依照测量报告"
+    ],
+    "iZoneBus": [
+      "0",
+      " ",
+      "区域"
+    ],
+    "i_auto": [
+      "0",
+      " ",
+      "自耦变压器"
+    ],
+    "i_cont": [
+      "0",
+      " ",
+      "分接头:离散:连续"
+    ],
+    "i_cont2": [
+      "0",
+      " ",
+      "分接头切换器:离散:连续"
+    ],
+    "i_eahv": [
+      "0",
+      " ",
+      "高压侧, 相2内部接地"
+    ],
+    "i_ealv": [
+      "0",
+      " ",
+      "低压侧, 相2内部接地"
+    ],
+    "i_hvcon": [
+      "1",
+      " ",
+      "高压侧, 相2连接"
+    ],
+    "i_lvcon": [
+      "1",
+      " ",
+      "LV侧, 相2连接"
+    ],
+    "i_rem": [
+      "0",
+      " ",
+      "远方控制"
+    ],
+    "i_rem2": [
+      "0",
+      " ",
+      "远方控制"
+    ],
+    "i_tapini": [
+      "0",
+      " ",
+      "状态估计: 估算分接头1位置"
+    ],
+    "i_tapini2": [
+      "0",
+      " ",
+      "估算分接头2位置"
+    ],
+    "i_uopt": [
+      "0",
+      " ",
+      "最优潮流控制: 抽头转换器1:关:开:外部抽头控制器的一部分"
+    ],
+    "i_uopt2": [
+      "0",
+      " ",
+      "分接头2"
+    ],
+    "i_uoptCont": [
+      "1",
+      " ",
+      "最优潮流控制: 控制模式:离散的:连续的"
+    ],
+    "i_uoptCont2": [
+      "1",
+      " ",
+      "控制模式:离散:连续"
+    ],
+    "iansish": [
+      "0",
+      " ",
+      "Time-overcurrent plot: ANSI 曲线移动"
+    ],
+    "iblock": [
+      "0",
+      " ",
+      "单元变压器"
+    ],
+    "icomp": [
+      "0",
+      " ",
+      "LDC/电流组合补偿: 组合:视在电流:有功电流:无功电流:视在功率:有功功率:无功功率"
+    ],
+    "icomp2": [
+      "0",
+      " ",
+      "LDC/电流组合补偿: 合成:视在电流:有功电流:无功电流:视在功率:有功:无功"
+    ],
+    "ifc": [
+      "0",
+      " ",
+      "强制冷却启用"
+    ],
+    "ifrqft": [
+      "1",
+      " ",
+      "Time-overcurrent plot: 频率故障 ( >10(5)/使用期限, 种类II(III) )"
+    ],
+    "ignd_h": [
+      "0",
+      " ",
+      "中性点:接地:补偿:绝缘"
+    ],
+    "ignd_l": [
+      "0",
+      " ",
+      "中性点:接地:补偿:绝缘"
+    ],
+    "iintgnd": [
+      "0",
+      " ",
+      "中性点连接"
+    ],
+    "ilcph": [
+      "0",
+      " ",
+      "相:a:b:c:a-b:b-c:c-a:正序"
+    ],
+    "ilcph2": [
+      "0",
+      " ",
+      "相:a:b:c:a-b:b-c:c-a:正序"
+    ],
+    "ildc": [
+      "0",
+      " ",
+      "补偿:无:内部线路压降补偿(LDC):外部线路压降补偿(LDC):电流复合"
+    ],
+    "ildc2": [
+      "0",
+      " ",
+      "补偿:无:内部线路压降补偿 (LDC):外部线路压降补偿 (LDC):电流组合补偿"
+    ],
+    "ilt_op": [
+      "0",
+      " ",
+      "短路前的长期运行状态已知"
+    ],
+    "imldc": [
+      "V",
+      " ",
+      "控制模式:V:P:Q"
+    ],
+    "imldc2": [
+      "V",
+      " ",
+      "控制模式:V:P:Q"
+    ],
+    "ionlyPre": [
+      "0",
+      " ",
+      "最优潮流控制: 在DC OPF中优化:故障前和故障后位置:仅故障前位置"
+    ],
+    "iopt_hf": [
+      "0",
+      " ",
+      "考虑电容"
+    ],
+    "iperfect": [
+      "0",
+      " ",
+      "失败: 理想成分"
+    ],
+    "isAllowCurativeCtrl": [
+      "1",
+      " ",
+      "允许补偿控制变量"
+    ],
+    "isConstrLoading": [
+      "0",
+      " ",
+      "机组组合的最大装载量限制"
+    ],
+    "isConstrLoadingPlacement": [
+      "1",
+      " ",
+      "最佳设备布置的最大负载约束"
+    ],
+    "isCtrlTap": [
+      "0",
+      " ",
+      "单位任务提醒控件: 分接开关1:关:开:外部抽头控制器的一部分 "
+    ],
+    "isCtrlTapCont": [
+      "1",
+      " ",
+      "单位任务提醒控件: 控制模式:离散:连续"
+    ],
+    "isCtrlTapPlacement": [
+      "1",
+      " ",
+      "优化设备布局的控制: 抽头1的位置"
+    ],
+    "isMaxLoadSoftNlin": [
+      "0",
+      " ",
+      "软约束的惩罚成本"
+    ],
+    "isSepCntConstrType": [
+      "0",
+      " ",
+      "突发事件的最大负载限制: 单独的约束类型"
+    ],
+    "isSepCntMaxAllowedLoading": [
+      "0",
+      " ",
+      "突发事件的最大负载限制: 单独的最大允许载荷"
+    ],
+    "ldcct": [
+      "1.0",
+      "A",
+      "LDC/电流组合补偿: 电流互感器额定值"
+    ],
+    "ldcct2": [
+      "1.0",
+      "A",
+      "LDC/电流组合补偿: 电流互感器额定容量"
+    ],
+    "ldcpt": [
+      "1.0",
+      " ",
+      "LDC/电流组合补偿: 电压互感器变比"
+    ],
+    "ldcpt2": [
+      "1.0",
+      " ",
+      "LDC/电流组合补偿: 电压互感器额定容量"
+    ],
+    "ldcrs": [
+      "0.0",
+      "V",
+      "LDC/电流组合补偿: R设置"
+    ],
+    "ldcrs2": [
+      "0.0",
+      "V",
+      "LDC/电流组合补偿: Rset"
+    ],
+    "ldcxs": [
+      "0.0",
+      "V",
+      "LDC/电流组合补偿: X设置"
+    ],
+    "ldcxs2": [
+      "0.0",
+      "V",
+      "LDC/电流组合补偿: Xset"
+    ],
+    "loc_name": [
+      "T1",
+      " ",
+      "名称"
+    ],
+    "lossAssign": [
+      "0",
+      " ",
+      "损耗分配:按分组:均匀分布:到HV侧:到LV侧"
+    ],
+    "mTaps": [
+      "[[]]",
+      "None",
+      "分接头切换器 1, 测量表格: 测量报告"
+    ],
+    "maxload": [
+      "100.0",
+      "%",
+      "热负荷极限: Max. loading"
+    ],
+    "neutConfig": [
+      "0",
+      " ",
+      "Neutral Conductor: N 型连接"
+    ],
+    "neutSeparate": [
+      "0",
+      " ",
+      "Neutral Conductor: 单独的 N 型连接"
+    ],
+    "nntap": [
+      "0",
+      " ",
+      "分接头切换器 1: 分接头位置"
+    ],
+    "nntap2": [
+      "0",
+      " ",
+      "分接头切换器 2: 分接头位置"
+    ],
+    "nntapabs": [
+      "0",
+      " ",
+      "分接头绝对位置"
+    ],
+    "ntnum": [
+      "1",
+      " ",
+      "的数量: 并联变压器"
+    ],
+    "ntrcn": [
+      "0",
+      " ",
+      "分接头自动调整"
+    ],
+    "ntrcn2": [
+      "0",
+      " ",
+      "自动分接头调整"
+    ],
+    "oid_": [
+      "1468197",
+      " ",
+      "对象ID"
+    ],
+    "optap2max": [
+      "0",
+      " ",
+      "分接头的操作极限 分接头2: 最大位置"
+    ],
+    "optap2min": [
+      "0",
+      " ",
+      "分接头的操作极限 分接头2: 最小位置"
+    ],
+    "optaplimit": [
+      "0",
+      " ",
+      "分接头的操作极限"
+    ],
+    "optapmax": [
+      "0",
+      " ",
+      "分接头的操作极限 分接头1: 最大位置"
+    ],
+    "optapmin": [
+      "0",
+      " ",
+      "分接头的操作极限 分接头1: 最小位置"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pMeteo": [
+      "None",
+      "ElmMeteostat",
+      "气象站"
+    ],
+    "pOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "pOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "pRating": [
+      "None",
+      "IntThrating",
+      "耐热等级"
+    ],
+    "pStoch": [
+      "None",
+      "StoTyptrf",
+      "失败: 元件模型"
+    ],
+    "pTypStoch": [
+      "None",
+      " ",
+      "失败: 类型模型"
+    ],
+    "pVccurve": [
+      "None",
+      "IntVctrlcurve",
+      "LDC/电流组合补偿: 电压控制曲线"
+    ],
+    "pVccurve2": [
+      "None",
+      "IntVctrlcurve",
+      "LDC/电流组合补偿: 电压控制曲线"
+    ],
+    "p_cub": [
+      "None",
+      "StaCubic,ElmBoundary",
+      "Controlled Branch (Cubicle)"
+    ],
+    "p_cub2": [
+      "None",
+      "StaCubic,ElmBoundary",
+      "控制的支路 (间隔)"
+    ],
+    "p_pmeas": [
+      "None",
+      "StaCubic,ElmBoundary",
+      "在…的P测量值"
+    ],
+    "p_pmeas2": [
+      "None",
+      "StaCubic,ElmBoundary",
+      "有功测量点"
+    ],
+    "p_rem": [
+      "None",
+      "ElmTerm,StaBar",
+      "可控节点"
+    ],
+    "p_rem2": [
+      "None",
+      "ElmTerm,StaBar",
+      "控制节点"
+    ],
+    "penaltyCosts": [
+      "0.01",
+      "USD",
+      "最优潮流控制: Penalty costs per Tap deviation"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "pldc": [
+      "None",
+      "StaLdc",
+      "LDC/电流组合补偿: 外部LDC"
+    ],
+    "pldc2": [
+      "None",
+      "StaLdc",
+      "LDC/电流组合补偿: 外部 LDC"
+    ],
+    "psetp": [
+      "0.0",
+      "MW",
+      "有功功率设定值"
+    ],
+    "psetp2": [
+      "0.0",
+      "MW",
+      "有功定值"
+    ],
+    "psp_low": [
+      "0.0",
+      "MW",
+      "有功功率下限"
+    ],
+    "psp_low2": [
+      "0.0",
+      "MW",
+      "有功下限"
+    ],
+    "psp_up": [
+      "0.0",
+      "MW",
+      "有功功率上界"
+    ],
+    "psp_up2": [
+      "0.0",
+      "MW",
+      "有功上限"
+    ],
+    "qdslCtrl": [
+      "None",
+      " ",
+      "准动态模型"
+    ],
+    "qsetp": [
+      "0.0",
+      "Mvar",
+      "Reactive Power Setpoint"
+    ],
+    "qsetp2": [
+      "0.0",
+      "Mvar",
+      "无功定值"
+    ],
+    "qsp_low": [
+      "0.0",
+      "Mvar",
+      "无功功率下界"
+    ],
+    "qsp_low2": [
+      "0.0",
+      "Mvar",
+      "无功下限"
+    ],
+    "qsp_up": [
+      "0.0",
+      "Mvar",
+      "无功功率上界"
+    ],
+    "qsp_up2": [
+      "0.0",
+      "Mvar",
+      "无功上限"
+    ],
+    "r0Sbasepu": [
+      "0.0",
+      "p.u.",
+      "r0 (Sbase)"
+    ],
+    "rSbasepu": [
+      "0.03199999779462814",
+      "p.u.",
+      "r (Sbase)"
+    ],
+    "ratfac": [
+      "1.0",
+      " ",
+      "额定因数"
+    ],
+    "re0tr_h": [
+      "0.0",
+      "Ohm",
+      "内部接地阻抗, HV侧: 电阻, Re"
+    ],
+    "re0tr_l": [
+      "0.0",
+      "Ohm",
+      "内部接地阻抗, LV侧: 电阻, Re"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "sOpComment": [
+      "[]",
+      " ",
+      "Operator Comment"
+    ],
+    "scalingFacSoftConstrCost": [
+      "1.0",
+      " ",
+      "软约束的惩罚成本: 成本比例系数"
+    ],
+    "scalingFacSoftConstrOpf": [
+      "1.0",
+      " ",
+      "最大负荷限制: 软约束惩罚的加权系数"
+    ],
+    "sernum": [
+      "",
+      " ",
+      "序号"
+    ],
+    "strf1": [
+      "0.0",
+      " ",
+      "负荷电流"
+    ],
+    "t2ldc": [
+      "0",
+      " ",
+      "可控节点在:HV:LV:EXT"
+    ],
+    "t2ldc2": [
+      "0",
+      " ",
+      "控制节点在:高压:低压"
+    ],
+    "tapctrl": [
+      "None",
+      "ElmTr2*",
+      "分接头控制"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "typ_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\Type_T1.TypTr2</l3>",
+      "TypTr2",
+      "类型"
+    ],
+    "uset_mode": [
+      "0",
+      " ",
+      "给定值:本地:节点或母线给定电压"
+    ],
+    "uset_mode2": [
+      "0",
+      " ",
+      "定值:本地:母线目标电压"
+    ],
+    "usetp": [
+      "1.0",
+      "p.u.",
+      "Voltage Setpoint"
+    ],
+    "usetp2": [
+      "1.0",
+      "p.u.",
+      "电压定值"
+    ],
+    "usp_low": [
+      "0.9900000095367432",
+      "p.u.",
+      "电压下界"
+    ],
+    "usp_low2": [
+      "0.9900000095367432",
+      "p.u.",
+      "电压下限"
+    ],
+    "usp_up": [
+      "1.0099999904632568",
+      "p.u.",
+      "电压上界"
+    ],
+    "usp_up2": [
+      "1.0099999904632568",
+      "p.u.",
+      "电压上限"
+    ],
+    "x0Sbasepu": [
+      "0.12000000476837158",
+      "p.u.",
+      "x0 (Sbase)"
+    ],
+    "xSbasepu": [
+      "0.3183959722518921",
+      "p.u.",
+      "x (Sbase)"
+    ],
+    "xe0tr_h": [
+      "0.0",
+      "Ohm",
+      "内部接地阻抗, HV侧: 电抗, Xe"
+    ],
+    "xe0tr_l": [
+      "0.0",
+      "Ohm",
+      "内部接地阻抗, LV侧: 电抗, Xe"
+    ]
+  },
+  "connection_source": {
+    "EDS": [
+      "0.0",
+      "h/a",
+      "发电随机模型: 降额状态期望"
+    ],
+    "FAY": [
+      "0.0",
+      "h/a",
+      "发电随机模型: 完整可用性期望"
+    ],
+    "FOE": [
+      "0.0",
+      "h/a",
+      "发电随机模型: 强迫停电期望"
+    ],
+    "GPSlat": [
+      "0.0",
+      "deg",
+      "地理位置: 维度/北纬"
+    ],
+    "GPSlon": [
+      "0.0",
+      "deg",
+      "地理位置: 经度/东经"
+    ],
+    "Ik": [
+      "0.0",
+      "kA",
+      "故障贡献: 稳态SHC电流"
+    ],
+    "IkPFmax": [
+      "0.0",
+      "kA",
+      "稳态短路电流贡献: 最大电流"
+    ],
+    "IkPFmin": [
+      "0.0",
+      "kA",
+      "稳态短路电流贡献: 最小电流"
+    ],
+    "IkWDmax": [
+      "0.0",
+      "kA",
+      "稳态短路电流贡献: 最大电流"
+    ],
+    "IkWDmin": [
+      "0.0",
+      "kA",
+      "稳态短路电流贡献: 最小电流"
+    ],
+    "Iks": [
+      "0.0",
+      "kA",
+      "故障贡献: 暂态短路电流"
+    ],
+    "Ikss": [
+      "0.0",
+      "kA",
+      "最大故障贡献: 次暂态短路电流"
+    ],
+    "Ikss1PF": [
+      "0.0",
+      "kA",
+      "初始对称短路电流贡献: 单相故障, Ik\"1PF"
+    ],
+    "Ikss2PF": [
+      "0.0",
+      "kA",
+      "初始对称短路电流贡献: 两相故障, Ik\"2PF"
+    ],
+    "Ikss3PF": [
+      "0.0",
+      "kA",
+      "初始对称短路电流贡献: 三相故障, Ik\"3PF"
+    ],
+    "Inom": [
+      "0.41239306330680847",
+      "kA",
+      "标称电流"
+    ],
+    "Irated": [
+      "0.41239306330680847",
+      "kA",
+      "谐波源: 额定电流"
+    ],
+    "Irze": [
+      "[0.0]",
+      "kA",
+      "Rated Current of Grounding"
+    ],
+    "Kd": [
+      "1.0",
+      " ",
+      "Current controller: Kd: d-Axis, proportional gain"
+    ],
+    "Kfactor": [
+      "2.0",
+      " ",
+      "故障贡献: K 系数"
+    ],
+    "Ki_plli": [
+      "30.0",
+      " ",
+      "电流锁相环 : 积分增益"
+    ],
+    "Ki_pllu": [
+      "30.0",
+      " ",
+      "电压锁相环: 积分增益"
+    ],
+    "Kp_plli": [
+      "10.0",
+      " ",
+      "电流锁相环 : 比例增益"
+    ],
+    "Kp_pllu": [
+      "10.0",
+      " ",
+      "电压锁相环: 比例增益"
+    ],
+    "Kpf": [
+      "0.0",
+      "MW/Hz",
+      "调度: Prim. Frequency Bias"
+    ],
+    "Kq": [
+      "1.0",
+      " ",
+      "Current controller: Kq: q-Axis, proportional gain"
+    ],
+    "P_max": [
+      "20.0",
+      "MW",
+      "有功功率: 额定: 最大值"
+    ],
+    "Pcu": [
+      "0.0",
+      "kW",
+      "串联电抗器: 铜损"
+    ],
+    "PmaxInv": [
+      "0.0",
+      "MW",
+      "独立消纳模式: 最大"
+    ],
+    "PmaxInvPU": [
+      "0.0",
+      "p.u.",
+      "独立消纳模式: 最大"
+    ],
+    "Pmax_a": [
+      "20.0",
+      "MW",
+      "Pmax(act.)"
+    ],
+    "Pmax_uc": [
+      "25.0",
+      "MW",
+      "有功功率运行限值: 最大值"
+    ],
+    "Pmax_ucPU": [
+      "1.25",
+      "p.u.",
+      "有功功率运行限值: 最大"
+    ],
+    "PminInv": [
+      "0.0",
+      "MW",
+      "独立消纳模式: 最小"
+    ],
+    "PminInvPU": [
+      "0.0",
+      "p.u.",
+      "独立消纳模式: 最小"
+    ],
+    "Pmin_a": [
+      "0.0",
+      "MW",
+      "Pmin(act.)"
+    ],
+    "Pmin_uc": [
+      "0.0",
+      "MW",
+      "有功功率运行限值: Min."
+    ],
+    "Pmin_ucPU": [
+      "0.0",
+      "p.u.",
+      "有功功率运行限值: 最小"
+    ],
+    "Pngrel": [
+      "20.0",
+      "MW",
+      "发电随机模型: 基于额定有功功率（Pr）"
+    ],
+    "Pnom": [
+      "20.0",
+      "MW",
+      "有功功率运行限值: Pr（额定）"
+    ],
+    "Qfu_max": [
+      "9999.0",
+      "Mvar",
+      "Q(V)-特性: Q 最大值"
+    ],
+    "Qfu_min": [
+      "-9999.0",
+      "Mvar",
+      "Q(V)-特性: Q 最小值"
+    ],
+    "Qmax_a": [
+      "15.000000953674316",
+      "Mvar",
+      "Qmax(act.)"
+    ],
+    "Qmin_a": [
+      "-15.000000953674316",
+      "Mvar",
+      "Qmin(act.)"
+    ],
+    "QtargetBase": [
+      "0",
+      " ",
+      "无功功率备用优化: 基础:无功功率限制:额定视功率"
+    ],
+    "QtargetRPR": [
+      "50.0",
+      "%",
+      "无功功率备用优化: Q目标值"
+    ],
+    "R0hmc": [
+      "4899951.0",
+      "Ohm",
+      "诺顿等效: 电阻, R0h"
+    ],
+    "R0toR1": [
+      "1.0",
+      " ",
+      "串联电抗器: R0/R1"
+    ],
+    "R1hmc": [
+      "4899951.0",
+      "Ohm",
+      "诺顿等效: 电阻, R1h"
+    ],
+    "R2hmc": [
+      "4899951.0",
+      "Ohm",
+      "诺顿等效: 电阻, R2h"
+    ],
+    "Sk": [
+      "0.0",
+      "MVA",
+      "故障贡献: 稳态短路容量"
+    ],
+    "Sks": [
+      "0.0",
+      "MVA",
+      "故障贡献: 暂态短路水平"
+    ],
+    "Skss": [
+      "0.0",
+      "MVA",
+      "最大故障贡献: 次暂态短路水平"
+    ],
+    "T1_plli": [
+      "2.250791072845459",
+      "ms",
+      "电流锁相环 : 低通过滤器时间常数"
+    ],
+    "T1_pllu": [
+      "2.250791072845459",
+      "ms",
+      "电压锁相环: 低通过滤器时间常数"
+    ],
+    "Td": [
+      "0.009999999776482582",
+      "s",
+      "Current controller: Td: d-Axis, integration time constant"
+    ],
+    "Tdelay": [
+      "0.009999999776482582",
+      "s",
+      "电流源模型: 延迟时间常数"
+    ],
+    "Tondelay": [
+      "0.0",
+      "s",
+      "最小运行电压: 开关闭合延时"
+    ],
+    "Tq": [
+      "0.009999999776482582",
+      "s",
+      "Current controller: Tq: q-Axis, integration time constant"
+    ],
+    "X0hmc": [
+      "4899951.0",
+      "Ohm",
+      "诺顿等效: 电抗, X0h"
+    ],
+    "X0toX1": [
+      "1.0",
+      " ",
+      "串联电抗器: X0/X1 比值"
+    ],
+    "X1hmc": [
+      "4899951.0",
+      "Ohm",
+      "诺顿等效: 电抗, X1h"
+    ],
+    "X2hmc": [
+      "4899951.0",
+      "Ohm",
+      "诺顿等效: 电抗, X2h"
+    ],
+    "aCategory": [
+      "stg",
+      " ",
+      "电厂分类"
+    ],
+    "aSubCategory": [
+      "",
+      " ",
+      "子类"
+    ],
+    "allowConsumMode": [
+      "0",
+      " ",
+      "独立消纳模式"
+    ],
+    "allowGenMode": [
+      "0",
+      " ",
+      "独立发电方式"
+    ],
+    "appr_modby": [
+      "",
+      " ",
+      "认证信息: 通过以下方式修改"
+    ],
+    "appr_modif": [
+      "1705335691",
+      " ",
+      "认证信息: 修改"
+    ],
+    "appr_status": [
+      "0",
+      " ",
+      "认证信息: 状态"
+    ],
+    "av_mode": [
+      "constv",
+      " ",
+      "Local Controller"
+    ],
+    "availFactor": [
+      "100.0",
+      "%",
+      "使用效率"
+    ],
+    "avgCosts": [
+      "0.0",
+      "USD/MWh",
+      "平均成本"
+    ],
+    "avgCostsUc": [
+      "0.0",
+      "USD/MWh",
+      "LP的分段线性化: 平均成本"
+    ],
+    "beta": [
+      "2.0",
+      " ",
+      "风模型 风速的威布尔分布: β"
+    ],
+    "bus1": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_port_ESS2.ElmTerm\\Cub_1.StaCubic</l3>",
+      "StaCubic",
+      "节点"
+    ],
+    "bus1n": [
+      "None",
+      "StaCubic",
+      "Neutral Conductor: 中性点"
+    ],
+    "bustp": [
+      "SL",
+      " ",
+      "相应母线类型:"
+    ],
+    "cCategory": [
+      "其他静态发电机",
+      " ",
+      "电厂种类"
+    ],
+    "cCtrlUsageP": [
+      "0",
+      " ",
+      "控制使用: 有功功率:仅预防:仅补偿:预防和补偿"
+    ],
+    "cCtrlUsageQ": [
+      "0",
+      " ",
+      "控制使用: 无功功率:仅预防:仅补偿:预防和补偿"
+    ],
+    "cCurativeLimP_PU": [
+      "499.95",
+      "p.u.",
+      "控制使用: 最大有功功率修复偏差"
+    ],
+    "cCurativeLimQ_PU": [
+      "399.96",
+      "p.u.",
+      "控制使用: 最大无功功率修复偏差"
+    ],
+    "cDisplayName": [
+      "GFM_ESS2",
+      " ",
+      "显示名字"
+    ],
+    "cIsDiscreteCtrlP": [
+      "0",
+      " ",
+      "对离散有功功率值的限制"
+    ],
+    "cIsMustRunUC": [
+      "0",
+      " ",
+      "控件的附加约束: 必须运行"
+    ],
+    "cIsPcurrAllowed": [
+      "1",
+      " ",
+      "允许当前有功功率值"
+    ],
+    "cQ_max": [
+      "15.000000953674316",
+      "Mvar",
+      "无功功率运行极限: 最大值"
+    ],
+    "cQ_min": [
+      "-15.000000953674316",
+      "Mvar",
+      "无功功率运行极限: 最小值"
+    ],
+    "cStorage": [
+      "None",
+      "ElmStorage",
+      "发电机使用: 储存方式"
+    ],
+    "cSubCategory": [
+      "",
+      " ",
+      "子类别"
+    ],
+    "cTypHmc": [
+      "",
+      " ",
+      "谐波源: 谐波源类型"
+    ],
+    "cUserDefIndex": [
+      "0",
+      " ",
+      "用户自定义指数"
+    ],
+    "cVecDiscreteCtrlPvals": [
+      "[]",
+      "%",
+      "有效有功功率值"
+    ],
+    "c_pCtrlHV": [
+      "None",
+      " ",
+      "可控高压母线"
+    ],
+    "c_pmod": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\GFM_frame_ESS2.ElmComp</l3>",
+      " ",
+      "模型"
+    ],
+    "c_psecc": [
+      "None",
+      "ElmSecctrl",
+      "外部二级控制器"
+    ],
+    "c_pstac": [
+      "None",
+      "ElmStactrl",
+      "External Station Controller"
+    ],
+    "ccost": [
+      "[]",
+      "None",
+      "成本"
+    ],
+    "cfixedCosts": [
+      "0.0",
+      "USD/h",
+      "用电模式: 固定成本"
+    ],
+    "charact": [
+      "[]",
+      " ",
+      "特征"
+    ],
+    "chr_name": [
+      "",
+      " ",
+      "特征名称"
+    ],
+    "ciDist": [
+      "0",
+      " ",
+      "用母线数表示的与馈入的距离"
+    ],
+    "ciDistAll": [
+      "0",
+      " ",
+      "与馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistAllRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数, 包含断路器)"
+    ],
+    "ciDistRoot": [
+      "0",
+      " ",
+      "与第一个馈入的距离(母线个数)"
+    ],
+    "ciEarthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "ciEnergized": [
+      "1",
+      " ",
+      "通电"
+    ],
+    "ciLater": [
+      "0",
+      " ",
+      "侧面或横向索引"
+    ],
+    "ciOutaged": [
+      "0",
+      " ",
+      "计划停电"
+    ],
+    "ciScenarioType": [
+      "3",
+      " ",
+      "运行方式类型"
+    ],
+    "cimRdfId": [
+      "[]",
+      " ",
+      "RDF ID"
+    ],
+    "cnwsamples": [
+      "1",
+      " ",
+      "风模型 时间序列特性: 年样本: 采样数"
+    ],
+    "coldStartTime": [
+      "1.0",
+      "h",
+      "启动成本: 冷启动时间"
+    ],
+    "commissionDate": [
+      "1970-01-01T00:00:00Z",
+      " ",
+      "投产日期"
+    ],
+    "constr": [
+      "0",
+      " ",
+      "建设的年份"
+    ],
+    "consumCosts": [
+      "0.0",
+      "USD/MWh",
+      "用电模式: 用电成本"
+    ],
+    "cosgini": [
+      "1.0",
+      " ",
+      "调度: Power Factor"
+    ],
+    "cosgini_a": [
+      "1.0",
+      " ",
+      "实际调度: 功率因数(act.)"
+    ],
+    "cosn": [
+      "0.800000011920929",
+      " ",
+      "等级: 额定功率〜Factor"
+    ],
+    "costColdStart": [
+      "0.0",
+      "USD",
+      "启动成本: 冷启动成本"
+    ],
+    "costCurtailment": [
+      "150.0",
+      "USD/MWh",
+      "削减成本"
+    ],
+    "costRedispatchDown": [
+      "0.0",
+      "USD/MWh",
+      "附加再调度成本: 向下有功功率再调度成本"
+    ],
+    "costRedispatchP": [
+      "0.0",
+      "USD/MWh",
+      "重新分配有功功率变化的成本"
+    ],
+    "costRedispatchQ": [
+      "0.0",
+      "USD/Mvarh",
+      "无功功率变化的再调度成本"
+    ],
+    "costRedispatchUp": [
+      "0.0",
+      "USD/MWh",
+      "附加再调度成本: 向上有功功率再调度成本"
+    ],
+    "costShutDown": [
+      "0.0",
+      "USD",
+      "停机成本"
+    ],
+    "cost_up": [
+      "0.0",
+      "USD",
+      "启动成本: 热启动成本"
+    ],
+    "cpArea": [
+      "None",
+      "ElmArea",
+      "地区"
+    ],
+    "cpBranch": [
+      "None",
+      "ElmBranch",
+      "支路"
+    ],
+    "cpFeed": [
+      "None",
+      "ElmFeeder",
+      "馈线"
+    ],
+    "cpGrid": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      "ElmNet",
+      "电网"
+    ],
+    "cpHeadFold": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "主文件夹"
+    ],
+    "cpMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "风模型: 气象站"
+    ],
+    "cpOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "cpOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "cpSite": [
+      "None",
+      "ElmSite",
+      "地点"
+    ],
+    "cpSubstat": [
+      "None",
+      "ElmSubstat,ElmTrfstat",
+      "变电站"
+    ],
+    "cpSupplySubstation": [
+      "None",
+      "ElmSubstat",
+      "供给变电站"
+    ],
+    "cpSupplyTransformer": [
+      "None",
+      "ElmTr*",
+      "供给变压器"
+    ],
+    "cpSupplyTrfStation": [
+      "None",
+      "ElmTrfstat",
+      "供给二级变电站"
+    ],
+    "cpZone": [
+      "None",
+      "ElmZone",
+      "区域"
+    ],
+    "cpower": [
+      "[]",
+      "None",
+      "功率"
+    ],
+    "ctrlUsageP": [
+      "0",
+      " ",
+      "控制使用: 有功功率:仅预防:仅补偿:预防和补偿"
+    ],
+    "ctrlUsageQ": [
+      "0",
+      " ",
+      "控制使用: 无功功率:仅预防:仅补偿:预防和补偿"
+    ],
+    "curativeCosts": [
+      "0.0",
+      "USD/MVAh",
+      "控制使用: 补偿功率偏差的成本"
+    ],
+    "curativeLimP": [
+      "9999.0",
+      "MW",
+      "控制使用: 最大有功功率补偿偏差"
+    ],
+    "curativeLimQ": [
+      "9999.0",
+      "Mvar",
+      "控制使用: 最大无功功率补偿偏差"
+    ],
+    "dat_src": [
+      "MAN",
+      " ",
+      "数据源"
+    ],
+    "dataExtDesc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "dataExtUnit": [
+      "[]",
+      " ",
+      "单位"
+    ],
+    "ddroop": [
+      "1.0",
+      "%",
+      "电压下降: 跌落"
+    ],
+    "ddroopoe": [
+      "1.0",
+      "%",
+      "Q(V)-特性: 跌落(过励)"
+    ],
+    "ddroopue": [
+      "1.0",
+      "%",
+      "Q(V)-特性: 跌落(欠励)"
+    ],
+    "desc": [
+      "[]",
+      " ",
+      "描述"
+    ],
+    "discMethCostOp": [
+      "0",
+      " ",
+      "LP的分段线性化"
+    ],
+    "dispatch": [
+      "0",
+      " ",
+      "发电机调度"
+    ],
+    "doc_id": [
+      "None",
+      " ",
+      "附加数据"
+    ],
+    "dpl1": [
+      "0.0",
+      " ",
+      "dpl1"
+    ],
+    "dpl2": [
+      "0.0",
+      " ",
+      "dpl2"
+    ],
+    "dpl3": [
+      "0.0",
+      " ",
+      "dpl3"
+    ],
+    "dpl4": [
+      "0.0",
+      " ",
+      "dpl4"
+    ],
+    "dpl5": [
+      "0.0",
+      " ",
+      "dpl5"
+    ],
+    "dsecres": [
+      "0.0",
+      " ",
+      "备用"
+    ],
+    "efficiencyCurveConsum": [
+      "None",
+      "IntEffcurve",
+      "效率: 效率曲线（消耗量）"
+    ],
+    "efficiencyCurveGen": [
+      "None",
+      "IntEffcurve",
+      "效率: 效率曲线（生成）"
+    ],
+    "efficiencyLPconsum": [
+      "1.0",
+      " ",
+      "效率: 使用效率（消耗量）"
+    ],
+    "efficiencyLPgen": [
+      "1.0",
+      " ",
+      "效率: 使用效率（发电）"
+    ],
+    "fcharr0": [
+      "None",
+      "ChaPol,ChaVec,ChaMat",
+      "诺顿等效: 频率相关性,r0h(f)"
+    ],
+    "fcharr1": [
+      "None",
+      "ChaPol,ChaVec,ChaMat",
+      "诺顿等效: 频率相关性, r1h(f)"
+    ],
+    "fcharr2": [
+      "None",
+      "ChaPol,ChaVec,ChaMat",
+      "诺顿等效: 频率相关性, r2h(f)"
+    ],
+    "fcharx0": [
+      "None",
+      "ChaPol,ChaVec,ChaMat",
+      "诺顿等效: 频率相关性,r0h(f)"
+    ],
+    "fcharx1": [
+      "None",
+      "ChaPol,ChaVec,ChaMat",
+      "诺顿等效: 频率相关性, x1h(f)"
+    ],
+    "fcharx2": [
+      "None",
+      "ChaPol,ChaVec,ChaMat",
+      "诺顿等效: 频率相关性, x2h(f)"
+    ],
+    "fixed": [
+      "0",
+      " ",
+      "必须运行"
+    ],
+    "fixedCosts": [
+      "0.0",
+      "USD/h",
+      "固定成本"
+    ],
+    "fold_id": [
+      "<l3>\\PFStudyUser.IntUser\\S2_Drawing2_Full.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet</l3>",
+      " ",
+      "文件夹"
+    ],
+    "for_name": [
+      "",
+      " ",
+      "外部键"
+    ],
+    "genShiftKey": [
+      "100.0",
+      "%",
+      "发电转换键"
+    ],
+    "gnrl_modby": [
+      "",
+      " ",
+      "修改者"
+    ],
+    "gnrl_modif": [
+      "1796995790",
+      " ",
+      "对象被修改"
+    ],
+    "iAstabint": [
+      "1",
+      " ",
+      "A稳定积分算法"
+    ],
+    "iComDate": [
+      "0",
+      " ",
+      "投产日期"
+    ],
+    "iDelay": [
+      "0",
+      " ",
+      "电流源模型: dq参考角延迟(如果未连接dq参考信号)"
+    ],
+    "iInterPol": [
+      "2",
+      " ",
+      "近似:样条曲线:分段线性:多项式:厄米特"
+    ],
+    "iNoShcContr": [
+      "0",
+      " ",
+      "无短路贡献"
+    ],
+    "iOPFCPmax": [
+      "0",
+      " ",
+      "有功功率运行限值: 最大"
+    ],
+    "iOPFCPmin": [
+      "0",
+      " ",
+      "有功功率运行限值: 最小"
+    ],
+    "iOPFCQmax": [
+      "0",
+      " ",
+      "无功功率运行极限: 最大值"
+    ],
+    "iOPFCQmin": [
+      "0",
+      " ",
+      "无功功率运行极限: 最小"
+    ],
+    "iSchemeStatus": [
+      "0",
+      " ",
+      "计划状态"
+    ],
+    "iShcModel": [
+      "0",
+      " ",
+      "短路型号:等效同步电机:动态电压支持:双馈异步发电机:全尺寸转换器"
+    ],
+    "iSimModel": [
+      "2",
+      " ",
+      "模型:根据连接的输入信号:电流源:电压源:恒定阻抗:恒定功率"
+    ],
+    "iUseNegSeqAngle": [
+      "0",
+      " ",
+      "负序: 电流源模型:负序电流源采用负序角"
+    ],
+    "iUseZsr": [
+      "0",
+      " ",
+      "负序: 如果负序电压信号连接,使用串联电抗器阻抗."
+    ],
+    "iWDmax": [
+      "0.0",
+      "kA",
+      "初始对称短路电流贡献: 最大瞬时短路电流,iWDmax"
+    ],
+    "iconfed": [
+      "0",
+      " ",
+      "静态变频器供电驱动"
+    ],
+    "ictpg": [
+      "0",
+      " ",
+      "控制装置: 有功功率"
+    ],
+    "ictqg": [
+      "0",
+      " ",
+      "控制装置: 无功功率"
+    ],
+    "icurref": [
+      "0",
+      " ",
+      "谐波源: 折算到…的谐波电流"
+    ],
+    "iearthed": [
+      "0",
+      " ",
+      "接地的"
+    ],
+    "iestp": [
+      "0",
+      " ",
+      "状态估计: 估计有功功率"
+    ],
+    "iestq": [
+      "0",
+      " ",
+      "状态估计: 估计无功功率"
+    ],
+    "imax": [
+      "1.0",
+      "p.u.",
+      "故障贡献: 最大电流"
+    ],
+    "installCost": [
+      "1000.0",
+      "USD",
+      "一般损耗: 安装费用"
+    ],
+    "iopt_tdr": [
+      "0",
+      " ",
+      "Q(V)-特性: 对过励磁/欠励磁运行使用不同的下垂值"
+    ],
+    "iopt_windm": [
+      "0",
+      " ",
+      "风模型: 风模型"
+    ],
+    "ip_ctrl": [
+      "1",
+      " ",
+      "参考电机"
+    ],
+    "ip_mode": [
+      "0",
+      " ",
+      "强制电压角控制（const. phi）"
+    ],
+    "is4SpinReserve": [
+      "0",
+      " ",
+      "考虑区域旋转备用"
+    ],
+    "isConsCostOp": [
+      "0",
+      " ",
+      "运行成本"
+    ],
+    "isConsCostsRedispatch": [
+      "0",
+      " ",
+      "附加再调度成本"
+    ],
+    "isConsShutDownCost": [
+      "0",
+      " ",
+      "关停成本"
+    ],
+    "isConsStartUpCost": [
+      "0",
+      " ",
+      "启动成本"
+    ],
+    "isConstrRamp": [
+      "0",
+      " ",
+      "爬坡约束"
+    ],
+    "isConstrUpDown": [
+      "0",
+      " ",
+      "启动/停机次数约束"
+    ],
+    "isCtrlFixedToLdfVal": [
+      "0",
+      " ",
+      "控件的附加约束: 潮流数值的固定控制"
+    ],
+    "isCtrlP": [
+      "0",
+      " ",
+      "控制装置: 有功功率"
+    ],
+    "isCtrlPplacement": [
+      "1",
+      " ",
+      "优化有功功率"
+    ],
+    "isCtrlQ": [
+      "0",
+      " ",
+      "控制装置: 无功功率"
+    ],
+    "isDiscreteCtrlP": [
+      "0",
+      " ",
+      "对离散有功功率值的限制"
+    ],
+    "isLimPmax": [
+      "0",
+      " ",
+      "有功功率运行限值: 最大"
+    ],
+    "isLimPmin": [
+      "0",
+      " ",
+      "有功功率运行限值: 最小"
+    ],
+    "isLimQmax": [
+      "0",
+      " ",
+      "无功功率运行极限: 最大"
+    ],
+    "isLimQmin": [
+      "0",
+      " ",
+      "无功功率运行极限: 最小"
+    ],
+    "isMustRunUC": [
+      "0",
+      " ",
+      "控件的附加约束: 必须运行"
+    ],
+    "isPcurrAllowed": [
+      "1",
+      " ",
+      "对离散有功功率值的限制: 允许当前有功功率值"
+    ],
+    "isRPR": [
+      "1",
+      " ",
+      "无功功率后备优化"
+    ],
+    "isVRE": [
+      "1",
+      " ",
+      "发电机使用: 发电机用途:单个火电机组:可变可再生能源（VRE）:与存储模型耦合:虚拟电厂的一部分"
+    ],
+    "iv_mode": [
+      "1",
+      " ",
+      "Local Controller"
+    ],
+    "kWD": [
+      "1.7",
+      " ",
+      "初始对称短路电流贡献: 系数 kappaWD"
+    ],
+    "lambda": [
+      "10.0",
+      "m/s",
+      "风模型 风速的威布尔分布: λ"
+    ],
+    "lifeSpan": [
+      "10.0",
+      "a",
+      "预期寿命"
+    ],
+    "limRampDown": [
+      "9999.0",
+      "MW/h",
+      "爬坡约束: 斜坡下降限制"
+    ],
+    "limRampDownPU": [
+      "499.95",
+      "p.u./h",
+      "爬坡约束: 斜坡下降限制"
+    ],
+    "limRampShutDown": [
+      "9999.0",
+      "MW",
+      "爬坡约束: 斜坡关停限制"
+    ],
+    "limRampShutDownPU": [
+      "499.95",
+      "p.u.",
+      "爬坡约束: 斜坡关停限制"
+    ],
+    "limRampStartUp": [
+      "9999.0",
+      "MW",
+      "爬坡约束: 斜坡启动限制"
+    ],
+    "limRampStartUpPU": [
+      "499.95",
+      "p.u.",
+      "爬坡约束: 斜坡启动限制"
+    ],
+    "limRampUp": [
+      "9999.0",
+      "MW/h",
+      "爬坡约束: 斜坡限制"
+    ],
+    "limRampUpPU": [
+      "499.95",
+      "p.u./h",
+      "爬坡约束: 斜坡限制"
+    ],
+    "loc_name": [
+      "GFM_ESS2",
+      " ",
+      "名称"
+    ],
+    "maintenCost": [
+      "0.0",
+      "USD/a",
+      "一般损耗: 维修费用"
+    ],
+    "mean": [
+      "8.862269401550293",
+      "m/s",
+      "风模型 风速的威布尔分布: 平均"
+    ],
+    "minDownTime": [
+      "0.0",
+      "h",
+      "启动/停机次数约束: 最短停机时间"
+    ],
+    "minUpTime": [
+      "0.0",
+      "h",
+      "启动/停机次数约束: 最短正常运行时间"
+    ],
+    "mode_inp": [
+      "DEF",
+      " ",
+      "调度: Input Mode"
+    ],
+    "mode_pgi": [
+      "0",
+      " ",
+      "型号:有功输入:风速输入"
+    ],
+    "ngnum": [
+      "1",
+      " ",
+      "的数量: 并联单元"
+    ],
+    "nneutral": [
+      "0",
+      " ",
+      "Neutral Conductor: 中性点连接:无:在端子 (ABC-N):单独端子"
+    ],
+    "nphase": [
+      "3",
+      " ",
+      "相数"
+    ],
+    "numBreakpointsCostOp": [
+      "3",
+      " ",
+      "LP的分段线性化: 断开点的数量"
+    ],
+    "oid_": [
+      "1469232",
+      " ",
+      "对象ID"
+    ],
+    "originalValue": [
+      "0.0",
+      "USD",
+      "初始值"
+    ],
+    "outServPzero": [
+      "0",
+      " ",
+      "有功功率为零时退出运行"
+    ],
+    "outserv": [
+      "0",
+      " ",
+      "退出运行"
+    ],
+    "pBMU": [
+      "None",
+      "ElmBmu",
+      "虚拟电厂"
+    ],
+    "pCharYrMW": [
+      "[None]",
+      "ChaVec,ChaVecfile,ChaTime,ChaProfile",
+      "风模型 时间序列特性: 年样本: 有功功率分配(MW)的时间序列特性"
+    ],
+    "pCharYrWS": [
+      "[None]",
+      "ChaVec,ChaVecfile,ChaTime,ChaProfile",
+      "风模型 时间序列特性: 年样本: 风速 (m/s)的时间序列特性"
+    ],
+    "pFlicker": [
+      "None",
+      "TypFlicker",
+      "闪变系数"
+    ],
+    "pGRStoch": [
+      "None",
+      "StoGen",
+      "发电随机模型: 随机模型"
+    ],
+    "pMeteostat": [
+      "None",
+      "ElmMeteostat",
+      "气象站(相关性)"
+    ],
+    "pOpCostCurve": [
+      "None",
+      "IntCostcurvegen",
+      "运行成本: 发电机成本曲线"
+    ],
+    "pOperator": [
+      "None",
+      "ElmOperator",
+      "操作员"
+    ],
+    "pOwner": [
+      "None",
+      "ElmOwner",
+      "业主"
+    ],
+    "pPowerCrv": [
+      "None",
+      "TypPowercurve",
+      "风功率曲线"
+    ],
+    "pQPcurve": [
+      "None",
+      "IntQpcurve",
+      "Q(P)-特性: Q(P)-Curve"
+    ],
+    "pQVcurve": [
+      "None",
+      "IntQvcurve",
+      "Q(V)-特性: Q(V)-曲线"
+    ],
+    "pQlimType": [
+      "None",
+      "IntQlim",
+      "无功功率运行极限: Capability Curve"
+    ],
+    "pStorage": [
+      "None",
+      "ElmStorage",
+      "储存模式"
+    ],
+    "pSubModel": [
+      "None",
+      "ElmSubmodel",
+      "子模型"
+    ],
+    "p_direc": [
+      "0",
+      " ",
+      "调度: Power Direction:P>=0:P<0"
+    ],
+    "p_over": [
+      "5.0",
+      "MW",
+      "cosφ(P)-特性 过励: 有功功率"
+    ],
+    "p_under": [
+      "15.0",
+      "MW",
+      "cosφ(P)-特性 欠励磁: 有功功率"
+    ],
+    "pblocktrf": [
+      "None",
+      " ",
+      "外部建模单元变压器: 单元变压器"
+    ],
+    "penaltyCosts": [
+      "0.0",
+      "USD/MWh",
+      "惩罚成本"
+    ],
+    "pf_over": [
+      "0.949999988079071",
+      " ",
+      "cosφ(P)-特性 过励: 最小功率因数"
+    ],
+    "pf_recap": [
+      "0",
+      " ",
+      "调度: Power Factor:ind.:cap."
+    ],
+    "pf_recap_a": [
+      "ind.",
+      " ",
+      "实际调度: 功率因数 Ind/Cap (act.)"
+    ],
+    "pf_under": [
+      "0.949999988079071",
+      " ",
+      "cosφ(P)-特性 欠励磁: 最小功率因数"
+    ],
+    "pgini": [
+      "4.320000171661377",
+      "MW",
+      "调度: 有功功率"
+    ],
+    "pgini_a": [
+      "4.320000171661377",
+      "MW",
+      "实际调度: 有功功率 (act.)"
+    ],
+    "phiini": [
+      "0.0",
+      "deg",
+      "调度: 角度"
+    ],
+    "phmc": [
+      "None",
+      "TypHmccur",
+      "谐波源: 谐波电流"
+    ],
+    "phtech": [
+      "0",
+      " ",
+      "技术:3PH:3PH-E:1PH PH-E:1PH PH-N:1PH PH-PH"
+    ],
+    "pid_": [
+      "1468046",
+      " ",
+      "目标ID"
+    ],
+    "pinput": [
+      "0",
+      " ",
+      "输入信号解读: 有功功率信号:单位 MW:单位 p.u. 基于 Snom:单位 p.u. 基于 Pnom"
+    ],
+    "pmaxratf": [
+      "1.0",
+      " ",
+      "有功功率: 额定: Rating Factor"
+    ],
+    "polyDegree": [
+      "2",
+      " ",
+      "多项式"
+    ],
+    "priority": [
+      "0",
+      " ",
+      "优先顺序"
+    ],
+    "psutype": [
+      "fsce",
+      " ",
+      "发电厂机组类型"
+    ],
+    "q_max": [
+      "0.6000000238418579",
+      "p.u.",
+      "无功功率运行极限: 最大值"
+    ],
+    "q_min": [
+      "-0.6000000238418579",
+      "p.u.",
+      "无功功率运行极限: 最小"
+    ],
+    "qdslCtrl": [
+      "None",
+      " ",
+      "准动态模型"
+    ],
+    "qgini": [
+      "0.0",
+      "Mvar",
+      "调度: 无功功率"
+    ],
+    "qgini_a": [
+      "0.0",
+      "Mvar",
+      "实际调度: 无功功率(act.)"
+    ],
+    "qinput": [
+      "0",
+      " ",
+      "输入信号解读: 无功功率信号:单位 Mvar:单位 p.u. 基于 Snom:单位 p.u. 基于 Pnom:作为 cosφ"
+    ],
+    "r0": [
+      "0.0",
+      "p.u.",
+      "零序: 电阻, r0"
+    ],
+    "r0hmc": [
+      "99999.0",
+      "p.u.",
+      "诺顿等效: 电阻, r0h"
+    ],
+    "r0iec": [
+      "99999.0",
+      "p.u.",
+      "零序短路阻抗: 电阻，r0"
+    ],
+    "r1hmc": [
+      "99999.0",
+      "p.u.",
+      "诺顿等效: 电阻, r1h"
+    ],
+    "r2": [
+      "0.0",
+      "p.u.",
+      "负序: 电阻 r2"
+    ],
+    "r2hmc": [
+      "99999.0",
+      "p.u.",
+      "诺顿等效: 电阻, r2h"
+    ],
+    "r2iec": [
+      "99999.0",
+      "p.u.",
+      "负序短路阻抗: 电阻，r2"
+    ],
+    "r2shc": [
+      "99999.0",
+      "p.u.",
+      "负序短路阻抗: 电阻，r2"
+    ],
+    "root_id": [
+      "None",
+      " ",
+      "初始位置"
+    ],
+    "rtox": [
+      "0.10000000149011612",
+      " ",
+      "最大故障贡献: R 与 X'' 比"
+    ],
+    "rxWD": [
+      "0.1",
+      " ",
+      "初始对称短路电流贡献: 比率 RWD/XWD"
+    ],
+    "sOpComment": [
+      "[]",
+      " ",
+      "Operator Comment"
+    ],
+    "scale0": [
+      "1.0",
+      " ",
+      "调度: 比例因子"
+    ],
+    "scale0_a": [
+      "1.0",
+      " ",
+      "实际调度: 比例因子（动作）"
+    ],
+    "scaleQmax": [
+      "100.0",
+      "%",
+      "无功功率运行极限: Scaling Factor (max.)"
+    ],
+    "scaleQmin": [
+      "100.0",
+      "%",
+      "无功功率运行极限: Scaling Factor (min.)"
+    ],
+    "scrapValue": [
+      "0.0",
+      "USD",
+      "残值"
+    ],
+    "searchBlockTrf": [
+      "1",
+      " ",
+      "外部建模单元变压器"
+    ],
+    "sernum": [
+      "",
+      " ",
+      "序号"
+    ],
+    "sgini": [
+      "4.320000171661377",
+      "MVA",
+      "调度: Apparent Power"
+    ],
+    "sgini_a": [
+      "4.320000171661377",
+      "MVA",
+      "实际调度: 视在功率(act.)"
+    ],
+    "sgn": [
+      "25.0",
+      "MVA",
+      "等级: 额定视在功率"
+    ],
+    "shcDeadband": [
+      "0",
+      " ",
+      "电压死区"
+    ],
+    "smoothfac": [
+      "10.0",
+      "%",
+      "Smoothing factor"
+    ],
+    "stowind": [
+      "0",
+      " ",
+      "风模型"
+    ],
+    "tds": [
+      "1.2000000476837158",
+      "s",
+      "时间常数: Td'"
+    ],
+    "tdss": [
+      "0.029999999329447746",
+      "s",
+      "时间常数: Td''"
+    ],
+    "tid_": [
+      "4294967294",
+      " ",
+      "时间ID"
+    ],
+    "u0qvref": [
+      "1.0",
+      "p.u.",
+      "Q(V)-特性: 参考电压"
+    ],
+    "uDeadband": [
+      "0.10000000149011612",
+      "p.u.",
+      "电压死区: 死区"
+    ],
+    "udeadblow": [
+      "0.8999999761581421",
+      "p.u.",
+      "Q(V)-特性 电压死区: 下限"
+    ],
+    "udeadbup": [
+      "1.100000023841858",
+      "p.u.",
+      "Q(V)-特性 电压死区: 上限"
+    ],
+    "uk": [
+      "10.0",
+      "%",
+      "串联电抗器: 短路阻抗"
+    ],
+    "umin": [
+      "0.0",
+      "p.u.",
+      "最小运行电压: 关闭阀值"
+    ],
+    "uonthr": [
+      "0.10000000149011612",
+      "p.u.",
+      "最小运行电压: 开启阈值"
+    ],
+    "usetp": [
+      "1.0",
+      "p.u.",
+      "调度: 电压"
+    ],
+    "usp_max": [
+      "1.100000023841858",
+      "p.u.",
+      "Voltage Setpoint Limits: Max. Voltage Setpoint"
+    ],
+    "usp_min": [
+      "0.8999999761581421",
+      "p.u.",
+      "Voltage Setpoint Limits: Min. Voltage Setpoint"
+    ],
+    "variance": [
+      "4.632513523101807",
+      "m/s",
+      "风模型 风速的威布尔分布: 方差"
+    ],
+    "vecBreakpointsP": [
+      "[]",
+      "None",
+      "LP的分段线性化: 电力"
+    ],
+    "vecCostRedispatchDown": [
+      "[]",
+      "None",
+      "成本"
+    ],
+    "vecCostRedispatchUp": [
+      "[]",
+      "None",
+      "成本"
+    ],
+    "vecDiscreteCtrlPvals": [
+      "[]",
+      "None",
+      "对离散有功功率值的限制: 有效有功功率值"
+    ],
+    "vecPowerRedispatchDown": [
+      "[]",
+      "None",
+      "再调度"
+    ],
+    "vecPowerRedispatchUp": [
+      "[]",
+      "None",
+      "再调度"
+    ],
+    "vecStartUpCosts": [
+      "[]",
+      "None",
+      "启动成本: 启动成本"
+    ],
+    "vecStartUpTimes": [
+      "[]",
+      "None",
+      "启动成本: 停机时间"
+    ],
+    "windspeed": [
+      "0.0",
+      "m/s",
+      "调度: 风速"
+    ],
+    "windspeed_a": [
+      "0.0",
+      "m/s",
+      "实际调度: 风速（实际值）"
+    ],
+    "x0": [
+      "0.10000000149011612",
+      "p.u.",
+      "零序: 电抗，X1"
+    ],
+    "x0hmc": [
+      "99999.0",
+      "p.u.",
+      "诺顿等效: 电抗, x0h"
+    ],
+    "x0iec": [
+      "99999.0",
+      "p.u.",
+      "零序短路阻抗: 电抗，x0"
+    ],
+    "x1hmc": [
+      "99999.0",
+      "p.u.",
+      "诺顿等效: 电抗, x1h"
+    ],
+    "x2": [
+      "0.20000000298023224",
+      "p.u.",
+      "负序: 电抗 x2"
+    ],
+    "x2hmc": [
+      "99999.0",
+      "p.u.",
+      "诺顿等效: 电抗, x2h"
+    ],
+    "x2iec": [
+      "99999.0",
+      "p.u.",
+      "负序短路阻抗: 电抗，x2"
+    ],
+    "x2shc": [
+      "99999.0",
+      "p.u.",
+      "负序短路阻抗: 电抗，x2"
+    ],
+    "xtor": [
+      "10.0",
+      " ",
+      "最大故障贡献: X'' 与R 的比率"
+    ]
+  }
+}
