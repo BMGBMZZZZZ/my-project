@@ -1,0 +1,114 @@
+[
+  {
+    "case": "LL_main",
+    "R_ohm": 32.0,
+    "source": "tr4_native_rerun_20261212/s7/results/10_LL_main/LL_main_32ohm.json",
+    "folder": "01_LL_main_32ohm",
+    "state": "finished",
+    "result": "no_clear"
+  },
+  {
+    "case": "LL_main",
+    "R_ohm": 0.0,
+    "source": "tr4_final_validation_20261211/s7_f2_resistance/base/LL_main_0ohm.json",
+    "folder": "02_LL_main_0ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LL_backup",
+    "R_ohm": 15.0,
+    "source": "tr4_final_validation_20261211/s7_f2_resistance/refined/extended/LL_backup_15ohm.json",
+    "folder": "03_LL_backup_15ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LL_backup",
+    "R_ohm": 16.0,
+    "source": "tr4_refinement_20261212/s7_followup/results/01_LL_backup/LL_backup_16ohm.json",
+    "folder": "04_LL_backup_16ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LL_backup",
+    "R_ohm": 32.0,
+    "source": "tr4_native_rerun_20261212/s7/results/06_LL_backup/LL_backup_32ohm.json",
+    "folder": "05_LL_backup_32ohm",
+    "state": "finished",
+    "result": "no_clear"
+  },
+  {
+    "case": "LL_backup",
+    "R_ohm": 0.0,
+    "source": "tr4_final_validation_20261211/s7_f2_resistance/base/LL_backup_0ohm.json",
+    "folder": "06_LL_backup_0ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LLG_main",
+    "R_ohm": 16.0,
+    "source": "tr4_native_rerun_20261212/s7/results/11_LLG_main/LLG_main_16ohm.json",
+    "folder": "07_LLG_main_16ohm",
+    "state": "finished",
+    "result": "no_clear"
+  },
+  {
+    "case": "LLG_main",
+    "R_ohm": 32.0,
+    "source": "tr4_native_rerun_20261212/s7/results/12_LLG_main/LLG_main_32ohm.json",
+    "folder": "08_LLG_main_32ohm",
+    "state": "finished",
+    "result": "no_clear"
+  },
+  {
+    "case": "LLG_main",
+    "R_ohm": 0.0,
+    "source": "tr4_final_validation_20261211/s7_f2_resistance/base/LLG_main_0ohm.json",
+    "folder": "09_LLG_main_0ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LLG_backup",
+    "R_ohm": 7.5,
+    "source": "tr4_final_validation_20261211/s7_f2_resistance/refined/extended/LLG_backup_7p5ohm.json",
+    "folder": "10_LLG_backup_7.5ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LLG_backup",
+    "R_ohm": 8.0,
+    "source": "tr4_refinement_20261212/s7_followup/results/02_LLG_backup/LLG_backup_8ohm.json",
+    "folder": "11_LLG_backup_8ohm",
+    "state": "finished",
+    "result": "pass"
+  },
+  {
+    "case": "LLG_backup",
+    "R_ohm": 16.0,
+    "source": "tr4_native_rerun_20261212/s7/results/08_LLG_backup/LLG_backup_16ohm.json",
+    "folder": "12_LLG_backup_16ohm",
+    "state": "finished",
+    "result": "no_clear"
+  },
+  {
+    "case": "LLG_backup",
+    "R_ohm": 32.0,
+    "source": "tr4_native_rerun_20261212/s7/results/09_LLG_backup/LLG_backup_32ohm.json",
+    "folder": "13_LLG_backup_32ohm",
+    "state": "finished",
+    "result": "no_clear"
+  },
+  {
+    "case": "LLG_backup",
+    "R_ohm": 0.0,
+    "source": "tr4_final_validation_20261211/s7_f2_resistance/base/LLG_backup_0ohm.json",
+    "folder": "14_LLG_backup_0ohm",
+    "state": "finished",
+    "result": "pass"
+  }
+]

@@ -9,3 +9,8 @@ route-v0.4-native/**/*.json linguist-generated=true
 route-v0.4-native/**/*.jsonl linguist-generated=true
 # The historical transfer script has a recorded SHA-256 and an existing trailing space.
 route-v0.4-native/outputs/tr4_remaining_20261211/t4_transfer/transfer.py whitespace=-trailing-space,cr-at-eol
+
+# Preserve the published closing archive byte-for-byte.
+route-v1.0-closing/** -text whitespace=blank-at-eol,-blank-at-eof,cr-at-eol
+route-v1.0-closing/**/*.csv linguist-generated=true
+route-v1.0-closing/**/*.json linguist-generated=true

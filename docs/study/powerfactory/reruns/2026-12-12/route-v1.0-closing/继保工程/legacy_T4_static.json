@@ -1,0 +1,778 @@
+{
+  "archive": "T4_Module_Relays.pfd",
+  "sha256_before_and_after": "afe1902dc25ea8dbf12f25e6074f8528e86d2360f57273781c0d8b82f67b8b55",
+  "bytes": 146672,
+  "empty_workspace_before_import": true,
+  "version": "24.0.2",
+  "executed_commands": [
+    {
+      "class": "ComPfdimport",
+      "return_code": 0
+    }
+  ],
+  "新增仿真数": 0,
+  "projects": {
+    "T4_Zone1_grid": {
+      "project": "T4_Zone1_grid",
+      "study_case": {
+        "name": "TR4_T4_base",
+        "class": "IntCase",
+        "path": "T4_Zone1_grid.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase"
+      },
+      "scenario": {
+        "name": "T4_T4-M19",
+        "class": "IntScenario",
+        "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M19.IntScenario"
+      },
+      "relays": [
+        {
+          "relay": {
+            "name": "50_LOAD_I_GENERAL",
+            "class": "ElmRelay",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_oc",
+            "class": "TypRelay",
+            "path": "T4_Zone1_grid.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay"
+          },
+          "cubicle": {
+            "name": "LOAD_I_GENERAL_single",
+            "class": "StaCubic",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_LOAD_I_GENERAL",
+            "class": "ElmCoup",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.6416666507720947,
+              "Tset": 0.30000001192092896,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "50_LOAD_I_IMPORTANT",
+            "class": "ElmRelay",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_oc",
+            "class": "TypRelay",
+            "path": "T4_Zone1_grid.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay"
+          },
+          "cubicle": {
+            "name": "LOAD_I_IMPORTANT_single",
+            "class": "StaCubic",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_LOAD_I_IMPORTANT",
+            "class": "ElmCoup",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.2750000059604645,
+              "Tset": 0.30000001192092896,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "67_load",
+            "class": "ElmRelay",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_directional",
+            "class": "TypRelay",
+            "path": "T4_Zone1_grid.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end1",
+            "class": "StaCubic",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 35000.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_VT",
+              "class": "StaVt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_VT.StaVt",
+              "ptapset": 35000.0,
+              "stapset": 100.0,
+              "cratio": "35000V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_LOAD",
+            "class": "ElmCoup",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.7166666388511658,
+              "Tset": 0.8999999761581421,
+              "idir": 1
+            },
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "67_new",
+            "class": "ElmRelay",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_directional",
+            "class": "TypRelay",
+            "path": "T4_Zone1_grid.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end2",
+            "class": "StaCubic",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 35000.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_VT",
+              "class": "StaVt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_VT.StaVt",
+              "ptapset": 35000.0,
+              "stapset": 100.0,
+              "cratio": "35000V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_NEW",
+            "class": "ElmCoup",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            },
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.7166666388511658,
+              "Tset": 0.8999999761581421,
+              "idir": 1
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "87L_load",
+            "class": "ElmRelay",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_differential",
+            "class": "TypRelay",
+            "path": "T4_Zone1_grid.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end1",
+            "class": "StaCubic",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_LOAD",
+            "class": "ElmCoup",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "Differential",
+              "class": "RelBiasidiff",
+              "Idiffr": 0.125,
+              "Tset": 0.029999999329447746
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "87L_new",
+            "class": "ElmRelay",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_differential",
+            "class": "TypRelay",
+            "path": "T4_Zone1_grid.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end2",
+            "class": "StaCubic",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_NEW",
+            "class": "ElmCoup",
+            "path": "T4_Zone1_grid.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "Differential",
+              "class": "RelBiasidiff",
+              "Idiffr": 0.125,
+              "Tset": 0.029999999329447746
+            }
+          ]
+        }
+      ]
+    },
+    "T4_Zone2_island_default": {
+      "project": "T4_Zone2_island_default",
+      "study_case": {
+        "name": "TR4_T4_base",
+        "class": "IntCase",
+        "path": "T4_Zone2_island_default.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase"
+      },
+      "scenario": {
+        "name": "T4_T4-M21",
+        "class": "IntScenario",
+        "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\运行方式.IntPrjfolder\\T4_T4-M21.IntScenario"
+      },
+      "relays": [
+        {
+          "relay": {
+            "name": "50_LOAD_I_GENERAL",
+            "class": "ElmRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_oc",
+            "class": "TypRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay"
+          },
+          "cubicle": {
+            "name": "LOAD_I_GENERAL_single",
+            "class": "StaCubic",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_LOAD_I_GENERAL",
+            "class": "ElmCoup",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.6416666507720947,
+              "Tset": 0.20000000298023224,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "50_LOAD_I_IMPORTANT",
+            "class": "ElmRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_oc",
+            "class": "TypRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay"
+          },
+          "cubicle": {
+            "name": "LOAD_I_IMPORTANT_single",
+            "class": "StaCubic",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_LOAD_I_IMPORTANT",
+            "class": "ElmCoup",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.2750000059604645,
+              "Tset": 0.20000000298023224,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "67_load",
+            "class": "ElmRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_directional",
+            "class": "TypRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end1",
+            "class": "StaCubic",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 35000.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_VT",
+              "class": "StaVt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_VT.StaVt",
+              "ptapset": 35000.0,
+              "stapset": 100.0,
+              "cratio": "35000V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_LOAD",
+            "class": "ElmCoup",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.7166666388511658,
+              "Tset": 0.6000000238418579,
+              "idir": 1
+            },
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "67_new",
+            "class": "ElmRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_directional",
+            "class": "TypRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end2",
+            "class": "StaCubic",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 35000.0,
+            "cvtsec": 100.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_VT",
+              "class": "StaVt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_VT.StaVt",
+              "ptapset": 35000.0,
+              "stapset": 100.0,
+              "cratio": "35000V/100V"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_NEW",
+            "class": "ElmCoup",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "VI angle directional",
+              "class": "RelDir",
+              "mtau": 45.0,
+              "idir": 0
+            },
+            {
+              "name": "I>>>",
+              "class": "RelIoc",
+              "Ipsetr": 0.7166666388511658,
+              "Tset": 0.6000000238418579,
+              "idir": 1
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "87L_load",
+            "class": "ElmRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_differential",
+            "class": "TypRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end1",
+            "class": "StaCubic",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_LOAD",
+            "class": "ElmCoup",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "Differential",
+              "class": "RelBiasidiff",
+              "Idiffr": 0.125,
+              "Tset": 0.029999999329447746
+            }
+          ]
+        },
+        {
+          "relay": {
+            "name": "87L_new",
+            "class": "ElmRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay"
+          },
+          "in_service": true,
+          "type": {
+            "name": "T4_differential",
+            "class": "TypRelay",
+            "path": "T4_Zone2_island_default.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay"
+          },
+          "cubicle": {
+            "name": "LINE_STATION_I_end2",
+            "class": "StaCubic",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic"
+          },
+          "relay_input": {
+            "cctprim": 1200.0,
+            "cctsec": 1.0,
+            "cvtprim": 1.0,
+            "cvtsec": 1.0
+          },
+          "installed_ct_vt": [
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            },
+            {
+              "name": "T4_CT",
+              "class": "StaCt",
+              "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt",
+              "ptapset": 1200.0,
+              "stapset": 1.0,
+              "cratio": "1200A/1A"
+            }
+          ],
+          "output_block": {
+            "name": "Output Logic",
+            "class": "RelLogdip",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Output Logic.RelLogdip"
+          },
+          "breaker": {
+            "name": "CB_ST35_NEW",
+            "class": "ElmCoup",
+            "path": "T4_Zone2_island_default.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup"
+          },
+          "breaker_delay_s": 0.05999999865889549,
+          "enabled_stages": [
+            {
+              "name": "Differential",
+              "class": "RelBiasidiff",
+              "Idiffr": 0.125,
+              "Tset": 0.029999999329447746
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,642 @@
+{
+  "archive": "S2_native_87B_study.pfd",
+  "sha256_before_and_after": "7400fe48e5a3d1b17b877ee64a7236ea87b0239679cc367d83c261a33e234adf",
+  "bytes": 2970320,
+  "empty_workspace_before_import": true,
+  "version": "24.0.2",
+  "executed_commands": [
+    {
+      "class": "ComPfdimport",
+      "return_code": 0
+    }
+  ],
+  "新增仿真数": 0,
+  "projects": {
+    "S2_87B_S2_LG_main_ok_R0": {
+      "project": "S2_87B_S2_LG_main_ok_R0",
+      "study_case": {
+        "name": "研究工况",
+        "class": "IntCase",
+        "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase"
+      },
+      "scenario": null,
+      "87B": {
+        "composite": {
+          "name": "S2_87B_Composite_S2_LG_main_ok_R0",
+          "class": "ElmComp",
+          "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp"
+        },
+        "dsl": {
+          "name": "S2_87B_S2_LG_main_ok_R0",
+          "class": "ElmDsl",
+          "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl"
+        },
+        "type": {
+          "name": "S2_87B_logic_S2_LG_main_ok_R0",
+          "class": "BlkDef",
+          "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\S2_87B_logic_S2_LG_main_ok_R0.BlkDef"
+        },
+        "ct_measurements": [
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_BC35",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_BC35.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_C_ESS1",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_C_ESS1.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_C_ESS2",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_C_ESS2.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_C_PV1",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_C_PV1.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_C_PV2",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_C_PV2.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_G35_S1",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_G35_S1.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S1_T1H",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S1_T1H.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S2_BC35",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S2_BC35.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S2_C_ESS3",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S2_C_ESS3.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S2_C_ESS4",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S2_C_ESS4.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S2_C_PV3",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S2_C_PV3.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S2_C_PV4",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S2_C_PV4.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LG_main_ok_R0_S2_T2H",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2CT_S2_LG_main_ok_R0_S2_T2H.StaImea"
+          }
+        ],
+        "internal_events": [
+          {
+            "template": {
+              "name": "Trip1_BC35",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_BC35.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "BC35",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\BC35.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_BC35 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_ESS1",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_C_ESS1.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS1",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS1.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_ESS1 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_ESS2",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_C_ESS2.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS2",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS2.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_ESS2 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_PV1",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_C_PV1.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV1",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV1.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_PV1 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_PV2",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_C_PV2.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV2",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV2.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_PV2 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_G35_S1",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_G35_S1.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_G35_S1",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_G35_S1.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_G35_S1 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_T1H",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip1_T1H.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_T1H",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_T1H.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_T1H dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_BC35",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip2_BC35.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "BC35",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\BC35.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_BC35 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_ESS3",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip2_C_ESS3.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS3",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS3.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_ESS3 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_ESS4",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip2_C_ESS4.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS4",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS4.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_ESS4 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_PV3",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip2_C_PV3.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV3",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV3.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_PV3 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_PV4",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip2_C_PV4.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV4",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV4.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_PV4 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_T2H",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LG_main_ok_R0.ElmComp\\S2_87B_S2_LG_main_ok_R0.ElmDsl\\Trip2_T2H.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_T2H",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_T2H.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_T2H dtime=0')"
+          }
+        ]
+      },
+      "scheduled_inputs": [
+        {
+          "class": "EvtShc",
+          "target": {
+            "name": "S2",
+            "class": "ElmTerm",
+            "path": "S2_87B_S2_LG_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2.ElmTerm"
+          }
+        }
+      ]
+    },
+    "S2_87B_S2_LL_main_ok_R0": {
+      "project": "S2_87B_S2_LL_main_ok_R0",
+      "study_case": {
+        "name": "研究工况",
+        "class": "IntCase",
+        "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\研究工况.IntPrjfolder\\研究工况.IntCase"
+      },
+      "scenario": null,
+      "87B": {
+        "composite": {
+          "name": "S2_87B_Composite_S2_LL_main_ok_R0",
+          "class": "ElmComp",
+          "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp"
+        },
+        "dsl": {
+          "name": "S2_87B_S2_LL_main_ok_R0",
+          "class": "ElmDsl",
+          "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl"
+        },
+        "type": {
+          "name": "S2_87B_logic_S2_LL_main_ok_R0",
+          "class": "BlkDef",
+          "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\库.IntPrjfolder\\动态模型.IntPrjfolder\\S2_87B_logic_S2_LL_main_ok_R0.BlkDef"
+        },
+        "ct_measurements": [
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_BC35",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_BC35.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_C_ESS1",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_C_ESS1.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_C_ESS2",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_C_ESS2.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_C_PV1",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_C_PV1.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_C_PV2",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_C_PV2.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_G35_S1",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_G35_S1.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S1_T1H",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S1_T1H.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S2_BC35",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S2_BC35.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S2_C_ESS3",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S2_C_ESS3.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S2_C_ESS4",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S2_C_ESS4.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S2_C_PV3",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S2_C_PV3.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S2_C_PV4",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S2_C_PV4.StaImea"
+          },
+          {
+            "name": "S2CT_S2_LL_main_ok_R0_S2_T2H",
+            "class": "StaImea",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2CT_S2_LL_main_ok_R0_S2_T2H.StaImea"
+          }
+        ],
+        "internal_events": [
+          {
+            "template": {
+              "name": "Trip1_BC35",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_BC35.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "BC35",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\BC35.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_BC35 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_ESS1",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_C_ESS1.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS1",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS1.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_ESS1 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_ESS2",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_C_ESS2.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS2",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS2.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_ESS2 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_PV1",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_C_PV1.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV1",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV1.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_PV1 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_C_PV2",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_C_PV2.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV2",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV2.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_C_PV2 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_G35_S1",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_G35_S1.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_G35_S1",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_G35_S1.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_G35_S1 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip1_T1H",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip1_T1H.EvtSwitch"
+            },
+            "trigger": "trip1",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_T1H",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_T1H.ElmCoup"
+            },
+            "equation": "event(1,trip1-0.5,'name=Trip1_T1H dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_BC35",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip2_BC35.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "BC35",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\BC35.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_BC35 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_ESS3",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip2_C_ESS3.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS3",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS3.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_ESS3 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_ESS4",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip2_C_ESS4.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_ESS4",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_ESS4.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_ESS4 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_PV3",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip2_C_PV3.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV3",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV3.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_PV3 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_C_PV4",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip2_C_PV4.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_C_PV4",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_C_PV4.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_C_PV4 dtime=0')"
+          },
+          {
+            "template": {
+              "name": "Trip2_T2H",
+              "class": "EvtSwitch",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2_87B_Composite_S2_LL_main_ok_R0.ElmComp\\S2_87B_S2_LL_main_ok_R0.ElmDsl\\Trip2_T2H.EvtSwitch"
+            },
+            "trigger": "trip2",
+            "open_code": 0,
+            "dsl_extra_delay_s": 0.0,
+            "target": {
+              "name": "CB_T2H",
+              "class": "ElmCoup",
+              "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\CB_T2H.ElmCoup"
+            },
+            "equation": "event(1,trip2-0.5,'name=Trip2_T2H dtime=0')"
+          }
+        ]
+      },
+      "scheduled_inputs": [
+        {
+          "class": "EvtShc",
+          "target": {
+            "name": "S2",
+            "class": "ElmTerm",
+            "path": "S2_87B_S2_LL_main_ok_R0.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\S2_Drawing2_Full.ElmNet\\S2.ElmTerm"
+          }
+        }
+      ]
+    }
+  }
+}

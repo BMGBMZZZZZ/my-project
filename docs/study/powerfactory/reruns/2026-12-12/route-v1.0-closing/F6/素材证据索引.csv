@@ -1,0 +1,14 @@
+﻿页码,阶段,讲述分钟,主数,图表及行号（相对结项目录或仓库根目录）,补充证据（编号查 W4/证据索引.csv）
+1,全年调度,3,30%,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/05_B52逐时调度.csv:7664–7688（Y0001各小时起点SOC）；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/01_寿命末期保供.csv:2及4,E03:11；E06:2及4；E24:47–52；E16:32–33
+2,典型断面,2,42张,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/02_PF断面与SOC.csv:4及17及29（对应S003、S016、S028）,E02:13；E03:12
+3,主接线比选,3,0.838,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/03_接线与覆盖.csv:2–5（基线供电评分，标签四舍五入至三位小数）,E01:18；E02:14；E16:19
+4,运行方式,3,5组,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/t4/README.md:7；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/modes.csv:2–6（接入点、主变及母联状态）,E05:21–26及55–60；E16:22
+5,时序潮流,3,51.531 kW,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_refinement_20261212/audit/年度余量与S7长窗增补.md:5及9–15（按事故隔离后接入口）,E03:15；E10:5及9–15
+6,短路与开断,4,492/648,W3/孤岛短路取值规则.md:3–12；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/fault/README.md:5–17,E08:5–17；E09:3–16；E16:28
+7,保护门槛,4,1.3,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/t4_protect_K4_窗口.csv:6（四台）；W2/single_k4.csv:2–5（单台；配合下限取最大，灵敏上限取最小）,E16:23及26–27；W2/README.md:3–13
+8,动作与恢复,4,2.5%,docs/study/powerfactory/reruns/2026-12-11/route-v0.11-b1-frequency/t4/mp0p025_step0p0025/unplanned_B1.csv:2–3203；同级 mp0p04_step0p0025/unplanned_B1.csv:2–3203（time_s、BESS_A_frequency_hz）,E22:2及4及8；E01:78；35.19%含下垂调整贡献
+9,10 kV馈线模块卡,4,790 A,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/07_馈线包络.csv:10–13（控制工况ISL_NIGHT_Y0001）；W2/原生逐点.csv:2–9,E02:113；E16:26；W2/single_k4.csv:2–5
+10,35 kV站间线模块卡,3,115 ms,docs/study/powerfactory/reruns/2026-12-12/route-v0.3/outputs/tr4_v03_20261211/t4_module_cards/module_cards.md:43–60及69–71（纵差、方向后备、原生开断）,E05:43–60及69–71；E16:29–30
+11,2号专项,4,1.1倍,docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/s2/README.md:5–15；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/07_定值复核表.csv:8–9,E12:3–22；E14:5–15；E23:10–30；E16:24及32
+12,7号专项,5,43%,W1/native/03_LL_backup_15ohm/LL_backup_15ohm.csv.gz:2–6414（逐相CT最大电流；横轴以0.500 s故障施加为原点）；W1/PF_14组.csv:4（开断及许可接点的精确行号、窗末行）,E16:25及32；E11:3–16；E28:3–13；E03:18；E13:3–5及24–25
+13,成果转化,3,1.5 In持续10 s,W4/口径对照表.md:8–13及21–22；docs/study/powerfactory/reruns/2026-12-12/route-v0.4-native/outputs/tr4_finish_20261212/依据/t4_protect_异步缺组对照.csv:2–9,E16:20–22及34；E03:13–18；E15:21
