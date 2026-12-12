@@ -1,0 +1,656 @@
+{
+  "M22": {
+    "running": {
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "errors": [],
+      "source_p_mw": 10.925979186440578,
+      "source_q_mvar": 6.5231862081952166,
+      "source_s_mva": 12.725131806363382,
+      "source_pct_sn": 37.70409424107669,
+      "source_pct_pmax": 40.46658957940955,
+      "source_i_a": 734.6858273877368,
+      "voltage_pu": {
+        "I": 0.9999999999890741,
+        "II": 0.9877638680430433
+      },
+      "cable_ends": {
+        "bus1": {
+          "P": 5.48097921999492,
+          "Q": 3.299494387096867,
+          "I": 0.3693588879028221
+        },
+        "bus2": {
+          "P": -5.444999954748738,
+          "Q": -3.2236918210983054,
+          "I": 0.3698574992393083
+        }
+      },
+      "cable_current_a": 369.85749923930825,
+      "cable_active_loss_kw": 35.97926524618167,
+      "cable_net_q_kvar": 75.80256599856172,
+      "cable_pct_screen": 52.83678560561546,
+      "original_main_energized": {
+        "I": false,
+        "II": false
+      },
+      "fault_terminal_energized": false,
+      "contacts_open": {
+        "CB_ST35_II_NEW": true,
+        "SW_TIE_LOAD_35": true,
+        "SW_TR_MAIN_II_HV": true
+      },
+      "originals_open": {
+        "SW_GEN_A": true,
+        "SW_GEN_B": true
+      },
+      "board_normal_open": {
+        "I": true,
+        "II": true
+      },
+      "independent_feeder_closed": true,
+      "other_diesel_out": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_I": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_II": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "upstream_isolated": true
+    },
+    "one_far_motor_3In": {
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "errors": [],
+      "source_p_mw": 10.165179570300083,
+      "source_q_mvar": 14.12316134135577,
+      "source_s_mva": 17.40099313172706,
+      "source_pct_sn": 51.55849816808018,
+      "source_pct_pmax": 37.64881322333364,
+      "source_i_a": 1004.6468068769448,
+      "voltage_pu": {
+        "I": 0.9999999999898348,
+        "II": 0.9712251385682963
+      },
+      "cable_ends": {
+        "bus1": {
+          "P": 4.720179603613425,
+          "Q": 10.899469520257465,
+          "I": 0.6857563496305611
+        },
+        "bus2": {
+          "P": -4.596165916355604,
+          "Q": -10.596947073936478,
+          "I": 0.6866413797107569
+        }
+      },
+      "cable_current_a": 686.6413797107568,
+      "cable_active_loss_kw": 124.01368725782103,
+      "cable_net_q_kvar": 302.522446320987,
+      "cable_pct_screen": 98.09162567296526,
+      "original_main_energized": {
+        "I": false,
+        "II": false
+      },
+      "fault_terminal_energized": false,
+      "contacts_open": {
+        "CB_ST35_II_NEW": true,
+        "SW_TIE_LOAD_35": true,
+        "SW_TR_MAIN_II_HV": true
+      },
+      "originals_open": {
+        "SW_GEN_A": true,
+        "SW_GEN_B": true
+      },
+      "board_normal_open": {
+        "I": true,
+        "II": true
+      },
+      "independent_feeder_closed": true,
+      "other_diesel_out": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_I": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "upstream_isolated": true,
+      "converged": true,
+      "iterations": 15,
+      "locked_motor_rated_pq": {
+        "II": [
+          2.010184938,
+          9.847854773456477
+        ]
+      },
+      "locked_motor_actual_pq": {
+        "II": [
+          1.8961658477783203,
+          9.28927707672119
+        ]
+      },
+      "dip_pct": 1.6743606452738091
+    },
+    "one_far_motor_6In": {
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "errors": [],
+      "source_p_mw": 12.156801755928003,
+      "source_q_mvar": 23.256542604744432,
+      "source_s_mva": 26.24222938050857,
+      "source_pct_sn": 77.75475372002539,
+      "source_pct_pmax": 45.02519168862223,
+      "source_i_a": 1515.095819697253,
+      "voltage_pu": {
+        "I": 0.9999999999878432,
+        "II": 0.9488547880230666
+      },
+      "cable_ends": {
+        "bus1": {
+          "P": 6.711801788550187,
+          "Q": 20.032850783646097,
+          "I": 1.2197860383218309
+        },
+        "bus2": {
+          "P": -6.319645663488454,
+          "Q": -19.040238738059987,
+          "I": 1.220690676422957
+        }
+      },
+      "cable_current_a": 1220.690676422957,
+      "cable_active_loss_kw": 392.15612506173335,
+      "cable_net_q_kvar": 992.6120455861103,
+      "cable_pct_screen": 174.38438234613673,
+      "original_main_energized": {
+        "I": false,
+        "II": false
+      },
+      "fault_terminal_energized": false,
+      "contacts_open": {
+        "CB_ST35_II_NEW": true,
+        "SW_TIE_LOAD_35": true,
+        "SW_TR_MAIN_II_HV": true
+      },
+      "originals_open": {
+        "SW_GEN_A": true,
+        "SW_GEN_B": true
+      },
+      "board_normal_open": {
+        "I": true,
+        "II": true
+      },
+      "independent_feeder_closed": true,
+      "other_diesel_out": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_I": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.7000000476837163
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "upstream_isolated": true,
+      "converged": true,
+      "iterations": 15,
+      "locked_motor_rated_pq": {
+        "II": [
+          4.020369876,
+          19.695709546912955
+        ]
+      },
+      "locked_motor_actual_pq": {
+        "II": [
+          3.619645595550537,
+          17.732568740844727
+        ]
+      },
+      "dip_pct": 3.939107440431422
+    },
+    "both_motors_6In": {
+      "rc": 1,
+      "valid": false,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少."
+      ],
+      "errors": [
+        "错误 - 潮流计算不收敛.",
+        "错误 - 短路计算无法执行."
+      ],
+      "converged": false,
+      "iterations": 1,
+      "locked_motor_rated_pq": {
+        "I": [
+          4.020369876,
+          19.695709546912955
+        ],
+        "II": [
+          4.020369876,
+          19.695709546912955
+        ]
+      }
+    }
+  },
+  "M23": {
+    "running": {
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "errors": [],
+      "source_p_mw": 10.925979186440578,
+      "source_q_mvar": 6.5231862081952166,
+      "source_s_mva": 12.725131806363382,
+      "source_pct_sn": 37.70409424107669,
+      "source_pct_pmax": 40.46658957940955,
+      "source_i_a": 734.6858273877368,
+      "voltage_pu": {
+        "I": 0.9999999999890741,
+        "II": 0.9877638680430433
+      },
+      "cable_ends": {
+        "bus1": {
+          "P": 5.48097921999492,
+          "Q": 3.299494387096867,
+          "I": 0.3693588879028221
+        },
+        "bus2": {
+          "P": -5.444999954748738,
+          "Q": -3.2236918210983054,
+          "I": 0.3698574992393083
+        }
+      },
+      "cable_current_a": 369.85749923930825,
+      "cable_active_loss_kw": 35.97926524618167,
+      "cable_net_q_kvar": 75.80256599856172,
+      "cable_pct_screen": 52.83678560561546,
+      "original_main_energized": {
+        "I": false,
+        "II": false
+      },
+      "fault_terminal_energized": false,
+      "contacts_open": {
+        "CB_ST35_II_NEW": true,
+        "SW_TIE_LOAD_35": true,
+        "SW_TR_MAIN_II_HV": true
+      },
+      "originals_open": {
+        "SW_GEN_A": true,
+        "SW_GEN_B": true
+      },
+      "board_normal_open": {
+        "I": true,
+        "II": true
+      },
+      "independent_feeder_closed": true,
+      "other_diesel_out": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_I": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_II": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "upstream_isolated": true
+    },
+    "one_far_motor_3In": {
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "errors": [],
+      "source_p_mw": 10.165179570300083,
+      "source_q_mvar": 14.12316134135577,
+      "source_s_mva": 17.40099313172706,
+      "source_pct_sn": 51.55849816808018,
+      "source_pct_pmax": 37.64881322333364,
+      "source_i_a": 1004.6468068769448,
+      "voltage_pu": {
+        "I": 0.9999999999898348,
+        "II": 0.9712251385682963
+      },
+      "cable_ends": {
+        "bus1": {
+          "P": 4.720179603613425,
+          "Q": 10.899469520257465,
+          "I": 0.6857563496305611
+        },
+        "bus2": {
+          "P": -4.596165916355604,
+          "Q": -10.596947073936478,
+          "I": 0.6866413797107569
+        }
+      },
+      "cable_current_a": 686.6413797107568,
+      "cable_active_loss_kw": 124.01368725782103,
+      "cable_net_q_kvar": 302.522446320987,
+      "cable_pct_screen": 98.09162567296526,
+      "original_main_energized": {
+        "I": false,
+        "II": false
+      },
+      "fault_terminal_energized": false,
+      "contacts_open": {
+        "CB_ST35_II_NEW": true,
+        "SW_TIE_LOAD_35": true,
+        "SW_TR_MAIN_II_HV": true
+      },
+      "originals_open": {
+        "SW_GEN_A": true,
+        "SW_GEN_B": true
+      },
+      "board_normal_open": {
+        "I": true,
+        "II": true
+      },
+      "independent_feeder_closed": true,
+      "other_diesel_out": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_I": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "upstream_isolated": true,
+      "converged": true,
+      "iterations": 15,
+      "locked_motor_rated_pq": {
+        "II": [
+          2.010184938,
+          9.847854773456477
+        ]
+      },
+      "locked_motor_actual_pq": {
+        "II": [
+          1.8961658477783203,
+          9.28927707672119
+        ]
+      },
+      "dip_pct": 1.6743606452738091
+    },
+    "one_far_motor_6In": {
+      "rc": 0,
+      "valid": true,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+      ],
+      "errors": [],
+      "source_p_mw": 12.156801755928003,
+      "source_q_mvar": 23.256542604744432,
+      "source_s_mva": 26.24222938050857,
+      "source_pct_sn": 77.75475372002539,
+      "source_pct_pmax": 45.02519168862223,
+      "source_i_a": 1515.095819697253,
+      "voltage_pu": {
+        "I": 0.9999999999878432,
+        "II": 0.9488547880230666
+      },
+      "cable_ends": {
+        "bus1": {
+          "P": 6.711801788550187,
+          "Q": 20.032850783646097,
+          "I": 1.2197860383218309
+        },
+        "bus2": {
+          "P": -6.319645663488454,
+          "Q": -19.040238738059987,
+          "I": 1.220690676422957
+        }
+      },
+      "cable_current_a": 1220.690676422957,
+      "cable_active_loss_kw": 392.15612506173335,
+      "cable_net_q_kvar": 992.6120455861103,
+      "cable_pct_screen": 174.38438234613673,
+      "original_main_energized": {
+        "I": false,
+        "II": false
+      },
+      "fault_terminal_energized": false,
+      "contacts_open": {
+        "CB_ST35_II_NEW": true,
+        "SW_TIE_LOAD_35": true,
+        "SW_TR_MAIN_II_HV": true
+      },
+      "originals_open": {
+        "SW_GEN_A": true,
+        "SW_GEN_B": true
+      },
+      "board_normal_open": {
+        "I": true,
+        "II": true
+      },
+      "independent_feeder_closed": true,
+      "other_diesel_out": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.700000047683716
+        },
+        "MOTOR_I": {
+          "energized": true,
+          "demand_mw": 2.745,
+          "actual_mw": 2.744999885559082
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": true,
+          "demand_mw": 2.7,
+          "actual_mw": 2.7000000476837163
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "upstream_isolated": true,
+      "converged": true,
+      "iterations": 15,
+      "locked_motor_rated_pq": {
+        "II": [
+          4.020369876,
+          19.695709546912955
+        ]
+      },
+      "locked_motor_actual_pq": {
+        "II": [
+          3.619645595550537,
+          17.732568740844727
+        ]
+      },
+      "dip_pct": 3.939107440431422
+    },
+    "both_motors_6In": {
+      "rc": 1,
+      "valid": false,
+      "warnings": [
+        "警告 -    1区域未供电.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少.",
+        "警告 - 牛顿算法停滞.上一个10迭代的误差不能按0.50因子减少."
+      ],
+      "errors": [
+        "错误 - 潮流计算不收敛.",
+        "错误 - 短路计算无法执行."
+      ],
+      "converged": false,
+      "iterations": 1,
+      "locked_motor_rated_pq": {
+        "I": [
+          4.020369876,
+          19.695709546912955
+        ],
+        "II": [
+          4.020369876,
+          19.695709546912955
+        ]
+      }
+    }
+  }
+}

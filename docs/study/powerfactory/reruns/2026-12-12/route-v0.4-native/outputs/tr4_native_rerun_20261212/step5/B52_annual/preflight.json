@@ -1,0 +1,107 @@
+{
+  "time": "2026-12-12T15:12:42+08:00",
+  "python": "3.10.11",
+  "bits": 64,
+  "executable": "<PYTHON_3_10>/python.exe",
+  "installation": "<PF_ROOT>",
+  "python_ok": true,
+  "files": [
+    {
+      "file": "<PF_ROOT>/PowerFactory.exe",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/Python\\3.10\\powerfactory.pyd",
+      "readable": true,
+      "sha256": "8ccce39c8a552456e8aec1b4341e99c2e2fe54e11e3c6e0658547add80b02ed9"
+    },
+    {
+      "file": "<PF_ROOT>/digapi.dll",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/PowerFactory.ini",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/PowerFactory_logging.ini",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/DB/workspace.zip",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/DB/System.dz",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/DB/Library.db",
+      "readable": true
+    },
+    {
+      "file": "<PF_ROOT>/DB/Configuration.dz",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/T4/TR4_T4_PF2024_IEC018.pfd",
+      "readable": true,
+      "sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    },
+    {
+      "file": "./outputs/tr4_full_closure_20261211/step5/step5_native.py",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_full_closure_20261211/step5/n1_batched.py",
+      "readable": true
+    },
+    {
+      "file": ".\\TR4_T4_my-project\\docs\\study\\powerfactory\\scripts\\controlled_state.py",
+      "readable": true
+    },
+    {
+      "file": ".\\TR4_T4_my-project\\docs\\study\\powerfactory\\scripts\\controlled_native_interface.json",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_closeout_20261212/validate_updates.py",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_closeout_20261212/soc_check_plan.csv",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_closeout_20261212/00_文件校验.csv",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_finish_20261212/05_试算逐时调度.csv",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_full_closure_20261211/step5/base_Y0010.csv",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_finish_20261212/shift_jobs.py",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_finish_20261212/05_B52逐时调度.csv",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_finish_20261212/acn1/B52_changes.csv",
+      "readable": true
+    },
+    {
+      "file": "./outputs/tr4_finish_20261212/acn1/B52_check.csv",
+      "readable": true
+    }
+  ],
+  "all_readable": true,
+  "source_root": ".",
+  "native_started": false
+}

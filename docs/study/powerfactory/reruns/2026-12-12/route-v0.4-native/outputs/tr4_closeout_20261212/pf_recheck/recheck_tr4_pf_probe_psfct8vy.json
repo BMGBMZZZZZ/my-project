@@ -1,0 +1,22 @@
+{
+  "start": "2026-12-12T11:36:50.600388",
+  "workspace": "<WORKSTATION_DIRECTORY>\\tr4_pf_probe_psfct8vy\\db",
+  "isolation": "POWERFACTORY_HOME + version-matched DLL and module paths, fresh database, fresh TEMP and TMP, user defaults unchanged",
+  "python": "3.10.11",
+  "arch": "64bit",
+  "module_sha256": "8ccce39c8a552456e8aec1b4341e99c2e2fe54e11e3c6e0658547add80b02ed9",
+  "timeout_s": 100,
+  "worker_pid": 42944,
+  "exception_output": "",
+  "status": "timeout",
+  "elapsed_s": 100.031,
+  "exit_code": 1,
+  "output": "module <PF_INSTALL>\\Python\\3.10\\powerfactory.pyd\r\nGetApplicationExt /general.workspacedirectory \"<WORKSTATION_DIRECTORY>\\tr4_pf_probe_psfct8vy\\db\"\r\n",
+  "db_files": 0,
+  "created_paths": [
+    "db",
+    "tmp",
+    "tmp\\66E299A3",
+    "tmp\\evbA376.tmp"
+  ]
+}

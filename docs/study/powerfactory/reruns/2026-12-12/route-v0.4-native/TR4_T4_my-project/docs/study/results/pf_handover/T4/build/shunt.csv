@@ -1,0 +1,5 @@
+cap_id,pf_name,name,bus,switch,q_rated_mvar,vn_kv,steps,control_grid,control_island,assumed
+CAP_NEW_I,CAP_NEW_I,电容器-1,BUS_NEW_35_I,NA,5,35,1,pcc_power_factor,enumerate_min_abs_bess_q,投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法
+CAP_LOAD_I,CAP_LOAD_I,电容器-1_A,BUS_LOAD_10_I,SW_CAP_LOAD_I,5,10,1,pcc_power_factor,enumerate_min_abs_bess_q,投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法
+CAP_NEW_II,CAP_NEW_II,电容器-2,BUS_NEW_35_II,NA,5,35,1,pcc_power_factor,enumerate_min_abs_bess_q,投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法
+CAP_LOAD_II,CAP_LOAD_II,电容器-2_A,BUS_LOAD_10_II,SW_CAP_LOAD_II,5,10,1,pcc_power_factor,enumerate_min_abs_bess_q,投切规则: 框架 6.2（并网按 PCC 功率因数 0.95、最低电压母线先投；离网枚举使储能无功最小），不是 PowerFactory 的算法

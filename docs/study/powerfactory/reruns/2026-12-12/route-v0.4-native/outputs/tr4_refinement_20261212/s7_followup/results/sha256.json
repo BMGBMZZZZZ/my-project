@@ -1,0 +1,9 @@
+{
+  "01_LL_backup/LL_backup_16ohm.csv.gz": "0ac34176808ccc96ced6912d09fbeb2cfbe1fef52ab94125e76a1d1b9153417e",
+  "01_LL_backup/LL_backup_16ohm.json": "6a5c77db70dc182f327f7b7e0a473857c3ff078724d295fe2502d17052db19bc",
+  "02_LLG_backup/LLG_backup_8ohm.csv.gz": "e575b1f2f24c0929946fc1cf41b57a84773374de516e1fd671867fe674500308",
+  "02_LLG_backup/LLG_backup_8ohm.json": "31f5685cdf7e8488adf722bda4c46bc255af314cb5ece6b6e33a26a1413a8691",
+  "connection.json": "93de1d87eb1d259b6dfd44207acd82f4312abe4195219133f182e1553cb296d6",
+  "mode_readback.json": "bac8acc4a24d9c3eee8ca8f8f4009dd435b35977afab376bb7d2993c096a872e",
+  "summary.json": "7812e60a72cd65930393636429e3164fac50cbbe969f78a2e2225e4ee5bf8c01"
+}

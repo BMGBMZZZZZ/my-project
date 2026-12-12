@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "elapsed_s": 14.11,
+  "issue": null,
+  "phase": {
+    "stage": "finished",
+    "time": "2026-12-12T15:28:31+08:00"
+  },
+  "db_files": 4
+}

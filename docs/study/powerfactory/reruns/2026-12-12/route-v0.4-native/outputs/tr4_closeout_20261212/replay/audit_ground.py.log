@@ -1,0 +1,55 @@
+grid/baseline warnings Counter({'True/w0': 1152}) external 0 / 768
+0.0 48 0 0 {'value': 0.0, 'csv_line': 722} {'value': 49.21541852499368, 'csv_line': 1491} False
+10.0 48 0 0 {'value': 0.0, 'csv_line': 724} {'value': 49.20044387343909, 'csv_line': 1493} False
+25.0 48 0 0 {'value': 0.0, 'csv_line': 726} {'value': 49.1234849082167, 'csv_line': 1495} False
+50.0 48 0 0 {'value': 0.0, 'csv_line': 728} {'value': 48.85262566921784, 'csv_line': 1497} False
+100.0 48 0 0 {'value': 0.0, 'csv_line': 730} {'value': 47.81409473965526, 'csv_line': 1499} False
+200.0 48 0 0 {'value': 0.0, 'csv_line': 732} {'value': 44.2398484504788, 'csv_line': 1501} False
+500.0 48 0 0 {'value': 0.0, 'csv_line': 734} {'value': 31.22831459992669, 'csv_line': 1503} False
+1000.0 48 0 0 {'value': 0.0, 'csv_line': 736} {'value': 18.69083775718594, 'csv_line': 1505} False
+grid/coil_49A warnings Counter({'True/w0': 2304}) external 0 / 1536
+0.0 96 0 0 {'value': 0.0, 'csv_line': 866} {'value': 3.927431382666862, 'csv_line': 4691} False
+10.0 96 0 0 {'value': 0.0, 'csv_line': 868} {'value': 3.9273662413100663, 'csv_line': 4693} False
+25.0 96 0 0 {'value': 0.0, 'csv_line': 870} {'value': 3.9272407219817698, 'csv_line': 4695} False
+50.0 96 0 0 {'value': 0.0, 'csv_line': 872} {'value': 3.9269573668826485, 'csv_line': 1768} False
+100.0 96 0 0 {'value': 0.0, 'csv_line': 874} {'value': 3.9261128452648815, 'csv_line': 1770} False
+200.0 96 0 0 {'value': 0.0, 'csv_line': 876} {'value': 3.923315774016712, 'csv_line': 1772} False
+500.0 96 0 0 {'value': 0.0, 'csv_line': 878} {'value': 3.906173014681986, 'csv_line': 1774} False
+1000.0 96 0 0 {'value': 0.0, 'csv_line': 880} {'value': 3.849838877204381, 'csv_line': 1776} False
+grid/res_400A warnings Counter({'True/w0': 2304}) external 0 / 1536
+0.0 96 72 72 {'value': 0.6133912290147377, 'csv_line': 1154} {'value': 375.0143504922733, 'csv_line': 4835} False
+10.0 96 72 72 {'value': 0.4473937620973534, 'csv_line': 1156} {'value': 316.80710528126497, 'csv_line': 4837} False
+25.0 96 72 72 {'value': 0.27480328739806464, 'csv_line': 1158} {'value': 256.8228675150906, 'csv_line': 4839} False
+50.0 96 72 24 {'value': 0.09580017340302224, 'csv_line': 1160} {'value': 195.09459783466394, 'csv_line': 4841} False
+100.0 96 24 0 {'value': 0.0, 'csv_line': 1162} {'value': 131.66980663802437, 'csv_line': 4843} False
+200.0 96 0 0 {'value': 0.0, 'csv_line': 1164} {'value': 79.75038279558389, 'csv_line': 4845} False
+500.0 96 0 0 {'value': 0.0, 'csv_line': 1166} {'value': 36.52079752662824, 'csv_line': 4847} False
+1000.0 96 0 0 {'value': 0.0, 'csv_line': 1168} {'value': 19.185097024816518, 'csv_line': 4849} False
+island/baseline warnings Counter({'True/w1': 272, 'True/w0': 16}) external 0 / 16
+0.0 0 0 0 None None False
+10.0 0 0 0 None None False
+25.0 0 0 0 None None False
+50.0 0 0 0 None None False
+100.0 0 0 0 None None False
+200.0 0 0 0 None None False
+500.0 0 0 0 None None False
+1000.0 0 0 0 None None False
+island/coil_49A warnings Counter({'True/w1': 544, 'True/w0': 32}) external 0 / 32
+0.0 0 0 0 None None False
+10.0 0 0 0 None None False
+25.0 0 0 0 None None False
+50.0 0 0 0 None None False
+100.0 0 0 0 None None False
+200.0 0 0 0 None None False
+500.0 0 0 0 None None False
+1000.0 0 0 0 None None False
+island/res_400A warnings Counter({'True/w1': 544, 'True/w0': 32}) external 0 / 32
+0.0 0 0 0 None None False
+10.0 0 0 0 None None False
+25.0 0 0 0 None None False
+50.0 0 0 0 None None False
+100.0 0 0 0 None None False
+200.0 0 0 0 None None False
+500.0 0 0 0 None None False
+1000.0 0 0 0 None None False
+Trace counts 48 Counter({('M21', 'res_400A', 0, True): 16, ('M21', 'baseline', 0, True): 8, ('M19', 'baseline', 0, False): 4, ('M19', 'res_400A', 2, False): 4, ('M19', 'res_400A', 0, False): 4, ('M20', 'baseline', 0, False): 4, ('M20', 'res_400A', 2, False): 4, ('M20', 'res_400A', 0, False): 4})

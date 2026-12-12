@@ -1,0 +1,14 @@
+{
+  "series": "Y0010",
+  "event": "OUT_LINE_STATION_II",
+  "mode": "T4-M19",
+  "first": 4380,
+  "last": 6569,
+  "outputs": "SHIFT_Y0010_OUT_LINE_STATION_II_4380_6569.csv",
+  "code": 0,
+  "warnings": [],
+  "n_warnings": 0,
+  "errors": [],
+  "n_errors": 0,
+  "n_native_rows": 2190
+}

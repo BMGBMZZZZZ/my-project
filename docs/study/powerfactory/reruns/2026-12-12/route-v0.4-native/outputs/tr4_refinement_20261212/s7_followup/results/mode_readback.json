@@ -1,0 +1,38 @@
+[
+  {
+    "case": "LL_backup",
+    "project": "S7_F2_LL_BACKUP",
+    "study_case": "研究工况",
+    "iopt_sim": "rms",
+    "iopt_net": "unsym",
+    "iopt_adapt": 0,
+    "expected": "BC10",
+    "deactivated_relays": [
+      "LF2"
+    ],
+    "offered_source": [
+      "GFM_ESS2"
+    ],
+    "fault_target": "F2",
+    "fault_time_s": 0.5,
+    "integration_step_s": 0.0005
+  },
+  {
+    "case": "LLG_backup",
+    "project": "S7_F2_LLG_BACKUP",
+    "study_case": "研究工况",
+    "iopt_sim": "rms",
+    "iopt_net": "unsym",
+    "iopt_adapt": 0,
+    "expected": "BC10",
+    "deactivated_relays": [
+      "LF2"
+    ],
+    "offered_source": [
+      "GFM_ESS2"
+    ],
+    "fault_target": "F2",
+    "fault_time_s": 0.5,
+    "integration_step_s": 0.0005
+  }
+]

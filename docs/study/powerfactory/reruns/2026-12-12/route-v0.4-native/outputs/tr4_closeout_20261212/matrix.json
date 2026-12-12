@@ -1,0 +1,13 @@
+{
+  "cases": 5670,
+  "pf_keys": 1302,
+  "links": 1848,
+  "orig_violations": 768,
+  "orig_keys": 152,
+  "outliers": 8,
+  "matched_mode_section": 44,
+  "matched_trace": 44,
+  "sc": 5870,
+  "motor_cases": 16,
+  "minimum_motor": 0.46391964238426925
+}

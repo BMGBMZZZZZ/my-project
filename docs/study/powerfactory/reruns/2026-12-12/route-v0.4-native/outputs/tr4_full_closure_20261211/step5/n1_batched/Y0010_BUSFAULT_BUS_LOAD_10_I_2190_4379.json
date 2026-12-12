@@ -1,0 +1,14 @@
+{
+  "series": "Y0010",
+  "event": "BUSFAULT_BUS_LOAD_10_I",
+  "mode": "T4-M19",
+  "first": 2190,
+  "last": 4379,
+  "outputs": "Y0010_BUSFAULT_BUS_LOAD_10_I_2190_4379.csv",
+  "code": 0,
+  "warnings": [],
+  "n_warnings": 0,
+  "errors": [],
+  "n_errors": 0,
+  "n_native_rows": 2190
+}

@@ -1,0 +1,183 @@
+{
+  "primary_count": 14,
+  "repeat_count": 2,
+  "source_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "cases": [
+    {
+      "source_line": 1014,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 16.82455112899655,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "01_1014.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1010,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 16.78185021276258,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "02_1010.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1038,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 16.800657598411455,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "03_1038.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1042,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 16.796106086631976,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "04_1042.json",
+      "repeat": false,
+      "warnings": 1,
+      "errors": 0
+    },
+    {
+      "source_line": 1050,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 14.33907705787221,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "05_1050.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1046,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 14.316737643192166,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "06_1046.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1074,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 14.324710342243808,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "07_1074.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1078,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 14.316009553401033,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "08_1078.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1030,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 4.526439591282965,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "09_1030.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1034,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 4.5279026263182125,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "10_1034.json",
+      "repeat": false,
+      "warnings": 1,
+      "errors": 0
+    },
+    {
+      "source_line": 510,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 8.318351537119407,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "11_510.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 582,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 6.100039407912832,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "12_582.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 942,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 14.885254404887167,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "13_942.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 978,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 12.681729999867875,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "14_978.json",
+      "repeat": false,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1038,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 16.800657598411455,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "15_1038.json",
+      "repeat": true,
+      "warnings": 0,
+      "errors": 0
+    },
+    {
+      "source_line": 1014,
+      "rc": 0,
+      "valid": true,
+      "fault_current_ka": 16.82455112899655,
+      "difference_from_archive_ka": 0.0,
+      "evidence": "16_1014.json",
+      "repeat": true,
+      "warnings": 0,
+      "errors": 0
+    }
+  ]
+}

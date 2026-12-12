@@ -1,0 +1,89 @@
+{
+  "expected_count": 2,
+  "completed_count": 2,
+  "source_sha256": "6e6b043712c741a40b7e1c770fab5ba89fd13d1237dde64956035cef0f7af907",
+  "cases": [
+    {
+      "path": "01_LL_backup",
+      "reference_log": "tr4_native_rerun_20261212/s7/results/05_LL_backup/LL_backup_16ohm.json",
+      "input_case": "LL_backup",
+      "expected": "BC10",
+      "resistance_ohm": 16.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": 2.2785000000001783,
+      "category": "pass",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": true,
+        "breaker_delay_ok": true,
+        "current_limit": true,
+        "healthy_recovery": true,
+        "no_PCS_trip": true
+      },
+      "opens_s": {
+        "BC10": 2.937999998659274
+      },
+      "trips_s": {
+        "BC10": 2.8780000000003785
+      },
+      "ESS2_faulted_peak_A": 604.8105752058157,
+      "last_s": 3.7,
+      "L1_final_pu": 1.017152589648421,
+      "L2_final_pu": 0.00567616398637687,
+      "F2_final_pu": 0.005676154624522215,
+      "motor1_final_pu": 0.9881713984295488,
+      "overlap_rows": 6405,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 2.7,
+      "observed_end_since_fault_s": 3.2,
+      "sustained_residual_lt_0p05_s": 3.022330117840633,
+      "sustained_recovery_s": 3.022330117840633
+    },
+    {
+      "path": "02_LLG_backup",
+      "reference_log": "tr4_native_rerun_20261212/s7/results/07_LLG_backup/LLG_backup_8ohm.json",
+      "input_case": "LLG_backup",
+      "expected": "BC10",
+      "resistance_ohm": 8.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": 2.308000000000188,
+      "category": "pass",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": true,
+        "breaker_delay_ok": true,
+        "current_limit": true,
+        "healthy_recovery": true,
+        "no_PCS_trip": true
+      },
+      "opens_s": {
+        "BC10": 2.967499998659284
+      },
+      "trips_s": {
+        "BC10": 2.9075000000003883
+      },
+      "ESS2_faulted_peak_A": 604.8184628499845,
+      "last_s": 3.7,
+      "L1_final_pu": 1.014063916820904,
+      "L2_final_pu": 0.008118667790499487,
+      "F2_final_pu": 0.008118654400155582,
+      "motor1_final_pu": 0.9838785786408669,
+      "overlap_rows": 6406,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 2.7,
+      "observed_end_since_fault_s": 3.2,
+      "sustained_residual_lt_0p05_s": 3.051827845967072,
+      "sustained_recovery_s": 3.051827845967072
+    }
+  ]
+}

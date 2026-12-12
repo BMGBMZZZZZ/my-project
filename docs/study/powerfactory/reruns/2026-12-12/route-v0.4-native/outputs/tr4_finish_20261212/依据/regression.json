@@ -1,0 +1,45 @@
+{
+  "type": "historical/offline",
+  "native_calls": 0,
+  "inputs": 25,
+  "queue": 44,
+  "historical_normal": {
+    "file": "base_Y0010.csv",
+    "points": 8760,
+    "method": "ComLdf",
+    "pcc": "GRID_35_MINE",
+    "pcc_peak_mw": 22.54560633713257,
+    "peak_hour": 2202,
+    "above_22p5": 17,
+    "reverse": 0,
+    "lost": 0,
+    "above_nameplate": 0,
+    "voltage_out": 0,
+    "sha256": "2739cccd7ca571b056d2aea13a438ea647198e5b67c2cb05a6012fb43111ece8"
+  },
+  "historical_n1": {
+    "points": 175200,
+    "above_22p5": 286,
+    "reverse": 31164,
+    "lost": 35040,
+    "above_nameplate": 10040
+  },
+  "n1_chunks": 80,
+  "n1_meters": {
+    "GRID_35_MINE": 72,
+    "GRID_35_NEW": 8
+  },
+  "screen_B": {
+    "events": 226,
+    "hours": 51,
+    "meter": {
+      "GRID_35_NEW": 31,
+      "GRID_35_MINE": 195
+    }
+  },
+  "AC_estimate_points": 35040,
+  "AC_estimate_min_margin_kW": 4.370110183412379,
+  "pilot_parser_rejected_tests": 3,
+  "mock_job_counts_checked": true,
+  "status": "offline_regression_passed"
+}

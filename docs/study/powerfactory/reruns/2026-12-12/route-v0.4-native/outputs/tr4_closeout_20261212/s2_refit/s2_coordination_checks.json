@@ -1,0 +1,12 @@
+{
+  "points": 2574,
+  "solved": 2574,
+  "numeric_gaps": 0,
+  "bolted_regression_max_abs_A": 0.000214919860354712,
+  "sources": {
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.11\\d2_scheme2_single\\relay_measurements.csv": "7a1ab92ba051a4d9816fbccdea9da5523aca6e5eb586d45378d54ff576c4e2f0",
+    "outputs\\tr4_v03_20261211\\e2_scheme2_vcoc\\settings.csv": "4e2d207c1c21eebe39814c884b11d19ac29c5243cb53bd56c99eb45db5d351aa",
+    "outputs\\tr4_route_v02\\scheme2\\source_cases\\projects\\tr4-typical\\mgflow\\sc.py": "0f0dc80fe0af1c94841d6d702e694cd6fc22917e7baf7adf7083925e1c34dfaf",
+    "outputs\\tr4_route_v02\\scheme2\\source_cases\\projects\\tr4-typical\\mgflow\\model.py": "d0e8e914db681e0c01257ed9f7175791edc5658111662ee5aab855925bae50a0"
+  }
+}

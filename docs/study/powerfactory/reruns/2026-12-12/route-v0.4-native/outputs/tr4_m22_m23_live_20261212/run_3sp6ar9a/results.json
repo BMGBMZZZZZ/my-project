@@ -1,0 +1,2607 @@
+{
+  "existing": [
+    {
+      "mode": "M22",
+      "dispatch": "original",
+      "section": "S003",
+      "year": "Y0001",
+      "hour": 354,
+      "prefault_load_flow": {
+        "event": "OUT_TR_MAIN_I",
+        "references": [
+          "GRID_35_MINE"
+        ],
+        "first_transformer_out": true,
+        "first_transformer_lv_open": true,
+        "main_10kv_tie_closed": true,
+        "bess_setpoints_mw": {
+          "BESS_A": 0.2475000023841858,
+          "BESS_B": 0.2475000023841858,
+          "BESS_C": 0.2475000023841858,
+          "BESS_D": 0.2475000023841858
+        },
+        "bess_output_mw": {
+          "BESS_A": 0.24750000238703818,
+          "BESS_B": 0.24750000238703818,
+          "BESS_C": 0.24750000238703818,
+          "BESS_D": 0.24750000238703818
+        }
+      },
+      "native_short_circuit_trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.1149999974295497,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 1.034999973140657,
+                "switches": {
+                  "CB_ST35_NEW": 1.0949999717995524
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代"
+              ]
+            }
+          },
+          {
+            "rc": 0,
+            "at_s": 1.0949999717995524,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 1.034999973140657,
+                "switches": {
+                  "CB_ST35_NEW": 1.0949999717995524
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 计算故障前潮流…",
+            "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_LOAD": 0.9799999743700027
+            }
+          },
+          "R87_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_NEW": 0.1149999974295497
+            }
+          },
+          "R67_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_NEW": 0.9799999743700027
+            }
+          },
+          "R87_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.1149999974295497
+            }
+          },
+          "R67_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.9799999743700027
+            }
+          },
+          "R_SW_TR_MAIN_I_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TR_MAIN_II_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TIE_LOAD_10": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "blocked": [
+          "CB_ST35_II_LOAD",
+          1
+        ],
+        "remaining_step": false,
+        "prefault_valid": true,
+        "open_readbacks": {
+          "CB_ST35_NEW": 1.0949999717995524,
+          "CB_ST35_II_NEW": 0.1149999974295497
+        },
+        "step_errors": 0,
+        "step_warnings": 0
+      },
+      "initial_trip_s": 0.0549999987706542,
+      "external_isolation_budget_s": 0.3649999987706542,
+      "opposite_end_only": {
+        "requested_open": [
+          "CB_ST35_II_NEW"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0
+        },
+        "graph_sources": {
+          "GRID_35_MINE": "source",
+          "BESS_A": "source",
+          "BESS_B": "source",
+          "BESS_C": "source",
+          "BESS_D": "source",
+          "PV_A": "source",
+          "PV_B": "source",
+          "PV_C": "source",
+          "PV_D": "source",
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": true,
+        "remaining_fault_ka": 19.56360268334069,
+        "healthy_10kv": {
+          "LOAD10_I": true,
+          "LOAD10_II": true
+        },
+        "commands": {
+          "ldf_rc": 0,
+          "shc_rc": 0,
+          "shc_valid": true
+        },
+        "warnings": []
+      },
+      "with_35kv_tie_open": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0
+        },
+        "graph_sources": {
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "final_isolation": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35",
+          "SW_TR_MAIN_II_HV"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0,
+          "SW_TR_MAIN_II_HV": 0
+        },
+        "graph_sources": {},
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "existing_10kv_tie_closed": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_I": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "lost_mw": 23.490000000000002,
+      "critical_lost_mw": 10.89,
+      "checks": {
+        "prefault_correct": true,
+        "prefault_bess_matches": true,
+        "trace_valid": true,
+        "blocked_load_end": true,
+        "new_end_opens": true,
+        "opposite_end_only_keeps_fault_supplied": true,
+        "additional_bus_tie_open_still_has_motor_path": true,
+        "final_isolates_fault": true,
+        "final_drops_both_sections": true,
+        "terminal_load_lost_matches": true,
+        "historical_fault_current_matches": true
+      }
+    },
+    {
+      "mode": "M23",
+      "dispatch": "original",
+      "section": "S003",
+      "year": "Y0001",
+      "hour": 354,
+      "prefault_load_flow": {
+        "event": "OUT_TR_MAIN_I",
+        "references": [
+          "GRID_35_NEW"
+        ],
+        "first_transformer_out": true,
+        "first_transformer_lv_open": true,
+        "main_10kv_tie_closed": true,
+        "bess_setpoints_mw": {
+          "BESS_A": 0.2475000023841858,
+          "BESS_B": 0.2475000023841858,
+          "BESS_C": 0.2475000023841858,
+          "BESS_D": 0.2475000023841858
+        },
+        "bess_output_mw": {
+          "BESS_A": 0.24750000238643788,
+          "BESS_B": 0.24750000238643788,
+          "BESS_C": 0.24750000238643777,
+          "BESS_D": 0.24750000238643777
+        }
+      },
+      "native_short_circuit_trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.1149999974295497,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_NEW": 0.9799999743700027
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_NEW'是'BUS_GRID_35_NEW'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代"
+              ]
+            }
+          },
+          {
+            "rc": 0,
+            "at_s": 0.9799999743700027,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_NEW": 0.9799999743700027
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_NEW'是'BUS_GRID_35_NEW'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 计算故障前潮流…",
+            "信息 - 元件'GRID_35_NEW'是'BUS_GRID_35_NEW'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_NEW": 0.9799999743700027
+            }
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_NEW": 0.1149999974295497
+            }
+          },
+          "R67_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_NEW": 0.9799999743700027
+            }
+          },
+          "R87_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.1149999974295497
+            }
+          },
+          "R67_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.9799999743700027
+            }
+          },
+          "R_SW_TR_MAIN_I_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TR_MAIN_II_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TIE_LOAD_10": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "blocked": [
+          "CB_ST35_II_LOAD",
+          1
+        ],
+        "remaining_step": false,
+        "prefault_valid": true,
+        "open_readbacks": {
+          "CB_ST35_NEW": 0.9799999743700027,
+          "CB_ST35_II_NEW": 0.1149999974295497
+        },
+        "step_errors": 0,
+        "step_warnings": 0
+      },
+      "initial_trip_s": 0.0549999987706542,
+      "external_isolation_budget_s": 0.3649999987706542,
+      "opposite_end_only": {
+        "requested_open": [
+          "CB_ST35_II_NEW"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0
+        },
+        "graph_sources": {
+          "GRID_35_NEW": "source",
+          "BESS_A": "source",
+          "BESS_B": "source",
+          "BESS_C": "source",
+          "BESS_D": "source",
+          "PV_A": "source",
+          "PV_B": "source",
+          "PV_C": "source",
+          "PV_D": "source",
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": true,
+        "remaining_fault_ka": 18.073254164554903,
+        "healthy_10kv": {
+          "LOAD10_I": true,
+          "LOAD10_II": true
+        },
+        "commands": {
+          "ldf_rc": 0,
+          "shc_rc": 0,
+          "shc_valid": true
+        },
+        "warnings": []
+      },
+      "with_35kv_tie_open": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0
+        },
+        "graph_sources": {
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "final_isolation": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35",
+          "SW_TR_MAIN_II_HV"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0,
+          "SW_TR_MAIN_II_HV": 0
+        },
+        "graph_sources": {},
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "existing_10kv_tie_closed": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_I": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "lost_mw": 23.490000000000002,
+      "critical_lost_mw": 10.89,
+      "checks": {
+        "prefault_correct": true,
+        "prefault_bess_matches": true,
+        "trace_valid": true,
+        "blocked_load_end": true,
+        "new_end_opens": true,
+        "opposite_end_only_keeps_fault_supplied": true,
+        "additional_bus_tie_open_still_has_motor_path": true,
+        "final_isolates_fault": true,
+        "final_drops_both_sections": true,
+        "terminal_load_lost_matches": true,
+        "historical_fault_current_matches": true
+      }
+    },
+    {
+      "mode": "M22",
+      "dispatch": "B52",
+      "section": "S003",
+      "year": "Y0001",
+      "hour": 354,
+      "prefault_load_flow": {
+        "event": "OUT_TR_MAIN_I",
+        "references": [
+          "GRID_35_MINE"
+        ],
+        "first_transformer_out": true,
+        "first_transformer_lv_open": true,
+        "main_10kv_tie_closed": true,
+        "bess_setpoints_mw": {
+          "BESS_A": 0.5452499985694885,
+          "BESS_B": 0.5452499985694885,
+          "BESS_C": 0.5452499985694885,
+          "BESS_D": 0.5452499985694885
+        },
+        "bess_output_mw": {
+          "BESS_A": 0.545249998572345,
+          "BESS_B": 0.545249998572345,
+          "BESS_C": 0.545249998572345,
+          "BESS_D": 0.545249998572345
+        }
+      },
+      "native_short_circuit_trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.1149999974295497,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 1.034999973140657,
+                "switches": {
+                  "CB_ST35_NEW": 1.0949999717995524
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代"
+              ]
+            }
+          },
+          {
+            "rc": 0,
+            "at_s": 1.0949999717995524,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 1.034999973140657,
+                "switches": {
+                  "CB_ST35_NEW": 1.0949999717995524
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 计算故障前潮流…",
+            "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_LOAD": 0.9799999743700027
+            }
+          },
+          "R87_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_NEW": 0.1149999974295497
+            }
+          },
+          "R67_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_NEW": 0.9799999743700027
+            }
+          },
+          "R87_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.1149999974295497
+            }
+          },
+          "R67_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.9799999743700027
+            }
+          },
+          "R_SW_TR_MAIN_I_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TR_MAIN_II_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TIE_LOAD_10": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "blocked": [
+          "CB_ST35_II_LOAD",
+          1
+        ],
+        "remaining_step": false,
+        "prefault_valid": true,
+        "open_readbacks": {
+          "CB_ST35_NEW": 1.0949999717995524,
+          "CB_ST35_II_NEW": 0.1149999974295497
+        },
+        "step_errors": 0,
+        "step_warnings": 0
+      },
+      "initial_trip_s": 0.0549999987706542,
+      "external_isolation_budget_s": 0.3649999987706542,
+      "opposite_end_only": {
+        "requested_open": [
+          "CB_ST35_II_NEW"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0
+        },
+        "graph_sources": {
+          "GRID_35_MINE": "source",
+          "BESS_A": "source",
+          "BESS_B": "source",
+          "BESS_C": "source",
+          "BESS_D": "source",
+          "PV_A": "source",
+          "PV_B": "source",
+          "PV_C": "source",
+          "PV_D": "source",
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": true,
+        "remaining_fault_ka": 19.555346737871012,
+        "healthy_10kv": {
+          "LOAD10_I": true,
+          "LOAD10_II": true
+        },
+        "commands": {
+          "ldf_rc": 0,
+          "shc_rc": 0,
+          "shc_valid": true
+        },
+        "warnings": []
+      },
+      "with_35kv_tie_open": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0
+        },
+        "graph_sources": {
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "final_isolation": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35",
+          "SW_TR_MAIN_II_HV"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0,
+          "SW_TR_MAIN_II_HV": 0
+        },
+        "graph_sources": {},
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "existing_10kv_tie_closed": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_I": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "lost_mw": 23.490000000000002,
+      "critical_lost_mw": 10.89,
+      "checks": {
+        "prefault_correct": true,
+        "prefault_bess_matches": true,
+        "trace_valid": true,
+        "blocked_load_end": true,
+        "new_end_opens": true,
+        "opposite_end_only_keeps_fault_supplied": true,
+        "additional_bus_tie_open_still_has_motor_path": true,
+        "final_isolates_fault": true,
+        "final_drops_both_sections": true,
+        "terminal_load_lost_matches": true
+      }
+    },
+    {
+      "mode": "M23",
+      "dispatch": "B52",
+      "section": "S003",
+      "year": "Y0001",
+      "hour": 354,
+      "prefault_load_flow": {
+        "event": "OUT_TR_MAIN_I",
+        "references": [
+          "GRID_35_NEW"
+        ],
+        "first_transformer_out": true,
+        "first_transformer_lv_open": true,
+        "main_10kv_tie_closed": true,
+        "bess_setpoints_mw": {
+          "BESS_A": 0.5452499985694885,
+          "BESS_B": 0.5452499985694885,
+          "BESS_C": 0.5452499985694885,
+          "BESS_D": 0.5452499985694885
+        },
+        "bess_output_mw": {
+          "BESS_A": 0.5452499985717444,
+          "BESS_B": 0.5452499985717444,
+          "BESS_C": 0.5452499985717443,
+          "BESS_D": 0.5452499985717443
+        }
+      },
+      "native_short_circuit_trace": {
+        "code": 0,
+        "initial_event": 0,
+        "steps": [
+          {
+            "rc": 0,
+            "at_s": 0.1149999974295497,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_NEW": 0.9799999743700027
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": true,
+                "tripped": false,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_NEW'是'BUS_GRID_35_NEW'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代"
+              ]
+            }
+          },
+          {
+            "rc": 0,
+            "at_s": 0.9799999743700027,
+            "relay": {
+              "R_LOAD_I_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_I_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_IMPORTANT": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_LOAD_II_GENERAL": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_I_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_NEW": 0.9799999743700027
+                }
+              },
+              "R87_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R67_I_LOAD": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_NEW": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_NEW": 0.1149999974295497
+                }
+              },
+              "R67_II_NEW": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R87_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.0549999987706542,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R67_II_LOAD": {
+                "started": false,
+                "tripped": true,
+                "not_started": false,
+                "device_time_s": 0.9199999757111073,
+                "switches": {
+                  "CB_ST35_II_LOAD": 9999.999
+                }
+              },
+              "R_SW_TR_MAIN_I_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TR_MAIN_II_LV": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              },
+              "R_SW_TIE_LOAD_10": {
+                "started": false,
+                "tripped": false,
+                "not_started": true,
+                "device_time_s": null,
+                "switches": {}
+              }
+            },
+            "output": {
+              "errors": [],
+              "warnings": [],
+              "text": [
+                "信息 - 元件'GRID_35_NEW'是'BUS_GRID_35_NEW'隔离区域内的本地参考",
+                "信息 - 电网分成2个孤立区域",
+                "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+              ]
+            }
+          }
+        ],
+        "begin": {
+          "errors": [],
+          "warnings": [],
+          "text": [
+            "信息 - 短路计算启动…",
+            "信息 - 计算故障前潮流…",
+            "信息 - 元件'GRID_35_NEW'是'BUS_GRID_35_NEW'隔离区域内的本地参考",
+            "信息 - 电网分成2个孤立区域",
+            "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+            "信息 - 短路计算成功执行."
+          ]
+        },
+        "initial": {
+          "R_LOAD_I_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_I_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_IMPORTANT": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_LOAD_II_GENERAL": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_I_NEW": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_NEW": 0.9799999743700027
+            }
+          },
+          "R87_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R67_I_LOAD": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R87_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_NEW": 0.1149999974295497
+            }
+          },
+          "R67_II_NEW": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_NEW": 0.9799999743700027
+            }
+          },
+          "R87_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.0549999987706542,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.1149999974295497
+            }
+          },
+          "R67_II_LOAD": {
+            "started": true,
+            "tripped": false,
+            "not_started": false,
+            "device_time_s": 0.9199999757111073,
+            "switches": {
+              "CB_ST35_II_LOAD": 0.9799999743700027
+            }
+          },
+          "R_SW_TR_MAIN_I_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TR_MAIN_II_LV": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          },
+          "R_SW_TIE_LOAD_10": {
+            "started": false,
+            "tripped": false,
+            "not_started": true,
+            "device_time_s": null,
+            "switches": {}
+          }
+        },
+        "event_settings": {
+          "i_shc": [
+            "0",
+            " ",
+            "故障类型"
+          ],
+          "R_f": [
+            "0.0",
+            "Ohm",
+            "故障阻抗: 阻抗"
+          ],
+          "time": [
+            "0.0",
+            "s",
+            "执行时间处理时间: 绝对"
+          ]
+        },
+        "blocked": [
+          "CB_ST35_II_LOAD",
+          1
+        ],
+        "remaining_step": false,
+        "prefault_valid": true,
+        "open_readbacks": {
+          "CB_ST35_NEW": 0.9799999743700027,
+          "CB_ST35_II_NEW": 0.1149999974295497
+        },
+        "step_errors": 0,
+        "step_warnings": 0
+      },
+      "initial_trip_s": 0.0549999987706542,
+      "external_isolation_budget_s": 0.3649999987706542,
+      "opposite_end_only": {
+        "requested_open": [
+          "CB_ST35_II_NEW"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0
+        },
+        "graph_sources": {
+          "GRID_35_NEW": "source",
+          "BESS_A": "source",
+          "BESS_B": "source",
+          "BESS_C": "source",
+          "BESS_D": "source",
+          "PV_A": "source",
+          "PV_B": "source",
+          "PV_C": "source",
+          "PV_D": "source",
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": true,
+        "remaining_fault_ka": 18.065662637305266,
+        "healthy_10kv": {
+          "LOAD10_I": true,
+          "LOAD10_II": true
+        },
+        "commands": {
+          "ldf_rc": 0,
+          "shc_rc": 0,
+          "shc_valid": true
+        },
+        "warnings": []
+      },
+      "with_35kv_tie_open": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0
+        },
+        "graph_sources": {
+          "MOTOR_I": "transient_motor_infeed_check",
+          "MOTOR_II": "transient_motor_infeed_check"
+        },
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "final_isolation": {
+        "requested_open": [
+          "CB_ST35_II_NEW",
+          "SW_TIE_LOAD_35",
+          "SW_TR_MAIN_II_HV"
+        ],
+        "observed_contacts": {
+          "CB_ST35_II_NEW": 0,
+          "SW_TIE_LOAD_35": 0,
+          "SW_TR_MAIN_II_HV": 0
+        },
+        "graph_sources": {},
+        "fault_terminal_energized": false,
+        "remaining_fault_ka": null,
+        "healthy_10kv": {
+          "LOAD10_I": false,
+          "LOAD10_II": false
+        },
+        "commands": {
+          "ldf_rc": 0
+        },
+        "warnings": []
+      },
+      "existing_10kv_tie_closed": true,
+      "loads": {
+        "LOAD_I_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_I": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_I_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_IMPORTANT": {
+          "energized": false,
+          "demand_mw": 2.7,
+          "actual_mw": 0.0
+        },
+        "MOTOR_II": {
+          "energized": false,
+          "demand_mw": 2.745,
+          "actual_mw": 0.0
+        },
+        "LOAD_II_GENERAL": {
+          "energized": false,
+          "demand_mw": 6.3,
+          "actual_mw": 0.0
+        }
+      },
+      "lost_mw": 23.490000000000002,
+      "critical_lost_mw": 10.89,
+      "checks": {
+        "prefault_correct": true,
+        "prefault_bess_matches": true,
+        "trace_valid": true,
+        "blocked_load_end": true,
+        "new_end_opens": true,
+        "opposite_end_only_keeps_fault_supplied": true,
+        "additional_bus_tie_open_still_has_motor_path": true,
+        "final_isolates_fault": true,
+        "final_drops_both_sections": true,
+        "terminal_load_lost_matches": true
+      }
+    }
+  ],
+  "candidate": [
+    {
+      "mode": "M22",
+      "dispatch": "B52",
+      "method": "ComLdf static supply-path comparison",
+      "source_model": "1.0 pu ideal ElmXnet on critical board I",
+      "candidate_cable_km": 2.0,
+      "cases": {
+        "passive_tie_only": {
+          "return_code": 0,
+          "valid": true,
+          "main_sections_live": {
+            "I": false,
+            "II": false
+          },
+          "board_live": {
+            "I": false,
+            "II": false
+          },
+          "board_voltage_pu": {
+            "I": null,
+            "II": null
+          },
+          "normal_incomers_open": true,
+          "isolation_contacts_open": true,
+          "fault_terminal_live": false,
+          "loads": {
+            "LOAD_I_IMPORTANT": {
+              "energized": false,
+              "demand_mw": 2.7,
+              "actual_mw": 0.0
+            },
+            "MOTOR_I": {
+              "energized": false,
+              "demand_mw": 2.745,
+              "actual_mw": 0.0
+            },
+            "LOAD_I_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            },
+            "LOAD_II_IMPORTANT": {
+              "energized": false,
+              "demand_mw": 2.7,
+              "actual_mw": 0.0
+            },
+            "MOTOR_II": {
+              "energized": false,
+              "demand_mw": 2.745,
+              "actual_mw": 0.0
+            },
+            "LOAD_II_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            }
+          },
+          "source_pq": null,
+          "source_mva": null,
+          "warnings": [
+            "警告 -    2区域未供电.",
+            "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+          ],
+          "errors": []
+        },
+        "ideal_independent_source": {
+          "return_code": 0,
+          "valid": true,
+          "main_sections_live": {
+            "I": false,
+            "II": false
+          },
+          "board_live": {
+            "I": true,
+            "II": true
+          },
+          "board_voltage_pu": {
+            "I": 1.0,
+            "II": 0.9877638680541079
+          },
+          "normal_incomers_open": true,
+          "isolation_contacts_open": true,
+          "fault_terminal_live": false,
+          "loads": {
+            "LOAD_I_IMPORTANT": {
+              "energized": true,
+              "demand_mw": 2.7,
+              "actual_mw": 2.700000047683716
+            },
+            "MOTOR_I": {
+              "energized": true,
+              "demand_mw": 2.745,
+              "actual_mw": 2.744999885559082
+            },
+            "LOAD_I_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            },
+            "LOAD_II_IMPORTANT": {
+              "energized": true,
+              "demand_mw": 2.7,
+              "actual_mw": 2.7000000476837163
+            },
+            "MOTOR_II": {
+              "energized": true,
+              "demand_mw": 2.745,
+              "actual_mw": 2.744999885559082
+            },
+            "LOAD_II_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            }
+          },
+          "source_pq": [
+            10.925979175277844,
+            6.523186208192673
+          ],
+          "source_mva": 12.725131796777596,
+          "warnings": [
+            "警告 -    1区域未供电.",
+            "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+          ],
+          "errors": []
+        }
+      },
+      "checks": {
+        "both_solves_valid": true,
+        "passive_boards_dead": true,
+        "upstream_fault_stays_isolated": true,
+        "critical_served": true,
+        "general_remains_unserved": true
+      }
+    },
+    {
+      "mode": "M23",
+      "dispatch": "B52",
+      "method": "ComLdf static supply-path comparison",
+      "source_model": "1.0 pu ideal ElmXnet on critical board I",
+      "candidate_cable_km": 2.0,
+      "cases": {
+        "passive_tie_only": {
+          "return_code": 0,
+          "valid": true,
+          "main_sections_live": {
+            "I": false,
+            "II": false
+          },
+          "board_live": {
+            "I": false,
+            "II": false
+          },
+          "board_voltage_pu": {
+            "I": null,
+            "II": null
+          },
+          "normal_incomers_open": true,
+          "isolation_contacts_open": true,
+          "fault_terminal_live": false,
+          "loads": {
+            "LOAD_I_IMPORTANT": {
+              "energized": false,
+              "demand_mw": 2.7,
+              "actual_mw": 0.0
+            },
+            "MOTOR_I": {
+              "energized": false,
+              "demand_mw": 2.745,
+              "actual_mw": 0.0
+            },
+            "LOAD_I_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            },
+            "LOAD_II_IMPORTANT": {
+              "energized": false,
+              "demand_mw": 2.7,
+              "actual_mw": 0.0
+            },
+            "MOTOR_II": {
+              "energized": false,
+              "demand_mw": 2.745,
+              "actual_mw": 0.0
+            },
+            "LOAD_II_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            }
+          },
+          "source_pq": null,
+          "source_mva": null,
+          "warnings": [
+            "警告 -    2区域未供电.",
+            "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+          ],
+          "errors": []
+        },
+        "ideal_independent_source": {
+          "return_code": 0,
+          "valid": true,
+          "main_sections_live": {
+            "I": false,
+            "II": false
+          },
+          "board_live": {
+            "I": true,
+            "II": true
+          },
+          "board_voltage_pu": {
+            "I": 1.0,
+            "II": 0.9877638680541079
+          },
+          "normal_incomers_open": true,
+          "isolation_contacts_open": true,
+          "fault_terminal_live": false,
+          "loads": {
+            "LOAD_I_IMPORTANT": {
+              "energized": true,
+              "demand_mw": 2.7,
+              "actual_mw": 2.700000047683716
+            },
+            "MOTOR_I": {
+              "energized": true,
+              "demand_mw": 2.745,
+              "actual_mw": 2.744999885559082
+            },
+            "LOAD_I_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            },
+            "LOAD_II_IMPORTANT": {
+              "energized": true,
+              "demand_mw": 2.7,
+              "actual_mw": 2.7000000476837163
+            },
+            "MOTOR_II": {
+              "energized": true,
+              "demand_mw": 2.745,
+              "actual_mw": 2.744999885559082
+            },
+            "LOAD_II_GENERAL": {
+              "energized": false,
+              "demand_mw": 6.3,
+              "actual_mw": 0.0
+            }
+          },
+          "source_pq": [
+            10.925979175277844,
+            6.523186208192673
+          ],
+          "source_mva": 12.725131796777596,
+          "warnings": [
+            "警告 -    1区域未供电.",
+            "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+            "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+          ],
+          "errors": []
+        }
+      },
+      "checks": {
+        "both_solves_valid": true,
+        "passive_boards_dead": true,
+        "upstream_fault_stays_isolated": true,
+        "critical_served": true,
+        "general_remains_unserved": true
+      }
+    }
+  ],
+  "scope": {
+    "relay_trace": "Native ComShctrace for 3-phase short circuit with the load-end switch blocked",
+    "isolation": "Native static short-circuit and load-flow readbacks with prescribed contact positions",
+    "recovery": "Native steady-state load flow with an ideal reference, with no RMS transitions or load restart"
+  }
+}

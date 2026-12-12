@@ -1,0 +1,41 @@
+{
+  "pairs": 40,
+  "boundaries": 2574,
+  "with_window": 29,
+  "fixed_pairs": 34,
+  "pf_trace_count": 92,
+  "cleared": 70,
+  "limits": {
+    "1.5": {
+      "paths": 7,
+      "fixed_gate": 7,
+      "fixed_combined": 6,
+      "E2_retune": 6,
+      "XFL_cleared": 35,
+      "S_remaining": 11
+    },
+    "1.1": {
+      "paths": 7,
+      "fixed_gate": 0,
+      "fixed_combined": 0,
+      "E2_retune": 2,
+      "XFL_cleared": 35,
+      "S_remaining": 11
+    }
+  },
+  "source_sha256": {
+    "tr4_v03_20261211/e2_scheme2_vcoc/chains.csv": "f3dd42c78f8ec3dd46329ed70a8ee98d6913f2b2e3606b01b725b3294a9d6b9d",
+    "tr4_v03_20261211/e2_scheme2_vcoc/settings.csv": "4e2d207c1c21eebe39814c884b11d19ac29c5243cb53bd56c99eb45db5d351aa",
+    "tr4_v03_20261211/e2_scheme2_vcoc/coordination.csv": "a9e1305524aa1df63ad701b8363445d60da94f7f7065cfed9bd5fd4e044bd9c1",
+    "tr4_v03_20261211/e2_scheme2_vcoc/remote.csv": "d9adde3cf0f58dfebac14d8e683b5636b8ff24f04a8e51219880d457bd97c787",
+    "tr4_full_closure_20261211/step78/s2_native_settings.json": "2a4e14d1a1ce00787544249bd9abb7776ed699dffee0e8a809e18649f4942da9",
+    "tr4_full_closure_20261211/step78/s2_native_faults.json": "b474b82399b95de74a634f74542158fa44e93835dc783ba7b19cdf10b6711cb4",
+    "tr4_full_closure_20261211/step78/s2_native_trace.json": "e1c2a82f412d52520618db19400103633b2115b501a977ef7efa31e5291a86e4",
+    "tr4_closeout_20261212/s2_refit/s2_coordination_summary.csv": "7a0a0270f340eb2fcc39d69fd323ac1bd74b8b2a2e9583ebb34f90b58e0f3983",
+    "tr4_closeout_20261212/s2_refit/s2_coordination_boundary.csv": "850f801148ef58ccfb0124da31228044bbc484ca8e8aae3ebd5e84b166489e33",
+    "tr4_archive/TR4-PF-v0.11-2026-12-11/docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d2_scheme2_single/relay_measurements.csv": "7a1ab92ba051a4d9816fbccdea9da5523aca6e5eb586d45378d54ff576c4e2f0"
+  },
+  "alt_t_tests": 6,
+  "max_pf_vs_fixed_A": 0.0003090031229930901,
+  "fixed_pair_matches": 21
+}

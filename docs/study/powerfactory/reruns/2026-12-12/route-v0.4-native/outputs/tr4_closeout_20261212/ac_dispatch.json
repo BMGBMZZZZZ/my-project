@@ -1,0 +1,27 @@
+{
+  "total": 31164,
+  "target_met": 31164,
+  "reduce_bess_only": 16790,
+  "PV_gt_nominal_before": 60,
+  "max_PV_cut": 12.207446030912973,
+  "max_BESS_drop": 12.212407582187447,
+  "max_Q": 16.510831026458565,
+  "max_source_tx_current_pct": 90.50291379884028,
+  "new_voltage": [
+    1.00017832,
+    1.00050598
+  ],
+  "P": [
+    0.5,
+    0.5
+  ],
+  "Q": [
+    0.1,
+    0.1
+  ],
+  "controls": 12,
+  "max_delta_p": 7.285117012645337e-06,
+  "max_delta_q": 0.00019130595089733582,
+  "overload_above110": 4016,
+  "overload_derate_pct": 10.118749755916625
+}

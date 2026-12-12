@@ -1,0 +1,3 @@
+motor_id,pf_name,name,bus,switch,pn_mech_mw,vn_kv,efficiency_percent,cos_phi,p_el_rated_mw,s_rated_mva,lrc_pu,r_over_x,x_lr_pu,start_cos_phi,load_flow_model,assumed
+MOTOR_I,MOTOR_I,1#主生产工艺电动机类负载,BUS_LOAD_10_I,SW_MOTOR_I,2.5,10,91,0.82,2.74725275,3.35030823,6,0.1,0.167,0.2,pq_at_rated_cos_phi,潮流: 按电功率、额定 cosφ 的恒功率（引擎 pandapower motor 元件） | start_cos_phi 0.2: 配置 motor_start（框架 6.5）
+MOTOR_II,MOTOR_II,2#主生产工艺电动机类负载,BUS_LOAD_10_II,SW_MOTOR_II,2.5,10,91,0.82,2.74725275,3.35030823,6,0.1,0.167,0.2,pq_at_rated_cos_phi,潮流: 按电功率、额定 cosφ 的恒功率（引擎 pandapower motor 元件） | start_cos_phi 0.2: 配置 motor_start（框架 6.5）

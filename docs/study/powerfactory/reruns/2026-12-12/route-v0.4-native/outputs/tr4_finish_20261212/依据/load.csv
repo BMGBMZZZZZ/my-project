@@ -1,0 +1,5 @@
+load_id,pf_name,name,bus,switch,p_rated_mw,q_rated_mvar,cos_phi,model,importance,assumed
+LOAD_I_IMPORTANT,LOAD_I_IMPORTANT,1#重要负载,BUS_LOAD_10_I,SW_LOAD_I_IMPORTANT,2.7,1.30767,0.899999959,constant_pq,important,Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）
+LOAD_I_GENERAL,LOAD_I_GENERAL,1#非重要负载,BUS_LOAD_10_I,SW_LOAD_I_GENERAL,6.3,3.051229,0.900000015,constant_pq,general,Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）
+LOAD_II_IMPORTANT,LOAD_II_IMPORTANT,2#重要负载,BUS_LOAD_10_II,SW_LOAD_II_IMPORTANT,2.7,1.30767,0.899999959,constant_pq,important,Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）
+LOAD_II_GENERAL,LOAD_II_GENERAL,2#非重要负载,BUS_LOAD_10_II,SW_LOAD_II_GENERAL,6.3,3.051229,0.900000015,constant_pq,general,Q: 按额定 Q/P 比随有功缩放（配置 solve.load_q = network_pq_ratio）

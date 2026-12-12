@@ -1,0 +1,112 @@
+{
+  "interlock": [
+    12,
+    0
+  ],
+  "interlock_after_max": 28.92062134022491,
+  "S006_errors_pct": [
+    0.12067249,
+    0.19507936
+  ],
+  "native_match_by_fault": {
+    "3PH": {
+      "total": 162,
+      "warnings": 6,
+      "max_abs_clean_kA": 6.30706344272196
+    },
+    "LL": {
+      "total": 162,
+      "warnings": 162,
+      "max_abs_clean_kA": null
+    },
+    "LLG": {
+      "total": 162,
+      "warnings": 162,
+      "max_abs_clean_kA": null
+    },
+    "LG": {
+      "total": 162,
+      "warnings": 162,
+      "max_abs_clean_kA": null
+    }
+  },
+  "named": {
+    "2": {
+      "points": 3696,
+      "ct": 16896,
+      "fault_error_A": 0.0038605788009737907,
+      "branch_error_A": 0.003880449996813695
+    },
+    "7": {
+      "points": 1344,
+      "ct": 11520,
+      "fault_error_A": 0.04447953376551794,
+      "branch_error_A": 0.08289999572662055
+    }
+  },
+  "trace": {
+    "3PH": {
+      "cases": 59,
+      "contact": 74,
+      "warn_cases": 16
+    },
+    "LL": {
+      "cases": 49,
+      "contact": 40,
+      "warn_cases": 21
+    },
+    "LLG": {
+      "cases": 49,
+      "contact": 66,
+      "warn_cases": 16
+    },
+    "LG": {
+      "cases": 49,
+      "contact": 0,
+      "warn_cases": 21
+    }
+  },
+  "贴邻端子": {
+    "total": 2112,
+    "clean": 793,
+    "missing": {
+      "ib_ka": 1584,
+      "ib_worst_both_directions_ka": 252,
+      "ip_ka": 0,
+      "ith_ka": 1584,
+      "ith_worst_both_directions_ka": 0,
+      "branch_thermal_max_ka2s": 0,
+      "branch_screening_dc_45ms_ka": 0,
+      "branch_screening_dc_60ms_ka": 0
+    },
+    "ib_ka": 21.413540677244903,
+    "ib_worst_both_directions_ka": 21.41354071903347,
+    "ip_ka": 52.861183641899935,
+    "ith_ka": 24.624380754317748,
+    "ith_worst_both_directions_ka": 24.624380828301653,
+    "branch_thermal_max_ka2s": 397.8923125644962,
+    "branch_screening_dc_45ms_ka": 3.7034931216719484,
+    "branch_screening_dc_60ms_ka": 6.278017456485265
+  },
+  "开断时标": {
+    "total": 1080,
+    "clean": 612,
+    "missing": {
+      "ib_screening_upper_ka": 0,
+      "idc_screening_45ms_ka": 0,
+      "idc_screening_60ms_ka": 0,
+      "ith_screening_45ms_ka": 0,
+      "thermal_screening_45ms_ka2s": 0
+    },
+    "ib_screening_upper_ka": 19.613014881069216,
+    "idc_screening_45ms_ka": 3.3590423104786784,
+    "idc_screening_60ms_ka": 5.694117760800143,
+    "ith_screening_45ms_ka": 23.114626884793182,
+    "thermal_screening_45ms_ka2s": 164.63593964899587
+  },
+  "earthing": {
+    "rows": 7200,
+    "warning_rows": 1360,
+    "windows": 144
+  }
+}
