@@ -1,0 +1,17 @@
+{
+  "cases": 2574,
+  "prior_gaps": 116,
+  "same_status": 2458,
+  "max_delta_R": 0.0,
+  "retried": 140,
+  "unresolved_solves": 0,
+  "max_residual": 2.4424906541753444e-15,
+  "status": {
+    "solved": 2574
+  },
+  "coverage": {
+    "complete": 40
+  },
+  "post_gaps": 0.0,
+  "no_window": 11
+}

@@ -1,0 +1,5792 @@
+{
+  "fault_inputs": 3600,
+  "devices": 7200,
+  "groups": {
+    "M19/baseline": {
+      "count": 288,
+      "clean_rows": 288,
+      "counts_by_quality": {
+        "True/w0": 288
+      },
+      "external_control_count": 192,
+      "external_lg_control_count": 160,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5318925213705921,
+        "csv_line": 819
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 826.5496275486129,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7913562905107,
+            "csv_line": 818
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "minimum_fault_current_a": {
+            "value": 49.21862832784374,
+            "csv_line": 83
+          },
+          "maximum_fault_current_a": {
+            "value": 68.73251528602998,
+            "csv_line": 771
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.4004634889542624,
+            "csv_line": 771
+          }
+        },
+        "10.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 724
+          },
+          "minimum_fault_current_a": {
+            "value": 49.203620373773134,
+            "csv_line": 85
+          },
+          "maximum_fault_current_a": {
+            "value": 68.71169693441455,
+            "csv_line": 773
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.4000393033829406,
+            "csv_line": 773
+          }
+        },
+        "25.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 726
+          },
+          "minimum_fault_current_a": {
+            "value": 49.126601178563995,
+            "csv_line": 87
+          },
+          "maximum_fault_current_a": {
+            "value": 68.60445724672952,
+            "csv_line": 775
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3978542346942326,
+            "csv_line": 775
+          }
+        },
+        "50.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 728
+          },
+          "minimum_fault_current_a": {
+            "value": 48.85561633862129,
+            "csv_line": 89
+          },
+          "maximum_fault_current_a": {
+            "value": 68.22682676155122,
+            "csv_line": 777
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.390159802089851,
+            "csv_line": 777
+          }
+        },
+        "100.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 730
+          },
+          "minimum_fault_current_a": {
+            "value": 47.816759309245164,
+            "csv_line": 91
+          },
+          "maximum_fault_current_a": {
+            "value": 66.77850370399703,
+            "csv_line": 779
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3606494087421523,
+            "csv_line": 779
+          }
+        },
+        "200.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 732
+          },
+          "minimum_fault_current_a": {
+            "value": 44.241738196381036,
+            "csv_line": 93
+          },
+          "maximum_fault_current_a": {
+            "value": 61.792406565991016,
+            "csv_line": 781
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.2590548873675016,
+            "csv_line": 781
+          }
+        },
+        "500.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 734
+          },
+          "minimum_fault_current_a": {
+            "value": 31.228746287016662,
+            "csv_line": 95
+          },
+          "maximum_fault_current_a": {
+            "value": 43.629950552426095,
+            "csv_line": 783
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.8889846751787744,
+            "csv_line": 783
+          }
+        },
+        "1000.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 736
+          },
+          "minimum_fault_current_a": {
+            "value": 18.690847067647326,
+            "csv_line": 97
+          },
+          "maximum_fault_current_a": {
+            "value": 26.117676290360937,
+            "csv_line": 785
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.5321622802577639,
+            "csv_line": 785
+          }
+        }
+      }
+    },
+    "M19/coil_49A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5318928381277438,
+        "csv_line": 1123
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 822.3447823773549,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2873186477958,
+            "csv_line": 1114
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9274574234816373,
+            "csv_line": 227
+          },
+          "maximum_fault_current_a": {
+            "value": 5.488881875300181,
+            "csv_line": 1010
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.397221352101211,
+            "csv_line": 1010
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 868
+          },
+          "minimum_fault_current_a": {
+            "value": 3.92739227392817,
+            "csv_line": 229
+          },
+          "maximum_fault_current_a": {
+            "value": 5.488790942880195,
+            "csv_line": 1061
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3971982049626552,
+            "csv_line": 1012
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 870
+          },
+          "minimum_fault_current_a": {
+            "value": 3.927266741753516,
+            "csv_line": 231
+          },
+          "maximum_fault_current_a": {
+            "value": 5.488615679075203,
+            "csv_line": 1063
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.39715359071532,
+            "csv_line": 1014
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 872
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9269833924875455,
+            "csv_line": 233
+          },
+          "maximum_fault_current_a": {
+            "value": 5.488219956909626,
+            "csv_line": 1065
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3970528577290018,
+            "csv_line": 1065
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 874
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9261389516601204,
+            "csv_line": 235
+          },
+          "maximum_fault_current_a": {
+            "value": 5.487040290400046,
+            "csv_line": 1067
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3967525679287305,
+            "csv_line": 1018
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 876
+          },
+          "minimum_fault_current_a": {
+            "value": 3.923342019393476,
+            "csv_line": 237
+          },
+          "maximum_fault_current_a": {
+            "value": 5.483132146796378,
+            "csv_line": 1069
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.395757731124369,
+            "csv_line": 1069
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 878
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9061994941154725,
+            "csv_line": 239
+          },
+          "maximum_fault_current_a": {
+            "value": 5.459174711077808,
+            "csv_line": 1071
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.389659250319353,
+            "csv_line": 1022
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 880
+          },
+          "minimum_fault_current_a": {
+            "value": 3.8498651474341825,
+            "csv_line": 241
+          },
+          "maximum_fault_current_a": {
+            "value": 5.380438413001678,
+            "csv_line": 1073
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3696165459262675,
+            "csv_line": 1073
+          }
+        }
+      }
+    },
+    "M19/res_400A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5320843396652952,
+        "csv_line": 1251
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 822.6089690564568,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.507474213714,
+            "csv_line": 1258
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 0.6133912290147377,
+            "csv_line": 1154
+          },
+          "minimum_fault_current_a": {
+            "value": 375.0858028922648,
+            "csv_line": 499
+          },
+          "maximum_fault_current_a": {
+            "value": 524.9770068108766,
+            "csv_line": 1347
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3917146934196696,
+            "csv_line": 1298
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 0.4473937620973534,
+            "csv_line": 1156
+          },
+          "minimum_fault_current_a": {
+            "value": 316.8560298404619,
+            "csv_line": 501
+          },
+          "maximum_fault_current_a": {
+            "value": 443.32132883456444,
+            "csv_line": 1156
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.1752453902541216,
+            "csv_line": 1300
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 0.27480328739806464,
+            "csv_line": 1158
+          },
+          "minimum_fault_current_a": {
+            "value": 256.8536037754026,
+            "csv_line": 503
+          },
+          "maximum_fault_current_a": {
+            "value": 359.2554943472715,
+            "csv_line": 1158
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.9523867592064517,
+            "csv_line": 1302
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.09580017340302224,
+            "csv_line": 1160
+          },
+          "minimum_fault_current_a": {
+            "value": 195.11148513830722,
+            "csv_line": 505
+          },
+          "maximum_fault_current_a": {
+            "value": 272.82088218235725,
+            "csv_line": 1160
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.7232484956090631,
+            "csv_line": 1304
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1162
+          },
+          "minimum_fault_current_a": {
+            "value": 131.67709689064992,
+            "csv_line": 507
+          },
+          "maximum_fault_current_a": {
+            "value": 184.0771122327059,
+            "csv_line": 1162
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.4879886518715819,
+            "csv_line": 1306
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1164
+          },
+          "minimum_fault_current_a": {
+            "value": 79.75293541993346,
+            "csv_line": 509
+          },
+          "maximum_fault_current_a": {
+            "value": 111.47207375741345,
+            "csv_line": 1357
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.2955126052036585,
+            "csv_line": 1308
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1166
+          },
+          "minimum_fault_current_a": {
+            "value": 36.52131139089994,
+            "csv_line": 511
+          },
+          "maximum_fault_current_a": {
+            "value": 51.04090601429983,
+            "csv_line": 1359
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.1353095048815271,
+            "csv_line": 1310
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1168
+          },
+          "minimum_fault_current_a": {
+            "value": 19.185236446599713,
+            "csv_line": 513
+          },
+          "maximum_fault_current_a": {
+            "value": 26.811615277986448,
+            "csv_line": 1361
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.07107762521542046,
+            "csv_line": 1217
+          }
+        }
+      }
+    },
+    "M20/baseline": {
+      "count": 288,
+      "clean_rows": 288,
+      "counts_by_quality": {
+        "True/w0": 288
+      },
+      "external_control_count": 192,
+      "external_lg_control_count": 160,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5263157899711465,
+        "csv_line": 1584
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 22.864826645844406,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 34.29723996876661,
+            "csv_line": 2243
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 22.85006198959338,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 34.27509298439007,
+            "csv_line": 2245
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 22.781987414672344,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 34.172981122008515,
+            "csv_line": 2247
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 22.548609333173,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 33.8229139997595,
+            "csv_line": 2249
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 21.666182272666834,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 32.49927340900025,
+            "csv_line": 2251
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 18.66524416349921,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 27.997866245248815,
+            "csv_line": 2253
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 7.897853186876385,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 11.846779780314577,
+            "csv_line": 2255
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 40.757495203699385,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 33.96457933641616,
+            "csv_line": 2275
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2176
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.30082057683350255,
+            "csv_line": 1442
+          },
+          "minimum_fault_current_a": {
+            "value": 49.21541852499368,
+            "csv_line": 1491
+          },
+          "maximum_fault_current_a": {
+            "value": 68.11558348042075,
+            "csv_line": 2162
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3878931579026887,
+            "csv_line": 2211
+          }
+        },
+        "10.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.30072904690706553,
+            "csv_line": 1493
+          },
+          "minimum_fault_current_a": {
+            "value": 49.20044387343909,
+            "csv_line": 1493
+          },
+          "maximum_fault_current_a": {
+            "value": 68.0950086208393,
+            "csv_line": 2213
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3874739336449153,
+            "csv_line": 2213
+          }
+        },
+        "25.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.30025864878683967,
+            "csv_line": 1446
+          },
+          "minimum_fault_current_a": {
+            "value": 49.1234849082167,
+            "csv_line": 1495
+          },
+          "maximum_fault_current_a": {
+            "value": 67.98882822062313,
+            "csv_line": 2215
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3853104485301693,
+            "csv_line": 2215
+          }
+        },
+        "50.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.29860306940177384,
+            "csv_line": 1448
+          },
+          "minimum_fault_current_a": {
+            "value": 48.85262566921784,
+            "csv_line": 1497
+          },
+          "maximum_fault_current_a": {
+            "value": 67.6147763755087,
+            "csv_line": 2217
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3776889327186979,
+            "csv_line": 2217
+          }
+        },
+        "100.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.29225523202618625,
+            "csv_line": 1450
+          },
+          "minimum_fault_current_a": {
+            "value": 47.81409473965526,
+            "csv_line": 1499
+          },
+          "maximum_fault_current_a": {
+            "value": 66.17990590943629,
+            "csv_line": 2219
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.348452643451055,
+            "csv_line": 2219
+          }
+        },
+        "200.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.2704082811588279,
+            "csv_line": 1501
+          },
+          "minimum_fault_current_a": {
+            "value": 44.2398484504788,
+            "csv_line": 1501
+          },
+          "maximum_fault_current_a": {
+            "value": 61.239512717024716,
+            "csv_line": 2221
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.24778936555431,
+            "csv_line": 2221
+          }
+        },
+        "500.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.19087757237118222,
+            "csv_line": 1503
+          },
+          "minimum_fault_current_a": {
+            "value": 31.22831459992669,
+            "csv_line": 1503
+          },
+          "maximum_fault_current_a": {
+            "value": 43.241150315500356,
+            "csv_line": 2223
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.8810626525989448,
+            "csv_line": 2223
+          }
+        },
+        "1000.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.10660162259668508,
+            "csv_line": 2257
+          },
+          "minimum_fault_current_a": {
+            "value": 18.69083775718594,
+            "csv_line": 1505
+          },
+          "maximum_fault_current_a": {
+            "value": 25.88537106382157,
+            "csv_line": 2225
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.5274289311584582,
+            "csv_line": 2225
+          }
+        }
+      }
+    },
+    "M20/coil_49A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5263157899719118,
+        "csv_line": 1720
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 40.8877616780434,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 34.07313473170283,
+            "csv_line": 2571
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2306
+          },
+          "minimum_fault_current_a": {
+            "value": 3.927431486125168,
+            "csv_line": 1762
+          },
+          "maximum_fault_current_a": {
+            "value": 5.440100184577214,
+            "csv_line": 2306
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3848037387450003,
+            "csv_line": 2306
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2308
+          },
+          "minimum_fault_current_a": {
+            "value": 3.927366318328556,
+            "csv_line": 1764
+          },
+          "maximum_fault_current_a": {
+            "value": 5.440010088028821,
+            "csv_line": 2501
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3847808041465535,
+            "csv_line": 2501
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2310
+          },
+          "minimum_fault_current_a": {
+            "value": 3.927240759344673,
+            "csv_line": 1766
+          },
+          "maximum_fault_current_a": {
+            "value": 5.4398364202517095,
+            "csv_line": 2503
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.384736596175209,
+            "csv_line": 2503
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2312
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9269573668826485,
+            "csv_line": 1768
+          },
+          "maximum_fault_current_a": {
+            "value": 5.439444277620394,
+            "csv_line": 2505
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3846367743754826,
+            "csv_line": 2505
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2314
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9261128452648815,
+            "csv_line": 1770
+          },
+          "maximum_fault_current_a": {
+            "value": 5.438275215219189,
+            "csv_line": 2507
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3843391838996972,
+            "csv_line": 2507
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2316
+          },
+          "minimum_fault_current_a": {
+            "value": 3.923315774016712,
+            "csv_line": 1772
+          },
+          "maximum_fault_current_a": {
+            "value": 5.434402023454097,
+            "csv_line": 2509
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3833532442490761,
+            "csv_line": 2509
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2318
+          },
+          "minimum_fault_current_a": {
+            "value": 3.906173014681986,
+            "csv_line": 1774
+          },
+          "maximum_fault_current_a": {
+            "value": 5.410657988699724,
+            "csv_line": 2511
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3773090856708874,
+            "csv_line": 2511
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 2320
+          },
+          "minimum_fault_current_a": {
+            "value": 3.849838877204381,
+            "csv_line": 1776
+          },
+          "maximum_fault_current_a": {
+            "value": 5.332621675288592,
+            "csv_line": 2513
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3574445657147958,
+            "csv_line": 2513
+          }
+        }
+      }
+    },
+    "M20/res_400A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5263157899716533,
+        "csv_line": 2009
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 237.85969854596587,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 356.7895478189488,
+            "csv_line": 2050
+          },
+          "window": true
+        },
+        "10.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 200.94068943333994,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 301.4110341500099,
+            "csv_line": 2052
+          },
+          "window": true
+        },
+        "25.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 162.89459075313968,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 244.3418861297095,
+            "csv_line": 2054
+          },
+          "window": true
+        },
+        "50.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 123.74230843184392,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 185.61346264776589,
+            "csv_line": 2056
+          },
+          "window": true
+        },
+        "100.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 83.51397684369412,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 125.2709652655412,
+            "csv_line": 2058
+          },
+          "window": true
+        },
+        "200.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 50.583134885127386,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 75.87470232769108,
+            "csv_line": 2060
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 15.43110892263312,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 23.14666338394968,
+            "csv_line": 2799
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 64.19751118098856,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 53.497925984157135,
+            "csv_line": 2715
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 2608
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 2.3765361397600477,
+            "csv_line": 1906
+          },
+          "minimum_fault_current_a": {
+            "value": 375.0143638702533,
+            "csv_line": 1955
+          },
+          "maximum_fault_current_a": {
+            "value": 520.4826316748248,
+            "csv_line": 2738
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3798000993818123,
+            "csv_line": 2738
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 2.0076659194711146,
+            "csv_line": 1908
+          },
+          "minimum_fault_current_a": {
+            "value": 316.80711480025883,
+            "csv_line": 1957
+          },
+          "maximum_fault_current_a": {
+            "value": 439.4979773878819,
+            "csv_line": 2596
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.165109680846703,
+            "csv_line": 2596
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 1.6275345687541998,
+            "csv_line": 1910
+          },
+          "minimum_fault_current_a": {
+            "value": 256.8228737477507,
+            "csv_line": 1959
+          },
+          "maximum_fault_current_a": {
+            "value": 356.1353170951611,
+            "csv_line": 2791
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.9441151654556493,
+            "csv_line": 2647
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 1.2363509657356286,
+            "csv_line": 1912
+          },
+          "minimum_fault_current_a": {
+            "value": 195.0946014154351,
+            "csv_line": 1961
+          },
+          "maximum_fault_current_a": {
+            "value": 270.4356158756163,
+            "csv_line": 2793
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.7169251516821523,
+            "csv_line": 2649
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.8344161930675693,
+            "csv_line": 1914
+          },
+          "minimum_fault_current_a": {
+            "value": 131.6698082605429,
+            "csv_line": 1963
+          },
+          "maximum_fault_current_a": {
+            "value": 182.45771130252226,
+            "csv_line": 2795
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.4836956180042519,
+            "csv_line": 2651
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.5053930903472998,
+            "csv_line": 1916
+          },
+          "minimum_fault_current_a": {
+            "value": 79.75038338796348,
+            "csv_line": 1965
+          },
+          "maximum_fault_current_a": {
+            "value": 110.48686815572455,
+            "csv_line": 2797
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.2929010579103473,
+            "csv_line": 2669
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.23143912295225263,
+            "csv_line": 1918
+          },
+          "minimum_fault_current_a": {
+            "value": 36.52079765031528,
+            "csv_line": 1967
+          },
+          "maximum_fault_current_a": {
+            "value": 50.58820363074236,
+            "csv_line": 2799
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.13411564317228974,
+            "csv_line": 2671
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.11588875356401789,
+            "csv_line": 2801
+          },
+          "minimum_fault_current_a": {
+            "value": 19.185097058886587,
+            "csv_line": 1969
+          },
+          "maximum_fault_current_a": {
+            "value": 26.57349435377827,
+            "csv_line": 2801
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.07045087769938349,
+            "csv_line": 2673
+          }
+        }
+      }
+    },
+    "M21/baseline": {
+      "count": 288,
+      "clean_rows": 16,
+      "counts_by_quality": {
+        "True/w1": 272,
+        "True/w0": 16
+      },
+      "external_control_count": 16,
+      "external_lg_control_count": 0,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5264786264573431,
+        "csv_line": 6622
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "10.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "25.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "50.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "100.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "200.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "500.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "1000.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        }
+      }
+    },
+    "M21/coil_49A": {
+      "count": 576,
+      "clean_rows": 32,
+      "counts_by_quality": {
+        "True/w1": 544,
+        "True/w0": 32
+      },
+      "external_control_count": 32,
+      "external_lg_control_count": 0,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5264786264573431,
+        "csv_line": 6766
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "10.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "25.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "50.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "100.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "200.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "500.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "1000.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        }
+      }
+    },
+    "M21/res_400A": {
+      "count": 576,
+      "clean_rows": 32,
+      "counts_by_quality": {
+        "True/w1": 544,
+        "True/w0": 32
+      },
+      "external_control_count": 32,
+      "external_lg_control_count": 0,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5264786264573431,
+        "csv_line": 7054
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "10.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "25.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "50.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "100.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "200.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "500.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "1000.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        }
+      }
+    },
+    "M22/baseline": {
+      "count": 288,
+      "clean_rows": 288,
+      "counts_by_quality": {
+        "True/w0": 288
+      },
+      "external_control_count": 192,
+      "external_lg_control_count": 160,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5318949525201733,
+        "csv_line": 3699
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3602
+          },
+          "minimum_fault_current_a": {
+            "value": 49.21862833582201,
+            "csv_line": 2963
+          },
+          "maximum_fault_current_a": {
+            "value": 68.76258428318906,
+            "csv_line": 3651
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.4010761616781333,
+            "csv_line": 3651
+          }
+        },
+        "10.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3604
+          },
+          "minimum_fault_current_a": {
+            "value": 49.20362071475932,
+            "csv_line": 2965
+          },
+          "maximum_fault_current_a": {
+            "value": 68.74175673490676,
+            "csv_line": 3653
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.4006517887185563,
+            "csv_line": 3653
+          }
+        },
+        "25.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3606
+          },
+          "minimum_fault_current_a": {
+            "value": 49.12660201513219,
+            "csv_line": 2967
+          },
+          "maximum_fault_current_a": {
+            "value": 68.63446933242756,
+            "csv_line": 3655
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3984657478124989,
+            "csv_line": 3655
+          }
+        },
+        "50.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3608
+          },
+          "minimum_fault_current_a": {
+            "value": 48.855617976419786,
+            "csv_line": 2969
+          },
+          "maximum_fault_current_a": {
+            "value": 68.25667059509342,
+            "csv_line": 3657
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3907678869732043,
+            "csv_line": 3657
+          }
+        },
+        "100.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3610
+          },
+          "minimum_fault_current_a": {
+            "value": 47.81676237298312,
+            "csv_line": 2971
+          },
+          "maximum_fault_current_a": {
+            "value": 66.80770227851666,
+            "csv_line": 3659
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3612443461052903,
+            "csv_line": 3659
+          }
+        },
+        "200.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3612
+          },
+          "minimum_fault_current_a": {
+            "value": 44.241743043893585,
+            "csv_line": 2973
+          },
+          "maximum_fault_current_a": {
+            "value": 61.819388719405026,
+            "csv_line": 3661
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.2596046638975456,
+            "csv_line": 3661
+          }
+        },
+        "500.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3614
+          },
+          "minimum_fault_current_a": {
+            "value": 31.22875054608373,
+            "csv_line": 2975
+          },
+          "maximum_fault_current_a": {
+            "value": 43.64892446465933,
+            "csv_line": 3663
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.8893712792898771,
+            "csv_line": 3663
+          }
+        },
+        "1000.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3616
+          },
+          "minimum_fault_current_a": {
+            "value": 18.69084889349204,
+            "csv_line": 2977
+          },
+          "maximum_fault_current_a": {
+            "value": 26.129004543986948,
+            "csv_line": 3665
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.532393099781472,
+            "csv_line": 3665
+          }
+        }
+      }
+    },
+    "M22/coil_49A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.531895251100724,
+        "csv_line": 3987
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3746
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9274573178982664,
+            "csv_line": 3251
+          },
+          "maximum_fault_current_a": {
+            "value": 5.49125695951068,
+            "csv_line": 3890
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3978259780631084,
+            "csv_line": 3890
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3748
+          },
+          "minimum_fault_current_a": {
+            "value": 3.92739219478562,
+            "csv_line": 3253
+          },
+          "maximum_fault_current_a": {
+            "value": 5.491166025894955,
+            "csv_line": 3941
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3978028304255943,
+            "csv_line": 3892
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3750
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9272667022681045,
+            "csv_line": 3255
+          },
+          "maximum_fault_current_a": {
+            "value": 5.490990741532831,
+            "csv_line": 3943
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3977582109443887,
+            "csv_line": 3894
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3752
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9269834190789625,
+            "csv_line": 3257
+          },
+          "maximum_fault_current_a": {
+            "value": 5.490594940313981,
+            "csv_line": 3945
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3976574578313141,
+            "csv_line": 3945
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3754
+          },
+          "minimum_fault_current_a": {
+            "value": 3.926139110285741,
+            "csv_line": 3259
+          },
+          "maximum_fault_current_a": {
+            "value": 5.489414947805405,
+            "csv_line": 3947
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.397357085037067,
+            "csv_line": 3947
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3756
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9233424412190483,
+            "csv_line": 3261
+          },
+          "maximum_fault_current_a": {
+            "value": 5.48550548184954,
+            "csv_line": 3949
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3963619115929773,
+            "csv_line": 3949
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3758
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9062006907340354,
+            "csv_line": 3263
+          },
+          "maximum_fault_current_a": {
+            "value": 5.461538773235062,
+            "csv_line": 3951
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3902610701524916,
+            "csv_line": 3951
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 3760
+          },
+          "minimum_fault_current_a": {
+            "value": 3.849867538062747,
+            "csv_line": 3265
+          },
+          "maximum_fault_current_a": {
+            "value": 5.382770117045119,
+            "csv_line": 3953
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3702101282797732,
+            "csv_line": 3953
+          }
+        }
+      }
+    },
+    "M22/res_400A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5320868888071608,
+        "csv_line": 4291
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 4034
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 0.6138484781714751,
+            "csv_line": 4034
+          },
+          "minimum_fault_current_a": {
+            "value": 375.0857895138487,
+            "csv_line": 3379
+          },
+          "maximum_fault_current_a": {
+            "value": 525.200869298877,
+            "csv_line": 4227
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3923082029406824,
+            "csv_line": 4178
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 0.44778484701550536,
+            "csv_line": 4036
+          },
+          "minimum_fault_current_a": {
+            "value": 316.8560203216804,
+            "csv_line": 3381
+          },
+          "maximum_fault_current_a": {
+            "value": 443.51111699929623,
+            "csv_line": 4036
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.1757485609562002,
+            "csv_line": 4180
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 0.27512376633511837,
+            "csv_line": 4038
+          },
+          "minimum_fault_current_a": {
+            "value": 256.8535975431872,
+            "csv_line": 3383
+          },
+          "maximum_fault_current_a": {
+            "value": 359.40982648608554,
+            "csv_line": 4038
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.9527959279671765,
+            "csv_line": 4182
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.096045814509791,
+            "csv_line": 4040
+          },
+          "minimum_fault_current_a": {
+            "value": 195.11148155794285,
+            "csv_line": 3385
+          },
+          "maximum_fault_current_a": {
+            "value": 272.93842748930797,
+            "csv_line": 4040
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.7235601342356962,
+            "csv_line": 4184
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 4042
+          },
+          "minimum_fault_current_a": {
+            "value": 131.67709526837166,
+            "csv_line": 3387
+          },
+          "maximum_fault_current_a": {
+            "value": 184.15660970432788,
+            "csv_line": 4042
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.4881994172235145,
+            "csv_line": 4186
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 4044
+          },
+          "minimum_fault_current_a": {
+            "value": 79.75293482765416,
+            "csv_line": 3389
+          },
+          "maximum_fault_current_a": {
+            "value": 111.52028481947644,
+            "csv_line": 4044
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.29564042335968055,
+            "csv_line": 4188
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 4046
+          },
+          "minimum_fault_current_a": {
+            "value": 36.52131126723542,
+            "csv_line": 3391
+          },
+          "maximum_fault_current_a": {
+            "value": 51.06300008537249,
+            "csv_line": 4046
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.1353680811311927,
+            "csv_line": 4190
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 4048
+          },
+          "minimum_fault_current_a": {
+            "value": 19.18523641253597,
+            "csv_line": 3393
+          },
+          "maximum_fault_current_a": {
+            "value": 26.82322426720647,
+            "csv_line": 4097
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.0711084032021736,
+            "csv_line": 4192
+          }
+        }
+      }
+    },
+    "M23/baseline": {
+      "count": 288,
+      "clean_rows": 288,
+      "counts_by_quality": {
+        "True/w0": 288
+      },
+      "external_control_count": 192,
+      "external_lg_control_count": 160,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5263157899712803,
+        "csv_line": 4464
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 23.807531400857155,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 35.71129710128573,
+            "csv_line": 5123
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 23.79264319241037,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 35.68896478861556,
+            "csv_line": 5125
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 23.724281570832634,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 35.58642235624895,
+            "csv_line": 5127
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 23.490181423146694,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 35.23527213472004,
+            "csv_line": 5129
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 22.60565452122005,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 33.908481781830076,
+            "csv_line": 5131
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 19.599879939701864,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 29.399819909552797,
+            "csv_line": 5133
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 8.824881797059126,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 13.237322695588688,
+            "csv_line": 5135
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 39.098391555297596,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.581992962748,
+            "csv_line": 5155
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5056
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.3008205768451168,
+            "csv_line": 4371
+          },
+          "minimum_fault_current_a": {
+            "value": 49.21541852992058,
+            "csv_line": 4371
+          },
+          "maximum_fault_current_a": {
+            "value": 68.14563101606143,
+            "csv_line": 5042
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3885053933508567,
+            "csv_line": 5091
+          }
+        },
+        "10.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.30072904897086256,
+            "csv_line": 4324
+          },
+          "minimum_fault_current_a": {
+            "value": 49.200444211407266,
+            "csv_line": 4373
+          },
+          "maximum_fault_current_a": {
+            "value": 68.12504699126501,
+            "csv_line": 5093
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3880859823231089,
+            "csv_line": 5093
+          }
+        },
+        "25.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.3002586538799437,
+            "csv_line": 4375
+          },
+          "minimum_fault_current_a": {
+            "value": 49.12348574182947,
+            "csv_line": 4375
+          },
+          "maximum_fault_current_a": {
+            "value": 68.01881895611494,
+            "csv_line": 5095
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3859215266197042,
+            "csv_line": 5095
+          }
+        },
+        "50.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.2986030793915421,
+            "csv_line": 4377
+          },
+          "minimum_fault_current_a": {
+            "value": 48.85262730419801,
+            "csv_line": 4377
+          },
+          "maximum_fault_current_a": {
+            "value": 67.64459908053655,
+            "csv_line": 5097
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3782965870930792,
+            "csv_line": 5097
+          }
+        },
+        "100.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.29225525073137265,
+            "csv_line": 4379
+          },
+          "minimum_fault_current_a": {
+            "value": 47.81409780095685,
+            "csv_line": 4379
+          },
+          "maximum_fault_current_a": {
+            "value": 66.20908409436888,
+            "csv_line": 5099
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3490471653661655,
+            "csv_line": 5099
+          }
+        },
+        "200.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.27040831077345323,
+            "csv_line": 4332
+          },
+          "minimum_fault_current_a": {
+            "value": 44.2398532965371,
+            "csv_line": 4381
+          },
+          "maximum_fault_current_a": {
+            "value": 61.26647673109748,
+            "csv_line": 5101
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.248338772493833,
+            "csv_line": 5101
+          }
+        },
+        "500.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.19087759840690283,
+            "csv_line": 4383
+          },
+          "minimum_fault_current_a": {
+            "value": 31.22831885925325,
+            "csv_line": 4383
+          },
+          "maximum_fault_current_a": {
+            "value": 43.26011273135472,
+            "csv_line": 5103
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.8814490224801068,
+            "csv_line": 5103
+          }
+        },
+        "1000.0": {
+          "valid": 12,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.10971716016305288,
+            "csv_line": 5137
+          },
+          "minimum_fault_current_a": {
+            "value": 18.69083958338199,
+            "csv_line": 4385
+          },
+          "maximum_fault_current_a": {
+            "value": 25.896692867572845,
+            "csv_line": 5105
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.5276596192769482,
+            "csv_line": 5105
+          }
+        }
+      }
+    },
+    "M23/coil_49A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5263157899710065,
+        "csv_line": 4600
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 39.237902690270694,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 32.69825224189225,
+            "csv_line": 5435
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5186
+          },
+          "minimum_fault_current_a": {
+            "value": 3.927431382666862,
+            "csv_line": 4691
+          },
+          "maximum_fault_current_a": {
+            "value": 5.4424739808973275,
+            "csv_line": 5186
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.38540803567139,
+            "csv_line": 5186
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5188
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9273662413100663,
+            "csv_line": 4693
+          },
+          "maximum_fault_current_a": {
+            "value": 5.442383880554577,
+            "csv_line": 5237
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3853851004208702,
+            "csv_line": 5381
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5190
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9272407219817698,
+            "csv_line": 4695
+          },
+          "maximum_fault_current_a": {
+            "value": 5.442210191793162,
+            "csv_line": 5239
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3853408871063282,
+            "csv_line": 5383
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5192
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9269573955938624,
+            "csv_line": 4697
+          },
+          "maximum_fault_current_a": {
+            "value": 5.441817969420012,
+            "csv_line": 5241
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3852410450045431,
+            "csv_line": 5385
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5194
+          },
+          "minimum_fault_current_a": {
+            "value": 3.926113006004416,
+            "csv_line": 4650
+          },
+          "maximum_fault_current_a": {
+            "value": 5.440648579730924,
+            "csv_line": 5243
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.384943371207034,
+            "csv_line": 5387
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5196
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9233161979426203,
+            "csv_line": 4652
+          },
+          "maximum_fault_current_a": {
+            "value": 5.4367740633925274,
+            "csv_line": 5245
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.383957094351864,
+            "csv_line": 5389
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5198
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9061742133463806,
+            "csv_line": 4654
+          },
+          "maximum_fault_current_a": {
+            "value": 5.41302075199114,
+            "csv_line": 5247
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3779105741890043,
+            "csv_line": 5391
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 5200
+          },
+          "minimum_fault_current_a": {
+            "value": 3.8498412697481594,
+            "csv_line": 4656
+          },
+          "maximum_fault_current_a": {
+            "value": 5.3349520840662015,
+            "csv_line": 5249
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3580378176895915,
+            "csv_line": 5393
+          }
+        }
+      }
+    },
+    "M23/res_400A": {
+      "count": 576,
+      "clean_rows": 576,
+      "counts_by_quality": {
+        "True/w0": 576
+      },
+      "external_control_count": 384,
+      "external_lg_control_count": 320,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5263157899716512,
+        "csv_line": 4897
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 237.8596930653126,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 356.7895395979689,
+            "csv_line": 4930
+          },
+          "window": true
+        },
+        "10.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 200.94068593400527,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 301.4110289010079,
+            "csv_line": 4932
+          },
+          "window": true
+        },
+        "25.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 162.89458885741385,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 244.34188328612078,
+            "csv_line": 4934
+          },
+          "window": true
+        },
+        "50.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 123.74230772430921,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 185.6134615864638,
+            "csv_line": 4936
+          },
+          "window": true
+        },
+        "100.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 83.5139768695567,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 125.27096530433505,
+            "csv_line": 4938
+          },
+          "window": true
+        },
+        "200.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 50.58313514845428,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 75.87470272268142,
+            "csv_line": 4940
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 16.350270509588768,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 24.52540576438315,
+            "csv_line": 5679
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 62.846355529366555,
+          "maximum_pickup_a": 0.6738125633599855,
+          "outer_ctl": {
+            "value": 52.3719629411388,
+            "csv_line": 5595
+          },
+          "inner_ctl": {
+            "value": 1.0107188450399782,
+            "csv_line": 5681
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 2.376536055087166,
+            "csv_line": 4786
+          },
+          "minimum_fault_current_a": {
+            "value": 375.0143504922733,
+            "csv_line": 4835
+          },
+          "maximum_fault_current_a": {
+            "value": 520.7064746787503,
+            "csv_line": 5667
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3803935568295551,
+            "csv_line": 5618
+          }
+        },
+        "10.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 2.007665859242042,
+            "csv_line": 4788
+          },
+          "minimum_fault_current_a": {
+            "value": 316.80710528126497,
+            "csv_line": 4837
+          },
+          "maximum_fault_current_a": {
+            "value": 439.6877299999272,
+            "csv_line": 5669
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.1656127569412582,
+            "csv_line": 5476
+          }
+        },
+        "25.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 1.6275345293293135,
+            "csv_line": 4790
+          },
+          "minimum_fault_current_a": {
+            "value": 256.8228675150906,
+            "csv_line": 4839
+          },
+          "maximum_fault_current_a": {
+            "value": 356.28960595411456,
+            "csv_line": 5671
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.944524219190049,
+            "csv_line": 5527
+          }
+        },
+        "50.0": {
+          "valid": 24,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 12,
+          "minimum_robust_sensitivity": {
+            "value": 1.2363509431001496,
+            "csv_line": 4792
+          },
+          "minimum_fault_current_a": {
+            "value": 195.09459783466394,
+            "csv_line": 4841
+          },
+          "maximum_fault_current_a": {
+            "value": 270.5531182589406,
+            "csv_line": 5673
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.717236676296014,
+            "csv_line": 5529
+          }
+        },
+        "100.0": {
+          "valid": 24,
+          "native_two_ended": 12,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.8344161828233209,
+            "csv_line": 4794
+          },
+          "minimum_fault_current_a": {
+            "value": 131.66980663802437,
+            "csv_line": 4843
+          },
+          "maximum_fault_current_a": {
+            "value": 182.53717377205416,
+            "csv_line": 5675
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.48390629041524913,
+            "csv_line": 5531
+          }
+        },
+        "200.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.505393086616105,
+            "csv_line": 4796
+          },
+          "minimum_fault_current_a": {
+            "value": 79.75038279558389,
+            "csv_line": 4845
+          },
+          "maximum_fault_current_a": {
+            "value": 110.53505546804031,
+            "csv_line": 5677
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.2930313679661054,
+            "csv_line": 5549
+          }
+        },
+        "500.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.23143912217918153,
+            "csv_line": 4798
+          },
+          "minimum_fault_current_a": {
+            "value": 36.52079752662824,
+            "csv_line": 4847
+          },
+          "maximum_fault_current_a": {
+            "value": 50.61028599649111,
+            "csv_line": 5679
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.1341753688195784,
+            "csv_line": 5551
+          }
+        },
+        "1000.0": {
+          "valid": 24,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.11899103924751157,
+            "csv_line": 5681
+          },
+          "minimum_fault_current_a": {
+            "value": 19.185097024816518,
+            "csv_line": 4849
+          },
+          "maximum_fault_current_a": {
+            "value": 26.585097038706177,
+            "csv_line": 5681
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.07048226113800468,
+            "csv_line": 5553
+          }
+        }
+      }
+    },
+    "grid/baseline": {
+      "count": 1152,
+      "clean_rows": 1152,
+      "counts_by_quality": {
+        "True/w0": 1152
+      },
+      "external_control_count": 768,
+      "external_lg_control_count": 640,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5318949525201733,
+        "csv_line": 3699
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 826.5552584206456,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 688.7960486838714,
+            "csv_line": 3698
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 722
+          },
+          "minimum_fault_current_a": {
+            "value": 49.21541852499368,
+            "csv_line": 1491
+          },
+          "maximum_fault_current_a": {
+            "value": 68.76258428318906,
+            "csv_line": 3651
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.4010761616781333,
+            "csv_line": 3651
+          }
+        },
+        "10.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 724
+          },
+          "minimum_fault_current_a": {
+            "value": 49.20044387343909,
+            "csv_line": 1493
+          },
+          "maximum_fault_current_a": {
+            "value": 68.74175673490676,
+            "csv_line": 3653
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.4006517887185563,
+            "csv_line": 3653
+          }
+        },
+        "25.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 726
+          },
+          "minimum_fault_current_a": {
+            "value": 49.1234849082167,
+            "csv_line": 1495
+          },
+          "maximum_fault_current_a": {
+            "value": 68.63446933242756,
+            "csv_line": 3655
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3984657478124989,
+            "csv_line": 3655
+          }
+        },
+        "50.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 728
+          },
+          "minimum_fault_current_a": {
+            "value": 48.85262566921784,
+            "csv_line": 1497
+          },
+          "maximum_fault_current_a": {
+            "value": 68.25667059509342,
+            "csv_line": 3657
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3907678869732043,
+            "csv_line": 3657
+          }
+        },
+        "100.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 730
+          },
+          "minimum_fault_current_a": {
+            "value": 47.81409473965526,
+            "csv_line": 1499
+          },
+          "maximum_fault_current_a": {
+            "value": 66.80770227851666,
+            "csv_line": 3659
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3612443461052903,
+            "csv_line": 3659
+          }
+        },
+        "200.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 732
+          },
+          "minimum_fault_current_a": {
+            "value": 44.2398484504788,
+            "csv_line": 1501
+          },
+          "maximum_fault_current_a": {
+            "value": 61.819388719405026,
+            "csv_line": 3661
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.2596046638975456,
+            "csv_line": 3661
+          }
+        },
+        "500.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 734
+          },
+          "minimum_fault_current_a": {
+            "value": 31.22831459992669,
+            "csv_line": 1503
+          },
+          "maximum_fault_current_a": {
+            "value": 43.64892446465933,
+            "csv_line": 3663
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.8893712792898771,
+            "csv_line": 3663
+          }
+        },
+        "1000.0": {
+          "valid": 48,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 736
+          },
+          "minimum_fault_current_a": {
+            "value": 18.69083775718594,
+            "csv_line": 1505
+          },
+          "maximum_fault_current_a": {
+            "value": 26.129004543986948,
+            "csv_line": 3665
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.532393099781472,
+            "csv_line": 3665
+          }
+        }
+      }
+    },
+    "grid/coil_49A": {
+      "count": 2304,
+      "clean_rows": 2304,
+      "counts_by_quality": {
+        "True/w0": 2304
+      },
+      "external_control_count": 1536,
+      "external_lg_control_count": 1280,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.531895251100724,
+        "csv_line": 3987
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 822.3485127521355,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.2904272934463,
+            "csv_line": 3994
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 866
+          },
+          "minimum_fault_current_a": {
+            "value": 3.927431382666862,
+            "csv_line": 4691
+          },
+          "maximum_fault_current_a": {
+            "value": 5.49125695951068,
+            "csv_line": 3890
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3978259780631084,
+            "csv_line": 3890
+          }
+        },
+        "10.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 868
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9273662413100663,
+            "csv_line": 4693
+          },
+          "maximum_fault_current_a": {
+            "value": 5.491166025894955,
+            "csv_line": 3941
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3978028304255943,
+            "csv_line": 3892
+          }
+        },
+        "25.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 870
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9272407219817698,
+            "csv_line": 4695
+          },
+          "maximum_fault_current_a": {
+            "value": 5.490990741532831,
+            "csv_line": 3943
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3977582109443887,
+            "csv_line": 3894
+          }
+        },
+        "50.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 872
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9269573668826485,
+            "csv_line": 1768
+          },
+          "maximum_fault_current_a": {
+            "value": 5.490594940313981,
+            "csv_line": 3945
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3976574578313141,
+            "csv_line": 3945
+          }
+        },
+        "100.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 874
+          },
+          "minimum_fault_current_a": {
+            "value": 3.9261128452648815,
+            "csv_line": 1770
+          },
+          "maximum_fault_current_a": {
+            "value": 5.489414947805405,
+            "csv_line": 3947
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.397357085037067,
+            "csv_line": 3947
+          }
+        },
+        "200.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 876
+          },
+          "minimum_fault_current_a": {
+            "value": 3.923315774016712,
+            "csv_line": 1772
+          },
+          "maximum_fault_current_a": {
+            "value": 5.48550548184954,
+            "csv_line": 3949
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3963619115929773,
+            "csv_line": 3949
+          }
+        },
+        "500.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 878
+          },
+          "minimum_fault_current_a": {
+            "value": 3.906173014681986,
+            "csv_line": 1774
+          },
+          "maximum_fault_current_a": {
+            "value": 5.461538773235062,
+            "csv_line": 3951
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3902610701524916,
+            "csv_line": 3951
+          }
+        },
+        "1000.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 880
+          },
+          "minimum_fault_current_a": {
+            "value": 3.849838877204381,
+            "csv_line": 1776
+          },
+          "maximum_fault_current_a": {
+            "value": 5.382770117045119,
+            "csv_line": 3953
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3702101282797732,
+            "csv_line": 3953
+          }
+        }
+      }
+    },
+    "grid/res_400A": {
+      "count": 2304,
+      "clean_rows": 2304,
+      "counts_by_quality": {
+        "True/w0": 2304
+      },
+      "external_control_count": 1536,
+      "external_lg_control_count": 1280,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5320868888071608,
+        "csv_line": 4291
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": 822.6128864397191,
+          "maximum_pickup_a": 0.0,
+          "outer_ctl": {
+            "value": 685.510738699766,
+            "csv_line": 4138
+          },
+          "inner_ctl": {
+            "value": 0.0,
+            "csv_line": 1154
+          },
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 96,
+          "native_two_ended": 72,
+          "meets_ct_error_sensitivity": 72,
+          "minimum_robust_sensitivity": {
+            "value": 0.6133912290147377,
+            "csv_line": 1154
+          },
+          "minimum_fault_current_a": {
+            "value": 375.0143504922733,
+            "csv_line": 4835
+          },
+          "maximum_fault_current_a": {
+            "value": 525.200869298877,
+            "csv_line": 4227
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.3923082029406824,
+            "csv_line": 4178
+          }
+        },
+        "10.0": {
+          "valid": 96,
+          "native_two_ended": 72,
+          "meets_ct_error_sensitivity": 72,
+          "minimum_robust_sensitivity": {
+            "value": 0.4473937620973534,
+            "csv_line": 1156
+          },
+          "minimum_fault_current_a": {
+            "value": 316.80710528126497,
+            "csv_line": 4837
+          },
+          "maximum_fault_current_a": {
+            "value": 443.51111699929623,
+            "csv_line": 4036
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 1.1757485609562002,
+            "csv_line": 4180
+          }
+        },
+        "25.0": {
+          "valid": 96,
+          "native_two_ended": 72,
+          "meets_ct_error_sensitivity": 72,
+          "minimum_robust_sensitivity": {
+            "value": 0.27480328739806464,
+            "csv_line": 1158
+          },
+          "minimum_fault_current_a": {
+            "value": 256.8228675150906,
+            "csv_line": 4839
+          },
+          "maximum_fault_current_a": {
+            "value": 359.40982648608554,
+            "csv_line": 4038
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.9527959279671765,
+            "csv_line": 4182
+          }
+        },
+        "50.0": {
+          "valid": 96,
+          "native_two_ended": 72,
+          "meets_ct_error_sensitivity": 24,
+          "minimum_robust_sensitivity": {
+            "value": 0.09580017340302224,
+            "csv_line": 1160
+          },
+          "minimum_fault_current_a": {
+            "value": 195.09459783466394,
+            "csv_line": 4841
+          },
+          "maximum_fault_current_a": {
+            "value": 272.93842748930797,
+            "csv_line": 4040
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.7235601342356962,
+            "csv_line": 4184
+          }
+        },
+        "100.0": {
+          "valid": 96,
+          "native_two_ended": 24,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1162
+          },
+          "minimum_fault_current_a": {
+            "value": 131.66980663802437,
+            "csv_line": 4843
+          },
+          "maximum_fault_current_a": {
+            "value": 184.15660970432788,
+            "csv_line": 4042
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.4881994172235145,
+            "csv_line": 4186
+          }
+        },
+        "200.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1164
+          },
+          "minimum_fault_current_a": {
+            "value": 79.75038279558389,
+            "csv_line": 4845
+          },
+          "maximum_fault_current_a": {
+            "value": 111.52028481947644,
+            "csv_line": 4044
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.29564042335968055,
+            "csv_line": 4188
+          }
+        },
+        "500.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1166
+          },
+          "minimum_fault_current_a": {
+            "value": 36.52079752662824,
+            "csv_line": 4847
+          },
+          "maximum_fault_current_a": {
+            "value": 51.06300008537249,
+            "csv_line": 4046
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.1353680811311927,
+            "csv_line": 4190
+          }
+        },
+        "1000.0": {
+          "valid": 96,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": {
+            "value": 0.0,
+            "csv_line": 1168
+          },
+          "minimum_fault_current_a": {
+            "value": 19.185097024816518,
+            "csv_line": 4849
+          },
+          "maximum_fault_current_a": {
+            "value": 26.82322426720647,
+            "csv_line": 4097
+          },
+          "maximum_near_voltage_shift_pu": {
+            "value": 0.0711084032021736,
+            "csv_line": 4192
+          }
+        }
+      }
+    },
+    "island/baseline": {
+      "count": 288,
+      "clean_rows": 16,
+      "counts_by_quality": {
+        "True/w1": 272,
+        "True/w0": 16
+      },
+      "external_control_count": 16,
+      "external_lg_control_count": 0,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5264786264573431,
+        "csv_line": 6622
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "10.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "25.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "50.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "100.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "200.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "500.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "1000.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        }
+      }
+    },
+    "island/coil_49A": {
+      "count": 576,
+      "clean_rows": 32,
+      "counts_by_quality": {
+        "True/w1": 544,
+        "True/w0": 32
+      },
+      "external_control_count": 32,
+      "external_lg_control_count": 0,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5264786264573431,
+        "csv_line": 6766
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "10.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "25.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "50.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "100.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "200.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "500.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "1000.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        }
+      }
+    },
+    "island/res_400A": {
+      "count": 576,
+      "clean_rows": 32,
+      "counts_by_quality": {
+        "True/w1": 544,
+        "True/w0": 32
+      },
+      "external_control_count": 32,
+      "external_lg_control_count": 0,
+      "external_87_out_count": 0,
+      "max_external_robust_ratio": {
+        "value": 0.5264786264573431,
+        "csv_line": 7054
+      },
+      "residual_earth_sweep": {
+        "0.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "10.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "25.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "50.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "100.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "200.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "500.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        },
+        "1000.0": {
+          "minimum_pickup_a": null,
+          "maximum_pickup_a": null,
+          "outer_ctl": null,
+          "inner_ctl": null,
+          "window": false
+        }
+      },
+      "contacts_by_rf": {
+        "0.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "10.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "25.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "50.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "100.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "200.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "500.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        },
+        "1000.0": {
+          "valid": 0,
+          "native_two_ended": 0,
+          "meets_ct_error_sensitivity": 0,
+          "minimum_robust_sensitivity": null,
+          "minimum_fault_current_a": null,
+          "maximum_fault_current_a": null,
+          "maximum_near_voltage_shift_pu": null
+        }
+      }
+    }
+  },
+  "traces": [
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "0.50",
+      "confirmed_open_s": {
+        "87_I_NEW": 0.1149999974295497,
+        "87_I_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "II_0.50",
+      "confirmed_open_s": {
+        "87_II_NEW": 0.1149999974295497,
+        "87_II_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "0.50",
+      "confirmed_open_s": {
+        "87_I_NEW": 0.1149999974295497,
+        "87_I_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "II_0.50",
+      "confirmed_open_s": {
+        "87_II_NEW": 0.1149999974295497,
+        "87_II_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M19",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "0.50",
+      "confirmed_open_s": {
+        "87_I_NEW": 0.1149999974295497,
+        "87_I_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "II_0.50",
+      "confirmed_open_s": {
+        "87_II_NEW": 0.1149999974295497,
+        "87_II_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "0.50",
+      "confirmed_open_s": {
+        "87_I_NEW": 0.1149999974295497,
+        "87_I_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "II_0.50",
+      "confirmed_open_s": {
+        "87_II_NEW": 0.1149999974295497,
+        "87_II_LOAD": 0.1149999974295497
+      },
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M20",
+      "method": "iec_min",
+      "limit": null,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 0,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.5,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "baseline",
+      "neutral_bus": "",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_I",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "II_0.50",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "NEW35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    },
+    {
+      "mode": "M21",
+      "method": "complete",
+      "limit": 1.1,
+      "neutral": "res_400A",
+      "neutral_bus": "BUS_NEW_35_II",
+      "location": "LOAD35",
+      "confirmed_open_s": {},
+      "warnings": 1,
+      "command": 0
+    }
+  ]
+}

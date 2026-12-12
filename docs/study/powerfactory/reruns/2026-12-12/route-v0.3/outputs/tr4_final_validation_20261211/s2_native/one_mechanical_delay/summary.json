@@ -1,0 +1,563 @@
+{
+  "sources_unchanged": {
+    "original_network": "fc822cf84a09f7fc67f077cdd3e07e6990265d246cd38683df0c3c31dfd02a0c",
+    "old_pf_project": "b99db8ca902e7df9ae40e43b5feaa9c050456082eeff4849792e9f8497633dc5"
+  },
+  "cases": [
+    {
+      "name": "S2_LL_main_ok_R0",
+      "point": "S2",
+      "fault": "LL",
+      "variant": "main",
+      "failed": "",
+      "resistance_ohm": 0.0,
+      "step_s": 0.0005,
+      "dsl_event_delay_s": 0.0,
+      "dsl_slots": [
+        "S2_87B_S2_LL_main_ok_R0",
+        "S2CT_S2_LL_main_ok_R0_S1_BC35",
+        "S2CT_S2_LL_main_ok_R0_S1_C_ESS1",
+        "S2CT_S2_LL_main_ok_R0_S1_C_ESS2",
+        "S2CT_S2_LL_main_ok_R0_S1_C_PV1",
+        "S2CT_S2_LL_main_ok_R0_S1_C_PV2",
+        "S2CT_S2_LL_main_ok_R0_S1_G35_S1",
+        "S2CT_S2_LL_main_ok_R0_S1_T1H",
+        "S2CT_S2_LL_main_ok_R0_S2_BC35",
+        "S2CT_S2_LL_main_ok_R0_S2_C_ESS3",
+        "S2CT_S2_LL_main_ok_R0_S2_C_ESS4",
+        "S2CT_S2_LL_main_ok_R0_S2_C_PV3",
+        "S2CT_S2_LL_main_ok_R0_S2_C_PV4",
+        "S2CT_S2_LL_main_ok_R0_S2_T2H"
+      ],
+      "dsl_events_in_control": [
+        "Trip1_BC35",
+        "Trip1_C_ESS1",
+        "Trip1_C_ESS2",
+        "Trip1_C_PV1",
+        "Trip1_C_PV2",
+        "Trip1_G35_S1",
+        "Trip1_T1H",
+        "Trip2_BC35",
+        "Trip2_C_ESS3",
+        "Trip2_C_ESS4",
+        "Trip2_C_PV3",
+        "Trip2_C_PV4",
+        "Trip2_T2H"
+      ],
+      "number_of_cts": 13,
+      "input_study_events": [
+        "Fault_S2.EvtShc"
+      ],
+      "end_s": 1.2,
+      "opens_s": {
+        "BC35": 0.09024999865889538,
+        "C_ESS1": null,
+        "C_ESS2": null,
+        "C_ESS3": 0.030249999999999888,
+        "C_ESS4": 0.030249999999999888,
+        "C_PV1": null,
+        "C_PV2": null,
+        "C_PV3": 0.030249999999999888,
+        "C_PV4": 0.030249999999999888,
+        "FX1": null,
+        "FX2": null,
+        "G35_S1": null,
+        "LF1": null,
+        "LF2": null,
+        "REMOTE_C_ESS1": null,
+        "REMOTE_C_ESS2": null,
+        "REMOTE_C_ESS3": null,
+        "REMOTE_C_ESS4": null,
+        "REMOTE_C_PV1": null,
+        "REMOTE_C_PV2": null,
+        "REMOTE_C_PV3": null,
+        "REMOTE_C_PV4": null,
+        "T1H": null,
+        "T1L": null,
+        "T2H": 0.09024999865889538,
+        "T2L": null
+      },
+      "on_s": {
+        "trip1": null,
+        "trip2": 0.03049999999999986,
+        "backup": null,
+        "failure": null
+      },
+      "generated_event_times": [
+        {
+          "name": "Trip2_BC35",
+          "target": "BC35",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_ESS3",
+          "target": "CB_C_ESS3",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_ESS4",
+          "target": "CB_C_ESS4",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_PV3",
+          "target": "CB_C_PV3",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_PV4",
+          "target": "CB_C_PV4",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_T2H",
+          "target": "CB_T2H",
+          "time_s": 0.5302499999999999
+        }
+      ],
+      "numerical_warnings": 0,
+      "end_bus_u1_pu": {
+        "S1": 1.0086911501233387,
+        "S2": 0.0,
+        "L1": 1.0016136716388886,
+        "L2": 0.0
+      },
+      "peak_phase_current_A": {
+        "ESS2": 453.5923260823754
+      },
+      "limit_A": {
+        "ESS2": 453.6323543632774
+      },
+      "prefault_zones": {
+        "time_s": 0.4900000000000004,
+        "S1": {
+          "difference_A": [
+            1.814184411870441e-07,
+            1.8141842774706363e-07,
+            1.8143189745579256e-07
+          ],
+          "restraint_A": [
+            154.66051221905252,
+            154.66051221912707,
+            154.66051221921646
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -115.46605104048682,
+          "assured_hold_A": 84.53394859664645
+        },
+        "S2": {
+          "difference_A": [
+            1.8142140905487187e-07,
+            1.8142139082721484e-07,
+            1.8142895278742754e-07
+          ],
+          "restraint_A": [
+            79.55604563752364,
+            79.55604563770916,
+            79.55604563750812
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -107.95560438232187,
+          "assured_hold_A": 92.0443952548077
+        },
+        "Check": {
+          "difference_A": [
+            3.628427625872153e-07,
+            3.628427779239356e-07,
+            3.6285790037151745e-07
+          ],
+          "restraint_A": [
+            159.0105045478517,
+            159.01050454806398,
+            159.01050454793898
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -115.901050091936,
+          "assured_hold_A": 84.09894918234819
+        }
+      },
+      "fault_zones": {
+        "time_s": 0.5200833333333311,
+        "S1": {
+          "difference_A": [
+            3.816696111775947e-08,
+            3.8169892782493704e-08,
+            7.63303741136076e-08
+          ],
+          "restraint_A": [
+            459.0400416586718,
+            433.04596124220706,
+            38.49466887302988
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -103.84946681097261,
+          "assured_hold_A": 54.09599579596586
+        },
+        "S2": {
+          "difference_A": [
+            446.11064971411247,
+            446.110649638319,
+            7.63297961560972e-08
+          ],
+          "restraint_A": [
+            232.75461441026536,
+            224.17799016726337,
+            20.16502410129571
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": true,
+          "assured_trip_A": 323.69285062159264,
+          "assured_hold_A": -369.386111155139
+        },
+        "Check": {
+          "difference_A": [
+            446.11064975200793,
+            446.11064960042114,
+            1.5265958891953844e-07
+          ],
+          "restraint_A": [
+            242.6175532617702,
+            225.3285079414043,
+            40.283703707446165
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": true,
+          "assured_trip_A": 323.5777988062807,
+          "assured_hold_A": -370.37240507818495
+        }
+      },
+      "expected_contacts": [
+        "BC35",
+        "C_ESS3",
+        "C_ESS4",
+        "C_PV3",
+        "C_PV4",
+        "T2H"
+      ],
+      "switch_selective": true,
+      "timing_ok": true,
+      "carrying_paths_1A": [
+        "BC35",
+        "C_PV3",
+        "C_PV4",
+        "T2H"
+      ],
+      "unloaded_paths_1A": [
+        "C_ESS3",
+        "C_ESS4"
+      ],
+      "physical_timing_ok": false,
+      "match_actual_phasors": true,
+      "fault_isolated": true,
+      "qualified": false,
+      "exportable": true
+    },
+    {
+      "name": "S2_LG_main_ok_R0",
+      "point": "S2",
+      "fault": "LG",
+      "variant": "main",
+      "failed": "",
+      "resistance_ohm": 0.0,
+      "step_s": 0.0005,
+      "dsl_event_delay_s": 0.0,
+      "dsl_slots": [
+        "S2_87B_S2_LG_main_ok_R0",
+        "S2CT_S2_LG_main_ok_R0_S1_BC35",
+        "S2CT_S2_LG_main_ok_R0_S1_C_ESS1",
+        "S2CT_S2_LG_main_ok_R0_S1_C_ESS2",
+        "S2CT_S2_LG_main_ok_R0_S1_C_PV1",
+        "S2CT_S2_LG_main_ok_R0_S1_C_PV2",
+        "S2CT_S2_LG_main_ok_R0_S1_G35_S1",
+        "S2CT_S2_LG_main_ok_R0_S1_T1H",
+        "S2CT_S2_LG_main_ok_R0_S2_BC35",
+        "S2CT_S2_LG_main_ok_R0_S2_C_ESS3",
+        "S2CT_S2_LG_main_ok_R0_S2_C_ESS4",
+        "S2CT_S2_LG_main_ok_R0_S2_C_PV3",
+        "S2CT_S2_LG_main_ok_R0_S2_C_PV4",
+        "S2CT_S2_LG_main_ok_R0_S2_T2H"
+      ],
+      "dsl_events_in_control": [
+        "Trip1_BC35",
+        "Trip1_C_ESS1",
+        "Trip1_C_ESS2",
+        "Trip1_C_PV1",
+        "Trip1_C_PV2",
+        "Trip1_G35_S1",
+        "Trip1_T1H",
+        "Trip2_BC35",
+        "Trip2_C_ESS3",
+        "Trip2_C_ESS4",
+        "Trip2_C_PV3",
+        "Trip2_C_PV4",
+        "Trip2_T2H"
+      ],
+      "number_of_cts": 13,
+      "input_study_events": [
+        "Fault_S2.EvtShc"
+      ],
+      "end_s": 1.2,
+      "opens_s": {
+        "BC35": 0.09024999865889538,
+        "C_ESS1": null,
+        "C_ESS2": null,
+        "C_ESS3": 0.030249999999999888,
+        "C_ESS4": 0.030249999999999888,
+        "C_PV1": null,
+        "C_PV2": null,
+        "C_PV3": 0.030249999999999888,
+        "C_PV4": 0.030249999999999888,
+        "FX1": null,
+        "FX2": null,
+        "G35_S1": null,
+        "LF1": null,
+        "LF2": null,
+        "REMOTE_C_ESS1": null,
+        "REMOTE_C_ESS2": null,
+        "REMOTE_C_ESS3": null,
+        "REMOTE_C_ESS4": null,
+        "REMOTE_C_PV1": null,
+        "REMOTE_C_PV2": null,
+        "REMOTE_C_PV3": null,
+        "REMOTE_C_PV4": null,
+        "T1H": null,
+        "T1L": null,
+        "T2H": 0.09024999865889538,
+        "T2L": null
+      },
+      "on_s": {
+        "trip1": null,
+        "trip2": 0.03049999999999986,
+        "backup": null,
+        "failure": null
+      },
+      "generated_event_times": [
+        {
+          "name": "Trip2_BC35",
+          "target": "BC35",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_ESS3",
+          "target": "CB_C_ESS3",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_ESS4",
+          "target": "CB_C_ESS4",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_PV3",
+          "target": "CB_C_PV3",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_C_PV4",
+          "target": "CB_C_PV4",
+          "time_s": 0.5302499999999999
+        },
+        {
+          "name": "Trip2_T2H",
+          "target": "CB_T2H",
+          "time_s": 0.5302499999999999
+        }
+      ],
+      "numerical_warnings": 0,
+      "end_bus_u1_pu": {
+        "S1": 1.00869114784806,
+        "S2": 0.0,
+        "L1": 1.0016136693795528,
+        "L2": 0.0
+      },
+      "peak_phase_current_A": {
+        "ESS2": 393.88761395018116
+      },
+      "limit_A": {
+        "ESS2": 453.6323543632774
+      },
+      "prefault_zones": {
+        "time_s": 0.4900000000000004,
+        "S1": {
+          "difference_A": [
+            1.814184411870441e-07,
+            1.8141842774706363e-07,
+            1.8143189745579256e-07
+          ],
+          "restraint_A": [
+            154.66051221905252,
+            154.66051221912707,
+            154.66051221921646
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -115.46605104048682,
+          "assured_hold_A": 84.53394859664645
+        },
+        "S2": {
+          "difference_A": [
+            1.8142140905487187e-07,
+            1.8142139082721484e-07,
+            1.8142895278742754e-07
+          ],
+          "restraint_A": [
+            79.55604563752364,
+            79.55604563770916,
+            79.55604563750812
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -107.95560438232187,
+          "assured_hold_A": 92.0443952548077
+        },
+        "Check": {
+          "difference_A": [
+            3.628427625872153e-07,
+            3.628427779239356e-07,
+            3.6285790037151745e-07
+          ],
+          "restraint_A": [
+            159.0105045478517,
+            159.01050454806398,
+            159.01050454793898
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -115.901050091936,
+          "assured_hold_A": 84.09894918234819
+        }
+      },
+      "fault_zones": {
+        "time_s": 0.5200833333333311,
+        "S1": {
+          "difference_A": [
+            6.583023400219137e-11,
+            2.933674627693491e-07,
+            3.2411079699911754e-07
+          ],
+          "restraint_A": [
+            518.2495837235209,
+            259.92662753924867,
+            264.2251219536885
+          ],
+          "threshold_A": [
+            103.64991674470419,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": false,
+          "assured_trip_A": -125.9926624605574,
+          "assured_hold_A": 48.17504162758208
+        },
+        "S2": {
+          "difference_A": [
+            369.45282205671555,
+            2.9335601523967255e-07,
+            3.2411100299366694e-07
+          ],
+          "restraint_A": [
+            259.40707018048266,
+            80.1980409219015,
+            82.67387879416033
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": true,
+          "assured_trip_A": 243.51211503866728,
+          "assured_hold_A": -295.3935290747638
+        },
+        "Check": {
+          "difference_A": [
+            369.45282205671333,
+            5.867203840158831e-07,
+            6.482154306521977e-07
+          ],
+          "restraint_A": [
+            334.37522330187613,
+            263.81728636164297,
+            274.188631725539
+          ],
+          "threshold_A": [
+            100.0,
+            100.0,
+            100.0
+          ],
+          "ideal_pickup": true,
+          "assured_trip_A": 236.0152997265257,
+          "assured_hold_A": -302.89034438690095
+        }
+      },
+      "expected_contacts": [
+        "BC35",
+        "C_ESS3",
+        "C_ESS4",
+        "C_PV3",
+        "C_PV4",
+        "T2H"
+      ],
+      "switch_selective": true,
+      "timing_ok": true,
+      "carrying_paths_1A": [
+        "BC35",
+        "C_PV3",
+        "C_PV4",
+        "T2H"
+      ],
+      "unloaded_paths_1A": [
+        "C_ESS3",
+        "C_ESS4"
+      ],
+      "physical_timing_ok": false,
+      "match_actual_phasors": true,
+      "fault_isolated": true,
+      "qualified": false,
+      "exportable": true
+    }
+  ],
+  "counts": {
+    "False": 2
+  }
+}

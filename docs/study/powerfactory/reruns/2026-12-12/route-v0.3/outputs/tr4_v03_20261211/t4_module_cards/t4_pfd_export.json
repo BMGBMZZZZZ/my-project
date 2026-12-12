@@ -1,0 +1,17 @@
+{
+  "file": "T4_Module_Relays.pfd",
+  "sha256": "afe1902dc25ea8dbf12f25e6074f8528e86d2360f57273781c0d8b82f67b8b55",
+  "references": {
+    "T4_Zone2_island_default": {
+      "mode": "M21",
+      "section": "S006",
+      "initial_fault": "LOAD_I_IMPORTANT"
+    },
+    "T4_Zone1_grid": {
+      "mode": "M19",
+      "section": "S003",
+      "initial_fault": "0.50"
+    }
+  },
+  "source_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+}

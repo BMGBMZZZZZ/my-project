@@ -1,0 +1,459 @@
+{
+  "t4": {
+    "points": 6144,
+    "relay_rows": 73728,
+    "classes": {
+      "not_admitted": 6,
+      "candidate": 13,
+      "adopted": 5
+    },
+    "by_class": {
+      "not_admitted": {
+        "not_admitted_diagnostic": 12288,
+        "expected_operated": 384,
+        "recorded": 4064,
+        "expected_no_trip": 1696
+      },
+      "candidate": {
+        "expected_operated": 1856,
+        "recorded": 18720,
+        "expected_no_trip": 7816,
+        "K4_substitute_needed": 11520,
+        "numerical_warning": 24
+      },
+      "adopted": {
+        "expected_operated": 832,
+        "recorded": 8624,
+        "expected_no_trip": 3600,
+        "K4_substitute_needed": 2304
+      }
+    },
+    "by_mode": {
+      "M01/not_admitted": {
+        "not_admitted_diagnostic": 3072
+      },
+      "M02/not_admitted": {
+        "not_admitted_diagnostic": 3072
+      },
+      "M03/candidate": {
+        "expected_operated": 64,
+        "recorded": 496,
+        "expected_no_trip": 208,
+        "K4_substitute_needed": 2304
+      },
+      "M04/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M05/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M06/candidate": {
+        "expected_operated": 64,
+        "recorded": 496,
+        "expected_no_trip": 208,
+        "K4_substitute_needed": 2304
+      },
+      "M07/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M08/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M09/candidate": {
+        "expected_operated": 64,
+        "recorded": 480,
+        "expected_no_trip": 200,
+        "K4_substitute_needed": 2304,
+        "numerical_warning": 24
+      },
+      "M10/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M11/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M12/candidate": {
+        "expected_operated": 64,
+        "recorded": 496,
+        "expected_no_trip": 208,
+        "K4_substitute_needed": 2304
+      },
+      "M13/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M14/candidate": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M15/candidate": {
+        "expected_operated": 64,
+        "recorded": 496,
+        "expected_no_trip": 208,
+        "K4_substitute_needed": 2304
+      },
+      "M16/not_admitted": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M17/not_admitted": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M18/not_admitted": {
+        "not_admitted_diagnostic": 3072
+      },
+      "M19/adopted": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M20/adopted": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M21/adopted": {
+        "expected_operated": 64,
+        "recorded": 496,
+        "expected_no_trip": 208,
+        "K4_substitute_needed": 2304
+      },
+      "M22/adopted": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M23/adopted": {
+        "expected_operated": 192,
+        "recorded": 2032,
+        "expected_no_trip": 848
+      },
+      "M24/not_admitted": {
+        "not_admitted_diagnostic": 3072
+      }
+    },
+    "default_comparison": {
+      "candidate/trip_delay_matches": 2749,
+      "candidate/both_no_trip": 11447,
+      "not_admitted/trip_delay_matches": 509,
+      "not_admitted/both_no_trip": 2563,
+      "adopted/trip_delay_matches": 1296,
+      "adopted/both_no_trip": 5232
+    },
+    "default_discrepancies": [],
+    "ground_internal": {
+      "not_admitted": {
+        "not_admitted_diagnostic": 192,
+        "recorded": 96
+      },
+      "candidate": {
+        "K4_substitute_needed": 240,
+        "recorded": 384
+      },
+      "adopted": {
+        "recorded": 192,
+        "K4_substitute_needed": 48
+      }
+    }
+  },
+  "s2": {
+    "static": 256,
+    "trace": 92,
+    "isolation": 224,
+    "native_status": {
+      "3PH": {
+        "solved": 56,
+        "deenergized_before_fault": 8
+      },
+      "LL": {
+        "solved": 56,
+        "deenergized_before_fault": 8
+      },
+      "LLG": {
+        "solved": 56,
+        "deenergized_before_fault": 8
+      },
+      "LG": {
+        "solved": 56,
+        "deenergized_before_fault": 8
+      }
+    },
+    "isolation_outcome": {
+      "3PH/87B_primary": {
+        "isolated under external logic hypothesis": 14
+      },
+      "3PH/87B_refusal_external_check": {
+        "isolated under external logic hypothesis": 14
+      },
+      "3PH/BC35_only": {
+        "persistent source or not isolated": 6,
+        "isolated under external logic hypothesis": 2
+      },
+      "3PH/fail_BC35": {
+        "isolated under external logic hypothesis": 8
+      },
+      "3PH/fail_C_ESS2": {
+        "isolated under external logic hypothesis": 8
+      },
+      "LL/87B_primary": {
+        "isolated under external logic hypothesis": 2,
+        "missing differential pickup": 12
+      },
+      "LL/87B_refusal_external_check": {
+        "isolated under external logic hypothesis": 2,
+        "missing differential pickup": 12
+      },
+      "LL/BC35_only": {
+        "persistent source or not isolated": 2,
+        "missing differential pickup": 6
+      },
+      "LL/fail_BC35": {
+        "isolated under external logic hypothesis": 2,
+        "missing differential pickup": 6
+      },
+      "LL/fail_C_ESS2": {
+        "isolated under external logic hypothesis": 1,
+        "missing differential pickup": 7
+      },
+      "LLG/87B_primary": {
+        "isolated under external logic hypothesis": 14
+      },
+      "LLG/87B_refusal_external_check": {
+        "isolated under external logic hypothesis": 14
+      },
+      "LLG/BC35_only": {
+        "persistent source or not isolated": 6,
+        "isolated under external logic hypothesis": 2
+      },
+      "LLG/fail_BC35": {
+        "isolated under external logic hypothesis": 8
+      },
+      "LLG/fail_C_ESS2": {
+        "isolated under external logic hypothesis": 8
+      },
+      "LG/87B_primary": {
+        "isolated under external logic hypothesis": 4,
+        "missing differential pickup": 10
+      },
+      "LG/87B_refusal_external_check": {
+        "isolated under external logic hypothesis": 4,
+        "missing differential pickup": 10
+      },
+      "LG/BC35_only": {
+        "persistent source or not isolated": 4,
+        "missing differential pickup": 4
+      },
+      "LG/fail_BC35": {
+        "isolated under external logic hypothesis": 4,
+        "missing differential pickup": 4
+      },
+      "LG/fail_C_ESS2": {
+        "isolated under external logic hypothesis": 2,
+        "missing differential pickup": 6
+      },
+      "3PH/fail_C_ESS4": {
+        "isolated under external logic hypothesis": 4
+      },
+      "LL/fail_C_ESS4": {
+        "isolated under external logic hypothesis": 1,
+        "missing differential pickup": 3
+      },
+      "LLG/fail_C_ESS4": {
+        "isolated under external logic hypothesis": 4
+      },
+      "LG/fail_C_ESS4": {
+        "isolated under external logic hypothesis": 2,
+        "missing differential pickup": 2
+      }
+    },
+    "loss_of_healthy_bus": {
+      "3PH": {
+        "fail_BC35": 8,
+        "87B_primary": 4,
+        "87B_refusal_external_check": 4,
+        "BC35_only": 2,
+        "fail_C_ESS2": 4
+      },
+      "LL": {
+        "fail_BC35": 2
+      },
+      "LLG": {
+        "fail_BC35": 8,
+        "87B_primary": 4,
+        "87B_refusal_external_check": 4,
+        "BC35_only": 2,
+        "fail_C_ESS2": 4
+      },
+      "LG": {
+        "fail_BC35": 4
+      }
+    },
+    "native_isolation": {
+      "isolated": 70,
+      "still_fed": 22
+    },
+    "native_35_buses": [
+      {
+        "state": "I01_2ESS",
+        "limit": 1.5,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2",
+          "ESS4"
+        ]
+      },
+      {
+        "state": "I01_2ESS",
+        "limit": 1.5,
+        "location": "S2",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2",
+          "ESS4"
+        ]
+      },
+      {
+        "state": "I01_2ESS",
+        "limit": 1.1,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2",
+          "ESS4"
+        ]
+      },
+      {
+        "state": "I01_2ESS",
+        "limit": 1.1,
+        "location": "S2",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2",
+          "ESS4"
+        ]
+      },
+      {
+        "state": "I01_ES2",
+        "limit": 1.5,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "I01_ES2",
+        "limit": 1.5,
+        "location": "S2",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "I01_ES2",
+        "limit": 1.1,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "I01_ES2",
+        "limit": 1.1,
+        "location": "S2",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "Iopen_ES2_ES4",
+        "limit": 1.5,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "Iopen_ES2_ES4",
+        "limit": 1.5,
+        "location": "S2",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS4"
+        ]
+      },
+      {
+        "state": "Iopen_ES2_ES4",
+        "limit": 1.1,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "Iopen_ES2_ES4",
+        "limit": 1.1,
+        "location": "S2",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS4"
+        ]
+      },
+      {
+        "state": "Iopen_ES2",
+        "limit": 1.5,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      },
+      {
+        "state": "Iopen_ES2",
+        "limit": 1.1,
+        "location": "S1",
+        "variation": "normal",
+        "confirmed_open": [],
+        "source_paths_after": [
+          "ESS2"
+        ]
+      }
+    ]
+  }
+}

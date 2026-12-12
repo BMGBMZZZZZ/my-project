@@ -1,0 +1,3186 @@
+{
+  "M19_LOAD_I_IMPORTANT_3PH": {
+    "ldf": true,
+    "short": {
+      "code": 0,
+      "valid": true,
+      "settings": {
+        "LOAD_I_IMPORTANT": {
+          "relay": "50_LOAD_I_IMPORTANT",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_IMPORTANT",
+          "tripping_reference": "CB_LOAD_I_IMPORTANT",
+          "ct": "300A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.30000001192092896,
+          "setting_secondary_a": 1.100000023841858,
+          "setting_primary_a": 330.0000071525574,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 12.833258303844609,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.31000001169741154,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 12.833258303844609,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.31000001169741154,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.31000001169741154,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "LOAD_I_GENERAL": {
+          "relay": "50_LOAD_I_GENERAL",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_GENERAL",
+          "tripping_reference": "CB_LOAD_I_GENERAL",
+          "ct": "600A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.30000001192092896,
+          "setting_secondary_a": 1.2833333015441895,
+          "setting_primary_a": 769.9999809265137,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.10837245911432115,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.10837245911432115,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_new": {
+          "relay": "87L_new",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.7215752431218468,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.7215752431218468,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_new": {
+          "relay": "67_new",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.8999999761581421,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.7215752431218468,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.7215752431218468,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 0.019999999552965164,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_load": {
+          "relay": "87L_load",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.7230548884318794,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.7230548884318794,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_load": {
+          "relay": "67_load",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.8999999761581421,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.7230548884318794,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.7230548884318794,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "text": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 节点TR4_T4\\END_LOAD_I_IMPORTANT.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    "trace": {
+      "code": 0,
+      "initial_event": 0,
+      "steps": [
+        {
+          "rc": 0,
+          "at_s": 0.37000001035630703,
+          "relay": {
+            "50_LOAD_I_IMPORTANT": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.31000001169741154,
+              "switches": {
+                "CB_LOAD_I_IMPORTANT": 0.37000001035630703
+              }
+            },
+            "50_LOAD_I_GENERAL": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "67_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "67_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            }
+          },
+          "output": {
+            "errors": [],
+            "warnings": [],
+            "text": [
+              "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+              "信息 - 电网分成1个孤立区域",
+              "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+            ]
+          }
+        }
+      ],
+      "begin": {
+        "errors": [],
+        "warnings": [],
+        "text": [
+          "信息 - 短路计算启动…",
+          "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代",
+          "信息 - 短路计算成功执行."
+        ]
+      },
+      "initial": {
+        "50_LOAD_I_IMPORTANT": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.31000001169741154,
+          "switches": {
+            "CB_LOAD_I_IMPORTANT": 0.37000001035630703
+          }
+        },
+        "50_LOAD_I_GENERAL": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "87L_new": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "67_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.9199999757111073,
+          "switches": {
+            "CB_ST35_NEW": 0.9799999743700027
+          }
+        },
+        "87L_load": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "67_load": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        }
+      },
+      "event_settings": {
+        "L_f": [
+          "0.0",
+          "mH",
+          "故障阻抗: 电感"
+        ],
+        "R2X_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: R/X 比"
+        ],
+        "R_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "X2R_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: X / R比"
+        ],
+        "X_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 故障电抗"
+        ],
+        "Z_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "ZfaultInp": [
+          "0",
+          " ",
+          "故障阻抗: 输入:电阻，电抗:阻抗，角度:阻抗，X / R:阻抗，R / X"
+        ],
+        "ang_f": [
+          "0.0",
+          "deg",
+          "故障阻抗: 角度"
+        ],
+        "charact": [
+          "[]",
+          " ",
+          "特征"
+        ],
+        "chr_name": [
+          "",
+          " ",
+          "特征名称"
+        ],
+        "cpHeadFold": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase</l3>",
+          " ",
+          "主文件夹"
+        ],
+        "dat_src": [
+          "MAN",
+          " ",
+          "数据源"
+        ],
+        "dhrtime": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 相对的"
+        ],
+        "dmtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 相对的"
+        ],
+        "dtime": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 相对的"
+        ],
+        "effectedLne": [
+          "None",
+          " ",
+          "受影响电缆"
+        ],
+        "fold_id": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\Relay fault input.IntEvtshc</l3>",
+          " ",
+          "文件夹"
+        ],
+        "for_name": [
+          "",
+          " ",
+          "外部键"
+        ],
+        "gnrl_modby": [
+          "",
+          " ",
+          "修改者"
+        ],
+        "gnrl_modif": [
+          "1796983576",
+          " ",
+          "对象被修改"
+        ],
+        "hrtact": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 现在"
+        ],
+        "hrtime": [
+          "0",
+          "h",
+          "执行时间处理时间: 绝对"
+        ],
+        "iApplyShc": [
+          "0",
+          " ",
+          "应用故障"
+        ],
+        "iSchemeStatus": [
+          "0",
+          " ",
+          "计划状态"
+        ],
+        "i_clearShc": [
+          "0",
+          " ",
+          "对EMT仿真只: 清除短路"
+        ],
+        "i_p2pgf": [
+          "0",
+          " ",
+          "相:a,b:b,c:c,a"
+        ],
+        "i_p2psc": [
+          "0",
+          " ",
+          "相:a-b:b-c:c-a"
+        ],
+        "i_pspgf": [
+          "0",
+          " ",
+          "相:a:b:c"
+        ],
+        "i_shc": [
+          "0",
+          " ",
+          "故障类型"
+        ],
+        "lneshcbus": [
+          "2",
+          " ",
+          "线的shc的总线索引"
+        ],
+        "loc_name": [
+          "AppliedFault",
+          " ",
+          "名称"
+        ],
+        "mtact": [
+          "0",
+          "min",
+          "执行时间处理时间: 现在"
+        ],
+        "mtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 绝对"
+        ],
+        "oid_": [
+          "1469083",
+          " ",
+          "对象ID"
+        ],
+        "outserv": [
+          "0",
+          " ",
+          "退出运行"
+        ],
+        "p_from": [
+          "None",
+          "Elm*",
+          "事件定义:"
+        ],
+        "p_target": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\END_LOAD_I_IMPORTANT.ElmTerm</l3>",
+          " ",
+          "对象"
+        ],
+        "pid_": [
+          "1468047",
+          " ",
+          "目标ID"
+        ],
+        "root_id": [
+          "None",
+          " ",
+          "初始位置"
+        ],
+        "shcLocation": [
+          "50.0",
+          "%",
+          "故障定位"
+        ],
+        "tDateTime": [
+          "-1",
+          " ",
+          "执行时间"
+        ],
+        "tact": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 现在"
+        ],
+        "tid_": [
+          "4294967294",
+          " ",
+          "时间ID"
+        ],
+        "time": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 绝对"
+        ],
+        "tottime": [
+          "0.0",
+          " ",
+          "时间"
+        ]
+      },
+      "remaining_step": false
+    }
+  },
+  "M19_0.50_3PH": {
+    "ldf": true,
+    "short": {
+      "code": 0,
+      "valid": true,
+      "settings": {
+        "LOAD_I_IMPORTANT": {
+          "relay": "50_LOAD_I_IMPORTANT",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_IMPORTANT",
+          "tripping_reference": "CB_LOAD_I_IMPORTANT",
+          "ct": "300A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.30000001192092896,
+          "setting_secondary_a": 1.100000023841858,
+          "setting_primary_a": 330.0000071525574,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.015282343930888056,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.015282343930888056,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "LOAD_I_GENERAL": {
+          "relay": "50_LOAD_I_GENERAL",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_GENERAL",
+          "tripping_reference": "CB_LOAD_I_GENERAL",
+          "ct": "600A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.30000001192092896,
+          "setting_secondary_a": 1.2833333015441895,
+          "setting_primary_a": 769.9999809265137,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.03581186956632083,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.03581186956632083,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_new": {
+          "relay": "87L_new",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 7.2388037044027,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 7.2388037044027,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_new": {
+          "relay": "67_new",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.8999999761581421,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 7.2388037044027,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 7.2388037044027,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 0.019999999552965164,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_load": {
+          "relay": "87L_load",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 12.673611677108601,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 12.673611677108601,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_load": {
+          "relay": "67_load",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.8999999761581421,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 12.673611677108601,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 12.673611677108601,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 0.019999999552965164,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "text": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 节点TR4_T4\\ST35_P50.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    "trace": {
+      "code": 0,
+      "initial_event": 0,
+      "steps": [
+        {
+          "rc": 0,
+          "at_s": 0.1149999974295497,
+          "relay": {
+            "50_LOAD_I_IMPORTANT": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "50_LOAD_I_GENERAL": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_new": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.0549999987706542,
+              "switches": {
+                "CB_ST35_NEW": 0.1149999974295497
+              }
+            },
+            "67_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_load": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.0549999987706542,
+              "switches": {
+                "CB_ST35_LOAD": 0.1149999974295497
+              }
+            },
+            "67_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            }
+          },
+          "output": {
+            "errors": [],
+            "warnings": [],
+            "text": [
+              "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+              "信息 - 电网分成1个孤立区域",
+              "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+            ]
+          }
+        }
+      ],
+      "begin": {
+        "errors": [],
+        "warnings": [],
+        "text": [
+          "信息 - 短路计算启动…",
+          "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+          "信息 - 短路计算成功执行."
+        ]
+      },
+      "initial": {
+        "50_LOAD_I_IMPORTANT": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "50_LOAD_I_GENERAL": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "87L_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.0549999987706542,
+          "switches": {
+            "CB_ST35_NEW": 0.1149999974295497
+          }
+        },
+        "67_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.9199999757111073,
+          "switches": {
+            "CB_ST35_NEW": 0.9799999743700027
+          }
+        },
+        "87L_load": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.0549999987706542,
+          "switches": {
+            "CB_ST35_LOAD": 0.1149999974295497
+          }
+        },
+        "67_load": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.9199999757111073,
+          "switches": {
+            "CB_ST35_LOAD": 0.9799999743700027
+          }
+        }
+      },
+      "event_settings": {
+        "L_f": [
+          "0.0",
+          "mH",
+          "故障阻抗: 电感"
+        ],
+        "R2X_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: R/X 比"
+        ],
+        "R_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "X2R_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: X / R比"
+        ],
+        "X_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 故障电抗"
+        ],
+        "Z_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "ZfaultInp": [
+          "0",
+          " ",
+          "故障阻抗: 输入:电阻，电抗:阻抗，角度:阻抗，X / R:阻抗，R / X"
+        ],
+        "ang_f": [
+          "0.0",
+          "deg",
+          "故障阻抗: 角度"
+        ],
+        "charact": [
+          "[]",
+          " ",
+          "特征"
+        ],
+        "chr_name": [
+          "",
+          " ",
+          "特征名称"
+        ],
+        "cpHeadFold": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase</l3>",
+          " ",
+          "主文件夹"
+        ],
+        "dat_src": [
+          "MAN",
+          " ",
+          "数据源"
+        ],
+        "dhrtime": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 相对的"
+        ],
+        "dmtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 相对的"
+        ],
+        "dtime": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 相对的"
+        ],
+        "effectedLne": [
+          "None",
+          " ",
+          "受影响电缆"
+        ],
+        "fold_id": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\Relay fault input.IntEvtshc</l3>",
+          " ",
+          "文件夹"
+        ],
+        "for_name": [
+          "",
+          " ",
+          "外部键"
+        ],
+        "gnrl_modby": [
+          "",
+          " ",
+          "修改者"
+        ],
+        "gnrl_modif": [
+          "1796983576",
+          " ",
+          "对象被修改"
+        ],
+        "hrtact": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 现在"
+        ],
+        "hrtime": [
+          "0",
+          "h",
+          "执行时间处理时间: 绝对"
+        ],
+        "iApplyShc": [
+          "0",
+          " ",
+          "应用故障"
+        ],
+        "iSchemeStatus": [
+          "0",
+          " ",
+          "计划状态"
+        ],
+        "i_clearShc": [
+          "0",
+          " ",
+          "对EMT仿真只: 清除短路"
+        ],
+        "i_p2pgf": [
+          "0",
+          " ",
+          "相:a,b:b,c:c,a"
+        ],
+        "i_p2psc": [
+          "0",
+          " ",
+          "相:a-b:b-c:c-a"
+        ],
+        "i_pspgf": [
+          "0",
+          " ",
+          "相:a:b:c"
+        ],
+        "i_shc": [
+          "0",
+          " ",
+          "故障类型"
+        ],
+        "lneshcbus": [
+          "2",
+          " ",
+          "线的shc的总线索引"
+        ],
+        "loc_name": [
+          "AppliedFault",
+          " ",
+          "名称"
+        ],
+        "mtact": [
+          "0",
+          "min",
+          "执行时间处理时间: 现在"
+        ],
+        "mtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 绝对"
+        ],
+        "oid_": [
+          "1469084",
+          " ",
+          "对象ID"
+        ],
+        "outserv": [
+          "0",
+          " ",
+          "退出运行"
+        ],
+        "p_from": [
+          "None",
+          "Elm*",
+          "事件定义:"
+        ],
+        "p_target": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\ST35_P50.ElmTerm</l3>",
+          " ",
+          "对象"
+        ],
+        "pid_": [
+          "1468047",
+          " ",
+          "目标ID"
+        ],
+        "root_id": [
+          "None",
+          " ",
+          "初始位置"
+        ],
+        "shcLocation": [
+          "50.0",
+          "%",
+          "故障定位"
+        ],
+        "tDateTime": [
+          "-1",
+          " ",
+          "执行时间"
+        ],
+        "tact": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 现在"
+        ],
+        "tid_": [
+          "4294967294",
+          " ",
+          "时间ID"
+        ],
+        "time": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 绝对"
+        ],
+        "tottime": [
+          "0.0",
+          " ",
+          "时间"
+        ]
+      },
+      "remaining_step": false
+    }
+  },
+  "M19_LOAD35_LL": {
+    "ldf": true,
+    "short": {
+      "code": 0,
+      "valid": true,
+      "settings": {
+        "LOAD_I_IMPORTANT": {
+          "relay": "50_LOAD_I_IMPORTANT",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_IMPORTANT",
+          "tripping_reference": "CB_LOAD_I_IMPORTANT",
+          "ct": "300A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.30000001192092896,
+          "setting_secondary_a": 1.100000023841858,
+          "setting_primary_a": 330.0000071525574,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.17948250545014666,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.17948250545014666,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "LOAD_I_GENERAL": {
+          "relay": "50_LOAD_I_GENERAL",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_GENERAL",
+          "tripping_reference": "CB_LOAD_I_GENERAL",
+          "ct": "600A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.30000001192092896,
+          "setting_secondary_a": 1.2833333015441895,
+          "setting_primary_a": 769.9999809265137,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.4205901989699493,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.4205901989699493,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_new": {
+          "relay": "87L_new",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.72179410464565,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.72179410464565,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_new": {
+          "relay": "67_new",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.8999999761581421,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.72179410464565,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.72179410464565,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.9199999757111073,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 0.019999999552965164,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_load": {
+          "relay": "87L_load",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 15.350490377330422,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 15.350490377330422,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_load": {
+          "relay": "67_load",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.8999999761581421,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 15.350490377330422,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 15.350490377330422,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "text": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 节点TR4_T4\\BUS_LOAD_35_I.ElmTerm的短路计算\n     次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    "trace": {
+      "code": 0,
+      "initial_event": 1,
+      "steps": [
+        {
+          "rc": 0,
+          "at_s": 0.9799999743700027,
+          "relay": {
+            "50_LOAD_I_IMPORTANT": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "50_LOAD_I_GENERAL": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "67_new": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.9199999757111073,
+              "switches": {
+                "CB_ST35_NEW": 0.9799999743700027
+              }
+            },
+            "87L_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "67_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            }
+          },
+          "output": {
+            "errors": [],
+            "warnings": [],
+            "text": [
+              "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+              "信息 - 电网分成1个孤立区域",
+              "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代"
+            ]
+          }
+        }
+      ],
+      "begin": {
+        "errors": [],
+        "warnings": [],
+        "text": [
+          "信息 - 短路计算启动…",
+          "信息 - 元件'GRID_35_MINE'是'BUS_GRID_35_MINE'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 次瞬态迭代收敛于1次迭代\n     瞬态迭代收敛于1次迭代",
+          "信息 - 短路计算成功执行."
+        ]
+      },
+      "initial": {
+        "50_LOAD_I_IMPORTANT": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "50_LOAD_I_GENERAL": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "87L_new": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "67_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.9199999757111073,
+          "switches": {
+            "CB_ST35_NEW": 0.9799999743700027
+          }
+        },
+        "87L_load": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "67_load": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        }
+      },
+      "event_settings": {
+        "L_f": [
+          "0.0",
+          "mH",
+          "故障阻抗: 电感"
+        ],
+        "R2X_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: R/X 比"
+        ],
+        "R_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "X2R_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: X / R比"
+        ],
+        "X_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 故障电抗"
+        ],
+        "Z_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "ZfaultInp": [
+          "0",
+          " ",
+          "故障阻抗: 输入:电阻，电抗:阻抗，角度:阻抗，X / R:阻抗，R / X"
+        ],
+        "ang_f": [
+          "0.0",
+          "deg",
+          "故障阻抗: 角度"
+        ],
+        "charact": [
+          "[]",
+          " ",
+          "特征"
+        ],
+        "chr_name": [
+          "",
+          " ",
+          "特征名称"
+        ],
+        "cpHeadFold": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase</l3>",
+          " ",
+          "主文件夹"
+        ],
+        "dat_src": [
+          "MAN",
+          " ",
+          "数据源"
+        ],
+        "dhrtime": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 相对的"
+        ],
+        "dmtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 相对的"
+        ],
+        "dtime": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 相对的"
+        ],
+        "effectedLne": [
+          "None",
+          " ",
+          "受影响电缆"
+        ],
+        "fold_id": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\Relay fault input.IntEvtshc</l3>",
+          " ",
+          "文件夹"
+        ],
+        "for_name": [
+          "",
+          " ",
+          "外部键"
+        ],
+        "gnrl_modby": [
+          "",
+          " ",
+          "修改者"
+        ],
+        "gnrl_modif": [
+          "1796983577",
+          " ",
+          "对象被修改"
+        ],
+        "hrtact": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 现在"
+        ],
+        "hrtime": [
+          "0",
+          "h",
+          "执行时间处理时间: 绝对"
+        ],
+        "iApplyShc": [
+          "0",
+          " ",
+          "应用故障"
+        ],
+        "iSchemeStatus": [
+          "0",
+          " ",
+          "计划状态"
+        ],
+        "i_clearShc": [
+          "0",
+          " ",
+          "对EMT仿真只: 清除短路"
+        ],
+        "i_p2pgf": [
+          "0",
+          " ",
+          "相:a,b:b,c:c,a"
+        ],
+        "i_p2psc": [
+          "0",
+          " ",
+          "相:a-b:b-c:c-a"
+        ],
+        "i_pspgf": [
+          "0",
+          " ",
+          "相:a:b:c"
+        ],
+        "i_shc": [
+          "1",
+          " ",
+          "故障类型"
+        ],
+        "lneshcbus": [
+          "2",
+          " ",
+          "线的shc的总线索引"
+        ],
+        "loc_name": [
+          "AppliedFault",
+          " ",
+          "名称"
+        ],
+        "mtact": [
+          "0",
+          "min",
+          "执行时间处理时间: 现在"
+        ],
+        "mtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 绝对"
+        ],
+        "oid_": [
+          "1469085",
+          " ",
+          "对象ID"
+        ],
+        "outserv": [
+          "0",
+          " ",
+          "退出运行"
+        ],
+        "p_from": [
+          "None",
+          "Elm*",
+          "事件定义:"
+        ],
+        "p_target": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+          " ",
+          "对象"
+        ],
+        "pid_": [
+          "1468047",
+          " ",
+          "目标ID"
+        ],
+        "root_id": [
+          "None",
+          " ",
+          "初始位置"
+        ],
+        "shcLocation": [
+          "50.0",
+          "%",
+          "故障定位"
+        ],
+        "tDateTime": [
+          "-1",
+          " ",
+          "执行时间"
+        ],
+        "tact": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 现在"
+        ],
+        "tid_": [
+          "4294967294",
+          " ",
+          "时间ID"
+        ],
+        "time": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 绝对"
+        ],
+        "tottime": [
+          "0.0",
+          " ",
+          "时间"
+        ]
+      },
+      "remaining_step": false
+    }
+  },
+  "M21_LOAD_I_IMPORTANT_3PH": {
+    "ldf": true,
+    "short": {
+      "code": 0,
+      "valid": true,
+      "settings": {
+        "LOAD_I_IMPORTANT": {
+          "relay": "50_LOAD_I_IMPORTANT",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_IMPORTANT",
+          "tripping_reference": "CB_LOAD_I_IMPORTANT",
+          "ct": "300A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.20000000298023224,
+          "setting_secondary_a": 1.100000023841858,
+          "setting_primary_a": 330.0000071525574,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 8.296618852056074,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.21000000275671482,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 8.296618852056074,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.21000000275671482,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.21000000275671482,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "LOAD_I_GENERAL": {
+          "relay": "50_LOAD_I_GENERAL",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_GENERAL",
+          "tripping_reference": "CB_LOAD_I_GENERAL",
+          "ct": "600A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.20000000298023224,
+          "setting_secondary_a": 1.2833333015441895,
+          "setting_primary_a": 769.9999809265137,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.032426122961891644,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.032426122961891644,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_new": {
+          "relay": "87L_new",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.2504989968524522,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.2504989968524522,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_new": {
+          "relay": "67_new",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.6000000238418579,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.2504989968524522,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.6200000233948231,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.2504989968524522,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.6200000233948231,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.6200000233948231,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 0.019999999552965164,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_load": {
+          "relay": "87L_load",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.251347821438823,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.251347821438823,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_load": {
+          "relay": "67_load",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.6000000238418579,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.251347821438823,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.251347821438823,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "text": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 节点TR4_T4\\END_LOAD_I_IMPORTANT.ElmTerm的短路计算\n     次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    "trace": {
+      "code": 0,
+      "initial_event": 0,
+      "steps": [
+        {
+          "rc": 0,
+          "at_s": 0.2700000014156103,
+          "relay": {
+            "50_LOAD_I_IMPORTANT": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.21000000275671482,
+              "switches": {
+                "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+              }
+            },
+            "50_LOAD_I_GENERAL": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "67_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "67_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            }
+          },
+          "output": {
+            "errors": [],
+            "warnings": [
+              "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+            ],
+            "text": [
+              "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+              "信息 - 电网分成1个孤立区域",
+              "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+            ]
+          }
+        }
+      ],
+      "begin": {
+        "errors": [],
+        "warnings": [],
+        "text": [
+          "信息 - 短路计算启动…",
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 次瞬态迭代收敛于3次迭代\n     瞬态迭代收敛于3次迭代",
+          "信息 - 短路计算成功执行."
+        ]
+      },
+      "initial": {
+        "50_LOAD_I_IMPORTANT": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.21000000275671482,
+          "switches": {
+            "CB_LOAD_I_IMPORTANT": 0.2700000014156103
+          }
+        },
+        "50_LOAD_I_GENERAL": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "87L_new": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "67_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.6200000233948231,
+          "switches": {
+            "CB_ST35_NEW": 0.6800000220537186
+          }
+        },
+        "87L_load": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "67_load": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        }
+      },
+      "event_settings": {
+        "L_f": [
+          "0.0",
+          "mH",
+          "故障阻抗: 电感"
+        ],
+        "R2X_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: R/X 比"
+        ],
+        "R_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "X2R_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: X / R比"
+        ],
+        "X_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 故障电抗"
+        ],
+        "Z_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "ZfaultInp": [
+          "0",
+          " ",
+          "故障阻抗: 输入:电阻，电抗:阻抗，角度:阻抗，X / R:阻抗，R / X"
+        ],
+        "ang_f": [
+          "0.0",
+          "deg",
+          "故障阻抗: 角度"
+        ],
+        "charact": [
+          "[]",
+          " ",
+          "特征"
+        ],
+        "chr_name": [
+          "",
+          " ",
+          "特征名称"
+        ],
+        "cpHeadFold": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase</l3>",
+          " ",
+          "主文件夹"
+        ],
+        "dat_src": [
+          "MAN",
+          " ",
+          "数据源"
+        ],
+        "dhrtime": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 相对的"
+        ],
+        "dmtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 相对的"
+        ],
+        "dtime": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 相对的"
+        ],
+        "effectedLne": [
+          "None",
+          " ",
+          "受影响电缆"
+        ],
+        "fold_id": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\Relay fault input.IntEvtshc</l3>",
+          " ",
+          "文件夹"
+        ],
+        "for_name": [
+          "",
+          " ",
+          "外部键"
+        ],
+        "gnrl_modby": [
+          "",
+          " ",
+          "修改者"
+        ],
+        "gnrl_modif": [
+          "1796983578",
+          " ",
+          "对象被修改"
+        ],
+        "hrtact": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 现在"
+        ],
+        "hrtime": [
+          "0",
+          "h",
+          "执行时间处理时间: 绝对"
+        ],
+        "iApplyShc": [
+          "0",
+          " ",
+          "应用故障"
+        ],
+        "iSchemeStatus": [
+          "0",
+          " ",
+          "计划状态"
+        ],
+        "i_clearShc": [
+          "0",
+          " ",
+          "对EMT仿真只: 清除短路"
+        ],
+        "i_p2pgf": [
+          "0",
+          " ",
+          "相:a,b:b,c:c,a"
+        ],
+        "i_p2psc": [
+          "0",
+          " ",
+          "相:a-b:b-c:c-a"
+        ],
+        "i_pspgf": [
+          "0",
+          " ",
+          "相:a:b:c"
+        ],
+        "i_shc": [
+          "0",
+          " ",
+          "故障类型"
+        ],
+        "lneshcbus": [
+          "2",
+          " ",
+          "线的shc的总线索引"
+        ],
+        "loc_name": [
+          "AppliedFault",
+          " ",
+          "名称"
+        ],
+        "mtact": [
+          "0",
+          "min",
+          "执行时间处理时间: 现在"
+        ],
+        "mtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 绝对"
+        ],
+        "oid_": [
+          "1469089",
+          " ",
+          "对象ID"
+        ],
+        "outserv": [
+          "0",
+          " ",
+          "退出运行"
+        ],
+        "p_from": [
+          "None",
+          "Elm*",
+          "事件定义:"
+        ],
+        "p_target": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\END_LOAD_I_IMPORTANT.ElmTerm</l3>",
+          " ",
+          "对象"
+        ],
+        "pid_": [
+          "1468047",
+          " ",
+          "目标ID"
+        ],
+        "root_id": [
+          "None",
+          " ",
+          "初始位置"
+        ],
+        "shcLocation": [
+          "50.0",
+          "%",
+          "故障定位"
+        ],
+        "tDateTime": [
+          "-1",
+          " ",
+          "执行时间"
+        ],
+        "tact": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 现在"
+        ],
+        "tid_": [
+          "4294967294",
+          " ",
+          "时间ID"
+        ],
+        "time": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 绝对"
+        ],
+        "tottime": [
+          "0.0",
+          " ",
+          "时间"
+        ]
+      },
+      "remaining_step": false
+    }
+  },
+  "M21_0.50_3PH": {
+    "ldf": true,
+    "short": {
+      "code": 0,
+      "valid": true,
+      "settings": {
+        "LOAD_I_IMPORTANT": {
+          "relay": "50_LOAD_I_IMPORTANT",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_IMPORTANT",
+          "tripping_reference": "CB_LOAD_I_IMPORTANT",
+          "ct": "300A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.20000000298023224,
+          "setting_secondary_a": 1.100000023841858,
+          "setting_primary_a": 330.0000071525574,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.0010122523670659852,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.0010122523670659852,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "LOAD_I_GENERAL": {
+          "relay": "50_LOAD_I_GENERAL",
+          "type": "T4_oc",
+          "breaker": "CB_LOAD_I_GENERAL",
+          "tripping_reference": "CB_LOAD_I_GENERAL",
+          "ct": "600A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.20000000298023224,
+          "setting_secondary_a": 1.2833333015441895,
+          "setting_primary_a": 769.9999809265137,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.0023701790041812886,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.0023701790041812886,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_new": {
+          "relay": "87L_new",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.8711789397455028,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.8711789397455028,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_new": {
+          "relay": "67_new",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_NEW",
+          "tripping_reference": "CB_ST35_NEW",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.6000000238418579,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 1.8711789397455028,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.6200000233948231,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 1.8711789397455028,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 0.6200000233948231,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.6200000233948231,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 0.019999999552965164,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "87_load": {
+          "relay": "87L_load",
+          "type": "T4_differential",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.029999999329447746,
+          "setting_secondary_a": 0.1875,
+          "setting_primary_a": 150.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.6254722960577217,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.6254722960577217,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:Idiffr": {
+                "value": 0.1875,
+                "unit": "sec.A"
+              },
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 0.0549999987706542,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        },
+        "67_load": {
+          "relay": "67_load",
+          "type": "T4_directional",
+          "breaker": "CB_ST35_LOAD",
+          "tripping_reference": "CB_ST35_LOAD",
+          "ct": "800A/1A",
+          "switching_delay_s": 0.05999999865889549,
+          "operating_delay_s": 0.6000000238418579,
+          "setting_secondary_a": 0.7124999761581421,
+          "setting_primary_a": 569.9999809265137,
+          "direction_mode": 1,
+          "maximum_torque_angle_deg": 45.0,
+          "pf_results": {
+            "relay": {
+              "c:Imax": {
+                "value": 0.6254722960577217,
+                "unit": "kA"
+              },
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              },
+              "m:Imax": {
+                "value": 0.6254722960577217,
+                "unit": "kA"
+              }
+            },
+            "stage": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "output": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            },
+            "dir": {
+              "c:yout": {
+                "value": 9999.999,
+                "unit": "s"
+              }
+            }
+          },
+          "starting_unit": -1
+        }
+      },
+      "errors": [],
+      "warnings": [],
+      "text": [
+        "信息 - 短路计算启动…",
+        "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 节点TR4_T4\\ST35_P50.ElmTerm的短路计算\n     次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+        "信息 - 短路计算成功执行."
+      ]
+    },
+    "trace": {
+      "code": 0,
+      "initial_event": 0,
+      "steps": [
+        {
+          "rc": 0,
+          "at_s": 0.1149999974295497,
+          "relay": {
+            "50_LOAD_I_IMPORTANT": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "50_LOAD_I_GENERAL": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_new": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.0549999987706542,
+              "switches": {
+                "CB_ST35_NEW": 0.1149999974295497
+              }
+            },
+            "67_new": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            },
+            "87L_load": {
+              "started": false,
+              "tripped": true,
+              "not_started": false,
+              "device_time_s": 0.0549999987706542,
+              "switches": {
+                "CB_ST35_LOAD": 0.1149999974295497
+              }
+            },
+            "67_load": {
+              "started": false,
+              "tripped": false,
+              "not_started": true,
+              "device_time_s": null,
+              "switches": {}
+            }
+          },
+          "output": {
+            "errors": [],
+            "warnings": [
+              "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+            ],
+            "text": [
+              "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+              "信息 - 电网分成1个孤立区域",
+              "警告 - 经过 10 次迭代后，次瞬态迭代未收敛\n     经过 10 次迭代后，瞬态迭代仍未收敛"
+            ]
+          }
+        }
+      ],
+      "begin": {
+        "errors": [],
+        "warnings": [],
+        "text": [
+          "信息 - 短路计算启动…",
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 次瞬态迭代收敛于2次迭代\n     瞬态迭代收敛于2次迭代",
+          "信息 - 短路计算成功执行."
+        ]
+      },
+      "initial": {
+        "50_LOAD_I_IMPORTANT": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "50_LOAD_I_GENERAL": {
+          "started": false,
+          "tripped": false,
+          "not_started": true,
+          "device_time_s": null,
+          "switches": {}
+        },
+        "87L_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.0549999987706542,
+          "switches": {
+            "CB_ST35_NEW": 0.1149999974295497
+          }
+        },
+        "67_new": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.6200000233948231,
+          "switches": {
+            "CB_ST35_NEW": 0.6800000220537186
+          }
+        },
+        "87L_load": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.0549999987706542,
+          "switches": {
+            "CB_ST35_LOAD": 0.1149999974295497
+          }
+        },
+        "67_load": {
+          "started": true,
+          "tripped": false,
+          "not_started": false,
+          "device_time_s": 0.6200000233948231,
+          "switches": {
+            "CB_ST35_LOAD": 0.6800000220537186
+          }
+        }
+      },
+      "event_settings": {
+        "L_f": [
+          "0.0",
+          "mH",
+          "故障阻抗: 电感"
+        ],
+        "R2X_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: R/X 比"
+        ],
+        "R_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "X2R_f": [
+          "9999999999.0",
+          " ",
+          "故障阻抗: X / R比"
+        ],
+        "X_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 故障电抗"
+        ],
+        "Z_f": [
+          "0.0",
+          "Ohm",
+          "故障阻抗: 阻抗"
+        ],
+        "ZfaultInp": [
+          "0",
+          " ",
+          "故障阻抗: 输入:电阻，电抗:阻抗，角度:阻抗，X / R:阻抗，R / X"
+        ],
+        "ang_f": [
+          "0.0",
+          "deg",
+          "故障阻抗: 角度"
+        ],
+        "charact": [
+          "[]",
+          " ",
+          "特征"
+        ],
+        "chr_name": [
+          "",
+          " ",
+          "特征名称"
+        ],
+        "cpHeadFold": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase</l3>",
+          " ",
+          "主文件夹"
+        ],
+        "dat_src": [
+          "MAN",
+          " ",
+          "数据源"
+        ],
+        "dhrtime": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 相对的"
+        ],
+        "dmtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 相对的"
+        ],
+        "dtime": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 相对的"
+        ],
+        "effectedLne": [
+          "None",
+          " ",
+          "受影响电缆"
+        ],
+        "fold_id": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\Relay fault input.IntEvtshc</l3>",
+          " ",
+          "文件夹"
+        ],
+        "for_name": [
+          "",
+          " ",
+          "外部键"
+        ],
+        "gnrl_modby": [
+          "",
+          " ",
+          "修改者"
+        ],
+        "gnrl_modif": [
+          "1796983578",
+          " ",
+          "对象被修改"
+        ],
+        "hrtact": [
+          "0.0",
+          "h",
+          "执行时间处理时间: 现在"
+        ],
+        "hrtime": [
+          "0",
+          "h",
+          "执行时间处理时间: 绝对"
+        ],
+        "iApplyShc": [
+          "0",
+          " ",
+          "应用故障"
+        ],
+        "iSchemeStatus": [
+          "0",
+          " ",
+          "计划状态"
+        ],
+        "i_clearShc": [
+          "0",
+          " ",
+          "对EMT仿真只: 清除短路"
+        ],
+        "i_p2pgf": [
+          "0",
+          " ",
+          "相:a,b:b,c:c,a"
+        ],
+        "i_p2psc": [
+          "0",
+          " ",
+          "相:a-b:b-c:c-a"
+        ],
+        "i_pspgf": [
+          "0",
+          " ",
+          "相:a:b:c"
+        ],
+        "i_shc": [
+          "0",
+          " ",
+          "故障类型"
+        ],
+        "lneshcbus": [
+          "2",
+          " ",
+          "线的shc的总线索引"
+        ],
+        "loc_name": [
+          "AppliedFault",
+          " ",
+          "名称"
+        ],
+        "mtact": [
+          "0",
+          "min",
+          "执行时间处理时间: 现在"
+        ],
+        "mtime": [
+          "0",
+          "min",
+          "执行时间处理时间: 绝对"
+        ],
+        "oid_": [
+          "1469090",
+          " ",
+          "对象ID"
+        ],
+        "outserv": [
+          "0",
+          " ",
+          "退出运行"
+        ],
+        "p_from": [
+          "None",
+          "Elm*",
+          "事件定义:"
+        ],
+        "p_target": [
+          "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\ST35_P50.ElmTerm</l3>",
+          " ",
+          "对象"
+        ],
+        "pid_": [
+          "1468047",
+          " ",
+          "目标ID"
+        ],
+        "root_id": [
+          "None",
+          " ",
+          "初始位置"
+        ],
+        "shcLocation": [
+          "50.0",
+          "%",
+          "故障定位"
+        ],
+        "tDateTime": [
+          "-1",
+          " ",
+          "执行时间"
+        ],
+        "tact": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 现在"
+        ],
+        "tid_": [
+          "4294967294",
+          " ",
+          "时间ID"
+        ],
+        "time": [
+          "0.0",
+          "s",
+          "执行时间处理时间: 绝对"
+        ],
+        "tottime": [
+          "0.0",
+          " ",
+          "时间"
+        ]
+      },
+      "remaining_step": false
+    }
+  }
+}

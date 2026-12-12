@@ -1,0 +1,3674 @@
+[
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855564828,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565485,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.997870662283977,
+      "II": 1.0039197962727051
+    },
+    "cable": {
+      "i1_a": 366.1114490115436,
+      "i2_a": 365.86118140851755,
+      "loading_pct": 52.30163646376922,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 729.7654538832434
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.7350734343192205,
+      "BESS_B": 2.735073434319286,
+      "BESS_C": 2.735073434319286,
+      "BESS_D": 2.735073434319286
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.525114246384736,
+      "BESS_B": 1.5251142463866683,
+      "BESS_C": 1.5251142463866683,
+      "BESS_D": 1.5251142463866683
+    },
+    "max_pcs_s_mva": 3.131549162259898,
+    "max_branch_loading_pct": 51.856034673276476
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855564806,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565467,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.997870662285459,
+      "II": 1.0039197962741782
+    },
+    "cable": {
+      "i1_a": 366.11144901099476,
+      "i2_a": 365.8611814079673,
+      "loading_pct": 52.301636463690805,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 729.7654538821548
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.6478722970932664,
+      "BESS_C": 3.647872297093407,
+      "BESS_D": 3.647872297093407
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 2.0529656271907624,
+      "BESS_C": 2.0529656271953343,
+      "BESS_D": 2.0529656271953343
+    },
+    "max_pcs_s_mva": 4.185885827676988,
+    "max_branch_loading_pct": 51.856034673262755
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855564806,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565467,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.997870662285459,
+      "II": 1.0039197962741782
+    },
+    "cable": {
+      "i1_a": 366.11144901099476,
+      "i2_a": 365.8611814079673,
+      "loading_pct": 52.301636463690805,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 729.7654538821548
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6478722970932664,
+      "BESS_C": 3.647872297093407,
+      "BESS_D": 3.647872297093407
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.0529656271907624,
+      "BESS_C": 2.0529656271953343,
+      "BESS_D": 2.0529656271953343
+    },
+    "max_pcs_s_mva": 4.185885827676988,
+    "max_branch_loading_pct": 51.856034673262755
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.744999885556481,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.744999885556547,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9978706622850319,
+      "II": 1.0039197962737536
+    },
+    "cable": {
+      "i1_a": 366.1114490111583,
+      "i2_a": 365.86118140812385,
+      "loading_pct": 52.301636463714175,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 729.7654538824767
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6478722970925936,
+      "BESS_B": 3.6478722970927366,
+      "BESS_D": 3.647872297092736
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.0529656271822168,
+      "BESS_B": 2.0529656271867873,
+      "BESS_D": 2.0529656271867873
+    },
+    "max_pcs_s_mva": 4.1858858276722115,
+    "max_branch_loading_pct": 51.856034673281826
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.744999885556481,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.744999885556547,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9978706622850319,
+      "II": 1.0039197962737536
+    },
+    "cable": {
+      "i1_a": 366.1114490111583,
+      "i2_a": 365.86118140812385,
+      "loading_pct": 52.301636463714175,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 729.7654538824767
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6478722970925936,
+      "BESS_B": 3.6478722970927366,
+      "BESS_C": 3.647872297092736
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.0529656271822168,
+      "BESS_B": 2.0529656271867873,
+      "BESS_C": 2.0529656271867873
+    },
+    "max_pcs_s_mva": 4.1858858276722115,
+    "max_branch_loading_pct": 51.856034673281826
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.74499988555638,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565223,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "cable": {
+      "i1_a": 368.42322224185267,
+      "i2_a": 367.9227321561575,
+      "loading_pct": 52.631889788008976,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 731.8677365875009
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.739635878466343,
+      "BESS_B": 2.7396358784664083,
+      "BESS_C": 2.7396358784664083,
+      "BESS_D": 2.7396358784664083
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.5355087582605877,
+      "BESS_B": 1.5355087582625409,
+      "BESS_C": 1.5355087582625409,
+      "BESS_D": 1.5355087582625409
+    },
+    "max_pcs_s_mva": 3.1406037466196493,
+    "max_branch_loading_pct": 52.005419717654824
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855563793,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565205,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9916092472635331,
+      "II": 1.003797431855382
+    },
+    "cable": {
+      "i1_a": 368.4232222414554,
+      "i2_a": 367.9227321557589,
+      "loading_pct": 52.631889787952225,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 731.867736586721
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.653961904135152,
+      "BESS_C": 3.653961904135297,
+      "BESS_D": 3.653961904135297
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 2.066902573833183,
+      "BESS_C": 2.0669025738378033,
+      "BESS_D": 2.0669025738378033
+    },
+    "max_pcs_s_mva": 4.198038094944993,
+    "max_branch_loading_pct": 52.005419717599025
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855563793,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565205,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9916092472635331,
+      "II": 1.003797431855382
+    },
+    "cable": {
+      "i1_a": 368.4232222414554,
+      "i2_a": 367.9227321557589,
+      "loading_pct": 52.631889787952225,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 731.867736586721
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.653961904135152,
+      "BESS_C": 3.653961904135297,
+      "BESS_D": 3.653961904135297
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.066902573833183,
+      "BESS_C": 2.0669025738378033,
+      "BESS_D": 2.0669025738378033
+    },
+    "max_pcs_s_mva": 4.198038094944993,
+    "max_branch_loading_pct": 52.005419717599025
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855563784,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565196,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9916092472629419,
+      "II": 1.003797431854798
+    },
+    "cable": {
+      "i1_a": 368.423222241674,
+      "i2_a": 367.92273215597777,
+      "loading_pct": 52.631889787983454,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 731.8677365871514
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.653961904134492,
+      "BESS_B": 3.6539619041346354,
+      "BESS_D": 3.6539619041346345
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.066902573821941,
+      "BESS_B": 2.066902573826561,
+      "BESS_D": 2.0669025738265607
+    },
+    "max_pcs_s_mva": 4.198038094938881,
+    "max_branch_loading_pct": 52.0054197176481
+  },
+  {
+    "hour": 7674,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855563784,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855565196,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9916092472629419,
+      "II": 1.003797431854798
+    },
+    "cable": {
+      "i1_a": 368.423222241674,
+      "i2_a": 367.92273215597777,
+      "loading_pct": 52.631889787983454,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 731.8677365871514
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.653961904134492,
+      "BESS_B": 3.6539619041346354,
+      "BESS_C": 3.6539619041346345
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.066902573821941,
+      "BESS_B": 2.066902573826561,
+      "BESS_C": 2.0669025738265607
+    },
+    "max_pcs_s_mva": 4.198038094938881,
+    "max_branch_loading_pct": 52.0054197176481
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565485,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855564828,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.003919796273378,
+      "II": 0.997870662284654
+    },
+    "cable": {
+      "i1_a": 365.86118140826966,
+      "i2_a": 366.1114490113036,
+      "loading_pct": 52.30163646373494,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 729.7654538827552,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.7350734343213494,
+      "BESS_B": 2.7350734343214134,
+      "BESS_C": 2.7350734343214143,
+      "BESS_D": 2.7350734343214143
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.5251142463804015,
+      "BESS_B": 1.5251142463823335,
+      "BESS_C": 1.525114246382333,
+      "BESS_D": 1.525114246382333
+    },
+    "max_pcs_s_mva": 3.1315491622596454,
+    "max_branch_loading_pct": 51.85603467332013
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565463,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837163,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.744999885556481,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0039197962735644,
+      "II": 0.9978706622848416
+    },
+    "cable": {
+      "i1_a": 365.86118140820037,
+      "i2_a": 366.1114490112284,
+      "loading_pct": 52.301636463724186,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 729.7654538826145,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.647872297084456,
+      "BESS_C": 3.647872297084597,
+      "BESS_D": 3.647872297084597
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 2.052965627182731,
+      "BESS_C": 2.052965627187302,
+      "BESS_D": 2.052965627187302
+    },
+    "max_pcs_s_mva": 4.185885827665371,
+    "max_branch_loading_pct": 51.85603467325903
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565463,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837163,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.744999885556481,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0039197962735644,
+      "II": 0.9978706622848416
+    },
+    "cable": {
+      "i1_a": 365.86118140820037,
+      "i2_a": 366.1114490112284,
+      "loading_pct": 52.301636463724186,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 729.7654538826145,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.647872297084456,
+      "BESS_C": 3.647872297084597,
+      "BESS_D": 3.647872297084597
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.052965627182731,
+      "BESS_C": 2.052965627187302,
+      "BESS_D": 2.052965627187302
+    },
+    "max_pcs_s_mva": 4.185885827665371,
+    "max_branch_loading_pct": 51.85603467325903
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837163,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565463,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.744999885556481,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0039197962723563,
+      "II": 0.9978706622836263
+    },
+    "cable": {
+      "i1_a": 365.8611814086295,
+      "i2_a": 366.11144901166386,
+      "loading_pct": 52.301636463786394,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 729.7654538834955,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6478722970899695,
+      "BESS_B": 3.64787229709011,
+      "BESS_D": 3.6478722970901094
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.0529656271916936,
+      "BESS_B": 2.0529656271962637,
+      "BESS_D": 2.0529656271962637
+    },
+    "max_pcs_s_mva": 4.1858858276745705,
+    "max_branch_loading_pct": 51.8560346733418
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837163,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565463,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.744999885556481,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0039197962723563,
+      "II": 0.9978706622836263
+    },
+    "cable": {
+      "i1_a": 365.8611814086295,
+      "i2_a": 366.11144901166386,
+      "loading_pct": 52.301636463786394,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 729.7654538834955,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6478722970899695,
+      "BESS_B": 3.64787229709011,
+      "BESS_C": 3.6478722970901094
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.0529656271916936,
+      "BESS_B": 2.0529656271962637,
+      "BESS_C": 2.0529656271962637
+    },
+    "max_pcs_s_mva": 4.1858858276745705,
+    "max_branch_loading_pct": 51.8560346733418
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565214,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855563797,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "cable": {
+      "i1_a": 367.9227321555987,
+      "i2_a": 368.4232222412948,
+      "loading_pct": 52.63188978792929,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 731.8677365864102,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.739635878458138,
+      "BESS_B": 2.7396358784582033,
+      "BESS_C": 2.739635878458203,
+      "BESS_D": 2.739635878458203
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.5355087582602351,
+      "BESS_B": 1.5355087582621882,
+      "BESS_C": 1.535508758262188,
+      "BESS_D": 1.535508758262188
+    },
+    "max_pcs_s_mva": 3.1406037466123196,
+    "max_branch_loading_pct": 52.005419717549685
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565205,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855563797,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0037974318553489,
+      "II": 0.9916092472634999
+    },
+    "cable": {
+      "i1_a": 367.92273215576927,
+      "i2_a": 368.423222241465,
+      "loading_pct": 52.631889787953604,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 731.8677365867449,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.6539619041421116,
+      "BESS_C": 3.6539619041422586,
+      "BESS_D": 3.6539619041422586
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 2.066902573830761,
+      "BESS_C": 2.066902573835381,
+      "BESS_D": 2.066902573835381
+    },
+    "max_pcs_s_mva": 4.198038094949859,
+    "max_branch_loading_pct": 52.00541971757537
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565205,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.700000047683716,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855563797,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0037974318553489,
+      "II": 0.9916092472634999
+    },
+    "cable": {
+      "i1_a": 367.92273215576927,
+      "i2_a": 368.423222241465,
+      "loading_pct": 52.631889787953604,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 731.8677365867449,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6539619041421116,
+      "BESS_C": 3.6539619041422586,
+      "BESS_D": 3.6539619041422586
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.066902573830761,
+      "BESS_C": 2.066902573835381,
+      "BESS_D": 2.066902573835381
+    },
+    "max_pcs_s_mva": 4.198038094949859,
+    "max_branch_loading_pct": 52.00541971757537
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565205,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837163,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855563797,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0037974318547003,
+      "II": 0.9916092472628428
+    },
+    "cable": {
+      "i1_a": 367.92273215601455,
+      "i2_a": 368.4232222417079,
+      "loading_pct": 52.63188978798829,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 731.8677365872222,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6539619041323075,
+      "BESS_B": 3.6539619041324536,
+      "BESS_D": 3.6539619041324527
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.06690257382681,
+      "BESS_B": 2.06690257383143,
+      "BESS_D": 2.06690257383143
+    },
+    "max_pcs_s_mva": 4.198038094939379,
+    "max_branch_loading_pct": 52.005419717627824
+  },
+  {
+    "hour": 7674,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 10.89,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.7000000476837154,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.7449998855565205,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.7000000476837163,
+        "demand_mw": 2.6999999999999997,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.7449998855563797,
+        "demand_mw": 2.745,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0037974318547003,
+      "II": 0.9916092472628428
+    },
+    "cable": {
+      "i1_a": 367.92273215601455,
+      "i2_a": 368.4232222417079,
+      "loading_pct": 52.63188978798829,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 731.8677365872222,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.6539619041323075,
+      "BESS_B": 3.6539619041324536,
+      "BESS_C": 3.6539619041324527
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 2.06690257382681,
+      "BESS_B": 2.06690257383143,
+      "BESS_C": 2.06690257383143
+    },
+    "max_pcs_s_mva": 4.198038094939379,
+    "max_branch_loading_pct": 52.005419717627824
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332404664,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332405206,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0003968231846136,
+      "II": 1.0058976860919362
+    },
+    "cable": {
+      "i1_a": 332.39353619361776,
+      "i2_a": 332.1418167199766,
+      "loading_pct": 47.48479169346373,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 662.7168758521701
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.484851343334693,
+      "BESS_B": 2.484851343334757,
+      "BESS_C": 2.484851343334756,
+      "BESS_D": 2.484851343334756
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.3574722734257607,
+      "BESS_B": 1.357472273427611,
+      "BESS_C": 1.357472273427611,
+      "BESS_D": 1.357472273427611
+    },
+    "max_pcs_s_mva": 2.8314690836379044,
+    "max_branch_loading_pct": 47.09166364693038
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.569999933240466,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.56999993324052,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0003968231854996,
+      "II": 1.0058976860928173
+    },
+    "cable": {
+      "i1_a": 332.393536193328,
+      "i2_a": 332.1418167196853,
+      "loading_pct": 47.484791693422316,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 662.7168758515786
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.3140422010289217,
+      "BESS_C": 3.314042201029064,
+      "BESS_D": 3.314042201029064
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 1.8269904408770141,
+      "BESS_C": 1.8269904408813915,
+      "BESS_D": 1.8269904408813915
+    },
+    "max_pcs_s_mva": 3.7842792948292736,
+    "max_branch_loading_pct": 47.09166364684666
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.569999933240466,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.56999993324052,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0003968231854996,
+      "II": 1.0058976860928173
+    },
+    "cable": {
+      "i1_a": 332.393536193328,
+      "i2_a": 332.1418167196853,
+      "loading_pct": 47.484791693422316,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 662.7168758515786
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3140422010289217,
+      "BESS_C": 3.314042201029064,
+      "BESS_D": 3.314042201029064
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8269904408770141,
+      "BESS_C": 1.8269904408813915,
+      "BESS_D": 1.8269904408813915
+    },
+    "max_pcs_s_mva": 3.7842792948292736,
+    "max_branch_loading_pct": 47.09166364684666
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.569999933240466,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.56999993324052,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0003968231837745,
+      "II": 1.0058976860911015
+    },
+    "cable": {
+      "i1_a": 332.3935361938992,
+      "i2_a": 332.14181672026314,
+      "loading_pct": 47.48479169350393,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 662.7168758527188
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.314042201027408,
+      "BESS_B": 3.3140422010275543,
+      "BESS_D": 3.314042201027555
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8269904408852868,
+      "BESS_B": 1.826990440889664,
+      "BESS_D": 1.826990440889664
+    },
+    "max_pcs_s_mva": 3.784279294831946,
+    "max_branch_loading_pct": 47.0916636468799
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 1.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.569999933240466,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.56999993324052,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0003968231837745,
+      "II": 1.0058976860911015
+    },
+    "cable": {
+      "i1_a": 332.3935361938992,
+      "i2_a": 332.14181672026314,
+      "loading_pct": 47.48479169350393,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 662.7168758527188
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.314042201027408,
+      "BESS_B": 3.3140422010275543,
+      "BESS_C": 3.314042201027555
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8269904408852868,
+      "BESS_B": 1.826990440889664,
+      "BESS_C": 1.826990440889664
+    },
+    "max_pcs_s_mva": 3.784279294831946,
+    "max_branch_loading_pct": 47.0916636468799
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332403856,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240501,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9947286849137665,
+      "II": 1.0058023774458633
+    },
+    "cable": {
+      "i1_a": 334.2875727683034,
+      "i2_a": 333.7842756105285,
+      "loading_pct": 47.75536835159813,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 664.388337136409
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.4885973993212307,
+      "BESS_B": 2.4885973993212955,
+      "BESS_C": 2.4885973993212955,
+      "BESS_D": 2.4885973993212955
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.3655441944879327,
+      "BESS_B": 1.3655441944897992,
+      "BESS_C": 1.3655441944897992,
+      "BESS_D": 1.3655441944897992
+    },
+    "max_pcs_s_mva": 2.838631353841761,
+    "max_branch_loading_pct": 47.21043516965786
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015874,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332403847,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332405006,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.994728684914667,
+      "II": 1.0058023774467542
+    },
+    "cable": {
+      "i1_a": 334.2875727680021,
+      "i2_a": 333.7842756102258,
+      "loading_pct": 47.75536835155509,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 664.3883371358127
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.3190414953123555,
+      "BESS_C": 3.319041495312498,
+      "BESS_D": 3.319041495312498
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 1.8378086557610624,
+      "BESS_C": 1.837808655765479,
+      "BESS_D": 1.837808655765479
+    },
+    "max_pcs_s_mva": 3.793886806800216,
+    "max_branch_loading_pct": 47.21043516958351
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015874,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332403847,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332405006,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.994728684914667,
+      "II": 1.0058023774467542
+    },
+    "cable": {
+      "i1_a": 334.2875727680021,
+      "i2_a": 333.7842756102258,
+      "loading_pct": 47.75536835155509,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 664.3883371358127
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3190414953123555,
+      "BESS_C": 3.319041495312498,
+      "BESS_D": 3.319041495312498
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8378086557610624,
+      "BESS_C": 1.837808655765479,
+      "BESS_D": 1.837808655765479
+    },
+    "max_pcs_s_mva": 3.793886806800216,
+    "max_branch_loading_pct": 47.21043516958351
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332403847,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332405,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9947286849128388,
+      "II": 1.0058023774449463
+    },
+    "cable": {
+      "i1_a": 334.28757276861757,
+      "i2_a": 333.78427561084385,
+      "loading_pct": 47.75536835164302,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 664.3883371370251
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3190414953123017,
+      "BESS_B": 3.3190414953124465,
+      "BESS_D": 3.319041495312447
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8378086557575029,
+      "BESS_B": 1.8378086557619193,
+      "BESS_D": 1.8378086557619189
+    },
+    "max_pcs_s_mva": 3.793886806798447,
+    "max_branch_loading_pct": 47.210435169701235
+  },
+  {
+    "hour": 7675,
+    "fault_side": "I",
+    "length_km": 2.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332403847,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332405,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 0.9947286849128388,
+      "II": 1.0058023774449463
+    },
+    "cable": {
+      "i1_a": 334.28757276861757,
+      "i2_a": 333.78427561084385,
+      "loading_pct": 47.75536835164302,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 0.0,
+      "II": 664.3883371370251
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3190414953123017,
+      "BESS_B": 3.3190414953124465,
+      "BESS_C": 3.319041495312447
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8378086557575029,
+      "BESS_B": 1.8378086557619193,
+      "BESS_C": 1.8378086557619189
+    },
+    "max_pcs_s_mva": 3.793886806798447,
+    "max_branch_loading_pct": 47.210435169701235
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015874,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.569999933240521,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240467,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.005897686093786,
+      "II": 1.000396823186474
+    },
+    "cable": {
+      "i1_a": 332.1418167193574,
+      "i2_a": 332.39353619299465,
+      "loading_pct": 47.4847916933747,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 662.7168758509392,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.4848513433210675,
+      "BESS_B": 2.4848513433211337,
+      "BESS_C": 2.484851343321133,
+      "BESS_D": 2.484851343321133
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.357472273411676,
+      "BESS_B": 1.3574722734135263,
+      "BESS_C": 1.3574722734135263,
+      "BESS_D": 1.3574722734135263
+    },
+    "max_pcs_s_mva": 2.8314690836191962,
+    "max_branch_loading_pct": 47.09166364673747
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332405192,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240465,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.005897686092909,
+      "II": 1.0003968231855918
+    },
+    "cable": {
+      "i1_a": 332.14181671965514,
+      "i2_a": 332.3935361932933,
+      "loading_pct": 47.48479169341737,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 662.7168758515186,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.3140422010278705,
+      "BESS_C": 3.3140422010280086,
+      "BESS_D": 3.3140422010280086
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 1.826990440878509,
+      "BESS_C": 1.8269904408828863,
+      "BESS_D": 1.8269904408828863
+    },
+    "max_pcs_s_mva": 3.784279294829071,
+    "max_branch_loading_pct": 47.09166364682772
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332405192,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240465,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.005897686092909,
+      "II": 1.0003968231855918
+    },
+    "cable": {
+      "i1_a": 332.14181671965514,
+      "i2_a": 332.3935361932933,
+      "loading_pct": 47.48479169341737,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 662.7168758515186,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3140422010278705,
+      "BESS_C": 3.3140422010280086,
+      "BESS_D": 3.3140422010280086
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.826990440878509,
+      "BESS_C": 1.8269904408828863,
+      "BESS_D": 1.8269904408828863
+    },
+    "max_pcs_s_mva": 3.784279294829071,
+    "max_branch_loading_pct": 47.09166364682772
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015874,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332405192,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240465,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0058976860911806,
+      "II": 1.0003968231838536
+    },
+    "cable": {
+      "i1_a": 332.1418167202363,
+      "i2_a": 332.3935361938713,
+      "loading_pct": 47.484791693499936,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 662.7168758526701,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3140422010254196,
+      "BESS_B": 3.314042201025561,
+      "BESS_D": 3.31404220102556
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.826990440882512,
+      "BESS_B": 1.8269904408868896,
+      "BESS_D": 1.8269904408868893
+    },
+    "max_pcs_s_mva": 3.78427929482886,
+    "max_branch_loading_pct": 47.09166364693222
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 1.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015874,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332405192,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240465,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0058976860911806,
+      "II": 1.0003968231838536
+    },
+    "cable": {
+      "i1_a": 332.1418167202363,
+      "i2_a": 332.3935361938713,
+      "loading_pct": 47.484791693499936,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 662.7168758526701,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3140422010254196,
+      "BESS_B": 3.314042201025561,
+      "BESS_C": 3.31404220102556
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.826990440882512,
+      "BESS_B": 1.8269904408868896,
+      "BESS_C": 1.8269904408868893
+    },
+    "max_pcs_s_mva": 3.78427929482886,
+    "max_branch_loading_pct": 47.09166364693222
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "none",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.569999933240502,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.569999933240386,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.005802377447062,
+      "II": 0.9947286849149785
+    },
+    "cable": {
+      "i1_a": 333.7842756101206,
+      "i2_a": 334.2875727678961,
+      "loading_pct": 47.75536835153995,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 664.3883371356051,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 2.488597399320925,
+      "BESS_B": 2.4885973993209904,
+      "BESS_C": 2.488597399320991,
+      "BESS_D": 2.488597399320991
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.3655441944833413,
+      "BESS_B": 1.3655441944852076,
+      "BESS_C": 1.3655441944852078,
+      "BESS_D": 1.3655441944852078
+    },
+    "max_pcs_s_mva": 2.8386313538392853,
+    "max_branch_loading_pct": 47.210435169605184
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_A",
+    "status": "通过",
+    "reference": [
+      "BESS_B"
+    ],
+    "expected_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332405,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332403842,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0058023774479348,
+      "II": 0.9947286849158611
+    },
+    "cable": {
+      "i1_a": 333.78427560982317,
+      "i2_a": 334.28757276759904,
+      "loading_pct": 47.75536835149751,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 664.3883371350238,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_B",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_B": 3.319041495304209,
+      "BESS_C": 3.319041495304352,
+      "BESS_D": 3.319041495304352
+    },
+    "pcs_q_mvar": {
+      "BESS_B": 1.8378086557460886,
+      "BESS_C": 1.837808655750505,
+      "BESS_D": 1.837808655750505
+    },
+    "max_pcs_s_mva": 3.793886806785836,
+    "max_branch_loading_pct": 47.21043516959677
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_B",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332405,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.378999948501587,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332403842,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0058023774479348,
+      "II": 0.9947286849158611
+    },
+    "cable": {
+      "i1_a": 333.78427560982317,
+      "i2_a": 334.28757276759904,
+      "loading_pct": 47.75536835149751,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 664.3883371350238,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_C",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.319041495304209,
+      "BESS_C": 3.319041495304352,
+      "BESS_D": 3.319041495304352
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8378086557460886,
+      "BESS_C": 1.837808655750505,
+      "BESS_D": 1.837808655750505
+    },
+    "max_pcs_s_mva": 3.793886806785836,
+    "max_branch_loading_pct": 47.21043516959677
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_C",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332404997,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332403842,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0058023774443523,
+      "II": 0.994728684912238
+    },
+    "cable": {
+      "i1_a": 333.7842756110458,
+      "i2_a": 334.28757276882163,
+      "loading_pct": 47.75536835167217,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 664.3883371374201,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_D"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3190414953134195,
+      "BESS_B": 3.3190414953135616,
+      "BESS_D": 3.3190414953135625
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8378086557573796,
+      "BESS_B": 1.8378086557617956,
+      "BESS_D": 1.8378086557617959
+    },
+    "max_pcs_s_mva": 3.793886806799363,
+    "max_branch_loading_pct": 47.21043516977479
+  },
+  {
+    "hour": 7675,
+    "fault_side": "II",
+    "length_km": 2.0,
+    "unavailable": "BESS_D",
+    "status": "通过",
+    "reference": [
+      "BESS_A"
+    ],
+    "expected_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "scheduled_mw": 9.898,
+    "critical": {
+      "LOAD_I_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "MOTOR_I": {
+        "p_mw": 2.5699999332404997,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_I",
+        "energized": true
+      },
+      "LOAD_II_IMPORTANT": {
+        "p_mw": 2.3789999485015865,
+        "demand_mw": 2.3789999999999996,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      },
+      "MOTOR_II": {
+        "p_mw": 2.5699999332403842,
+        "demand_mw": 2.57,
+        "board": "Review_Critical_Board_II",
+        "energized": true
+      }
+    },
+    "voltages": {
+      "I": 1.0058023774443523,
+      "II": 0.994728684912238
+    },
+    "cable": {
+      "i1_a": 333.7842756110458,
+      "i2_a": 334.28757276882163,
+      "loading_pct": 47.75536835167217,
+      "r_ohm_per_km": 0.04389449954032898,
+      "x_ohm_per_km": 0.11290699988603592
+    },
+    "normal_incomers_a": {
+      "I": 664.3883371374201,
+      "II": 0.0
+    },
+    "checks": {
+      "fault_still_isolated": true,
+      "all_critical_served": true,
+      "healthy_board_voltage": true,
+      "existing_branches_ok": true,
+      "normal_incomer_1250a": true,
+      "proxy_tie_limit": true,
+      "bess_limits": true,
+      "pcc_gate": true,
+      "online_source_identity": true,
+      "requested_collector_disconnection": true,
+      "no_pv_diesel": true,
+      "all_branches_within_continuous_nameplate": true,
+      "bess_output_meets_scheduled_demand": true,
+      "dead_faulted_bus": true
+    },
+    "margin": null,
+    "active_units": [
+      "BESS_A",
+      "BESS_B",
+      "BESS_C"
+    ],
+    "pcs_p_mw": {
+      "BESS_A": 3.3190414953134195,
+      "BESS_B": 3.3190414953135616,
+      "BESS_C": 3.3190414953135625
+    },
+    "pcs_q_mvar": {
+      "BESS_A": 1.8378086557573796,
+      "BESS_B": 1.8378086557617956,
+      "BESS_C": 1.8378086557617959
+    },
+    "max_pcs_s_mva": 3.793886806799363,
+    "max_branch_loading_pct": 47.21043516977479
+  }
+]

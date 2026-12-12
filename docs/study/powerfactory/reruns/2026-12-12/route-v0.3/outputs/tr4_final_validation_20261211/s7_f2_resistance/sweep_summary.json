@@ -1,0 +1,256 @@
+{
+  "base": {
+    "categories": {
+      "pass": 26,
+      "no_clear": 10
+    },
+    "max_current_A": 604.825329037361,
+    "cases": {
+      "LL_main": {
+        "highest_sample_pass_ohm": 8,
+        "lowest_sample_no_clear_ohm": 16,
+        "transitions": [
+          [
+            8,
+            "pass",
+            16,
+            "no_clear"
+          ]
+        ]
+      },
+      "LL_backup": {
+        "highest_sample_pass_ohm": 8,
+        "lowest_sample_no_clear_ohm": 16,
+        "transitions": [
+          [
+            8,
+            "pass",
+            16,
+            "no_clear"
+          ]
+        ]
+      },
+      "LLG_main": {
+        "highest_sample_pass_ohm": 4,
+        "lowest_sample_no_clear_ohm": 8,
+        "transitions": [
+          [
+            4,
+            "pass",
+            8,
+            "no_clear"
+          ]
+        ]
+      },
+      "LLG_backup": {
+        "highest_sample_pass_ohm": 4,
+        "lowest_sample_no_clear_ohm": 8,
+        "transitions": [
+          [
+            4,
+            "pass",
+            8,
+            "no_clear"
+          ]
+        ]
+      }
+    }
+  },
+  "refined": {
+    "categories": {
+      "pass": 16,
+      "other_fail": 2,
+      "no_clear": 2
+    },
+    "max_current_A": 604.8199447090926,
+    "cases": {
+      "LL_main": {
+        "highest_sample_pass_ohm": 15.75,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      },
+      "LL_backup": {
+        "highest_sample_pass_ohm": 14.5,
+        "lowest_sample_no_clear_ohm": 15.0,
+        "transitions": [
+          [
+            14.5,
+            "pass",
+            14.75,
+            "other_fail"
+          ],
+          [
+            14.75,
+            "other_fail",
+            15.0,
+            "no_clear"
+          ]
+        ]
+      },
+      "LLG_main": {
+        "highest_sample_pass_ohm": 7.875,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      },
+      "LLG_backup": {
+        "highest_sample_pass_ohm": 7.25,
+        "lowest_sample_no_clear_ohm": 7.5,
+        "transitions": [
+          [
+            7.25,
+            "pass",
+            7.375,
+            "other_fail"
+          ],
+          [
+            7.375,
+            "other_fail",
+            7.5,
+            "no_clear"
+          ]
+        ]
+      }
+    }
+  },
+  "fine": {
+    "categories": {
+      "pass": 4,
+      "other_fail": 2,
+      "no_clear": 4
+    },
+    "max_current_A": 604.8370577878359,
+    "cases": {
+      "LL_main": {
+        "highest_sample_pass_ohm": 15.75,
+        "lowest_sample_no_clear_ohm": 16,
+        "transitions": [
+          [
+            15.75,
+            "pass",
+            16,
+            "no_clear"
+          ]
+        ]
+      },
+      "LL_backup": {
+        "highest_sample_pass_ohm": 14.5,
+        "lowest_sample_no_clear_ohm": 15.0,
+        "transitions": [
+          [
+            14.5,
+            "pass",
+            14.75,
+            "other_fail"
+          ],
+          [
+            14.75,
+            "other_fail",
+            15.0,
+            "no_clear"
+          ]
+        ]
+      },
+      "LLG_main": {
+        "highest_sample_pass_ohm": 7.875,
+        "lowest_sample_no_clear_ohm": 8,
+        "transitions": [
+          [
+            7.875,
+            "pass",
+            8,
+            "no_clear"
+          ]
+        ]
+      },
+      "LLG_backup": {
+        "highest_sample_pass_ohm": 7.25,
+        "lowest_sample_no_clear_ohm": 7.5,
+        "transitions": [
+          [
+            7.25,
+            "pass",
+            7.375,
+            "other_fail"
+          ],
+          [
+            7.375,
+            "other_fail",
+            7.5,
+            "no_clear"
+          ]
+        ]
+      }
+    }
+  },
+  "extended": {
+    "categories": {
+      "pass": 4
+    },
+    "max_current_A": 604.8184628499845,
+    "cases": {
+      "LL_main": {
+        "highest_sample_pass_ohm": 16,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      },
+      "LL_backup": {
+        "highest_sample_pass_ohm": 15.0,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      },
+      "LLG_main": {
+        "highest_sample_pass_ohm": 8,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      },
+      "LLG_backup": {
+        "highest_sample_pass_ohm": 7.5,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      }
+    }
+  },
+  "tolerance": {
+    "categories": {
+      "pass": 6,
+      "no_clear": 2
+    },
+    "max_current_A": 604.8040320558018,
+    "cases": {
+      "LL_main": {
+        "highest_sample_pass_ohm": 8,
+        "lowest_sample_no_clear_ohm": 15.75,
+        "transitions": [
+          [
+            8,
+            "pass",
+            15.75,
+            "no_clear"
+          ]
+        ]
+      },
+      "LL_backup": {
+        "highest_sample_pass_ohm": 14.5,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      },
+      "LLG_main": {
+        "highest_sample_pass_ohm": 4,
+        "lowest_sample_no_clear_ohm": 7.875,
+        "transitions": [
+          [
+            4,
+            "pass",
+            7.875,
+            "no_clear"
+          ]
+        ]
+      },
+      "LLG_backup": {
+        "highest_sample_pass_ohm": 7.25,
+        "lowest_sample_no_clear_ohm": null,
+        "transitions": []
+      }
+    }
+  }
+}

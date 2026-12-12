@@ -1,0 +1,782 @@
+{
+  "T4_source": {
+    "start_SOC": 0.3,
+    "dispatch_hour_DG_MW": 0.99,
+    "original_P_BESS_MW": 0,
+    "PF_handover_P_BESS_MW": 0.99,
+    "unit_MWh_EOL": 80.0,
+    "efficiency": 0.95,
+    "floor": 0.1
+  },
+  "T4_dynamic": [
+    {
+      "case": "all_none",
+      "wave_rows": 3202,
+      "fmin_Hz": 49.56003760488017,
+      "umin_pu": 0.9910438247244374,
+      "first_general_below_1kW_s": null,
+      "min_individual_critical_mw": 2.0811596051567944,
+      "actual_7p5s_MWh": 0.04825889651859539,
+      "final_RMS_MW": 23.163206251329438,
+      "first_hour_static_MW": 23.592362049790186,
+      "hybrid_2h_min_soc": 0.15304964034243349
+    },
+    {
+      "case": "all_A",
+      "wave_rows": 3202,
+      "fmin_Hz": 49.41070997217017,
+      "umin_pu": 0.9875359547112784,
+      "first_general_below_1kW_s": null,
+      "min_individual_critical_mw": 1.873034616289741,
+      "actual_7p5s_MWh": 0.04795692926693447,
+      "final_RMS_MW": 23.017218983679598,
+      "first_hour_static_MW": 23.607611304340477,
+      "hybrid_2h_min_soc": 0.10394765891108934
+    },
+    {
+      "case": "critical_A",
+      "wave_rows": 3203,
+      "fmin_Hz": 49.72594883296172,
+      "umin_pu": 0.9879577567628612,
+      "first_general_below_1kW_s": 0.55125,
+      "min_individual_critical_mw": 1.873034616289741,
+      "actual_7p5s_MWh": 0.02329539982514426,
+      "final_RMS_MW": 11.101490756815812,
+      "first_hour_static_MW": 10.915953808765266,
+      "hybrid_2h_min_soc": 0.20861453368127703
+    }
+  ],
+  "transfer": {
+    "dead_cases": 20,
+    "set1": 40,
+    "set2": 40,
+    "overlap": 8,
+    "unique": 72,
+    "incomer_over_700A": 36,
+    "max_incomer_A": 739.6773400038952,
+    "max_tie_A": 372.3984526132606,
+    "min_board_pu": 0.9810228107973294
+  },
+  "transfer_logs": {
+    "t4_transfer/native_issues.jsonl": {
+      "entries": 204,
+      "errors": 0,
+      "warnings": 284,
+      "invalid": 0
+    },
+    "t4_transfer_energy/native_issues.jsonl": {
+      "entries": 80,
+      "errors": 0,
+      "warnings": 120,
+      "invalid": 0
+    },
+    "t4_transfer/restart_native_issues.jsonl": {
+      "entries": 444,
+      "errors": 0,
+      "warnings": 468,
+      "invalid": 0
+    }
+  },
+  "restart": [
+    {
+      "motors_starting": 1,
+      "assumed_rotor_current_in": 2.5,
+      "points": 4,
+      "screened": 4,
+      "max_dip_pct": 5.6385197392989195,
+      "over_15pct": 0,
+      "max_tie_A": 583.7690664811063,
+      "max_inc_A": 926.0958027010572,
+      "max_tr_pct": 91.75957434029625
+    },
+    {
+      "motors_starting": 1,
+      "assumed_rotor_current_in": 3.0,
+      "points": 4,
+      "screened": 4,
+      "max_dip_pct": 6.463669049444054,
+      "over_15pct": 0,
+      "max_tie_A": 668.3768054653682,
+      "max_inc_A": 1005.0714803596337,
+      "max_tr_pct": 96.96785420158521
+    },
+    {
+      "motors_starting": 1,
+      "assumed_rotor_current_in": 3.5,
+      "points": 4,
+      "screened": 0,
+      "max_dip_pct": 7.274829334859101,
+      "over_15pct": 0,
+      "max_tie_A": 752.0184316688797,
+      "max_inc_A": 1084.5518035906728,
+      "max_tr_pct": 102.19224844024852
+    },
+    {
+      "motors_starting": 1,
+      "assumed_rotor_current_in": 4.0,
+      "points": 4,
+      "screened": 0,
+      "max_dip_pct": 8.072351996913907,
+      "over_15pct": 0,
+      "max_tie_A": 834.5654270577318,
+      "max_inc_A": 1164.034857075243,
+      "max_tr_pct": 107.41520381753611
+    },
+    {
+      "motors_starting": 1,
+      "assumed_rotor_current_in": 6.0,
+      "points": 4,
+      "screened": 0,
+      "max_dip_pct": 11.132695696669215,
+      "over_15pct": 0,
+      "max_tie_A": 1152.9231801643516,
+      "max_inc_A": 1475.076125130848,
+      "max_tr_pct": 128.06351232563483
+    },
+    {
+      "motors_starting": 2,
+      "assumed_rotor_current_in": 6.0,
+      "points": 4,
+      "screened": 0,
+      "max_dip_pct": 15.452407883022035,
+      "over_15pct": 4,
+      "max_tie_A": 1110.6880712025695,
+      "max_inc_A": 2266.2972750985,
+      "max_tr_pct": 180.0311425922279
+    }
+  ],
+  "T4_starts": [
+    {
+      "scenario": "original",
+      "group": "full",
+      "online": 4,
+      "start": 0.3,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.15304670661844266,
+      "min_margin_pp": 5.304670661844265,
+      "min_total_DC_margin_MWh": 16.97494611790247,
+      "limiting_extra_AC_MW": 8.063099406003284
+    },
+    {
+      "scenario": "original",
+      "group": "full",
+      "online": 3,
+      "start": 0.3,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.10394228365081451,
+      "min_margin_pp": 0.3942283650814504,
+      "min_total_DC_margin_MWh": 0.9461480761970193,
+      "limiting_extra_AC_MW": 0.4494203361928535
+    },
+    {
+      "scenario": "original",
+      "group": "essential",
+      "online": 4,
+      "start": 0.3,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.231482143849915,
+      "min_margin_pp": 13.1482143849915,
+      "min_total_DC_margin_MWh": 42.074286031973784,
+      "limiting_extra_AC_MW": 19.985285865187077
+    },
+    {
+      "scenario": "original",
+      "group": "essential",
+      "online": 3,
+      "start": 0.3,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.20861696276646008,
+      "min_margin_pp": 10.861696276646008,
+      "min_total_DC_margin_MWh": 26.068071063953738,
+      "limiting_extra_AC_MW": 12.382333755376447
+    },
+    {
+      "scenario": "original",
+      "group": "transfer",
+      "online": 4,
+      "start": 0.3,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.2312074568712144,
+      "min_margin_pp": 13.12074568712144,
+      "min_total_DC_margin_MWh": 41.98638619878874,
+      "limiting_extra_AC_MW": 19.943533444424588
+    },
+    {
+      "scenario": "original",
+      "group": "transfer",
+      "online": 3,
+      "start": 0.3,
+      "cases": 16,
+      "passed": 16,
+      "worst_SOC": 0.20824995527042373,
+      "min_margin_pp": 10.824995527042372,
+      "min_total_DC_margin_MWh": 25.979989264901995,
+      "limiting_extra_AC_MW": 12.340494900828302
+    },
+    {
+      "scenario": "unreplenished",
+      "group": "full",
+      "online": 4,
+      "start": 0.2785931881217928,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.13163989474023546,
+      "min_margin_pp": 3.1639894740235457,
+      "min_total_DC_margin_MWh": 10.124766316876169,
+      "limiting_extra_AC_MW": 4.809264000515789
+    },
+    {
+      "scenario": "unreplenished",
+      "group": "full",
+      "online": 3,
+      "start": 0.2785931881217928,
+      "cases": 4,
+      "passed": 0,
+      "worst_SOC": 0.08253547177260731,
+      "min_margin_pp": -1.7464528227392695,
+      "min_total_DC_margin_MWh": -4.191486774572702,
+      "limiting_extra_AC_MW": -1.9909562179227671
+    },
+    {
+      "scenario": "unreplenished",
+      "group": "essential",
+      "online": 4,
+      "start": 0.2785931881217928,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.2100753319717078,
+      "min_margin_pp": 11.00753319717078,
+      "min_total_DC_margin_MWh": 35.224106230947484,
+      "limiting_extra_AC_MW": 16.731450459699584
+    },
+    {
+      "scenario": "unreplenished",
+      "group": "essential",
+      "online": 3,
+      "start": 0.2785931881217928,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.18721015088825288,
+      "min_margin_pp": 8.721015088825288,
+      "min_total_DC_margin_MWh": 20.930436213184016,
+      "limiting_extra_AC_MW": 9.941957201260827
+    },
+    {
+      "scenario": "unreplenished",
+      "group": "transfer",
+      "online": 4,
+      "start": 0.2785931881217928,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.2098006449930072,
+      "min_margin_pp": 10.98006449930072,
+      "min_total_DC_margin_MWh": 35.13620639776244,
+      "limiting_extra_AC_MW": 16.689698038937095
+    },
+    {
+      "scenario": "unreplenished",
+      "group": "transfer",
+      "online": 3,
+      "start": 0.2785931881217928,
+      "cases": 16,
+      "passed": 16,
+      "worst_SOC": 0.18684314339221653,
+      "min_margin_pp": 8.684314339221652,
+      "min_total_DC_margin_MWh": 20.842354414132274,
+      "limiting_extra_AC_MW": 9.900118346712684
+    },
+    {
+      "scenario": "A",
+      "group": "full",
+      "online": 4,
+      "start": 0.302638592750533,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.15568529936897568,
+      "min_margin_pp": 5.568529936897567,
+      "min_total_DC_margin_MWh": 17.819295798073043,
+      "limiting_extra_AC_MW": 8.464165504084303
+    },
+    {
+      "scenario": "A",
+      "group": "full",
+      "online": 3,
+      "start": 0.302638592750533,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.10658087640134753,
+      "min_margin_pp": 0.6580876401347524,
+      "min_total_DC_margin_MWh": 1.5794103363249477,
+      "limiting_extra_AC_MW": 0.7502199097536177
+    },
+    {
+      "scenario": "A",
+      "group": "essential",
+      "online": 4,
+      "start": 0.302638592750533,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.23412073660044802,
+      "min_margin_pp": 13.412073660044802,
+      "min_total_DC_margin_MWh": 42.91863571214436,
+      "limiting_extra_AC_MW": 20.386351963268098
+    },
+    {
+      "scenario": "A",
+      "group": "essential",
+      "online": 3,
+      "start": 0.302638592750533,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.2112555555169931,
+      "min_margin_pp": 11.125555551699309,
+      "min_total_DC_margin_MWh": 26.701333324081666,
+      "limiting_extra_AC_MW": 12.683133328937211
+    },
+    {
+      "scenario": "A",
+      "group": "transfer",
+      "online": 4,
+      "start": 0.302638592750533,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.23384604962174743,
+      "min_margin_pp": 13.384604962174743,
+      "min_total_DC_margin_MWh": 42.83073587895932,
+      "limiting_extra_AC_MW": 20.344599542505605
+    },
+    {
+      "scenario": "A",
+      "group": "transfer",
+      "online": 3,
+      "start": 0.302638592750533,
+      "cases": 16,
+      "passed": 16,
+      "worst_SOC": 0.21088854802095675,
+      "min_margin_pp": 11.088854802095675,
+      "min_total_DC_margin_MWh": 26.613251525029924,
+      "limiting_extra_AC_MW": 12.641294474389069
+    },
+    {
+      "scenario": "B",
+      "group": "full",
+      "online": 4,
+      "start": 0.3027718550106609,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.15581856162910357,
+      "min_margin_pp": 5.5818561629103565,
+      "min_total_DC_margin_MWh": 17.86193972131396,
+      "limiting_extra_AC_MW": 8.484421367623742
+    },
+    {
+      "scenario": "B",
+      "group": "full",
+      "online": 3,
+      "start": 0.3027718550106609,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.10671413866147542,
+      "min_margin_pp": 0.6714138661475411,
+      "min_total_DC_margin_MWh": 1.611393278755635,
+      "limiting_extra_AC_MW": 0.7654118074081968
+    },
+    {
+      "scenario": "B",
+      "group": "essential",
+      "online": 4,
+      "start": 0.3027718550106609,
+      "cases": 1,
+      "passed": 1,
+      "worst_SOC": 0.2342539988605759,
+      "min_margin_pp": 13.42539988605759,
+      "min_total_DC_margin_MWh": 42.961279635385274,
+      "limiting_extra_AC_MW": 20.406607826807534
+    },
+    {
+      "scenario": "B",
+      "group": "essential",
+      "online": 3,
+      "start": 0.3027718550106609,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.21138881777712099,
+      "min_margin_pp": 11.138881777712099,
+      "min_total_DC_margin_MWh": 26.733316266512354,
+      "limiting_extra_AC_MW": 12.698325226591791
+    },
+    {
+      "scenario": "B",
+      "group": "transfer",
+      "online": 4,
+      "start": 0.3027718550106609,
+      "cases": 4,
+      "passed": 4,
+      "worst_SOC": 0.23397931188187532,
+      "min_margin_pp": 13.397931188187531,
+      "min_total_DC_margin_MWh": 42.87337980220023,
+      "limiting_extra_AC_MW": 20.364855406045045
+    },
+    {
+      "scenario": "B",
+      "group": "transfer",
+      "online": 3,
+      "start": 0.3027718550106609,
+      "cases": 16,
+      "passed": 16,
+      "worst_SOC": 0.21102181028108463,
+      "min_margin_pp": 11.102181028108463,
+      "min_total_DC_margin_MWh": 26.64523446746061,
+      "limiting_extra_AC_MW": 12.656486372043647
+    }
+  ],
+  "T4_energy": {
+    "full_3": {
+      "count": 4,
+      "min_soc": 0.10394228365081451,
+      "max_DC_MWh": 47.05385192380297,
+      "min_surplus_DC_MWh": 0.9461480761970176,
+      "equal_AC_MW": 0.4494203361928535
+    },
+    "full_4": {
+      "count": 1,
+      "min_soc": 0.15304670661844266,
+      "max_DC_MWh": 47.025053882097524,
+      "min_surplus_DC_MWh": 16.97494611790247,
+      "equal_AC_MW": 8.063099406003284
+    },
+    "essential_3": {
+      "count": 4,
+      "min_soc": 0.20861696276646008,
+      "max_DC_MWh": 21.931928936046255,
+      "min_surplus_DC_MWh": 26.06807106395374,
+      "equal_AC_MW": 12.382333755376447
+    },
+    "essential_4": {
+      "count": 1,
+      "min_soc": 0.231482143849915,
+      "max_DC_MWh": 21.92571396802621,
+      "min_surplus_DC_MWh": 42.074286031973784,
+      "equal_AC_MW": 19.985285865187077
+    },
+    "transfer_3": {
+      "count": 16,
+      "min_soc": 0.20824995527042373,
+      "max_DC_MWh": 22.020010735097998,
+      "min_surplus_DC_MWh": 25.979989264901995,
+      "equal_AC_MW": 12.340494900828302
+    },
+    "transfer_4": {
+      "count": 4,
+      "min_soc": 0.2312074568712144,
+      "max_DC_MWh": 22.01361380121125,
+      "min_surplus_DC_MWh": 41.98638619878875,
+      "equal_AC_MW": 19.943533444424588
+    }
+  },
+  "S7_legacy": [
+    {
+      "mode": "original_peak",
+      "losses_proportional": 0.0,
+      "max_two_hour_dc_mwh": 8.806297263157894,
+      "min_required_soc": 0.3751967894736842,
+      "reserve_rounded_up_percent": 38,
+      "windows_requiring_more_than_38_percent": 0
+    },
+    {
+      "mode": "original_peak",
+      "losses_proportional": 0.02,
+      "max_two_hour_dc_mwh": 8.982423208421052,
+      "min_required_soc": 0.3807007252631579,
+      "reserve_rounded_up_percent": 39,
+      "windows_requiring_more_than_38_percent": 502
+    },
+    {
+      "mode": "e4_peak_reusing_hourly_shape",
+      "losses_proportional": 0.0,
+      "max_two_hour_dc_mwh": 10.056196437912632,
+      "min_required_soc": 0.4142561386847697,
+      "reserve_rounded_up_percent": 42,
+      "windows_requiring_more_than_38_percent": 2761
+    },
+    {
+      "mode": "e4_peak_reusing_hourly_shape",
+      "losses_proportional": 0.02,
+      "max_two_hour_dc_mwh": 10.257320366670886,
+      "min_required_soc": 0.4205412614584651,
+      "reserve_rounded_up_percent": 43,
+      "windows_requiring_more_than_38_percent": 3514
+    },
+    {
+      "mode": "e4_peak_maintained_for_2h",
+      "losses_proportional": 0.0,
+      "max_two_hour_dc_mwh": 10.385574947368422,
+      "min_required_soc": 0.4245492171052631,
+      "reserve_rounded_up_percent": 43,
+      "windows_requiring_more_than_38_percent": 1
+    },
+    {
+      "mode": "e4_peak_maintained_for_2h",
+      "losses_proportional": 0.02,
+      "max_two_hour_dc_mwh": 10.59328644631579,
+      "min_required_soc": 0.4310402014473684,
+      "reserve_rounded_up_percent": 44,
+      "windows_requiring_more_than_38_percent": 1
+    }
+  ],
+  "S7_reference": [
+    {
+      "basis": "source",
+      "scenario": "base",
+      "prior_5decimals": 0,
+      "unrounded": 0
+    },
+    {
+      "basis": "source",
+      "scenario": "stress",
+      "prior_5decimals": 1269,
+      "unrounded": 1269
+    },
+    {
+      "basis": "archive60",
+      "scenario": "base",
+      "prior_5decimals": 0,
+      "unrounded": 0
+    },
+    {
+      "basis": "archive60",
+      "scenario": "stress",
+      "prior_5decimals": 1272,
+      "unrounded": 1272
+    }
+  ],
+  "S7_scaled": [
+    {
+      "scenario": "base",
+      "extra": 0.0,
+      "reserve_pct": 38,
+      "rounded_pct": 42,
+      "fixed_insufficient_8759": 2761,
+      "actual_insufficient_8759": 1232,
+      "actual_insufficient_8760": 1232,
+      "pv_used_BoL_pct": 93.28,
+      "imports_BoL_MWh": 20948.7
+    },
+    {
+      "scenario": "base",
+      "extra": 0.02,
+      "reserve_pct": 38,
+      "rounded_pct": 43,
+      "fixed_insufficient_8759": 3514,
+      "actual_insufficient_8759": 1385,
+      "actual_insufficient_8760": 1385,
+      "pv_used_BoL_pct": 93.28,
+      "imports_BoL_MWh": 20948.7
+    },
+    {
+      "scenario": "base",
+      "extra": 0.0,
+      "reserve_pct": 42,
+      "rounded_pct": 42,
+      "fixed_insufficient_8759": 0,
+      "actual_insufficient_8759": 0,
+      "actual_insufficient_8760": 0,
+      "pv_used_BoL_pct": 91.86,
+      "imports_BoL_MWh": 21434.7
+    },
+    {
+      "scenario": "base",
+      "extra": 0.02,
+      "reserve_pct": 42,
+      "rounded_pct": 43,
+      "fixed_insufficient_8759": 502,
+      "actual_insufficient_8759": 297,
+      "actual_insufficient_8760": 297,
+      "pv_used_BoL_pct": 91.86,
+      "imports_BoL_MWh": 21434.7
+    },
+    {
+      "scenario": "base",
+      "extra": 0.0,
+      "reserve_pct": 43,
+      "rounded_pct": 42,
+      "fixed_insufficient_8759": 0,
+      "actual_insufficient_8759": 0,
+      "actual_insufficient_8760": 0,
+      "pv_used_BoL_pct": 91.48,
+      "imports_BoL_MWh": 21562.3
+    },
+    {
+      "scenario": "base",
+      "extra": 0.02,
+      "reserve_pct": 43,
+      "rounded_pct": 43,
+      "fixed_insufficient_8759": 0,
+      "actual_insufficient_8759": 0,
+      "actual_insufficient_8760": 0,
+      "pv_used_BoL_pct": 91.48,
+      "imports_BoL_MWh": 21562.3
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.0,
+      "reserve_pct": 38,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 4267,
+      "actual_insufficient_8759": 2253,
+      "actual_insufficient_8760": 2253,
+      "pv_used_BoL_pct": 94.91,
+      "imports_BoL_MWh": 28073.3
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.02,
+      "reserve_pct": 38,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 4518,
+      "actual_insufficient_8759": 2535,
+      "actual_insufficient_8760": 2535,
+      "pv_used_BoL_pct": 94.91,
+      "imports_BoL_MWh": 28073.3
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.0,
+      "reserve_pct": 42,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 2761,
+      "actual_insufficient_8759": 1391,
+      "actual_insufficient_8760": 1391,
+      "pv_used_BoL_pct": 93.67,
+      "imports_BoL_MWh": 28500.4
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.02,
+      "reserve_pct": 42,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 3514,
+      "actual_insufficient_8759": 1608,
+      "actual_insufficient_8760": 1608,
+      "pv_used_BoL_pct": 93.67,
+      "imports_BoL_MWh": 28500.4
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.0,
+      "reserve_pct": 43,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 1506,
+      "actual_insufficient_8759": 962,
+      "actual_insufficient_8760": 962,
+      "pv_used_BoL_pct": 93.35,
+      "imports_BoL_MWh": 28612.9
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.02,
+      "reserve_pct": 43,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 2761,
+      "actual_insufficient_8759": 1382,
+      "actual_insufficient_8760": 1382,
+      "pv_used_BoL_pct": 93.35,
+      "imports_BoL_MWh": 28612.9
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.0,
+      "reserve_pct": 47,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 0,
+      "actual_insufficient_8759": 0,
+      "actual_insufficient_8760": 0,
+      "pv_used_BoL_pct": 91.98,
+      "imports_BoL_MWh": 29083.8
+    },
+    {
+      "scenario": "stress",
+      "extra": 0.02,
+      "reserve_pct": 47,
+      "rounded_pct": 47,
+      "fixed_insufficient_8759": 0,
+      "actual_insufficient_8759": 0,
+      "actual_insufficient_8760": 0,
+      "pv_used_BoL_pct": 91.98,
+      "imports_BoL_MWh": 29083.8
+    }
+  ],
+  "S2": {
+    "energy_origin_base": {
+      "regime": "island",
+      "reserve_2h": "not applicable",
+      "critical_share": 0.5556,
+      "critical_shed_MWh": 369.15403271638405,
+      "critical_shed_hours": 70
+    },
+    "energy_origin_stress": {
+      "regime": "island",
+      "reserve_2h": "not applicable",
+      "critical_share": 0.5556,
+      "critical_shed_MWh": 2104.466193547199,
+      "critical_shed_hours": 364
+    },
+    "energy_60_base": {
+      "regime": "island",
+      "reserve_2h": "not applicable",
+      "critical_share": 0.6,
+      "critical_shed_MWh": 404.32554014970754,
+      "critical_shed_hours": 76
+    },
+    "energy_60_stress": {
+      "regime": "island",
+      "reserve_2h": "not applicable",
+      "critical_share": 0.6,
+      "critical_shed_MWh": 2305.916129439999,
+      "critical_shed_hours": 369
+    }
+  },
+  "source_sha256": {
+    "outputs/tr4_full_closure_20261211/supply/h7674_energy_assumptions.json": "b475b6db5d45f4464d8b4425fb829563ad5297153aba785659a6dac9e7cbf9b3",
+    "outputs/tr4_t4_20261210_094015/ci_inputs_20261210/sections/projects/tr4/source/delivery/p_curves.csv": "5ad37812074d3e5f3050f4d79b8e9025bb4612eba5b05c6e2615c52164302ad3",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/hourly/element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "outputs/tr4_full_closure_20261211/supply/h7674_pf_static.json": "b449f792644683f32aab5273d6c9f904a364e3416ffd1acfa5025f4016220316",
+    "outputs/tr4_full_closure_20261211/supply/h7674_2h_limits.csv": "cd76a641b63b8982d670b98d4c8c6843da86e15363c1039834aee3edc8fe558f",
+    "outputs/tr4_full_closure_20261211/supply/h7674_2h_units.csv": "c6534ff539de679acbd9654afecbbabab8fef47491d5fded216530989e12f6f9",
+    "outputs/tr4_full_closure_20261211/supply/h7674_dynamic_B1_four.csv": "bc466f690ea85199b7719dbfc9d2221411acf6fd90b12b1eb2b092ab5c3ee961",
+    "outputs/tr4_full_closure_20261211/supply/h7674_dynamic_B1_four.json": "02c1aade01d90867657c7908c388cf83489d64ec32aa2eb03081b0779a1e3b3a",
+    "outputs/tr4_full_closure_20261211/supply/h7674_dynamic_B1_three.csv": "3e3d0d9408f38b46bb356f0b94382a50bd936ba0387abb4fe85965956a01fcfc",
+    "outputs/tr4_full_closure_20261211/supply/h7674_dynamic_B1_three.json": "38c1c587f9030d906ab317eb967be811f3ee01379eb795395562ce1d34c0b8f3",
+    "outputs/tr4_full_closure_20261211/supply/h7674_dynamic_B1_three_critical.csv": "6fab012f2a45da74a324ecf36a94533b8c02a571e052177b4677f0f4a79e72c1",
+    "outputs/tr4_full_closure_20261211/supply/h7674_dynamic_B1_three_critical.json": "5f13d090ff3b0c9e25c5d3c65b1c7ecd8ed51504fb11f5cf01ab50c926fe54b6",
+    "outputs/tr4_remaining_20261211/t4_transfer/transfer_readback.json": "73741f10f241cd75b4534c7a639151bfcaa1a24af4ca4a399d126307293ecc7a",
+    "outputs/tr4_final_validation_20261211/t4_transfer_energy/pf_hourly_readback.json": "535875adc44f2450c65d9fee9f529f2c1678809eab639d8b29f2b7acd9f94d5e",
+    "outputs/tr4_remaining_20261211/t4_transfer/transfer_results.csv": "2975a1049db54bf1f94bfc716a52017849af0265ec78347b008d57efa7ee3d5a",
+    "outputs/tr4_final_validation_20261211/t4_transfer_energy/two_hour_energy.csv": "035f1c56462ad5159fe9b025a112683681d4ae133e2fe9a906bd9ad0eb0005a8",
+    "outputs/tr4_remaining_20261211/t4_transfer/candidate_reimport.json": "e073a4355ae3a9782d594d921f99e9e23943da6d93405fa45445656c05af381c",
+    "outputs/tr4_remaining_20261211/t4_transfer/T4_Critical_Transfer_Study.pfd": "c3349e5c2ed4eb0b53f526fb07d3a1a1316510dfa64eefd6909207583dd5b65b",
+    "outputs/tr4_remaining_20261211/t4_transfer/native_issues.jsonl": "9f21e309ed4666540051b9de794a5bd84f3a08eee20f9b19bd5f2f94b9795be4",
+    "outputs/tr4_final_validation_20261211/t4_transfer_energy/native_issues.jsonl": "5c4a6e72fe81fa58c836a2c09dac988a7dbdf7c2f1a22ac35821ca8db0cfe3c8",
+    "outputs/tr4_remaining_20261211/t4_transfer/restart_native_issues.jsonl": "9534df0e1f75b63e3880cfd59719f23954a480f8542212eafa2f289a21cb4aa6",
+    "outputs/tr4_remaining_20261211/t4_transfer/restart_screen.json": "68c72c0f66f6d80a781237186e9aa5caf06d053f56c732e341006171445bb13e",
+    "outputs/tr4_closeout_20261212/soc_check_starts.csv": "10d042030cf9b0fa6f87eeac191deb6dc84201acaf89e9bef02dff020be45264",
+    "outputs/tr4_v03_20261211/inputs/reserve_2h_check.py": "385d47626e93388d08596496498fff4cd2a7324df2665c923cf3b4fefdc835ec",
+    "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/S7/cases_db74192/projects/tr4-typical/mgflow/energy.py": "9a1dfa20de877ba07e0ffcc0e7023d52c1a08e9cfd18339deba5f5abd29d4697",
+    "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/S7/cases_db74192/projects/tr4-typical/schemes/base.json": "52dceb156d62b86e4b982177ddd9841123b65735c8d0ffb5aadb4083e945ecb6",
+    "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/S7/cases_db74192/projects/tr4-typical/schemes/S7.json": "62b21a1039e8d38a3c6599bd4494fa6cd65de14aa46e0ddd8d0681d96b0ff42a",
+    "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/S7/cases_db74192/projects/tr4-typical/schemes/S2.json": "298db044a89a938f0167c92cfc376ad2efaf4336853fc913b674d92080779228",
+    "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/S7/cases_db74192/projects/tr4-typical/profiles/tr4_shapes_8760.csv": "acc440f33a6522d005e7d6242a9f50070ba594ba8c94b768706da265e645348b",
+    "outputs/tr4_v03_20261211/e4_s7_reaccel/direct_start.csv": "a3276eeaf9c1bba9707f36bc62307e03c18ad435bb48358d45c32b5a45f891d1",
+    "outputs/tr4_final_validation_20261211/s7_energy/hourly_requirements.csv": "95bba3abb421b28df45f74b6822e4ab9fcbdf541e46001adf6f78a0e132aafd0",
+    "outputs/tr4_final_validation_20261211/s7_energy/reserve_comparison.csv": "172f067e62b7efcbcca99dccba0a0afcfef0e8b6cc8666ae667d57ca8f74e5ea",
+    "outputs/tr4_closeout_20261212/energy_origin/S7_summary.json": "7e05ed50c1ed30a69376596481e9c801ceb2ab94a56bf9596e897029cdf81cca",
+    "outputs/tr4_closeout_20261212/energy_60/S7_summary.json": "490b53094ebd5d9eb7c3d757b1c5a1f3d446c3f94481e12a703d70b27a764584",
+    "outputs/tr4_closeout_20261212/energy_origin/S2_summary.json": "44f66d3b07d7d3d0846cd7bc1c00aa5d30ef8e9225608c24338988916c4cca72",
+    "outputs/tr4_closeout_20261212/energy_60/S2_summary.json": "ea0e8d552005e51052bcce2123cac8764c3cdf149994edf2dd996903dede5e24"
+  }
+}

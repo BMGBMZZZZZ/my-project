@@ -1,0 +1,10022 @@
+{
+  "LOAD_I_IMPORTANT": {
+    "relay": {
+      "actset": [
+        "0",
+        " ",
+        "激活的设置组别"
+      ],
+      "application": [
+        "0",
+        " ",
+        "应用:主保护:后备保护"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983574",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_10_I\\LOAD_I_IMPORTANT_single\\50_LOAD_I_IMPORTANT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cat_curr": [
+        "1",
+        " ",
+        "过流"
+      ],
+      "cat_diff": [
+        "0",
+        " ",
+        "差额"
+      ],
+      "cat_dir": [
+        "0",
+        " ",
+        "定向"
+      ],
+      "cat_dist": [
+        "0",
+        " ",
+        "距离"
+      ],
+      "cat_freq": [
+        "0",
+        " ",
+        "频率"
+      ],
+      "cat_volt": [
+        "0",
+        " ",
+        "电压"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "cbranchid": [
+        "0",
+        " ",
+        "连接支路的间隔索引"
+      ],
+      "ccat_curr": [
+        "1",
+        " ",
+        "考虑进行保护协调: 过流"
+      ],
+      "ccat_diff": [
+        "0",
+        " ",
+        "考虑进行保护协调: 差值"
+      ],
+      "ccat_dir": [
+        "0",
+        " ",
+        "考虑进行保护协调: 定向"
+      ],
+      "ccat_dist": [
+        "0",
+        " ",
+        "考虑进行保护协调: 距离"
+      ],
+      "ccat_freq": [
+        "0",
+        " ",
+        "考虑进行保护协调: 频率"
+      ],
+      "ccat_volt": [
+        "0",
+        " ",
+        "考虑进行保护协调: 电压"
+      ],
+      "ccategory": [
+        "过流",
+        " ",
+        "主函数:"
+      ],
+      "cctprim": [
+        "300.0",
+        "A",
+        "电流/电压互感器设置: CT一次侧"
+      ],
+      "cctsec": [
+        "1.0",
+        "A",
+        "电流/电压互感器设置: CT二次侧"
+      ],
+      "ccub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "contents": [
+        "[]",
+        " ",
+        "内容"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpCt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\T4_CT.StaCt</l3>",
+        " ",
+        "电流互感器"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpShc": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc</l3>",
+        "ComShc",
+        "故障电流限值: 短路命令"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpVt": [
+        "None",
+        " ",
+        "电压互感器"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "ctprim": [
+        "1.0",
+        "A",
+        "CT一次侧"
+      ],
+      "ctratio": [
+        "300A/1A",
+        " ",
+        "电流互感器变比"
+      ],
+      "ctsec": [
+        "1.0",
+        "A",
+        "CT二次侧"
+      ],
+      "cvtprim": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器一次侧"
+      ],
+      "cvtsec": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器二次侧"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dev_no": [
+        "1",
+        " ",
+        "设备编号"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "efaultmaxi": [
+        "10.0",
+        "kA",
+        "故障电流限值: 最大接地故障电流"
+      ],
+      "efaultmini": [
+        "0.001",
+        "kA",
+        "故障电流限值: 最小接地故障电流"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "isSubRelay": [
+        "0",
+        " ",
+        "次级继电器"
+      ],
+      "loc_name": [
+        "50_LOAD_I_IMPORTANT",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468396",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pReference": [
+        "None",
+        "ElmTerm,StaCubic",
+        "位置: 参考"
+      ],
+      "pdiselm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.In",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "pelm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.In",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "phfaultmaxi": [
+        "50.0",
+        "kA",
+        "故障电流限值: 最大相位故障电流"
+      ],
+      "phfaultmini": [
+        "0.1",
+        "kA",
+        "故障电流限值: 最小相位故障电流"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "sw_settingsGroups": [
+        "[]",
+        " ",
+        "StationWare的主动设置组"
+      ],
+      "td_bR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_bRC": [
+        "100000.0",
+        "Ohm",
+        "电阻测量值"
+      ],
+      "td_bX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_bXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_bZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_bZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_blim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_bobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_bphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_bphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_bpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_btpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_btrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "td_cnt": [
+        "0",
+        " ",
+        "跳闸步骤数"
+      ],
+      "td_dir": [
+        "-1",
+        " ",
+        "短路电流方向"
+      ],
+      "td_fR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_fRC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_fXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_fZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_flim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_fobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_fphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_fphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_fpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_ftpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_ftrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay</l3>",
+        "TypRelay",
+        "继电器类型"
+      ],
+      "vtprim": [
+        "1.0",
+        "V",
+        "电压互感器一次侧"
+      ],
+      "vtsec": [
+        "1.0",
+        "V",
+        "电压互感器二次侧"
+      ],
+      "zratio": [
+        "0.0033333334140479565",
+        " ",
+        "阻抗比"
+      ]
+    },
+    "stage": {
+      "Ipset": [
+        "1.100000023841858",
+        "p.u.",
+        "起始电流"
+      ],
+      "Ipsetr": [
+        "1.100000023841858",
+        "sec.A",
+        "起始电流"
+      ],
+      "Trelblock": [
+        "9999999.0",
+        "s",
+        "解除闭锁时间"
+      ],
+      "Tset": [
+        "0.20000000298023224",
+        "s",
+        "时间设置"
+      ],
+      "cDisplayName": [
+        "I>>>",
+        " ",
+        "显示名字"
+      ],
+      "cTset": [
+        "10.0",
+        "cycles",
+        "时间设置"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "c_sfansi": [
+        "50",
+        " ",
+        "ANSI 符号:"
+      ],
+      "c_sfiec": [
+        "I>>",
+        " ",
+        "IEC符号:"
+      ],
+      "c_type": [
+        "相电流 (3ph)",
+        " ",
+        "测量类型:"
+      ],
+      "calcuse": [
+        "0",
+        " ",
+        "计算时间使用"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpIpset": [
+        "330.0",
+        "pri.A",
+        "起始电流"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cptotime": [
+        "0.21000000834465027",
+        "s",
+        "总的时间"
+      ],
+      "ctratio": [
+        "300A/1A",
+        " ",
+        "电流互感器变比:CT 比"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983578",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iacceptblock": [
+        "1",
+        " ",
+        "考虑闭锁"
+      ],
+      "idir": [
+        "0",
+        " ",
+        "跳闸方向"
+      ],
+      "loc_name": [
+        "I>>>",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468605",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay\\I>>>.TypIoc</l3>",
+        "TypIoc*",
+        "类型"
+      ]
+    },
+    "output": {
+      "Tbrkopen": [
+        "0.05999999865889549",
+        "s",
+        "断路器打开时间"
+      ],
+      "Tfct": [
+        "9999.999",
+        "s",
+        "故障清除时间"
+      ],
+      "aDipset": [
+        "1",
+        " ",
+        "DIP设置"
+      ],
+      "cDisplayName": [
+        "Output Logic",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iout": [
+        "[0.0]",
+        " ",
+        "退出运行"
+      ],
+      "loc_name": [
+        "Output Logic",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468607",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pBreaker": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup</l3>",
+        " ",
+        "断路器"
+      ],
+      "pBrkBr": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup</l3>",
+        " ",
+        "支路"
+      ],
+      "pBrkBus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm</l3>",
+        " ",
+        "母线"
+      ],
+      "pBrkCub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "pSwitch": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup</l1>>]",
+        "StaCubic*,StaSwitch*,ElmCoup*",
+        "打开"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sLogic": [
+        "['yout = IM.or.IMM.or.IMMM.or.IMMMM', 'toc_start = sIM.or.sIMM', 'ioc_start = sIMMM.or.sIMMMM']",
+        " ",
+        "逻辑"
+      ],
+      "sTripsig": [
+        "[]",
+        " ",
+        "跳闸信号"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay\\Output Logic.TypLogdip</l3>",
+        "TypLogdip*",
+        "类型"
+      ]
+    },
+    "ct": {
+      "Rs": [
+        "0.1",
+        "Ohm",
+        "详细模型: 二次绕组电阻"
+      ],
+      "Sburd": [
+        "1.0",
+        "VA",
+        "详细模型 实际负载: 视在功率"
+      ],
+      "Vs": [
+        "100.0",
+        "V",
+        "详细模型 励磁参数: 饱和电压"
+      ],
+      "Zburd": [
+        "1.0",
+        "Ohm",
+        "详细模型 实际负载: 阻抗"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983574",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "bmsat": [
+        "10.0",
+        "p.u.",
+        "详细模型 励磁参数: 饱和导纳"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_10_I\\LOAD_I_IMPORTANT_single\\T4_CT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_IMPORTANT.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "ccratio": [
+        "300A/1A",
+        " ",
+        "Additional Cores: 完成率"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "ciorient": [
+        "0",
+        " ",
+        "配置: 定向:--> 支路:--> 母线"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "cosburd": [
+        "1.0",
+        " ",
+        "详细模型 实际负载: 功率因数"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cratio": [
+        "300A/1A",
+        " ",
+        "Additional Cores: 比"
+      ],
+      "cratio_ct": [
+        "300A/1A",
+        " ",
+        "Additional Cores: 完全比,CT"
+      ],
+      "curmg": [
+        "0.01",
+        "p.u.",
+        "详细模型 励磁参数: (越限电流)/(额定电流)"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983574",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iconsat": [
+        "0",
+        " ",
+        "详细模型"
+      ],
+      "iorient": [
+        "0",
+        " ",
+        "定向:--> 支路:--> 母线"
+      ],
+      "iphase": [
+        "3",
+        " ",
+        "配置: 相:1:2:3"
+      ],
+      "it2p1": [
+        "0",
+        " ",
+        "配置: 1相"
+      ],
+      "it2p2": [
+        "1",
+        " ",
+        "配置: 第二相:a:b:c"
+      ],
+      "itrmt": [
+        "0",
+        " ",
+        "详细模型: 饱和模型"
+      ],
+      "ksat": [
+        "8.0",
+        " ",
+        "详细模型 励磁参数: 指数"
+      ],
+      "loc_name": [
+        "T4_CT",
+        " ",
+        "名称"
+      ],
+      "nameplate": [
+        "300A/1A",
+        " ",
+        "铭牌"
+      ],
+      "oid_": [
+        "1468394",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pbranch": [
+        "None",
+        "ElmCoup,ElmTr3,ElmTr4,StaCubic,StaCt,StaSwitch",
+        "位置: 参考"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "ptapset": [
+        "300.0",
+        "A",
+        "抽头选择: 一次"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "rphase": [
+        "0",
+        " ",
+        "配置: Phase rotation:a-b-c:b-c-a:c-a-b:b-a-c:c-b-a:a-c-b"
+      ],
+      "seccts": [
+        "[]",
+        " ",
+        "附加核"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "stapcon": [
+        "Y",
+        " ",
+        "配置: 联接方式:Y:D"
+      ],
+      "stapset": [
+        "1.0",
+        "A",
+        "抽头选择: 二次"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CT_300A_1A.TypCt</l3>",
+        "TypCt,TypCtcore",
+        "类型"
+      ],
+      "vec_core": [
+        "[]",
+        " ",
+        "Additional Cores"
+      ]
+    },
+    "mapping": [
+      [
+        "Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\Measurement.RelMeasure"
+      ],
+      [
+        "I>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\I>.RelToc"
+      ],
+      [
+        "I>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\I>>.RelToc"
+      ],
+      [
+        "I>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\I>>>.RelIoc"
+      ],
+      [
+        "I>>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\I>>>>.RelIoc"
+      ],
+      [
+        "Output Logic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_IMPORTANT_single.StaCubic\\50_LOAD_I_IMPORTANT.ElmRelay\\Output Logic.RelLogdip"
+      ]
+    ]
+  },
+  "LOAD_I_GENERAL": {
+    "relay": {
+      "actset": [
+        "0",
+        " ",
+        "激活的设置组别"
+      ],
+      "application": [
+        "0",
+        " ",
+        "应用:主保护:后备保护"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_10_I\\LOAD_I_GENERAL_single\\50_LOAD_I_GENERAL",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cat_curr": [
+        "1",
+        " ",
+        "过流"
+      ],
+      "cat_diff": [
+        "0",
+        " ",
+        "差额"
+      ],
+      "cat_dir": [
+        "0",
+        " ",
+        "定向"
+      ],
+      "cat_dist": [
+        "0",
+        " ",
+        "距离"
+      ],
+      "cat_freq": [
+        "0",
+        " ",
+        "频率"
+      ],
+      "cat_volt": [
+        "0",
+        " ",
+        "电压"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "cbranchid": [
+        "0",
+        " ",
+        "连接支路的间隔索引"
+      ],
+      "ccat_curr": [
+        "1",
+        " ",
+        "考虑进行保护协调: 过流"
+      ],
+      "ccat_diff": [
+        "0",
+        " ",
+        "考虑进行保护协调: 差值"
+      ],
+      "ccat_dir": [
+        "0",
+        " ",
+        "考虑进行保护协调: 定向"
+      ],
+      "ccat_dist": [
+        "0",
+        " ",
+        "考虑进行保护协调: 距离"
+      ],
+      "ccat_freq": [
+        "0",
+        " ",
+        "考虑进行保护协调: 频率"
+      ],
+      "ccat_volt": [
+        "0",
+        " ",
+        "考虑进行保护协调: 电压"
+      ],
+      "ccategory": [
+        "过流",
+        " ",
+        "主函数:"
+      ],
+      "cctprim": [
+        "600.0",
+        "A",
+        "电流/电压互感器设置: CT一次侧"
+      ],
+      "cctsec": [
+        "1.0",
+        "A",
+        "电流/电压互感器设置: CT二次侧"
+      ],
+      "ccub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "contents": [
+        "[]",
+        " ",
+        "内容"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpCt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\T4_CT.StaCt</l3>",
+        " ",
+        "电流互感器"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpShc": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc</l3>",
+        "ComShc",
+        "故障电流限值: 短路命令"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpVt": [
+        "None",
+        " ",
+        "电压互感器"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "ctprim": [
+        "1.0",
+        "A",
+        "CT一次侧"
+      ],
+      "ctratio": [
+        "600A/1A",
+        " ",
+        "电流互感器变比"
+      ],
+      "ctsec": [
+        "1.0",
+        "A",
+        "CT二次侧"
+      ],
+      "cvtprim": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器一次侧"
+      ],
+      "cvtsec": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器二次侧"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dev_no": [
+        "1",
+        " ",
+        "设备编号"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "efaultmaxi": [
+        "10.0",
+        "kA",
+        "故障电流限值: 最大接地故障电流"
+      ],
+      "efaultmini": [
+        "0.001",
+        "kA",
+        "故障电流限值: 最小接地故障电流"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "isSubRelay": [
+        "0",
+        " ",
+        "次级继电器"
+      ],
+      "loc_name": [
+        "50_LOAD_I_GENERAL",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468610",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pReference": [
+        "None",
+        "ElmTerm,StaCubic",
+        "位置: 参考"
+      ],
+      "pdiselm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntP",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "pelm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntP",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "phfaultmaxi": [
+        "50.0",
+        "kA",
+        "故障电流限值: 最大相位故障电流"
+      ],
+      "phfaultmini": [
+        "0.1",
+        "kA",
+        "故障电流限值: 最小相位故障电流"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "sw_settingsGroups": [
+        "[]",
+        " ",
+        "StationWare的主动设置组"
+      ],
+      "td_bR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_bRC": [
+        "100000.0",
+        "Ohm",
+        "电阻测量值"
+      ],
+      "td_bX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_bXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_bZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_bZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_blim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_bobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_bphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_bphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_bpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_btpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_btrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "td_cnt": [
+        "0",
+        " ",
+        "跳闸步骤数"
+      ],
+      "td_dir": [
+        "-1",
+        " ",
+        "短路电流方向"
+      ],
+      "td_fR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_fRC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_fXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_fZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_flim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_fobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_fphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_fphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_fpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_ftpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_ftrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay</l3>",
+        "TypRelay",
+        "继电器类型"
+      ],
+      "vtprim": [
+        "1.0",
+        "V",
+        "电压互感器一次侧"
+      ],
+      "vtsec": [
+        "1.0",
+        "V",
+        "电压互感器二次侧"
+      ],
+      "zratio": [
+        "0.0016666667070239782",
+        " ",
+        "阻抗比"
+      ]
+    },
+    "stage": {
+      "Ipset": [
+        "1.2833333015441895",
+        "p.u.",
+        "起始电流"
+      ],
+      "Ipsetr": [
+        "1.2833333015441895",
+        "sec.A",
+        "起始电流"
+      ],
+      "Trelblock": [
+        "9999999.0",
+        "s",
+        "解除闭锁时间"
+      ],
+      "Tset": [
+        "0.20000000298023224",
+        "s",
+        "时间设置"
+      ],
+      "cDisplayName": [
+        "I>>>",
+        " ",
+        "显示名字"
+      ],
+      "cTset": [
+        "10.0",
+        "cycles",
+        "时间设置"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "c_sfansi": [
+        "50",
+        " ",
+        "ANSI 符号:"
+      ],
+      "c_sfiec": [
+        "I>>",
+        " ",
+        "IEC符号:"
+      ],
+      "c_type": [
+        "相电流 (3ph)",
+        " ",
+        "测量类型:"
+      ],
+      "calcuse": [
+        "0",
+        " ",
+        "计算时间使用"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpIpset": [
+        "770.0",
+        "pri.A",
+        "起始电流"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cptotime": [
+        "0.21000000834465027",
+        "s",
+        "总的时间"
+      ],
+      "ctratio": [
+        "600A/1A",
+        " ",
+        "电流互感器变比:CT 比"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983578",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iacceptblock": [
+        "1",
+        " ",
+        "考虑闭锁"
+      ],
+      "idir": [
+        "0",
+        " ",
+        "跳闸方向"
+      ],
+      "loc_name": [
+        "I>>>",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468614",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay\\I>>>.TypIoc</l3>",
+        "TypIoc*",
+        "类型"
+      ]
+    },
+    "output": {
+      "Tbrkopen": [
+        "0.05999999865889549",
+        "s",
+        "断路器打开时间"
+      ],
+      "Tfct": [
+        "9999.999",
+        "s",
+        "故障清除时间"
+      ],
+      "aDipset": [
+        "1",
+        " ",
+        "DIP设置"
+      ],
+      "cDisplayName": [
+        "Output Logic",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iout": [
+        "[0.0]",
+        " ",
+        "退出运行"
+      ],
+      "loc_name": [
+        "Output Logic",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468616",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pBreaker": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup</l3>",
+        " ",
+        "断路器"
+      ],
+      "pBrkBr": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup</l3>",
+        " ",
+        "支路"
+      ],
+      "pBrkBus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm</l3>",
+        " ",
+        "母线"
+      ],
+      "pBrkCub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "pSwitch": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup</l1>>]",
+        "StaCubic*,StaSwitch*,ElmCoup*",
+        "打开"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sLogic": [
+        "['yout = IM.or.IMM.or.IMMM.or.IMMMM', 'toc_start = sIM.or.sIMM', 'ioc_start = sIMMM.or.sIMMMM']",
+        " ",
+        "逻辑"
+      ],
+      "sTripsig": [
+        "[]",
+        " ",
+        "跳闸信号"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_oc.TypRelay\\Output Logic.TypLogdip</l3>",
+        "TypLogdip*",
+        "类型"
+      ]
+    },
+    "ct": {
+      "Rs": [
+        "0.1",
+        "Ohm",
+        "详细模型: 二次绕组电阻"
+      ],
+      "Sburd": [
+        "1.0",
+        "VA",
+        "详细模型 实际负载: 视在功率"
+      ],
+      "Vs": [
+        "100.0",
+        "V",
+        "详细模型 励磁参数: 饱和电压"
+      ],
+      "Zburd": [
+        "1.0",
+        "Ohm",
+        "详细模型 实际负载: 阻抗"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "bmsat": [
+        "10.0",
+        "p.u.",
+        "详细模型 励磁参数: 饱和导纳"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_10_I\\LOAD_I_GENERAL_single\\T4_CT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_LOAD_I_GENERAL.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "ccratio": [
+        "600A/1A",
+        " ",
+        "Additional Cores: 完成率"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "ciorient": [
+        "0",
+        " ",
+        "配置: 定向:--> 支路:--> 母线"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "cosburd": [
+        "1.0",
+        " ",
+        "详细模型 实际负载: 功率因数"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cratio": [
+        "600A/1A",
+        " ",
+        "Additional Cores: 比"
+      ],
+      "cratio_ct": [
+        "600A/1A",
+        " ",
+        "Additional Cores: 完全比,CT"
+      ],
+      "curmg": [
+        "0.01",
+        "p.u.",
+        "详细模型 励磁参数: (越限电流)/(额定电流)"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iconsat": [
+        "0",
+        " ",
+        "详细模型"
+      ],
+      "iorient": [
+        "0",
+        " ",
+        "定向:--> 支路:--> 母线"
+      ],
+      "iphase": [
+        "3",
+        " ",
+        "配置: 相:1:2:3"
+      ],
+      "it2p1": [
+        "0",
+        " ",
+        "配置: 1相"
+      ],
+      "it2p2": [
+        "1",
+        " ",
+        "配置: 第二相:a:b:c"
+      ],
+      "itrmt": [
+        "0",
+        " ",
+        "详细模型: 饱和模型"
+      ],
+      "ksat": [
+        "8.0",
+        " ",
+        "详细模型 励磁参数: 指数"
+      ],
+      "loc_name": [
+        "T4_CT",
+        " ",
+        "名称"
+      ],
+      "nameplate": [
+        "600A/1A",
+        " ",
+        "铭牌"
+      ],
+      "oid_": [
+        "1468608",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pbranch": [
+        "None",
+        "ElmCoup,ElmTr3,ElmTr4,StaCubic,StaCt,StaSwitch",
+        "位置: 参考"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "ptapset": [
+        "600.0",
+        "A",
+        "抽头选择: 一次"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "rphase": [
+        "0",
+        " ",
+        "配置: Phase rotation:a-b-c:b-c-a:c-a-b:b-a-c:c-b-a:a-c-b"
+      ],
+      "seccts": [
+        "[]",
+        " ",
+        "附加核"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "stapcon": [
+        "Y",
+        " ",
+        "配置: 联接方式:Y:D"
+      ],
+      "stapset": [
+        "1.0",
+        "A",
+        "抽头选择: 二次"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CT_600A_1A.TypCt</l3>",
+        "TypCt,TypCtcore",
+        "类型"
+      ],
+      "vec_core": [
+        "[]",
+        " ",
+        "Additional Cores"
+      ]
+    },
+    "mapping": [
+      [
+        "Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\Measurement.RelMeasure"
+      ],
+      [
+        "I>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\I>.RelToc"
+      ],
+      [
+        "I>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\I>>.RelToc"
+      ],
+      [
+        "I>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\I>>>.RelIoc"
+      ],
+      [
+        "I>>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\I>>>>.RelIoc"
+      ],
+      [
+        "Output Logic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_10_I.ElmTerm\\LOAD_I_GENERAL_single.StaCubic\\50_LOAD_I_GENERAL.ElmRelay\\Output Logic.RelLogdip"
+      ]
+    ]
+  },
+  "87_new": {
+    "relay": {
+      "actset": [
+        "0",
+        " ",
+        "激活的设置组别"
+      ],
+      "application": [
+        "0",
+        " ",
+        "应用:主保护:后备保护"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "cDisplayName": [
+        "BUS_NEW_35_I\\LINE_STATION_I_end2\\87L_new",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cat_curr": [
+        "0",
+        " ",
+        "过流"
+      ],
+      "cat_diff": [
+        "1",
+        " ",
+        "差额"
+      ],
+      "cat_dir": [
+        "1",
+        " ",
+        "定向"
+      ],
+      "cat_dist": [
+        "0",
+        " ",
+        "距离"
+      ],
+      "cat_freq": [
+        "0",
+        " ",
+        "频率"
+      ],
+      "cat_volt": [
+        "0",
+        " ",
+        "电压"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "cbranchid": [
+        "0",
+        " ",
+        "连接支路的间隔索引"
+      ],
+      "ccat_curr": [
+        "0",
+        " ",
+        "考虑进行保护协调: 过流"
+      ],
+      "ccat_diff": [
+        "1",
+        " ",
+        "考虑进行保护协调: 差值"
+      ],
+      "ccat_dir": [
+        "1",
+        " ",
+        "考虑进行保护协调: 定向"
+      ],
+      "ccat_dist": [
+        "0",
+        " ",
+        "考虑进行保护协调: 距离"
+      ],
+      "ccat_freq": [
+        "0",
+        " ",
+        "考虑进行保护协调: 频率"
+      ],
+      "ccat_volt": [
+        "0",
+        " ",
+        "考虑进行保护协调: 电压"
+      ],
+      "ccategory": [
+        "差额",
+        " ",
+        "主函数:"
+      ],
+      "cctprim": [
+        "800.0",
+        "A",
+        "电流/电压互感器设置: CT一次侧"
+      ],
+      "cctsec": [
+        "1.0",
+        "A",
+        "电流/电压互感器设置: CT二次侧"
+      ],
+      "ccub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "contents": [
+        "[]",
+        " ",
+        "内容"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpCt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt</l3>",
+        " ",
+        "电流互感器"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpShc": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc</l3>",
+        "ComShc",
+        "故障电流限值: 短路命令"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpVt": [
+        "None",
+        " ",
+        "电压互感器"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "ctprim": [
+        "1.0",
+        "A",
+        "CT一次侧"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比"
+      ],
+      "ctsec": [
+        "1.0",
+        "A",
+        "CT二次侧"
+      ],
+      "cvtprim": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器一次侧"
+      ],
+      "cvtsec": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器二次侧"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dev_no": [
+        "1",
+        " ",
+        "设备编号"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "efaultmaxi": [
+        "10.0",
+        "kA",
+        "故障电流限值: 最大接地故障电流"
+      ],
+      "efaultmini": [
+        "0.001",
+        "kA",
+        "故障电流限值: 最小接地故障电流"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "isSubRelay": [
+        "0",
+        " ",
+        "次级继电器"
+      ],
+      "loc_name": [
+        "87L_new",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468621",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pReference": [
+        "None",
+        "ElmTerm,StaCubic",
+        "位置: 参考"
+      ],
+      "pdiselm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjf",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "pelm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjf",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "phfaultmaxi": [
+        "50.0",
+        "kA",
+        "故障电流限值: 最大相位故障电流"
+      ],
+      "phfaultmini": [
+        "0.1",
+        "kA",
+        "故障电流限值: 最小相位故障电流"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "sw_settingsGroups": [
+        "[]",
+        " ",
+        "StationWare的主动设置组"
+      ],
+      "td_bR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_bRC": [
+        "100000.0",
+        "Ohm",
+        "电阻测量值"
+      ],
+      "td_bX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_bXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_bZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_bZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_blim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_bobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_bphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_bphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_bpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_btpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_btrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "td_cnt": [
+        "0",
+        " ",
+        "跳闸步骤数"
+      ],
+      "td_dir": [
+        "1",
+        " ",
+        "短路电流方向"
+      ],
+      "td_fR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_fRC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_fXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_fZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_flim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_fobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_fphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_fphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_fpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_ftpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_ftrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay</l3>",
+        "TypRelay",
+        "继电器类型"
+      ],
+      "vtprim": [
+        "1.0",
+        "V",
+        "电压互感器一次侧"
+      ],
+      "vtsec": [
+        "1.0",
+        "V",
+        "电压互感器二次侧"
+      ],
+      "zratio": [
+        "0.0012499999720603228",
+        " ",
+        "阻抗比"
+      ]
+    },
+    "stage": {
+      "DIFGI": [
+        "0.0",
+        "sec.A",
+        "DIFGI"
+      ],
+      "DIFI1": [
+        "0.0",
+        "sec.A",
+        "DIFI1"
+      ],
+      "DIFI2": [
+        "0.0",
+        "sec.A",
+        "DIFI2"
+      ],
+      "H2threshold": [
+        "15.0",
+        "%",
+        "2nd 谐波闭锁: 阈值"
+      ],
+      "H4threshold": [
+        "10.0",
+        "%",
+        "4次谐波闭锁: 阈值"
+      ],
+      "H5threshold": [
+        "35.0",
+        "%",
+        "5次谐波闭锁: 阈值"
+      ],
+      "IM": [
+        "0.5",
+        "p.u.",
+        "电流阈值"
+      ],
+      "IMr": [
+        "0.5",
+        "sec.A",
+        "电流阈值"
+      ],
+      "Idiff": [
+        "0.1875",
+        "p.u.",
+        "释放阈值"
+      ],
+      "Idiffr": [
+        "0.1875",
+        "sec.A",
+        "释放阈值"
+      ],
+      "Idiffr2": [
+        "inf",
+        "tap",
+        "释放阈值"
+      ],
+      "Idiffunrest": [
+        "50.0",
+        "p.u.",
+        "无约束差分阈值"
+      ],
+      "Idiffunrestr": [
+        "50.0",
+        "sec.A",
+        "无约束差分阈值"
+      ],
+      "Idiffunrestr2": [
+        "inf",
+        "tap",
+        "无约束差分阈值"
+      ],
+      "Idiffunrestr3": [
+        "266.6666564941406",
+        "Idiff",
+        "无约束差分阈值"
+      ],
+      "Ipset1": [
+        "0.0",
+        "p.u.",
+        "第一斜率约束阈值"
+      ],
+      "Ipset1r": [
+        "0.0",
+        "sec.A",
+        "第一斜率约束阈值"
+      ],
+      "Ipset1r2": [
+        "nan",
+        "tap",
+        "第一斜率约束阈值"
+      ],
+      "Ipset1r3": [
+        "0.0",
+        "Idiff",
+        "第一斜率约束阈值"
+      ],
+      "Ipset2": [
+        "0.10000000149011612",
+        "p.u.",
+        "第二斜率约束阈值"
+      ],
+      "Ipset2r": [
+        "0.10000000149011612",
+        "sec.A",
+        "第二斜率约束阈值"
+      ],
+      "Ipset2r2": [
+        "inf",
+        "tap",
+        "第二斜率约束阈值"
+      ],
+      "Ipset2r3": [
+        "0.5333333611488342",
+        "Idiff",
+        "第二斜率约束阈值"
+      ],
+      "Irestrpercent1": [
+        "20.0",
+        "%",
+        "第一斜率约束"
+      ],
+      "Irestrpercent2": [
+        "40.0",
+        "%",
+        "第二斜率约束"
+      ],
+      "Itap": [
+        "0.0",
+        "p.u.",
+        "差动电流"
+      ],
+      "Itapr": [
+        "0.0",
+        "sec.A",
+        "差动电流"
+      ],
+      "RestrAngle": [
+        "180.0",
+        "deg",
+        "区域角度约束"
+      ],
+      "RestrRadius": [
+        "6.0",
+        "%",
+        "区域半径约束"
+      ],
+      "Tset": [
+        "0.029999999329447746",
+        "s",
+        "时间设置"
+      ],
+      "cDisplayName": [
+        "Differential",
+        " ",
+        "显示名字"
+      ],
+      "cTset": [
+        "1.5",
+        "cycles",
+        "时间设置"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "c_sfansi": [
+        "87",
+        " ",
+        "ANSI 符号:"
+      ],
+      "c_sfiec": [
+        "Id",
+        " ",
+        "IEC符号:"
+      ],
+      "c_type": [
+        "三相",
+        " ",
+        "测量类型:"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cptotime": [
+        "0.054999999701976776",
+        "s",
+        "总的时间"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比:CT 比"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "h2interblock": [
+        "0",
+        " ",
+        "2nd 谐波闭锁: 相位联锁"
+      ],
+      "h4interblock": [
+        "0",
+        " ",
+        "4次谐波闭锁: 相位联锁"
+      ],
+      "h5interblock": [
+        "0",
+        " ",
+        "5次谐波闭锁: 相位联锁"
+      ],
+      "harmblockdisable": [
+        "0",
+        " ",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthr": [
+        "35.0",
+        "p.u.",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthrr": [
+        "35.0",
+        "sec.A",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthrr2": [
+        "inf",
+        "tap",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthrr3": [
+        "186.6666717529297",
+        "Idiff",
+        "禁用谐波闭锁"
+      ],
+      "i2intblockconfig": [
+        "0",
+        " ",
+        "联锁模式:单相:平均"
+      ],
+      "i2intblocktrigger": [
+        "0",
+        " ",
+        "联锁条件:单相:3选2"
+      ],
+      "i4intblockconfig": [
+        "0",
+        " ",
+        "联锁模式:单相:平均"
+      ],
+      "i4intblocktrigger": [
+        "0",
+        " ",
+        "联锁条件:单相:3选2"
+      ],
+      "i5intblockconfig": [
+        "0",
+        " ",
+        "联锁模式:单相:平均"
+      ],
+      "i5intblocktrigger": [
+        "0",
+        " ",
+        "联锁条件:单相:3选2"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "loc_name": [
+        "Differential",
+        " ",
+        "名称"
+      ],
+      "maxpower": [
+        "20.0",
+        "MVA",
+        "最大额定功率"
+      ],
+      "oid_": [
+        "1468757",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "tap1": [
+        "20.0",
+        "A",
+        "分接头1"
+      ],
+      "tap2": [
+        "20.0",
+        "A",
+        "分接头2"
+      ],
+      "tap3": [
+        "20.0",
+        "A",
+        "分接头3"
+      ],
+      "tap4": [
+        "20.0",
+        "A",
+        "分接头4"
+      ],
+      "tap5": [
+        "20.0",
+        "A",
+        "分接头5"
+      ],
+      "tap6": [
+        "20.0",
+        "A",
+        "分接头6"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay\\Differential.TypBiasidiff</l3>",
+        "TypBiasidiff*",
+        "类型"
+      ]
+    },
+    "output": {
+      "Tbrkopen": [
+        "0.05999999865889549",
+        "s",
+        "断路器打开时间"
+      ],
+      "Tfct": [
+        "0.1149999974295497",
+        "s",
+        "故障清除时间"
+      ],
+      "aDipset": [
+        "1",
+        " ",
+        "DIP设置"
+      ],
+      "cDisplayName": [
+        "Output Logic",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iout": [
+        "[0.0]",
+        " ",
+        "退出运行"
+      ],
+      "loc_name": [
+        "Output Logic",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468758",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pBreaker": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "断路器"
+      ],
+      "pBrkBr": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "支路"
+      ],
+      "pBrkBus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm</l3>",
+        " ",
+        "母线"
+      ],
+      "pBrkCub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "pSwitch": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l1>>]",
+        "StaCubic*,StaSwitch*,ElmCoup*",
+        "打开"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sLogic": [
+        "[]",
+        " ",
+        "逻辑"
+      ],
+      "sTripsig": [
+        "[]",
+        " ",
+        "跳闸信号"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay\\Output Logic.TypLogdip</l3>",
+        "TypLogdip*",
+        "类型"
+      ]
+    },
+    "ct": {
+      "Rs": [
+        "0.1",
+        "Ohm",
+        "详细模型: 二次绕组电阻"
+      ],
+      "Sburd": [
+        "1.0",
+        "VA",
+        "详细模型 实际负载: 视在功率"
+      ],
+      "Vs": [
+        "100.0",
+        "V",
+        "详细模型 励磁参数: 饱和电压"
+      ],
+      "Zburd": [
+        "1.0",
+        "Ohm",
+        "详细模型 实际负载: 阻抗"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "bmsat": [
+        "10.0",
+        "p.u.",
+        "详细模型 励磁参数: 饱和导纳"
+      ],
+      "cDisplayName": [
+        "BUS_NEW_35_I\\LINE_STATION_I_end2\\T4_CT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "ccratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完成率"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "ciorient": [
+        "0",
+        " ",
+        "配置: 定向:--> 支路:--> 母线"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "cosburd": [
+        "1.0",
+        " ",
+        "详细模型 实际负载: 功率因数"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 比"
+      ],
+      "cratio_ct": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完全比,CT"
+      ],
+      "curmg": [
+        "0.01",
+        "p.u.",
+        "详细模型 励磁参数: (越限电流)/(额定电流)"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iconsat": [
+        "0",
+        " ",
+        "详细模型"
+      ],
+      "iorient": [
+        "0",
+        " ",
+        "定向:--> 支路:--> 母线"
+      ],
+      "iphase": [
+        "3",
+        " ",
+        "配置: 相:1:2:3"
+      ],
+      "it2p1": [
+        "0",
+        " ",
+        "配置: 1相"
+      ],
+      "it2p2": [
+        "1",
+        " ",
+        "配置: 第二相:a:b:c"
+      ],
+      "itrmt": [
+        "0",
+        " ",
+        "详细模型: 饱和模型"
+      ],
+      "ksat": [
+        "8.0",
+        " ",
+        "详细模型 励磁参数: 指数"
+      ],
+      "loc_name": [
+        "T4_CT",
+        " ",
+        "名称"
+      ],
+      "nameplate": [
+        "800A/1A",
+        " ",
+        "铭牌"
+      ],
+      "oid_": [
+        "1468618",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pbranch": [
+        "None",
+        "ElmCoup,ElmTr3,ElmTr4,StaCubic,StaCt,StaSwitch",
+        "位置: 参考"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "ptapset": [
+        "800.0",
+        "A",
+        "抽头选择: 一次"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "rphase": [
+        "0",
+        " ",
+        "配置: Phase rotation:a-b-c:b-c-a:c-a-b:b-a-c:c-b-a:a-c-b"
+      ],
+      "seccts": [
+        "[]",
+        " ",
+        "附加核"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "stapcon": [
+        "Y",
+        " ",
+        "配置: 联接方式:Y:D"
+      ],
+      "stapset": [
+        "1.0",
+        "A",
+        "抽头选择: 二次"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CT_800A_1A.TypCt</l3>",
+        "TypCt,TypCtcore",
+        "类型"
+      ],
+      "vec_core": [
+        "[]",
+        " ",
+        "Additional Cores"
+      ]
+    },
+    "mapping": [
+      [
+        "Phase Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Phase Remote Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Measurement.RelMeasure"
+      ],
+      [
+        "Remote Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Remote Measurement.RelMeasure"
+      ],
+      [
+        "Differential",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Differential.RelBiasidiff"
+      ],
+      [
+        "Output Logic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Output Logic.RelLogdip"
+      ],
+      [
+        "Differential RMS",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Differential RMS.RelMeasure"
+      ],
+      [
+        "Differential RMS 2nd harm",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\87L_new.ElmRelay\\Differential RMS 2nd harm.RelMeasure"
+      ]
+    ]
+  },
+  "67_new": {
+    "relay": {
+      "actset": [
+        "0",
+        " ",
+        "激活的设置组别"
+      ],
+      "application": [
+        "0",
+        " ",
+        "应用:主保护:后备保护"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "cDisplayName": [
+        "BUS_NEW_35_I\\LINE_STATION_I_end2\\67_new",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cat_curr": [
+        "1",
+        " ",
+        "过流"
+      ],
+      "cat_diff": [
+        "0",
+        " ",
+        "差额"
+      ],
+      "cat_dir": [
+        "0",
+        " ",
+        "定向"
+      ],
+      "cat_dist": [
+        "0",
+        " ",
+        "距离"
+      ],
+      "cat_freq": [
+        "0",
+        " ",
+        "频率"
+      ],
+      "cat_volt": [
+        "0",
+        " ",
+        "电压"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "cbranchid": [
+        "0",
+        " ",
+        "连接支路的间隔索引"
+      ],
+      "ccat_curr": [
+        "1",
+        " ",
+        "考虑进行保护协调: 过流"
+      ],
+      "ccat_diff": [
+        "0",
+        " ",
+        "考虑进行保护协调: 差值"
+      ],
+      "ccat_dir": [
+        "0",
+        " ",
+        "考虑进行保护协调: 定向"
+      ],
+      "ccat_dist": [
+        "0",
+        " ",
+        "考虑进行保护协调: 距离"
+      ],
+      "ccat_freq": [
+        "0",
+        " ",
+        "考虑进行保护协调: 频率"
+      ],
+      "ccat_volt": [
+        "0",
+        " ",
+        "考虑进行保护协调: 电压"
+      ],
+      "ccategory": [
+        "过流",
+        " ",
+        "主函数:"
+      ],
+      "cctprim": [
+        "800.0",
+        "A",
+        "电流/电压互感器设置: CT一次侧"
+      ],
+      "cctsec": [
+        "1.0",
+        "A",
+        "电流/电压互感器设置: CT二次侧"
+      ],
+      "ccub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "contents": [
+        "[]",
+        " ",
+        "内容"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpCt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt</l3>",
+        " ",
+        "电流互感器"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpShc": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc</l3>",
+        "ComShc",
+        "故障电流限值: 短路命令"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpVt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_VT.StaVt</l3>",
+        " ",
+        "电压互感器"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "ctprim": [
+        "1.0",
+        "A",
+        "CT一次侧"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比"
+      ],
+      "ctsec": [
+        "1.0",
+        "A",
+        "CT二次侧"
+      ],
+      "cvtprim": [
+        "35000.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器一次侧"
+      ],
+      "cvtsec": [
+        "100.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器二次侧"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dev_no": [
+        "2",
+        " ",
+        "设备编号"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "efaultmaxi": [
+        "10.0",
+        "kA",
+        "故障电流限值: 最大接地故障电流"
+      ],
+      "efaultmini": [
+        "0.001",
+        "kA",
+        "故障电流限值: 最小接地故障电流"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "isSubRelay": [
+        "0",
+        " ",
+        "次级继电器"
+      ],
+      "loc_name": [
+        "67_new",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1468763",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pReference": [
+        "None",
+        "ElmTerm,StaCubic",
+        "位置: 参考"
+      ],
+      "pdiselm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjf",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "pelm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjf",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "phfaultmaxi": [
+        "50.0",
+        "kA",
+        "故障电流限值: 最大相位故障电流"
+      ],
+      "phfaultmini": [
+        "0.1",
+        "kA",
+        "故障电流限值: 最小相位故障电流"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "sw_settingsGroups": [
+        "[]",
+        " ",
+        "StationWare的主动设置组"
+      ],
+      "td_bR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_bRC": [
+        "100000.0",
+        "Ohm",
+        "电阻测量值"
+      ],
+      "td_bX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_bXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_bZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_bZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_blim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_bobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_bphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_bphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_bpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_btpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_btrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "td_cnt": [
+        "0",
+        " ",
+        "跳闸步骤数"
+      ],
+      "td_dir": [
+        "1",
+        " ",
+        "短路电流方向"
+      ],
+      "td_fR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_fRC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_fXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_fZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_flim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_fobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_fphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_fphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_fpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_ftpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_ftrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay</l3>",
+        "TypRelay",
+        "继电器类型"
+      ],
+      "vtprim": [
+        "1.0",
+        "V",
+        "电压互感器一次侧"
+      ],
+      "vtratio": [
+        "35000V/100V",
+        " ",
+        "电压互感器变比"
+      ],
+      "vtsec": [
+        "1.0",
+        "V",
+        "电压互感器二次侧"
+      ],
+      "zratio": [
+        "0.4375",
+        " ",
+        "阻抗比"
+      ]
+    },
+    "stage": {
+      "Ipset": [
+        "0.7124999761581421",
+        "p.u.",
+        "起始电流"
+      ],
+      "Ipsetr": [
+        "0.7124999761581421",
+        "sec.A",
+        "起始电流"
+      ],
+      "Trelblock": [
+        "9999999.0",
+        "s",
+        "解除闭锁时间"
+      ],
+      "Tset": [
+        "0.6000000238418579",
+        "s",
+        "时间设置"
+      ],
+      "cDisplayName": [
+        "I>>>",
+        " ",
+        "显示名字"
+      ],
+      "cTset": [
+        "30.000001907348633",
+        "cycles",
+        "时间设置"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "c_sfansi": [
+        "50",
+        " ",
+        "ANSI 符号:"
+      ],
+      "c_sfiec": [
+        "I>>",
+        " ",
+        "IEC符号:"
+      ],
+      "c_type": [
+        "相电流 (3ph)",
+        " ",
+        "测量类型:"
+      ],
+      "calcuse": [
+        "0",
+        " ",
+        "计算时间使用"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpIpset": [
+        "570.0",
+        "pri.A",
+        "起始电流"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cptotime": [
+        "0.6100000143051147",
+        "s",
+        "总的时间"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比:CT 比"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983578",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iacceptblock": [
+        "1",
+        " ",
+        "考虑闭锁"
+      ],
+      "idir": [
+        "1",
+        " ",
+        "跳闸方向"
+      ],
+      "loc_name": [
+        "I>>>",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469056",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay\\I>>>.TypIoc</l3>",
+        "TypIoc*",
+        "类型"
+      ]
+    },
+    "output": {
+      "Tbrkopen": [
+        "0.05999999865889549",
+        "s",
+        "断路器打开时间"
+      ],
+      "Tfct": [
+        "0.1149999974295497",
+        "s",
+        "故障清除时间"
+      ],
+      "aDipset": [
+        "1",
+        " ",
+        "DIP设置"
+      ],
+      "cDisplayName": [
+        "Output Logic",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iout": [
+        "[0.0]",
+        " ",
+        "退出运行"
+      ],
+      "loc_name": [
+        "Output Logic",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469058",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pBreaker": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "断路器"
+      ],
+      "pBrkBr": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "支路"
+      ],
+      "pBrkBus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm</l3>",
+        " ",
+        "母线"
+      ],
+      "pBrkCub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "pSwitch": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l1>>]",
+        "StaCubic*,StaSwitch*,ElmCoup*",
+        "打开"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sLogic": [
+        "['yout = IM.or.IMM.or.IMMM.or.IMMMM', 'toc_start = sIM.or.sIMM', 'ioc_start = sIMMM.or.sIMMMM']",
+        " ",
+        "逻辑"
+      ],
+      "sTripsig": [
+        "[]",
+        " ",
+        "跳闸信号"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay\\Output Logic.TypLogdip</l3>",
+        "TypLogdip*",
+        "类型"
+      ]
+    },
+    "ct": {
+      "Rs": [
+        "0.1",
+        "Ohm",
+        "详细模型: 二次绕组电阻"
+      ],
+      "Sburd": [
+        "1.0",
+        "VA",
+        "详细模型 实际负载: 视在功率"
+      ],
+      "Vs": [
+        "100.0",
+        "V",
+        "详细模型 励磁参数: 饱和电压"
+      ],
+      "Zburd": [
+        "1.0",
+        "Ohm",
+        "详细模型 实际负载: 阻抗"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "bmsat": [
+        "10.0",
+        "p.u.",
+        "详细模型 励磁参数: 饱和导纳"
+      ],
+      "cDisplayName": [
+        "BUS_NEW_35_I\\LINE_STATION_I_end2\\T4_CT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_NEW.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "ccratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完成率"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "ciorient": [
+        "0",
+        " ",
+        "配置: 定向:--> 支路:--> 母线"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "cosburd": [
+        "1.0",
+        " ",
+        "详细模型 实际负载: 功率因数"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 比"
+      ],
+      "cratio_ct": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完全比,CT"
+      ],
+      "curmg": [
+        "0.01",
+        "p.u.",
+        "详细模型 励磁参数: (越限电流)/(额定电流)"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iconsat": [
+        "0",
+        " ",
+        "详细模型"
+      ],
+      "iorient": [
+        "0",
+        " ",
+        "定向:--> 支路:--> 母线"
+      ],
+      "iphase": [
+        "3",
+        " ",
+        "配置: 相:1:2:3"
+      ],
+      "it2p1": [
+        "0",
+        " ",
+        "配置: 1相"
+      ],
+      "it2p2": [
+        "1",
+        " ",
+        "配置: 第二相:a:b:c"
+      ],
+      "itrmt": [
+        "0",
+        " ",
+        "详细模型: 饱和模型"
+      ],
+      "ksat": [
+        "8.0",
+        " ",
+        "详细模型 励磁参数: 指数"
+      ],
+      "loc_name": [
+        "T4_CT",
+        " ",
+        "名称"
+      ],
+      "nameplate": [
+        "800A/1A",
+        " ",
+        "铭牌"
+      ],
+      "oid_": [
+        "1468618",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pbranch": [
+        "None",
+        "ElmCoup,ElmTr3,ElmTr4,StaCubic,StaCt,StaSwitch",
+        "位置: 参考"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "ptapset": [
+        "800.0",
+        "A",
+        "抽头选择: 一次"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "rphase": [
+        "0",
+        " ",
+        "配置: Phase rotation:a-b-c:b-c-a:c-a-b:b-a-c:c-b-a:a-c-b"
+      ],
+      "seccts": [
+        "[]",
+        " ",
+        "附加核"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "stapcon": [
+        "Y",
+        " ",
+        "配置: 联接方式:Y:D"
+      ],
+      "stapset": [
+        "1.0",
+        "A",
+        "抽头选择: 二次"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CT_800A_1A.TypCt</l3>",
+        "TypCt,TypCtcore",
+        "类型"
+      ],
+      "vec_core": [
+        "[]",
+        " ",
+        "Additional Cores"
+      ]
+    },
+    "mapping": [
+      [
+        "Phase Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Phase Vt",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_VT.StaVt"
+      ],
+      [
+        "Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\Measurement.RelMeasure"
+      ],
+      [
+        "VI angle directional",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\VI angle directional.RelDir"
+      ],
+      [
+        "Pcosphi Qsinphi directional",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\Pcosphi Qsinphi directional.RelDir"
+      ],
+      [
+        "I>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\I>.RelToc"
+      ],
+      [
+        "I>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\I>>.RelToc"
+      ],
+      [
+        "I>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\I>>>.RelIoc"
+      ],
+      [
+        "I>>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\I>>>>.RelIoc"
+      ],
+      [
+        "Output Logic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\Output Logic.RelLogdip"
+      ],
+      [
+        "Dirlogic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\67_new.ElmRelay\\Dirlogic.RelLogdip"
+      ]
+    ]
+  },
+  "87_load": {
+    "relay": {
+      "actset": [
+        "0",
+        " ",
+        "激活的设置组别"
+      ],
+      "application": [
+        "0",
+        " ",
+        "应用:主保护:后备保护"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_35_I\\LINE_STATION_I_end1\\87L_load",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cat_curr": [
+        "0",
+        " ",
+        "过流"
+      ],
+      "cat_diff": [
+        "1",
+        " ",
+        "差额"
+      ],
+      "cat_dir": [
+        "1",
+        " ",
+        "定向"
+      ],
+      "cat_dist": [
+        "0",
+        " ",
+        "距离"
+      ],
+      "cat_freq": [
+        "0",
+        " ",
+        "频率"
+      ],
+      "cat_volt": [
+        "0",
+        " ",
+        "电压"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "cbranchid": [
+        "0",
+        " ",
+        "连接支路的间隔索引"
+      ],
+      "ccat_curr": [
+        "0",
+        " ",
+        "考虑进行保护协调: 过流"
+      ],
+      "ccat_diff": [
+        "1",
+        " ",
+        "考虑进行保护协调: 差值"
+      ],
+      "ccat_dir": [
+        "1",
+        " ",
+        "考虑进行保护协调: 定向"
+      ],
+      "ccat_dist": [
+        "0",
+        " ",
+        "考虑进行保护协调: 距离"
+      ],
+      "ccat_freq": [
+        "0",
+        " ",
+        "考虑进行保护协调: 频率"
+      ],
+      "ccat_volt": [
+        "0",
+        " ",
+        "考虑进行保护协调: 电压"
+      ],
+      "ccategory": [
+        "差额",
+        " ",
+        "主函数:"
+      ],
+      "cctprim": [
+        "800.0",
+        "A",
+        "电流/电压互感器设置: CT一次侧"
+      ],
+      "cctsec": [
+        "1.0",
+        "A",
+        "电流/电压互感器设置: CT二次侧"
+      ],
+      "ccub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "contents": [
+        "[]",
+        " ",
+        "内容"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpCt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt</l3>",
+        " ",
+        "电流互感器"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpShc": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc</l3>",
+        "ComShc",
+        "故障电流限值: 短路命令"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpVt": [
+        "None",
+        " ",
+        "电压互感器"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "ctprim": [
+        "1.0",
+        "A",
+        "CT一次侧"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比"
+      ],
+      "ctsec": [
+        "1.0",
+        "A",
+        "CT二次侧"
+      ],
+      "cvtprim": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器一次侧"
+      ],
+      "cvtsec": [
+        "1.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器二次侧"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dev_no": [
+        "1",
+        " ",
+        "设备编号"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "efaultmaxi": [
+        "10.0",
+        "kA",
+        "故障电流限值: 最大接地故障电流"
+      ],
+      "efaultmini": [
+        "0.001",
+        "kA",
+        "故障电流限值: 最小接地故障电流"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "isSubRelay": [
+        "0",
+        " ",
+        "次级继电器"
+      ],
+      "loc_name": [
+        "87L_load",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469060",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pReference": [
+        "None",
+        "ElmTerm,StaCubic",
+        "位置: 参考"
+      ],
+      "pdiselm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrj",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "pelm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrj",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "phfaultmaxi": [
+        "50.0",
+        "kA",
+        "故障电流限值: 最大相位故障电流"
+      ],
+      "phfaultmini": [
+        "0.1",
+        "kA",
+        "故障电流限值: 最小相位故障电流"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "sw_settingsGroups": [
+        "[]",
+        " ",
+        "StationWare的主动设置组"
+      ],
+      "td_bR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_bRC": [
+        "100000.0",
+        "Ohm",
+        "电阻测量值"
+      ],
+      "td_bX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_bXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_bZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_bZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_blim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_bobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_bphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_bphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_bpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_btpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_btrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "td_cnt": [
+        "0",
+        " ",
+        "跳闸步骤数"
+      ],
+      "td_dir": [
+        "1",
+        " ",
+        "短路电流方向"
+      ],
+      "td_fR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_fRC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_fXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_fZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_flim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_fobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_fphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_fphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_fpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_ftpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_ftrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay</l3>",
+        "TypRelay",
+        "继电器类型"
+      ],
+      "vtprim": [
+        "1.0",
+        "V",
+        "电压互感器一次侧"
+      ],
+      "vtsec": [
+        "1.0",
+        "V",
+        "电压互感器二次侧"
+      ],
+      "zratio": [
+        "0.0012499999720603228",
+        " ",
+        "阻抗比"
+      ]
+    },
+    "stage": {
+      "DIFGI": [
+        "0.0",
+        "sec.A",
+        "DIFGI"
+      ],
+      "DIFI1": [
+        "0.0",
+        "sec.A",
+        "DIFI1"
+      ],
+      "DIFI2": [
+        "0.0",
+        "sec.A",
+        "DIFI2"
+      ],
+      "H2threshold": [
+        "15.0",
+        "%",
+        "2nd 谐波闭锁: 阈值"
+      ],
+      "H4threshold": [
+        "10.0",
+        "%",
+        "4次谐波闭锁: 阈值"
+      ],
+      "H5threshold": [
+        "35.0",
+        "%",
+        "5次谐波闭锁: 阈值"
+      ],
+      "IM": [
+        "0.5",
+        "p.u.",
+        "电流阈值"
+      ],
+      "IMr": [
+        "0.5",
+        "sec.A",
+        "电流阈值"
+      ],
+      "Idiff": [
+        "0.1875",
+        "p.u.",
+        "释放阈值"
+      ],
+      "Idiffr": [
+        "0.1875",
+        "sec.A",
+        "释放阈值"
+      ],
+      "Idiffr2": [
+        "inf",
+        "tap",
+        "释放阈值"
+      ],
+      "Idiffunrest": [
+        "50.0",
+        "p.u.",
+        "无约束差分阈值"
+      ],
+      "Idiffunrestr": [
+        "50.0",
+        "sec.A",
+        "无约束差分阈值"
+      ],
+      "Idiffunrestr2": [
+        "inf",
+        "tap",
+        "无约束差分阈值"
+      ],
+      "Idiffunrestr3": [
+        "266.6666564941406",
+        "Idiff",
+        "无约束差分阈值"
+      ],
+      "Ipset1": [
+        "0.0",
+        "p.u.",
+        "第一斜率约束阈值"
+      ],
+      "Ipset1r": [
+        "0.0",
+        "sec.A",
+        "第一斜率约束阈值"
+      ],
+      "Ipset1r2": [
+        "nan",
+        "tap",
+        "第一斜率约束阈值"
+      ],
+      "Ipset1r3": [
+        "0.0",
+        "Idiff",
+        "第一斜率约束阈值"
+      ],
+      "Ipset2": [
+        "0.10000000149011612",
+        "p.u.",
+        "第二斜率约束阈值"
+      ],
+      "Ipset2r": [
+        "0.10000000149011612",
+        "sec.A",
+        "第二斜率约束阈值"
+      ],
+      "Ipset2r2": [
+        "inf",
+        "tap",
+        "第二斜率约束阈值"
+      ],
+      "Ipset2r3": [
+        "0.5333333611488342",
+        "Idiff",
+        "第二斜率约束阈值"
+      ],
+      "Irestrpercent1": [
+        "20.0",
+        "%",
+        "第一斜率约束"
+      ],
+      "Irestrpercent2": [
+        "40.0",
+        "%",
+        "第二斜率约束"
+      ],
+      "Itap": [
+        "0.0",
+        "p.u.",
+        "差动电流"
+      ],
+      "Itapr": [
+        "0.0",
+        "sec.A",
+        "差动电流"
+      ],
+      "RestrAngle": [
+        "180.0",
+        "deg",
+        "区域角度约束"
+      ],
+      "RestrRadius": [
+        "6.0",
+        "%",
+        "区域半径约束"
+      ],
+      "Tset": [
+        "0.029999999329447746",
+        "s",
+        "时间设置"
+      ],
+      "cDisplayName": [
+        "Differential",
+        " ",
+        "显示名字"
+      ],
+      "cTset": [
+        "1.5",
+        "cycles",
+        "时间设置"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "c_sfansi": [
+        "87",
+        " ",
+        "ANSI 符号:"
+      ],
+      "c_sfiec": [
+        "Id",
+        " ",
+        "IEC符号:"
+      ],
+      "c_type": [
+        "三相",
+        " ",
+        "测量类型:"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cptotime": [
+        "0.054999999701976776",
+        "s",
+        "总的时间"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比:CT 比"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "h2interblock": [
+        "0",
+        " ",
+        "2nd 谐波闭锁: 相位联锁"
+      ],
+      "h4interblock": [
+        "0",
+        " ",
+        "4次谐波闭锁: 相位联锁"
+      ],
+      "h5interblock": [
+        "0",
+        " ",
+        "5次谐波闭锁: 相位联锁"
+      ],
+      "harmblockdisable": [
+        "0",
+        " ",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthr": [
+        "35.0",
+        "p.u.",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthrr": [
+        "35.0",
+        "sec.A",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthrr2": [
+        "inf",
+        "tap",
+        "禁用谐波闭锁"
+      ],
+      "hblckdisthrr3": [
+        "186.6666717529297",
+        "Idiff",
+        "禁用谐波闭锁"
+      ],
+      "i2intblockconfig": [
+        "0",
+        " ",
+        "联锁模式:单相:平均"
+      ],
+      "i2intblocktrigger": [
+        "0",
+        " ",
+        "联锁条件:单相:3选2"
+      ],
+      "i4intblockconfig": [
+        "0",
+        " ",
+        "联锁模式:单相:平均"
+      ],
+      "i4intblocktrigger": [
+        "0",
+        " ",
+        "联锁条件:单相:3选2"
+      ],
+      "i5intblockconfig": [
+        "0",
+        " ",
+        "联锁模式:单相:平均"
+      ],
+      "i5intblocktrigger": [
+        "0",
+        " ",
+        "联锁条件:单相:3选2"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "loc_name": [
+        "Differential",
+        " ",
+        "名称"
+      ],
+      "maxpower": [
+        "20.0",
+        "MVA",
+        "最大额定功率"
+      ],
+      "oid_": [
+        "1469063",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "tap1": [
+        "20.0",
+        "A",
+        "分接头1"
+      ],
+      "tap2": [
+        "20.0",
+        "A",
+        "分接头2"
+      ],
+      "tap3": [
+        "20.0",
+        "A",
+        "分接头3"
+      ],
+      "tap4": [
+        "20.0",
+        "A",
+        "分接头4"
+      ],
+      "tap5": [
+        "20.0",
+        "A",
+        "分接头5"
+      ],
+      "tap6": [
+        "20.0",
+        "A",
+        "分接头6"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay\\Differential.TypBiasidiff</l3>",
+        "TypBiasidiff*",
+        "类型"
+      ]
+    },
+    "output": {
+      "Tbrkopen": [
+        "0.05999999865889549",
+        "s",
+        "断路器打开时间"
+      ],
+      "Tfct": [
+        "0.1149999974295497",
+        "s",
+        "故障清除时间"
+      ],
+      "aDipset": [
+        "1",
+        " ",
+        "DIP设置"
+      ],
+      "cDisplayName": [
+        "Output Logic",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iout": [
+        "[0.0]",
+        " ",
+        "退出运行"
+      ],
+      "loc_name": [
+        "Output Logic",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469064",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pBreaker": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "断路器"
+      ],
+      "pBrkBr": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "支路"
+      ],
+      "pBrkBus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+        " ",
+        "母线"
+      ],
+      "pBrkCub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "pSwitch": [
+        "[None]",
+        "StaCubic*,StaSwitch*,ElmCoup*",
+        "打开"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sLogic": [
+        "[]",
+        " ",
+        "逻辑"
+      ],
+      "sTripsig": [
+        "[]",
+        " ",
+        "跳闸信号"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_differential.TypRelay\\Output Logic.TypLogdip</l3>",
+        "TypLogdip*",
+        "类型"
+      ]
+    },
+    "ct": {
+      "Rs": [
+        "0.1",
+        "Ohm",
+        "详细模型: 二次绕组电阻"
+      ],
+      "Sburd": [
+        "1.0",
+        "VA",
+        "详细模型 实际负载: 视在功率"
+      ],
+      "Vs": [
+        "100.0",
+        "V",
+        "详细模型 励磁参数: 饱和电压"
+      ],
+      "Zburd": [
+        "1.0",
+        "Ohm",
+        "详细模型 实际负载: 阻抗"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "bmsat": [
+        "10.0",
+        "p.u.",
+        "详细模型 励磁参数: 饱和导纳"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_35_I\\LINE_STATION_I_end1\\T4_CT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "ccratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完成率"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "ciorient": [
+        "0",
+        " ",
+        "配置: 定向:--> 支路:--> 母线"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "cosburd": [
+        "1.0",
+        " ",
+        "详细模型 实际负载: 功率因数"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 比"
+      ],
+      "cratio_ct": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完全比,CT"
+      ],
+      "curmg": [
+        "0.01",
+        "p.u.",
+        "详细模型 励磁参数: (越限电流)/(额定电流)"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iconsat": [
+        "0",
+        " ",
+        "详细模型"
+      ],
+      "iorient": [
+        "0",
+        " ",
+        "定向:--> 支路:--> 母线"
+      ],
+      "iphase": [
+        "3",
+        " ",
+        "配置: 相:1:2:3"
+      ],
+      "it2p1": [
+        "0",
+        " ",
+        "配置: 1相"
+      ],
+      "it2p2": [
+        "1",
+        " ",
+        "配置: 第二相:a:b:c"
+      ],
+      "itrmt": [
+        "0",
+        " ",
+        "详细模型: 饱和模型"
+      ],
+      "ksat": [
+        "8.0",
+        " ",
+        "详细模型 励磁参数: 指数"
+      ],
+      "loc_name": [
+        "T4_CT",
+        " ",
+        "名称"
+      ],
+      "nameplate": [
+        "800A/1A",
+        " ",
+        "铭牌"
+      ],
+      "oid_": [
+        "1468620",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pbranch": [
+        "None",
+        "ElmCoup,ElmTr3,ElmTr4,StaCubic,StaCt,StaSwitch",
+        "位置: 参考"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "ptapset": [
+        "800.0",
+        "A",
+        "抽头选择: 一次"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "rphase": [
+        "0",
+        " ",
+        "配置: Phase rotation:a-b-c:b-c-a:c-a-b:b-a-c:c-b-a:a-c-b"
+      ],
+      "seccts": [
+        "[]",
+        " ",
+        "附加核"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "stapcon": [
+        "Y",
+        " ",
+        "配置: 联接方式:Y:D"
+      ],
+      "stapset": [
+        "1.0",
+        "A",
+        "抽头选择: 二次"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CT_800A_1A.TypCt</l3>",
+        "TypCt,TypCtcore",
+        "类型"
+      ],
+      "vec_core": [
+        "[]",
+        " ",
+        "Additional Cores"
+      ]
+    },
+    "mapping": [
+      [
+        "Phase Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Phase Remote Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_NEW_35_I.ElmTerm\\LINE_STATION_I_end2.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Measurement.RelMeasure"
+      ],
+      [
+        "Remote Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Remote Measurement.RelMeasure"
+      ],
+      [
+        "Differential",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Differential.RelBiasidiff"
+      ],
+      [
+        "Output Logic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Output Logic.RelLogdip"
+      ],
+      [
+        "Differential RMS",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Differential RMS.RelMeasure"
+      ],
+      [
+        "Differential RMS 2nd harm",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\87L_load.ElmRelay\\Differential RMS 2nd harm.RelMeasure"
+      ]
+    ]
+  },
+  "67_load": {
+    "relay": {
+      "actset": [
+        "0",
+        " ",
+        "激活的设置组别"
+      ],
+      "application": [
+        "0",
+        " ",
+        "应用:主保护:后备保护"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_35_I\\LINE_STATION_I_end1\\67_load",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cat_curr": [
+        "1",
+        " ",
+        "过流"
+      ],
+      "cat_diff": [
+        "0",
+        " ",
+        "差额"
+      ],
+      "cat_dir": [
+        "0",
+        " ",
+        "定向"
+      ],
+      "cat_dist": [
+        "0",
+        " ",
+        "距离"
+      ],
+      "cat_freq": [
+        "0",
+        " ",
+        "频率"
+      ],
+      "cat_volt": [
+        "0",
+        " ",
+        "电压"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "cbranchid": [
+        "0",
+        " ",
+        "连接支路的间隔索引"
+      ],
+      "ccat_curr": [
+        "1",
+        " ",
+        "考虑进行保护协调: 过流"
+      ],
+      "ccat_diff": [
+        "0",
+        " ",
+        "考虑进行保护协调: 差值"
+      ],
+      "ccat_dir": [
+        "0",
+        " ",
+        "考虑进行保护协调: 定向"
+      ],
+      "ccat_dist": [
+        "0",
+        " ",
+        "考虑进行保护协调: 距离"
+      ],
+      "ccat_freq": [
+        "0",
+        " ",
+        "考虑进行保护协调: 频率"
+      ],
+      "ccat_volt": [
+        "0",
+        " ",
+        "考虑进行保护协调: 电压"
+      ],
+      "ccategory": [
+        "过流",
+        " ",
+        "主函数:"
+      ],
+      "cctprim": [
+        "800.0",
+        "A",
+        "电流/电压互感器设置: CT一次侧"
+      ],
+      "cctsec": [
+        "1.0",
+        "A",
+        "电流/电压互感器设置: CT二次侧"
+      ],
+      "ccub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "contents": [
+        "[]",
+        " ",
+        "内容"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpCt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt</l3>",
+        " ",
+        "电流互感器"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpShc": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\研究工况.IntPrjfolder\\TR4_T4_base.IntCase\\短路计算.ComShc</l3>",
+        "ComShc",
+        "故障电流限值: 短路命令"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpVt": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_VT.StaVt</l3>",
+        " ",
+        "电压互感器"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "ctprim": [
+        "1.0",
+        "A",
+        "CT一次侧"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比"
+      ],
+      "ctsec": [
+        "1.0",
+        "A",
+        "CT二次侧"
+      ],
+      "cvtprim": [
+        "35000.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器一次侧"
+      ],
+      "cvtsec": [
+        "100.0",
+        "V",
+        "电流/电压互感器设置: 电压互感器二次侧"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dev_no": [
+        "2",
+        " ",
+        "设备编号"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "efaultmaxi": [
+        "10.0",
+        "kA",
+        "故障电流限值: 最大接地故障电流"
+      ],
+      "efaultmini": [
+        "0.001",
+        "kA",
+        "故障电流限值: 最小接地故障电流"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "isSubRelay": [
+        "0",
+        " ",
+        "次级继电器"
+      ],
+      "loc_name": [
+        "67_load",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469068",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pReference": [
+        "None",
+        "ElmTerm,StaCubic",
+        "位置: 参考"
+      ],
+      "pdiselm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrj",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "pelm": [
+        "[<powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt</l1>>, <powerfactory.DataObject <l1>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrj",
+        "Rel*,Elm*,Sta*,IntRef",
+        "网元"
+      ],
+      "phfaultmaxi": [
+        "50.0",
+        "kA",
+        "故障电流限值: 最大相位故障电流"
+      ],
+      "phfaultmini": [
+        "0.1",
+        "kA",
+        "故障电流限值: 最小相位故障电流"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "sw_settingsGroups": [
+        "[]",
+        " ",
+        "StationWare的主动设置组"
+      ],
+      "td_bR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_bRC": [
+        "100000.0",
+        "Ohm",
+        "电阻测量值"
+      ],
+      "td_bX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_bXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_bZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_bZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_blim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_bobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_bphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_bphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_bpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_btpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_btrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "td_cnt": [
+        "0",
+        " ",
+        "跳闸步骤数"
+      ],
+      "td_dir": [
+        "1",
+        " ",
+        "短路电流方向"
+      ],
+      "td_fR": [
+        "100000.0",
+        "Ohm",
+        "电阻"
+      ],
+      "td_fRC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fX": [
+        "100000.0",
+        "Ohm",
+        "电抗"
+      ],
+      "td_fXC": [
+        "100000.0",
+        "Ohm",
+        "测得的电阻"
+      ],
+      "td_fZ": [
+        "100000.0",
+        "Ohm",
+        "阻抗"
+      ],
+      "td_fZC": [
+        "100000.0",
+        "Ohm",
+        "测得的阻抗"
+      ],
+      "td_flim": [
+        "0",
+        " ",
+        "路径末端"
+      ],
+      "td_fobj": [
+        "None",
+        " ",
+        "步"
+      ],
+      "td_fphi": [
+        "0.0",
+        "deg",
+        "角度"
+      ],
+      "td_fphiC": [
+        "0.0",
+        "deg",
+        "测得的相角"
+      ],
+      "td_fpos": [
+        "0.0",
+        "km",
+        "位置"
+      ],
+      "td_ftpbk": [
+        "9999.9990234375",
+        "s",
+        "跳闸+断路器时间(间距)"
+      ],
+      "td_ftrip": [
+        "9999.9990234375",
+        "s",
+        "跳闸时间(Step)"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay</l3>",
+        "TypRelay",
+        "继电器类型"
+      ],
+      "vtprim": [
+        "1.0",
+        "V",
+        "电压互感器一次侧"
+      ],
+      "vtratio": [
+        "35000V/100V",
+        " ",
+        "电压互感器变比"
+      ],
+      "vtsec": [
+        "1.0",
+        "V",
+        "电压互感器二次侧"
+      ],
+      "zratio": [
+        "0.4375",
+        " ",
+        "阻抗比"
+      ]
+    },
+    "stage": {
+      "Ipset": [
+        "0.7124999761581421",
+        "p.u.",
+        "起始电流"
+      ],
+      "Ipsetr": [
+        "0.7124999761581421",
+        "sec.A",
+        "起始电流"
+      ],
+      "Trelblock": [
+        "9999999.0",
+        "s",
+        "解除闭锁时间"
+      ],
+      "Tset": [
+        "0.6000000238418579",
+        "s",
+        "时间设置"
+      ],
+      "cDisplayName": [
+        "I>>>",
+        " ",
+        "显示名字"
+      ],
+      "cTset": [
+        "30.000001907348633",
+        "cycles",
+        "时间设置"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "c_sfansi": [
+        "50",
+        " ",
+        "ANSI 符号:"
+      ],
+      "c_sfiec": [
+        "I>>",
+        " ",
+        "IEC符号:"
+      ],
+      "c_type": [
+        "相电流 (3ph)",
+        " ",
+        "测量类型:"
+      ],
+      "calcuse": [
+        "0",
+        " ",
+        "计算时间使用"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpIpset": [
+        "570.0",
+        "pri.A",
+        "起始电流"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cptotime": [
+        "0.6100000143051147",
+        "s",
+        "总的时间"
+      ],
+      "ctratio": [
+        "800A/1A",
+        " ",
+        "电流互感器变比:CT 比"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983578",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iacceptblock": [
+        "1",
+        " ",
+        "考虑闭锁"
+      ],
+      "idir": [
+        "1",
+        " ",
+        "跳闸方向"
+      ],
+      "loc_name": [
+        "I>>>",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469074",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay\\I>>>.TypIoc</l3>",
+        "TypIoc*",
+        "类型"
+      ]
+    },
+    "output": {
+      "Tbrkopen": [
+        "0.05999999865889549",
+        "s",
+        "断路器打开时间"
+      ],
+      "Tfct": [
+        "0.1149999974295497",
+        "s",
+        "故障清除时间"
+      ],
+      "aDipset": [
+        "1",
+        " ",
+        "DIP设置"
+      ],
+      "cDisplayName": [
+        "Output Logic",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iout": [
+        "[0.0]",
+        " ",
+        "退出运行"
+      ],
+      "loc_name": [
+        "Output Logic",
+        " ",
+        "名称"
+      ],
+      "oid_": [
+        "1469076",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pBreaker": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "断路器"
+      ],
+      "pBrkBr": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "支路"
+      ],
+      "pBrkBus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+        " ",
+        "母线"
+      ],
+      "pBrkCub": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "间隔"
+      ],
+      "pSwitch": [
+        "[None]",
+        "StaCubic*,StaSwitch*,ElmCoup*",
+        "打开"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "sLogic": [
+        "['yout = IM.or.IMM.or.IMMM.or.IMMMM', 'toc_start = sIM.or.sIMM', 'ioc_start = sIMMM.or.sIMMMM']",
+        " ",
+        "逻辑"
+      ],
+      "sTripsig": [
+        "[]",
+        " ",
+        "跳闸信号"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_directional.TypRelay\\Output Logic.TypLogdip</l3>",
+        "TypLogdip*",
+        "类型"
+      ]
+    },
+    "ct": {
+      "Rs": [
+        "0.1",
+        "Ohm",
+        "详细模型: 二次绕组电阻"
+      ],
+      "Sburd": [
+        "1.0",
+        "VA",
+        "详细模型 实际负载: 视在功率"
+      ],
+      "Vs": [
+        "100.0",
+        "V",
+        "详细模型 励磁参数: 饱和电压"
+      ],
+      "Zburd": [
+        "1.0",
+        "Ohm",
+        "详细模型 实际负载: 阻抗"
+      ],
+      "appr_modby": [
+        "",
+        " ",
+        "认证信息: 通过以下方式修改"
+      ],
+      "appr_modif": [
+        "1796983575",
+        " ",
+        "认证信息: 修改"
+      ],
+      "appr_status": [
+        "0",
+        " ",
+        "认证信息: 状态"
+      ],
+      "bmsat": [
+        "10.0",
+        "p.u.",
+        "详细模型 励磁参数: 饱和导纳"
+      ],
+      "cDisplayName": [
+        "BUS_LOAD_35_I\\LINE_STATION_I_end1\\T4_CT",
+        " ",
+        "显示名字"
+      ],
+      "cUserDefIndex": [
+        "0",
+        " ",
+        "用户自定义指数"
+      ],
+      "cbranch": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\CB_ST35_LOAD.ElmCoup</l3>",
+        " ",
+        "位置: 支路"
+      ],
+      "ccratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完成率"
+      ],
+      "charact": [
+        "[]",
+        " ",
+        "特征"
+      ],
+      "chr_name": [
+        "",
+        " ",
+        "特征名称"
+      ],
+      "ciDist": [
+        "0",
+        " ",
+        "用母线数表示的与馈入的距离"
+      ],
+      "ciDistAll": [
+        "0",
+        " ",
+        "与馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistAllRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数, 包含断路器)"
+      ],
+      "ciDistRoot": [
+        "0",
+        " ",
+        "与第一个馈入的距离(母线个数)"
+      ],
+      "ciEarthed": [
+        "0",
+        " ",
+        "接地的"
+      ],
+      "ciEnergized": [
+        "0",
+        " ",
+        "通电"
+      ],
+      "ciLater": [
+        "0",
+        " ",
+        "侧面或横向索引"
+      ],
+      "ciOutaged": [
+        "0",
+        " ",
+        "计划停电"
+      ],
+      "ciorient": [
+        "0",
+        " ",
+        "配置: 定向:--> 支路:--> 母线"
+      ],
+      "cn_bus": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm</l3>",
+        " ",
+        "位置: 母线"
+      ],
+      "commissionDate": [
+        "1970-01-01T00:00:00Z",
+        " ",
+        "投产日期"
+      ],
+      "constr": [
+        "0",
+        " ",
+        "建设的年份"
+      ],
+      "cosburd": [
+        "1.0",
+        " ",
+        "详细模型 实际负载: 功率因数"
+      ],
+      "cpArea": [
+        "None",
+        "ElmArea",
+        "地区"
+      ],
+      "cpBranch": [
+        "None",
+        "ElmBranch",
+        "支路"
+      ],
+      "cpFeed": [
+        "None",
+        "ElmFeeder",
+        "馈线"
+      ],
+      "cpGrid": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        "ElmNet",
+        "电网"
+      ],
+      "cpHeadFold": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet</l3>",
+        " ",
+        "主文件夹"
+      ],
+      "cpMeteostat": [
+        "None",
+        "ElmMeteostat",
+        "气象站"
+      ],
+      "cpOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "cpOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "cpSite": [
+        "None",
+        "ElmSite",
+        "地点"
+      ],
+      "cpSubstat": [
+        "None",
+        "ElmSubstat,ElmTrfstat",
+        "变电站"
+      ],
+      "cpSupplySubstation": [
+        "None",
+        "ElmSubstat",
+        "供给变电站"
+      ],
+      "cpSupplyTransformer": [
+        "None",
+        "ElmTr*",
+        "供给变压器"
+      ],
+      "cpSupplyTrfStation": [
+        "None",
+        "ElmTrfstat",
+        "供给二级变电站"
+      ],
+      "cpZone": [
+        "None",
+        "ElmZone",
+        "区域"
+      ],
+      "cratio": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 比"
+      ],
+      "cratio_ct": [
+        "800A/1A",
+        " ",
+        "Additional Cores: 完全比,CT"
+      ],
+      "curmg": [
+        "0.01",
+        "p.u.",
+        "详细模型 励磁参数: (越限电流)/(额定电流)"
+      ],
+      "dat_src": [
+        "MAN",
+        " ",
+        "数据源"
+      ],
+      "dataExtDesc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "dataExtUnit": [
+        "[]",
+        " ",
+        "单位"
+      ],
+      "desc": [
+        "[]",
+        " ",
+        "描述"
+      ],
+      "doc_id": [
+        "None",
+        " ",
+        "附加数据"
+      ],
+      "fold_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic</l3>",
+        " ",
+        "文件夹"
+      ],
+      "for_name": [
+        "",
+        " ",
+        "外部键"
+      ],
+      "gnrl_modby": [
+        "",
+        " ",
+        "修改者"
+      ],
+      "gnrl_modif": [
+        "1796983575",
+        " ",
+        "对象被修改"
+      ],
+      "iComDate": [
+        "0",
+        " ",
+        "投产日期"
+      ],
+      "iSchemeStatus": [
+        "0",
+        " ",
+        "计划状态"
+      ],
+      "iconsat": [
+        "0",
+        " ",
+        "详细模型"
+      ],
+      "iorient": [
+        "0",
+        " ",
+        "定向:--> 支路:--> 母线"
+      ],
+      "iphase": [
+        "3",
+        " ",
+        "配置: 相:1:2:3"
+      ],
+      "it2p1": [
+        "0",
+        " ",
+        "配置: 1相"
+      ],
+      "it2p2": [
+        "1",
+        " ",
+        "配置: 第二相:a:b:c"
+      ],
+      "itrmt": [
+        "0",
+        " ",
+        "详细模型: 饱和模型"
+      ],
+      "ksat": [
+        "8.0",
+        " ",
+        "详细模型 励磁参数: 指数"
+      ],
+      "loc_name": [
+        "T4_CT",
+        " ",
+        "名称"
+      ],
+      "nameplate": [
+        "800A/1A",
+        " ",
+        "铭牌"
+      ],
+      "oid_": [
+        "1468620",
+        " ",
+        "对象ID"
+      ],
+      "outserv": [
+        "0",
+        " ",
+        "退出运行"
+      ],
+      "pOperator": [
+        "None",
+        "ElmOperator",
+        "操作员"
+      ],
+      "pOwner": [
+        "None",
+        "ElmOwner",
+        "业主"
+      ],
+      "pbranch": [
+        "None",
+        "ElmCoup,ElmTr3,ElmTr4,StaCubic,StaCt,StaSwitch",
+        "位置: 参考"
+      ],
+      "pid_": [
+        "1468047",
+        " ",
+        "目标ID"
+      ],
+      "ptapset": [
+        "800.0",
+        "A",
+        "抽头选择: 一次"
+      ],
+      "root_id": [
+        "None",
+        " ",
+        "初始位置"
+      ],
+      "rphase": [
+        "0",
+        " ",
+        "配置: Phase rotation:a-b-c:b-c-a:c-a-b:b-a-c:c-b-a:a-c-b"
+      ],
+      "seccts": [
+        "[]",
+        " ",
+        "附加核"
+      ],
+      "sernum": [
+        "",
+        " ",
+        "序号"
+      ],
+      "stapcon": [
+        "Y",
+        " ",
+        "配置: 联接方式:Y:D"
+      ],
+      "stapset": [
+        "1.0",
+        "A",
+        "抽头选择: 二次"
+      ],
+      "tid_": [
+        "4294967294",
+        " ",
+        "时间ID"
+      ],
+      "typ_id": [
+        "<l3>\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\库.IntPrjfolder\\设备类型库.IntPrjfolder\\T4_CT_800A_1A.TypCt</l3>",
+        "TypCt,TypCtcore",
+        "类型"
+      ],
+      "vec_core": [
+        "[]",
+        " ",
+        "Additional Cores"
+      ]
+    },
+    "mapping": [
+      [
+        "Phase Ct",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_CT.StaCt"
+      ],
+      [
+        "Phase Vt",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\T4_VT.StaVt"
+      ],
+      [
+        "Measurement",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\Measurement.RelMeasure"
+      ],
+      [
+        "VI angle directional",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\VI angle directional.RelDir"
+      ],
+      [
+        "Pcosphi Qsinphi directional",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\Pcosphi Qsinphi directional.RelDir"
+      ],
+      [
+        "I>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\I>.RelToc"
+      ],
+      [
+        "I>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\I>>.RelToc"
+      ],
+      [
+        "I>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\I>>>.RelIoc"
+      ],
+      [
+        "I>>>>",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\I>>>>.RelIoc"
+      ],
+      [
+        "Output Logic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\Output Logic.RelLogdip"
+      ],
+      [
+        "Dirlogic",
+        "\\PFStudyUser.IntUser\\TR4_T4.IntPrj\\电网模型.IntPrjfolder\\电网数据.IntPrjfolder\\TR4_T4.ElmNet\\BUS_LOAD_35_I.ElmTerm\\LINE_STATION_I_end1.StaCubic\\67_load.ElmRelay\\Dirlogic.RelLogdip"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "project": "TR4_T4",
+  "active_case": "TR4_T4_base",
+  "calc_commands": [
+    "ComLdf",
+    "ComShc"
+  ],
+  "scenario": [
+    "T4_T4-M19",
+    "T4_T4-M21",
+    "T4_T4-M20",
+    "T4_T4-M22",
+    "T4_T4-M23"
+  ],
+  "terminals": [
+    "BUS_BESS_A_LV",
+    "BUS_BESS_B_LV",
+    "BUS_BESS_C_LV",
+    "BUS_BESS_D_LV",
+    "BUS_BESS_A_HV",
+    "BUS_BESS_B_HV",
+    "BUS_BESS_C_HV",
+    "BUS_BESS_D_HV",
+    "BUS_PV_A_LV",
+    "BUS_PV_B_LV",
+    "BUS_PV_C_LV",
+    "BUS_PV_D_LV",
+    "BUS_PV_A_HV",
+    "BUS_PV_B_HV",
+    "BUS_PV_C_HV",
+    "BUS_PV_D_HV",
+    "BUS_NEW_35_I",
+    "BUS_NEW_35_II",
+    "BUS_LOAD_10_I",
+    "BUS_LOAD_10_II",
+    "BUS_LOAD_35_I",
+    "BUS_LOAD_35_II",
+    "BUS_GRID_35_MINE",
+    "BUS_GRID_35_NEW"
+  ],
+  "couplers": [
+    "SW_TIE_NEW_35",
+    "SW_TIE_LOAD_35",
+    "SW_TIE_LOAD_10",
+    "SW_PCC_MINE_35",
+    "SW_PCC_NEW_35"
+  ],
+  "existing_relays": [],
+  "source_sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+  "pf_version": "24.0.2",
+  "workspace_isolated": true,
+  "short_circuit_available": true
+}

@@ -1,0 +1,762 @@
+[
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 19,
+    "initial_pu": {
+      "I": 0.9810228108086935,
+      "II": 0.9933438914764963
+    },
+    "locked_rated_pq": {
+      "I": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 11.132695696669215,
+    "volts_pu": {
+      "I": 0.8718085265664507,
+      "II": 0.9197501755392378
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 128.06351232563483,
+    "normal_incomer_A": 1469.8921761933223,
+    "tie_A": 1143.3661234751821,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "I",
+    "motors_starting": 2,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 0.9810228108086935,
+      "II": 0.9933438914764963
+    },
+    "locked_rated_pq": {
+      "I": [
+        4.020369876,
+        19.695709546912955
+      ],
+      "II": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 15.452407883022035,
+    "volts_pu": {
+      "I": 0.8294311646570466,
+      "II": 0.8756501155109953
+    },
+    "dip_screen_15pct": false,
+    "healthy_trafo_loading_pct": 180.0311425922279,
+    "normal_incomer_A": 2248.2687605325277,
+    "tie_A": 1101.9512764015722,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 2.5,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9810228108086935,
+      "II": 0.9933438914764963
+    },
+    "locked_rated_pq": {
+      "I": [
+        1.6751541150000002,
+        8.206545644547065
+      ]
+    },
+    "dip_pct": 5.638519739240566,
+    "volts_pu": {
+      "I": 0.9257076459747926,
+      "II": 0.9499589997900472
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 91.75957434029625,
+    "normal_incomer_A": 926.0958027010572,
+    "tie_A": 580.5985561916982,
+    "max_pcs_mva": 2.9637859097686814,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.0,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9810228108086935,
+      "II": 0.9933438914764963
+    },
+    "locked_rated_pq": {
+      "I": [
+        2.010184938,
+        9.847854773456477
+      ]
+    },
+    "dip_pct": 6.4636690494351505,
+    "volts_pu": {
+      "I": 0.9176127430185532,
+      "II": 0.9454228013905831
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 96.96785420158521,
+    "normal_incomer_A": 1005.0714803596337,
+    "tie_A": 664.2298173029709,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.5,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9810228108086935,
+      "II": 0.9933438914764963
+    },
+    "locked_rated_pq": {
+      "I": [
+        2.345215761,
+        11.48916390236589
+      ]
+    },
+    "dip_pct": 7.274829334859101,
+    "volts_pu": {
+      "I": 0.9096550755863233,
+      "II": 0.9409632568775684
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 102.19224844024852,
+    "normal_incomer_A": 1083.9607764014108,
+    "tie_A": 746.920491808832,
+    "max_pcs_mva": 2.963785909768682,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 4.0,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9810228108086935,
+      "II": 0.9933438914764963
+    },
+    "locked_rated_pq": {
+      "I": [
+        2.6802465840000003,
+        13.130473031275303
+      ]
+    },
+    "dip_pct": 8.072351996913907,
+    "volts_pu": {
+      "I": 0.9018311963501969,
+      "II": 0.9365784419109907
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 107.41520381753611,
+    "normal_incomer_A": 1162.487732171663,
+    "tie_A": 828.538913130974,
+    "max_pcs_mva": 2.9637859097686814,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 19,
+    "initial_pu": {
+      "I": 0.9933438914858068,
+      "II": 0.9810228108181234
+    },
+    "locked_rated_pq": {
+      "II": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 11.132695696377827,
+    "volts_pu": {
+      "I": 0.9197501755498584,
+      "II": 0.8718085265776894
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 128.06351232405282,
+    "normal_incomer_A": 1469.8921761748122,
+    "tie_A": 1143.3661234604472,
+    "max_pcs_mva": 2.9637859097686814,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "II",
+    "motors_starting": 2,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 0.9933438914858068,
+      "II": 0.9810228108181234
+    },
+    "locked_rated_pq": {
+      "I": [
+        4.020369876,
+        19.695709546912955
+      ],
+      "II": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 15.45240788259491,
+    "volts_pu": {
+      "I": 0.87565011552248,
+      "II": 0.8294311646692095
+    },
+    "dip_screen_15pct": false,
+    "healthy_trafo_loading_pct": 180.0311425897476,
+    "normal_incomer_A": 2248.268760501313,
+    "tie_A": 1101.9512763854134,
+    "max_pcs_mva": 2.9637859097686814,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 2.5,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9933438914858068,
+      "II": 0.9810228108181234
+    },
+    "locked_rated_pq": {
+      "II": [
+        1.6751541150000002,
+        8.206545644547065
+      ]
+    },
+    "dip_pct": 5.6385197392989195,
+    "volts_pu": {
+      "I": 0.9499589997981545,
+      "II": 0.9257076459831184
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 91.75957433949519,
+    "normal_incomer_A": 926.0958026928855,
+    "tie_A": 580.5985561864752,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.0,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9933438914858068,
+      "II": 0.9810228108181234
+    },
+    "locked_rated_pq": {
+      "II": [
+        2.010184938,
+        9.847854773456477
+      ]
+    },
+    "dip_pct": 6.463669049444054,
+    "volts_pu": {
+      "I": 0.945422801399051,
+      "II": 0.9176127430272862
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 96.96785420069219,
+    "normal_incomer_A": 1005.0714803502588,
+    "tie_A": 664.2298172966466,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.5,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9933438914858068,
+      "II": 0.9810228108181234
+    },
+    "locked_rated_pq": {
+      "II": [
+        2.345215761,
+        11.48916390236589
+      ]
+    },
+    "dip_pct": 7.274829334818477,
+    "volts_pu": {
+      "I": 0.9409632568863958,
+      "II": 0.9096550755954658
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 102.19224843925696,
+    "normal_incomer_A": 1083.9607763907422,
+    "tie_A": 746.9204918013239,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M19",
+    "year": "Y0010",
+    "hour": 4303,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 4.0,
+    "converged": true,
+    "calls": 20,
+    "initial_pu": {
+      "I": 0.9933438914858068,
+      "II": 0.9810228108181234
+    },
+    "locked_rated_pq": {
+      "II": [
+        2.6802465840000003,
+        13.130473031275303
+      ]
+    },
+    "dip_pct": 8.072351996823524,
+    "volts_pu": {
+      "I": 0.9365784419201776,
+      "II": 0.9018311963597523
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 107.41520381643926,
+    "normal_incomer_A": 1162.4877321596077,
+    "tie_A": 828.5389131221899,
+    "max_pcs_mva": 2.963785909768681,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 17,
+    "initial_pu": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "locked_rated_pq": {
+      "I": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 11.107635956298845,
+    "volts_pu": {
+      "I": 0.8814649019675554,
+      "II": 0.929803284160054
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 102.19627177034761,
+    "normal_incomer_A": 1475.076125130848,
+    "tie_A": 1152.9231801643516,
+    "max_pcs_mva": 6.277377503940613,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "I",
+    "motors_starting": 2,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 16,
+    "initial_pu": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "locked_rated_pq": {
+      "I": [
+        4.020369876,
+        19.695709546912955
+      ],
+      "II": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 15.445733189446177,
+    "volts_pu": {
+      "I": 0.8384479286484293,
+      "II": 0.8850308238666079
+    },
+    "dip_screen_15pct": false,
+    "healthy_trafo_loading_pct": 157.01368103413503,
+    "normal_incomer_A": 2266.2972750985,
+    "tie_A": 1110.6880712025695,
+    "max_pcs_mva": 9.857262591665409,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 2.5,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "locked_rated_pq": {
+      "I": [
+        1.6751541150000002,
+        8.206545644547065
+      ]
+    },
+    "dip_pct": 5.614484278128906,
+    "volts_pu": {
+      "I": 0.9359355019744419,
+      "II": 0.9603281652440231
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 64.0666462411964,
+    "normal_incomer_A": 924.7223859510774,
+    "tie_A": 583.7690664811063,
+    "max_pcs_mva": 3.8476757085470457,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.0,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "locked_rated_pq": {
+      "I": [
+        2.010184938,
+        9.847854773456477
+      ]
+    },
+    "dip_pct": 6.43971547208727,
+    "volts_pu": {
+      "I": 0.9277524331438562,
+      "II": 0.9557420922536228
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 69.6068403343253,
+    "normal_incomer_A": 1004.6881997468595,
+    "tie_A": 668.3768054653682,
+    "max_pcs_mva": 4.195987853307781,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.5,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "locked_rated_pq": {
+      "I": [
+        2.345215761,
+        11.48916390236589
+      ]
+    },
+    "dip_pct": 7.250873845153438,
+    "volts_pu": {
+      "I": 0.9197089117065884,
+      "II": 0.9512343446542527
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 75.13995311445319,
+    "normal_incomer_A": 1084.5518035906728,
+    "tie_A": 752.0184316688797,
+    "max_pcs_mva": 4.545869234036368,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "I",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 4.0,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 0.9916092472624654,
+      "II": 1.0037974318543277
+    },
+    "locked_rated_pq": {
+      "I": [
+        2.6802465840000003,
+        13.130473031275303
+      ]
+    },
+    "dip_pct": 8.048315839571952,
+    "volts_pu": {
+      "I": 0.9118014031483802,
+      "II": 0.9468029366136942
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 80.64670059245812,
+    "normal_incomer_A": 1164.034857075241,
+    "tie_A": 834.5654270577284,
+    "max_pcs_mva": 4.8957459338867455,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 17,
+    "initial_pu": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "locked_rated_pq": {
+      "II": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 11.107635956432581,
+    "volts_pu": {
+      "I": 0.9298032841600548,
+      "II": 0.8814649019675564
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 102.19627177034684,
+    "normal_incomer_A": 1475.0761251308402,
+    "tie_A": 1152.9231801643455,
+    "max_pcs_mva": 6.277377503928826,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "II",
+    "motors_starting": 2,
+    "assumed_rotor_current_in": 6.0,
+    "converged": true,
+    "calls": 16,
+    "initial_pu": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "locked_rated_pq": {
+      "I": [
+        4.020369876,
+        19.695709546912955
+      ],
+      "II": [
+        4.020369876,
+        19.695709546912955
+      ]
+    },
+    "dip_pct": 15.445733189573485,
+    "volts_pu": {
+      "I": 0.8850308238666073,
+      "II": 0.8384479286484293
+    },
+    "dip_screen_15pct": false,
+    "healthy_trafo_loading_pct": 157.01368103413353,
+    "normal_incomer_A": 2266.297275098476,
+    "tie_A": 1110.688071202556,
+    "max_pcs_mva": 9.857262591666576,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 2.5,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "locked_rated_pq": {
+      "II": [
+        1.6751541150000002,
+        8.206545644547065
+      ]
+    },
+    "dip_pct": 5.614484278271004,
+    "volts_pu": {
+      "I": 0.9603281652440231,
+      "II": 0.935935501974442
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 64.0666462411963,
+    "normal_incomer_A": 924.7223859510776,
+    "tie_A": 583.7690664811048,
+    "max_pcs_mva": 3.8476757085568525,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.0,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "locked_rated_pq": {
+      "II": [
+        2.010184938,
+        9.847854773456477
+      ]
+    },
+    "dip_pct": 6.4397154722280465,
+    "volts_pu": {
+      "I": 0.9557420922536232,
+      "II": 0.9277524331438571
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 69.60684033432489,
+    "normal_incomer_A": 1004.6881997468536,
+    "tie_A": 668.3768054653667,
+    "max_pcs_mva": 4.195987853308719,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 3.5,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "locked_rated_pq": {
+      "II": [
+        2.345215761,
+        11.48916390236589
+      ]
+    },
+    "dip_pct": 7.250873845293048,
+    "volts_pu": {
+      "I": 0.9512343446542527,
+      "II": 0.9197089117065887
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 75.13995311445309,
+    "normal_incomer_A": 1084.5518035906698,
+    "tie_A": 752.0184316688783,
+    "max_pcs_mva": 4.545869234038015,
+    "fault_isolated": true
+  },
+  {
+    "mode": "T4-M21",
+    "year": "Y0001",
+    "hour": 7674,
+    "fault": "II",
+    "motors_starting": 1,
+    "assumed_rotor_current_in": 4.0,
+    "converged": true,
+    "calls": 18,
+    "initial_pu": {
+      "I": 1.0037974318558018,
+      "II": 0.9916092472639584
+    },
+    "locked_rated_pq": {
+      "II": [
+        2.6802465840000003,
+        13.130473031275303
+      ]
+    },
+    "dip_pct": 8.048315839710396,
+    "volts_pu": {
+      "I": 0.946802936613694,
+      "II": 0.9118014031483802
+    },
+    "dip_screen_15pct": true,
+    "healthy_trafo_loading_pct": 80.64670059245816,
+    "normal_incomer_A": 1164.034857075243,
+    "tie_A": 834.5654270577318,
+    "max_pcs_mva": 4.895745933890821,
+    "fault_isolated": true
+  }
+]

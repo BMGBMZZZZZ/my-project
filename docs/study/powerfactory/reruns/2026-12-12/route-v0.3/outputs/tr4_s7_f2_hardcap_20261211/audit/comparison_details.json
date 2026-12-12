@@ -1,0 +1,1974 @@
+{
+  "all_four_sampled_fault_windows_pass": true,
+  "fault_limit_A": 604.8431391510366,
+  "numerical_current_tolerance_A": 0.01,
+  "expected_end_s": 2.4,
+  "primary_before_backup": {
+    "LL": true,
+    "LLG": true
+  },
+  "scope": "Observed native PF RMS sample points from fault-side onset to commanded breaker opening; not an inter-sample or EMT assertion.",
+  "cases": {
+    "LL_main": {
+      "old": {
+        "case": "LL_main",
+        "expected_breaker": "LF2",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LL_main.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LL_main.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "fault_limit_guard_pu": 0.002
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 1,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.0004999999999999449,
+        "fault_side_sample_count": 966,
+        "full_wave_samples": 4812,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 1769.328809515438,
+            "B": 1464.7735876376553,
+            "C": 366.48821778763005
+          },
+          "F2_abc_u_pu": {
+            "A": 0.4734721368508696,
+            "B": 0.4734721368090992,
+            "C": 0.9469442737054705
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 2.4274087172423606e-11,
+            "BC": 0.8200777969719489,
+            "CA": 0.8200777969960649
+          }
+        },
+        "phase_measurement": {
+          "kind": "native GFM_ESS2 reference",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "names": [
+            "GFM_ESS2"
+          ],
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 1769.328809515438,
+            "t_s": 0.50025
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 1464.7735876376553,
+            "t_s": 0.50025
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 366.48821778763005,
+            "t_s": 0.50025
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 1769.328809515438,
+          "t_s": 0.50025
+        },
+        "largest_fault_phase_minus_limit_A": 1164.4856703644014,
+        "largest_phase_current_from_50ms_A": 603.4708919598954,
+        "phase_limit_exceeding_sample_count": 5,
+        "breaker_open_samples_s": {
+          "LF2": 0.9799999986588955
+        },
+        "relay_trip_samples_s": {
+          "LF2": 0.92
+        },
+        "generated_command_s": 0.92,
+        "opened_at_s": 0.9799999986588955,
+        "tripped_at_s": 0.92,
+        "observed_open_offset_ms": 479.99999865889555,
+        "observed_trip_offset_ms": 420.00000000000006,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": false,
+          "BC10": true
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 2.333924995257545e-08,
+        "final_l1_pu": 1.0207481708157304,
+        "final_l2_pu": 1.0207481708157304,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.01929331383764964,
+        "final_motor1_pu": 0.9919951831851509,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": false,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=980:000 ms)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "corrected": {
+        "case": "LL_main",
+        "expected_breaker": "LF2",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LL_main.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LL_main.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "terminal_projection": true,
+          "terminal_guard_pu": 0.0001,
+          "terminal_soft_knee_pu": 0.0
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 1,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.0004999999999999449,
+        "fault_side_sample_count": 966,
+        "full_wave_samples": 4812,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 604.7881502187181,
+            "B": 447.5800533215939,
+            "C": 203.26767547234525
+          },
+          "F2_abc_u_pu": {
+            "A": 0.4302900548764662,
+            "B": 0.4302900548546599,
+            "C": 0.8605801097570966
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 1.2795163902909807e-11,
+            "BC": 0.7452842370274542,
+            "CA": 0.745284237040044
+          }
+        },
+        "phase_measurement": {
+          "kind": "native ES2 voltage source",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "phase_current_columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "units": "kA",
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true,
+          "names": [
+            "GFM_ESS2"
+          ]
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 604.7881502187181,
+            "t_s": 0.50025
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 526.6983761173473,
+            "t_s": 0.9795833333333268
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 226.5023465107033,
+            "t_s": 0.9795833333333268
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 604.7881502187181,
+          "t_s": 0.50025
+        },
+        "largest_fault_phase_minus_limit_A": -0.05498893231845159,
+        "largest_phase_current_from_50ms_A": 603.4666752150844,
+        "phase_limit_exceeding_sample_count": 0,
+        "breaker_open_samples_s": {
+          "LF2": 0.9799999986588955
+        },
+        "relay_trip_samples_s": {
+          "LF2": 0.92
+        },
+        "generated_command_s": 0.92,
+        "opened_at_s": 0.9799999986588955,
+        "tripped_at_s": 0.92,
+        "observed_open_offset_ms": 479.99999865889555,
+        "observed_trip_offset_ms": 420.00000000000006,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": false,
+          "BC10": true
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 2.3331178225882564e-08,
+        "final_l1_pu": 1.0207481708139878,
+        "final_l2_pu": 1.0207481708139878,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.019286777400525708,
+        "final_motor1_pu": 0.9919951831850137,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": true,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=980:000 ms)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "comparison": {
+        "case": "LL_main",
+        "same_source_model_fault_events_topology_settings": true,
+        "first_fault_side_sample_old_ms": 0.24999999999997247,
+        "first_fault_side_sample_new_ms": 0.24999999999997247,
+        "first_fault_side_sample_old_peak_A": 1769.328809515438,
+        "first_fault_side_sample_new_peak_A": 604.7881502187181,
+        "whole_fault_max_old_A": 1769.328809515438,
+        "whole_fault_max_new_A": 604.7881502187181,
+        "worst_new_minus_limit_A": -0.05498893231845159,
+        "peak_new_phase": "A",
+        "peak_new_offset_ms": 0.24999999999997247,
+        "previous_trip_after_fault_ms": 420.00000000000006,
+        "corrected_trip_after_fault_ms": 420.00000000000006,
+        "delta_trip_ms": 0.0,
+        "previous_open_after_fault_ms": 479.99999865889555,
+        "corrected_open_after_fault_ms": 479.99999865889555,
+        "delta_open_ms": 0.0,
+        "time_difference_within_worse_native_step": true,
+        "waveform_timing_comparison_tolerance_ms": 0.5000100000000001,
+        "only_opened_breaker": "LF2",
+        "max_cut_current_post25ms_A": 2.3331178225882564e-08,
+        "final_l1_pu": 1.0207481708139878,
+        "final_l2_pu": 1.0207481708139878,
+        "final_f2_pu": 0.0,
+        "final_motor1_pu": 0.9919951831850137,
+        "pcs_tripped": false,
+        "native_numerical_warnings": 0,
+        "paired_checks": {
+          "same_source_model_fault_events_topology_settings": true,
+          "time_difference_within_worse_native_step": true
+        },
+        "passed": true
+      }
+    },
+    "LL_backup": {
+      "old": {
+        "case": "LL_backup",
+        "expected_breaker": "BC10",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LL_backup.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LL_backup.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "fault_limit_guard_pu": 0.002
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 1,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": false,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.000500000000000056,
+        "fault_side_sample_count": 1366,
+        "full_wave_samples": 4813,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 1769.328809515438,
+            "B": 1464.7735876376553,
+            "C": 366.48821778763005
+          },
+          "F2_abc_u_pu": {
+            "A": 0.4734721368508696,
+            "B": 0.4734721368090992,
+            "C": 0.9469442737054705
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 2.4274087172423606e-11,
+            "BC": 0.8200777969719489,
+            "CA": 0.8200777969960649
+          }
+        },
+        "phase_measurement": {
+          "kind": "native GFM_ESS2 reference",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "names": [
+            "GFM_ESS2"
+          ],
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 1769.328809515438,
+            "t_s": 0.50025
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 1464.7735876376553,
+            "t_s": 0.50025
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 366.48821778763005,
+            "t_s": 0.50025
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 1769.328809515438,
+          "t_s": 0.50025
+        },
+        "largest_fault_phase_minus_limit_A": 1164.4856703644014,
+        "largest_phase_current_from_50ms_A": 603.4708919598954,
+        "phase_limit_exceeding_sample_count": 5,
+        "breaker_open_samples_s": {
+          "BC10": 1.1799999986588736
+        },
+        "relay_trip_samples_s": {
+          "BC10": 1.1199999999999781
+        },
+        "generated_command_s": 1.1199999999999781,
+        "opened_at_s": 1.1799999986588736,
+        "tripped_at_s": 1.1199999999999781,
+        "observed_open_offset_ms": 679.9999986588737,
+        "observed_trip_offset_ms": 619.9999999999782,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": true,
+          "BC10": false
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 4.60553591027159e-17,
+        "final_l1_pu": 1.0207481552701263,
+        "final_l2_pu": 0.0,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.015886411002327433,
+        "final_motor1_pu": 0.9919951293607423,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": false,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=01:180 s)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "corrected": {
+        "case": "LL_backup",
+        "expected_breaker": "BC10",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LL_backup.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LL_backup.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "terminal_projection": true,
+          "terminal_guard_pu": 0.0001,
+          "terminal_soft_knee_pu": 0.0
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 1,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": false,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.000500000000000056,
+        "fault_side_sample_count": 1366,
+        "full_wave_samples": 4813,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 604.7881502187181,
+            "B": 447.5800533215939,
+            "C": 203.26767547234525
+          },
+          "F2_abc_u_pu": {
+            "A": 0.4302900548764662,
+            "B": 0.4302900548546599,
+            "C": 0.8605801097570966
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 1.2795163902909807e-11,
+            "BC": 0.7452842370274542,
+            "CA": 0.745284237040044
+          }
+        },
+        "phase_measurement": {
+          "kind": "native ES2 voltage source",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "phase_current_columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "units": "kA",
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true,
+          "names": [
+            "GFM_ESS2"
+          ]
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 604.7881502187181,
+            "t_s": 0.50025
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 531.2150668484753,
+            "t_s": 1.179583333333305
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 231.22869492073679,
+            "t_s": 1.179583333333305
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 604.7881502187181,
+          "t_s": 0.50025
+        },
+        "largest_fault_phase_minus_limit_A": -0.05498893231845159,
+        "largest_phase_current_from_50ms_A": 603.4666752150844,
+        "phase_limit_exceeding_sample_count": 0,
+        "breaker_open_samples_s": {
+          "BC10": 1.1799999986588736
+        },
+        "relay_trip_samples_s": {
+          "BC10": 1.1199999999999781
+        },
+        "generated_command_s": 1.1199999999999781,
+        "opened_at_s": 1.1799999986588736,
+        "tripped_at_s": 1.1199999999999781,
+        "observed_open_offset_ms": 679.9999986588737,
+        "observed_trip_offset_ms": 619.9999999999782,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": true,
+          "BC10": false
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 6.534818131844315e-17,
+        "final_l1_pu": 1.0207481552608604,
+        "final_l2_pu": 0.0,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.015880829664358408,
+        "final_motor1_pu": 0.9919951293469863,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": true,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=01:180 s)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "comparison": {
+        "case": "LL_backup",
+        "same_source_model_fault_events_topology_settings": true,
+        "first_fault_side_sample_old_ms": 0.24999999999997247,
+        "first_fault_side_sample_new_ms": 0.24999999999997247,
+        "first_fault_side_sample_old_peak_A": 1769.328809515438,
+        "first_fault_side_sample_new_peak_A": 604.7881502187181,
+        "whole_fault_max_old_A": 1769.328809515438,
+        "whole_fault_max_new_A": 604.7881502187181,
+        "worst_new_minus_limit_A": -0.05498893231845159,
+        "peak_new_phase": "A",
+        "peak_new_offset_ms": 0.24999999999997247,
+        "previous_trip_after_fault_ms": 619.9999999999782,
+        "corrected_trip_after_fault_ms": 619.9999999999782,
+        "delta_trip_ms": 0.0,
+        "previous_open_after_fault_ms": 679.9999986588737,
+        "corrected_open_after_fault_ms": 679.9999986588737,
+        "delta_open_ms": 0.0,
+        "time_difference_within_worse_native_step": true,
+        "waveform_timing_comparison_tolerance_ms": 0.5000100000000001,
+        "only_opened_breaker": "BC10",
+        "max_cut_current_post25ms_A": 6.534818131844315e-17,
+        "final_l1_pu": 1.0207481552608604,
+        "final_l2_pu": 0.0,
+        "final_f2_pu": 0.0,
+        "final_motor1_pu": 0.9919951293469863,
+        "pcs_tripped": false,
+        "native_numerical_warnings": 0,
+        "paired_checks": {
+          "same_source_model_fault_events_topology_settings": true,
+          "time_difference_within_worse_native_step": true
+        },
+        "passed": true
+      }
+    },
+    "LLG_main": {
+      "old": {
+        "case": "LLG_main",
+        "expected_breaker": "LF2",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LLG_main.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LLG_main.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "fault_limit_guard_pu": 0.002
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 3,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.0004999999999999449,
+        "fault_side_sample_count": 965,
+        "full_wave_samples": 4811,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 1769.3288214521453,
+            "B": 1464.521684362616,
+            "C": 366.1979520046231
+          },
+          "F2_abc_u_pu": {
+            "A": 4.2047137827926595e-11,
+            "B": 4.2037709203198236e-11,
+            "C": 1.4212652131980665
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 4.854638592688646e-11,
+            "BC": 0.8205678534056394,
+            "CA": 0.8205678534538696
+          }
+        },
+        "phase_measurement": {
+          "kind": "native GFM_ESS2 reference",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "names": [
+            "GFM_ESS2"
+          ],
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 1769.3288214521453,
+            "t_s": 0.50025
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 1464.521684362616,
+            "t_s": 0.50025
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 366.1979520046231,
+            "t_s": 0.50025
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 1769.3288214521453,
+          "t_s": 0.50025
+        },
+        "largest_fault_phase_minus_limit_A": 1164.4856823011087,
+        "largest_phase_current_from_50ms_A": 603.4681123628484,
+        "phase_limit_exceeding_sample_count": 5,
+        "breaker_open_samples_s": {
+          "LF2": 0.9799999986588955
+        },
+        "relay_trip_samples_s": {
+          "LF2": 0.92
+        },
+        "generated_command_s": 0.92,
+        "opened_at_s": 0.9799999986588955,
+        "tripped_at_s": 0.92,
+        "observed_open_offset_ms": 479.99999865889555,
+        "observed_trip_offset_ms": 420.00000000000006,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": false,
+          "BC10": true
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 3.5064996469711125e-08,
+        "final_l1_pu": 1.0207481708158836,
+        "final_l2_pu": 1.0207481708158836,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.019324563638783317,
+        "final_motor1_pu": 0.9919951831851203,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": false,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=980:000 ms)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "corrected": {
+        "case": "LLG_main",
+        "expected_breaker": "LF2",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LLG_main.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LLG_main.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "terminal_projection": true,
+          "terminal_guard_pu": 0.0001,
+          "terminal_soft_knee_pu": 0.0
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 3,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.0004999999999999449,
+        "fault_side_sample_count": 965,
+        "full_wave_samples": 4811,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 604.7881502122492,
+            "B": 447.3695224334031,
+            "C": 203.1742035516906
+          },
+          "F2_abc_u_pu": {
+            "A": 2.2166817920287462e-11,
+            "B": 2.21533902832027e-11,
+            "C": 1.292113600989469
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 2.558824854528446e-11,
+            "BC": 0.7460021353422581,
+            "CA": 0.746002135367435
+          }
+        },
+        "phase_measurement": {
+          "kind": "native ES2 voltage source",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "phase_current_columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "units": "kA",
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true,
+          "names": [
+            "GFM_ESS2"
+          ]
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 604.7881502158599,
+            "t_s": 0.5005833333333333
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 526.5997698721617,
+            "t_s": 0.9795833333333268
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 226.33988379601126,
+            "t_s": 0.9795833333333268
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 604.7881502158599,
+          "t_s": 0.5005833333333333
+        },
+        "largest_fault_phase_minus_limit_A": -0.054988935176652376,
+        "largest_phase_current_from_50ms_A": 603.4639190094744,
+        "phase_limit_exceeding_sample_count": 0,
+        "breaker_open_samples_s": {
+          "LF2": 0.9799999986588955
+        },
+        "relay_trip_samples_s": {
+          "LF2": 0.92
+        },
+        "generated_command_s": 0.92,
+        "opened_at_s": 0.9799999986588955,
+        "tripped_at_s": 0.92,
+        "observed_open_offset_ms": 479.99999865889555,
+        "observed_trip_offset_ms": 420.00000000000006,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": false,
+          "BC10": true
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 3.505408473643518e-08,
+        "final_l1_pu": 1.0207481708141395,
+        "final_l2_pu": 1.0207481708141395,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.019317999322158875,
+        "final_motor1_pu": 0.9919951831849837,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": true,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=980:000 ms)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "comparison": {
+        "case": "LLG_main",
+        "same_source_model_fault_events_topology_settings": true,
+        "first_fault_side_sample_old_ms": 0.24999999999997247,
+        "first_fault_side_sample_new_ms": 0.24999999999997247,
+        "first_fault_side_sample_old_peak_A": 1769.3288214521453,
+        "first_fault_side_sample_new_peak_A": 604.7881502122492,
+        "whole_fault_max_old_A": 1769.3288214521453,
+        "whole_fault_max_new_A": 604.7881502158599,
+        "worst_new_minus_limit_A": -0.054988935176652376,
+        "peak_new_phase": "A",
+        "peak_new_offset_ms": 0.5833333333332691,
+        "previous_trip_after_fault_ms": 420.00000000000006,
+        "corrected_trip_after_fault_ms": 420.00000000000006,
+        "delta_trip_ms": 0.0,
+        "previous_open_after_fault_ms": 479.99999865889555,
+        "corrected_open_after_fault_ms": 479.99999865889555,
+        "delta_open_ms": 0.0,
+        "time_difference_within_worse_native_step": true,
+        "waveform_timing_comparison_tolerance_ms": 0.5000100000000001,
+        "only_opened_breaker": "LF2",
+        "max_cut_current_post25ms_A": 3.505408473643518e-08,
+        "final_l1_pu": 1.0207481708141395,
+        "final_l2_pu": 1.0207481708141395,
+        "final_f2_pu": 0.0,
+        "final_motor1_pu": 0.9919951831849837,
+        "pcs_tripped": false,
+        "native_numerical_warnings": 0,
+        "paired_checks": {
+          "same_source_model_fault_events_topology_settings": true,
+          "time_difference_within_worse_native_step": true
+        },
+        "passed": true
+      }
+    },
+    "LLG_backup": {
+      "old": {
+        "case": "LLG_backup",
+        "expected_breaker": "BC10",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LLG_backup.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_closure_20261211\\final\\LLG_backup.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "fault_limit_guard_pu": 0.002
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 3,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": false,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.000500000000000056,
+        "fault_side_sample_count": 1365,
+        "full_wave_samples": 4811,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 1769.3288214521453,
+            "B": 1464.521684362616,
+            "C": 366.1979520046231
+          },
+          "F2_abc_u_pu": {
+            "A": 4.2047137827926595e-11,
+            "B": 4.2037709203198236e-11,
+            "C": 1.4212652131980665
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 4.854638592688646e-11,
+            "BC": 0.8205678534056394,
+            "CA": 0.8205678534538696
+          }
+        },
+        "phase_measurement": {
+          "kind": "native GFM_ESS2 reference",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "names": [
+            "GFM_ESS2"
+          ],
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 1769.3288214521453,
+            "t_s": 0.50025
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 1464.521684362616,
+            "t_s": 0.50025
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 366.1979520046231,
+            "t_s": 0.50025
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 1769.3288214521453,
+          "t_s": 0.50025
+        },
+        "largest_fault_phase_minus_limit_A": 1164.4856823011087,
+        "largest_phase_current_from_50ms_A": 603.4681123628484,
+        "phase_limit_exceeding_sample_count": 5,
+        "breaker_open_samples_s": {
+          "BC10": 1.1799999986588736
+        },
+        "relay_trip_samples_s": {
+          "BC10": 1.1199999999999781
+        },
+        "generated_command_s": 1.1199999999999781,
+        "opened_at_s": 1.1799999986588736,
+        "tripped_at_s": 1.1199999999999781,
+        "observed_open_offset_ms": 679.9999986588737,
+        "observed_trip_offset_ms": 619.9999999999782,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": true,
+          "BC10": false
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 5.972850381516868e-17,
+        "final_l1_pu": 1.0207481552724234,
+        "final_l2_pu": 0.0,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.01591056050647677,
+        "final_motor1_pu": 0.9919951293629751,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": false,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=01:180 s)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "corrected": {
+        "case": "LLG_backup",
+        "expected_breaker": "BC10",
+        "log": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LLG_backup.json",
+        "trace": "<PF_WORKSPACE>\\outputs\\tr4_s7_f2_hardcap_20261211\\final\\LLG_backup.csv",
+        "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+        "study_model": {
+          "lag_s": 0.00025,
+          "feedthrough": 0.4,
+          "negative_feedthrough": 0.0,
+          "ceiling_guard": 0.002,
+          "voltage_change_filter_s": 0.0,
+          "X1": 0.1,
+          "R2": 0.0,
+          "X2": 0.20000000298023224,
+          "sequence_uses_series_reactor": false,
+          "terminal_projection": true,
+          "terminal_guard_pu": 0.0001,
+          "terminal_soft_knee_pu": 0.0
+        },
+        "events": [
+          {
+            "cls": "EvtShc",
+            "target": "F2",
+            "time_s": 0.5
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_1",
+            "time_s": 0.5075
+          },
+          {
+            "cls": "EvtLod",
+            "target": "E4_VFD_2",
+            "time_s": 0.5075
+          }
+        ],
+        "fault_code": 3,
+        "fault_at_s": 0.5,
+        "initial_topology": {
+          "motors": {
+            "1": "F1",
+            "2": "F2"
+          },
+          "load_nodes": {
+            "D7_Static_1": "X1",
+            "D7_Static_2": "X2",
+            "E4_VFD_1": "F1",
+            "E4_VFD_2": "F2"
+          },
+          "geography": {
+            "BC10": [
+              "L1",
+              "L2"
+            ],
+            "FX1": [
+              "F1",
+              "FX1_cut_internal"
+            ],
+            "LF1": [
+              "L1",
+              "LF1_cut_internal"
+            ],
+            "LF2": [
+              "L2",
+              "LF2_cut_internal"
+            ]
+          }
+        },
+        "settings": {
+          "FX1": {
+            "primary_pickup_A": 270.00001072883606,
+            "enabled": true,
+            "minimum_line_permission_pu": null,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF1": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "LF2": {
+            "primary_pickup_A": 330.00001311302185,
+            "enabled": false,
+            "minimum_line_permission_pu": 0.4000000059604645,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          },
+          "BC10": {
+            "primary_pickup_A": 331.9999873638153,
+            "enabled": true,
+            "minimum_line_permission_pu": 0.3700000047683716,
+            "apparent_reference_ratio": 500.0,
+            "modeled_voltage_selection": "minimum line-line"
+          }
+        },
+        "declared_step_s": 0.0005,
+        "timestamp_comparison_tolerance_s": 1e-08,
+        "largest_gap_in_fault_window_s": 0.000500000000000056,
+        "fault_side_sample_count": 1365,
+        "full_wave_samples": 4812,
+        "event_left_or_prefault_sample_s": 0.5,
+        "at_event_left_sample_count": 1,
+        "first_fault_side_sample": {
+          "s": 0.50025,
+          "offset_ms": 0.24999999999997247,
+          "meaning": "positive-time integration sample",
+          "abc_current_A": {
+            "A": 604.7881502122492,
+            "B": 447.3695224334031,
+            "C": 203.1742035516906
+          },
+          "F2_abc_u_pu": {
+            "A": 2.2166817920287462e-11,
+            "B": 2.21533902832027e-11,
+            "C": 1.292113600989469
+          },
+          "F2_AB_BC_CA_u_pu": {
+            "AB": 2.558824854528446e-11,
+            "BC": 0.7460021353422581,
+            "CA": 0.746002135367435
+          }
+        },
+        "phase_measurement": {
+          "kind": "native ES2 voltage source",
+          "sole_source": true,
+          "active_auxiliary": false,
+          "phase_current_columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "units": "kA",
+          "columns": [
+            "ESS2_A_i",
+            "ESS2_B_i",
+            "ESS2_C_i"
+          ],
+          "unit": "kA",
+          "total_at_boundary": true,
+          "names": [
+            "GFM_ESS2"
+          ]
+        },
+        "accepted_numerical_current_tolerance_A": 0.01,
+        "phase_limit_A": 604.8431391510366,
+        "per_phase_peaks_during_fault": {
+          "A": {
+            "phase": "A",
+            "peak_A": 604.7881502158599,
+            "t_s": 0.5005833333333333
+          },
+          "B": {
+            "phase": "B",
+            "peak_A": 531.1236493710043,
+            "t_s": 1.179583333333305
+          },
+          "C": {
+            "phase": "C",
+            "peak_A": 231.06574883926305,
+            "t_s": 1.179583333333305
+          }
+        },
+        "largest_fault_phase_current": {
+          "phase": "A",
+          "peak_A": 604.7881502158599,
+          "t_s": 0.5005833333333333
+        },
+        "largest_fault_phase_minus_limit_A": -0.054988935176652376,
+        "largest_phase_current_from_50ms_A": 603.4639190094744,
+        "phase_limit_exceeding_sample_count": 0,
+        "breaker_open_samples_s": {
+          "BC10": 1.1799999986588736
+        },
+        "relay_trip_samples_s": {
+          "BC10": 1.1199999999999781
+        },
+        "generated_command_s": 1.1199999999999781,
+        "opened_at_s": 1.1799999986588736,
+        "tripped_at_s": 1.1199999999999781,
+        "observed_open_offset_ms": 679.9999986588737,
+        "observed_trip_offset_ms": 619.9999999999782,
+        "breaker_operating_delay_ms": 59.99999865889549,
+        "topology_final_closed": {
+          "FX1": true,
+          "LF1": true,
+          "LF2": true,
+          "BC10": false
+        },
+        "any_reclose": [],
+        "max_cut_current_at_least_25ms_after_open_A": 4.705933413087471e-17,
+        "final_l1_pu": 1.0207481552627857,
+        "final_l2_pu": 0.0,
+        "final_f2_pu": 0.0,
+        "max_post25_f2_pu": 0.015906196907158617,
+        "final_motor1_pu": 0.9919951293494165,
+        "pcs_tripped": false,
+        "reached_s": 2.4,
+        "qualification": {
+          "same_f2_metallic_fault_and_main_disabled_policy": true,
+          "native_commands_present_and_no_numerical_failures": true,
+          "measured_ES2_is_sole_source": true,
+          "prefault_closed_and_every_fault_sample_confirmed": true,
+          "all_three_phases_below_limit_through_fault_window": true,
+          "native_selective_trip_and_open_no_reclose": true,
+          "target_cut_current_depleted": true,
+          "healthy_section_recovers_and_fault_remains_isolated": true
+        },
+        "native": {
+          "errors": [],
+          "numerical_warnings": [],
+          "warning_messages": [
+            "警告 - (t=01:180 s)    1区域未供电.",
+            "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+            "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+          ],
+          "warning_entries": 5,
+          "native_inc_reference_names": [
+            "GFM_ESS2"
+          ],
+          "native_simulation_segments": [
+            "ComSim 0.535",
+            "ComSim 0.92",
+            "ComSim 1.26",
+            "ComSim 2.4"
+          ]
+        }
+      },
+      "comparison": {
+        "case": "LLG_backup",
+        "same_source_model_fault_events_topology_settings": true,
+        "first_fault_side_sample_old_ms": 0.24999999999997247,
+        "first_fault_side_sample_new_ms": 0.24999999999997247,
+        "first_fault_side_sample_old_peak_A": 1769.3288214521453,
+        "first_fault_side_sample_new_peak_A": 604.7881502122492,
+        "whole_fault_max_old_A": 1769.3288214521453,
+        "whole_fault_max_new_A": 604.7881502158599,
+        "worst_new_minus_limit_A": -0.054988935176652376,
+        "peak_new_phase": "A",
+        "peak_new_offset_ms": 0.5833333333332691,
+        "previous_trip_after_fault_ms": 619.9999999999782,
+        "corrected_trip_after_fault_ms": 619.9999999999782,
+        "delta_trip_ms": 0.0,
+        "previous_open_after_fault_ms": 679.9999986588737,
+        "corrected_open_after_fault_ms": 679.9999986588737,
+        "delta_open_ms": 0.0,
+        "time_difference_within_worse_native_step": true,
+        "waveform_timing_comparison_tolerance_ms": 0.5000100000000001,
+        "only_opened_breaker": "BC10",
+        "max_cut_current_post25ms_A": 4.705933413087471e-17,
+        "final_l1_pu": 1.0207481552627857,
+        "final_l2_pu": 0.0,
+        "final_f2_pu": 0.0,
+        "final_motor1_pu": 0.9919951293494165,
+        "pcs_tripped": false,
+        "native_numerical_warnings": 0,
+        "paired_checks": {
+          "same_source_model_fault_events_topology_settings": true,
+          "time_difference_within_worse_native_step": true
+        },
+        "passed": true
+      }
+    }
+  },
+  "unread_cases": {}
+}

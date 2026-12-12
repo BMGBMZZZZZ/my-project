@@ -1,0 +1,14 @@
+{
+  "cases": 1296,
+  "conforming": 1296,
+  "fault_current_error_ka": 8.173905996500253e-12,
+  "branch_current_error_ka": 8.202327705930657e-12,
+  "maximum_terminal_kcl_fault_boundary_error_pu": 3.0505379675102492e-12,
+  "cross_model_pairs": 648,
+  "native_warning_cases": 492,
+  "matched_inputs_sha256": {
+    "k4_island_feeders.csv": "0e4927c82b51b577e6a19c9a594701f2f73ea6e1918ac09d352968aba3933a69",
+    "k4_island_station_line.csv": "1d103b6221bf2e9d4394b27012c75f8e762d17ae8c05620c5a8ba4e064dea9b0",
+    "t1_pf_faults.csv": "c94cb06cf76d80cf9a369a311fd08c019a6471ab190b305afb8e66bb3f2117a0"
+  }
+}

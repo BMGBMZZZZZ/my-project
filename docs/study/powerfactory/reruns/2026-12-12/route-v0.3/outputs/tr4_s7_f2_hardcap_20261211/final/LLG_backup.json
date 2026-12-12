@@ -1,0 +1,424 @@
+{
+  "case": "LLG_backup",
+  "location": "F2",
+  "phase": "2phg",
+  "disabled": "LF2",
+  "refused": true,
+  "expected": "BC10",
+  "variant": "final",
+  "dt": 0.0005,
+  "fault_s": 0.5,
+  "commands": [
+    {
+      "command": "prefault ComLdf",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ],
+      "warning_count": 1,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ],
+      "output_line_count": 12,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComLdf after PFD copy",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ],
+      "warning_count": 1,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------"
+      ],
+      "output_line_count": 12,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComInc",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+        "警告 - 在平衡潮流下进行不平衡仿真的初始化."
+      ],
+      "warning_count": 2,
+      "output": [
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 计算潮流...",
+        "信息 - -----------------------------------------------------------------",
+        "信息 - 启动牛顿-拉夫逊算法…",
+        "信息 - 潮流迭代: 0",
+        "信息 - 潮流迭代: 1",
+        "信息 - 潮流迭代: 2",
+        "信息 - 牛顿-拉夫逊2次迭代收敛.",
+        "信息 - 潮流计算成功.",
+        "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+        "警告 - S7_D7_0p3_J1_N2\\GFM_ESS2.ElmGenstat:\n     'GFM_ESS2' : 超出有功功率最大值 (P = 4.74 MW > Pmax = 0.08 MW)\n     -----------------------------------------------------------------",
+        "警告 - 在平衡潮流下进行不平衡仿真的初始化.",
+        "信息 - 自动编译动态模型类型…",
+        "信息 - 动态模型类型的自动编译可能需要一些时间。",
+        "信息 - 以下动态模型类型已经更新： (1对象)",
+        "信息 - 已编译以下动态模型类型： (1对象)",
+        "信息 - 动态模型类型的自动编译成功完成。",
+        "信息 - 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "信息 - 电网分成1个孤立区域",
+        "信息 - 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=000:000 ms) 初始条件计算."
+      ],
+      "output_line_count": 22,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 0.535",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "事件 - (t=500:000 ms) S7_D7_0p3_J1_N2\\F2.ElmTerm:\n                    两相对地故障. 相: a,b 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm",
+        "事件 - (t=507:500 ms) S7_D7_0p3_J1_N2\\E4_VFD_1.ElmLod:\n                    负荷事件: '递增量' - 有功功率 changed by -100.000 %. 无功功率 changed by -100.000 %.",
+        "事件 - (t=507:500 ms) S7_D7_0p3_J1_N2\\E4_VFD_2.ElmLod:\n                    负荷事件: '递增量' - 有功功率 changed by -100.000 %. 无功功率 changed by -100.000 %.",
+        "信息 - (t=535:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 4,
+      "switching_event_messages": [
+        "事件 - (t=500:000 ms) S7_D7_0p3_J1_N2\\F2.ElmTerm:\n                    两相对地故障. 相: a,b 带故障阻抗Rf = 0.000000 Ohm Xf = 0.000000 Ohm"
+      ]
+    },
+    {
+      "command": "ComSim 0.92",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=920:000 ms) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    },
+    {
+      "command": "ComSim 1.26",
+      "rc": 0,
+      "errors": [],
+      "warnings": [
+        "警告 - (t=01:180 s)    1区域未供电."
+      ],
+      "warning_count": 1,
+      "output": [
+        "事件 - (t=01:120 s) S7_D7_0p3_J1_N2\\L1\\BC10\\R_BC10.ElmRelay:\n                  继电器跳闸. '打开'信号发送到连接的断路器",
+        "事件 - (t=01:120 s) S7_D7_0p3_J1_N2\\BC10.ElmCoup:\n                  断路器动作: '打开' - '所有相位'.",
+        "信息 - (t=01:180 s) 元件'GFM_ESS2'是'GFM_port_ESS2'隔离区域内的本地参考",
+        "警告 - (t=01:180 s)    1区域未供电.",
+        "信息 - (t=01:180 s) 电网分成2个孤立区域",
+        "信息 - (t=01:180 s) 元件'GFM_ESS2'是50.0 Hz系统的标准",
+        "信息 - (t=01:260 s) 成功执行仿真."
+      ],
+      "output_line_count": 7,
+      "switching_event_messages": [
+        "事件 - (t=01:120 s) S7_D7_0p3_J1_N2\\BC10.ElmCoup:\n                  断路器动作: '打开' - '所有相位'."
+      ]
+    },
+    {
+      "command": "ComSim 2.4",
+      "rc": 0,
+      "errors": [],
+      "warnings": [],
+      "warning_count": 0,
+      "output": [
+        "信息 - (t=02:400 s) 成功执行仿真."
+      ],
+      "output_line_count": 1,
+      "switching_event_messages": []
+    }
+  ],
+  "settings": {
+    "FX1": {
+      "primary_pickup_A": 270.00001072883606,
+      "enabled": true,
+      "minimum_line_permission_pu": null,
+      "apparent_reference_ratio": 500.0,
+      "modeled_voltage_selection": "minimum line-line"
+    },
+    "LF1": {
+      "primary_pickup_A": 330.00001311302185,
+      "enabled": true,
+      "minimum_line_permission_pu": 0.4000000059604645,
+      "apparent_reference_ratio": 500.0,
+      "modeled_voltage_selection": "minimum line-line"
+    },
+    "LF2": {
+      "primary_pickup_A": 330.00001311302185,
+      "enabled": false,
+      "minimum_line_permission_pu": 0.4000000059604645,
+      "apparent_reference_ratio": 500.0,
+      "modeled_voltage_selection": "minimum line-line"
+    },
+    "BC10": {
+      "primary_pickup_A": 331.9999873638153,
+      "enabled": true,
+      "minimum_line_permission_pu": 0.3700000047683716,
+      "apparent_reference_ratio": 500.0,
+      "modeled_voltage_selection": "minimum line-line"
+    }
+  },
+  "dynamic_motor_count": 2,
+  "vfd": true,
+  "rf_ohm": 0.0,
+  "proof_geometry": {
+    "motors": {
+      "1": "F1",
+      "2": "F2"
+    },
+    "load_nodes": {
+      "D7_Static_1": "X1",
+      "D7_Static_2": "X2",
+      "E4_VFD_1": "F1",
+      "E4_VFD_2": "F2"
+    },
+    "geography": {
+      "BC10": [
+        "L1",
+        "L2"
+      ],
+      "FX1": [
+        "F1",
+        "FX1_cut_internal"
+      ],
+      "LF1": [
+        "L1",
+        "LF1_cut_internal"
+      ],
+      "LF2": [
+        "L2",
+        "LF2_cut_internal"
+      ]
+    }
+  },
+  "controller_requested": {
+    "vsm": 0.0,
+    "p0": 0.47440965411558517,
+    "q0": 0.2064982854651209,
+    "e0": 1.0217517886997824,
+    "th0": 0.04644770710224146,
+    "xl": 0.1,
+    "mp": 0.025,
+    "mq": 0.05,
+    "H": 2.0,
+    "D1": 0.0,
+    "D2": 100.0,
+    "wd": 50.0,
+    "fn": 50.0,
+    "Tp": 0.02,
+    "Tq": 0.02,
+    "ImaxSS": 1.0,
+    "ImaxF": 1.1,
+    "Utrip": 0.3,
+    "Ttrip": 2.0
+  },
+  "input_events": [
+    {
+      "cls": "EvtShc",
+      "target": "F2",
+      "time_s": 0.5
+    },
+    {
+      "cls": "EvtLod",
+      "target": "E4_VFD_1",
+      "time_s": 0.5075
+    },
+    {
+      "cls": "EvtLod",
+      "target": "E4_VFD_2",
+      "time_s": 0.5075
+    }
+  ],
+  "fault_event": {
+    "code": 3,
+    "target": "F2",
+    "start": 0.5
+  },
+  "project_id": "S7_F2_LLG_BACKUP",
+  "end_s": 2.4,
+  "observed_pickup_s": {
+    "FX1": null,
+    "LF1": 0.7013311378278342,
+    "LF2": null,
+    "BC10": 0.010083333333333
+  },
+  "observed_trip_s": {
+    "FX1": null,
+    "LF1": null,
+    "LF2": null,
+    "BC10": 0.6199999999999781
+  },
+  "observed_open_s": {
+    "FX1": null,
+    "LF1": null,
+    "LF2": null,
+    "BC10": 0.6799999986588736
+  },
+  "observed_uv_s": {
+    "FX1": null,
+    "LF1": 0.020583333333331844,
+    "LF2": null,
+    "BC10": 0.020583333333331844
+  },
+  "observed_dir_s": {
+    "fwd": 0.0,
+    "rev": null,
+    "BC10": 0.0
+  },
+  "peak_bus_model_pu": 1.0207481794110982,
+  "peak_of_three_phase_bus_pu": 1.293184305305953,
+  "phase_current_ka_60ms": {
+    "FX1": [
+      0.02343193477824267,
+      0.023091314269020474,
+      0.03152985014221131
+    ],
+    "LF1": [
+      0.04740215099240368,
+      0.13994723226585462,
+      0.0929237987947848
+    ],
+    "LF2": [
+      0.6449792876389508,
+      0.5765055247139476,
+      0.09217550146555345
+    ],
+    "BC10": [
+      0.6449792876440901,
+      0.5765055247185591,
+      0.092175501923935
+    ],
+    "ESS2": [
+      0.6033630029837713,
+      0.4783387827296751,
+      0.1846276304314112
+    ]
+  },
+  "fault_phase_u_at_505ms_pu": [
+    2.1032379808771796e-11,
+    2.1025259211876553e-11,
+    0.9008440110522306
+  ],
+  "verified_grounded_phase_count": 2,
+  "numerical_warnings": 0,
+  "quality": "有效",
+  "signature": {
+    "time_s": 0.510083333333333,
+    "phase_pu": [
+      2.03683670808272e-11,
+      2.03631334197132e-11,
+      0.8711781654814326
+    ],
+    "line_pu": [
+      2.351632478694725e-11,
+      0.5029749483411341,
+      0.5029749483645248
+    ],
+    "grounded_phases": 2
+  },
+  "confirmed_switches": {
+    "BC10": 0.6799999986588736
+  },
+  "generated_switches": [
+    {
+      "target": "BC10",
+      "t": 1.1199999999999781
+    }
+  ],
+  "checks": {
+    "phase_current_max_A": 603.4639190094744,
+    "phase_current_max_all_A": 604.7881502158599,
+    "protected_path_after_25ms_A": 4.705933413087471e-17,
+    "healthy_min_pu": 0.11822545109910965,
+    "healthy_peak_pu": 1.0207481794110982,
+    "healthy_post_peak_pu": 1.0207481794110982,
+    "healthy_post_final_pu": 1.0207481552627857,
+    "fault_final_pu": 0.0,
+    "motor1_final_pu": 0.9919951293494165,
+    "pcs_tripped": false,
+    "phase_peak_after_1ms_before_open": {
+      "A": 604.7876749564705,
+      "s_after_fault": 0.001083333333333214
+    },
+    "phase_peak_after_5ms_before_open": {
+      "A": 604.5361389135555,
+      "s_after_fault": 0.006083333333332663
+    },
+    "phase_peak_after_20ms_before_open": {
+      "A": 604.1810826924586,
+      "s_after_fault": 0.0200833333333319
+    },
+    "phase_peak_after_50ms_before_open": {
+      "A": 603.4639190094744,
+      "s_after_fault": 0.050166666219629286
+    },
+    "rated_phase_current_A": 549.857399228215,
+    "configured_fault_limit_A": 604.8431391510364,
+    "sustained_limit_pass": true,
+    "instantaneous_limit_pass": true
+  },
+  "numerical_by_stage": {},
+  "selectivity_ok": true,
+  "observed_dir_phases_s": {
+    "B": 0.0,
+    "C": 0.0
+  },
+  "qualified_selective_case": true,
+  "source_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+  "rms_variant": {
+    "lag_s": 0.00025,
+    "feedthrough": 0.4,
+    "negative_feedthrough": 0.0,
+    "ceiling_guard": 0.002,
+    "voltage_change_filter_s": 0.0,
+    "X1": 0.1,
+    "R2": 0.0,
+    "X2": 0.20000000298023224,
+    "sequence_uses_series_reactor": false,
+    "terminal_projection": true,
+    "terminal_guard_pu": 0.0001,
+    "terminal_soft_knee_pu": 0.0
+  },
+  "reference": {
+    "kind": "native ES2 voltage source",
+    "sole_source": true,
+    "active_auxiliary": false,
+    "phase_current_columns": [
+      "ESS2_A_i",
+      "ESS2_B_i",
+      "ESS2_C_i"
+    ],
+    "units": "kA"
+  }
+}

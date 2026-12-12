@@ -1,0 +1,3830 @@
+{
+  "source_sha256": {
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\input\\p_curves.csv": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\source\\TR4_load_8760_v0_2.csv": "68d2781b2c7aa81da0f0411c2bb040fb8db0eed10be6286658ac986e54d7d9ed",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\hourly\\element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\T4\\TR4_T4_PF2024_IEC018.pfd": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+  },
+  "mapping_y0001_mw": {
+    "PV_A": 5.000000058430487e-08,
+    "PV_B": 5.000000058430487e-08,
+    "PV_C": 5.000000058430487e-08,
+    "PV_D": 5.000000058430487e-08,
+    "BESS_A": 5.000000058430487e-08,
+    "BESS_B": 5.000000058430487e-08,
+    "BESS_C": 5.000000058430487e-08,
+    "BESS_D": 5.000000058430487e-08,
+    "GEN_A": 0.0,
+    "GEN_B": 0.0,
+    "GRID_35_MINE": 0.0,
+    "GRID_35_NEW": 0.0,
+    "MOTOR_I": 0.0,
+    "MOTOR_II": 0.0,
+    "LOAD_I_IMPORTANT": 8.881784197001252e-16,
+    "LOAD_II_IMPORTANT": 8.881784197001252e-16,
+    "LOAD_I_GENERAL": 0.0,
+    "LOAD_II_GENERAL": 0.0
+  },
+  "base": {
+    "Y0010": {
+      "expected": 8760,
+      "rows": 8760,
+      "valid": 8760,
+      "invalid": 0,
+      "statuses": {
+        "T4-M19": 8760
+      },
+      "voltage_low": 0,
+      "voltage_high": 0,
+      "branch_limit": 0,
+      "branch_nameplate": 0,
+      "pcc_q_absorption": 0,
+      "pcc_q_reverse": 0,
+      "pcc_p_reverse": 0,
+      "unsupplied": 0,
+      "storage_over_rating": 0,
+      "diesel_over_rating": 0,
+      "min_u_pu": {
+        "value": 0.9866814985581793,
+        "hour": 230,
+        "timestamp": "2026-01-10 14:00"
+      },
+      "max_u_pu": {
+        "value": 1.012236784006091,
+        "hour": 2912,
+        "timestamp": "2026-05-02 08:00"
+      },
+      "peak_loading_pct": {
+        "value": 92.24499193707798,
+        "hour": 1500,
+        "timestamp": "2026-03-04 12:00"
+      },
+      "peak_unserved_mw": {
+        "value": 0.0,
+        "hour": 0,
+        "timestamp": "2026-01-01 00:00"
+      },
+      "max_bess_mva": {
+        "value": 22.115030482322286,
+        "hour": 227,
+        "timestamp": "2026-01-10 11:00"
+      },
+      "min_pcc_p_mw": {
+        "value": 0.014646679129414029,
+        "hour": 7049,
+        "timestamp": "2026-10-21 17:00"
+      },
+      "max_pcc_p_mw": {
+        "value": 22.54560633713257,
+        "hour": 2202,
+        "timestamp": "2026-04-02 18:00"
+      },
+      "total_calls": 46111,
+      "distinct_control_actions": {
+        "CAP_NEW_I_on": 671,
+        "CAP_NEW_II_on": 397,
+        "CAP_LOAD_I_on": 288,
+        "CAP_LOAD_II_on": 82
+      },
+      "source_soc_min": 0.3,
+      "warning_hours": 142,
+      "error_hours": 0
+    },
+    "ISL_NIGHT_Y0001": {
+      "expected": 25,
+      "rows": 25,
+      "valid": 25,
+      "invalid": 0,
+      "statuses": {
+        "T4-M21": 24,
+        "T4-M19": 1
+      },
+      "voltage_low": 0,
+      "voltage_high": 0,
+      "branch_limit": 0,
+      "branch_nameplate": 0,
+      "pcc_q_absorption": 0,
+      "pcc_q_reverse": 0,
+      "pcc_p_reverse": 0,
+      "unsupplied": 0,
+      "storage_over_rating": 0,
+      "diesel_over_rating": 0,
+      "min_u_pu": {
+        "value": 0.9783024065517361,
+        "hour": 367,
+        "timestamp": "2026-01-16 07:00"
+      },
+      "max_u_pu": {
+        "value": 1.0070864135053577,
+        "hour": 376,
+        "timestamp": "2026-01-16 16:00"
+      },
+      "peak_loading_pct": {
+        "value": 69.86590002434023,
+        "hour": 372,
+        "timestamp": "2026-01-16 12:00"
+      },
+      "peak_unserved_mw": {
+        "value": 0.0,
+        "hour": 354,
+        "timestamp": "2026-01-15 18:00"
+      },
+      "max_bess_mva": {
+        "value": 15.112856070101248,
+        "hour": 372,
+        "timestamp": "2026-01-16 12:00"
+      },
+      "min_pcc_p_mw": {
+        "value": 0.09011265163775592,
+        "hour": 378,
+        "timestamp": "2026-01-16 18:00"
+      },
+      "max_pcc_p_mw": {
+        "value": 0.09011265163775592,
+        "hour": 378,
+        "timestamp": "2026-01-16 18:00"
+      },
+      "total_calls": 32,
+      "distinct_control_actions": {
+        "CAP_NEW_I_on": 1,
+        "CAP_NEW_II_on": 1,
+        "CAP_LOAD_I_on": 0,
+        "CAP_LOAD_II_on": 0
+      },
+      "source_soc_min": 0.3,
+      "warning_hours": 0,
+      "error_hours": 0
+    },
+    "ISL_NIGHT_Y0010": {
+      "expected": 25,
+      "rows": 25,
+      "valid": 25,
+      "invalid": 0,
+      "statuses": {
+        "T4-M21": 24,
+        "T4-M19": 1
+      },
+      "voltage_low": 0,
+      "voltage_high": 0,
+      "branch_limit": 0,
+      "branch_nameplate": 0,
+      "pcc_q_absorption": 0,
+      "pcc_q_reverse": 0,
+      "pcc_p_reverse": 0,
+      "unsupplied": 0,
+      "storage_over_rating": 0,
+      "diesel_over_rating": 0,
+      "min_u_pu": {
+        "value": 0.9783042162360768,
+        "hour": 367,
+        "timestamp": "2026-01-16 07:00"
+      },
+      "max_u_pu": {
+        "value": 1.0070864135053694,
+        "hour": 373,
+        "timestamp": "2026-01-16 13:00"
+      },
+      "peak_loading_pct": {
+        "value": 66.11780209537405,
+        "hour": 372,
+        "timestamp": "2026-01-16 12:00"
+      },
+      "peak_unserved_mw": {
+        "value": 0.0,
+        "hour": 354,
+        "timestamp": "2026-01-15 18:00"
+      },
+      "max_bess_mva": {
+        "value": 14.061689012152184,
+        "hour": 372,
+        "timestamp": "2026-01-16 12:00"
+      },
+      "min_pcc_p_mw": {
+        "value": 0.09022208697594589,
+        "hour": 378,
+        "timestamp": "2026-01-16 18:00"
+      },
+      "max_pcc_p_mw": {
+        "value": 0.09022208697594589,
+        "hour": 378,
+        "timestamp": "2026-01-16 18:00"
+      },
+      "total_calls": 32,
+      "distinct_control_actions": {
+        "CAP_NEW_I_on": 1,
+        "CAP_NEW_II_on": 1,
+        "CAP_LOAD_I_on": 0,
+        "CAP_LOAD_II_on": 0
+      },
+      "source_soc_min": 0.3,
+      "warning_hours": 0,
+      "error_hours": 0
+    },
+    "ISL_DAY_Y0001": {
+      "expected": 25,
+      "rows": 25,
+      "valid": 25,
+      "invalid": 0,
+      "statuses": {
+        "T4-M21": 24,
+        "T4-M19": 1
+      },
+      "voltage_low": 0,
+      "voltage_high": 0,
+      "branch_limit": 0,
+      "branch_nameplate": 0,
+      "pcc_q_absorption": 0,
+      "pcc_q_reverse": 0,
+      "pcc_p_reverse": 0,
+      "unsupplied": 0,
+      "storage_over_rating": 0,
+      "diesel_over_rating": 0,
+      "min_u_pu": {
+        "value": 0.9873544132068922,
+        "hour": 6478,
+        "timestamp": "2026-09-27 22:00"
+      },
+      "max_u_pu": {
+        "value": 1.012423291977319,
+        "hour": 6477,
+        "timestamp": "2026-09-27 21:00"
+      },
+      "peak_loading_pct": {
+        "value": 76.89849073493453,
+        "hour": 6465,
+        "timestamp": "2026-09-27 09:00"
+      },
+      "peak_unserved_mw": {
+        "value": 0.0,
+        "hour": 6462,
+        "timestamp": "2026-09-27 06:00"
+      },
+      "max_bess_mva": {
+        "value": 18.14827290597359,
+        "hour": 6465,
+        "timestamp": "2026-09-27 09:00"
+      },
+      "min_pcc_p_mw": {
+        "value": 0.053040858955885846,
+        "hour": 6486,
+        "timestamp": "2026-09-28 06:00"
+      },
+      "max_pcc_p_mw": {
+        "value": 0.053040858955885846,
+        "hour": 6486,
+        "timestamp": "2026-09-28 06:00"
+      },
+      "total_calls": 31,
+      "distinct_control_actions": {
+        "CAP_NEW_I_on": 1,
+        "CAP_NEW_II_on": 1,
+        "CAP_LOAD_I_on": 0,
+        "CAP_LOAD_II_on": 0
+      },
+      "source_soc_min": 0.400054,
+      "warning_hours": 2,
+      "error_hours": 0
+    },
+    "ISL_DAY_Y0010": {
+      "expected": 25,
+      "rows": 25,
+      "valid": 25,
+      "invalid": 0,
+      "statuses": {
+        "T4-M21": 24,
+        "T4-M19": 1
+      },
+      "voltage_low": 0,
+      "voltage_high": 0,
+      "branch_limit": 0,
+      "branch_nameplate": 0,
+      "pcc_q_absorption": 0,
+      "pcc_q_reverse": 0,
+      "pcc_p_reverse": 0,
+      "unsupplied": 0,
+      "storage_over_rating": 0,
+      "diesel_over_rating": 0,
+      "min_u_pu": {
+        "value": 0.9873544132068083,
+        "hour": 6462,
+        "timestamp": "2026-09-27 06:00"
+      },
+      "max_u_pu": {
+        "value": 1.012423291977319,
+        "hour": 6477,
+        "timestamp": "2026-09-27 21:00"
+      },
+      "peak_loading_pct": {
+        "value": 79.01680576875313,
+        "hour": 6466,
+        "timestamp": "2026-09-27 10:00"
+      },
+      "peak_unserved_mw": {
+        "value": 0.0,
+        "hour": 6462,
+        "timestamp": "2026-09-27 06:00"
+      },
+      "max_bess_mva": {
+        "value": 18.53369550281006,
+        "hour": 6466,
+        "timestamp": "2026-09-27 10:00"
+      },
+      "min_pcc_p_mw": {
+        "value": 0.05332361620661983,
+        "hour": 6486,
+        "timestamp": "2026-09-28 06:00"
+      },
+      "max_pcc_p_mw": {
+        "value": 0.05332361620661983,
+        "hour": 6486,
+        "timestamp": "2026-09-28 06:00"
+      },
+      "total_calls": 31,
+      "distinct_control_actions": {
+        "CAP_NEW_I_on": 1,
+        "CAP_NEW_II_on": 1,
+        "CAP_LOAD_I_on": 0,
+        "CAP_LOAD_II_on": 0
+      },
+      "source_soc_min": 0.398076,
+      "warning_hours": 2,
+      "error_hours": 0
+    },
+    "ISL_DAY_CURT_Y0001": {
+      "expected": 6,
+      "rows": 6,
+      "valid": 6,
+      "invalid": 0,
+      "statuses": {
+        "T4-M21": 6
+      },
+      "voltage_low": 0,
+      "voltage_high": 0,
+      "branch_limit": 0,
+      "branch_nameplate": 0,
+      "pcc_q_absorption": 0,
+      "pcc_q_reverse": 0,
+      "pcc_p_reverse": 0,
+      "unsupplied": 0,
+      "storage_over_rating": 0,
+      "diesel_over_rating": 0,
+      "min_u_pu": {
+        "value": 0.9992464494313489,
+        "hour": 6470,
+        "timestamp": "2026-09-27 14:00"
+      },
+      "max_u_pu": {
+        "value": 1.011543439273071,
+        "hour": 6467,
+        "timestamp": "2026-09-27 11:00"
+      },
+      "peak_loading_pct": {
+        "value": 39.33479973728913,
+        "hour": 6470,
+        "timestamp": "2026-09-27 14:00"
+      },
+      "peak_unserved_mw": {
+        "value": 0.0,
+        "hour": 6467,
+        "timestamp": "2026-09-27 11:00"
+      },
+      "max_bess_mva": {
+        "value": 2.276135995041193,
+        "hour": 6470,
+        "timestamp": "2026-09-27 14:00"
+      },
+      "min_pcc_p_mw": null,
+      "max_pcc_p_mw": null,
+      "total_calls": 6,
+      "distinct_control_actions": {
+        "CAP_NEW_I_on": 0,
+        "CAP_NEW_II_on": 0,
+        "CAP_LOAD_I_on": 0,
+        "CAP_LOAD_II_on": 0
+      },
+      "source_soc_min": 0.95,
+      "warning_hours": 0,
+      "error_hours": 0
+    }
+  },
+  "n1_annual": {
+    "Y0001": {
+      "OUT_LINE_STATION_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509976954,
+          "hour": 2414,
+          "timestamp": "2026-04-11 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713286865,
+          "hour": 68,
+          "timestamp": "2026-01-03 20:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.19335335354477,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.496457874725923,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.016937460408107938,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.546672782447196,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "OUT_LINE_STATION_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509899615,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713209827,
+          "hour": 904,
+          "timestamp": "2026-02-07 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.19335335384426,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.496457874724484,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.016937460397244662,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.546672782499467,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "OUT_TR_MAIN_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M22": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9849273870942441,
+          "hour": 1673,
+          "timestamp": "2026-03-11 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0103152064345133,
+          "hour": 1554,
+          "timestamp": "2026-03-06 18:00"
+        },
+        "peak_loading_pct": {
+          "value": 110.99104406146978,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.504359031836067,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.02198938242449337,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.58936556717824,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "OUT_TR_MAIN_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M22": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9849273871169084,
+          "hour": 2201,
+          "timestamp": "2026-04-02 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0103152064477015,
+          "hour": 3127,
+          "timestamp": "2026-05-11 07:00"
+        },
+        "peak_loading_pct": {
+          "value": 110.99104405865816,
+          "hour": 522,
+          "timestamp": "2026-01-22 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.504359031824343,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.021989382437712486,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.589365566410113,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_NEW_35_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509901819,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713132456,
+          "hour": 5963,
+          "timestamp": "2026-09-06 11:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.22614129776989,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.626994674004155,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 5.011826557531896,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 23.043461430002036,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_NEW_35_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509840471,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713132456,
+          "hour": 5963,
+          "timestamp": "2026-09-06 11:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.22614129769553,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.626994674000617,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 5.011826557569344,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 23.043461430027296,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_35_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M23": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9847887678738859,
+          "hour": 355,
+          "timestamp": "2026-01-15 19:00"
+        },
+        "max_u_pu": {
+          "value": 1.0119136452786999,
+          "hour": 8510,
+          "timestamp": "2026-12-21 14:00"
+        },
+        "peak_loading_pct": {
+          "value": 111.25790943971418,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.50563604637932,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.02432243343725932,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.616582920707334,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_35_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M22": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9849273871172661,
+          "hour": 1049,
+          "timestamp": "2026-02-13 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0103152064475553,
+          "hour": 5311,
+          "timestamp": "2026-08-10 07:00"
+        },
+        "peak_loading_pct": {
+          "value": 110.99104405841817,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 23.50395034109556,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.024259170091853497,
+          "hour": 7048,
+          "timestamp": "2026-10-21 16:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.590312954394463,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_10_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 7847,
+        "pcc_p_reverse": 7847,
+        "unsupplied": 8760,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866814985281926,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713287179,
+          "hour": 1600,
+          "timestamp": "2026-03-08 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.24000774691237,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 7,
+          "timestamp": "2026-01-01 07:00"
+        },
+        "max_bess_mva": {
+          "value": 23.449151969640734,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": -11.685390368034096,
+          "hour": 4303,
+          "timestamp": "2026-06-29 07:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 10.777307836452925,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_10_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 7847,
+        "pcc_p_reverse": 7847,
+        "unsupplied": 8760,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866814985296233,
+          "hour": 2414,
+          "timestamp": "2026-04-11 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713287307,
+          "hour": 6639,
+          "timestamp": "2026-10-04 15:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.24420422723934,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 7,
+          "timestamp": "2026-01-01 07:00"
+        },
+        "max_bess_mva": {
+          "value": 23.40117982557336,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": -11.685390367894266,
+          "hour": 4303,
+          "timestamp": "2026-06-29 07:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 10.777307836329447,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      }
+    },
+    "Y0010": {
+      "OUT_LINE_STATION_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509974944,
+          "hour": 6782,
+          "timestamp": "2026-10-10 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713287412,
+          "hour": 64,
+          "timestamp": "2026-01-03 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.12547023453087,
+          "hour": 1500,
+          "timestamp": "2026-03-04 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.568772830145768,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.01693595942946914,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.546664958834032,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "OUT_LINE_STATION_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509899517,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713209478,
+          "hour": 421,
+          "timestamp": "2026-01-18 13:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.12547023540093,
+          "hour": 1500,
+          "timestamp": "2026-03-04 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.568772830148955,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.016935959440860585,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.546664958940394,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "OUT_TR_MAIN_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M22": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9849273870941422,
+          "hour": 1049,
+          "timestamp": "2026-02-13 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.010315206434615,
+          "hour": 3967,
+          "timestamp": "2026-06-15 07:00"
+        },
+        "peak_loading_pct": {
+          "value": 110.99104406140856,
+          "hour": 4879,
+          "timestamp": "2026-07-23 07:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.576532073646213,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.021987851149831757,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.58935772667716,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "OUT_TR_MAIN_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M22": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9849273871170443,
+          "hour": 1697,
+          "timestamp": "2026-03-12 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0103152064475767,
+          "hour": 4399,
+          "timestamp": "2026-07-03 07:00"
+        },
+        "peak_loading_pct": {
+          "value": 110.99104405865816,
+          "hour": 522,
+          "timestamp": "2026-01-22 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.576532073633384,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.02198785116345439,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.589357726018118,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_NEW_35_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509901167,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.012236271313173,
+          "hour": 7456,
+          "timestamp": "2026-11-07 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.18265073026485,
+          "hour": 1500,
+          "timestamp": "2026-03-04 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.698059070366643,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 5.011825736811163,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 23.043457475011735,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_NEW_35_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866810509839131,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.012236271313173,
+          "hour": 7456,
+          "timestamp": "2026-11-07 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.18265073023116,
+          "hour": 1500,
+          "timestamp": "2026-03-04 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.69805907036662,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 5.011825736841031,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 23.04345747504152,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_35_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M23": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9847887678738859,
+          "hour": 355,
+          "timestamp": "2026-01-15 19:00"
+        },
+        "max_u_pu": {
+          "value": 1.0119136452786721,
+          "hour": 7238,
+          "timestamp": "2026-10-29 14:00"
+        },
+        "peak_loading_pct": {
+          "value": 111.25790943988645,
+          "hour": 522,
+          "timestamp": "2026-01-22 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.57774524891209,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.02432089924883193,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.61657507285005,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_35_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M22": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 1255,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9849273871167908,
+          "hour": 1049,
+          "timestamp": "2026-02-13 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0103152064475698,
+          "hour": 1482,
+          "timestamp": "2026-03-03 18:00"
+        },
+        "peak_loading_pct": {
+          "value": 110.99104405868323,
+          "hour": 522,
+          "timestamp": "2026-01-22 18:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 0,
+          "timestamp": "2026-01-01 00:00"
+        },
+        "max_bess_mva": {
+          "value": 22.576177255614173,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": 0.024257640642999602,
+          "hour": 7049,
+          "timestamp": "2026-10-21 17:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 22.590305120410132,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_10_I": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 7735,
+        "pcc_p_reverse": 7735,
+        "unsupplied": 8760,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866814985280566,
+          "hour": 7622,
+          "timestamp": "2026-11-14 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.0122362713287303,
+          "hour": 3112,
+          "timestamp": "2026-05-10 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.21287434690257,
+          "hour": 1500,
+          "timestamp": "2026-03-04 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 7,
+          "timestamp": "2026-01-01 07:00"
+        },
+        "max_bess_mva": {
+          "value": 22.522058240885784,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": -11.68546480410896,
+          "hour": 4303,
+          "timestamp": "2026-06-29 07:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 10.777300039905043,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      },
+      "BUSFAULT_BUS_LOAD_10_II": {
+        "expected": 8760,
+        "rows": 8760,
+        "valid": 8760,
+        "invalid": 0,
+        "statuses": {
+          "T4-M19": 8760
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 7735,
+        "pcc_p_reverse": 7735,
+        "unsupplied": 8760,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9866814985296233,
+          "hour": 2414,
+          "timestamp": "2026-04-11 14:00"
+        },
+        "max_u_pu": {
+          "value": 1.012236271328795,
+          "hour": 735,
+          "timestamp": "2026-01-31 15:00"
+        },
+        "peak_loading_pct": {
+          "value": 92.21287434645164,
+          "hour": 1500,
+          "timestamp": "2026-03-04 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 7,
+          "timestamp": "2026-01-01 07:00"
+        },
+        "max_bess_mva": {
+          "value": 22.47487238994636,
+          "hour": 227,
+          "timestamp": "2026-01-10 11:00"
+        },
+        "min_pcc_p_mw": {
+          "value": -11.685464803922365,
+          "hour": 4303,
+          "timestamp": "2026-06-29 07:00"
+        },
+        "max_pcc_p_mw": {
+          "value": 10.777300039749669,
+          "hour": 810,
+          "timestamp": "2026-02-03 18:00"
+        },
+        "total_calls": 0,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": null
+      }
+    }
+  },
+  "n1_island": {
+    "ISL_NIGHT_Y0001": {
+      "OUT_LINE_STATION_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980386151553251,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0109319674207775,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002486446,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 15.120075578420542,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "OUT_LINE_STATION_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980386151663778,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.010931967412706,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002416773,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 15.120075578422181,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "OUT_TR_MAIN_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9994801475772515,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_u_pu": {
+          "value": 1.0110318481059815,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.865900024215,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 17.24470320995199,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "OUT_TR_MAIN_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9995142680322932,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0075519911758721,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002417536,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 17.24470320992118,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_NEW_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980481805437135,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0109417274292023,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002416763,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 11.738701988243697,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_NEW_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980481805437135,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0109417274210262,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002416764,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 11.738701988241008,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9989547271917434,
+          "hour": 367,
+          "timestamp": "2026-01-16 07:00"
+        },
+        "max_u_pu": {
+          "value": 1.0106597716576673,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002452705,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 17.244403167170116,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9990230691991944,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0070864135053614,
+          "hour": 375,
+          "timestamp": "2026-01-16 15:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002416048,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 17.244403167162798,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_10_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9994801475770543,
+          "hour": 367,
+          "timestamp": "2026-01-16 07:00"
+        },
+        "max_u_pu": {
+          "value": 1.0110318481043028,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.86590002425025,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 17.244703207233083,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_10_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9995142680320942,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.007551991175681,
+          "hour": 373,
+          "timestamp": "2026-01-16 13:00"
+        },
+        "peak_loading_pct": {
+          "value": 69.8659000242509,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 17.2447032072548,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      }
+    },
+    "ISL_NIGHT_Y0010": {
+      "OUT_LINE_STATION_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980386151553235,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0109319674207775,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209614136,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 14.069155765052653,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "OUT_LINE_STATION_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980386151663806,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.010931967412706,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209537294,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 14.06915576501021,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "OUT_TR_MAIN_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9994801475772515,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_u_pu": {
+          "value": 1.0110318481059815,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.1178020953688,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 16.186169733471683,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "OUT_TR_MAIN_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9995142680322924,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0075519911758604,
+          "hour": 373,
+          "timestamp": "2026-01-16 13:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209537764,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 16.1861697334965,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_NEW_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980481805437105,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0109417274292023,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.1178020954208,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 11.1733893525175,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_NEW_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9980481805437105,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0109417274210262,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209542073,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 11.1733893525175,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9989547271917452,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_u_pu": {
+          "value": 1.0106597716576673,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209584607,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 16.18586748947769,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9990230691991957,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0070864135053668,
+          "hour": 376,
+          "timestamp": "2026-01-16 16:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209548328,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 16.185867489487272,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_10_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9994801475770548,
+          "hour": 367,
+          "timestamp": "2026-01-16 07:00"
+        },
+        "max_u_pu": {
+          "value": 1.0110318481043028,
+          "hour": 360,
+          "timestamp": "2026-01-16 00:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209541965,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 16.186169730807766,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      },
+      "BUSFAULT_BUS_LOAD_10_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9995142680320954,
+          "hour": 377,
+          "timestamp": "2026-01-16 17:00"
+        },
+        "max_u_pu": {
+          "value": 1.0075519911755644,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_loading_pct": {
+          "value": 66.11780209537712,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "peak_unserved_mw": {
+          "value": 11.745000000000001,
+          "hour": 354,
+          "timestamp": "2026-01-15 18:00"
+        },
+        "max_bess_mva": {
+          "value": 16.186169730773297,
+          "hour": 372,
+          "timestamp": "2026-01-16 12:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.3
+      }
+    },
+    "ISL_DAY_Y0001": {
+      "OUT_LINE_STATION_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867606938351196,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117700338581326,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073562137,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 18.153876631829906,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "OUT_LINE_STATION_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867606938417304,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117700338643034,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.8984907349347,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 18.153876631815848,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "OUT_TR_MAIN_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694015551,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.011892506556911,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073508843,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 19.796439889634893,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "OUT_TR_MAIN_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694013056,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.011892506556916,
+          "hour": 6464,
+          "timestamp": "2026-09-27 08:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073500568,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 19.79643988959106,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "BUSFAULT_BUS_NEW_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867703826578578,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117799731564272,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073493788,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 15.167812508043514,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "BUSFAULT_BUS_NEW_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867703826578578,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117799731564272,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073488185,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 15.167812508003127,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "BUSFAULT_BUS_LOAD_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9873548822289944,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0124232919735692,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073536813,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 19.796253747616028,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "BUSFAULT_BUS_LOAD_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9873548822324623,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0124232919774068,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.8984907348853,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 19.796253747622313,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "BUSFAULT_BUS_LOAD_10_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694013423,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.0118925065565518,
+          "hour": 6464,
+          "timestamp": "2026-09-27 08:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073505589,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 8.75,
+          "hour": 6474,
+          "timestamp": "2026-09-27 18:00"
+        },
+        "max_bess_mva": {
+          "value": 19.796439886851708,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      },
+      "BUSFAULT_BUS_LOAD_10_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694013217,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.011892506556645,
+          "hour": 6476,
+          "timestamp": "2026-09-27 20:00"
+        },
+        "peak_loading_pct": {
+          "value": 76.89849073492472,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "peak_unserved_mw": {
+          "value": 8.75,
+          "hour": 6474,
+          "timestamp": "2026-09-27 18:00"
+        },
+        "max_bess_mva": {
+          "value": 19.796439886790814,
+          "hour": 6465,
+          "timestamp": "2026-09-27 09:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.441119
+      }
+    },
+    "ISL_DAY_Y0010": {
+      "OUT_LINE_STATION_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867606938351511,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117700338581326,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576949609,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 18.53950932805059,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "OUT_LINE_STATION_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867606938420921,
+          "hour": 6478,
+          "timestamp": "2026-09-27 22:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117700338643034,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576868326,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 18.539509328010908,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "OUT_TR_MAIN_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694015551,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.011892506557001,
+          "hour": 6467,
+          "timestamp": "2026-09-27 11:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.0168057686854,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 20.283307655772727,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "OUT_TR_MAIN_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694013056,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.0118925065568667,
+          "hour": 6467,
+          "timestamp": "2026-09-27 11:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576875356,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 20.28330765584553,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "BUSFAULT_BUS_NEW_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867703826578181,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117799731564272,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576868377,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 15.396173694632516,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "BUSFAULT_BUS_NEW_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.986770382657595,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0117799731564272,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576868377,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 15.396173694632516,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "BUSFAULT_BUS_LOAD_35_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9873548822291981,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0124232919735692,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576905193,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 20.28310262030613,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "BUSFAULT_BUS_LOAD_35_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 0,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9873548822323368,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_u_pu": {
+          "value": 1.0124232919774068,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.01680576874584,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 0.0,
+          "hour": 6462,
+          "timestamp": "2026-09-27 06:00"
+        },
+        "max_bess_mva": {
+          "value": 20.28310262029245,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "BUSFAULT_BUS_LOAD_10_I": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694013423,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.0118925065557705,
+          "hour": 6464,
+          "timestamp": "2026-09-27 08:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.0168057686876,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 8.75,
+          "hour": 6474,
+          "timestamp": "2026-09-27 18:00"
+        },
+        "max_bess_mva": {
+          "value": 20.283307653064238,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      },
+      "BUSFAULT_BUS_LOAD_10_II": {
+        "expected": 24,
+        "rows": 24,
+        "valid": 24,
+        "invalid": 0,
+        "statuses": {
+          "T4-M21": 24
+        },
+        "voltage_low": 0,
+        "voltage_high": 0,
+        "branch_limit": 0,
+        "branch_nameplate": 0,
+        "pcc_q_absorption": 0,
+        "pcc_q_reverse": 0,
+        "pcc_p_reverse": 0,
+        "unsupplied": 24,
+        "storage_over_rating": 0,
+        "diesel_over_rating": 0,
+        "min_u_pu": {
+          "value": 0.9867745694013217,
+          "hour": 6477,
+          "timestamp": "2026-09-27 21:00"
+        },
+        "max_u_pu": {
+          "value": 1.0118925065567048,
+          "hour": 6464,
+          "timestamp": "2026-09-27 08:00"
+        },
+        "peak_loading_pct": {
+          "value": 79.0168057687368,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "peak_unserved_mw": {
+          "value": 8.75,
+          "hour": 6474,
+          "timestamp": "2026-09-27 18:00"
+        },
+        "max_bess_mva": {
+          "value": 20.283307653052955,
+          "hour": 6466,
+          "timestamp": "2026-09-27 10:00"
+        },
+        "min_pcc_p_mw": null,
+        "max_pcc_p_mw": null,
+        "total_calls": 24,
+        "distinct_control_actions": {
+          "CAP_NEW_I_on": 0,
+          "CAP_NEW_II_on": 0,
+          "CAP_LOAD_I_on": 0,
+          "CAP_LOAD_II_on": 0
+        },
+        "source_soc_min": 0.434115
+      }
+    }
+  },
+  "rejected_annual_batches": []
+}

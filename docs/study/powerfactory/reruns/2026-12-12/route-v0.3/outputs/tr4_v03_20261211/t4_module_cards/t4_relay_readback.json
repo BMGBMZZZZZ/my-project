@@ -1,0 +1,72 @@
+{
+  "LOAD_I_IMPORTANT": {
+    "relay": "50_LOAD_I_IMPORTANT",
+    "type": "T4_oc",
+    "breaker": "CB_LOAD_I_IMPORTANT",
+    "tripping_reference": "CB_LOAD_I_IMPORTANT",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.30000001192092896,
+    "setting_secondary_a": 0.2750000059604645,
+    "setting_primary_a": 330.0000071525574
+  },
+  "LOAD_I_GENERAL": {
+    "relay": "50_LOAD_I_GENERAL",
+    "type": "T4_oc",
+    "breaker": "CB_LOAD_I_GENERAL",
+    "tripping_reference": "CB_LOAD_I_GENERAL",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.30000001192092896,
+    "setting_secondary_a": 0.6416666507720947,
+    "setting_primary_a": 769.9999809265137
+  },
+  "87_new": {
+    "relay": "87L_new",
+    "type": "T4_differential",
+    "breaker": "CB_ST35_NEW",
+    "tripping_reference": "CB_ST35_NEW",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.029999999329447746,
+    "setting_secondary_a": 0.125,
+    "setting_primary_a": 150.0
+  },
+  "67_new": {
+    "relay": "67_new",
+    "type": "T4_directional",
+    "breaker": "CB_ST35_NEW",
+    "tripping_reference": "CB_ST35_NEW",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.8999999761581421,
+    "setting_secondary_a": 0.7166666388511658,
+    "setting_primary_a": 859.9999666213989,
+    "direction_mode": 1,
+    "maximum_torque_angle_deg": 45.0
+  },
+  "87_load": {
+    "relay": "87L_load",
+    "type": "T4_differential",
+    "breaker": "CB_ST35_LOAD",
+    "tripping_reference": "CB_ST35_LOAD",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.029999999329447746,
+    "setting_secondary_a": 0.125,
+    "setting_primary_a": 150.0
+  },
+  "67_load": {
+    "relay": "67_load",
+    "type": "T4_directional",
+    "breaker": "CB_ST35_LOAD",
+    "tripping_reference": "CB_ST35_LOAD",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.8999999761581421,
+    "setting_secondary_a": 0.7166666388511658,
+    "setting_primary_a": 859.9999666213989,
+    "direction_mode": 1,
+    "maximum_torque_angle_deg": 45.0
+  }
+}

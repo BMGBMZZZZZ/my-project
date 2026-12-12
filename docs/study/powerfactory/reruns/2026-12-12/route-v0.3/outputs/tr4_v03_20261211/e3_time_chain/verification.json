@@ -1,0 +1,60 @@
+{
+  "faults": 4928,
+  "stages": 9218,
+  "budgets": 15972,
+  "d6_without_d2": 376,
+  "nominal_critical": {
+    "state": "I01_2ESS",
+    "section": "1",
+    "limit_pu": "1.5",
+    "bus": "S1",
+    "fault": "3ph",
+    "sample": "min",
+    "fault_line": 4,
+    "island_sources": "ESS2+ESS4",
+    "detail_line": 7,
+    "role": "主保护拒动",
+    "relay": "BC35",
+    "stage_s": 1.0,
+    "breaker_failure": true,
+    "budget_s": 1.31,
+    "margin_to_2s": 0.69,
+    "static_ok": true,
+    "missing": "须联跳ESS2；缺失灵启动、替代出口及联跳；缺出口、开断和PCS端电压时标",
+    "clearance_proven": false,
+    "measurement_line": 4228,
+    "ct_a": "618.6039447784424",
+    "pickup_a": "310.9320981436919",
+    "pt_vpp_pu": "7.500174774577317e-07",
+    "forward": "False",
+    "path_ok": "True",
+    "local_after_open": "ESS2",
+    "sources_if_bc35_fails": "ESS2+ESS4"
+  },
+  "cleared_with_records": 0,
+  "1.5": {
+    "refusal_paths": 825,
+    "static_ok": 759,
+    "static_with_source_isolation": 693,
+    "without_backup": 1639,
+    "min_static_only_margin": 1.14,
+    "statuses": {
+      "静态条件满足": 759,
+      "无对侧供电通路": 33,
+      "E2未通过成组配合": 33
+    }
+  },
+  "1.1": {
+    "refusal_paths": 825,
+    "static_ok": 198,
+    "static_with_source_isolation": 198,
+    "without_backup": 1639,
+    "min_static_only_margin": 1.14,
+    "statuses": {
+      "E2单项不满足；E2未通过成组配合": 209,
+      "电流灵敏度不足；E2单项不满足；E2未通过成组配合": 385,
+      "静态条件满足": 198,
+      "无对侧供电通路": 33
+    }
+  }
+}

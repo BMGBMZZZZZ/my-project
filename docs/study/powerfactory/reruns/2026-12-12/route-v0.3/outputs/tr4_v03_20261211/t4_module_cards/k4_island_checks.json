@@ -1,0 +1,27 @@
+{
+  "scope": "T4-M21 offline K4 with isolated 10 kV topology",
+  "n_feeders": 288,
+  "n_stations": 1008,
+  "valid_feeders": 288,
+  "valid_stations": 1008,
+  "proxy_length_km": 1.0,
+  "proxy_parameter_source": "LINE_STATION_I row of line.csv",
+  "c10_total_nf_per_phase": 2389.091880161099,
+  "c10_local_residual_nf_per_phase": 1849.5334961610993,
+  "prefault_bess_admission": "S circle; old +/-5.04 Mvar per PCS compared separately",
+  "largest_station_closure_ka": 5.586194172609208e-12,
+  "inputs_sha256": {
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\sections.csv": "fddfc5109e974d44e370ddad5e769a55df95e7e2980c68a90f3c69cbc76ccb23",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_exports\\T4\\pkg2_controls.csv": "b6b2a94c07d51207418295249d99ef95dc318e68fcddad456992f62d3aca3754",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_exports\\T4\\pkg2_bus.csv": "7a0e62fb52e0c0270488a5ebfc37e0318e71f1577c454ec030eddaf96892d013",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\docs\\study\\powerfactory\\reruns\\2026-12-10\\route-v0.2\\k4\\run_k4.py": "dd4c5fd5e95a1473337db91995f03be3f4ca42ea49b45a23ce163dbfa2689d20"
+  }
+}

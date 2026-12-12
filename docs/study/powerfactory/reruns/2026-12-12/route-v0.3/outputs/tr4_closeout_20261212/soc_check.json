@@ -1,0 +1,108 @@
+{
+  "capacity_mwh": 400.0,
+  "grid_limit_mw": 22.5,
+  "initial_soc_inferred": 0.5,
+  "eta_inferred": 0.938,
+  "soc_floor": 0.3,
+  "pcc_loss_allowance_B_mw": 0.05,
+  "Y0001": {
+    "charge_fitted": 0.9379999881349264,
+    "discharge_fitted": 0.938000011780899,
+    "source_soc_max_error": 5.153258185730536e-07,
+    "dg_hours": 18,
+    "extra_discharge_mwh": 13.132754000000002,
+    "extra_dc_mwh": 14.000803837953095,
+    "direct_min_soc": 0.26499800195638507,
+    "direct_end_soc": 0.26499800447237615,
+    "direct_low_hours": 1336,
+    "grid_normal_hours": 13,
+    "grid_n1_hours": 128,
+    "pf_pcc_max": 22.54560633713257,
+    "loss_max_if_scheduled_above_21_mw": 0.046030187728529626,
+    "A": {
+      "donor_hours": 16,
+      "max_advance_hours": 37,
+      "changed_dispatch_hours": 16,
+      "soc_end_changed_hours": 160,
+      "min_soc": 0.3,
+      "max_soc": 0.95,
+      "max_mw_residual": 1.0000000028043132e-06,
+      "max_dispatch_mw": 22.5,
+      "extra_grid_mwh": 13.132754000000205,
+      "max_pcc_with_frozen_loss": 22.54560633713257,
+      "high_hours_frozen_loss": 13
+    },
+    "B": {
+      "donor_hours": 16,
+      "max_advance_hours": 37,
+      "changed_dispatch_hours": 29,
+      "soc_end_changed_hours": 160,
+      "min_soc": 0.3,
+      "max_soc": 0.95,
+      "max_mw_residual": 1.0000000028043132e-06,
+      "max_dispatch_mw": 22.45,
+      "extra_grid_mwh": 13.132754000002024,
+      "max_pcc_with_frozen_loss": 22.49560633713257,
+      "high_hours_frozen_loss": 0
+    }
+  },
+  "Y0010": {
+    "charge_fitted": 0.9379999754015432,
+    "discharge_fitted": 0.9380000245622958,
+    "source_soc_max_error": 5.079318055600801e-07,
+    "dg_hours": 20,
+    "extra_discharge_mwh": 15.126998000000004,
+    "extra_dc_mwh": 16.126863539445633,
+    "direct_min_soc": 0.2596828402546683,
+    "direct_end_soc": 0.2596828428870985,
+    "direct_low_hours": 1502,
+    "grid_normal_hours": 17,
+    "grid_n1_hours": 158,
+    "pf_pcc_max": 22.54560633713257,
+    "loss_max_if_scheduled_above_21_mw": 0.0461124452294861,
+    "A": {
+      "donor_hours": 18,
+      "max_advance_hours": 38,
+      "changed_dispatch_hours": 18,
+      "soc_end_changed_hours": 182,
+      "min_soc": 0.3,
+      "max_soc": 0.95,
+      "max_mw_residual": 1.0000000010279564e-06,
+      "max_dispatch_mw": 22.5,
+      "extra_grid_mwh": 15.126997999992454,
+      "max_pcc_with_frozen_loss": 22.54560633713257,
+      "high_hours_frozen_loss": 17
+    },
+    "B": {
+      "donor_hours": 19,
+      "max_advance_hours": 38,
+      "changed_dispatch_hours": 36,
+      "soc_end_changed_hours": 185,
+      "min_soc": 0.3,
+      "max_soc": 0.95,
+      "max_mw_residual": 1.0000000010279564e-06,
+      "max_dispatch_mw": 22.45,
+      "extra_grid_mwh": 15.126998000003368,
+      "max_pcc_with_frozen_loss": 22.49560633713257,
+      "high_hours_frozen_loss": 0
+    }
+  },
+  "start_h7674": [
+    {
+      "scenario": "original",
+      "soc_start": 0.3
+    },
+    {
+      "scenario": "unreplenished",
+      "soc_start": 0.27859318812179285
+    },
+    {
+      "scenario": "A",
+      "soc_start": 0.30263859275053306
+    },
+    {
+      "scenario": "B",
+      "soc_start": 0.30277185501066095
+    }
+  ]
+}

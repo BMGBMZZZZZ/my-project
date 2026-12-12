@@ -1,0 +1,4 @@
+route-v0.3/** -text whitespace=trailing-space,cr-at-eol
+route-v0.3/**/*.csv linguist-generated=true
+route-v0.3/**/*.json linguist-generated=true
+route-v0.3/**/*.jsonl linguist-generated=true

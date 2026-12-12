@@ -1,0 +1,20 @@
+{
+  "source_sha256": {
+    "relay_measurements.csv": "7a1ab92ba051a4d9816fbccdea9da5523aca6e5eb586d45378d54ff576c4e2f0",
+    "faults.csv": "a23c363ea160ecf6420ee297208533ba25f2eb819e4d8e3ff32ec5327c6d6277",
+    "windows.csv": "b821f709eb08f3ebe195adccec15686feddb08f1b1364024b71abe0a785c552f",
+    "state_topology.csv": "40cdbe060f963bcba91135631f2101b03d68d5ca85fbe9114cbf73b87b274307"
+  },
+  "d2_phase_records": 25344,
+  "d2_converged_faults": 4928,
+  "checked_pairs": 792,
+  "fixed_pickup_a": {
+    "FX": 658.7601731735313,
+    "LF": 1074.374293339976,
+    "TH": 425.39813123485214,
+    "BC35": 310.9320981436919
+  },
+  "paths": 14,
+  "fixed_paths_ok": 6,
+  "paths_feasible_with_retuning": 8
+}

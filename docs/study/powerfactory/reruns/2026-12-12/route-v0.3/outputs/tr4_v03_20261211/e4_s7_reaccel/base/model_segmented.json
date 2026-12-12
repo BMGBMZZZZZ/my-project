@@ -1,0 +1,362 @@
+{
+  "workspace": "<WINDOWS_USER>\\AppData\\Local\\Temp\\tr4_e4_run_66y1q_y2",
+  "version": "24.0.2",
+  "pfd_rc": 0,
+  "projects": 12,
+  "pfd_sha256": "688c7b99082c2a9dfc7f7d084b80d137d970f4974adefa4e0b77c7b5f8debb32",
+  "setups": [
+    {
+      "state": "START",
+      "commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        }
+      ],
+      "type": {
+        "lodst": 0,
+        "loddy": 100,
+        "udmin": 0.7,
+        "udmax": 1.6,
+        "i_nln": 2,
+        "aP": 0.0,
+        "aQ": 0.0,
+        "bP": 0.0,
+        "bQ": 0.0,
+        "cP": 1.0,
+        "cQ": 1.0,
+        "kpu": 0.0,
+        "kqu": 0.0
+      },
+      "project": "S7_D7_0p3_J1_N0",
+      "geometry": {
+        "C_PV1": [
+          "L1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "L1",
+          "PV2",
+          2.0
+        ],
+        "C_ESS1": [
+          "L1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "L1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "FX1_cut_internal",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "BC10": 1,
+      "pcs_MVA": {
+        "ESS2": 10.0
+      },
+      "motor_type": {
+        "cosn": 0.8199999928474426,
+        "effic": 91.0,
+        "aiazn": 6.0,
+        "coazn": 0.20000000298023224,
+        "i_cage": 0
+      }
+    },
+    {
+      "state": "I01_ES2",
+      "commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        }
+      ],
+      "type": {
+        "lodst": 0,
+        "loddy": 100,
+        "udmin": 0.7,
+        "udmax": 1.6,
+        "i_nln": 2,
+        "aP": 0.0,
+        "aQ": 0.0,
+        "bP": 0.0,
+        "bQ": 0.0,
+        "cP": 1.0,
+        "cQ": 1.0,
+        "kpu": 0.0,
+        "kqu": 0.0
+      },
+      "project": "S7_D7_0p3_J1_N2",
+      "geometry": {
+        "C_PV1": [
+          "L1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "L1",
+          "PV2",
+          2.0
+        ],
+        "C_ESS1": [
+          "L1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "L1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "FX1_cut_internal",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "BC10": 1,
+      "pcs_MVA": {
+        "ESS2": 10.0
+      },
+      "motor_type": {
+        "cosn": 0.8199999928474426,
+        "effic": 91.0,
+        "aiazn": 6.0,
+        "coazn": 0.20000000298023224,
+        "i_cage": 0
+      }
+    },
+    {
+      "state": "Iopen_ES2",
+      "commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        }
+      ],
+      "type": {
+        "lodst": 0,
+        "loddy": 100,
+        "udmin": 0.7,
+        "udmax": 1.6,
+        "i_nln": 2,
+        "aP": 0.0,
+        "aQ": 0.0,
+        "bP": 0.0,
+        "bQ": 0.0,
+        "cP": 1.0,
+        "cQ": 1.0,
+        "kpu": 0.0,
+        "kqu": 0.0
+      },
+      "project": "S7_D7_0p3_J3_N0",
+      "geometry": {
+        "C_PV1": [
+          "L1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "L1",
+          "PV2",
+          2.0
+        ],
+        "C_ESS1": [
+          "L1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "L1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "FX1_cut_internal",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "BC10": 0,
+      "pcs_MVA": {
+        "ESS2": 10.0
+      },
+      "motor_type": {
+        "cosn": 0.8199999928474426,
+        "effic": 91.0,
+        "aiazn": 6.0,
+        "coazn": 0.20000000298023224,
+        "i_cage": 0
+      }
+    },
+    {
+      "state": "I01_2ESS",
+      "commands": [
+        {
+          "command": "BlkDef.Check",
+          "rc": 0,
+          "errors": [],
+          "warnings": [],
+          "warning_count": 0,
+          "output": [
+            "",
+            "信息 - 检查 '动态模型\\TR4_REGFM_Control.BlkDef':",
+            "信息 - 模块正常"
+          ],
+          "output_line_count": 3,
+          "switching_event_messages": []
+        }
+      ],
+      "type": {
+        "lodst": 0,
+        "loddy": 100,
+        "udmin": 0.7,
+        "udmax": 1.6,
+        "i_nln": 2,
+        "aP": 0.0,
+        "aQ": 0.0,
+        "bP": 0.0,
+        "bQ": 0.0,
+        "cP": 1.0,
+        "cQ": 1.0,
+        "kpu": 0.0,
+        "kqu": 0.0
+      },
+      "project": "S7_D7_0p3_J3_N2",
+      "geometry": {
+        "C_PV1": [
+          "L1",
+          "PV1",
+          2.0
+        ],
+        "C_PV2": [
+          "L1",
+          "PV2",
+          2.0
+        ],
+        "C_ESS1": [
+          "L1",
+          "ESS1",
+          0.20000000298023224
+        ],
+        "C_ESS2": [
+          "L1",
+          "ESS2",
+          0.20000000298023224
+        ],
+        "LF1": [
+          "L1",
+          "F1",
+          0.5
+        ],
+        "FX1": [
+          "FX1_cut_internal",
+          "X1",
+          0.6000000238418579
+        ],
+        "LF2": [
+          "L2",
+          "F2",
+          0.5
+        ],
+        "FX2": [
+          "F2",
+          "X2",
+          0.6000000238418579
+        ]
+      },
+      "BC10": 1,
+      "pcs_MVA": {
+        "ESS2": 10.0,
+        "ESS1": 10.0
+      },
+      "motor_type": {
+        "cosn": 0.8199999928474426,
+        "effic": 91.0,
+        "aiazn": 6.0,
+        "coazn": 0.20000000298023224,
+        "i_cage": 0
+      }
+    }
+  ]
+}

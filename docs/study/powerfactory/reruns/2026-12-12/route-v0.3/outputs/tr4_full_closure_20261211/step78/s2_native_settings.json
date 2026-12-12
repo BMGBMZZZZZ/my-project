@@ -1,0 +1,102 @@
+{
+  "FX1": {
+    "relay": "R_FX1",
+    "type": "T4_oc",
+    "breaker": "CB_FX1",
+    "tripping_reference": "CB_FX1",
+    "ct": "800A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.20000000298023224,
+    "setting_secondary_a": 0.8234500288963318,
+    "setting_primary_a": 658.7600231170654
+  },
+  "LF1": {
+    "relay": "R_LF1",
+    "type": "T4_oc",
+    "breaker": "CB_LF1",
+    "tripping_reference": "CB_LF1",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.4000000059604645,
+    "setting_secondary_a": 0.8953116536140442,
+    "setting_primary_a": 1074.373984336853
+  },
+  "T1H": {
+    "relay": "R_T1H",
+    "type": "T4_vcoc",
+    "breaker": "CB_T1H",
+    "tripping_reference": "CB_T1H",
+    "ct": "800A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.6000000238418579,
+    "setting_secondary_a": 0.5317475199699402,
+    "setting_primary_a": 425.39801597595215,
+    "vt": "10500V/100V",
+    "u_low_line_to_line_pu": 0.40000000933883106
+  },
+  "FX2": {
+    "relay": "R_FX2",
+    "type": "T4_oc",
+    "breaker": "CB_FX2",
+    "tripping_reference": "CB_FX2",
+    "ct": "800A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.20000000298023224,
+    "setting_secondary_a": 0.8234500288963318,
+    "setting_primary_a": 658.7600231170654
+  },
+  "LF2": {
+    "relay": "R_LF2",
+    "type": "T4_oc",
+    "breaker": "CB_LF2",
+    "tripping_reference": "CB_LF2",
+    "ct": "1200A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.4000000059604645,
+    "setting_secondary_a": 0.8953116536140442,
+    "setting_primary_a": 1074.373984336853
+  },
+  "T2H": {
+    "relay": "R_T2H",
+    "type": "T4_vcoc",
+    "breaker": "CB_T2H",
+    "tripping_reference": "CB_T2H",
+    "ct": "800A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 0.6000000238418579,
+    "setting_secondary_a": 0.5317475199699402,
+    "setting_primary_a": 425.39801597595215,
+    "vt": "10500V/100V",
+    "u_low_line_to_line_pu": 0.40000000933883106
+  },
+  "BC35_S1": {
+    "relay": "R_BC35_S1",
+    "type": "T4_directional",
+    "breaker": "BC35",
+    "tripping_reference": "BC35",
+    "ct": "800A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 1.0,
+    "setting_secondary_a": 0.38866499066352844,
+    "setting_primary_a": 310.93199253082275,
+    "vt": "35000V/100V",
+    "u_low_line_to_line_pu": 0.40000000933883106,
+    "direction_mode": 2,
+    "maximum_torque_angle_deg": 45.0
+  },
+  "BC35_S2": {
+    "relay": "R_BC35_S2",
+    "type": "T4_directional",
+    "breaker": "BC35",
+    "tripping_reference": "BC35",
+    "ct": "800A/1A",
+    "switching_delay_s": 0.05999999865889549,
+    "operating_delay_s": 1.0,
+    "setting_secondary_a": 0.38866499066352844,
+    "setting_primary_a": 310.93199253082275,
+    "vt": "35000V/100V",
+    "u_low_line_to_line_pu": 0.40000000933883106,
+    "direction_mode": 1,
+    "maximum_torque_angle_deg": 45.0
+  }
+}

@@ -1,0 +1,3004 @@
+[
+  {
+    "case": "all_none",
+    "hour": 7674,
+    "scenario": "NONE",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        5.898090512447261,
+        3.301279597428717
+      ],
+      "BESS_B": [
+        5.898090512447642,
+        3.30127959744416
+      ],
+      "BESS_C": [
+        5.898090512447642,
+        3.30127959744416
+      ],
+      "BESS_D": [
+        5.898090512447642,
+        3.30127959744416
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.700000047683716,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.744999885556435,
+        "q_mvar": 1.9160218238807327
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.700000047683716,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.744999885556435,
+        "q_mvar": 1.9160218238807327
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734862,
+        "q_mvar": 3.0512290000915527
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734862,
+        "q_mvar": 3.0512290000915527
+      }
+    },
+    "min_site_u": 0.9989547271976399,
+    "max_site_u": 1.003810964407703,
+    "max_branch_loading": 54.4229256876663,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999993,
+      "BUS_NEW_35_II": 0.9999999999999993,
+      "BUS_LOAD_35_I": 0.9989547271976399,
+      "BUS_LOAD_35_II": 0.9989547271976399,
+      "BUS_LOAD_10_I": 1.003810964407703,
+      "BUS_LOAD_10_II": 1.003810964407703
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": 6.3,
+      "LOAD_II_GENERAL": 6.3
+    },
+    "total_pcs_mw": 23.592362049790186,
+    "max_pcs_mva": 6.7591359413408725,
+    "loss_mw": 0.10236155868981765,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.889999866480302,
+    "gate": true
+  },
+  {
+    "case": "all_none",
+    "hour": 7675,
+    "scenario": "NONE",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        5.27035978455032,
+        2.897092159611471
+      ],
+      "BESS_B": [
+        5.270359784550711,
+        2.8970921596261814
+      ],
+      "BESS_C": [
+        5.2703597845507115,
+        2.897092159626181
+      ],
+      "BESS_D": [
+        5.2703597845507115,
+        2.897092159626181
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.152202606201172
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240431,
+        "q_mvar": 1.7938710451105848
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.152202606201172
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240431,
+        "q_mvar": 1.7938710451105848
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255616,
+        "q_mvar": 2.688471794128418
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255616,
+        "q_mvar": 2.688471794128418
+      }
+    },
+    "min_site_u": 0.9990686817195883,
+    "max_site_u": 1.0061531388582572,
+    "max_branch_loading": 48.58839574373758,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999993,
+      "BUS_NEW_35_II": 0.9999999999999993,
+      "BUS_LOAD_35_I": 0.9990686817195883,
+      "BUS_LOAD_35_II": 0.9990686817195883,
+      "BUS_LOAD_10_I": 1.0061531388582572,
+      "BUS_LOAD_10_II": 1.0061531388582572
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": 5.551,
+      "LOAD_II_GENERAL": 5.551
+    },
+    "total_pcs_mw": 21.081439138202455,
+    "max_pcs_mva": 6.014136283788131,
+    "loss_mw": 0.08143889502033876,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763484036,
+    "gate": true
+  },
+  {
+    "case": "all_A",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_A",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_B'是'BUS_BESS_B_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": null,
+      "BESS_B": [
+        7.869203768113014,
+        4.469779296877306
+      ],
+      "BESS_C": [
+        7.869203768113731,
+        4.4697792969137495
+      ],
+      "BESS_D": [
+        7.869203768113731,
+        4.4697792969137495
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.3076699972152712
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.9160218238807105
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.3076699972152712
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.9160218238807105
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734863,
+        "q_mvar": 3.051229000091553
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734863,
+        "q_mvar": 3.051229000091553
+      }
+    },
+    "min_site_u": 0.998954727199603,
+    "max_site_u": 1.0038109644083983,
+    "max_branch_loading": 54.422925687629586,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999994,
+      "BUS_NEW_35_II": 1.000000000003924,
+      "BUS_LOAD_35_I": 0.998954727199603,
+      "BUS_LOAD_35_II": 0.998954727199603,
+      "BUS_LOAD_10_I": 1.0038109644083983,
+      "BUS_LOAD_10_II": 1.0038109644083983
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": null,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": 6.3,
+      "LOAD_II_GENERAL": 6.3
+    },
+    "total_pcs_mw": 23.607611304340477,
+    "max_pcs_mva": 9.050043917419082,
+    "loss_mw": 0.1176108352038186,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.88999986648033,
+    "gate": true
+  },
+  {
+    "case": "all_A",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_A",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_B'是'BUS_BESS_B_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": null,
+      "BESS_B": [
+        7.031182674423623,
+        3.9180671974842505
+      ],
+      "BESS_C": [
+        7.031182674424366,
+        3.918067197518986
+      ],
+      "BESS_D": [
+        7.031182674424366,
+        3.918067197518986
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015874,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.793871045110566
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015874,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.793871045110566
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255616,
+        "q_mvar": 2.688471794128418
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255616,
+        "q_mvar": 2.688471794128418
+      }
+    },
+    "min_site_u": 0.999068681721342,
+    "max_site_u": 1.0061531388594125,
+    "max_branch_loading": 48.5883957437381,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999992,
+      "BUS_NEW_35_II": 1.0000000000035068,
+      "BUS_LOAD_35_I": 0.999068681721342,
+      "BUS_LOAD_35_II": 0.999068681721342,
+      "BUS_LOAD_10_I": 1.0061531388594125,
+      "BUS_LOAD_10_II": 1.0061531388594125
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": null,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": 5.551,
+      "LOAD_II_GENERAL": 5.551
+    },
+    "total_pcs_mw": 21.093548023272355,
+    "max_pcs_mva": 8.049147803674602,
+    "loss_mw": 0.09354780211185473,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.89799976348406,
+    "gate": true
+  },
+  {
+    "case": "all_B",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_B",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        7.869203768113014,
+        4.469779296877306
+      ],
+      "BESS_B": null,
+      "BESS_C": [
+        7.869203768113731,
+        4.4697792969137495
+      ],
+      "BESS_D": [
+        7.869203768113731,
+        4.4697792969137495
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.3076699972152712
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.9160218238807105
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.3076699972152712
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.9160218238807105
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734863,
+        "q_mvar": 3.051229000091553
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734863,
+        "q_mvar": 3.051229000091553
+      }
+    },
+    "min_site_u": 0.998954727199603,
+    "max_site_u": 1.0038109644083983,
+    "max_branch_loading": 54.422925687629586,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999994,
+      "BUS_NEW_35_II": 1.000000000003924,
+      "BUS_LOAD_35_I": 0.998954727199603,
+      "BUS_LOAD_35_II": 0.998954727199603,
+      "BUS_LOAD_10_I": 1.0038109644083983,
+      "BUS_LOAD_10_II": 1.0038109644083983
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": null,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": 6.3,
+      "LOAD_II_GENERAL": 6.3
+    },
+    "total_pcs_mw": 23.607611304340477,
+    "max_pcs_mva": 9.050043917419082,
+    "loss_mw": 0.1176108352038186,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.88999986648033,
+    "gate": true
+  },
+  {
+    "case": "all_B",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_B",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        7.031182674423623,
+        3.9180671974842505
+      ],
+      "BESS_B": null,
+      "BESS_C": [
+        7.031182674424366,
+        3.918067197518986
+      ],
+      "BESS_D": [
+        7.031182674424366,
+        3.918067197518986
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015874,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.793871045110566
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015874,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.793871045110566
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255616,
+        "q_mvar": 2.688471794128418
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255616,
+        "q_mvar": 2.688471794128418
+      }
+    },
+    "min_site_u": 0.999068681721342,
+    "max_site_u": 1.0061531388594125,
+    "max_branch_loading": 48.5883957437381,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999992,
+      "BUS_NEW_35_II": 1.0000000000035068,
+      "BUS_LOAD_35_I": 0.999068681721342,
+      "BUS_LOAD_35_II": 0.999068681721342,
+      "BUS_LOAD_10_I": 1.0061531388594125,
+      "BUS_LOAD_10_II": 1.0061531388594125
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": null,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": 5.551,
+      "LOAD_II_GENERAL": 5.551
+    },
+    "total_pcs_mw": 21.093548023272355,
+    "max_pcs_mva": 8.049147803674602,
+    "loss_mw": 0.09354780211185473,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.89799976348406,
+    "gate": true
+  },
+  {
+    "case": "all_C",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_C",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        7.869203768091589,
+        4.469779296880682
+      ],
+      "BESS_B": [
+        7.8692037680923,
+        4.469779296917126
+      ],
+      "BESS_C": null,
+      "BESS_D": [
+        7.869203768092299,
+        4.4697792969171255
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837154,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.916021823880711
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837154,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.916021823880711
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734862,
+        "q_mvar": 3.051229000091553
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734862,
+        "q_mvar": 3.051229000091553
+      }
+    },
+    "min_site_u": 0.9989547271956758,
+    "max_site_u": 1.0038109644055278,
+    "max_branch_loading": 54.422925687728664,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999993,
+      "BUS_NEW_35_II": 0.9999999999960748,
+      "BUS_LOAD_35_I": 0.9989547271956758,
+      "BUS_LOAD_35_II": 0.9989547271956758,
+      "BUS_LOAD_10_I": 1.0038109644055278,
+      "BUS_LOAD_10_II": 1.0038109644055278
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": null,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": 6.3,
+      "LOAD_II_GENERAL": 6.3
+    },
+    "total_pcs_mw": 23.607611304276187,
+    "max_pcs_mva": 9.050043917402114,
+    "loss_mw": 0.11761083514405624,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.88999986648033,
+    "gate": true
+  },
+  {
+    "case": "all_C",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_C",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        7.031182674416374,
+        3.9180671974868004
+      ],
+      "BESS_B": [
+        7.031182674417126,
+        3.9180671975215344
+      ],
+      "BESS_C": null,
+      "BESS_D": [
+        7.031182674417126,
+        3.9180671975215353
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.7938710451105653
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.7938710451105653
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255615,
+        "q_mvar": 2.688471794128418
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255615,
+        "q_mvar": 2.688471794128418
+      }
+    },
+    "min_site_u": 0.999068681717832,
+    "max_site_u": 1.0061531388562848,
+    "max_branch_loading": 48.588395743846,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999994,
+      "BUS_NEW_35_II": 0.9999999999964919,
+      "BUS_LOAD_35_I": 0.999068681717832,
+      "BUS_LOAD_35_II": 0.999068681717832,
+      "BUS_LOAD_10_I": 1.0061531388562848,
+      "BUS_LOAD_10_II": 1.0061531388562848
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": null,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": 5.551,
+      "LOAD_II_GENERAL": 5.551
+    },
+    "total_pcs_mw": 21.093548023250626,
+    "max_pcs_mva": 8.049147803669518,
+    "loss_mw": 0.0935478020831484,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763484059,
+    "gate": true
+  },
+  {
+    "case": "all_D",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_D",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        7.869203768091589,
+        4.469779296880682
+      ],
+      "BESS_B": [
+        7.8692037680923,
+        4.469779296917126
+      ],
+      "BESS_C": [
+        7.869203768092299,
+        4.4697792969171255
+      ],
+      "BESS_D": null
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837154,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.916021823880711
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837154,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855564495,
+        "q_mvar": 1.916021823880711
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734862,
+        "q_mvar": 3.051229000091553
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 6.300000190734862,
+        "q_mvar": 3.051229000091553
+      }
+    },
+    "min_site_u": 0.9989547271956758,
+    "max_site_u": 1.0038109644055278,
+    "max_branch_loading": 54.422925687728664,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999993,
+      "BUS_NEW_35_II": 0.9999999999960748,
+      "BUS_LOAD_35_I": 0.9989547271956758,
+      "BUS_LOAD_35_II": 0.9989547271956758,
+      "BUS_LOAD_10_I": 1.0038109644055278,
+      "BUS_LOAD_10_II": 1.0038109644055278
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": null,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": 6.3,
+      "LOAD_II_GENERAL": 6.3
+    },
+    "total_pcs_mw": 23.607611304276187,
+    "max_pcs_mva": 9.050043917402114,
+    "loss_mw": 0.11761083514405624,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.88999986648033,
+    "gate": true
+  },
+  {
+    "case": "all_D",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_D",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "事件 - TR4_T4\\TR_MAIN_I.ElmTr2:\n     抽头减少到-1。",
+          "事件 - TR4_T4\\TR_MAIN_II.ElmTr2:\n     抽头减少到-1。",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 检测到未解决的控制条件.进一步做外环迭代.",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 外环: 迭代1",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 24,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        7.031182674416374,
+        3.9180671974868004
+      ],
+      "BESS_B": [
+        7.031182674417126,
+        3.9180671975215344
+      ],
+      "BESS_C": [
+        7.031182674417126,
+        3.9180671975215353
+      ],
+      "BESS_D": null
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.7938710451105653
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.569999933240443,
+        "q_mvar": 1.7938710451105653
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255615,
+        "q_mvar": 2.688471794128418
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 5.551000118255615,
+        "q_mvar": 2.688471794128418
+      }
+    },
+    "min_site_u": 0.999068681717832,
+    "max_site_u": 1.0061531388562848,
+    "max_branch_loading": 48.588395743846,
+    "voltages": {
+      "BUS_NEW_35_I": 0.9999999999999994,
+      "BUS_NEW_35_II": 0.9999999999964919,
+      "BUS_LOAD_35_I": 0.999068681717832,
+      "BUS_LOAD_35_II": 0.999068681717832,
+      "BUS_LOAD_10_I": 1.0061531388562848,
+      "BUS_LOAD_10_II": 1.0061531388562848
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": -1,
+      "TR_MAIN_II": -1,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": null,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": 5.551,
+      "LOAD_II_GENERAL": 5.551
+    },
+    "total_pcs_mw": 21.093548023250626,
+    "max_pcs_mva": 8.049147803669518,
+    "loss_mw": 0.0935478020831484,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763484059,
+    "gate": true
+  },
+  {
+    "case": "critical_none",
+    "hour": 7674,
+    "scenario": "NONE",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        2.728177877195383,
+        1.4567489853280486
+      ],
+      "BESS_B": [
+        2.7281778771951695,
+        1.4567489853310318
+      ],
+      "BESS_C": [
+        2.7281778771951695,
+        1.4567489853310318
+      ],
+      "BESS_D": [
+        2.7281778771951695,
+        1.4567489853310318
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.307669997215271
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.744999885557149,
+        "q_mvar": 1.9160218238698299
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.307669997215271
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.744999885557149,
+        "q_mvar": 1.9160218238698299
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9889192712960554,
+    "max_site_u": 1.0000000000000002,
+    "max_branch_loading": 25.59454082705934,
+    "voltages": {
+      "BUS_NEW_35_I": 1.0000000000000002,
+      "BUS_NEW_35_II": 1.0000000000000002,
+      "BUS_LOAD_35_I": 0.9995007331369546,
+      "BUS_LOAD_35_II": 0.9995007331369546,
+      "BUS_LOAD_10_I": 0.9889192712960554,
+      "BUS_LOAD_10_II": 0.9889192712960554
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 10.912711508780891,
+    "max_pcs_mva": 3.0927450809725867,
+    "loss_mw": 0.02271140035353544,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.88999986648173,
+    "gate": true
+  },
+  {
+    "case": "critical_none",
+    "hour": 7675,
+    "scenario": "NONE",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成1个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        2.4791791902110765,
+        1.3016818610390268
+      ],
+      "BESS_B": [
+        2.4791791902109765,
+        1.3016818610404155
+      ],
+      "BESS_C": [
+        2.4791791902109765,
+        1.3016818610404155
+      ],
+      "BESS_D": [
+        2.4791791902109765,
+        1.3016818610404155
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015874,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332417574,
+        "q_mvar": 1.7938710451064057
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015874,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332417574,
+        "q_mvar": 1.7938710451064057
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9899004146139896,
+    "max_site_u": 1.0,
+    "max_branch_loading": 23.27308659978881,
+    "voltages": {
+      "BUS_NEW_35_I": 1.0,
+      "BUS_NEW_35_II": 1.0,
+      "BUS_LOAD_35_I": 0.999546140549161,
+      "BUS_LOAD_35_II": 0.999546140549161,
+      "BUS_LOAD_10_I": 0.9899004146139896,
+      "BUS_LOAD_10_II": 0.9899004146139896
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 9.916716760844006,
+    "max_pcs_mva": 2.800125912264803,
+    "loss_mw": 0.018716755432707045,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.89799976348669,
+    "gate": true
+  },
+  {
+    "case": "critical_A",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_A",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_B'是'BUS_BESS_B_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": null,
+      "BESS_B": [
+        3.638651269589152,
+        1.9614825039123591
+      ],
+      "BESS_C": [
+        3.638651269588057,
+        1.9614825039223431
+      ],
+      "BESS_D": [
+        3.638651269588057,
+        1.9614825039223431
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.700000047683716,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.700000047683716,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9889192712970345,
+    "max_site_u": 1.0000000000018183,
+    "max_branch_loading": 25.594540826997992,
+    "voltages": {
+      "BUS_NEW_35_I": 1.000000000000001,
+      "BUS_NEW_35_II": 1.0000000000018183,
+      "BUS_LOAD_35_I": 0.9995007331378664,
+      "BUS_LOAD_35_II": 0.9995007331378664,
+      "BUS_LOAD_10_I": 0.9889192712970345,
+      "BUS_LOAD_10_II": 0.9889192712970345
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": null,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 10.915953808765266,
+    "max_pcs_mva": 4.133666251025625,
+    "loss_mw": 0.02595372231165616,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.889999866480522,
+    "gate": true
+  },
+  {
+    "case": "critical_A",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_A",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_B'是'BUS_BESS_B_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": null,
+      "BESS_B": [
+        3.306459560159879,
+        1.7523615636397922
+      ],
+      "BESS_C": [
+        3.3064595601593965,
+        1.752361563644444
+      ],
+      "BESS_D": [
+        3.3064595601593965,
+        1.752361563644444
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015865,
+        "q_mvar": 1.1522026062011717
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.7938710451027469
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015865,
+        "q_mvar": 1.1522026062011717
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.7938710451027469
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9899004146148526,
+    "max_site_u": 1.0000000000016522,
+    "max_branch_loading": 23.27308659975166,
+    "voltages": {
+      "BUS_NEW_35_I": 1.0000000000000007,
+      "BUS_NEW_35_II": 1.0000000000016522,
+      "BUS_LOAD_35_I": 0.9995461405499887,
+      "BUS_LOAD_35_II": 0.9995461405499887,
+      "BUS_LOAD_10_I": 0.9899004146148526,
+      "BUS_LOAD_10_II": 0.9899004146148526
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": null,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 9.919378680478673,
+    "max_pcs_mva": 3.74211783255256,
+    "loss_mw": 0.021378697040794974,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763486022,
+    "gate": true
+  },
+  {
+    "case": "critical_B",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_B",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        3.638651269589152,
+        1.9614825039123591
+      ],
+      "BESS_B": null,
+      "BESS_C": [
+        3.638651269588057,
+        1.9614825039223431
+      ],
+      "BESS_D": [
+        3.638651269588057,
+        1.9614825039223431
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.700000047683716,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.700000047683716,
+        "q_mvar": 1.3076699972152708
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9889192712970345,
+    "max_site_u": 1.0000000000018183,
+    "max_branch_loading": 25.594540826997992,
+    "voltages": {
+      "BUS_NEW_35_I": 1.000000000000001,
+      "BUS_NEW_35_II": 1.0000000000018183,
+      "BUS_LOAD_35_I": 0.9995007331378664,
+      "BUS_LOAD_35_II": 0.9995007331378664,
+      "BUS_LOAD_10_I": 0.9889192712970345,
+      "BUS_LOAD_10_II": 0.9889192712970345
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": null,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 10.915953808765266,
+    "max_pcs_mva": 4.133666251025625,
+    "loss_mw": 0.02595372231165616,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.889999866480522,
+    "gate": true
+  },
+  {
+    "case": "critical_B",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_B",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        3.306459560159879,
+        1.7523615636397922
+      ],
+      "BESS_B": null,
+      "BESS_C": [
+        3.3064595601593965,
+        1.752361563644444
+      ],
+      "BESS_D": [
+        3.3064595601593965,
+        1.752361563644444
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015865,
+        "q_mvar": 1.1522026062011717
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.7938710451027469
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.3789999485015865,
+        "q_mvar": 1.1522026062011717
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.7938710451027469
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9899004146148526,
+    "max_site_u": 1.0000000000016522,
+    "max_branch_loading": 23.27308659975166,
+    "voltages": {
+      "BUS_NEW_35_I": 1.0000000000000007,
+      "BUS_NEW_35_II": 1.0000000000016522,
+      "BUS_LOAD_35_I": 0.9995461405499887,
+      "BUS_LOAD_35_II": 0.9995461405499887,
+      "BUS_LOAD_10_I": 0.9899004146148526,
+      "BUS_LOAD_10_II": 0.9899004146148526
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": null,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 9.919378680478673,
+    "max_pcs_mva": 3.74211783255256,
+    "loss_mw": 0.021378697040794974,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763486022,
+    "gate": true
+  },
+  {
+    "case": "critical_C",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_C",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        3.6386512695861257,
+        1.961482503910105
+      ],
+      "BESS_B": [
+        3.6386512695850306,
+        1.961482503920089
+      ],
+      "BESS_C": null,
+      "BESS_D": [
+        3.638651269585031,
+        1.961482503920089
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.307669997215271
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.307669997215271
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9889192712951961,
+    "max_site_u": 1.000000000000001,
+    "max_branch_loading": 25.594540827045442,
+    "voltages": {
+      "BUS_NEW_35_I": 1.000000000000001,
+      "BUS_NEW_35_II": 0.9999999999981839,
+      "BUS_LOAD_35_I": 0.999500733136048,
+      "BUS_LOAD_35_II": 0.999500733136048,
+      "BUS_LOAD_10_I": 0.9889192712951961,
+      "BUS_LOAD_10_II": 0.9889192712951961
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": null,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 10.915953808756187,
+    "max_pcs_mva": 4.133666251021892,
+    "loss_mw": 0.025953722314180687,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.889999866480522,
+    "gate": true
+  },
+  {
+    "case": "critical_C",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_C",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        3.306459560159415,
+        1.752361563642541
+      ],
+      "BESS_B": [
+        3.3064595601589324,
+        1.7523615636471925
+      ],
+      "BESS_C": null,
+      "BESS_D": [
+        3.306459560158933,
+        1.7523615636471928
+      ]
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.793871045102747
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.793871045102747
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9899004146131837,
+    "max_site_u": 1.0000000000000007,
+    "max_branch_loading": 23.27308659979094,
+    "voltages": {
+      "BUS_NEW_35_I": 1.0000000000000007,
+      "BUS_NEW_35_II": 0.9999999999983493,
+      "BUS_LOAD_35_I": 0.9995461405483366,
+      "BUS_LOAD_35_II": 0.9995461405483366,
+      "BUS_LOAD_10_I": 0.9899004146131837,
+      "BUS_LOAD_10_II": 0.9899004146131837
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": null,
+      "TR_BESS_D": 0,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 9.91937868047728,
+    "max_pcs_mva": 3.7421178325534377,
+    "loss_mw": 0.02137869702596652,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763486023,
+    "gate": true
+  },
+  {
+    "case": "critical_D",
+    "hour": 7674,
+    "scenario": "SUP_OUT_LINE_BESS_D",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        3.6386512695861257,
+        1.961482503910105
+      ],
+      "BESS_B": [
+        3.6386512695850306,
+        1.961482503920089
+      ],
+      "BESS_C": [
+        3.638651269585031,
+        1.961482503920089
+      ],
+      "BESS_D": null
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.307669997215271
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7000000476837163,
+        "q_mvar": 1.307669997215271
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.7449998855565454,
+        "q_mvar": 1.9160218238620514
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9889192712951961,
+    "max_site_u": 1.000000000000001,
+    "max_branch_loading": 25.594540827045442,
+    "voltages": {
+      "BUS_NEW_35_I": 1.000000000000001,
+      "BUS_NEW_35_II": 0.9999999999981839,
+      "BUS_LOAD_35_I": 0.999500733136048,
+      "BUS_LOAD_35_II": 0.999500733136048,
+      "BUS_LOAD_10_I": 0.9889192712951961,
+      "BUS_LOAD_10_II": 0.9889192712951961
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": null,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.7,
+      "MOTOR_I": 2.745,
+      "LOAD_II_IMPORTANT": 2.7,
+      "MOTOR_II": 2.745,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 10.915953808756187,
+    "max_pcs_mva": 4.133666251021892,
+    "loss_mw": 0.025953722314180687,
+    "critical_nominal_mw": 10.89,
+    "critical_served_mw": 10.889999866480522,
+    "gate": true
+  },
+  {
+    "case": "critical_D",
+    "hour": 7675,
+    "scenario": "SUP_OUT_LINE_BESS_D",
+    "solved": true,
+    "log": [
+      {
+        "command": "ComLdf",
+        "rc": 0,
+        "errors": [],
+        "warnings": [],
+        "warning_count": 0,
+        "output": [
+          "信息 - 元件'BESS_A'是'BUS_BESS_A_LV'隔离区域内的本地参考",
+          "信息 - 电网分成2个孤立区域",
+          "信息 - 计算潮流...",
+          "信息 - -----------------------------------------------------------------",
+          "信息 - 启动牛顿-拉夫逊算法…",
+          "信息 - 潮流迭代: 0",
+          "信息 - 潮流迭代: 1",
+          "信息 - 潮流迭代: 2",
+          "信息 - 潮流迭代: 3",
+          "信息 - 牛顿-拉夫逊3次迭代收敛.",
+          "信息 - 潮流计算成功.",
+          "信息 - -----------------------------------------------------------------\n          对应控制器控制条件报告\n     -----------------------------------------------------------------",
+          "信息 - 添加的所有控制器的控制条件都能满足."
+        ],
+        "output_line_count": 13,
+        "switching_event_messages": []
+      }
+    ],
+    "pcc_closed": [
+      0,
+      0
+    ],
+    "sources": {
+      "BESS_A": [
+        3.306459560159415,
+        1.752361563642541
+      ],
+      "BESS_B": [
+        3.3064595601589324,
+        1.7523615636471925
+      ],
+      "BESS_C": [
+        3.306459560158933,
+        1.7523615636471928
+      ],
+      "BESS_D": null
+    },
+    "loads": {
+      "LOAD_I_IMPORTANT": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_I": {
+        "term": "BUS_LOAD_10_I",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.793871045102747
+      },
+      "LOAD_II_IMPORTANT": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.378999948501587,
+        "q_mvar": 1.1522026062011719
+      },
+      "MOTOR_II": {
+        "term": "BUS_LOAD_10_II",
+        "energized": true,
+        "element_out_of_service": false,
+        "switch_closed": true,
+        "p_mw": 2.5699999332414243,
+        "q_mvar": 1.793871045102747
+      },
+      "LOAD_I_GENERAL": {
+        "term": "BUS_LOAD_10_I",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      },
+      "LOAD_II_GENERAL": {
+        "term": "BUS_LOAD_10_II",
+        "energized": false,
+        "element_out_of_service": true,
+        "switch_closed": false,
+        "p_mw": null,
+        "q_mvar": null
+      }
+    },
+    "min_site_u": 0.9899004146131837,
+    "max_site_u": 1.0000000000000007,
+    "max_branch_loading": 23.27308659979094,
+    "voltages": {
+      "BUS_NEW_35_I": 1.0000000000000007,
+      "BUS_NEW_35_II": 0.9999999999983493,
+      "BUS_LOAD_35_I": 0.9995461405483366,
+      "BUS_LOAD_35_II": 0.9995461405483366,
+      "BUS_LOAD_10_I": 0.9899004146131837,
+      "BUS_LOAD_10_II": 0.9899004146131837
+    },
+    "caps": {
+      "CAP_NEW_I": 0,
+      "CAP_LOAD_I": 0,
+      "CAP_NEW_II": 0,
+      "CAP_LOAD_II": 0
+    },
+    "taps": {
+      "TR_MAIN_I": 0,
+      "TR_MAIN_II": 0,
+      "TR_BESS_A": 0,
+      "TR_BESS_B": 0,
+      "TR_BESS_C": 0,
+      "TR_BESS_D": null,
+      "TR_PV_A": 0,
+      "TR_PV_B": 0,
+      "TR_PV_C": 0,
+      "TR_PV_D": 0
+    },
+    "requested_mw": {
+      "LOAD_I_IMPORTANT": 2.379,
+      "MOTOR_I": 2.57,
+      "LOAD_II_IMPORTANT": 2.379,
+      "MOTOR_II": 2.57,
+      "LOAD_I_GENERAL": -0.0,
+      "LOAD_II_GENERAL": -0.0
+    },
+    "total_pcs_mw": 9.91937868047728,
+    "max_pcs_mva": 3.7421178325534377,
+    "loss_mw": 0.02137869702596652,
+    "critical_nominal_mw": 9.898,
+    "critical_served_mw": 9.897999763486023,
+    "gate": true
+  }
+]

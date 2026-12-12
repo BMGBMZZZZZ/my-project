@@ -1,0 +1,126 @@
+{
+  "E3": {
+    "faults": 4928,
+    "stages": 9218,
+    "no_zero_sequence_time": 1232,
+    "budgets": 15972,
+    "legacy_gaps": 376,
+    "bc35_failure": 264,
+    "actual_proof": 0,
+    "limits": {
+      "1.1": {
+        "faults": 2464,
+        "first_backup": 825,
+        "static_ok": 198,
+        "static_no_remaining_source": 198
+      },
+      "1.5": {
+        "faults": 2464,
+        "first_backup": 825,
+        "static_ok": 759,
+        "static_no_remaining_source": 693
+      }
+    }
+  },
+  "static": {
+    "points": {
+      "clean": 70,
+      "warning": 154,
+      "dead": 32
+    },
+    "traces": 92,
+    "trace_still_fed": 22,
+    "old_paths": 224,
+    "isolated": 124,
+    "isolated_with_warning": 24,
+    "still_fed": 18,
+    "no_pickup": 82,
+    "variants": 168,
+    "excluded_LL_LG": 84
+  },
+  "CT": {
+    "1.0": {
+      "rows": 6750,
+      "input_cases": 3150,
+      "inside_cases": 630,
+      "trip_rows": 990,
+      "min_trip_margin_A": 19.255263016270888,
+      "min_hold_margin_A": 47.37550702731276,
+      "phasor_rows": 156,
+      "blind_miss_rows": 18,
+      "blind_false_rows": 384,
+      "blind_inside_denied": 46,
+      "blind_outside_permitted": 224
+    },
+    "0.5": {
+      "rows": 6750,
+      "input_cases": 3150,
+      "inside_cases": 630,
+      "trip_rows": 990,
+      "min_trip_margin_A": 19.036863383353136,
+      "min_hold_margin_A": 47.371299956487384,
+      "phasor_rows": 156,
+      "blind_miss_rows": 18,
+      "blind_false_rows": 384,
+      "blind_inside_denied": 46,
+      "blind_outside_permitted": 224
+    }
+  },
+  "external_paths": {
+    "count": 96,
+    "by_variant": {
+      "BC35_stuck": {
+        "count": 16,
+        "isolated": 16,
+        "healthy_before": 16,
+        "healthy_after": 0,
+        "healthy_lost": 16,
+        "alternate": 12
+      },
+      "ESS2_feeder_stuck": {
+        "count": 16,
+        "isolated": 16,
+        "healthy_before": 12,
+        "healthy_after": 8,
+        "healthy_lost": 4,
+        "alternate": 16
+      },
+      "ESS4_feeder_stuck": {
+        "count": 8,
+        "isolated": 8,
+        "healthy_before": 8,
+        "healthy_after": 8,
+        "healthy_lost": 0,
+        "alternate": 8
+      },
+      "main": {
+        "count": 28,
+        "isolated": 28,
+        "healthy_before": 24,
+        "healthy_after": 20,
+        "healthy_lost": 4,
+        "alternate": 0
+      },
+      "main_refusal_check": {
+        "count": 28,
+        "isolated": 28,
+        "healthy_before": 24,
+        "healthy_after": 8,
+        "healthy_lost": 16,
+        "alternate": 0
+      }
+    }
+  },
+  "timeout": "超时停止，未取得可验收的开断时标",
+  "RMS": {
+    "all_files": 14,
+    "all_rows": 28737,
+    "main_files": 8,
+    "main_rows": 19268,
+    "raw_warnings": 12,
+    "cases_warning_free": 0,
+    "reimport_matched": 8,
+    "max_error_A": 9.29833694840454e-05,
+    "init_failure_cases": 1
+  }
+}
