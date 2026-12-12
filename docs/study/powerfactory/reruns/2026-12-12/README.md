@@ -1,9 +1,10 @@
-# TR4 PowerFactory v0.3 研究归档
+# TR4 PowerFactory 研究归档
 
 2026-12-12 · 对应 [PR #21 冻结基线](https://github.com/BMGBMZZZZZ/my-project/pull/21)。本目录用于研究复核，工程定值和签认按项目流程办理。
 
 | 内容 | 归档入口 |
 | --- | --- |
+| V0.4 与后续 PF 原生复验 | [八步研究、脱敏对话和复算证据](route-v0.4-native/README.md) |
 | 八步方法与 18 项状态 | [V0.3](route-v0.3/docs/TR4-PF后续完整任务计划-v0.3.md) |
 | T4 原生核验、2 号母差与 7 号故障电阻 | [技术续核证据](route-v0.3/outputs/tr4_final_validation_20261211/README.md) |
 | 7 号首积分点、主后备时标及分相限流 | [F2 原生 RMS](route-v0.3/outputs/tr4_s7_f2_hardcap_20261211/README.md) |

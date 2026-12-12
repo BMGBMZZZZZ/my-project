@@ -1,0 +1,228 @@
+{
+  "b52": {
+    "normal": {
+      "points": 17520,
+      "reserve_below_50": 0,
+      "reserve_50_to_52": 0,
+      "min_headroom_kw": 1145.0862434188734,
+      "peak_p_mw": 21.354913756581126,
+      "peak_year": "Y0001",
+      "peak_hour": 7674,
+      "peak_timestamp": "2026-11-16 18:00",
+      "peak_event": "NONE",
+      "peak_pcc": "GRID_35_MINE",
+      "reverse": 0,
+      "above_nameplate": 0,
+      "lost_load": 0
+    },
+    "n1": {
+      "points": 175200,
+      "reserve_below_50": 0,
+      "reserve_50_to_52": 74,
+      "min_headroom_kw": 51.53148644235017,
+      "peak_p_mw": 22.44846851355765,
+      "peak_year": "Y0001",
+      "peak_hour": 354,
+      "peak_timestamp": "2026-01-15 18:00",
+      "peak_event": "BUSFAULT_BUS_NEW_35_II",
+      "peak_pcc": "GRID_35_MINE",
+      "reverse": 31154,
+      "above_nameplate": 10040,
+      "lost_load": 35040
+    },
+    "n1_by_pcc": {
+      "GRID_35_MINE": {
+        "points": 157680,
+        "reserve_below_50": 0,
+        "reserve_50_to_52": 74,
+        "min_headroom_kw": 51.53148644235017,
+        "peak_p_mw": 22.44846851355765,
+        "peak_year": "Y0001",
+        "peak_hour": 354,
+        "peak_timestamp": "2026-01-15 18:00",
+        "peak_event": "BUSFAULT_BUS_NEW_35_II",
+        "peak_pcc": "GRID_35_MINE",
+        "reverse": 31154,
+        "above_nameplate": 7530,
+        "lost_load": 35040
+      },
+      "GRID_35_NEW": {
+        "points": 17520,
+        "reserve_below_50": 0,
+        "reserve_50_to_52": 0,
+        "min_headroom_kw": 1073.8633426639267,
+        "peak_p_mw": 21.426136657336073,
+        "peak_year": "Y0001",
+        "peak_hour": 354,
+        "peak_timestamp": "2026-01-15 18:00",
+        "peak_event": "BUSFAULT_BUS_LOAD_35_I",
+        "peak_pcc": "GRID_35_NEW",
+        "reverse": 0,
+        "above_nameplate": 2510,
+        "lost_load": 0
+      }
+    },
+    "n1_by_year_pcc": {
+      "Y0001": {
+        "GRID_35_MINE": {
+          "points": 78840,
+          "reserve_below_50": 0,
+          "reserve_50_to_52": 36,
+          "min_headroom_kw": 51.53148644235017,
+          "peak_p_mw": 22.44846851355765,
+          "peak_year": "Y0001",
+          "peak_hour": 354,
+          "peak_timestamp": "2026-01-15 18:00",
+          "peak_event": "BUSFAULT_BUS_NEW_35_II",
+          "peak_pcc": "GRID_35_MINE",
+          "reverse": 15690,
+          "above_nameplate": 3765,
+          "lost_load": 17520
+        },
+        "GRID_35_NEW": {
+          "points": 8760,
+          "reserve_below_50": 0,
+          "reserve_50_to_52": 0,
+          "min_headroom_kw": 1073.8633426639267,
+          "peak_p_mw": 21.426136657336073,
+          "peak_year": "Y0001",
+          "peak_hour": 354,
+          "peak_timestamp": "2026-01-15 18:00",
+          "peak_event": "BUSFAULT_BUS_LOAD_35_I",
+          "peak_pcc": "GRID_35_NEW",
+          "reverse": 0,
+          "above_nameplate": 1255,
+          "lost_load": 0
+        }
+      },
+      "Y0010": {
+        "GRID_35_MINE": {
+          "points": 78840,
+          "reserve_below_50": 0,
+          "reserve_50_to_52": 38,
+          "min_headroom_kw": 51.53148644235017,
+          "peak_p_mw": 22.44846851355765,
+          "peak_year": "Y0010",
+          "peak_hour": 354,
+          "peak_timestamp": "2026-01-15 18:00",
+          "peak_event": "BUSFAULT_BUS_NEW_35_II",
+          "peak_pcc": "GRID_35_MINE",
+          "reverse": 15464,
+          "above_nameplate": 3765,
+          "lost_load": 17520
+        },
+        "GRID_35_NEW": {
+          "points": 8760,
+          "reserve_below_50": 0,
+          "reserve_50_to_52": 0,
+          "min_headroom_kw": 1073.8633426639267,
+          "peak_p_mw": 21.426136657336073,
+          "peak_year": "Y0010",
+          "peak_hour": 354,
+          "peak_timestamp": "2026-01-15 18:00",
+          "peak_event": "BUSFAULT_BUS_LOAD_35_I",
+          "peak_pcc": "GRID_35_NEW",
+          "reverse": 0,
+          "above_nameplate": 1255,
+          "lost_load": 0
+        }
+      }
+    },
+    "below_52_distinct_year_hours": 37,
+    "below_52_by_year_event": [
+      {
+        "year": "Y0001",
+        "event": "BUSFAULT_BUS_NEW_35_I",
+        "points": 18
+      },
+      {
+        "year": "Y0001",
+        "event": "BUSFAULT_BUS_NEW_35_II",
+        "points": 18
+      },
+      {
+        "year": "Y0010",
+        "event": "BUSFAULT_BUS_NEW_35_I",
+        "points": 19
+      },
+      {
+        "year": "Y0010",
+        "event": "BUSFAULT_BUS_NEW_35_II",
+        "points": 19
+      }
+    ],
+    "below_52_headroom_range_kw": [
+      51.53148644235017,
+      51.992373928779756
+    ],
+    "identical_minimum_by_year": {
+      "Y0001": 11,
+      "Y0010": 14
+    },
+    "below_52_distinct_hours_by_year": {
+      "Y0001": 18,
+      "Y0010": 19
+    },
+    "v04_estimated_n1_min_headroom_kw": 51.5319025045784,
+    "native_minus_v04_kw": -0.0004160622282256554
+  },
+  "s7": {
+    "physical_combinations": 64,
+    "new_long_runs": 12,
+    "classification": {
+      "2s内分位及恢复": 50,
+      "晚于2s分位_窗口内恢复": 2,
+      "未分位_已出现欠压许可": 2,
+      "未分位_未出现欠压许可": 6,
+      "2s内分位_晚于2s恢复": 4
+    },
+    "new_classification": {
+      "2s内分位及恢复": 2,
+      "未分位_已出现欠压许可": 2,
+      "未分位_未出现欠压许可": 6,
+      "2s内分位_晚于2s恢复": 2
+    },
+    "by_observation_end_ms": {
+      "1900": 48,
+      "2700": 16
+    },
+    "window_end_by_class": [
+      {
+        "observe_ms": 1900,
+        "classification": "2s内分位及恢复",
+        "count": 48
+      },
+      {
+        "observe_ms": 2700,
+        "classification": "2s内分位_晚于2s恢复",
+        "count": 4
+      },
+      {
+        "observe_ms": 2700,
+        "classification": "2s内分位及恢复",
+        "count": 2
+      },
+      {
+        "observe_ms": 2700,
+        "classification": "晚于2s分位_窗口内恢复",
+        "count": 2
+      },
+      {
+        "observe_ms": 2700,
+        "classification": "未分位_已出现欠压许可",
+        "count": 2
+      },
+      {
+        "observe_ms": 2700,
+        "classification": "未分位_未出现欠压许可",
+        "count": 6
+      }
+    ],
+    "all_detected_within_2s": 54,
+    "recovered_by_window_end": 56,
+    "new_peak_a": 604.8184628499845,
+    "limit_a": 604.8431391510366,
+    "new_warning_pmax": 24,
+    "new_warning_init": 12
+  }
+}

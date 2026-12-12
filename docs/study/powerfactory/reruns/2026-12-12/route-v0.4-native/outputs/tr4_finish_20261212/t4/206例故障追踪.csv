@@ -1,0 +1,207 @@
+﻿方式,断面,前置事故,限流,储能台数,故障点,类型,条件,追踪告警数,分位数,分位及毫秒,记录分类,追踪文件,追踪序号
+M19,S003,NONE,,4,LOAD_I_IMPORTANT,3PH,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,1
+M19,S003,NONE,,4,LOAD_I_IMPORTANT,LL,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,2
+M19,S003,NONE,,4,LOAD_I_GENERAL,3PH,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,4
+M19,S003,NONE,,4,LOAD_I_GENERAL,LL,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,5
+M19,S003,NONE,,4,0.05,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,7
+M19,S003,NONE,,4,0.05,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,8
+M19,S003,NONE,,4,0.50,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,10
+M19,S003,NONE,,4,0.50,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,11
+M19,S003,NONE,,4,0.95,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,13
+M19,S003,NONE,,4,0.95,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,14
+M19,S003,NONE,,4,NEW35,3PH,normal,0,1,CB_ST35_LOAD 980.000,含250ms计算假设,t4_trace_commands.json,16
+M19,S003,NONE,,4,NEW35,LL,normal,0,2,CB_ST35_NEW 980.000 | CB_ST35_LOAD 980.000,含250ms计算假设,t4_trace_commands.json,17
+M19,S003,NONE,,4,LOAD35,3PH,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,19
+M19,S003,NONE,,4,LOAD35,LL,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,20
+M20,S003,NONE,,4,LOAD_I_IMPORTANT,3PH,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,22
+M20,S003,NONE,,4,LOAD_I_IMPORTANT,LL,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,23
+M20,S003,NONE,,4,LOAD_I_GENERAL,3PH,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,25
+M20,S003,NONE,,4,LOAD_I_GENERAL,LL,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,26
+M20,S003,NONE,,4,0.05,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,28
+M20,S003,NONE,,4,0.05,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,29
+M20,S003,NONE,,4,0.50,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,31
+M20,S003,NONE,,4,0.50,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,32
+M20,S003,NONE,,4,0.95,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,34
+M20,S003,NONE,,4,0.95,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,35
+M20,S003,NONE,,4,NEW35,3PH,normal,0,0,,未记录分位,t4_trace_commands.json,37
+M20,S003,NONE,,4,NEW35,LL,normal,0,0,,未记录分位,t4_trace_commands.json,38
+M20,S003,NONE,,4,LOAD35,3PH,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,40
+M20,S003,NONE,,4,LOAD35,LL,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,41
+M21,S006,NONE,1.5,4,LOAD_I_IMPORTANT,3PH,normal,1,1,CB_LOAD_I_IMPORTANT 270.000,含迭代未收敛,t4_trace_commands.json,43
+M21,S006,NONE,1.5,4,LOAD_I_IMPORTANT,LL,normal,1,0,,未记录分位,t4_trace_commands.json,44
+M21,S006,NONE,1.5,4,LOAD_I_GENERAL,3PH,normal,1,1,CB_LOAD_I_GENERAL 270.000,含迭代未收敛,t4_trace_commands.json,46
+M21,S006,NONE,1.5,4,LOAD_I_GENERAL,LL,normal,1,0,,未记录分位,t4_trace_commands.json,47
+M21,S006,NONE,1.5,4,0.05,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,49
+M21,S006,NONE,1.5,4,0.05,LL,normal,1,0,,未记录分位,t4_trace_commands.json,50
+M21,S006,NONE,1.5,4,0.50,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,52
+M21,S006,NONE,1.5,4,0.50,LL,normal,1,0,,未记录分位,t4_trace_commands.json,53
+M21,S006,NONE,1.5,4,0.95,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,55
+M21,S006,NONE,1.5,4,0.95,LL,normal,1,0,,未记录分位,t4_trace_commands.json,56
+M21,S006,NONE,1.5,4,NEW35,3PH,normal,0,0,,未记录分位,t4_trace_commands.json,58
+M21,S006,NONE,1.5,4,NEW35,LL,normal,1,0,,未记录分位,t4_trace_commands.json,59
+M21,S006,NONE,1.5,4,LOAD35,3PH,normal,0,1,CB_ST35_NEW 680.000,含250ms计算假设,t4_trace_commands.json,61
+M21,S006,NONE,1.5,4,LOAD35,LL,normal,1,0,,未记录分位,t4_trace_commands.json,62
+M21,S006,NONE,1.1,4,LOAD_I_IMPORTANT,3PH,normal,1,1,CB_LOAD_I_IMPORTANT 270.000,含迭代未收敛,t4_trace_commands.json,64
+M21,S006,NONE,1.1,4,LOAD_I_IMPORTANT,LL,normal,1,0,,未记录分位,t4_trace_commands.json,65
+M21,S006,NONE,1.1,4,LOAD_I_GENERAL,3PH,normal,1,1,CB_LOAD_I_GENERAL 270.000,含迭代未收敛,t4_trace_commands.json,67
+M21,S006,NONE,1.1,4,LOAD_I_GENERAL,LL,normal,1,0,,未记录分位,t4_trace_commands.json,68
+M21,S006,NONE,1.1,4,0.05,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,70
+M21,S006,NONE,1.1,4,0.05,LL,normal,1,0,,未记录分位,t4_trace_commands.json,71
+M21,S006,NONE,1.1,4,0.50,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,73
+M21,S006,NONE,1.1,4,0.50,LL,normal,1,0,,未记录分位,t4_trace_commands.json,74
+M21,S006,NONE,1.1,4,0.95,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,76
+M21,S006,NONE,1.1,4,0.95,LL,normal,1,0,,未记录分位,t4_trace_commands.json,77
+M21,S006,NONE,1.1,4,NEW35,3PH,normal,0,0,,未记录分位,t4_trace_commands.json,79
+M21,S006,NONE,1.1,4,NEW35,LL,normal,1,0,,未记录分位,t4_trace_commands.json,80
+M21,S006,NONE,1.1,4,LOAD35,3PH,normal,0,1,CB_ST35_NEW 680.000,含250ms计算假设,t4_trace_commands.json,82
+M21,S006,NONE,1.1,4,LOAD35,LL,normal,1,0,,未记录分位,t4_trace_commands.json,83
+M21,S006,NONE,1.5,1,LOAD_I_IMPORTANT,3PH,normal,1,1,CB_LOAD_I_IMPORTANT 270.000,含迭代未收敛,t4_trace_commands.json,85
+M21,S006,NONE,1.5,1,LOAD_I_IMPORTANT,LL,normal,1,0,,未记录分位,t4_trace_commands.json,86
+M21,S006,NONE,1.5,1,LOAD_I_GENERAL,3PH,normal,1,1,CB_LOAD_I_GENERAL 270.000,含迭代未收敛,t4_trace_commands.json,88
+M21,S006,NONE,1.5,1,LOAD_I_GENERAL,LL,normal,1,0,,未记录分位,t4_trace_commands.json,89
+M21,S006,NONE,1.5,1,0.05,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,91
+M21,S006,NONE,1.5,1,0.05,LL,normal,1,0,,未记录分位,t4_trace_commands.json,92
+M21,S006,NONE,1.5,1,0.50,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,94
+M21,S006,NONE,1.5,1,0.50,LL,normal,1,0,,未记录分位,t4_trace_commands.json,95
+M21,S006,NONE,1.5,1,0.95,3PH,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,t4_trace_commands.json,97
+M21,S006,NONE,1.5,1,0.95,LL,normal,1,0,,未记录分位,t4_trace_commands.json,98
+M21,S006,NONE,1.5,1,NEW35,3PH,normal,0,0,,未记录分位,t4_trace_commands.json,100
+M21,S006,NONE,1.5,1,NEW35,LL,normal,1,0,,未记录分位,t4_trace_commands.json,101
+M21,S006,NONE,1.5,1,LOAD35,3PH,normal,0,0,,未记录分位,t4_trace_commands.json,103
+M21,S006,NONE,1.5,1,LOAD35,LL,normal,1,0,,未记录分位,t4_trace_commands.json,104
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,3PH,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,106
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,LL,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,107
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,3PH,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,109
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,LL,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,110
+M22,S003,OUT_TR_MAIN_I,,4,0.05,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,112
+M22,S003,OUT_TR_MAIN_I,,4,0.05,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,113
+M22,S003,OUT_TR_MAIN_I,,4,0.50,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,115
+M22,S003,OUT_TR_MAIN_I,,4,0.50,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,116
+M22,S003,OUT_TR_MAIN_I,,4,0.95,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,118
+M22,S003,OUT_TR_MAIN_I,,4,0.95,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,119
+M22,S003,OUT_TR_MAIN_I,,4,NEW35,3PH,normal,0,1,CB_ST35_LOAD 980.000,含250ms计算假设,t4_trace_commands.json,121
+M22,S003,OUT_TR_MAIN_I,,4,NEW35,LL,normal,0,2,CB_ST35_NEW 980.000 | CB_ST35_LOAD 980.000,含250ms计算假设,t4_trace_commands.json,122
+M22,S003,OUT_TR_MAIN_I,,4,LOAD35,3PH,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,124
+M22,S003,OUT_TR_MAIN_I,,4,LOAD35,LL,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,125
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,3PH,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,127
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,LL,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,t4_trace_commands.json,128
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,3PH,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,130
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,LL,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,t4_trace_commands.json,131
+M23,S003,OUT_TR_MAIN_I,,4,0.05,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,133
+M23,S003,OUT_TR_MAIN_I,,4,0.05,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,134
+M23,S003,OUT_TR_MAIN_I,,4,0.50,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,136
+M23,S003,OUT_TR_MAIN_I,,4,0.50,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,137
+M23,S003,OUT_TR_MAIN_I,,4,0.95,3PH,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,139
+M23,S003,OUT_TR_MAIN_I,,4,0.95,LL,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,140
+M23,S003,OUT_TR_MAIN_I,,4,NEW35,3PH,normal,0,0,,未记录分位,t4_trace_commands.json,142
+M23,S003,OUT_TR_MAIN_I,,4,NEW35,LL,normal,0,0,,未记录分位,t4_trace_commands.json,143
+M23,S003,OUT_TR_MAIN_I,,4,LOAD35,3PH,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,145
+M23,S003,OUT_TR_MAIN_I,,4,LOAD35,LL,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,t4_trace_commands.json,146
+M19,S003,NONE,,4,LOAD_I_IMPORTANT,3PH,main_refused,0,0,,未记录分位,t4_trace_commands.json,148
+M19,S003,NONE,,4,LOAD_I_IMPORTANT,3PH,fail_CB_LOAD_I_IMPORTANT,0,0,,未记录分位,t4_trace_commands.json,149
+M19,S003,NONE,,4,0.50,3PH,main_refused,0,2,CB_ST35_NEW 980.000 | CB_ST35_LOAD 980.000,含250ms计算假设,t4_trace_commands.json,150
+M19,S003,NONE,,4,0.50,3PH,fail_CB_ST35_LOAD,0,1,CB_ST35_NEW 115.000,全部分位记录无警,t4_trace_commands.json,151
+M19,S003,NONE,,4,0.50,3PH,fail_CB_ST35_NEW,0,1,CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,152
+M21,S006,NONE,1.5,4,LOAD_I_IMPORTANT,3PH,main_refused,0,1,CB_ST35_NEW 680.000,含250ms计算假设,t4_trace_commands.json,153
+M21,S006,NONE,1.5,4,LOAD_I_IMPORTANT,3PH,fail_CB_LOAD_I_IMPORTANT,0,1,CB_ST35_NEW 680.000,含250ms计算假设,t4_trace_commands.json,154
+M21,S006,NONE,1.5,4,0.50,3PH,main_refused,1,2,CB_ST35_NEW 680.000 | CB_ST35_LOAD 1360.000,含迭代未收敛,t4_trace_commands.json,155
+M21,S006,NONE,1.5,4,0.50,3PH,fail_CB_ST35_LOAD,0,1,CB_ST35_NEW 115.000,全部分位记录无警,t4_trace_commands.json,156
+M21,S006,NONE,1.5,4,0.50,3PH,fail_CB_ST35_NEW,0,1,CB_ST35_LOAD 115.000,全部分位记录无警,t4_trace_commands.json,157
+M19,S003,NONE,,4,LOAD_I_IMPORTANT,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,1
+M19,S003,NONE,,4,LOAD_I_IMPORTANT,LLG,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,corrected_ground_trace_log.json,2
+M19,S003,NONE,,4,LOAD_I_GENERAL,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,3
+M19,S003,NONE,,4,LOAD_I_GENERAL,LLG,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,corrected_ground_trace_log.json,4
+M19,S003,NONE,,4,0.05,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,5
+M19,S003,NONE,,4,0.05,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,6
+M19,S003,NONE,,4,0.50,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,7
+M19,S003,NONE,,4,0.50,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,8
+M19,S003,NONE,,4,0.95,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,9
+M19,S003,NONE,,4,0.95,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,10
+M19,S003,NONE,,4,NEW35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,11
+M19,S003,NONE,,4,NEW35,LLG,normal,0,2,CB_ST35_NEW 980.000 | CB_ST35_LOAD 980.000,含250ms计算假设,corrected_ground_trace_log.json,12
+M19,S003,NONE,,4,LOAD35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,13
+M19,S003,NONE,,4,LOAD35,LLG,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,corrected_ground_trace_log.json,14
+M20,S003,NONE,,4,LOAD_I_IMPORTANT,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,15
+M20,S003,NONE,,4,LOAD_I_IMPORTANT,LLG,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,corrected_ground_trace_log.json,16
+M20,S003,NONE,,4,LOAD_I_GENERAL,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,17
+M20,S003,NONE,,4,LOAD_I_GENERAL,LLG,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,corrected_ground_trace_log.json,18
+M20,S003,NONE,,4,0.05,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,19
+M20,S003,NONE,,4,0.05,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,20
+M20,S003,NONE,,4,0.50,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,21
+M20,S003,NONE,,4,0.50,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,22
+M20,S003,NONE,,4,0.95,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,23
+M20,S003,NONE,,4,0.95,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,24
+M20,S003,NONE,,4,NEW35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,25
+M20,S003,NONE,,4,NEW35,LLG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,26
+M20,S003,NONE,,4,LOAD35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,27
+M20,S003,NONE,,4,LOAD35,LLG,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,corrected_ground_trace_log.json,28
+M21,S006,NONE,1.5,4,LOAD_I_IMPORTANT,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,29
+M21,S006,NONE,1.5,4,LOAD_I_IMPORTANT,LLG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,30
+M21,S006,NONE,1.5,4,LOAD_I_GENERAL,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,31
+M21,S006,NONE,1.5,4,LOAD_I_GENERAL,LLG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,32
+M21,S006,NONE,1.5,4,0.05,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,33
+M21,S006,NONE,1.5,4,0.05,LLG,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,34
+M21,S006,NONE,1.5,4,0.50,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,35
+M21,S006,NONE,1.5,4,0.50,LLG,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,36
+M21,S006,NONE,1.5,4,0.95,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,37
+M21,S006,NONE,1.5,4,0.95,LLG,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,38
+M21,S006,NONE,1.5,4,NEW35,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,39
+M21,S006,NONE,1.5,4,NEW35,LLG,normal,2,2,CB_LOAD_I_IMPORTANT 270.000 | CB_LOAD_I_GENERAL 270.000,含迭代未收敛,corrected_ground_trace_log.json,40
+M21,S006,NONE,1.5,4,LOAD35,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,41
+M21,S006,NONE,1.5,4,LOAD35,LLG,normal,2,2,CB_LOAD_I_IMPORTANT 270.000 | CB_LOAD_I_GENERAL 270.000,含迭代未收敛,corrected_ground_trace_log.json,42
+M21,S006,NONE,1.1,4,LOAD_I_IMPORTANT,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,43
+M21,S006,NONE,1.1,4,LOAD_I_IMPORTANT,LLG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,44
+M21,S006,NONE,1.1,4,LOAD_I_GENERAL,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,45
+M21,S006,NONE,1.1,4,LOAD_I_GENERAL,LLG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,46
+M21,S006,NONE,1.1,4,0.05,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,47
+M21,S006,NONE,1.1,4,0.05,LLG,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,48
+M21,S006,NONE,1.1,4,0.50,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,49
+M21,S006,NONE,1.1,4,0.50,LLG,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,50
+M21,S006,NONE,1.1,4,0.95,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,51
+M21,S006,NONE,1.1,4,0.95,LLG,normal,1,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,52
+M21,S006,NONE,1.1,4,NEW35,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,53
+M21,S006,NONE,1.1,4,NEW35,LLG,normal,2,2,CB_LOAD_I_IMPORTANT 270.000 | CB_LOAD_I_GENERAL 270.000,含迭代未收敛,corrected_ground_trace_log.json,54
+M21,S006,NONE,1.1,4,LOAD35,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,55
+M21,S006,NONE,1.1,4,LOAD35,LLG,normal,2,2,CB_LOAD_I_IMPORTANT 270.000 | CB_LOAD_I_GENERAL 270.000,含迭代未收敛,corrected_ground_trace_log.json,56
+M21,S006,NONE,1.5,1,LOAD_I_IMPORTANT,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,57
+M21,S006,NONE,1.5,1,LOAD_I_IMPORTANT,LLG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,58
+M21,S006,NONE,1.5,1,LOAD_I_GENERAL,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,59
+M21,S006,NONE,1.5,1,LOAD_I_GENERAL,LLG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,60
+M21,S006,NONE,1.5,1,0.05,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,61
+M21,S006,NONE,1.5,1,0.05,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,62
+M21,S006,NONE,1.5,1,0.50,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,63
+M21,S006,NONE,1.5,1,0.50,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,64
+M21,S006,NONE,1.5,1,0.95,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,65
+M21,S006,NONE,1.5,1,0.95,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,含迭代未收敛,corrected_ground_trace_log.json,66
+M21,S006,NONE,1.5,1,NEW35,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,67
+M21,S006,NONE,1.5,1,NEW35,LLG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,68
+M21,S006,NONE,1.5,1,LOAD35,LG,normal,1,0,,未记录分位,corrected_ground_trace_log.json,69
+M21,S006,NONE,1.5,1,LOAD35,LLG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,70
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,71
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,LLG,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,corrected_ground_trace_log.json,72
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,73
+M22,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,LLG,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,corrected_ground_trace_log.json,74
+M22,S003,OUT_TR_MAIN_I,,4,0.05,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,75
+M22,S003,OUT_TR_MAIN_I,,4,0.05,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,76
+M22,S003,OUT_TR_MAIN_I,,4,0.50,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,77
+M22,S003,OUT_TR_MAIN_I,,4,0.50,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,78
+M22,S003,OUT_TR_MAIN_I,,4,0.95,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,79
+M22,S003,OUT_TR_MAIN_I,,4,0.95,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,80
+M22,S003,OUT_TR_MAIN_I,,4,NEW35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,81
+M22,S003,OUT_TR_MAIN_I,,4,NEW35,LLG,normal,0,2,CB_ST35_NEW 980.000 | CB_ST35_LOAD 980.000,含250ms计算假设,corrected_ground_trace_log.json,82
+M22,S003,OUT_TR_MAIN_I,,4,LOAD35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,83
+M22,S003,OUT_TR_MAIN_I,,4,LOAD35,LLG,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,corrected_ground_trace_log.json,84
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,85
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_IMPORTANT,LLG,normal,0,1,CB_LOAD_I_IMPORTANT 370.000,含250ms计算假设,corrected_ground_trace_log.json,86
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,87
+M23,S003,OUT_TR_MAIN_I,,4,LOAD_I_GENERAL,LLG,normal,0,1,CB_LOAD_I_GENERAL 370.000,含250ms计算假设,corrected_ground_trace_log.json,88
+M23,S003,OUT_TR_MAIN_I,,4,0.05,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,89
+M23,S003,OUT_TR_MAIN_I,,4,0.05,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,90
+M23,S003,OUT_TR_MAIN_I,,4,0.50,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,91
+M23,S003,OUT_TR_MAIN_I,,4,0.50,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,92
+M23,S003,OUT_TR_MAIN_I,,4,0.95,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,93
+M23,S003,OUT_TR_MAIN_I,,4,0.95,LLG,normal,0,2,CB_ST35_NEW 115.000 | CB_ST35_LOAD 115.000,全部分位记录无警,corrected_ground_trace_log.json,94
+M23,S003,OUT_TR_MAIN_I,,4,NEW35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,95
+M23,S003,OUT_TR_MAIN_I,,4,NEW35,LLG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,96
+M23,S003,OUT_TR_MAIN_I,,4,LOAD35,LG,normal,0,0,,未记录分位,corrected_ground_trace_log.json,97
+M23,S003,OUT_TR_MAIN_I,,4,LOAD35,LLG,normal,0,1,CB_ST35_NEW 980.000,含250ms计算假设,corrected_ground_trace_log.json,98

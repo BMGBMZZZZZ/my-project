@@ -1,0 +1,20 @@
+[
+  {
+    "time": "2026-12-12T11:19:47.311983",
+    "python": "<WORKSTATION_DIRECTORY>\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+    "directory": "<WORKSTATION_DIRECTORY>\\TR4_PF_test_pwtdxngv",
+    "timeout_s": 75,
+    "module_sha256": "8ccce39c8a552456e8aec1b4341e99c2e2fe54e11e3c6e0658547add80b02ed9",
+    "code": "timeout",
+    "log": "module <PF_INSTALL>\\Python\\3.10\\powerfactory.pyd 3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]\r\nGetApplicationExt on <WORKSTATION_DIRECTORY>\\TR4_PF_test_pwtdxngv\r\nTimeout (0:00:40)!\nThread 0x0000a9c4 (most recent call first):\n  File \"<WORKSTATION_DIRECTORY>\\TR4PF_1212_closure\\outputs\\tr4_closeout_20261212\\preflight.py\", line 14 in <module>\n"
+  },
+  {
+    "time": "2026-12-12T11:21:02.352769",
+    "python": "<WORKSTATION_DIRECTORY>\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "directory": "<WORKSTATION_DIRECTORY>\\TR4_PF_test_xa1zd724",
+    "timeout_s": 75,
+    "module_sha256": "504d6ffe4953039fce0ace3033f6678af3802292e54775649863f17a0ae43550",
+    "code": "timeout",
+    "log": "module <PF_INSTALL>\\Python\\3.12\\powerfactory.pyd 3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]\r\nGetApplicationExt on <WORKSTATION_DIRECTORY>\\TR4_PF_test_xa1zd724\r\nTimeout (0:00:40)!\nThread 0x0000332c (most recent call first):\n  File \"<WORKSTATION_DIRECTORY>\\TR4PF_1212_closure\\outputs\\tr4_closeout_20261212\\preflight.py\", line 14 in <module>\n"
+  }
+]

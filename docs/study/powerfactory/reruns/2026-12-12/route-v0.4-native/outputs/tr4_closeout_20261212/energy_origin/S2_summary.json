@@ -1,0 +1,130 @@
+{
+ "scheme": "S2",
+ "name": "35 kV 纯离网，100 MW 光伏 + 100 MW/400 MWh 储能，8 回集电",
+ "regimes": [
+  "island"
+ ],
+ "inputs": {
+  "hours": 2,
+  "soh": 0.8,
+  "n_lost": 1,
+  "bridge_h": 0.25,
+  "share_f_override": null
+ },
+ "self_check_01_energy": {
+  "island/base": true,
+  "island/stress": true
+ },
+ "parameters": {
+  "n_ess": 4,
+  "ess_mw": 100,
+  "ess_mwh": 400,
+  "per_unit_mw": 25.0,
+  "per_unit_mwh": 100.0,
+  "remaining_units": 3,
+  "remaining_mw": 75.0,
+  "remaining_mwh_bol": 300.0,
+  "remaining_mwh_eol": 240.0,
+  "soc_min": 0.1,
+  "soc_island_reserve_source": 0.3,
+  "eff_discharge": 0.95,
+  "share_F": 0.5556,
+  "pf_F": 0.95,
+  "load_mw_per_section": 7.2,
+  "diesel_mw_total": 4.0,
+  "diesel_enabled_in_source": false
+ },
+ "guarantee": {
+  "base": {
+   "peak_F_mw": 8.001,
+   "peak_F_mva": 8.422,
+   "pcs_power_ok": true,
+   "peak_ratio_to_remaining_mw": 0.107,
+   "e_need_max_mwh": 16.309,
+   "hand_check_mwh": 16.843,
+   "hour_of_max": 7,
+   "req_soc_max": 0.168,
+   "reserve_fixed": 0.17,
+   "req_soc_p50": 0.1523,
+   "req_soc_min": 0.1299,
+   "req_soc_max_with_actual_pv": 0.1665,
+   "req_soc_max_with_diesel": 0.1416,
+   "hours_source_reserve_insufficient": 0,
+   "island_eol_actual_soc": {
+    "soc_min": 0.1,
+    "hours_fail_pv0": 179,
+    "hours_fail_actual_pv": 127
+   }
+  },
+  "stress": {
+   "peak_F_mw": 9.201,
+   "peak_F_mva": 9.685,
+   "pcs_power_ok": true,
+   "peak_ratio_to_remaining_mw": 0.123,
+   "e_need_max_mwh": 18.756,
+   "hand_check_mwh": 19.37,
+   "hour_of_max": 7,
+   "req_soc_max": 0.1781,
+   "reserve_fixed": 0.18,
+   "req_soc_p50": 0.1601,
+   "req_soc_min": 0.1344,
+   "req_soc_max_with_actual_pv": 0.1766,
+   "req_soc_max_with_diesel": 0.1531,
+   "hours_source_reserve_insufficient": 0,
+   "island_eol_actual_soc": {
+    "soc_min": 0.1,
+    "hours_fail_pv0": 620,
+    "hours_fail_actual_pv": 460
+   }
+  }
+ },
+ "reserve_recommended_base": 0.17,
+ "impact": {
+  "island/base": {
+   "hours_fail_pv0_diesel_on_eol": 164,
+   "dg_mwh_diesel_on_eol": 522.2,
+   "floor": 0.17,
+   "served_pct": [
+    99.186,
+    99.186
+   ],
+   "shed_x_mwh": [
+    395.8,
+    499.8
+   ],
+   "shed_f_mwh": [
+    369.2,
+    265.2
+   ],
+   "shed_f_hours": [
+    70,
+    55
+   ],
+   "hours_fail_pv0_with_floor_eol": 163,
+   "hours_fail_actual_pv_with_floor_eol": 115
+  },
+  "island/stress": {
+   "hours_fail_pv0_diesel_on_eol": 578,
+   "dg_mwh_diesel_on_eol": 1885.6,
+   "floor": 0.17,
+   "served_pct": [
+    96.04,
+    96.003
+   ],
+   "shed_x_mwh": [
+    2174.5,
+    2518.6
+   ],
+   "shed_f_mwh": [
+    2104.5,
+    1799.8
+   ],
+   "shed_f_hours": [
+    364,
+    319
+   ],
+   "hours_fail_pv0_with_floor_eol": 598,
+   "hours_fail_actual_pv_with_floor_eol": 438
+  }
+ }
+}

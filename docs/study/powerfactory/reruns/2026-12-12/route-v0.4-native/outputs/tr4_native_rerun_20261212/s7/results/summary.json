@@ -1,0 +1,467 @@
+{
+  "expected_count": 12,
+  "completed_count": 12,
+  "source_sha256": "6e6b043712c741a40b7e1c770fab5ba89fd13d1237dde64956035cef0f7af907",
+  "cases": [
+    {
+      "path": "01_LL_backup",
+      "reference_log": "refined/LL_backup_14p75ohm.json",
+      "input_case": "LL_backup",
+      "expected": "BC10",
+      "resistance_ohm": 14.75,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "other_fail",
+      "first_expected_open_within_2s": true,
+      "first_permission_s": 1.2179999999999496,
+      "category": "pass",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": true,
+        "breaker_delay_ok": true,
+        "current_limit": true,
+        "healthy_recovery": true,
+        "no_PCS_trip": true
+      },
+      "opens_s": {
+        "BC10": 1.8774999986589198
+      },
+      "trips_s": {
+        "BC10": 1.8175000000000243
+      },
+      "ESS2_faulted_peak_A": 604.7940464992363,
+      "last_s": 3.2,
+      "L1_final_pu": 1.020748013105756,
+      "L2_final_pu": 5.542938015496666e-06,
+      "F2_final_pu": 5.542928873375301e-06,
+      "motor1_final_pu": 0.9919951840914367,
+      "overlap_rows": 4812,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": 1.9583277087158724,
+      "sustained_recovery_s": 1.9583277087158724
+    },
+    {
+      "path": "02_LLG_backup",
+      "reference_log": "refined/LLG_backup_7p375ohm.json",
+      "input_case": "LLG_backup",
+      "expected": "BC10",
+      "resistance_ohm": 7.375,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "other_fail",
+      "first_expected_open_within_2s": true,
+      "first_permission_s": 1.2299999999999482,
+      "category": "pass",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": true,
+        "breaker_delay_ok": true,
+        "current_limit": true,
+        "healthy_recovery": true,
+        "no_PCS_trip": true
+      },
+      "opens_s": {
+        "BC10": 1.8894999986589238
+      },
+      "trips_s": {
+        "BC10": 1.8295000000000283
+      },
+      "ESS2_faulted_peak_A": 604.7937345294445,
+      "last_s": 3.2,
+      "L1_final_pu": 1.020748013717885,
+      "L2_final_pu": 6.427827081106444e-06,
+      "F2_final_pu": 6.427816479513007e-06,
+      "motor1_final_pu": 0.9919951835747615,
+      "overlap_rows": 4809,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": 1.9703305855697932,
+      "sustained_recovery_s": 1.9703305855697932
+    },
+    {
+      "path": "03_LL_main",
+      "reference_log": "refined/tolerance/LL_main_15p75ohm.json",
+      "input_case": "LL_main",
+      "expected": "LF2",
+      "resistance_ohm": 15.75,
+      "gates_pu": [
+        0.39,
+        0.38
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": true,
+      "first_permission_s": 1.4694999999999219,
+      "category": "pass",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": true,
+        "breaker_delay_ok": true,
+        "current_limit": true,
+        "healthy_recovery": true,
+        "no_PCS_trip": true
+      },
+      "opens_s": {
+        "LF2": 1.928999998658937
+      },
+      "trips_s": {
+        "LF2": 1.8690000000000415
+      },
+      "ESS2_faulted_peak_A": 604.7915841312441,
+      "last_s": 3.2,
+      "L1_final_pu": 1.0207480123616093,
+      "L2_final_pu": 1.0207480123616093,
+      "F2_final_pu": 1.4588071490100894e-05,
+      "motor1_final_pu": 0.9919951826569477,
+      "overlap_rows": 4807,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": 2.0258302543706264,
+      "sustained_recovery_s": 2.0258302543706264
+    },
+    {
+      "path": "04_LLG_main",
+      "reference_log": "refined/tolerance/LLG_main_7p875ohm.json",
+      "input_case": "LLG_main",
+      "expected": "LF2",
+      "resistance_ohm": 7.875,
+      "gates_pu": [
+        0.39,
+        0.38
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": true,
+      "first_permission_s": 1.4874999999999199,
+      "category": "pass",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": true,
+        "breaker_delay_ok": true,
+        "current_limit": true,
+        "healthy_recovery": true,
+        "no_PCS_trip": true
+      },
+      "opens_s": {
+        "LF2": 1.946999998658943
+      },
+      "trips_s": {
+        "LF2": 1.8870000000000475
+      },
+      "ESS2_faulted_peak_A": 604.8040320558018,
+      "last_s": 3.2,
+      "L1_final_pu": 1.0207480104649618,
+      "L2_final_pu": 1.0207480104649618,
+      "F2_final_pu": 1.8054402591744925e-05,
+      "motor1_final_pu": 0.9919951810473954,
+      "overlap_rows": 4808,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": 2.043830584650068,
+      "sustained_recovery_s": 2.043830584650068
+    },
+    {
+      "path": "05_LL_backup",
+      "reference_log": "base/LL_backup_16ohm.json",
+      "input_case": "LL_backup",
+      "expected": "BC10",
+      "resistance_ohm": 16.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": 2.2785000000001783,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 604.8105752058157,
+      "last_s": 3.2,
+      "L1_final_pu": 0.39122559295804793,
+      "L2_final_pu": 0.39122559295269194,
+      "F2_final_pu": 0.3876163322756678,
+      "motor1_final_pu": 0.8546997713315728,
+      "overlap_rows": 4805,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "06_LL_backup",
+      "reference_log": "base/LL_backup_32ohm.json",
+      "input_case": "LL_backup",
+      "expected": "BC10",
+      "resistance_ohm": 32.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": null,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 535.1571692557192,
+      "last_s": 3.2,
+      "L1_final_pu": 1.003569503155234,
+      "L2_final_pu": 1.0035695031501388,
+      "F2_final_pu": 1.0011244871813656,
+      "motor1_final_pu": 0.9791336982904505,
+      "overlap_rows": 4804,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "07_LLG_backup",
+      "reference_log": "base/LLG_backup_8ohm.json",
+      "input_case": "LLG_backup",
+      "expected": "BC10",
+      "resistance_ohm": 8.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": 2.308000000000188,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 604.8184628499845,
+      "last_s": 3.2,
+      "L1_final_pu": 0.3919072013017997,
+      "L2_final_pu": 0.39190720129643597,
+      "F2_final_pu": 0.38830234228697924,
+      "motor1_final_pu": 0.8556052495552255,
+      "overlap_rows": 4806,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "08_LLG_backup",
+      "reference_log": "base/LLG_backup_16ohm.json",
+      "input_case": "LLG_backup",
+      "expected": "BC10",
+      "resistance_ohm": 16.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": null,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 534.4577482599136,
+      "last_s": 3.2,
+      "L1_final_pu": 1.0037944429641874,
+      "L2_final_pu": 1.003794442959093,
+      "F2_final_pu": 1.0013591128542583,
+      "motor1_final_pu": 0.9791401715723722,
+      "overlap_rows": 4806,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "09_LLG_backup",
+      "reference_log": "base/LLG_backup_32ohm.json",
+      "input_case": "LLG_backup",
+      "expected": "BC10",
+      "resistance_ohm": 32.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": null,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 410.05869569096797,
+      "last_s": 3.2,
+      "L1_final_pu": 1.0071608654178894,
+      "L2_final_pu": 1.0071608654144908,
+      "F2_final_pu": 1.0054277073244149,
+      "motor1_final_pu": 0.9833213554218605,
+      "overlap_rows": 4806,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "10_LL_main",
+      "reference_log": "base/LL_main_32ohm.json",
+      "input_case": "LL_main",
+      "expected": "LF2",
+      "resistance_ohm": 32.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": null,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 535.1571692557192,
+      "last_s": 3.2,
+      "L1_final_pu": 1.003569503155234,
+      "L2_final_pu": 1.0035695031501388,
+      "F2_final_pu": 1.0011244871813656,
+      "motor1_final_pu": 0.9791336982904505,
+      "overlap_rows": 4804,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "11_LLG_main",
+      "reference_log": "base/LLG_main_16ohm.json",
+      "input_case": "LLG_main",
+      "expected": "LF2",
+      "resistance_ohm": 16.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": null,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 534.4577482599136,
+      "last_s": 3.2,
+      "L1_final_pu": 1.0037944429641874,
+      "L2_final_pu": 1.003794442959093,
+      "F2_final_pu": 1.0013591128542583,
+      "motor1_final_pu": 0.9791401715723722,
+      "overlap_rows": 4806,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    },
+    {
+      "path": "12_LLG_main",
+      "reference_log": "base/LLG_main_32ohm.json",
+      "input_case": "LLG_main",
+      "expected": "LF2",
+      "resistance_ohm": 32.0,
+      "gates_pu": [
+        0.4,
+        0.37
+      ],
+      "reference_category": "no_clear",
+      "first_expected_open_within_2s": false,
+      "first_permission_s": null,
+      "category": "no_clear",
+      "qualified_calc": true,
+      "checks": {
+        "expected_open": false,
+        "breaker_delay_ok": false,
+        "current_limit": true,
+        "healthy_recovery": false,
+        "no_PCS_trip": true
+      },
+      "opens_s": {},
+      "trips_s": {},
+      "ESS2_faulted_peak_A": 410.05869569096797,
+      "last_s": 3.2,
+      "L1_final_pu": 1.0071608654178894,
+      "L2_final_pu": 1.0071608654144908,
+      "F2_final_pu": 1.0054277073244149,
+      "motor1_final_pu": 0.9833213554218605,
+      "overlap_rows": 4806,
+      "overlap_max_absolute_channel_delta": 0.0,
+      "archive_end_since_fault_s": 1.9,
+      "observed_end_since_fault_s": 2.7,
+      "sustained_residual_lt_0p05_s": null,
+      "sustained_recovery_s": null
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "M22": {
+    "mode": "M22",
+    "dispatch": "B52",
+    "method": "ComLdf static supply-path comparison",
+    "source_model": "1.0 pu ideal ElmXnet on critical board I",
+    "candidate_cable_km": 2.0,
+    "cases": {
+      "passive_tie_only": {
+        "return_code": 0,
+        "valid": true,
+        "main_sections_live": {
+          "I": false,
+          "II": false
+        },
+        "board_live": {
+          "I": false,
+          "II": false
+        },
+        "board_voltage_pu": {
+          "I": null,
+          "II": null
+        },
+        "normal_incomers_open": true,
+        "isolation_contacts_open": true,
+        "fault_terminal_live": false,
+        "loads": {
+          "LOAD_I_IMPORTANT": {
+            "energized": false,
+            "demand_mw": 2.7,
+            "actual_mw": 0.0
+          },
+          "MOTOR_I": {
+            "energized": false,
+            "demand_mw": 2.745,
+            "actual_mw": 0.0
+          },
+          "LOAD_I_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          },
+          "LOAD_II_IMPORTANT": {
+            "energized": false,
+            "demand_mw": 2.7,
+            "actual_mw": 0.0
+          },
+          "MOTOR_II": {
+            "energized": false,
+            "demand_mw": 2.745,
+            "actual_mw": 0.0
+          },
+          "LOAD_II_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          }
+        },
+        "source_pq": null,
+        "source_mva": null,
+        "warnings": [
+          "警告 -    2区域未供电.",
+          "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+        ],
+        "errors": []
+      },
+      "ideal_independent_source": {
+        "return_code": 0,
+        "valid": true,
+        "main_sections_live": {
+          "I": false,
+          "II": false
+        },
+        "board_live": {
+          "I": true,
+          "II": true
+        },
+        "board_voltage_pu": {
+          "I": 1.0,
+          "II": 0.9877638680541079
+        },
+        "normal_incomers_open": true,
+        "isolation_contacts_open": true,
+        "fault_terminal_live": false,
+        "loads": {
+          "LOAD_I_IMPORTANT": {
+            "energized": true,
+            "demand_mw": 2.7,
+            "actual_mw": 2.700000047683716
+          },
+          "MOTOR_I": {
+            "energized": true,
+            "demand_mw": 2.745,
+            "actual_mw": 2.744999885559082
+          },
+          "LOAD_I_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          },
+          "LOAD_II_IMPORTANT": {
+            "energized": true,
+            "demand_mw": 2.7,
+            "actual_mw": 2.7000000476837163
+          },
+          "MOTOR_II": {
+            "energized": true,
+            "demand_mw": 2.745,
+            "actual_mw": 2.744999885559082
+          },
+          "LOAD_II_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          }
+        },
+        "source_pq": [
+          10.925979175277844,
+          6.523186208192673
+        ],
+        "source_mva": 12.725131796777596,
+        "warnings": [
+          "警告 -    1区域未供电.",
+          "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_MINE' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\Pkg2_Q_GRID_35_MINE.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_MINE' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+        ],
+        "errors": []
+      }
+    },
+    "checks": {
+      "both_solves_valid": true,
+      "passive_boards_dead": true,
+      "upstream_fault_stays_isolated": true,
+      "critical_served": true,
+      "general_remains_unserved": true
+    }
+  },
+  "M23": {
+    "mode": "M23",
+    "dispatch": "B52",
+    "method": "ComLdf static supply-path comparison",
+    "source_model": "1.0 pu ideal ElmXnet on critical board I",
+    "candidate_cable_km": 2.0,
+    "cases": {
+      "passive_tie_only": {
+        "return_code": 0,
+        "valid": true,
+        "main_sections_live": {
+          "I": false,
+          "II": false
+        },
+        "board_live": {
+          "I": false,
+          "II": false
+        },
+        "board_voltage_pu": {
+          "I": null,
+          "II": null
+        },
+        "normal_incomers_open": true,
+        "isolation_contacts_open": true,
+        "fault_terminal_live": false,
+        "loads": {
+          "LOAD_I_IMPORTANT": {
+            "energized": false,
+            "demand_mw": 2.7,
+            "actual_mw": 0.0
+          },
+          "MOTOR_I": {
+            "energized": false,
+            "demand_mw": 2.745,
+            "actual_mw": 0.0
+          },
+          "LOAD_I_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          },
+          "LOAD_II_IMPORTANT": {
+            "energized": false,
+            "demand_mw": 2.7,
+            "actual_mw": 0.0
+          },
+          "MOTOR_II": {
+            "energized": false,
+            "demand_mw": 2.745,
+            "actual_mw": 0.0
+          },
+          "LOAD_II_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          }
+        },
+        "source_pq": null,
+        "source_mva": null,
+        "warnings": [
+          "警告 -    2区域未供电.",
+          "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+        ],
+        "errors": []
+      },
+      "ideal_independent_source": {
+        "return_code": 0,
+        "valid": true,
+        "main_sections_live": {
+          "I": false,
+          "II": false
+        },
+        "board_live": {
+          "I": true,
+          "II": true
+        },
+        "board_voltage_pu": {
+          "I": 1.0,
+          "II": 0.9877638680541079
+        },
+        "normal_incomers_open": true,
+        "isolation_contacts_open": true,
+        "fault_terminal_live": false,
+        "loads": {
+          "LOAD_I_IMPORTANT": {
+            "energized": true,
+            "demand_mw": 2.7,
+            "actual_mw": 2.700000047683716
+          },
+          "MOTOR_I": {
+            "energized": true,
+            "demand_mw": 2.745,
+            "actual_mw": 2.744999885559082
+          },
+          "LOAD_I_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          },
+          "LOAD_II_IMPORTANT": {
+            "energized": true,
+            "demand_mw": 2.7,
+            "actual_mw": 2.7000000476837163
+          },
+          "MOTOR_II": {
+            "energized": true,
+            "demand_mw": 2.745,
+            "actual_mw": 2.744999885559082
+          },
+          "LOAD_II_GENERAL": {
+            "energized": false,
+            "demand_mw": 6.3,
+            "actual_mw": 0.0
+          }
+        },
+        "source_pq": [
+          10.925979175277844,
+          6.523186208192673
+        ],
+        "source_mva": 12.725131796777596,
+        "warnings": [
+          "警告 -    1区域未供电.",
+          "警告 - TR4_T4\\CAP_LOAD_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_LOAD_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_I.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\CAP_NEW_II.ElmShnt:\n     'GRID_35_NEW' :功率因数超出了允许范围(PF = -0.9267,PFmin = 0.9500,PFmax = 1.0000)\n     -----------------------------------------------------------------",
+          "警告 - TR4_T4\\Pkg2_Q_GRID_35_NEW.ElmStactrl:\n     'BESS_A' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_B' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_C' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'BESS_D' :检测到重复的无功功率限制.请检查变电站控制器的Q定向(DQM/DQ)或无功功率限制.\n     'GRID_35_NEW' : 不能将功率因数保持在设定值 ( PF = -0.9267, PFset = -0.9500 )\n     -----------------------------------------------------------------"
+        ],
+        "errors": []
+      }
+    },
+    "checks": {
+      "both_solves_valid": true,
+      "passive_boards_dead": true,
+      "upstream_fault_stays_isolated": true,
+      "critical_served": true,
+      "general_remains_unserved": true
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "native_new": 0,
+  "read_runs": 78,
+  "physical_conditions": 64,
+  "short_unclear": 22,
+  "affected_conditions": 16,
+  "extended": 4,
+  "needs_retest": 12,
+  "outcomes": {
+    "两秒内分位且终点满足": 50,
+    "已分位待核断流及恢复": 2,
+    "晚分位且终点满足": 2,
+    "观察窗内无欠压许可": 8,
+    "已跳令待核分位及恢复": 2
+  },
+  "max_gate_span_ms": 459.729617,
+  "main_runs": 38,
+  "pmax_warnings": 156,
+  "initialization_warnings": 78,
+  "sim_lost_supply": 60,
+  "source_index_sha256": "bbd70fe78a7dc1dedc058406f867b9deed4862f0ad2946322b41151bcb3825ec"
+}

@@ -1,0 +1,66 @@
+{
+  "source": "GEN_A",
+  "ratings": {
+    "sn_mva": 33.75,
+    "p_max_mw": 27.0,
+    "vn_kv": 10.5
+  },
+  "generator_input": {
+    "gen_id": "GEN_A",
+    "pf_name": "GEN_A",
+    "name": "高压发电机_CASE 1_A",
+    "bus": "BUS_LOAD_10_I",
+    "switch": "SW_GEN_A",
+    "sn_mva": "33.75",
+    "vn_kv": "10.5",
+    "cos_phi": "0.8",
+    "p_max_mw": "27",
+    "p_min_mw": "0",
+    "xdss_pu": "0.18",
+    "rdss_pu": "0.0075",
+    "xd_transient_pu": "0.25",
+    "x0_pu": "0.08",
+    "x2_pu": "NA",
+    "neutral_earthing": "isolated",
+    "neutral_resistance_ohm_source": "15",
+    "island_role": "reference_if_no_bess_else_droop",
+    "droop_percent": "4",
+    "vm_setpoint_pu": "1",
+    "parallel_operation": "forbidden",
+    "assumed": "vn_kv 10.5、xdss_pu 0.18: cases 研究用更正（订货要求 x″d ≥ 0.18，非设备资料；框架 7.1 v1.5） | neutral_earthing isolated: 框架 7.4 第 3 条（源数据 YG 15 Ω） | p_min/p_max = 0 至 Sn·cosφ: 配置 droop.p_limits | x2_pu: 源数据无（NA） | parallel_operation: 两台柴发不并列（2026-12-08 确认）"
+  },
+  "frozen_sha256": {
+    "./outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/T4/TR4_T4_PF2024_IEC018.pfd": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    ".\\TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    ".\\TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1"
+  },
+  "tie_proxy": {
+    "length_km": 2.0,
+    "research_ampere_screen": 700.0
+  },
+  "lock_rotor_cases": [
+    [
+      "one_far_motor_3In",
+      [
+        "II"
+      ],
+      3.0
+    ],
+    [
+      "one_far_motor_6In",
+      [
+        "II"
+      ],
+      6.0
+    ],
+    [
+      "both_motors_6In",
+      [
+        "I",
+        "II"
+      ],
+      6.0
+    ]
+  ],
+  "B52_bess_mw": 2.181
+}

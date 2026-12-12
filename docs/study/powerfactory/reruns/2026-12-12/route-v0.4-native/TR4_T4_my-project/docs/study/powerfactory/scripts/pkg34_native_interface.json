@@ -1,0 +1,100 @@
+{
+  "pkg3": {
+    "curve_settings": {
+      "value": {
+        "source": 1,
+        "repeat": 4,
+        "iopt_file": 0,
+        "iopt_stamp": 1,
+        "timecol": 1,
+        "timeformat": "YYYY-MM-DD hh:mm:ss",
+        "usage": 2,
+        "approx": 0
+      },
+      "status": "已核对",
+      "note": "PF 时间戳区分大小写。独立连续非周期数据的0、7、24、31、210、8759小时分别回读1、1.007、1.024、1.031、1.210、9.759 MW；小写年月日格式跨日失配。"
+    },
+    "reader_class": {
+      "value": "IntVec",
+      "status": "已核对",
+      "note": "原生 ElmRes.GetColumnValues 的列读出对象。 本机 T4 24 h 探针 pkg3_probe_20261210_130037_520285 已通过。"
+    },
+    "reader_values": {
+      "value": "V",
+      "status": "已核对",
+      "note": "IntVec 数值向量。 本机 T4 24 h 探针 pkg3_probe_20261210_130037_520285 已通过。"
+    },
+    "result_options": {
+      "value": {
+        "calTp": 29,
+        "calTpSub": 0
+      },
+      "status": "已核对",
+      "note": "PF 2024 ElmRes 的 QDS 结果类型。 本机 T4 24 h 探针 pkg3_probe_20261210_130037_520285 已通过。"
+    },
+    "result_controls": {
+      "value": {
+        "tap": [
+          "c:nntap"
+        ],
+        "shunt": [
+          "c:ncapa"
+        ]
+      },
+      "status": "已核对",
+      "note": "本机 T4 24 h 探针中，2台主变和4组电容器相应列通过单位、整数值与显式逐时潮流验证。"
+    },
+    "qds_options": {
+      "value": {
+        "iopt_net": 0,
+        "stepSize": 1,
+        "stepUnit": 2,
+        "calcPeriod": 4,
+        "iEnableParal": 0,
+        "iopt_maint": 0,
+        "initType": 1
+      },
+      "status": "已核对",
+      "note": "逐时、顺序、自定义时窗。24 h 探针返回24个正确时标，首末及极值时点的独立潮流已验证。initType=1已写入回读，控制记忆由独立带控重放核查。"
+    },
+    "result_binding": {
+      "value": "results",
+      "status": "已核对",
+      "note": "ComStatsim 的独立 QDS ElmRes。 本机 T4 24 h 探针 pkg3_probe_20261210_130037_520285 已通过。"
+    },
+    "study_time": {
+      "value": "datetime",
+      "status": "已核对",
+      "note": "包0已实测 GetStudyTimeObject().datetime 按 POSIX 秒回读。 本机 T4 24 h 探针 pkg3_probe_20261210_130037_520285 已通过。"
+    }
+  },
+  "pkg4": {
+    "point_options": {
+      "value": {
+        "iopt_allbus": 0,
+        "iopt_asc": 0,
+        "Rf": 0,
+        "Xf": 0
+      },
+      "status": "已核对",
+      "note": "第1步独立工程实测；单故障点、金属性短路。"
+    },
+    "complete_nominal": {
+      "value": {
+        "ildfinit": 0,
+        "iiterMethod": 1,
+        "cfac_full": 1
+      },
+      "status": "已核对",
+      "note": "PF 2024 用户手册 §25.4.9，标称电压 × c，取 c=1.0；无故障前潮流，开启变流器电流迭代。实际命令需回读和试算。"
+    },
+    "iec_machine_reactance": {
+      "value": {
+        "use_saturated": "iusesat",
+        "saturated_xdss": "xdsss"
+      },
+      "status": "已核对",
+      "note": "PF2024 同步机技术手册 §3.2 及 T4-M21 单柴油机独立试算证实，额定 IEC 次暂态电抗录入饱和字段 xdsss，且 iusesat=1。两台柴油机均使用 build/synchronous_machine.csv 的自身基准 xdss_pu。"
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+ "scheme": "S7",
+ "name": "10 kV 并离网，20 MW 光伏 + 20 MW/80 MWh 储能，4 回集电",
+ "regimes": [
+  "grid",
+  "island"
+ ],
+ "inputs": {
+  "hours": 2,
+  "soh": 0.8,
+  "n_lost": 1,
+  "bridge_h": 0.25,
+  "share_f_override": null
+ },
+ "self_check_01_energy": {
+  "grid/base": true,
+  "grid/stress": true,
+  "island/base": true,
+  "island/stress": true
+ },
+ "parameters": {
+  "n_ess": 2,
+  "ess_mw": 20,
+  "ess_mwh": 80,
+  "per_unit_mw": 10.0,
+  "per_unit_mwh": 40.0,
+  "remaining_units": 1,
+  "remaining_mw": 10.0,
+  "remaining_mwh_bol": 40.0,
+  "remaining_mwh_eol": 32.0,
+  "soc_min": 0.1,
+  "soc_island_reserve_source": 0.3,
+  "eff_discharge": 0.95,
+  "share_F": 0.5556,
+  "pf_F": 0.95,
+  "load_mw_per_section": 3.6,
+  "diesel_mw_total": 4.0,
+  "diesel_enabled_in_source": false
+ },
+ "guarantee": {
+  "base": {
+   "peak_F_mw": 4.0,
+   "peak_F_mva": 4.211,
+   "pcs_power_ok": true,
+   "peak_ratio_to_remaining_mw": 0.4,
+   "e_need_max_mwh": 8.155,
+   "hand_check_mwh": 8.422,
+   "hour_of_max": 7,
+   "req_soc_max": 0.3548,
+   "reserve_fixed": 0.36,
+   "req_soc_p50": 0.2961,
+   "req_soc_min": 0.212,
+   "req_soc_max_with_actual_pv": 0.3502,
+   "req_soc_max_with_diesel": 0.1329,
+   "hours_source_reserve_insufficient": 4267,
+   "grid_eol_actual_soc": {
+    "soc_min": 0.3,
+    "hours_fail_pv0": 1770,
+    "hours_fail_actual_pv": 453
+   },
+   "island_eol_actual_soc": {
+    "soc_min": 0.1,
+    "hours_fail_pv0": 4941,
+    "hours_fail_actual_pv": 3402
+   }
+  },
+  "stress": {
+   "peak_F_mw": 4.6,
+   "peak_F_mva": 4.842,
+   "pcs_power_ok": true,
+   "peak_ratio_to_remaining_mw": 0.46,
+   "e_need_max_mwh": 9.378,
+   "hand_check_mwh": 9.685,
+   "hour_of_max": 7,
+   "req_soc_max": 0.3931,
+   "reserve_fixed": 0.4,
+   "req_soc_p50": 0.3255,
+   "req_soc_min": 0.2288,
+   "req_soc_max_with_actual_pv": 0.3907,
+   "req_soc_max_with_diesel": 0.1677,
+   "hours_source_reserve_insufficient": 6354,
+   "grid_eol_actual_soc": {
+    "soc_min": 0.3,
+    "hours_fail_pv0": 3646,
+    "hours_fail_actual_pv": 2286
+   },
+   "island_eol_actual_soc": {
+    "soc_min": 0.1,
+    "hours_fail_pv0": 5706,
+    "hours_fail_actual_pv": 4149
+   }
+  }
+ },
+ "reserve_recommended_base": 0.36,
+ "impact": {
+  "grid/base": {
+   "reserve_old": 0.3,
+   "reserve_new": 0.36,
+   "pv_used_pct": [
+    92.71,
+    90.63
+   ],
+   "import_mwh": [
+    14569.1,
+    15278.6
+   ],
+   "shed_mwh": [
+    0.0,
+    0.0
+   ],
+   "states_old": {
+    "G_PV_CHARGE": 2094,
+    "G_PV_CURTAIL": 517,
+    "G_ESS_DISCHARGE": 2761,
+    "G_IMPORT": 3388
+   },
+   "states_new": {
+    "G_PV_CHARGE": 1992,
+    "G_PV_CURTAIL": 619,
+    "G_ESS_DISCHARGE": 2581,
+    "G_IMPORT": 3568
+   },
+   "hours_fail_with_new_reserve_eol": 0
+  },
+  "grid/stress": {
+   "reserve_old": 0.3,
+   "reserve_new": 0.36,
+   "pv_used_pct": [
+    94.24,
+    92.34
+   ],
+   "import_mwh": [
+    20734.8,
+    21391.5
+   ],
+   "shed_mwh": [
+    0.0,
+    0.0
+   ],
+   "states_old": {
+    "G_PV_CHARGE": 1967,
+    "G_PV_CURTAIL": 441,
+    "G_ESS_DISCHARGE": 2209,
+    "G_IMPORT": 4143
+   },
+   "states_new": {
+    "G_PV_CHARGE": 1869,
+    "G_PV_CURTAIL": 539,
+    "G_ESS_DISCHARGE": 2079,
+    "G_IMPORT": 4273
+   },
+   "hours_fail_with_new_reserve_eol": 1269
+  }
+ }
+}

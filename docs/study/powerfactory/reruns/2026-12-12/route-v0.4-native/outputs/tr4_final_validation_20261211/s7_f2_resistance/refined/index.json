@@ -1,0 +1,469 @@
+{
+  "PFD_sha256": "6e6b043712c741a40b7e1c770fab5ba89fd13d1237dde64956035cef0f7af907",
+  "fault_only": false,
+  "seed": "base",
+  "cases": {
+    "LL_main": {
+      "grid": [
+        {
+          "Rf_ohm": 0,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.25,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.5,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 1,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 2,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 4,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 8,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 12.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 14.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 15.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 15.5,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 15.75,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 16,
+          "category": "no_clear",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 32,
+          "category": "no_clear",
+          "stage": "coarse"
+        }
+      ],
+      "change_brackets_ohm": [
+        [
+          15.75,
+          16
+        ]
+      ],
+      "fine": [
+        {
+          "Rf_ohm": 15.75,
+          "category": "pass",
+          "stage": "fine"
+        },
+        {
+          "Rf_ohm": 16,
+          "category": "no_clear",
+          "stage": "fine"
+        }
+      ],
+      "extended": [
+        {
+          "Rf_ohm": 16,
+          "category": "pass",
+          "stage": "extended"
+        }
+      ],
+      "tolerance": [
+        {
+          "Rf_ohm": 8,
+          "category": "pass",
+          "stage": "tolerance"
+        },
+        {
+          "Rf_ohm": 15.75,
+          "category": "no_clear",
+          "stage": "tolerance"
+        }
+      ]
+    },
+    "LL_backup": {
+      "grid": [
+        {
+          "Rf_ohm": 0,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.25,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.5,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 1,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 2,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 4,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 8,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 12.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 14.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 14.5,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 14.75,
+          "category": "other_fail",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 15.0,
+          "category": "no_clear",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 16,
+          "category": "no_clear",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 32,
+          "category": "no_clear",
+          "stage": "coarse"
+        }
+      ],
+      "change_brackets_ohm": [
+        [
+          14.5,
+          14.75
+        ],
+        [
+          14.75,
+          15.0
+        ]
+      ],
+      "fine": [
+        {
+          "Rf_ohm": 14.5,
+          "category": "pass",
+          "stage": "fine"
+        },
+        {
+          "Rf_ohm": 14.75,
+          "category": "other_fail",
+          "stage": "fine"
+        },
+        {
+          "Rf_ohm": 15.0,
+          "category": "no_clear",
+          "stage": "fine"
+        }
+      ],
+      "extended": [
+        {
+          "Rf_ohm": 15.0,
+          "category": "pass",
+          "stage": "extended"
+        }
+      ],
+      "tolerance": [
+        {
+          "Rf_ohm": 8,
+          "category": "pass",
+          "stage": "tolerance"
+        },
+        {
+          "Rf_ohm": 14.5,
+          "category": "pass",
+          "stage": "tolerance"
+        }
+      ]
+    },
+    "LLG_main": {
+      "grid": [
+        {
+          "Rf_ohm": 0,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.25,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.5,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 1,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 2,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 4,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 6.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.5,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.75,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.875,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 8,
+          "category": "no_clear",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 16,
+          "category": "no_clear",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 32,
+          "category": "no_clear",
+          "stage": "coarse"
+        }
+      ],
+      "change_brackets_ohm": [
+        [
+          7.875,
+          8
+        ]
+      ],
+      "fine": [
+        {
+          "Rf_ohm": 7.875,
+          "category": "pass",
+          "stage": "fine"
+        },
+        {
+          "Rf_ohm": 8,
+          "category": "no_clear",
+          "stage": "fine"
+        }
+      ],
+      "extended": [
+        {
+          "Rf_ohm": 8,
+          "category": "pass",
+          "stage": "extended"
+        }
+      ],
+      "tolerance": [
+        {
+          "Rf_ohm": 4,
+          "category": "pass",
+          "stage": "tolerance"
+        },
+        {
+          "Rf_ohm": 7.875,
+          "category": "no_clear",
+          "stage": "tolerance"
+        }
+      ]
+    },
+    "LLG_backup": {
+      "grid": [
+        {
+          "Rf_ohm": 0,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.25,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 0.5,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 1,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 2,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 4,
+          "category": "pass",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 6.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.0,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.25,
+          "category": "pass",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.375,
+          "category": "other_fail",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 7.5,
+          "category": "no_clear",
+          "stage": "refined"
+        },
+        {
+          "Rf_ohm": 8,
+          "category": "no_clear",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 16,
+          "category": "no_clear",
+          "stage": "coarse"
+        },
+        {
+          "Rf_ohm": 32,
+          "category": "no_clear",
+          "stage": "coarse"
+        }
+      ],
+      "change_brackets_ohm": [
+        [
+          7.25,
+          7.375
+        ],
+        [
+          7.375,
+          7.5
+        ]
+      ],
+      "fine": [
+        {
+          "Rf_ohm": 7.25,
+          "category": "pass",
+          "stage": "fine"
+        },
+        {
+          "Rf_ohm": 7.375,
+          "category": "other_fail",
+          "stage": "fine"
+        },
+        {
+          "Rf_ohm": 7.5,
+          "category": "no_clear",
+          "stage": "fine"
+        }
+      ],
+      "extended": [
+        {
+          "Rf_ohm": 7.5,
+          "category": "pass",
+          "stage": "extended"
+        }
+      ],
+      "tolerance": [
+        {
+          "Rf_ohm": 4,
+          "category": "pass",
+          "stage": "tolerance"
+        },
+        {
+          "Rf_ohm": 7.25,
+          "category": "pass",
+          "stage": "tolerance"
+        }
+      ]
+    }
+  }
+}

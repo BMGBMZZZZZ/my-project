@@ -1,0 +1,3 @@
+zig_id,pf_name,name,bus,switch,vn_kv,x0_ohm,neutral_resistance_ohm,neutral_reactance_ohm,seq0_total_r_ohm,seq0_total_x_ohm,interlock_grid,interlock_island,assumed
+ZIG_I,ZIG_I,1#Z型变压器,BUS_NEW_35_I,SW_ZIG_I,35,40,50.5,0,151.5,40,all_open,one_per_island,接地方式未经确认（actual_grounding_confirmed = false） | 联锁: 框架 7.4 第 1 条，并网全部退出、离网每岛一台（取编号小者）
+ZIG_II,ZIG_II,2#Z型变压器,BUS_NEW_35_II,SW_ZIG_II,35,40,50.5,0,151.5,40,all_open,one_per_island,接地方式未经确认（actual_grounding_confirmed = false） | 联锁: 框架 7.4 第 1 条，并网全部退出、离网每岛一台（取编号小者）

@@ -1,0 +1,167 @@
+{
+  "method": "M19 balanced positive-sequence AC calculation. Fixed archived capacitor positions. No PF session.",
+  "normal_runs": 35040,
+  "historical_points": 17520,
+  "native_runs": 0,
+  "years": {
+    "Y0001": {
+      "source": "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/docs/study/powerfactory/reruns/2026-12-10/route-v0.11/d4_cap_rule/annual_strict.csv",
+      "source_sha256": "2ba76c9294ceb379962376512b98a1e9148c5b864dfa146815f4d7e8e9d8a527",
+      "historical_pf": {
+        "points": 8760,
+        "peak_mw": 22.54560633713257,
+        "peak_hours": [
+          7674
+        ],
+        "minimum_margin_kw": -45.60633713256834,
+        "above_22p5_mw": 13,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0
+      },
+      "base": {
+        "points": 8760,
+        "peak_mw": 22.54562162548678,
+        "peak_hours": [
+          7674
+        ],
+        "minimum_margin_kw": -45.62162548678117,
+        "above_22p5_mw": 13,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0
+      },
+      "base_comparison": {
+        "max_p_mw": 4.0958132304022565e-05,
+        "max_p_hour": 2033,
+        "max_q_mvar": 0.00038236640875588535,
+        "max_q_hour": 8503,
+        "rmse_p_mw": 9.599919068672288e-06,
+        "max_p_on_original_excess_mw": 1.5288354212827926e-05
+      },
+      "A": {
+        "points": 8760,
+        "peak_mw": 22.54562162548678,
+        "peak_hours": [
+          7674
+        ],
+        "minimum_margin_kw": -45.62162548678117,
+        "above_22p5_mw": 13,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0,
+        "changed": 16,
+        "max_difference_vs_frozen_loss_mw": 0.005295408155569614
+      },
+      "B": {
+        "points": 8760,
+        "peak_mw": 22.495629889816588,
+        "peak_hours": [
+          7674
+        ],
+        "minimum_margin_kw": 4.370110183412379,
+        "above_22p5_mw": 0,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0,
+        "changed": 29,
+        "max_difference_vs_frozen_loss_mw": 0.00554451681961865
+      }
+    },
+    "Y0010": {
+      "source": "outputs/tr4_full_closure_20261211/step5/base_Y0010.csv",
+      "source_sha256": "2739cccd7ca571b056d2aea13a438ea647198e5b67c2cb05a6012fb43111ece8",
+      "historical_pf": {
+        "points": 8760,
+        "peak_mw": 22.54560633713257,
+        "peak_hours": [
+          2202,
+          7410,
+          7674,
+          7842
+        ],
+        "minimum_margin_kw": -45.60633713256834,
+        "above_22p5_mw": 17,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0
+      },
+      "base": {
+        "points": 8760,
+        "peak_mw": 22.54562162548678,
+        "peak_hours": [
+          2202,
+          7410,
+          7674,
+          7842
+        ],
+        "minimum_margin_kw": -45.62162548678117,
+        "above_22p5_mw": 17,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0
+      },
+      "base_comparison": {
+        "max_p_mw": 4.1077285721460854e-05,
+        "max_p_hour": 5345,
+        "max_q_mvar": 0.00038236428830185076,
+        "max_q_hour": 31,
+        "rmse_p_mw": 9.5696649751227e-06,
+        "max_p_on_original_excess_mw": 1.5288354212827926e-05,
+        "max_abs_bus10_pu": 1.2937987504679782e-06,
+        "max_abs_bus35_new_pu": 3.9134753215819273e-08,
+        "max_abs_bess_q_mvar": 0.0008931113563004356
+      },
+      "A": {
+        "points": 8760,
+        "peak_mw": 22.54562162548678,
+        "peak_hours": [
+          2202,
+          7410,
+          7674,
+          7842
+        ],
+        "minimum_margin_kw": -45.62162548678117,
+        "above_22p5_mw": 17,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0,
+        "changed": 18,
+        "max_difference_vs_frozen_loss_mw": 0.004101780056891435
+      },
+      "B": {
+        "points": 8760,
+        "peak_mw": 22.495629889816588,
+        "peak_hours": [
+          2202,
+          7410,
+          7674,
+          7842
+        ],
+        "minimum_margin_kw": 4.370110183412379,
+        "above_22p5_mw": 0,
+        "p_reverse": 0,
+        "q_reverse": 0,
+        "q_absorption_above_rule": 0,
+        "changed": 36,
+        "max_difference_vs_frozen_loss_mw": 0.0042905536519137755
+      }
+    }
+  },
+  "inputs": {
+    "outputs/tr4_closeout_20261212/soc_check_plan.csv": "208f697beca259a91f25a4622f65ad5aed308d5f65d504afe9020e0811e72135",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/build/transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/build/line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/build/load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/build/motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/build/shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "outputs/tr4_full_closure_20261211/step5/step5_native.py": "0ba9fc74b7cdea43c0e554c7ea4fd27dc738a296ae43486683af5112b146569f",
+    "outputs/tr4_t4_20261210_094015/ci_inputs_20261210/sections/projects/tr4/input/p_curves.csv": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+    "outputs/tr4_t4_20261210_094015/ci_inputs_20261210/sections/projects/tr4/source/TR4_load_8760_v0_2.csv": "68d2781b2c7aa81da0f0411c2bb040fb8db0eed10be6286658ac986e54d7d9ed",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/hourly/element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "TR4_T4_my-project/docs/study/results/pf_handover/T4/contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "outputs/tr4_archive/TR4-PF-v0.11-2026-12-11/inputs/T4/TR4_T4_PF2024_IEC018.pfd": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+  }
+}

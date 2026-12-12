@@ -2,3 +2,10 @@ route-v0.3/** -text whitespace=trailing-space,cr-at-eol
 route-v0.3/**/*.csv linguist-generated=true
 route-v0.3/**/*.json linguist-generated=true
 route-v0.3/**/*.jsonl linguist-generated=true
+# Preserve blank final lines in frozen source records.
+route-v0.4-native/** -text whitespace=blank-at-eol,-blank-at-eof,cr-at-eol
+route-v0.4-native/**/*.csv linguist-generated=true
+route-v0.4-native/**/*.json linguist-generated=true
+route-v0.4-native/**/*.jsonl linguist-generated=true
+# The historical transfer script has a recorded SHA-256 and an existing trailing space.
+route-v0.4-native/outputs/tr4_remaining_20261211/t4_transfer/transfer.py whitespace=-trailing-space,cr-at-eol

@@ -1,0 +1,48 @@
+{
+  "scenario": "B",
+  "years": [
+    "Y0010"
+  ],
+  "kind": "pilot",
+  "events": [
+    "OUT_LINE_STATION_I",
+    "OUT_LINE_STATION_II",
+    "OUT_TR_MAIN_I",
+    "OUT_TR_MAIN_II",
+    "BUSFAULT_BUS_NEW_35_I",
+    "BUSFAULT_BUS_NEW_35_II",
+    "BUSFAULT_BUS_LOAD_35_I",
+    "BUSFAULT_BUS_LOAD_35_II",
+    "BUSFAULT_BUS_LOAD_10_I",
+    "BUSFAULT_BUS_LOAD_10_II"
+  ],
+  "pilot_end": 354,
+  "source": {
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\input\\p_curves.csv": "7d3ce54909091b3a49f031ca0642359902de610417cfc14e7200dabe4c7d05ba",
+    "outputs\\tr4_t4_20261210_094015\\ci_inputs_20261210\\sections\\projects\\tr4\\source\\TR4_load_8760_v0_2.csv": "68d2781b2c7aa81da0f0411c2bb040fb8db0eed10be6286658ac986e54d7d9ed",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\hourly\\element_p_y0001.csv": "118a146b6ce7c638f021354d5c2f3959ce057dabe72376588b30a0e02f24f847",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\modes.csv": "0023f4c17ac521ca2f839ebc05598edb8b67db6f37fe7297f4561d1a82de70a1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\post_actions.csv": "188f9644af11564558883e62ae40345d581faa01650d0fabeb30a8fedbfd784e",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\contingencies.csv": "0149e286443d6c4fb6a68acd3788e2611cd1db1a1bc7039adfcba208144fd654",
+    "outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\T4\\TR4_T4_PF2024_IEC018.pfd": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4",
+    "soc_check_plan.csv": "208f697beca259a91f25a4622f65ad5aed308d5f65d504afe9020e0811e72135",
+    "soc_check_A34.csv": "458d877a5dcb3f1a3c783e936bd4d9dafd96b551e20c44205bf3c35bfb6288ac",
+    "soc_check_B65.csv": "a6519da29648872fe420cb4f0564a776d07ce36f3843bbd35e06276f89b3e4f5",
+    "validate_updates.py": "6aa8f2d99144d913e429a30bbac129b367109abe60fc9e25d9b007b52ddc526a",
+    "outputs\\tr4_t4_followup\\run_20261210_142611_932075\\pkg3\\interface.json": "a09117a065ab872f2aa10654f5998abc7711989ec0248de170dabe245593539c",
+    "outputs\\tr4_full_closure_20261211\\step5\\step5_native.py": "0ba9fc74b7cdea43c0e554c7ea4fd27dc738a296ae43486683af5112b146569f",
+    "outputs\\tr4_full_closure_20261211\\step5\\n1_batched.py": "47e140a2cbad0a7b825fc42bf08f45561fc6f80f20999beded0ce4939fd5de5f",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\bus.csv": "f61bd3a927498ec322f2c1e54ff2cea80932bcf5c7cd9df5b059e1cd39f79aee",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\earthing_transformer.csv": "62845e79bc6c45643d6140e5749fada74b42645d19704be0269bf1949cf408f7",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\external_grid.csv": "175778ff08d165fd4db0985260e98b788407289b6f1a6f5b89d38681c4a3d419",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\line.csv": "98c8e2ab09fa984b95c87784f6e98aff0579a96ff2f3ea1087223917ff7e390b",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\load.csv": "a7919236fb0a136ffa74336c4916f9888360ef51276641350e3137baa1059c1a",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\motor.csv": "5937dfa5fa09876c378c49c355edf1c6e4746506e64727dca7023b2ac2a0f0e1",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\shunt.csv": "70ff75d8d53e0bb6632831b02367afcd62ca9bf90770331d5afa4391c70ae6df",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\static_generator.csv": "2bd3ebec3a03d3388915be4b118772023f6e31de109e35d1e33ecebdb0d95179",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\switch.csv": "7eeb790aa94e32e34a8f15dc1d2909142e29f1ebe4904876b189f37a05221249",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\synchronous_machine.csv": "5d799c71591d8c26d2456d822de5fbc2d59435eb78da66bb55df7a98e54e8eba",
+    "TR4_T4_my-project\\docs\\study\\results\\pf_handover\\T4\\build\\transformer.csv": "b54279c00ee9a19b63b6863c2d9e492a5a0270966fb0ceae7f5663ac668cf1a4"
+  },
+  "workspace": "<PF_LOCAL_TEMP>/run-06\\runs\\batch\\pilot\\db\\"
+}

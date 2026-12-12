@@ -1,0 +1,5 @@
+{
+  "time": "2026-12-12T15:10:30+08:00",
+  "reason": "[WinError 17] 系统无法将文件移到不同的磁盘驱动器。: './outputs/tr4_pf_recovery_20261212/runs/batch/preflight.writing' -> './outputs/tr4_pf_recovery_20261212/runs/batch/preflight.json'",
+  "detail": "Traceback (most recent call last):\n  File \"./outputs/tr4_pf_recovery_20261212/pf_start.py\", line 241, in main\n    run(args.mode,target)\n  File \"./outputs/tr4_pf_recovery_20261212/pf_start.py\", line 184, in run\n    save(root/'preflight.json',rec)\n  File \"./outputs/tr4_pf_recovery_20261212/pf_start.py\", line 23, in save\n    part.replace(p)\n  File \"<PYTHON_3_10>/lib\\pathlib.py\", line 1247, in replace\n    self._accessor.replace(self, target)\nOSError: [WinError 17] 系统无法将文件移到不同的磁盘驱动器。: './outputs/tr4_pf_recovery_20261212/runs/batch/preflight.writing' -> './outputs/tr4_pf_recovery_20261212/runs/batch/preflight.json'\n"
+}

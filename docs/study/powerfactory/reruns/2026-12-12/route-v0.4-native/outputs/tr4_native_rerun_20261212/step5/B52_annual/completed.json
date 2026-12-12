@@ -1,0 +1,22 @@
+{
+  "buffer_kw": 52,
+  "mode": "all",
+  "completed": [
+    "pilot",
+    "SHIFT-Y0010-base",
+    "SHIFT-Y0010-n1",
+    "SHIFT-Y0001-base",
+    "SHIFT-Y0001-n1"
+  ],
+  "production_points": 192720,
+  "planned": [
+    "pilot",
+    "SHIFT-Y0010-base",
+    "SHIFT-Y0010-n1",
+    "SHIFT-Y0001-base",
+    "SHIFT-Y0001-n1"
+  ],
+  "created": "2026-12-12T15:12:43+08:00",
+  "finished": "2026-12-12T15:24:26+08:00",
+  "status": "execution_complete"
+}

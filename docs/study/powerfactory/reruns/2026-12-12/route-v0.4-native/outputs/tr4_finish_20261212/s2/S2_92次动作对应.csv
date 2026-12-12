@@ -1,0 +1,93 @@
+﻿方式,段,限流倍数,位置,类型,试验,静态记录序号,追踪序号,确认分位,分位毫秒,剩余电源,电源路径清除
+I01_2ESS,1,1.5,X1,3PH,normal,1,1,FX1,270.0,,True
+I01_2ESS,1,1.5,X1,3PH,refuse_FX,1,2,LF1,470.0,,True
+I01_2ESS,1,1.5,X1,3PH,fail_FX1,1,3,LF1,470.0,,True
+I01_2ESS,1,1.5,F1,3PH,normal,5,4,LF1,470.0,,True
+I01_2ESS,1,1.5,L1,3PH,normal,9,5,T1H,680.0,,True
+I01_2ESS,1,1.5,S1,3PH,normal,13,6,,,ESS2 ESS4,False
+I01_2ESS,1,1.5,S1,3PH,fail_BC35,13,7,,,ESS2 ESS4,False
+I01_2ESS,2,1.5,S2,3PH,normal,17,8,,,ESS2 ESS4,False
+I01_2ESS,2,1.5,S2,3PH,fail_BC35,17,9,,,ESS2 ESS4,False
+I01_2ESS,2,1.5,L2,3PH,normal,21,10,T2H,680.0,,True
+I01_2ESS,2,1.5,F2,3PH,normal,25,11,LF2,470.0,,True
+I01_2ESS,2,1.5,X2,3PH,normal,29,12,FX2,270.0,,True
+I01_2ESS,2,1.5,X2,3PH,refuse_FX,29,13,LF2,470.0,,True
+I01_2ESS,2,1.5,X2,3PH,fail_FX2,29,14,LF2,470.0,,True
+I01_2ESS,1,1.1,X1,3PH,normal,33,15,FX1,270.0,,True
+I01_2ESS,1,1.1,X1,3PH,refuse_FX,33,16,LF1,470.0,,True
+I01_2ESS,1,1.1,X1,3PH,fail_FX1,33,17,LF1,470.0,,True
+I01_2ESS,1,1.1,F1,3PH,normal,37,18,LF1,470.0,,True
+I01_2ESS,1,1.1,L1,3PH,normal,41,19,T1H,680.0,,True
+I01_2ESS,1,1.1,S1,3PH,normal,45,20,,,ESS2 ESS4,False
+I01_2ESS,1,1.1,S1,3PH,fail_BC35,45,21,,,ESS2 ESS4,False
+I01_2ESS,2,1.1,S2,3PH,normal,49,22,,,ESS2 ESS4,False
+I01_2ESS,2,1.1,S2,3PH,fail_BC35,49,23,,,ESS2 ESS4,False
+I01_2ESS,2,1.1,L2,3PH,normal,53,24,T2H,680.0,,True
+I01_2ESS,2,1.1,F2,3PH,normal,57,25,LF2,470.0,,True
+I01_2ESS,2,1.1,X2,3PH,normal,61,26,FX2,270.0,,True
+I01_2ESS,2,1.1,X2,3PH,refuse_FX,61,27,LF2,470.0,,True
+I01_2ESS,2,1.1,X2,3PH,fail_FX2,61,28,LF2,470.0,,True
+I01_ES2,1,1.5,X1,3PH,normal,65,29,FX1,270.0,,True
+I01_ES2,1,1.5,X1,3PH,refuse_FX,65,30,LF1,470.0,,True
+I01_ES2,1,1.5,X1,3PH,fail_FX1,65,31,LF1,470.0,,True
+I01_ES2,1,1.5,F1,3PH,normal,69,32,LF1,470.0,,True
+I01_ES2,1,1.5,L1,3PH,normal,73,33,T1H,680.0,,True
+I01_ES2,1,1.5,S1,3PH,normal,77,34,,,ESS2,False
+I01_ES2,1,1.5,S1,3PH,fail_BC35,77,35,,,ESS2,False
+I01_ES2,2,1.5,S2,3PH,normal,81,36,,,ESS2,False
+I01_ES2,2,1.5,S2,3PH,fail_BC35,81,37,,,ESS2,False
+I01_ES2,2,1.5,L2,3PH,normal,85,38,T2H,680.0,,True
+I01_ES2,2,1.5,F2,3PH,normal,89,39,LF2,470.0,,True
+I01_ES2,2,1.5,X2,3PH,normal,93,40,FX2,270.0,,True
+I01_ES2,2,1.5,X2,3PH,refuse_FX,93,41,LF2,470.0,,True
+I01_ES2,2,1.5,X2,3PH,fail_FX2,93,42,LF2,470.0,,True
+I01_ES2,1,1.1,X1,3PH,normal,97,43,FX1,270.0,,True
+I01_ES2,1,1.1,X1,3PH,refuse_FX,97,44,LF1,470.0,,True
+I01_ES2,1,1.1,X1,3PH,fail_FX1,97,45,LF1,470.0,,True
+I01_ES2,1,1.1,F1,3PH,normal,101,46,LF1,470.0,,True
+I01_ES2,1,1.1,L1,3PH,normal,105,47,T1H,680.0,,True
+I01_ES2,1,1.1,S1,3PH,normal,109,48,,,ESS2,False
+I01_ES2,1,1.1,S1,3PH,fail_BC35,109,49,,,ESS2,False
+I01_ES2,2,1.1,S2,3PH,normal,113,50,,,ESS2,False
+I01_ES2,2,1.1,S2,3PH,fail_BC35,113,51,,,ESS2,False
+I01_ES2,2,1.1,L2,3PH,normal,117,52,T2H,680.0,,True
+I01_ES2,2,1.1,F2,3PH,normal,121,53,LF2,470.0,,True
+I01_ES2,2,1.1,X2,3PH,normal,125,54,FX2,270.0,,True
+I01_ES2,2,1.1,X2,3PH,refuse_FX,125,55,LF2,470.0,,True
+I01_ES2,2,1.1,X2,3PH,fail_FX2,125,56,LF2,470.0,,True
+Iopen_ES2_ES4,1,1.5,X1,3PH,normal,129,57,FX1,270.0,,True
+Iopen_ES2_ES4,1,1.5,X1,3PH,refuse_FX,129,58,LF1,470.0,,True
+Iopen_ES2_ES4,1,1.5,X1,3PH,fail_FX1,129,59,LF1,470.0,,True
+Iopen_ES2_ES4,1,1.5,F1,3PH,normal,133,60,LF1,470.0,,True
+Iopen_ES2_ES4,1,1.5,L1,3PH,normal,137,61,T1H,680.0,,True
+Iopen_ES2_ES4,1,1.5,S1,3PH,normal,141,62,,,ESS2,False
+Iopen_ES2_ES4,2,1.5,S2,3PH,normal,145,63,,,ESS4,False
+Iopen_ES2_ES4,2,1.5,L2,3PH,normal,149,64,T2H,680.0,,True
+Iopen_ES2_ES4,2,1.5,F2,3PH,normal,153,65,LF2,470.0,,True
+Iopen_ES2_ES4,2,1.5,X2,3PH,normal,157,66,FX2,270.0,,True
+Iopen_ES2_ES4,2,1.5,X2,3PH,refuse_FX,157,67,LF2,470.0,,True
+Iopen_ES2_ES4,2,1.5,X2,3PH,fail_FX2,157,68,LF2,470.0,,True
+Iopen_ES2_ES4,1,1.1,X1,3PH,normal,161,69,FX1,270.0,,True
+Iopen_ES2_ES4,1,1.1,X1,3PH,refuse_FX,161,70,LF1,470.0,,True
+Iopen_ES2_ES4,1,1.1,X1,3PH,fail_FX1,161,71,LF1,470.0,,True
+Iopen_ES2_ES4,1,1.1,F1,3PH,normal,165,72,LF1,470.0,,True
+Iopen_ES2_ES4,1,1.1,L1,3PH,normal,169,73,T1H,680.0,,True
+Iopen_ES2_ES4,1,1.1,S1,3PH,normal,173,74,,,ESS2,False
+Iopen_ES2_ES4,2,1.1,S2,3PH,normal,177,75,,,ESS4,False
+Iopen_ES2_ES4,2,1.1,L2,3PH,normal,181,76,T2H,680.0,,True
+Iopen_ES2_ES4,2,1.1,F2,3PH,normal,185,77,LF2,470.0,,True
+Iopen_ES2_ES4,2,1.1,X2,3PH,normal,189,78,FX2,270.0,,True
+Iopen_ES2_ES4,2,1.1,X2,3PH,refuse_FX,189,79,LF2,470.0,,True
+Iopen_ES2_ES4,2,1.1,X2,3PH,fail_FX2,189,80,LF2,470.0,,True
+Iopen_ES2,1,1.5,X1,3PH,normal,193,81,FX1,270.0,,True
+Iopen_ES2,1,1.5,X1,3PH,refuse_FX,193,82,LF1,470.0,,True
+Iopen_ES2,1,1.5,X1,3PH,fail_FX1,193,83,LF1,470.0,,True
+Iopen_ES2,1,1.5,F1,3PH,normal,197,84,LF1,470.0,,True
+Iopen_ES2,1,1.5,L1,3PH,normal,201,85,T1H,680.0,,True
+Iopen_ES2,1,1.5,S1,3PH,normal,205,86,,,ESS2,False
+Iopen_ES2,1,1.1,X1,3PH,normal,225,87,FX1,270.0,,True
+Iopen_ES2,1,1.1,X1,3PH,refuse_FX,225,88,LF1,470.0,,True
+Iopen_ES2,1,1.1,X1,3PH,fail_FX1,225,89,LF1,470.0,,True
+Iopen_ES2,1,1.1,F1,3PH,normal,229,90,LF1,470.0,,True
+Iopen_ES2,1,1.1,L1,3PH,normal,233,91,T1H,680.0,,True
+Iopen_ES2,1,1.1,S1,3PH,normal,237,92,,,ESS2,False

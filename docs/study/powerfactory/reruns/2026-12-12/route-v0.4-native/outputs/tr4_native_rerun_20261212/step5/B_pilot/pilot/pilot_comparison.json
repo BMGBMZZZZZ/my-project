@@ -1,0 +1,34 @@
+{
+  "count": 355,
+  "first_unchanged": 342,
+  "max_baseline_difference": {
+    "pcc_p_mw": 0.0,
+    "pcc_q_mvar": 0.0,
+    "min_main_pu": 0.0,
+    "max_main_pu": 0.0
+  },
+  "changed": [
+    {
+      "hour": "342",
+      "timestamp": "2026-01-15 06:00",
+      "source_pcc_mw": "1.04",
+      "pcc_p_mw": "1.0922251696932197",
+      "pcc_q_mvar": "0.16375644833508987",
+      "bess_total_p_mw": "17.959999084472656",
+      "min_main_pu": "0.9979653230609243",
+      "max_main_pu": "1.0088645776835898"
+    },
+    {
+      "hour": "354",
+      "timestamp": "2026-01-15 18:00",
+      "source_pcc_mw": "22.45",
+      "pcc_p_mw": "22.48989794807198",
+      "pcc_q_mvar": "2.568298964794597",
+      "bess_total_p_mw": "1.0399999618530273",
+      "min_main_pu": "0.9938887763878398",
+      "max_main_pu": "1.0049074624746999"
+    }
+  ],
+  "baseline_h354_mw": 22.539889620729213,
+  "h354_over_limit": false
+}

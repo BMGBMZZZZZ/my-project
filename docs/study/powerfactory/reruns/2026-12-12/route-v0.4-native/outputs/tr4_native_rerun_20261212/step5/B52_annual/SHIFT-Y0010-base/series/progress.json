@@ -1,0 +1,16 @@
+[
+  {
+    "file": "SHIFT_Y0010_NONE.csv",
+    "points": 8760,
+    "method": "ComLdf",
+    "pcc": "GRID_35_MINE",
+    "pcc_peak_mw": 21.354913756581126,
+    "peak_hour": 2202,
+    "above_22p5": 0,
+    "reverse": 0,
+    "lost": 0,
+    "above_nameplate": 0,
+    "voltage_out": 0,
+    "sha256": "d6c092873428a393d9cbf7d213f462f2d29332f42380cac67e039d2f2fea17d9"
+  }
+]

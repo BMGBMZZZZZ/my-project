@@ -1,0 +1,14 @@
+{
+  "series": "Y0001",
+  "event": "BUSFAULT_BUS_LOAD_35_I",
+  "mode": "T4-M23",
+  "first": 0,
+  "last": 2189,
+  "outputs": "SHIFT_Y0001_BUSFAULT_BUS_LOAD_35_I_0000_2189.csv",
+  "code": 0,
+  "warnings": [],
+  "n_warnings": 0,
+  "errors": [],
+  "n_errors": 0,
+  "n_native_rows": 2190
+}

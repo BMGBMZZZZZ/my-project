@@ -1,0 +1,110 @@
+{
+  "time": "2026-12-12T13:58:58+08:00",
+  "python": "3.10.11",
+  "bits": 64,
+  "executable": "<WORKSTATION_DIRECTORY>\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+  "installation": "<PF_INSTALL>",
+  "python_ok": true,
+  "files": [
+    {
+      "file": "<PF_INSTALL>\\PowerFactory.exe",
+      "readable": true
+    },
+    {
+      "file": "<PF_INSTALL>\\Python\\3.10\\powerfactory.pyd",
+      "readable": true,
+      "sha256": "8ccce39c8a552456e8aec1b4341e99c2e2fe54e11e3c6e0658547add80b02ed9"
+    },
+    {
+      "file": "<PF_INSTALL>\\digapi.dll",
+      "readable": true
+    },
+    {
+      "file": "<PF_INSTALL>\\PowerFactory.ini",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PF_INSTALL>\\PowerFactory_logging.ini",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PF_INSTALL>\\DB\\workspace.zip",
+      "readable": true
+    },
+    {
+      "file": "<PF_INSTALL>\\DB\\System.dz",
+      "readable": true
+    },
+    {
+      "file": "<PF_INSTALL>\\DB\\Library.db",
+      "readable": true
+    },
+    {
+      "file": "<PF_INSTALL>\\DB\\Configuration.dz",
+      "readable": true
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\outputs\\tr4_archive\\TR4-PF-v0.11-2026-12-11\\inputs\\T4\\TR4_T4_PF2024_IEC018.pfd",
+      "readable": true,
+      "sha256": "ea67f4a2588096d494061e5941ead5b247b4709b61f8628c4fe2b70c5321f2c4"
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\outputs\\tr4_full_closure_20261211\\step5\\step5_native.py",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\outputs\\tr4_full_closure_20261211\\step5\\n1_batched.py",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\TR4_T4_my-project\\docs\\study\\powerfactory\\scripts\\controlled_state.py",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\TR4_T4_my-project\\docs\\study\\powerfactory\\scripts\\controlled_native_interface.json",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\outputs\\tr4_closeout_20261212\\validate_updates.py",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\outputs\\tr4_closeout_20261212\\soc_check_plan.csv",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    },
+    {
+      "file": "<PROJECT_WORKSPACE>\\outputs\\tr4_closeout_20261212\\00_文件校验.csv",
+      "readable": false,
+      "error": "PermissionError",
+      "errno": 13,
+      "winerror": null
+    }
+  ],
+  "all_readable": false,
+  "source_root": "<PROJECT_WORKSPACE>",
+  "native_started": false
+}

@@ -1,0 +1,45 @@
+{
+  "buffer_kw": 52,
+  "count": 355,
+  "first_unchanged": 342,
+  "max_baseline_difference": {
+    "pcc_p_mw": 0.0,
+    "pcc_q_mvar": 0.0,
+    "min_main_pu": 0.0,
+    "max_main_pu": 0.0
+  },
+  "changed": [
+    {
+      "hour": "342",
+      "timestamp": "2026-01-15 06:00",
+      "source_pcc_mw": "2.181",
+      "pcc_p_mw": "2.2299990048780525",
+      "pcc_q_mvar": "0.1313276235266095",
+      "bess_total_p_mw": "16.819000244140625",
+      "min_main_pu": "0.9979653230597466",
+      "max_main_pu": "1.0088645776813105"
+    },
+    {
+      "hour": "343",
+      "timestamp": "2026-01-15 07:00",
+      "source_pcc_mw": "20.9447",
+      "pcc_p_mw": "20.985078558715376",
+      "pcc_q_mvar": "2.5709926699694923",
+      "bess_total_p_mw": "0.225600004196167",
+      "min_main_pu": "0.993888776388675",
+      "max_main_pu": "1.0049074624770513"
+    },
+    {
+      "hour": "354",
+      "timestamp": "2026-01-15 18:00",
+      "source_pcc_mw": "21.309",
+      "pcc_p_mw": "21.349197645903335",
+      "pcc_q_mvar": "2.5710940308683936",
+      "bess_total_p_mw": "2.180999994277954",
+      "min_main_pu": "0.9938887763882205",
+      "max_main_pu": "1.0049074624771934"
+    }
+  ],
+  "baseline_h354_mw": 22.539889620729213,
+  "h354_over_limit": false
+}

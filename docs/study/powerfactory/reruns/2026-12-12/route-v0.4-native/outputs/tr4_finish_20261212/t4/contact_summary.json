@@ -1,0 +1,39 @@
+{
+  "同方式断面行数": 44,
+  "同方式断面前置事故行数": 7,
+  "前置条件去重数": 5,
+  "追踪分类": {
+    "含250ms计算假设": 47,
+    "全部分位记录无警": 40,
+    "未记录分位": 90,
+    "含迭代未收敛": 29
+  },
+  "触点分类": {
+    "仅有250ms假设提示": 52,
+    "整组无告警": 76,
+    "含迭代未收敛": 52
+  },
+  "有提示且未收敛": 16,
+  "无告警触点位置": {
+    "CB_ST35_NEW": 38,
+    "CB_ST35_LOAD": 38
+  },
+  "屏蔽哨兵值": 5,
+  "未收敛涉及方式": {
+    "M21": 52
+  },
+  "原表出口时标缺失数": 1,
+  "原生新增次数": 0,
+  "来源": {
+    "outputs/tr4_v03_20261211/t4_module_cards/t4_trace_commands.json": "b237e10af256804dba9267b5a88984a589997c5855e25ba10d7e233a15e1c5a7",
+    "outputs/tr4_remaining_20261211/t4_earth/corrected_ground_trace_log.json": "570d222a7e6805537d5f1ae07e2cea43774773fcd834f914420163b27d56cb13",
+    "outputs/tr4_full_closure_20261211/step6/duty_comshc_log.json": "c60b209c158d59d1baec0832336823fb7c147fe23522f57165f3178d2e732a6c",
+    "outputs/tr4_remaining_20261211/t4_earth/revised_branch_duty_log.json": "864777f92aa853accc356615c5050ff0c3c79139b53613af40bc1d8dad13934a",
+    "outputs/tr4_v03_20261211/t4_module_cards/scan.py": "600367c9840b5ad83ac6c8b425098cd630aef5754007477ee58d87c5bc6f98d9",
+    "outputs/tr4_closeout_20261212/04_首选与PF映射.csv": "008f3710c292be5c4607f5e7c38da6cfb9d779ca339d6818de15439344eb0082",
+    "outputs/tr4_closeout_20261212/05_全矩阵比对.csv": "072a4e228e1d9d48535b9cb4a1ddcb7a4516c1e00abd9917241c1aa9e6d1bf28",
+    "outputs/tr4_closeout_20261212/06_开断量修订合并.csv": "bdb20175f4cf6915d738edce7de5828e2afc0bf41c40baa5578304e75279a966",
+    "outputs/tr4_closeout_20261212/06_开断追踪有效版本.csv": "173c6e2f3ef1a890dc7d9b8dc27ef5b6a7f9de03bf4eac8928e9770fc592dc9b",
+    "outputs/tr4_closeout_20261212/08_动作与开断反查.csv": "49f00da2ffdd7dd7472cae22a1d08d75f6f52ddf98d3fe3de5942583a1712506"
+  }
+}

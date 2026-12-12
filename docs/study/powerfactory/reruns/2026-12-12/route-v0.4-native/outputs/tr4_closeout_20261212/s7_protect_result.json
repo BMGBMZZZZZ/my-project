@@ -1,0 +1,69 @@
+{
+  "static": {
+    "boundaries": 570,
+    "window_groups": 110,
+    "outside": 20,
+    "gate_comparisons": 72
+  },
+  "old_model": {
+    "attempts": 27,
+    "qualified": [
+      "adaptive/normal_A1",
+      "candidate/normal_A1",
+      "candidate/X1_main",
+      "graded/normal_A1"
+    ],
+    "new_metallic_rows": 8,
+    "pfd_sha256": "6e6b043712c741a40b7e1c770fab5ba89fd13d1237dde64956035cef0f7af907"
+  },
+  "sweep": {
+    "runs": 78,
+    "classification": {
+      "按判据恢复且2秒内分位": 54,
+      "分位后记录不足25毫秒且末态未恢复": 4,
+      "许可后未到定时": 4,
+      "超2秒分位后恢复": 2,
+      "过流已启动但未见欠压许可": 6,
+      "未见过流启动及欠压许可": 2,
+      "已发跳令未见分位": 6
+    },
+    "pmax_warnings": 78,
+    "pairs": {
+      "同点通过": 19,
+      "缺另一路同点": 26,
+      "未同时满足": 7
+    },
+    "samples": {
+      "LL名义": [
+        0,
+        0.25,
+        0.5,
+        1,
+        2,
+        4,
+        8,
+        12.0,
+        14.0
+      ],
+      "LL偏差": [
+        8
+      ],
+      "LLG名义": [
+        0,
+        0.25,
+        0.5,
+        1,
+        2,
+        4,
+        6.0,
+        7.0
+      ],
+      "LLG偏差": [
+        4
+      ]
+    },
+    "peak_record": "refined/fine/LLG_main_8ohm.json",
+    "limit_A": 604.8431391510366,
+    "minimum_margin_A": 0.006081363200678425
+  }
+}

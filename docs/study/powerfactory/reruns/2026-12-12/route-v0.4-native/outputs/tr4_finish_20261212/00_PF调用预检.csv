@@ -1,0 +1,24 @@
+﻿时间,Python,文件,原位置可读,临时工程预检可读,临时预检错误,errno,启动原生
+2026-12-12T14:38:58+08:00,3.10.11,PowerFactory.exe,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,powerfactory.pyd,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,digapi.dll,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,PowerFactory.ini,PermissionError errno=13,False,PermissionError,13,False
+2026-12-12T14:38:58+08:00,3.10.11,PowerFactory_logging.ini,PermissionError errno=13,False,PermissionError,13,False
+2026-12-12T14:38:58+08:00,3.10.11,workspace.zip,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,System.dz,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,Library.db,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,Configuration.dz,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_archive\TR4-PF-v0.11-2026-12-11\inputs\T4\TR4_T4_PF2024_IEC018.pfd,True,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_full_closure_20261211\step5\step5_native.py,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_full_closure_20261211\step5\n1_batched.py,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,TR4_T4_my-project\docs\study\powerfactory\scripts\controlled_state.py,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,TR4_T4_my-project\docs\study\powerfactory\scripts\controlled_native_interface.json,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_closeout_20261212\validate_updates.py,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_closeout_20261212\soc_check_plan.csv,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_closeout_20261212\00_文件校验.csv,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_finish_20261212\05_试算逐时调度.csv,新文件，原位置尚未发布,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_full_closure_20261211\step5\base_Y0010.csv,PermissionError errno=13,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_finish_20261212\shift_jobs.py,新文件，原位置尚未发布,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_finish_20261212\05_B52逐时调度.csv,新文件，原位置尚未发布,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_finish_20261212\acn1\B52_changes.csv,新文件，原位置尚未发布,True,,,False
+2026-12-12T14:38:58+08:00,3.10.11,outputs\tr4_finish_20261212\acn1\B52_check.csv,新文件，原位置尚未发布,True,,,False

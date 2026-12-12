@@ -1,0 +1,16 @@
+[
+  {
+    "file": "B_Y0010_NONE.csv",
+    "points": 355,
+    "method": "ComLdf",
+    "pcc": "GRID_35_MINE",
+    "pcc_peak_mw": 22.48989794807198,
+    "peak_hour": 354,
+    "above_22p5": 0,
+    "reverse": 0,
+    "lost": 0,
+    "above_nameplate": 0,
+    "voltage_out": 0,
+    "sha256": "5e7201716ccda4099a0a0badf72414976f48ed476ed8f4b941e24ca459fd8977"
+  }
+]

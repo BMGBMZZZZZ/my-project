@@ -1,0 +1,23 @@
+{
+  "status": "completed",
+  "scenario": "SHIFT",
+  "buffer_kw": 52,
+  "kind": "base",
+  "points": 8760,
+  "outputs": [
+    {
+      "file": "SHIFT_Y0001_NONE.csv",
+      "points": 8760,
+      "method": "ComLdf",
+      "pcc": "GRID_35_MINE",
+      "pcc_peak_mw": 21.354913756581126,
+      "peak_hour": 7674,
+      "above_22p5": 0,
+      "reverse": 0,
+      "lost": 0,
+      "above_nameplate": 0,
+      "voltage_out": 0,
+      "sha256": "747389b337e6fc7ce4f3b91d21b1f8a1ef2a54a20d9b34261b640919f5a05d94"
+    }
+  ]
+}

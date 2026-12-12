@@ -1,0 +1,12 @@
+{
+  "connected_at": "2026-12-12T15:28:31+08:00",
+  "engine": "24.0.2",
+  "python": "3.10.11",
+  "installation": "<PF_ROOT>",
+  "binding": "<PF_ROOT>/Python\\3.10\\powerfactory.pyd",
+  "workspace": "<PF_LOCAL_TEMP>/run-05\\shift_runs\\B52\\batch\\probe\\db",
+  "command": "/general.workspacedirectory \"<PF_LOCAL_TEMP>/run-05\\shift_runs\\B52\\batch\\probe\\db\"",
+  "elapsed_seconds": 10.125,
+  "project_count": 0,
+  "binding_sha256": "8ccce39c8a552456e8aec1b4341e99c2e2fe54e11e3c6e0658547add80b02ed9"
+}

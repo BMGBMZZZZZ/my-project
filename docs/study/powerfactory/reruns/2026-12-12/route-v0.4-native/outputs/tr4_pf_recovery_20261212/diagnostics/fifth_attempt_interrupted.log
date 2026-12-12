@@ -1,0 +1,4 @@
+engine <WORKSTATION_DIRECTORY>\AppData\Local\Programs\Python\Python310\python.exe 3.10.11 <PF_INSTALL>\Python\3.10
+loaded <PF_INSTALL>\Python\3.10\powerfactory.pyd
+config_copy b4e55126871eaa9078e12378a151329c49d738d803376f1b9edc56c95f76693a
+calling_getapplicationext /ini "<WORKSTATION_DIRECTORY>\TR4_PF_recovery_1212\engine.ini" /general.workspacedirectory "<WORKSTATION_DIRECTORY>\TR4_PF_recovery_1212\probe_ini_iuhdnmfe\db" /general.backupdirectory "<WORKSTATION_DIRECTORY>\TR4_PF_recovery_1212\probe_ini_iuhdnmfe\backups" /general.tempdirectory "<WORKSTATION_DIRECTORY>\TR4_PF_recovery_1212\probe_ini_iuhdnmfe\tmp" /reportLogFile

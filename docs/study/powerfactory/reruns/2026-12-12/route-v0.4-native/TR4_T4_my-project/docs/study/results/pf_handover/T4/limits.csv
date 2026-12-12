@@ -1,0 +1,23 @@
+criterion,applies_to,condition,lower,upper,unit,judged,config_key,basis
+voltage,35 kV 场站主母线（BUS_NEW_35*、BUS_LOAD_35*、BUS_LOAD_10*）,无事故且断面与外网状态匹配,0.97,1.07,p.u.,1,voltage.normal.35,框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录
+voltage,10 kV 场站主母线（BUS_NEW_35*、BUS_LOAD_35*、BUS_LOAD_10*）,无事故且断面与外网状态匹配,0.93,1.07,p.u.,1,voltage.normal.10,框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录
+voltage,35 kV 场站主母线（BUS_NEW_35*、BUS_LOAD_35*、BUS_LOAD_10*）,有事故或事故后未再调度,0.9,1.1,p.u.,1,voltage.post_contingency.35,框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录
+voltage,10 kV 场站主母线（BUS_NEW_35*、BUS_LOAD_35*、BUS_LOAD_10*）,有事故或事故后未再调度,0.9,1.1,p.u.,1,voltage.post_contingency.10,框架正文 5.1、5.3；2026-12-08 确认只判场站主母线（topology.station_bus_prefixes），集电线路末端母线只记录
+motor_start_voltage,10 kV 母线,电动机起动期间,0.85,NA,p.u.,1,voltage.motor_start.10,框架 6.5
+line_loading,全部线路,任何,NA,100,%,1,loading.line_max_percent,"框架正文 5.1；2026-12-08 确认箱变也按 100% 判（""all"" 即全部变压器）"
+trafo_loading,全部变压器,无事故,NA,100,%,1,loading.trafo_max_percent,"框架正文 5.1；2026-12-08 确认箱变也按 100% 判（""all"" 即全部变压器）"
+trafo_loading,TR_MAIN_I TR_MAIN_II,有事故（元件 N-1 或母线故障）,NA,130,%,1,loading.trafo_post_contingency.max_percent,2026-12-08 确认：有事故（元件 N−1 或母线故障）的场景里两台主变按短时过载 130% 判，无事故仍按 100%；箱变任何时候 100%。130% 为假设值（凭记忆对应油浸式变压器短时急救负载的量级，GB/T 1094.7-2008、DL/T 572-2021 的条文和允许时间未核对），待主变厂家过载曲线核对
+short_circuit,35 kV 母线,Ik″ max（IEC 60909-0:2016）,NA,31.5,kA,1,short_circuit.ik_max_ka.35,IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对
+peak_current,35 kV 母线,ip（κ 方法 C）,NA,80,kA,1,short_circuit.ip_max_ka.35,2026-12-08 确认：35 kV、10 kV 额定峰值耐受电流都按 80 kA（2.5×31.5 kA，凭记忆对应 IEC 62271-1:2017 / GB/T 11022-2020 的 50 Hz 优选值，条文未核对）；假设值，待设备铭牌核对
+short_circuit,10 kV 母线,Ik″ max（IEC 60909-0:2016）,NA,31.5,kA,1,short_circuit.ik_max_ka.10,IEC 60909-0:2016 等效电压源法，最大短路电流。开断电流 31.5 kA 为设备额定值；峰值耐受 80 kA 为假设值，待设备铭牌核对
+peak_current,10 kV 母线,ip（κ 方法 C）,NA,80,kA,1,short_circuit.ip_max_ka.10,2026-12-08 确认：35 kV、10 kV 额定峰值耐受电流都按 80 kA（2.5×31.5 kA，凭记忆对应 IEC 62271-1:2017 / GB/T 11022-2020 的 50 Hz 优选值，条文未核对）；假设值，待设备铭牌核对
+source_capacity,bess,并网、离网,NA,100,% of Sn,1,source_capacity.max_percent_of_sn.bess,框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）
+source_capacity,generator,并网、离网,NA,100,% of Sn,1,source_capacity.max_percent_of_sn.generator,框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）
+source_capacity,pv,并网、离网,NA,110,% of Sn,1,source_capacity.max_percent_of_sn.pv,框架正文 5.1；2026-12-08 确认并网、离网都判，光伏也判；同日确认光伏按 110% 判（断面库注明单台超额定 ≤10% 可接受；假设值，待逆变器铭牌的长期过载能力核对）
+capacitor_step,35 kV、10 kV 母线,单组投切，并网加外网修正,-0.04,0.04,p.u.,1,capacitor_step.max_abs_dv_pu,框架正文 5.1、5.2（v1.6）：电容器单组投切引起的电压变化量。2026-12-08 确认设判据 ±4%（凭记忆对应 GB/T 12326-2008 变动频度 r≤1 次/h 的限值，条文未核对）；全网 35 kV、10 kV 母线取最大变化量，并网、离网都判
+pcc_power_factor,PCC（吸收无功）,并网有解,0.95,NA,cos φ,1,pcc_power_factor_min.value,框架正文 5.1、6.2（v1.6）：2026-12-08 确认设为判据。并网且有解时，PCC 从电网吸收的无功超过 |P|·tan(arccos 0.95) + 容差即不通过；倒送无功不判；离网不判。只在带控制的 E3 判
+grounding,35 kV 带电电气岛,并网,NA,0,台接地变,1,grounding.grid_connected_max_in_service,框架正文 7.4
+grounding,35 kV 带电电气岛,离网,1,1,台接地变,1,grounding.island_in_service_per_island,框架正文 7.4
+supply,LOAD_I_IMPORTANT LOAD_II_IMPORTANT,不在故障母线上,1,NA,供电（1 = 带电）,1,supply.critical_loads,框架 5.1
+interlock,方式 × 事故后网络,并网分岛、离网死岛、电磁环网、经 10 kV 转供 35 kV、柴发并列,NA,0,条违反,1,interlocks,README v1.6 第 5.1 节；按事故后的网络判（框架 5.1“事故后闭锁”，2026-12-07 确认扩到环网规则）
+oltc_range,TR_MAIN_I TR_MAIN_II,主变档位,-3,3,档,0,tap_control.steps_each_side,框架 6.3（控制范围，不是判据）

@@ -1,0 +1,14 @@
+{
+  "series": "Y0010",
+  "event": "OUT_TR_MAIN_I",
+  "mode": "T4-M22",
+  "first": 0,
+  "last": 2189,
+  "outputs": "Y0010_OUT_TR_MAIN_I_0000_2189.csv",
+  "code": 0,
+  "warnings": [],
+  "n_warnings": 0,
+  "errors": [],
+  "n_errors": 0,
+  "n_native_rows": 2190
+}

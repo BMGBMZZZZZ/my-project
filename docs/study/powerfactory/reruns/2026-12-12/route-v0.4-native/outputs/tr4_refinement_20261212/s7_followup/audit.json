@@ -1,0 +1,63 @@
+{
+  "physical_conditions": 64,
+  "followup_runs": 2,
+  "original_table_sha256": "dc64fd3992c630ca492ef80c72469434640f7d8c8e78deeac8d9cad73d82d241",
+  "updated_classification": {
+    "2s内分位及恢复": 50,
+    "晚于2s分位_窗口内恢复": 4,
+    "未分位_未出现欠压许可": 6,
+    "2s内分位_晚于2s恢复": 4
+  },
+  "observed_windows_ms": {
+    "1900": 48,
+    "2700": 14,
+    "3200": 2
+  },
+  "recovered_within_observed_window": 58,
+  "cases": [
+    {
+      "fault": "LL",
+      "relay": "BC10",
+      "resistance_ohm": 16.0,
+      "old_class": "未分位_已出现欠压许可",
+      "revised_class": "晚于2s分位_窗口内恢复",
+      "old_window_s": 2.7,
+      "window_s": 3.2,
+      "absolute_end_s": 3.7,
+      "rows": 7413,
+      "max_recorded_interval_ms": 0.500000000000167,
+      "common_prefix_rows": 6405,
+      "recorded_contact_delay_ms": 59.99999865889549,
+      "observe_ms": 3200.0,
+      "permit_ms": 2278.5000000001783,
+      "trip_ms": 2878.0000000003783,
+      "open_ms": 2937.999998659274,
+      "sustained_f2_residual_ms": 3022.330117840633,
+      "recovery_ms": 3022.330117840633,
+      "peak_a": 604.8105752058157,
+      "max_combined_pickup_ms": 660.0833319924291
+    },
+    {
+      "fault": "LLG",
+      "relay": "BC10",
+      "resistance_ohm": 8.0,
+      "old_class": "未分位_已出现欠压许可",
+      "revised_class": "晚于2s分位_窗口内恢复",
+      "old_window_s": 2.7,
+      "window_s": 3.2,
+      "absolute_end_s": 3.7,
+      "rows": 7413,
+      "max_recorded_interval_ms": 0.500000000000167,
+      "common_prefix_rows": 6406,
+      "recorded_contact_delay_ms": 59.99999865889549,
+      "observe_ms": 3200.0,
+      "permit_ms": 2308.0000000001883,
+      "trip_ms": 2907.5000000003884,
+      "open_ms": 2967.499998659284,
+      "sustained_f2_residual_ms": 3051.827845967072,
+      "recovery_ms": 3051.827845967072,
+      "peak_a": 604.8184628499845,
+      "max_combined_pickup_ms": 660.0833319924286
+    }
+  ]
+}
