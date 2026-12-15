@@ -1,11 +1,21 @@
 # Roadmap
 
-**Archived on 2026-12-01.** M0, M1, M2 and M2S are complete, each reviewed
-independently, and merged into `main` (reports [M0](reports/M0.md),
-[M1](reports/M1.md), [M2](reports/M2.md), [M2S](reports/M2S.md)). The
-project lead accepted M2S (three-phase short-circuit currents,
-[ADR-0008](adr/0008-short-circuit-before-archiving.md)) and archived the
-project, as decided beforehand. M3 to M5 are not started.
+**State on 2026-12-15: the kernel is frozen, the study layer is in use.**
+M0, M1, M2 and M2S are complete, each reviewed independently, and merged
+into `main` (reports [M0](reports/M0.md), [M1](reports/M1.md),
+[M2](reports/M2.md), [M2S](reports/M2S.md)). The project lead accepted M2S
+(three-phase short-circuit currents,
+[ADR-0008](adr/0008-short-circuit-before-archiving.md)) on 2026-12-01 and
+archived the project, as decided beforehand. M3 to M5 are not started.
+
+On 2026-12-07 the archive was reopened for a first user of the kernel: a
+study layer in Python, `perunit_study`, apart from the kernel
+([ADR-0009](adr/0009-study-layer.md)). The kernel's milestones below are
+unchanged by it and the kernel gets no new features; `main` as it stood
+before is the branch `archive/main-2026-12-07`. Where the text below says
+"the project is archived" it speaks of the kernel on 2026-12-01. What the
+study layer does is in the [README](../README.md#the-study-layer-perunit_study);
+it has no milestones here.
 
 To pick it up: the tables below say what each milestone was to deliver;
 "Carried over" in the M2 report and "What it does not do" and "Open against
@@ -22,9 +32,9 @@ at the end of every working session.
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **work done and reviewed, awaiting the project lead** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **done** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
 | M2S | Three-phase short-circuit currents, IEC 60909-0:2016 ([ADR-0008](adr/0008-short-circuit-before-archiving.md)) | equal to `pandapower.shortcircuit.calc_sc` on networks built for it and on random networks | **done and accepted** ([report](reports/M2S.md), [plan](#m2s-plan-and-state)); the project is archived |
-| M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
+| M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | not started; batch loops are written in Python in the study layer, which has been enough ([ADR-0009](adr/0009-study-layer.md)) |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
 | M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
 

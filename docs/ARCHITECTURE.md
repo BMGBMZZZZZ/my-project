@@ -48,16 +48,24 @@ about lines or transformers by accident ([ADR-0001](adr/0001-layered-architectur
 
 | # | Layer | Crate | Takes | Gives | Status |
 |---|---|---|---|---|---|
-| 1 | API | `perunit-io`, `python/` | files, Python objects | model tables; results as tables | pandapower JSON reader (format 3); kernel-level Python binding |
-| 2 | Model | `perunit-model` | – | component tables in engineering units, pandapower column semantics | tables for bus, line, trafo, load, sgen, gen, ext_grid, shunt ([ADR-0004](adr/0004-model-data-layout.md)) |
-| 3 | Compile | `perunit-compile` | model tables | `PfProblem` + maps from matrix rows back to components | placeholder (M1, M2) |
-| – | Contract | `perunit-numeric` | – | `CscMatrix`, `BusType`, `PfProblem` | v0, in use |
-| 4 | Solve | `perunit-solve` | `PfProblem` | bus voltages, convergence report, Jacobian and its factorization | Newton-Raphson done; FDPF and DC in M2 |
+| 1 | API | `perunit-io`, `python/` | files, Python objects | model tables; results as tables | pandapower JSON reader (format 3) and MATPOWER case reader; Python: `runpp`, `rundcpp`, `calc_sc`, kernel-level `newton_pf` |
+| 2 | Model | `perunit-model` | – | component tables in engineering units, pandapower column semantics | tables for every element the compile layer covers, switches, three-winding transformers, storages, motors, DC lines and wards among them ([ADR-0004](adr/0004-model-data-layout.md)) |
+| 3 | Compile | `perunit-compile` | model tables | `PfProblem` + maps from matrix rows back to components | done for power flow (M1, M2) and for three-phase faults (M2S) |
+| – | Contract | `perunit-numeric` | – | `CscMatrix`, `BusType`, `PfProblem`, `DcProblem`, the fast-decoupled and fault problems | version 1 ([ADR-0005](adr/0005-numeric-contract-v1.md)) and its amendments |
+| 4 | Solve | `perunit-solve` | `PfProblem` | bus voltages, convergence report, Jacobian and its factorization | Newton-Raphson with step control, fast decoupled, DC, continuation in the load level, three-phase fault currents |
 | 5 | Batch | `perunit-batch` | a base case and a set of variations | results per variation | placeholder (M3) |
-| 6 | Controller | `perunit-control` | network, control laws | a network state in which controls are satisfied | placeholder (M2+) |
+| 6 | Controller | `perunit-control` | network, control laws | a network state in which controls are satisfied | reactive limits of generators; nothing else |
 
 The facade crate `perunit` re-exports each layer as a module (`perunit::solve`,
 `perunit::numeric`, ...).
+
+Above all of this, and not a layer of the engine, is the study layer: the
+Python package `perunit_study` ([ADR-0009](adr/0009-study-layer.md)). It
+reaches the kernel through the Python API only (`runpp`, `calc_sc`) and
+holds what a study needs and a solver does not: scenarios and operating
+modes, control loops around a solve (tap changers, capacitors, droop off
+grid), criteria. The batch layer in Rust is still a placeholder; the batch
+loops that exist are the study layer's, in Python.
 
 ## Crate dependencies
 
@@ -101,8 +109,11 @@ A problem may contain several electrical islands as long as each has a
 reference bus. Bus positions are positions in this problem, not pandapower
 indices; the compile layer keeps the mapping.
 
-The contract is "v0": it will grow in M1 (voltage-dependent loads, reactive
-limits, distributed slack) and is frozen by an ADR after that.
+This is version 1 of the contract, frozen by
+[ADR-0005](adr/0005-numeric-contract-v1.md); what came after M1 (the
+constant-current share of voltage-dependent loads as `i_sched`, the DC,
+fast-decoupled and fault problems) entered by amending that record. A
+distributed slack is not in it.
 
 ## Inside the Newton kernel
 
@@ -143,11 +154,11 @@ ours unless an ADR says otherwise. What has been pinned down so far:
 | Open line switches | pandapower inserts auxiliary buses (`mv_oberrhein`: 179 buses become 185 matrix rows) | `kernel.json` of that case |
 | Voltage angles | degrees in tables, radians inside; `calculate_voltage_angles=True` (pandapower 3.x default) | `runpp` signature |
 
-Still to be pinned down in M1, each with a conformance test: the T-equivalent
-transformer model and where the tap changer sits in it, tap side and neutral
-position, `tap_changer_type`, transformer `df` and `parallel`, line `parallel`
-and `df`, shunt sign and voltage scaling, `ext_grid` versus `gen` at the same
-bus, and the bus-bus switch merge order.
+The element models were pinned down in M1 and M2, each with a conformance
+test: the transformer's T equivalent and its tap changers, `df` and
+`parallel`, shunts, `ext_grid` and `gen` at one bus, the merging of buses
+by switches. Where perunit departs from pandapower on purpose is listed in
+the [M2](reports/M2.md) and [M2S](reports/M2S.md) reports.
 
 ## Repository map
 

@@ -79,7 +79,7 @@ print_stdout = "warn"
 
 [package]
 name = "perunit"
-description = "Power-system steady-state engine that reads pandapower networks: power flow today, batch studies next."
+description = "Power-system steady-state engine that reads pandapower networks: power flow and IEC 60909 three-phase short circuit."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
