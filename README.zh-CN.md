@@ -240,7 +240,7 @@ python/        Python 包（pyo3 + maturin）：内核绑定 perunit，研究层
 validation/    pandapower 参考结果的生成脚本与数据
 benches/       criterion 基准，以及与其他工具的对比
 experiments/   限时原型，每个都有书面结论
-docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/、study/（研究层的框架、假设与结果）
+docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 ```
 
 架构说明：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（图表可在 GitHub 上直接渲染），
@@ -255,7 +255,7 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/、study/（研究�
 | M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 已完成（[报告](docs/reports/M2.md)） |
 | M2S | 三相短路电流，IEC 60909-0:2016 | 已完成（[报告](docs/reports/M2S.md)） |
 | M3 | 批量引擎：时序、N-1、多场景 | 未开始；内核功能冻结，批量循环在研究层用 Python 实现 |
-| — | 研究层 `perunit_study`（[ADR-0009](docs/adr/0009-study-layer.md)） | 已交付，不属于内核里程碑 |
+| — | 研究层 `perunit_study` | 已交付，不属于内核里程碑 |
 | M4 | 签名特性：诊断、灵敏度 | 未开始 |
 | M5 | 发布：PyPI、文档站、教程 | 未开始 |
 

@@ -290,7 +290,7 @@ python/        Python packages (pyo3 + maturin): the kernel binding perunit, the
 validation/    pandapower reference generator and reference data
 benches/       criterion benches and comparisons with other tools
 experiments/   time-boxed prototypes, each with a written conclusion
-docs/          ARCHITECTURE.md, ROADMAP.md, adr/, reports/, study/ (framework, assumptions and results of the study layer)
+docs/          ARCHITECTURE.md, ROADMAP.md, adr/, reports/
 ```
 
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagrams render on
@@ -307,7 +307,7 @@ login).
 | M2 | Real networks: switches, islands, fast-decoupled and DC | done ([report](docs/reports/M2.md)) |
 | M2S | Three-phase short-circuit currents, IEC 60909-0:2016 | done ([report](docs/reports/M2S.md)) |
 | M3 | Batch engine: time series, N-1, scenarios | not started; the kernel is frozen, batch loops are in the study layer, in Python |
-| – | Study layer `perunit_study` ([ADR-0009](docs/adr/0009-study-layer.md)) | delivered; not a kernel milestone |
+| – | Study layer `perunit_study` | delivered; not a kernel milestone |
 | M4 | Signature features: diagnostics, sensitivities | not started |
 | M5 | Release: PyPI, docs site, tutorials | not started |
 

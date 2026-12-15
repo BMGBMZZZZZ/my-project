@@ -60,7 +60,7 @@ The facade crate `perunit` re-exports each layer as a module (`perunit::solve`,
 `perunit::numeric`, ...).
 
 Above all of this, and not a layer of the engine, is the study layer: the
-Python package `perunit_study` ([ADR-0009](adr/0009-study-layer.md)). It
+Python package `perunit_study`. It
 reaches the kernel through the Python API only (`runpp`, `calc_sc`) and
 holds what a study needs and a solver does not: scenarios and operating
 modes, control loops around a solve (tap changers, capacitors, droop off
