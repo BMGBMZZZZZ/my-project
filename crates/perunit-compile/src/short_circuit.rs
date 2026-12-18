@@ -116,6 +116,12 @@ pub struct ShortCircuit {
     /// For every three-winding transformer, the positions in `branches` of
     /// its parts at the high-, medium- and low-voltage side.
     pub(crate) trafo3w_parts: Vec<Option<[Option<usize>; 3]>>,
+    /// For every external grid that feeds a fault, by table position: its
+    /// row and its positive-sequence impedance, per unit.
+    pub(crate) feeders: Vec<Option<(usize, Complex64)>>,
+    /// For every generator that feeds a fault, by table position: its row
+    /// and its correction factor `K_G`.
+    pub(crate) generators: Vec<Option<(usize, f64)>>,
 }
 
 /// An impedance to earth that feeds the fault, and the one that takes its
@@ -216,6 +222,8 @@ pub fn compile_short_circuit(
     let mut feeds: Vec<Feed> = Vec::new();
     let mut current_sources: Vec<CurrentSource> = Vec::new();
     let mut peak_factor: Vec<Option<f64>> = vec![None; n];
+    let mut feeders = vec![None; net.ext_grids.len()];
+    let mut generators = vec![None; net.gens.len()];
     let needed = |value: f64, element: ElementRef, column: &'static str| {
         if value.is_finite() && value > 0.0 {
             Ok(value)
@@ -263,10 +271,12 @@ pub fn compile_short_circuit(
             )
         };
         rows.provenance.at_row[row].push(element);
+        let z = with_ratio(fault.c(vn) * sn / power, r_over_x);
+        feeders[i] = Some((row, z));
         feeds.push(Feed {
             element,
             row,
-            z: with_ratio(fault.c(vn) * sn / power, r_over_x),
+            z,
             for_peak: None,
         });
     }
@@ -321,6 +331,7 @@ pub fn compile_short_circuit(
             0.05
         } * x_ohm;
         let per_unit = k_g * sn / (vn * vn);
+        generators[i] = Some((row, k_g));
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
             element,
@@ -517,6 +528,8 @@ pub fn compile_short_circuit(
         vn_kv,
         peak_factor,
         trafo3w_parts,
+        feeders,
+        generators,
     })
 }
 

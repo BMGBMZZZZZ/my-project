@@ -33,6 +33,7 @@ mod error;
 pub mod models;
 mod results;
 pub mod scalar;
+pub mod sequence;
 pub mod short_circuit;
 mod topology;
 

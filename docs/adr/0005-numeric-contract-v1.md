@@ -122,25 +122,32 @@ power-flow problem, the solve layer learns nothing of what a row or an
 admittance stands for. The correction factors of IEC 60909 are applied by
 the compile layer before the problem exists.
 
-## Amendment 4 (proposed 2026-12-18): `SequenceFaultProblem`
+## Amendment 4 (accepted 2026-12-18): `SequenceFaultProblem`
 
 Not in the code yet; it lands with the solver that reads it (stage K2).
-Written down first, as this ADR asks.
+Written down first, as this ADR asks. What the compile layer will fill it
+from exists: `perunit_compile::sequence::SequenceNetworks`.
 
 For line-to-earth, line-to-line and line-to-line-to-earth faults the
 contract gains `SequenceFaultProblem`: the admittance matrices of the
-positive, the negative and the zero-sequence network, each also at the
-equivalent frequency of method C, the voltage factor and the fault
-impedance of every row.
+positive, the negative and the zero-sequence network, the voltage factor
+and the fault impedance of every row.
 
 - **The positive-sequence matrix is the one of `FaultProblem`**, entry by
-  entry. A three-phase fault computed from either is the same.
+  entry, and so is the matrix at the equivalent frequency of method C. A
+  three-phase fault computed from either is the same. The factor for the
+  peak current of an unbalanced fault is that of the three-phase fault at
+  the same place, so the other sequences need no second matrix.
 - **The negative-sequence matrix is a matrix of its own**, not assumed
-  equal: the phase shift of a transformer has the opposite sign in it, and
-  a machine may have another reactance.
+  equal: a machine may have another reactance in it.
 - **The zero-sequence matrix has rows only where zero-sequence current has
   a path to earth.** A map gives its row for every row of the problem, or
   none. Where there is none the zero-sequence impedance is infinite: a
   solver does not get a matrix that was made regular with small numbers.
+- **Vector groups are not in the matrices.** Every sequence is computed
+  without the phase shifts of transformers. The compile layer keeps, per
+  row, the angle by which positive-sequence quantities are turned (the
+  negative sequence by the opposite angle) and applies it when it turns
+  sequence quantities into phase quantities. A solver never sees it.
 - Whether a part of a network is earthed, and through what, is the compile
   layer's knowledge. The solve layer sees three matrices and a map.

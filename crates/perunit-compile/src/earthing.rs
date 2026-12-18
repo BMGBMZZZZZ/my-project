@@ -35,8 +35,17 @@ pub struct EarthPath {
     pub generator: Option<ElementRef>,
     /// Row label of the bus the zero-sequence current leaves the network at.
     pub bus: i64,
-    /// `Z0 + 3 ZN` in ohm, at the nominal voltage of that bus.
-    pub z_ohm: Complex64,
+    /// Its own zero-sequence impedance `Z0` per phase in ohm.
+    pub z0_ohm: Complex64,
+    /// What lies between its neutral and earth, `ZN`, in ohm.
+    pub zn_ohm: Complex64,
+}
+
+impl EarthPath {
+    /// `Z0 + 3 ZN` in ohm, at the nominal voltage of its bus.
+    pub fn z_ohm(&self) -> Complex64 {
+        self.z0_ohm + self.zn_ohm * 3.0
+    }
 }
 
 /// The connections to earth of `net.earthing` that are in effect, in the
@@ -118,11 +127,9 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
                 });
             }
         }
-        let z_ohm = Complex64::new(
-            t.r0_ohm[i] + 3.0 * t.rn_ohm[i],
-            t.x0_ohm[i] + 3.0 * t.xn_ohm[i],
-        );
-        if z_ohm == Complex64::ZERO {
+        let z0_ohm = Complex64::new(t.r0_ohm[i], t.x0_ohm[i]);
+        let zn_ohm = Complex64::new(t.rn_ohm[i], t.xn_ohm[i]);
+        if z0_ohm + zn_ohm * 3.0 == Complex64::ZERO {
             return Err(CompileError::ZeroImpedance { element });
         }
         if let Some(generator) = generator
@@ -138,7 +145,8 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
             element,
             generator,
             bus,
-            z_ohm,
+            z0_ohm,
+            zn_ohm,
         });
     }
     Ok(paths)
@@ -201,7 +209,7 @@ mod tests {
         assert_eq!(paths.len(), 1);
         assert_eq!(paths[0].element.to_string(), "earthing[11]");
         assert_eq!((paths[0].bus, paths[0].generator), (2, None));
-        assert_eq!(paths[0].z_ohm, Complex64::new(0.5 + 3.0 * 50.5, 6.0));
+        assert_eq!(paths[0].z_ohm(), Complex64::new(0.5 + 3.0 * 50.5, 6.0));
     }
 
     #[test]
@@ -231,7 +239,7 @@ mod tests {
         let paths = earth_paths(&net).unwrap();
         assert_eq!(paths[0].bus, 3);
         assert_eq!(paths[0].generator.unwrap().to_string(), "gen[4]");
-        assert_eq!(paths[0].z_ohm, Complex64::new(45.0, 0.8));
+        assert_eq!(paths[0].z_ohm(), Complex64::new(45.0, 0.8));
 
         net.gens.in_service[0] = false;
         assert!(earth_paths(&net).unwrap().is_empty());

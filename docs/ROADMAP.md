@@ -23,18 +23,41 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 
 | # | Package | State |
 |---|---|---|
-| S0 | ADRs: tables of perunit's own ([ADR-0010](adr/0010-extension-tables.md)); the contract for three sequence networks ([ADR-0005, amendment 4](adr/0005-numeric-contract-v1.md)) | written, **proposed**: for the project lead to accept |
+| S0 | ADRs: tables of perunit's own ([ADR-0010](adr/0010-extension-tables.md)); the contract for three sequence networks ([ADR-0005, amendment 4](adr/0005-numeric-contract-v1.md)) | **accepted** by the project lead, 2026-12-18 |
 | S1 | Model and reader: zero-sequence columns of lines, transformers and feeders, with pandapower's names; the table `earthing`; which of its rows are in effect (`perunit_compile::earthing::earth_paths`) | **done**; a power flow and a three-phase fault are unchanged by them (test) |
-| S2 | Zero-sequence topology; `compile_sequence`: three admittance matrices | |
+| S2 | `perunit_compile::sequence::compile_sequence`: the three admittance matrices, which rows zero-sequence current can return from (earthed, through capacitances only, not at all), the angle of the vector groups per row | **done**. Positive and negative sequence equal the three-phase network entry by entry. The zero sequence is checked by hand in the unit tests, and its reading of the data against pandapower in `validation/zero_sequence_model.py`: equal to round-off for seven vector groups, with two differences (below) |
 | S3 | `SequenceFaultProblem`, `solve_unbalanced` | |
 | S4 | Result tables in phase quantities, `res_earthing_sc` | |
 | S5 | Against pandapower (`"1ph"`, `"2ph"`); by hand and against PowerFactory where pandapower has nothing: line-to-line-to-earth, everything that depends on `earthing` | |
 | S6 | Capacitive earth-fault current of parts without a path to earth | |
 | S7 | Report | |
 
-Not in this line: three-winding transformers in the zero sequence, the
-mutual coupling of parallel lines, what converters feed into an unbalanced
-fault (stage K4).
+Not in this line: three-winding transformers and impedance elements in the
+zero sequence, an earthed zigzag at a low-voltage side (all three refused
+by name), the mutual coupling of parallel lines, what converters feed into
+an unbalanced fault (stage K4).
+
+Where the zero sequence differs from pandapower's, on purpose:
+
+- **Missing data are an error, not a default.** pandapower takes the
+  positive-sequence short-circuit voltage where `vk0_percent` is zero
+  throughout, and gives every generator the admittance `1 / (1e3 + 1e3j)`.
+  perunit names the element and the column; a generator without a row in
+  `earthing` has an isolated neutral.
+- **A part of the network without any path to earth has no rows** in the
+  zero-sequence matrix. pandapower keeps it connected through branches of
+  1e20 p.u.
+- **The neutral impedance of a YNyn transformer** is at the high-voltage
+  neutral. pandapower adds it to the short-circuit impedance and splits
+  the sum by `si0_hv_partial`. One column cannot describe two neutrals;
+  1 to 13 % at a bus in the check. **Open: for the project lead to say
+  which reading the data of a study are to follow.**
+- **An earthed zigzag at the high-voltage side** is referred with the
+  ratio of that side; pandapower uses the ratio of the low-voltage side
+  (1.3 % in the check, nothing where both sides are rated at their
+  nominal voltages).
+- **Open in the zero sequence, by assumption**: loads, shunts, motors,
+  static generators, ward equivalents. pandapower does the same.
 
 ## Main line
 

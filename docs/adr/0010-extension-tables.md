@@ -1,6 +1,6 @@
 # ADR-0010: Tables of perunit's own, beside pandapower's
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-18
 - Deciders: project lead
 
