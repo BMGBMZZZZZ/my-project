@@ -26,10 +26,10 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 | S0 | ADRs: tables of perunit's own ([ADR-0010](adr/0010-extension-tables.md)); the contract for three sequence networks ([ADR-0005, amendment 4](adr/0005-numeric-contract-v1.md)) | **accepted** by the project lead, 2026-12-18 |
 | S1 | Model and reader: zero-sequence columns of lines, transformers and feeders, with pandapower's names; the table `earthing`; which of its rows are in effect (`perunit_compile::earthing::earth_paths`) | **done**; a power flow and a three-phase fault are unchanged by them (test) |
 | S2 | `perunit_compile::sequence::compile_sequence`: the three admittance matrices, which rows zero-sequence current can return from (earthed, through capacitances only, not at all), the angle of the vector groups per row | **done**. Positive and negative sequence equal the three-phase network entry by entry. The zero sequence is checked by hand in the unit tests, and its reading of the data against pandapower in `validation/zero_sequence_model.py`: equal to round-off for seven vector groups, with two differences (below) |
-| S3 | `SequenceFaultProblem`, `solve_unbalanced` | |
-| S4 | Result tables in phase quantities, `res_earthing_sc` | |
-| S5 | Against pandapower (`"1ph"`, `"2ph"`); by hand and against PowerFactory where pandapower has nothing: line-to-line-to-earth, everything that depends on `earthing` | |
-| S6 | Capacitive earth-fault current of parts without a path to earth | |
+| S3 | `SequenceFaultProblem` and `FaultKind` in the contract; `perunit_solve::fault::solve_unbalanced`: sequence currents of line-to-earth, line-to-line and line-to-line-to-earth faults, the impedances seen, the columns of the three impedance matrices | **done**. Unit tests on the limits (equal sequence impedances: a three-phase fault; no way back: no current to earth; equation 9 of the standard for the current to earth). `tests/sequence_faults.rs`, from the network to the current, by hand: a 35 kV line-to-earth fault behind an earthing transformer with 50.5 ohm (0.43 kA), and the same with its disconnector open (26 A, the capacitive current) |
+| S4 | Result tables in phase quantities, `res_earthing_sc`; the Python entry | |
+| S5 | Against pandapower (`"1ph"`, `"2ph"`) through the Python entry; by hand and against PowerFactory where pandapower has nothing: line-to-line-to-earth, everything that depends on `earthing` | |
+| S6 | Capacitive earth-fault current of parts without an earthed neutral | **in S3**: the capacitances are in the zero-sequence matrix, so a line-to-earth fault in such a part is that current. What is left is a column for it in the result tables (S4) |
 | S7 | Report | |
 
 Not in this line: three-winding transformers and impedance elements in the
@@ -50,8 +50,8 @@ Where the zero sequence differs from pandapower's, on purpose:
 - **The neutral impedance of a YNyn transformer** is at the high-voltage
   neutral. pandapower adds it to the short-circuit impedance and splits
   the sum by `si0_hv_partial`. One column cannot describe two neutrals;
-  1 to 13 % at a bus in the check. **Open: for the project lead to say
-  which reading the data of a study are to follow.**
+  1 to 13 % at a bus in the check. Decided by the project lead on
+  2026-12-18: at the high-voltage neutral.
 - **An earthed zigzag at the high-voltage side** is referred with the
   ratio of that side; pandapower uses the ratio of the low-voltage side
   (1.3 % in the check, nothing where both sides are rated at their

@@ -28,7 +28,7 @@
 use std::collections::HashMap;
 
 use perunit_model::{ElementRef, Kind, Network};
-use perunit_numeric::{Complex64, CscMatrix};
+use perunit_numeric::{Complex64, CscMatrix, FaultProblem, SequenceFaultProblem};
 
 use crate::elements::{Branch, finite};
 use crate::models::{
@@ -86,6 +86,23 @@ pub struct SequenceNetworks {
     pub zero_branches: Vec<Branch>,
     /// What connects rows to earth, the capacitances of lines apart.
     pub earth: Vec<EarthShunt>,
+}
+
+impl SequenceNetworks {
+    /// The numeric problem for the solve layer. The current sources of the
+    /// positive sequence are left out: what converters feed into an
+    /// unbalanced fault is not modelled.
+    pub fn problem(&self) -> SequenceFaultProblem {
+        SequenceFaultProblem {
+            positive: FaultProblem {
+                current_sources: Vec::new(),
+                ..self.positive.problem.clone()
+            },
+            y2: self.y2.clone(),
+            y0: self.y0.clone(),
+            zero_row: self.zero_row.clone(),
+        }
+    }
 }
 
 /// The connection of the two windings from a vector group such as `"Dyn"`,

@@ -124,14 +124,12 @@ the compile layer before the problem exists.
 
 ## Amendment 4 (accepted 2026-12-18): `SequenceFaultProblem`
 
-Not in the code yet; it lands with the solver that reads it (stage K2).
-Written down first, as this ADR asks. What the compile layer will fill it
-from exists: `perunit_compile::sequence::SequenceNetworks`.
-
 For line-to-earth, line-to-line and line-to-line-to-earth faults the
-contract gains `SequenceFaultProblem`: the admittance matrices of the
-positive, the negative and the zero-sequence network, the voltage factor
-and the fault impedance of every row.
+contract gains `SequenceFaultProblem` and `FaultKind`: the admittance
+matrices of the positive, the negative and the zero-sequence network, the
+voltage factor and the fault impedance of every row. The compile layer
+fills it from `perunit_compile::sequence::SequenceNetworks`; the solve
+layer reads it in `perunit_solve::fault::solve_unbalanced`.
 
 - **The positive-sequence matrix is the one of `FaultProblem`**, entry by
   entry, and so is the matrix at the equivalent frequency of method C. A
@@ -151,3 +149,9 @@ and the fault impedance of every row.
   sequence quantities into phase quantities. A solver never sees it.
 - Whether a part of a network is earthed, and through what, is the compile
   layer's knowledge. The solve layer sees three matrices and a map.
+- **The impedance of the fault itself is in every sequence**: a fault
+  impedance in each faulted line, as the three-phase calculation and
+  pandapower have it.
+- **Current sources are not read.** What converters feed into an
+  unbalanced fault is not modelled; the compile layer hands over a
+  problem without them, and says so.
