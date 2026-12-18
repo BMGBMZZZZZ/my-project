@@ -121,3 +121,37 @@ the fault impedance of every row, and sources of current. As with the
 power-flow problem, the solve layer learns nothing of what a row or an
 admittance stands for. The correction factors of IEC 60909 are applied by
 the compile layer before the problem exists.
+
+## Amendment 4 (accepted 2026-12-18): `SequenceFaultProblem`
+
+For line-to-earth, line-to-line and line-to-line-to-earth faults the
+contract gains `SequenceFaultProblem` and `FaultKind`: the admittance
+matrices of the positive, the negative and the zero-sequence network, the
+voltage factor and the fault impedance of every row. The compile layer
+fills it from `perunit_compile::sequence::SequenceNetworks`; the solve
+layer reads it in `perunit_solve::fault::solve_unbalanced`.
+
+- **The positive-sequence matrix is the one of `FaultProblem`**, entry by
+  entry, and so is the matrix at the equivalent frequency of method C. A
+  three-phase fault computed from either is the same. The factor for the
+  peak current of an unbalanced fault is that of the three-phase fault at
+  the same place, so the other sequences need no second matrix.
+- **The negative-sequence matrix is a matrix of its own**, not assumed
+  equal: a machine may have another reactance in it.
+- **The zero-sequence matrix has rows only where zero-sequence current has
+  a path to earth.** A map gives its row for every row of the problem, or
+  none. Where there is none the zero-sequence impedance is infinite: a
+  solver does not get a matrix that was made regular with small numbers.
+- **Vector groups are not in the matrices.** Every sequence is computed
+  without the phase shifts of transformers. The compile layer keeps, per
+  row, the angle by which positive-sequence quantities are turned (the
+  negative sequence by the opposite angle) and applies it when it turns
+  sequence quantities into phase quantities. A solver never sees it.
+- Whether a part of a network is earthed, and through what, is the compile
+  layer's knowledge. The solve layer sees three matrices and a map.
+- **The impedance of the fault itself is in every sequence**: a fault
+  impedance in each faulted line, as the three-phase calculation and
+  pandapower have it.
+- **Current sources are not read.** What converters feed into an
+  unbalanced fault is not modelled; the compile layer hands over a
+  problem without them, and says so.

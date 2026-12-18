@@ -885,3 +885,137 @@ mod tests {
         );
     }
 }
+
+/// How a winding of a transformer is connected, as far as the zero sequence
+/// goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Connection {
+    /// Delta: zero-sequence current circulates in it and none leaves it.
+    Delta,
+    /// Star with an isolated neutral, or a zigzag with one: no
+    /// zero-sequence current.
+    Isolated,
+    /// Star with the neutral earthed, directly or through an impedance.
+    StarEarthed,
+    /// Zigzag with the neutral earthed, directly or through an impedance.
+    ZigzagEarthed,
+}
+
+/// The zero-sequence parameters of a two-winding transformer, in
+/// pandapower's units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ZeroTrafoParameters<T> {
+    /// `sn_mva`
+    pub sn_mva: T,
+    /// `vn_hv_kv`
+    pub vn_hv_kv: T,
+    /// `vn_lv_kv`
+    pub vn_lv_kv: T,
+    /// `vk0_percent`, times a correction factor where one applies
+    pub vk0_percent: T,
+    /// `vkr0_percent`, times the same factor
+    pub vkr0_percent: T,
+    /// The magnetising impedance in percent of the transformer's base:
+    /// `mag0_percent` of the uncorrected `vk0_percent`. Read only where a
+    /// winding leaves the magnetising branch as the path.
+    pub vm0_percent: T,
+    /// `mag0_rx`
+    pub mag0_rx: T,
+    /// `si0_hv_partial`
+    pub si0_hv_partial: T,
+    /// `rn_ohm`: between the earthed neutral and earth.
+    pub rn_ohm: T,
+    /// `xn_ohm`
+    pub xn_ohm: T,
+}
+
+/// What the zero-sequence model of a transformer needs besides its
+/// parameters.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ZeroTrafoSetting {
+    /// Nominal voltage of the high-voltage bus in kV.
+    pub vn_hv_bus_kv: f64,
+    /// Nominal voltage of the low-voltage bus in kV.
+    pub vn_lv_bus_kv: f64,
+    /// Number of parallel transformers.
+    pub parallel: f64,
+    /// Reference power of the network in MVA.
+    pub sn_mva: f64,
+    /// The high-voltage winding.
+    pub hv: Connection,
+    /// The low-voltage winding; a zigzag is not modelled there.
+    pub lv: Connection,
+    /// Phase shift from the high- to the low-voltage side in degrees; it
+    /// matters where both neutrals are earthed.
+    pub shift_degree: f64,
+}
+
+/// A two-winding transformer in the zero-sequence network, as a two-port
+/// between its buses. Without a path from one side to the other the two
+/// off-diagonal admittances are zero, and a side that offers no path at
+/// all has a zero on the diagonal.
+///
+/// The short-circuit impedance `Z0` is the one measured from the earthed
+/// side, so a winding in delta on the other side is in it already:
+///
+/// | High, low | At the high-voltage bus | At the low-voltage bus |
+/// |---|---|---|
+/// | earthed star, delta | `Z0 + 3 ZN` to earth | nothing |
+/// | delta, earthed star | nothing | `Z0 + 3 ZN` to earth |
+/// | earthed star, isolated | `Z0 + Zm + 3 ZN` to earth | nothing |
+/// | isolated, earthed star | nothing | `Z0 + Zm + 3 ZN` to earth |
+/// | earthed star, earthed star | a T of `s Z0 + 3 ZN`, `Zm` and `(1 - s) Z0`, `ZN` at the high-voltage neutral |
+/// | earthed zigzag, any | `s Z0 + 3 ZN` to earth | `(1 - s) Z0 + Zm` to earth if an earthed star, else nothing |
+///
+/// with `s` the share `si0_hv_partial`. Everything else is open.
+pub fn zero_trafo<T: Real>(p: &ZeroTrafoParameters<T>, at: &ZeroTrafoSetting) -> TwoPort<T> {
+    let c = T::constant;
+    let zero = Cx::zero();
+    // from the transformer's base to the base of either bus
+    let to_hv = p.vn_hv_kv * p.vn_hv_kv / p.sn_mva
+        * c(at.sn_mva / (at.vn_hv_bus_kv * at.vn_hv_bus_kv * at.parallel));
+    let to_lv = p.vn_lv_kv * p.vn_lv_kv / p.sn_mva
+        * c(at.sn_mva / (at.vn_lv_bus_kv * at.vn_lv_bus_kv * at.parallel));
+    let x0 = (p.vk0_percent * p.vk0_percent - p.vkr0_percent * p.vkr0_percent).sqrt_or_zero();
+    let zk = Cx::new(p.vkr0_percent, x0).scale(c(0.01));
+    let xm = p.vm0_percent * c(0.01) / (p.mag0_rx * p.mag0_rx + c(1.0)).sqrt();
+    let zm = Cx::new(xm * p.mag0_rx, xm);
+    let zn = Cx::new(p.rn_ohm, p.xn_ohm).scale(c(3.0 * at.sn_mva));
+    let zn_hv = zn.scale(c(1.0 / (at.vn_hv_bus_kv * at.vn_hv_bus_kv)));
+    let zn_lv = zn.scale(c(1.0 / (at.vn_lv_bus_kv * at.vn_lv_bus_kv)));
+    let s = p.si0_hv_partial;
+    use Connection::{Delta, Isolated, StarEarthed, ZigzagEarthed};
+    match (at.hv, at.lv) {
+        (StarEarthed, Delta) => [(zk.scale(to_hv) + zn_hv).inv(), zero, zero, zero],
+        (Delta, StarEarthed) => [zero, zero, zero, (zk.scale(to_lv) + zn_lv).inv()],
+        (StarEarthed, Isolated) => [((zk + zm).scale(to_hv) + zn_hv).inv(), zero, zero, zero],
+        (Isolated, StarEarthed) => [zero, zero, zero, ((zk + zm).scale(to_lv) + zn_lv).inv()],
+        (StarEarthed, StarEarthed) => {
+            // on the base of the low-voltage bus, behind an ideal ratio
+            let ratio2 = to_hv / to_lv;
+            let z1 = zk.scale(s * to_lv) + zn_hv.scale(c(1.0) / ratio2);
+            let z2 = zk.scale((c(1.0) - s) * to_lv);
+            let zm = zm.scale(to_lv);
+            let det = z1 * z2 + z1 * zm + z2 * zm;
+            let tap = Cx::from_polar(ratio2.sqrt(), c(at.shift_degree.to_radians()));
+            let transfer = -(zm / det);
+            [
+                ((z2 + zm) / det).scale(c(1.0) / ratio2),
+                transfer / tap.conj(),
+                transfer / tap,
+                (z1 + zm) / det,
+            ]
+        }
+        (ZigzagEarthed, lv) => [
+            (zk.scale(s * to_hv) + zn_hv).inv(),
+            zero,
+            zero,
+            if lv == StarEarthed {
+                (zk.scale(c(1.0) - s) + zm).scale(to_lv).inv()
+            } else {
+                zero
+            },
+        ],
+        _ => [zero; 4],
+    }
+}

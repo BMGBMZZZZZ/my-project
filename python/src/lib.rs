@@ -14,9 +14,9 @@ use perunit::compile::{
 };
 use perunit::control::{CountedDemand, solve_with_reactive_limits};
 use perunit::model::{
-    Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
-    Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w, TrafoCharacteristic,
-    Ward, Xward,
+    Bus, Column, ColumnKind, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
+    Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
+    TrafoCharacteristic, Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
 use perunit::solve::continuation::solve_by_continuation;
@@ -263,6 +263,7 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     schema.set_item(Storage::NAME, columns_of::<Storage>(py)?)?;
     schema.set_item(Motor::NAME, columns_of::<Motor>(py)?)?;
     schema.set_item(Dcline::NAME, columns_of::<Dcline>(py)?)?;
+    schema.set_item(Earthing::NAME, columns_of::<Earthing>(py)?)?;
     schema.set_item(
         TrafoCharacteristic::NAME,
         columns_of::<TrafoCharacteristic>(py)?,
@@ -334,6 +335,7 @@ fn network_from(tables: &Bound<'_, PyDict>, f_hz: f64, sn_mva: f64) -> PyResult<
         storages: table_from(tables)?,
         motors: table_from(tables)?,
         dclines: table_from(tables)?,
+        earthings: table_from(tables)?,
         trafo_characteristics: table_from(tables)?,
         shunt_characteristics: table_from(tables)?,
     })
@@ -419,8 +421,7 @@ fn run_short_circuit<'py>(
     branch_results: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     use perunit::compile::short_circuit::{
-        BranchFault, BranchResults, Currents, Fault, FaultValues, PeakMethod, ShortCircuitOptions,
-        compile_short_circuit,
+        BranchFault, BranchResults, Fault, FaultValues, ShortCircuitOptions, compile_short_circuit,
     };
     use perunit::solve::fault::{FaultError, solve_faults};
 
@@ -434,20 +435,7 @@ fn run_short_circuit<'py>(
         r_fault_ohm,
         x_fault_ohm,
     };
-    let currents = Currents {
-        method: match method {
-            "radial" => PeakMethod::Radial,
-            "meshed_b" => PeakMethod::MeshedB,
-            "c" => PeakMethod::EquivalentFrequency,
-            other => {
-                return Err(PyValueError::new_err(format!(
-                    "unknown peak method {other:?}"
-                )));
-            }
-        },
-        peak,
-        thermal_s,
-    };
+    let currents = fault_currents(method, peak, thermal_s)?;
     enum Failure {
         Compile(CompileError),
         Fault(FaultError),
@@ -493,8 +481,16 @@ fn run_short_circuit<'py>(
         Err(Failure::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
         Err(Failure::Fault(err)) => return Err(SolverError::new_err(err.to_string())),
     };
+    fault_tables_to_python(py, &tables)
+}
+
+/// The tables of a short-circuit calculation as `{name: {"index", "columns"}}`.
+fn fault_tables_to_python<'py>(
+    py: Python<'py>,
+    tables: &[perunit::compile::ResultTable],
+) -> PyResult<Bound<'py, PyDict>> {
     let written = PyDict::new(py);
-    for table in &tables {
+    for table in tables {
         let columns = PyDict::new(py);
         for name in table.column_names() {
             let values = table
@@ -509,6 +505,148 @@ fn run_short_circuit<'py>(
         written.set_item(table.name, entry)?;
     }
     Ok(written)
+}
+
+/// How the peak and the thermal equivalent current are found.
+fn fault_currents(
+    method: &str,
+    peak: bool,
+    thermal_s: Option<f64>,
+) -> PyResult<perunit::compile::short_circuit::Currents> {
+    use perunit::compile::short_circuit::{Currents, PeakMethod};
+    Ok(Currents {
+        method: match method {
+            "radial" => PeakMethod::Radial,
+            "meshed_b" => PeakMethod::MeshedB,
+            "c" => PeakMethod::EquivalentFrequency,
+            other => {
+                return Err(PyValueError::new_err(format!(
+                    "unknown peak method {other:?}"
+                )));
+            }
+        },
+        peak,
+        thermal_s,
+    })
+}
+
+/// run_unbalanced_short_circuit(tables, f_hz, sn_mva, buses, kind, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
+///
+/// Low-level entry point; use `perunit.calc_sc`.
+#[pyfunction]
+#[allow(clippy::too_many_arguments)]
+fn run_unbalanced_short_circuit<'py>(
+    py: Python<'py>,
+    tables: &Bound<'py, PyDict>,
+    f_hz: f64,
+    sn_mva: f64,
+    buses: Vec<i64>,
+    kind: &str,
+    maximum: bool,
+    lv_tol_percent: u8,
+    kt_at_minimum: bool,
+    r_fault_ohm: f64,
+    x_fault_ohm: f64,
+    method: &str,
+    peak: bool,
+    thermal_s: Option<f64>,
+    branch_results: bool,
+) -> PyResult<Bound<'py, PyDict>> {
+    use perunit::compile::sequence::compile_sequence_for;
+    use perunit::compile::sequence_results::{
+        SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
+    };
+    use perunit::compile::short_circuit::{Fault, ShortCircuitOptions};
+    use perunit::numeric::FaultKind;
+    use perunit::solve::fault::{FaultError, solve_unbalanced};
+
+    let kind = match kind {
+        "1ph" => FaultKind::LineToEarth,
+        "2ph" => FaultKind::LineToLine,
+        "2ph-g" => FaultKind::LineToLineToEarth,
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "unknown kind of fault {other:?}"
+            )));
+        }
+    };
+    let net = network_from(tables, f_hz, sn_mva)?;
+    let options = ShortCircuitOptions {
+        fault: Fault {
+            maximum,
+            lv_tolerance_percent: lv_tol_percent,
+            correct_transformers_at_minimum: kt_at_minimum,
+        },
+        r_fault_ohm,
+        x_fault_ohm,
+    };
+    let currents = fault_currents(method, peak, thermal_s)?;
+    enum Failure {
+        Compile(CompileError),
+        Fault(FaultError),
+    }
+    let outcome = py.detach(|| {
+        let zero = kind != FaultKind::LineToLine;
+        let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
+        let rows = compiled.rows_of(&buses);
+        let faults =
+            solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
+                .map_err(Failure::Fault)?;
+        let at_row = |row: usize| {
+            let k = rows.binary_search(&row).ok()?;
+            let fault = faults.get(k)?;
+            Some(SequenceFaultValues {
+                kind,
+                z: fault.z,
+                z0: fault.z0,
+                i: fault.i,
+                r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
+            })
+        };
+        let mut tables = vec![compiled.bus_results(&net, &buses, kind, &at_row, &currents)];
+        if branch_results {
+            // the branches for the one fault asked for; NaN if its bus has no voltage
+            let branches = match &faults[..] {
+                [fault] => {
+                    let [zero, positive, negative] = fault.transfer.as_ref().expect("asked for");
+                    compiled.branch_results(
+                        &net,
+                        &SequenceBranchFault {
+                            row: fault.row,
+                            values: at_row(fault.row).expect("the row that was solved"),
+                            transfer: [zero, positive, negative],
+                        },
+                        &currents,
+                    )
+                }
+                _ => SequenceBranchResults::without_fault(&net, &currents),
+            };
+            tables.extend([
+                branches.lines,
+                branches.trafos,
+                branches.earthings,
+                branches.voltages,
+            ]);
+        }
+        Ok((tables, compiled.positive.problem.current_sources.len()))
+    });
+    match outcome {
+        Ok((tables, left_out)) => {
+            if left_out > 0 {
+                PyErr::warn(
+                    py,
+                    &py.get_type::<pyo3::exceptions::PyUserWarning>(),
+                    c"what converters feed into an unbalanced fault is not modelled: \
+                      the static generators that are sources of current are left out, \
+                      and the currents are lower than with them",
+                    2,
+                )?;
+            }
+            fault_tables_to_python(py, &tables)
+        }
+        Err(Failure::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
+        Err(Failure::Fault(err)) => Err(SolverError::new_err(err.to_string())),
+    }
 }
 
 /// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, enforce_q_lims, algorithm)
@@ -689,5 +827,6 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(run_network, module)?)?;
     module.add_function(wrap_pyfunction!(run_dc, module)?)?;
     module.add_function(wrap_pyfunction!(run_short_circuit, module)?)?;
+    module.add_function(wrap_pyfunction!(run_unbalanced_short_circuit, module)?)?;
     Ok(())
 }

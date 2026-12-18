@@ -438,7 +438,7 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
     return tables
 
 
-_SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
+_SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc", "res_earthing_sc", "res_bus_v_sc")
 
 
 def calc_sc(
@@ -458,7 +458,7 @@ def calc_sc(
     branch_results: bool = False,
     kt_at_min: bool = False,
 ) -> None:
-    """Three-phase short-circuit currents by IEC 60909-0:2016.
+    """Short-circuit currents by IEC 60909-0:2016.
 
     The method of the equivalent voltage source at the fault location: a
     fault at every bus (or at ``bus``, one label or several), each on its
@@ -475,8 +475,54 @@ def calc_sc(
     capacitances and ward equivalents are left out, as the standard
     prescribes for the positive-sequence system.
 
+    Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
+    the three sequence networks. The zero-sequence network is made of
+    ``r0_ohm_per_km``, ``x0_ohm_per_km``, ``c0_nf_per_km`` of the lines (the
+    capacitance counts: in a network with an isolated neutral a
+    line-to-earth fault has the capacitive earth-fault current),
+    ``vector_group``, ``vk0_percent``, ``vkr0_percent``, ``mag0_percent``,
+    ``mag0_rx``, ``si0_hv_partial``, ``rn_ohm``, ``xn_ohm`` of the
+    transformers, ``x0x_max``, ``r0x0_max`` (or ``_min``) of the external
+    grids, where an infinite ``x0x`` is an isolated neutral, and the table
+    ``net.earthing``, which pandapower does not have: earthing transformers
+    at buses and what lies between the neutral of a generator and earth
+    (``docs/adr/0010-extension-tables.md``). Data are asked for only where
+    zero-sequence current can flow, and none of them for ``"2ph"``; what is
+    missing is named. A generator without a row in ``net.earthing`` has an
+    isolated neutral. ``shift_degree`` of every transformer is read as
+    well: it decides which lines carry the current behind the transformer,
+    and it is refused where it contradicts ``vector_group`` (the clock
+    number if the group has one; a star against a delta turns by an odd
+    multiple of 30 degrees). Transformers are at their rated ratio, as the
+    standard has it; ``tap_pos`` is not read.
+
+    What the model assumes, where a result depends on it: the
+    negative-sequence impedance of every machine is its positive-sequence
+    one; the neutral impedance ``rn_ohm``, ``xn_ohm`` of a transformer in
+    YNyn is at its high-voltage neutral (pandapower splits it between the
+    sides), and with ``parallel`` above 1 it is one impedance for all
+    units, as in pandapower; the zero sequences of parallel lines are not
+    coupled. The current of a line-to-earth fault where ``zero_path`` is 1
+    is the capacitive current with the voltage factor ``c`` of the method
+    in it, and without the capacitance of anything that is not a line.
+
+    ``res_bus_sc`` then holds, with pandapower's names, ``ikss_ka`` (the
+    current of the faulted line, of two faulted lines the larger),
+    ``rk_ohm``, ``xk_ohm`` and ``rk0_ohm``, ``xk0_ohm`` (for ``"2ph"``:
+    ``skss_mw``), ``ip_ka`` and ``ith_ka`` if asked for; and of perunit's
+    own ``ikss_a_ka``, ``ikss_b_ka``, ``ikss_c_ka``, the currents of the
+    three lines into the fault, ``ikss_e_ka``, the current into earth
+    (three times the zero-sequence current), and ``zero_path``: 0 where
+    zero-sequence current has no way back from the bus, 1 where it returns
+    through the capacitances of lines only, 2 where through an earthed
+    neutral. A line-to-earth fault is in phase ``a``, a fault of two lines
+    in ``b`` and ``c``.
+
     Parameters
     ----------
+    fault
+        ``"3ph"``; ``"1ph"``, a line to earth; ``"2ph"``, two lines;
+        ``"2ph-g"``, two lines and earth, which pandapower does not offer.
     case
         ``"max"`` or ``"min"``: the highest or the lowest currents (voltage
         factor, conductor temperature ``endtemp_degree``, motors).
@@ -492,7 +538,11 @@ def calc_sc(
         from R/X at the fault; otherwise method ``"C"`` (the equivalent
         frequency) or ``"B"`` with ``topology="meshed"``.
     r_fault_ohm, x_fault_ohm
-        The impedance of the fault itself.
+        The impedance of the fault itself, in every faulted line. For
+        ``"2ph"`` the two lines are joined through twice the value: an arc
+        of R ohm between them is ``r_fault_ohm = R / 2``. For ``"2ph-g"``
+        it is in each of the two lines, with nothing between their joint
+        and earth; an impedance in the path to earth cannot be given.
     kt_at_min
         Whether the impedance correction factor ``K_T`` of network
         transformers is applied to the lowest currents too. ``False`` (the
@@ -510,11 +560,46 @@ def calc_sc(
         column, the largest value over all faults, which mixes faults in
         one row; perunit does not: run it per fault.
 
-    Not modelled, refused: unbalanced faults; power station units; the
+        For an unbalanced fault the tables are perunit's own, since one
+        current per end, as pandapower writes it, is that of no line behind
+        a delta winding. Each end (``from``, ``to``; ``hv``, ``lv``) has
+        ``ikss_a_.._ka``, ``ikss_b_.._ka``, ``ikss_c_.._ka``, the currents
+        of its lines with the vector groups applied; ``ikss_e_.._ka``, three
+        times the zero-sequence current (the residual current; at an earthed
+        star winding the current in the neutral); ``ikss_1_.._ka`` and
+        ``ikss_2_.._ka``, the positive- and negative-sequence currents;
+        ``ikss_ka`` is the largest current of a line at either end.
+        Every current has its angle beside it (``.._degree``). A current
+        is counted into the branch at its end, and that of an earthing from
+        the bus into earth, which is against ``3 I0`` at the fault; the angles are against the
+        equivalent voltage source at the fault, the voltage to earth of
+        phase ``a`` there, and the vector groups turn them elsewhere.
+        ``res_earthing_sc`` has for every row of ``net.earthing`` the
+        current through it into earth, ``ikss_e_ka``, ``ikss_e_degree``,
+        and the voltage across what lies between neutral and earth,
+        ``vm_n_kv``. ``res_bus_v_sc`` has for every bus the voltages to
+        earth of the three lines, ``vm_a_pu``, ``va_a_degree``, .., the
+        zero-sequence voltage ``vm_0_pu`` (the displacement of the neutral;
+        an open delta measures three times it) and the positive- and
+        negative-sequence voltages, per unit of the nominal voltage to
+        earth. They are the voltages of the method: before the fault every
+        bus has the voltage factor of the faulted bus, and no load flows.
+        Where zero-sequence current has no way back, the zero-sequence and
+        line voltages are NaN; and as for three-phase faults voltages are
+        written only where every transformer has its nominal ratio.
+
+    Not modelled in unbalanced faults: what converters feed in (static
+    generators that are sources of current are left out, with a warning);
+    three-winding transformers and impedance elements (refused); an earthed
+    zigzag at the low-voltage side (refused); the coupling of the zero
+    sequences of parallel lines.
+
+    Not modelled, refused: power station units; the
     superposition method (``use_pre_fault_voltage``); method B with
     ``topology="auto"``, which needs a search of paths.
 
-    Differences from pandapower are listed in ``docs/reports/M2S.md``.
+    Differences from pandapower are listed in ``docs/reports/M2S.md``, for
+    unbalanced faults in ``docs/reports/S.md``.
 
     Raises
     ------
@@ -528,8 +613,8 @@ def calc_sc(
     """
     import pandas as pd
 
-    if fault != "3ph":
-        raise NotImplementedError(f'only three-phase faults (fault="3ph") are modelled, not {fault!r}')
+    if fault not in ("3ph", "1ph", "2ph", "2ph-g"):
+        raise ValueError(f'fault has to be "3ph", "1ph", "2ph" or "2ph-g", not {fault!r}')
     if case not in ("max", "min"):
         raise ValueError(f'case has to be "max" or "min", not {case!r}')
     if lv_tol_percent not in (6, 10) or isinstance(lv_tol_percent, bool):
@@ -581,11 +666,7 @@ def calc_sc(
     for name in _SC_TABLES:
         net[name] = pd.DataFrame()
     _refuse_what_is_not_modelled(net)
-    out = _native.run_short_circuit(
-        _tables(net),
-        _base(net, "f_hz"),
-        _base(net, "sn_mva"),
-        buses,
+    arguments = (
         case == "max",
         int(lv_tol_percent),
         bool(kt_at_min),
@@ -596,5 +677,10 @@ def calc_sc(
         float(tk_s) if ith else None,
         bool(branch_results),
     )
+    base = (_tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), buses)
+    if fault == "3ph":
+        out = _native.run_short_circuit(*base, *arguments)
+    else:
+        out = _native.run_unbalanced_short_circuit(*base, fault, *arguments)
     for name, table in out.items():
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))

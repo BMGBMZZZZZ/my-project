@@ -48,3 +48,43 @@ impl FaultProblem {
         self.voltage_factor.len()
     }
 }
+
+/// Which conductors a fault joins.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FaultKind {
+    /// One line to earth; the faulted phase is the first.
+    LineToEarth,
+    /// Two lines; the faulted phases are the second and the third.
+    LineToLine,
+    /// Two lines and earth; the faulted phases are the second and the third.
+    LineToLineToEarth,
+}
+
+/// The numeric form of an unbalanced short-circuit calculation by
+/// symmetrical components (IEC 60909-0:2016; ADR-0005, amendment 4).
+///
+/// Three passive networks. The positive-sequence one is that of a
+/// three-phase fault; its current sources are not read: what converters
+/// feed into an unbalanced fault is not modelled. No matrix holds the
+/// phase shift of a vector group.
+#[derive(Clone, Debug, PartialEq)]
+pub struct SequenceFaultProblem {
+    /// The positive-sequence network, with the voltage factor and the
+    /// fault impedance of every row.
+    pub positive: FaultProblem,
+    /// The admittance matrix of the negative sequence, per-unit, `n x n`.
+    pub y2: CscMatrix<Complex64>,
+    /// The admittance matrix of the zero sequence, per-unit, `m x m`: of
+    /// the rows from which zero-sequence current has a way back.
+    pub y0: CscMatrix<Complex64>,
+    /// For every row its row in `y0`. `None` where zero-sequence current
+    /// has no way back: the zero-sequence impedance there is infinite.
+    pub zero_row: Vec<Option<usize>>,
+}
+
+impl SequenceFaultProblem {
+    /// Number of rows.
+    pub fn n_bus(&self) -> usize {
+        self.positive.n_bus()
+    }
+}

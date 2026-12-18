@@ -71,6 +71,38 @@ def test_a_feeder_lines_and_transformers(case, options):
     assert_same_currents(grid(), case=case, **options)
 
 
+def test_earthing_and_zero_sequence_data_change_no_three_phase_current_and_no_power_flow():
+    """ADR-0010: a table of perunit's own must not change what is checked against pandapower."""
+    import pandas as pd
+
+    net = grid()
+    net["earthing"] = pd.DataFrame(
+        {
+            "name": ["ZIG_I", "ZIG_II"],
+            "element_type": ["bus", "bus"],
+            "element": [2, 4],
+            "r0_ohm": [0.5, 0.5],
+            "x0_ohm": [6.0, 6.0],
+            "rn_ohm": [50.5, 50.5],
+            "closed": [True, False],
+        }
+    )
+    net.line["r0_ohm_per_km"] = 4 * net.line.r_ohm_per_km
+    net.line["x0_ohm_per_km"] = 4 * net.line.x_ohm_per_km
+    net.line["c0_nf_per_km"] = 0.6 * net.line.c_nf_per_km
+    net.trafo["rn_ohm"] = 5.0
+    net.ext_grid["x0x_max"] = 1.0
+    net.ext_grid["r0x0_max"] = 0.1
+    assert "earthing" in perunit._native.schema()
+    for case in ("max", "min"):
+        assert_same_currents(net, case=case, ip=True, ith=True)
+    plain, earthed = grid(), copy.deepcopy(net)
+    perunit.runpp(plain)
+    perunit.runpp(earthed)
+    np.testing.assert_array_equal(plain.res_bus.to_numpy(), earthed.res_bus.to_numpy())
+    np.testing.assert_array_equal(plain.res_line.to_numpy(), earthed.res_line.to_numpy())
+
+
 def test_the_feeder_alone_gives_its_short_circuit_power():
     net = grid()
     perunit.calc_sc(net, bus=0)
@@ -389,7 +421,7 @@ def test_what_is_missing_or_not_modelled_is_named():
 def test_options_that_are_not_offered():
     net = grid()
     for options, error, message in [
-        ({"fault": "1ph"}, NotImplementedError, "only three-phase faults"),
+        ({"fault": "3ph-g"}, ValueError, "fault has to be"),
         ({"case": "mean"}, ValueError, 'case has to be "max" or "min"'),
         ({"lv_tol_percent": 5}, ValueError, "lv_tol_percent has to be 6 or 10"),
         ({"topology": "ring"}, ValueError, "topology has to be"),

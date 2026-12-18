@@ -1,0 +1,418 @@
+"""perunit.calc_sc for unbalanced faults: against pandapower where it has
+the quantity, against arithmetic where it does not."""
+
+import copy
+import logging
+import warnings
+
+import numpy as np
+import pandapower as pp
+import pandapower.shortcircuit as sc
+import pandas as pd
+import pytest
+
+import perunit
+
+logging.getLogger("pandapower").setLevel(logging.ERROR)
+
+
+def grid(vector_group="Dyn", shift_degree=None):
+    """A 110 kV feeder, a 110/20 kV transformer, 10 km of 20 kV line."""
+    if shift_degree is None:  # a star against a delta turns by an odd multiple of 30 degrees
+        shift_degree = 30.0 if vector_group in ("Dyn", "YNd", "Yd", "Dy", "ZNyn") else 0.0
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 20.0)]
+    pp.create_ext_grid(
+        net, b[0], s_sc_max_mva=5000.0, rx_max=0.1, s_sc_min_mva=3000.0, rx_min=0.15,
+        x0x_max=2.0, r0x0_max=0.2, x0x_min=3.0, r0x0_min=0.3,
+    )  # fmt: skip
+    pp.create_transformer_from_parameters(
+        net, b[0], b[1], sn_mva=25.0, vn_hv_kv=110.0, vn_lv_kv=20.0, vk_percent=12.0, vkr_percent=0.5,
+        pfe_kw=0.0, i0_percent=0.0, shift_degree=shift_degree, vector_group=vector_group,
+        vk0_percent=10.0, vkr0_percent=0.4, mag0_percent=100.0, mag0_rx=0.1, si0_hv_partial=0.3,
+    )  # fmt: skip
+    pp.create_line_from_parameters(
+        net, b[1], b[2], 10.0, r_ohm_per_km=0.1, x_ohm_per_km=0.4, c_nf_per_km=300.0, max_i_ka=1.0,
+        r0_ohm_per_km=0.4, x0_ohm_per_km=1.6, c0_nf_per_km=150.0, endtemp_degree=80.0,
+    )  # fmt: skip
+    return net
+
+
+@pytest.mark.parametrize("vector_group", ["Dyn", "YNd", "Yyn", "YNy", "YNyn", "ZNd", "ZNyn"])
+@pytest.mark.parametrize("case", ["max", "min"])
+@pytest.mark.parametrize("fault", ["1ph", "2ph"])
+@pytest.mark.parametrize("r_fault_ohm", [0.0, 2.0])
+def test_the_currents_at_the_fault_are_pandapowers(vector_group, case, fault, r_fault_ohm):
+    net = grid(vector_group)
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    options = dict(fault=fault, case=case, ip=True, ith=True, r_fault_ohm=r_fault_ohm, x_fault_ohm=r_fault_ohm / 2)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sc.calc_sc(theirs, **options)
+    perunit.calc_sc(ours, **options)
+    a, b = ours.res_bus_sc, theirs.res_bus_sc
+    # pandapower's columns first and in its order, then perunit's own
+    assert list(a.columns[: len(b.columns)]) == list(b.columns)
+    own = ["ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka"] + ["zero_path"] * (fault != "2ph")
+    assert list(a.columns[len(b.columns) :]) == own
+    assert list(a.index) == list(b.index)
+    for column in b.columns:
+        x, y = a[column].to_numpy(), b[column].to_numpy()
+        if fault == "1ph" and column in ("ip_ka", "ith_ka"):
+            # pandapower leaves them out for this fault
+            assert np.isnan(y).all() and np.isfinite(x).all()
+            continue
+        assert np.allclose(x, y, rtol=1e-9, atol=0.0), f"{column}: {x} against {y}"
+
+
+def test_a_delta_star_transformer_spreads_the_fault_over_the_lines_before_it():
+    net = grid("Dyn")
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True, ip=True, ith=True)
+    ikss = net.res_bus_sc.ikss_ka[2]
+    trafo, line = net.res_trafo_sc.loc[0], net.res_line_sc.loc[0]
+    assert line.ikss_a_to_ka == pytest.approx(ikss, rel=1e-12)
+    assert line.ikss_e_to_ka == pytest.approx(ikss, rel=1e-12)
+    assert line.ip_ka > line.ith_ka > 0
+    # no zero-sequence current in the delta; two lines carry 1/sqrt(3) each by the ratio
+    assert trafo.ikss_e_hv_ka == 0.0
+    hv = np.sort(trafo[["ikss_a_hv_ka", "ikss_b_hv_ka", "ikss_c_hv_ka"]].to_numpy(dtype=float))
+    third = trafo.ikss_1_lv_ka * 20.0 / 110.0
+    assert hv[0] == pytest.approx(0.0, abs=1e-12)
+    assert hv[1:] == pytest.approx(np.sqrt(3.0) * third, rel=1e-12)
+    # the neutral of the star carries what goes into earth at the fault
+    # and what the capacitance of the line takes
+    assert trafo.ikss_e_lv_ka == pytest.approx(line.ikss_e_from_ka, rel=1e-12)
+    assert net.res_trafo3w_sc.empty
+    assert list(net.res_earthing_sc.columns) == ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"]
+    # the voltages: none in the faulted line at the fault, more towards the source
+    v = net.res_bus_v_sc
+    assert list(v.index) == [0, 1, 2] and v.vm_a_pu[2] == pytest.approx(0.0, abs=1e-12)
+    assert 0 < v.vm_a_pu[1] < v.vm_1_pu[1] < v.vm_1_pu[0] < 1.1
+    assert v.vm_0_pu[2] > v.vm_0_pu[1] > 0 and v.vm_0_pu[0] == 0.0
+    # the current lags the source voltage, and leaves the line at the fault
+    assert -90 < line.ikss_a_from_degree < 0
+    assert abs(abs(line.ikss_a_to_degree - line.ikss_a_from_degree) - 180) < 1.0
+
+    perunit.calc_sc(net, 2, fault="2ph", branch_results=True)
+    trafo = net.res_trafo_sc.loc[0]
+    hv = np.sort(trafo[["ikss_a_hv_ka", "ikss_b_hv_ka", "ikss_c_hv_ka"]].to_numpy(dtype=float))
+    unit = net.res_bus_sc.ikss_ka[2] * 20.0 / 110.0 / np.sqrt(3.0)
+    # the line charges nothing in this fault: the currents are those of the fault
+    assert hv == pytest.approx([unit, unit, 2 * unit], rel=1e-9)
+    assert "ip_ka" not in net.res_line_sc.columns
+
+
+def isolated(closed):
+    """The 20 kV side with an isolated neutral, and an earthing transformer
+    of 8 ohm with a 20 ohm resistor at its busbar."""
+    net = grid("YNd")
+    net["earthing"] = pd.DataFrame(
+        {
+            "name": ["ET"], "element_type": ["bus"], "element": [1], "r0_ohm": [0.0], "x0_ohm": [8.0],
+            "rn_ohm": [20.0], "xn_ohm": [0.0], "closed": [closed], "in_service": [True],
+        },
+        index=[4],
+    )  # fmt: skip
+    return net
+
+
+def test_an_earthing_transformer_carries_the_earth_fault_current():
+    net = isolated(True)
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
+    bus = net.res_bus_sc.loc[2]
+    assert bus.zero_path == 2
+    # close to c Un / sqrt(3) over the resistor: 1.1 * 20 / sqrt(3) / 20 ohm
+    assert 0.5 < bus.ikss_ka < 0.64
+    earthing = net.res_earthing_sc
+    assert list(earthing.index) == [4]
+    assert earthing.ikss_e_ka[4] == pytest.approx(net.res_line_sc.ikss_e_from_ka[0], rel=1e-12)
+    assert earthing.vm_n_kv[4] == pytest.approx(20.0 * earthing.ikss_e_ka[4], rel=1e-12)
+    # the transformer has a delta here: nothing in its neutral
+    assert net.res_trafo_sc.ikss_e_lv_ka[0] == 0.0
+
+
+def test_an_isolated_neutral_leaves_the_capacitive_current():
+    net = isolated(False)
+    perunit.calc_sc(net, fault="1ph")
+    table = net.res_bus_sc
+    # nothing joins the 110 kV side to earth but the feeder; the 20 kV side has its line
+    assert list(table.zero_path) == [2, 1, 1]
+    # sqrt(3) c Un omega C0: 1.1 * 20 kV, 10 km of 150 nF/km
+    capacitive = np.sqrt(3.0) * 1.1 * 20.0 * 2 * np.pi * 50.0 * 150e-9 * 10.0
+    assert table.ikss_ka[2] == pytest.approx(capacitive, rel=0.01)
+    assert table.xk0_ohm[2] < 0
+    # two lines and earth: the current of two lines, and the little that returns through earth
+    both, two = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.calc_sc(both, fault="2ph-g")
+    perunit.calc_sc(two, fault="2ph")
+    assert both.res_bus_sc.ikss_ka[2] == pytest.approx(two.res_bus_sc.ikss_ka[2], rel=1e-3)
+    assert 0 < both.res_bus_sc.ikss_e_ka[2] < 0.01
+    # with the neutral displaced by the whole voltage the sound lines carry sqrt(3) of it
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
+    v = net.res_bus_v_sc
+    assert v.vm_0_pu[2] == pytest.approx(1.1, rel=1e-2)
+    assert v.loc[2, ["vm_b_pu", "vm_c_pu"]].to_numpy(dtype=float) == pytest.approx(1.1 * np.sqrt(3.0), rel=1e-2)
+    # no voltages where a transformer is off its nominal ratio, as for three-phase faults
+    net.trafo["vn_hv_kv"] = 115.0
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
+    assert net.res_bus_v_sc.isna().all().all() and net.res_line_sc.ikss_e_to_ka.notna().all()
+    assert two.res_bus_sc.ikss_e_ka[2] == 0.0
+
+
+def test_where_no_zero_sequence_current_returns_there_is_none():
+    net = grid("Yy")
+    net.line["c0_nf_per_km"] = 0.0
+    perunit.calc_sc(net, fault="1ph")
+    table = net.res_bus_sc
+    assert list(table.zero_path) == [2, 0, 0]
+    assert table.ikss_ka[0] > 0 and list(table.ikss_ka[1:]) == [0.0, 0.0]
+    assert np.isinf(table.xk0_ohm[1:]).all()
+
+
+def test_what_is_missing_for_the_zero_sequence_is_named():
+    net = grid()
+    net.line["c0_nf_per_km"] = -1.0
+    with pytest.raises(perunit.NetworkError, match="c0_nf_per_km"):
+        perunit.calc_sc(net, fault="1ph")
+    net = grid()
+    net.trafo["vector_group"] = None
+    with pytest.raises(perunit.NetworkError, match="vector_group"):
+        perunit.calc_sc(net, fault="1ph")
+    net = grid()
+    net.line["r0_ohm_per_km"] = np.nan
+    with pytest.raises(perunit.NetworkError, match="r0_ohm_per_km"):
+        perunit.calc_sc(net, fault="2ph-g")
+    # and no table of the call before stays
+    assert net.res_bus_sc.empty
+    # a three-phase fault needs none of it
+    perunit.calc_sc(net)
+    with pytest.raises(NotImplementedError, match="one bus"):
+        perunit.calc_sc(net, fault="1ph", branch_results=True)
+
+
+def test_a_line_to_line_fault_needs_no_zero_sequence_data():
+    net = grid()
+    full = copy.deepcopy(net)
+    perunit.calc_sc(full, 2, fault="2ph", branch_results=True)
+    net.line.drop(columns=["r0_ohm_per_km", "x0_ohm_per_km", "c0_nf_per_km"], inplace=True)
+    net.trafo.drop(columns=["vector_group", "vk0_percent", "vkr0_percent", "mag0_percent"], inplace=True)
+    net.ext_grid.drop(columns=["x0x_max", "r0x0_max"], inplace=True)
+    perunit.calc_sc(net, 2, fault="2ph", branch_results=True)
+    for table in ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_bus_v_sc"):
+        assert net[table].equals(full[table]), table
+    assert "zero_path" not in net.res_bus_sc
+    # the voltages of the lines are written although nothing is known of the neutral
+    assert net.res_bus_v_sc.vm_a_pu.notna().all() and (net.res_bus_v_sc.vm_0_pu == 0).all()
+    with pytest.raises(perunit.NetworkError, match="r0_ohm_per_km|vector_group"):
+        perunit.calc_sc(net, fault="1ph")
+
+
+def test_a_phase_shift_that_contradicts_the_vector_group_is_refused():
+    # the currents of the lines behind a transformer follow shift_degree; pandapower's default is 0
+    for group, shift in (("Dyn5", 0.0), ("Dyn11", 150.0), ("Dyn", 0.0), ("YNyn", 150.0)):
+        net = grid(group, shift)
+        for fault in ("1ph", "2ph", "2ph-g"):
+            with pytest.raises(perunit.NetworkError, match="shift_degree"):
+                perunit.calc_sc(net, fault=fault)
+        perunit.calc_sc(net)  # a three-phase fault has the same current in every line
+    perunit.calc_sc(grid("Dyn5", 150.0), fault="1ph")
+
+
+def test_converters_are_left_out_of_unbalanced_faults_and_it_is_said():
+    net = grid()
+    without = copy.deepcopy(net)
+    pp.create_sgen(net, 2, p_mw=5.0, sn_mva=6.0, k=1.2)
+    with pytest.warns(UserWarning, match="converters"):
+        perunit.calc_sc(net, fault="1ph")
+    perunit.calc_sc(without, fault="1ph")
+    assert net.res_bus_sc.equals(without.res_bus_sc)
+    # for the lowest currents they are not sources in any fault: nothing to say
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_sc(net, fault="1ph", case="min")
+
+
+# --- random networks ------------------------------------------------------------
+
+
+def difference(net, options):
+    """The largest relative difference between perunit's and pandapower's
+    ``res_bus_sc`` over the columns pandapower has, and where it is."""
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sc.calc_sc(theirs, **options)
+        perunit.calc_sc(ours, **options)
+    a, b = ours.res_bus_sc, theirs.res_bus_sc
+    assert list(a.columns[: len(b.columns)]) == list(b.columns) and list(a.index) == list(b.index)
+    worst = (0.0, None)
+    pairs = [("rk_ohm", "xk_ohm")] + ([("rk0_ohm", "xk0_ohm")] if "rk0_ohm" in b else [])
+    values = {}
+    for r, x in pairs:  # impedances as complex numbers: a small part beside a large one is no finding
+        values[r] = tuple(np.array([complex(*z) for z in zip(t[r], t[x])]) for t in (a, b))
+    for column in b.columns:
+        if options["fault"] == "1ph" and column in ("ip_ka", "ith_ka"):
+            continue  # pandapower leaves them out
+        if column not in [name for pair in pairs for name in pair]:
+            values[column] = (a[column].to_numpy(dtype=float), b[column].to_numpy(dtype=float))
+    for column, (x, y) in values.items():
+        # infinite in both where zero-sequence current has no way back; NaN in both where no bus is
+        same = (np.isinf(x) & np.isinf(y)) | (np.isnan(x) & np.isnan(y))
+        with np.errstate(invalid="ignore"):
+            d = np.where(same, 0.0, np.abs(x - y) / np.maximum(np.abs(y), 1e-6))
+        d = np.where(np.isnan(d), np.inf, d)
+        if d.max(initial=0.0) > worst[0]:
+            worst = (float(d.max()), f"{column} at bus {a.index[int(d.argmax())]}")
+    return worst
+
+
+def test_random_networks_give_pandapowers_currents():
+    from random_sequence_networks import random_net
+
+    faults = set()
+    for seed in range(150):
+        net, options = random_net(seed)
+        size, where = difference(net, options)
+        assert size < 1e-8, f"seed {seed} {options}: {where} differs by {size:.2e}"
+        faults.add((options["fault"], options["case"]))
+    assert len(faults) == 4
+
+
+def test_two_lines_and_earth_follow_from_the_impedances_of_the_other_faults():
+    # pandapower has no such fault. The impedances it agrees on, and the
+    # source voltage that its line-to-line current gives, put into the
+    # formulas of symmetrical components here, apart from perunit's code.
+    from random_sequence_networks import random_net
+
+    a = np.exp(2j * np.pi / 3)
+    compared = 0
+    for seed in range(60):
+        net, options = random_net(seed)
+        options.update(ip=False, ith=False)
+        tables = {}
+        for fault in ("1ph", "2ph", "2ph-g"):
+            copy_ = copy.deepcopy(net)
+            perunit.calc_sc(copy_, **dict(options, fault=fault))
+            tables[fault] = copy_.res_bus_sc
+        one, two, both = tables["1ph"], tables["2ph"], tables["2ph-g"]
+        for bus in both.index[both.ikss_ka.notna()]:
+            z1 = complex(one.rk_ohm[bus], one.xk_ohm[bus])
+            e = two.ikss_ka[bus] * 2 * abs(z1) / np.sqrt(3.0)  # c Un / sqrt(3), in kV
+            if np.isinf(one.xk0_ohm[bus]):
+                assert both.ikss_ka[bus] == pytest.approx(two.ikss_ka[bus], rel=1e-12)
+                assert both.ikss_e_ka[bus] == 0.0
+                continue
+            z0 = complex(one.rk0_ohm[bus], one.xk0_ohm[bus])
+            i1 = e / (z1 + z1 * z0 / (z1 + z0))
+            i2, i0 = -i1 * z0 / (z1 + z0), -i1 * z1 / (z1 + z0)
+            lines = np.abs([i0 + i1 + i2, i0 + a * a * i1 + a * i2, i0 + a * i1 + a * a * i2])
+            found = both.loc[bus, ["ikss_a_ka", "ikss_b_ka", "ikss_c_ka"]].to_numpy(dtype=float)
+            assert np.allclose(found, lines, rtol=1e-9, atol=1e-9 * lines.max()), f"seed {seed}, bus {bus}"
+            assert both.ikss_ka[bus] == pytest.approx(lines[1:].max(), rel=1e-9)
+            # the current into earth as IEC 60909-0 writes it for Z2 = Z1: sqrt(3) c Un / |Z1 + 2 Z0|
+            assert both.ikss_e_ka[bus] == pytest.approx(3 * e / abs(z1 + 2 * z0), rel=1e-9)
+            compared += 1
+    assert compared > 300
+
+
+@pytest.mark.parametrize("case", ["max", "min"])
+def test_an_earthing_transformer_is_a_star_delta_transformer_that_feeds_nothing(case):
+    # pandapower has no earthing transformer, but a transformer in YNd to a
+    # bus with nothing on it is one: open in the positive sequence, its
+    # zero-sequence short-circuit impedance and three times its neutral
+    # impedance to earth in the zero sequence.
+    from random_sequence_networks import random_net
+
+    compared = 0
+    for seed in range(40):
+        net, options = random_net(seed)
+        options.update(fault="1ph", case=case, ip=False, ith=False)
+        options.pop("bus", None)
+        rng = np.random.default_rng(seed + 10**6)
+        at = int(rng.choice(net.bus.index[(net.bus.vn_kv == 20.0)]))
+        sn, vk0, vkr0 = 2.0, float(rng.uniform(4, 10)), float(rng.uniform(0.2, 1))
+        rn, xn = float(rng.uniform(0, 30)), float(rng.uniform(0, 10))
+        theirs = copy.deepcopy(net)
+        end = pp.create_bus(theirs, 10.0)
+        pp.create_transformer_from_parameters(
+            theirs, at, end, sn_mva=sn, vn_hv_kv=20.0, vn_lv_kv=10.0, vk_percent=6.0, vkr_percent=1.0, pfe_kw=0.0,
+            i0_percent=0.0, shift_degree=150.0, vector_group="YNd", vk0_percent=vk0, vkr0_percent=vkr0,
+            mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5, rn_ohm=rn, xn_ohm=xn,
+        )  # fmt: skip
+        # the correction factor of a network transformer, which the row of net.earthing does not get
+        x = np.sqrt(0.06**2 - 0.01**2)
+        k = 0.95 * 1.1 / (1 + 0.6 * x) if case == "max" else 1.0
+        ours = copy.deepcopy(net)
+        ours["earthing"] = pd.DataFrame(
+            {
+                "element_type": ["bus"], "element": [at], "r0_ohm": [k * vkr0 / 100 * 20.0**2 / sn],
+                "x0_ohm": [k * np.sqrt(vk0**2 - vkr0**2) / 100 * 20.0**2 / sn], "rn_ohm": [rn], "xn_ohm": [xn],
+            }
+        )  # fmt: skip
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            sc.calc_sc(theirs, **options)
+        perunit.calc_sc(ours, **options)
+        a, b = ours.res_bus_sc, theirs.res_bus_sc.loc[ours.res_bus_sc.index]
+        for column in ("ikss_ka", "rk_ohm", "xk_ohm"):
+            assert np.allclose(a[column], b[column], rtol=1e-8, atol=1e-12, equal_nan=True), f"seed {seed}: {column}"
+        z = [np.array([complex(*z) for z in zip(t.rk0_ohm, t.xk0_ohm)]) for t in (a, b)]
+        same = np.isinf(z[0]) & np.isinf(z[1]) | np.isnan(z[0]) & np.isnan(z[1])
+        with np.errstate(invalid="ignore"):
+            close = np.abs(z[0] - z[1]) <= 1e-8 * np.abs(z[1])
+        assert (same | close).all(), f"seed {seed}: zero-sequence impedance"
+        # the bus may be one behind an open switch, with no fault to calculate
+        assert np.isnan(a.zero_path[at]) or a.zero_path[at] == 2
+        compared += int(a.zero_path[at] == 2)
+    assert compared >= 30
+
+
+def test_pandapowers_branch_currents_are_the_positive_sequence_scaled():
+    # What pandapower writes per end of a branch for an unbalanced fault is
+    # the positive-sequence current times 3 (line to earth) or sqrt(3) (two
+    # lines): how the zero sequence spreads is not in it. It checks the
+    # positive-sequence currents here; the currents of the lines are checked
+    # by hand in tests/sequence_results.rs.
+    from random_sequence_networks import random_net
+
+    compared = 0
+    for seed in range(60):
+        net, options = random_net(seed)
+        options.update(ip=False, ith=False, branch_results=True)
+        options["bus"] = int(np.random.default_rng(seed + 5).choice(net.bus.index))
+        ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            try:
+                sc.calc_sc(theirs, **options)
+            except Exception:  # pandapower's branch results fail on some networks
+                continue
+        perunit.calc_sc(ours, **options)
+        factor = 3.0 if options["fault"] == "1ph" else np.sqrt(3.0)
+        for table, ends in (("res_line_sc", ("from", "to")), ("res_trafo_sc", ("hv", "lv"))):
+            for end in ends:
+                x = factor * ours[table][f"ikss_1_{end}_ka"].to_numpy(dtype=float)
+                y = theirs[table][f"ikss_{end}_ka"].to_numpy(dtype=float)
+                both = ~np.isnan(x) & ~np.isnan(y)
+                assert np.allclose(x[both], y[both], rtol=1e-8, atol=1e-10), f"seed {seed}: {table}, {end}"
+                compared += int(both.sum())
+    assert compared > 500
+
+
+def test_where_perunit_differs_from_pandapower_on_purpose():
+    from random_sequence_networks import random_net
+
+    # the neutral impedance of YNyn at the high-voltage neutral; an earthed
+    # zigzag referred with the ratio of its own side
+    for what in ("neutral of YNyn", "zigzag off its ratio"):
+        sizes = [difference(*random_net(seed, (what,)))[0] for seed in range(30)]
+        assert max(sizes) > 1e-2 and np.median(sizes) < 1e-8, what
+    # a feeder with an isolated neutral: pandapower has no value for it
+    net, options = random_net(1, ("isolated feeder",))
+    options.update(fault="1ph")
+    options.pop("bus", None)
+    with pytest.raises(ValueError, match="nan"), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sc.calc_sc(copy.deepcopy(net), **options)
+    perunit.calc_sc(net, **options)
+    assert net.res_bus_sc.ikss_ka.notna().any()
