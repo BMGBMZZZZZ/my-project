@@ -646,7 +646,7 @@ impl ShortCircuit {
 /// The factor `m` for the heat of the decaying component of the current
 /// (IEC 60909-0, equation 105), from the peak factor, the frequency and the
 /// duration of the fault. `n` is 1 far from generators.
-fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
+pub(crate) fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
     if peak_factor > 1.99 {
         return 0.0;
     }
@@ -738,7 +738,12 @@ pub struct BranchResults {
 
 impl ShortCircuit {
     /// The factor of the peak current for a fault at `row`.
-    fn peak_factor_at(&self, row: usize, fault: &FaultValues, method: PeakMethod) -> f64 {
+    pub(crate) fn peak_factor_at(
+        &self,
+        row: usize,
+        fault: &FaultValues,
+        method: PeakMethod,
+    ) -> f64 {
         let kappa = |r_over_x: f64| 1.02 + 0.98 * (-3.0 * r_over_x).exp();
         let z = fault.impedance;
         self.peak_factor[row].unwrap_or_else(|| match method {

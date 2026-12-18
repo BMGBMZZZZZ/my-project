@@ -34,6 +34,7 @@ pub mod models;
 mod results;
 pub mod scalar;
 pub mod sequence;
+pub mod sequence_results;
 pub mod short_circuit;
 mod topology;
 

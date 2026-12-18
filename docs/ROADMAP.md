@@ -27,9 +27,9 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 | S1 | Model and reader: zero-sequence columns of lines, transformers and feeders, with pandapower's names; the table `earthing`; which of its rows are in effect (`perunit_compile::earthing::earth_paths`) | **done**; a power flow and a three-phase fault are unchanged by them (test) |
 | S2 | `perunit_compile::sequence::compile_sequence`: the three admittance matrices, which rows zero-sequence current can return from (earthed, through capacitances only, not at all), the angle of the vector groups per row | **done**. Positive and negative sequence equal the three-phase network entry by entry. The zero sequence is checked by hand in the unit tests, and its reading of the data against pandapower in `validation/zero_sequence_model.py`: equal to round-off for seven vector groups, with two differences (below) |
 | S3 | `SequenceFaultProblem` and `FaultKind` in the contract; `perunit_solve::fault::solve_unbalanced`: sequence currents of line-to-earth, line-to-line and line-to-line-to-earth faults, the impedances seen, the columns of the three impedance matrices | **done**. Unit tests on the limits (equal sequence impedances: a three-phase fault; no way back: no current to earth; equation 9 of the standard for the current to earth). `tests/sequence_faults.rs`, from the network to the current, by hand: a 35 kV line-to-earth fault behind an earthing transformer with 50.5 ohm (0.43 kA), and the same with its disconnector open (26 A, the capacitive current) |
-| S4 | Result tables in phase quantities, `res_earthing_sc`; the Python entry | |
+| S4 | Result tables in phase quantities, `res_earthing_sc`; the Python entry | **done**. `perunit_compile::sequence_results`; `perunit.calc_sc(fault="1ph" \| "2ph" \| "2ph-g")`. `res_bus_sc` has pandapower's columns, then the currents of the three lines, the current into earth and `zero_path` (0 none, 1 through capacitances only, 2 earthed). The branch tables are perunit's own: per end the currents of the three lines with the vector groups applied, `3 I0`, `I1`, `I2`; `res_earthing_sc` has the current and the voltage of every earthing. By hand in `tests/sequence_results.rs`: a line-to-earth fault behind Dyn is in two lines before it at `1/sqrt(3)`, a line-to-line fault in three at `1 : 1 : 2`; the division of an earth-fault current between resistor and cable. `python/tests/test_calc_sc_unbalanced.py`: the columns pandapower has agree with it to 1e-9 for seven vector groups, both cases, with and without fault impedance (a first comparison on one network; the random one is S5). Angles and voltages are not written yet |
 | S5 | Against pandapower (`"1ph"`, `"2ph"`) through the Python entry; by hand and against PowerFactory where pandapower has nothing: line-to-line-to-earth, everything that depends on `earthing` | |
-| S6 | Capacitive earth-fault current of parts without an earthed neutral | **in S3**: the capacitances are in the zero-sequence matrix, so a line-to-earth fault in such a part is that current. What is left is a column for it in the result tables (S4) |
+| S6 | Capacitive earth-fault current of parts without an earthed neutral | **in S3**: the capacitances are in the zero-sequence matrix, so a line-to-earth fault in such a part is that current. `zero_path` = 1 in `res_bus_sc` marks it |
 | S7 | Report | |
 
 Not in this line: three-winding transformers and impedance elements in the
@@ -58,6 +58,18 @@ Where the zero sequence differs from pandapower's, on purpose:
   nominal voltages).
 - **Open in the zero sequence, by assumption**: loads, shunts, motors,
   static generators, ward equivalents. pandapower does the same.
+- **The branch tables of an unbalanced fault are perunit's own.**
+  pandapower writes one current per end: the fault's current by the
+  ratio, which behind a delta winding is the current of no line (for a
+  line-to-earth fault behind Dyn it writes `I k`, where two lines carry
+  `I k / sqrt(3)` and the third nothing; `k` the ratio). perunit writes
+  the three lines.
+- **`ip_ka` and `ith_ka` of a line-to-earth fault** are written, with the
+  factors of the three-phase fault; pandapower leaves them NaN at the
+  bus. That the standard allows the factor of the three-phase fault for
+  unbalanced faults is from memory of clause 8, not yet checked against
+  the text.
+- **`fault="2ph-g"`** is not in pandapower.
 
 ## Main line
 

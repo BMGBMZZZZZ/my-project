@@ -421,7 +421,7 @@ def test_what_is_missing_or_not_modelled_is_named():
 def test_options_that_are_not_offered():
     net = grid()
     for options, error, message in [
-        ({"fault": "1ph"}, NotImplementedError, "only three-phase faults"),
+        ({"fault": "3ph-g"}, ValueError, "fault has to be"),
         ({"case": "mean"}, ValueError, 'case has to be "max" or "min"'),
         ({"lv_tol_percent": 5}, ValueError, "lv_tol_percent has to be 6 or 10"),
         ({"topology": "ring"}, ValueError, "topology has to be"),

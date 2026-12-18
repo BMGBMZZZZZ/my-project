@@ -112,7 +112,8 @@ dependency. Host, versions, all seven cases and the commands are in the
 |---|---|
 | Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files |
 | Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
-| Not there | unbalanced faults (no zero-sequence data); power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
+| Works, checked by hand; comparison with pandapower not finished | unbalanced faults by sequence networks (line to earth, two lines, two lines and earth), with earthing transformers and neutral impedances, the capacitive earth-fault current of isolated networks, and the currents of the three lines in every branch ([roadmap](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)) |
+| Not there | in unbalanced faults: converters, three-winding transformers, coupled parallel lines; power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
 | Planned and not started | the batch engine (M3), explainable diagnostics and sensitivities (M4, [ADR-0007](docs/adr/0007-signature-features.md), with prototypes in `experiments/`), a release (M5) |
 | Open questions | seven places in the short-circuit calculation where perunit does what pandapower does and it is doubted that the standard says so ([M2S report](docs/reports/M2S.md#open-against-the-standard)) |
 
