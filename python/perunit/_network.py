@@ -487,7 +487,24 @@ def calc_sc(
     ``net.earthing``, which pandapower does not have: earthing transformers
     at buses and what lies between the neutral of a generator and earth
     (``docs/adr/0010-extension-tables.md``). Data are asked for only where
-    zero-sequence current can flow; what is missing is named.
+    zero-sequence current can flow, and none of them for ``"2ph"``; what is
+    missing is named. A generator without a row in ``net.earthing`` has an
+    isolated neutral. ``shift_degree`` of every transformer is read as
+    well: it decides which lines carry the current behind the transformer,
+    and it is refused where it contradicts ``vector_group`` (the clock
+    number if the group has one; a star against a delta turns by an odd
+    multiple of 30 degrees). Transformers are at their rated ratio, as the
+    standard has it; ``tap_pos`` is not read.
+
+    What the model assumes, where a result depends on it: the
+    negative-sequence impedance of every machine is its positive-sequence
+    one; the neutral impedance ``rn_ohm``, ``xn_ohm`` of a transformer in
+    YNyn is at its high-voltage neutral (pandapower splits it between the
+    sides), and with ``parallel`` above 1 it is one impedance for all
+    units, as in pandapower; the zero sequences of parallel lines are not
+    coupled. The current of a line-to-earth fault where ``zero_path`` is 1
+    is the capacitive current with the voltage factor ``c`` of the method
+    in it, and without the capacitance of anything that is not a line.
 
     ``res_bus_sc`` then holds, with pandapower's names, ``ikss_ka`` (the
     current of the faulted line, of two faulted lines the larger),
@@ -521,7 +538,11 @@ def calc_sc(
         from R/X at the fault; otherwise method ``"C"`` (the equivalent
         frequency) or ``"B"`` with ``topology="meshed"``.
     r_fault_ohm, x_fault_ohm
-        The impedance of the fault itself.
+        The impedance of the fault itself, in every faulted line. For
+        ``"2ph"`` the two lines are joined through twice the value: an arc
+        of R ohm between them is ``r_fault_ohm = R / 2``. For ``"2ph-g"``
+        it is in each of the two lines, with nothing between their joint
+        and earth; an impedance in the path to earth cannot be given.
     kt_at_min
         Whether the impedance correction factor ``K_T`` of network
         transformers is applied to the lowest currents too. ``False`` (the
@@ -549,7 +570,8 @@ def calc_sc(
         ``ikss_2_.._ka``, the positive- and negative-sequence currents;
         ``ikss_ka`` is the largest current of a line at either end.
         Every current has its angle beside it (``.._degree``). A current
-        is counted into the branch at its end; the angles are against the
+        is counted into the branch at its end, and that of an earthing from
+        the bus into earth, which is against ``3 I0`` at the fault; the angles are against the
         equivalent voltage source at the fault, the voltage to earth of
         phase ``a`` there, and the vector groups turn them elsewhere.
         ``res_earthing_sc`` has for every row of ``net.earthing`` the
@@ -576,7 +598,8 @@ def calc_sc(
     superposition method (``use_pre_fault_voltage``); method B with
     ``topology="auto"``, which needs a search of paths.
 
-    Differences from pandapower are listed in ``docs/reports/M2S.md``.
+    Differences from pandapower are listed in ``docs/reports/M2S.md``, for
+    unbalanced faults in ``docs/reports/S.md``.
 
     Raises
     ------

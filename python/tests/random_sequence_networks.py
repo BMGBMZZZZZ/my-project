@@ -17,6 +17,7 @@ import numpy as np
 import pandapower as pp
 
 GROUPS = ["Dyn", "YNd", "Yyn", "YNy", "YNyn", "ZNd", "ZNyn", "Yy", "Dd", "Yd", "Dy"]
+ODD = {"Dyn", "YNd", "Yd", "Dy", "ZNyn"}
 
 
 def random_net(seed, what=()):
@@ -54,9 +55,20 @@ def random_net(seed, what=()):
     net.line["c0_nf_per_km"] = net.line.c_nf_per_km * rng.uniform(0.3, 1, n)
 
     n = len(net.trafo)
-    # the feeding transformers turn alike, or their loop has no angle
-    net.trafo["vector_group"] = rng.choice(GROUPS, n)
-    net.trafo["shift_degree"] = np.where(net.trafo.vn_hv_kv > 100, 150.0, float(rng.choice([0.0, 30.0, 150.0])))
+    # A star against a delta turns by an odd multiple of 30 degrees, two
+    # alike by an even one; the feeding transformers turn alike, or the
+    # loop they close has no angle.
+    odd = np.array([g in ODD for g in GROUPS])
+    feeding_odd = bool(rng.random() < 0.6)
+    groups = np.array(GROUPS)
+    feeds = (net.trafo.vn_hv_kv > 100).to_numpy()
+    drawn = [str(rng.choice(groups[odd == feeding_odd] if feeds[i] else groups)) for i in range(n)]
+    net.trafo["vector_group"] = drawn
+    net.trafo["shift_degree"] = [
+        (150.0 if feeding_odd else 0.0) if feeds[i]
+        else float(rng.choice([30.0, 150.0, 330.0] if drawn[i] in ODD else [0.0, 180.0]))
+        for i in range(n)
+    ]  # fmt: skip
     net.trafo["vk0_percent"] = net.trafo.vk_percent * rng.uniform(0.7, 1.2, n)
     net.trafo["vkr0_percent"] = net.trafo.vkr_percent * rng.uniform(0.7, 1.5, n)
     net.trafo["mag0_percent"] = rng.uniform(5, 100, n)

@@ -111,8 +111,10 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
         "ikss_b_ka",
         "ikss_c_ka",
         "ikss_e_ka",
-        "zero_path",
     ]);
+    if kind != FaultKind::LineToLine {
+        columns.push("zero_path");
+    }
     columns
 }
 
@@ -279,7 +281,8 @@ impl SequenceNetworks {
     /// zero-sequence current has no way back from the bus, 1 if it returns
     /// through the capacitances of lines only (an isolated neutral: the
     /// current of a line-to-earth fault is then the capacitive earth-fault
-    /// current), 2 if through an earthed neutral.
+    /// current), 2 if through an earthed neutral; not written for a
+    /// line-to-line fault, which the zero sequence has no part in.
     ///
     /// A bus whose row `at_row` does not know, or that has none, holds NaN.
     pub fn bus_results(
@@ -323,11 +326,13 @@ impl SequenceNetworks {
             values.extend([z.re * base_z, z.im * base_z]);
             values.extend(lines);
             values.push(3.0 * fault.i[0].norm() * base_ka);
-            values.push(match self.zero_path[row] {
-                ZeroPath::Open => 0.0,
-                ZeroPath::Capacitive => 1.0,
-                ZeroPath::Earthed => 2.0,
-            });
+            if kind != FaultKind::LineToLine {
+                values.push(match self.zero_path[row] {
+                    ZeroPath::Open => 0.0,
+                    ZeroPath::Capacitive => 1.0,
+                    ZeroPath::Earthed => 2.0,
+                });
+            }
             table.set(k, &values);
         }
         table
@@ -540,7 +545,9 @@ impl SequenceNetworks {
             let v2 = small(v[2][row] * turn.conj());
             let polar = |z: Complex64| [z.norm(), degrees(z)];
             let mut values = [f64::NAN; 12];
-            if self.zero_path[row] != ZeroPath::Open {
+            // a line-to-line fault displaces no neutral, wherever it floats
+            let without_zero = fault.values.kind == FaultKind::LineToLine;
+            if without_zero || self.zero_path[row] != ZeroPath::Open {
                 let v0 = v[0][row];
                 let lines = phases([v0, v1, v2]).map(small);
                 for (p, line) in lines.into_iter().enumerate() {

@@ -552,7 +552,7 @@ fn run_unbalanced_short_circuit<'py>(
     thermal_s: Option<f64>,
     branch_results: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
-    use perunit::compile::sequence::compile_sequence;
+    use perunit::compile::sequence::compile_sequence_for;
     use perunit::compile::sequence_results::{
         SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
     };
@@ -586,7 +586,8 @@ fn run_unbalanced_short_circuit<'py>(
         Fault(FaultError),
     }
     let outcome = py.detach(|| {
-        let compiled = compile_sequence(&net, &options).map_err(Failure::Compile)?;
+        let zero = kind != FaultKind::LineToLine;
+        let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
         let rows = compiled.rows_of(&buses);
         let faults =
             solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)

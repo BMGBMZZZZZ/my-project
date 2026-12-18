@@ -446,3 +446,38 @@ fn a_fault_impedance_carries_the_voltage_of_the_faulted_line() {
     let volts = at(&branches.voltages, "vm_a_pu", 2) * 20.0 / 3.0_f64.sqrt();
     close(volts, 3.0 * value(&bus, "ikss_ka"));
 }
+
+#[test]
+fn the_clock_number_decides_which_lines_carry_the_fault_before_the_transformer() {
+    // By the balance of ampere-turns on each limb: the faulted winding of
+    // the star (phase a) shares its limb with one winding of the delta,
+    // which lies between two lines. Which two, and in which sense, is the
+    // clock number: Dy1 between A and C, Dy5 between B and A, Dy11 between
+    // A and B, the first named carrying the current towards the fault.
+    for (group, shift, without, towards) in [
+        ("Dyn1", 30.0, "b", "a"),
+        ("Dyn5", 150.0, "c", "b"),
+        ("Dyn11", 330.0, "c", "a"),
+        ("Dyn11", -30.0, "c", "a"),
+    ] {
+        let mut net = delta_star();
+        net.trafos.vector_group = vec![Some(group.into())];
+        net.trafos.shift_degree = vec![shift];
+        let (_, branches) = tables(&net, FaultKind::LineToEarth, 2);
+        let trafo = &branches.trafos;
+        close(value(trafo, &format!("ikss_{without}_hv_ka")), 0.0);
+        // towards the fault: in phase with the current the line carries to it
+        let line = value(&branches.lines, "ikss_a_from_degree");
+        let found = value(trafo, &format!("ikss_{towards}_hv_degree"));
+        assert!(
+            turned(found, line) < 1e-9,
+            "{group}: {found} against {line}"
+        );
+        let other = ["a", "b", "c"]
+            .into_iter()
+            .find(|p| *p != without && *p != towards)
+            .unwrap();
+        let back = value(trafo, &format!("ikss_{other}_hv_degree"));
+        assert!(turned(back, line + 180.0) < 1e-9, "{group}");
+    }
+}

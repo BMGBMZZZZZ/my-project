@@ -16,8 +16,10 @@ import perunit
 logging.getLogger("pandapower").setLevel(logging.ERROR)
 
 
-def grid(vector_group="Dyn", shift_degree=30.0):
+def grid(vector_group="Dyn", shift_degree=None):
     """A 110 kV feeder, a 110/20 kV transformer, 10 km of 20 kV line."""
+    if shift_degree is None:  # a star against a delta turns by an odd multiple of 30 degrees
+        shift_degree = 30.0 if vector_group in ("Dyn", "YNd", "Yd", "Dy", "ZNyn") else 0.0
     net = pp.create_empty_network(sn_mva=100.0)
     b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 20.0)]
     pp.create_ext_grid(
@@ -51,7 +53,8 @@ def test_the_currents_at_the_fault_are_pandapowers(vector_group, case, fault, r_
     a, b = ours.res_bus_sc, theirs.res_bus_sc
     # pandapower's columns first and in its order, then perunit's own
     assert list(a.columns[: len(b.columns)]) == list(b.columns)
-    assert list(a.columns[len(b.columns) :]) == ["ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka", "zero_path"]
+    own = ["ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka"] + ["zero_path"] * (fault != "2ph")
+    assert list(a.columns[len(b.columns) :]) == own
     assert list(a.index) == list(b.index)
     for column in b.columns:
         x, y = a[column].to_numpy(), b[column].to_numpy()
@@ -168,6 +171,10 @@ def test_where_no_zero_sequence_current_returns_there_is_none():
 
 def test_what_is_missing_for_the_zero_sequence_is_named():
     net = grid()
+    net.line["c0_nf_per_km"] = -1.0
+    with pytest.raises(perunit.NetworkError, match="c0_nf_per_km"):
+        perunit.calc_sc(net, fault="1ph")
+    net = grid()
     net.trafo["vector_group"] = None
     with pytest.raises(perunit.NetworkError, match="vector_group"):
         perunit.calc_sc(net, fault="1ph")
@@ -181,6 +188,34 @@ def test_what_is_missing_for_the_zero_sequence_is_named():
     perunit.calc_sc(net)
     with pytest.raises(NotImplementedError, match="one bus"):
         perunit.calc_sc(net, fault="1ph", branch_results=True)
+
+
+def test_a_line_to_line_fault_needs_no_zero_sequence_data():
+    net = grid()
+    full = copy.deepcopy(net)
+    perunit.calc_sc(full, 2, fault="2ph", branch_results=True)
+    net.line.drop(columns=["r0_ohm_per_km", "x0_ohm_per_km", "c0_nf_per_km"], inplace=True)
+    net.trafo.drop(columns=["vector_group", "vk0_percent", "vkr0_percent", "mag0_percent"], inplace=True)
+    net.ext_grid.drop(columns=["x0x_max", "r0x0_max"], inplace=True)
+    perunit.calc_sc(net, 2, fault="2ph", branch_results=True)
+    for table in ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_bus_v_sc"):
+        assert net[table].equals(full[table]), table
+    assert "zero_path" not in net.res_bus_sc
+    # the voltages of the lines are written although nothing is known of the neutral
+    assert net.res_bus_v_sc.vm_a_pu.notna().all() and (net.res_bus_v_sc.vm_0_pu == 0).all()
+    with pytest.raises(perunit.NetworkError, match="r0_ohm_per_km|vector_group"):
+        perunit.calc_sc(net, fault="1ph")
+
+
+def test_a_phase_shift_that_contradicts_the_vector_group_is_refused():
+    # the currents of the lines behind a transformer follow shift_degree; pandapower's default is 0
+    for group, shift in (("Dyn5", 0.0), ("Dyn11", 150.0), ("Dyn", 0.0), ("YNyn", 150.0)):
+        net = grid(group, shift)
+        for fault in ("1ph", "2ph", "2ph-g"):
+            with pytest.raises(perunit.NetworkError, match="shift_degree"):
+                perunit.calc_sc(net, fault=fault)
+        perunit.calc_sc(net)  # a three-phase fault has the same current in every line
+    perunit.calc_sc(grid("Dyn5", 150.0), fault="1ph")
 
 
 def test_converters_are_left_out_of_unbalanced_faults_and_it_is_said():
