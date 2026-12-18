@@ -65,6 +65,8 @@ pub struct SequenceBranchResults {
     pub trafos: ResultTable,
     /// `res_earthing_sc`: the current in every row of `net.earthing`.
     pub earthings: ResultTable,
+    /// `res_bus_v_sc`: the voltages at every bus during the fault.
+    pub voltages: ResultTable,
 }
 
 /// Phase quantities from the zero, positive and negative sequence
@@ -114,35 +116,61 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
     columns
 }
 
-/// The columns of the two ends `sides` of a branch.
+/// The columns of the two ends `sides` of a branch: magnitudes, then
+/// angles, of the three lines, of `3 I0` and of the positive and the
+/// negative sequence.
 fn end_columns(sides: [&str; 2]) -> Vec<&'static str> {
-    const FROM_TO: [&str; 12] = [
+    const FROM_TO: [&str; 24] = [
         "ikss_a_from_ka",
         "ikss_b_from_ka",
         "ikss_c_from_ka",
         "ikss_e_from_ka",
         "ikss_1_from_ka",
         "ikss_2_from_ka",
+        "ikss_a_from_degree",
+        "ikss_b_from_degree",
+        "ikss_c_from_degree",
+        "ikss_e_from_degree",
+        "ikss_1_from_degree",
+        "ikss_2_from_degree",
         "ikss_a_to_ka",
         "ikss_b_to_ka",
         "ikss_c_to_ka",
         "ikss_e_to_ka",
         "ikss_1_to_ka",
         "ikss_2_to_ka",
+        "ikss_a_to_degree",
+        "ikss_b_to_degree",
+        "ikss_c_to_degree",
+        "ikss_e_to_degree",
+        "ikss_1_to_degree",
+        "ikss_2_to_degree",
     ];
-    const HV_LV: [&str; 12] = [
+    const HV_LV: [&str; 24] = [
         "ikss_a_hv_ka",
         "ikss_b_hv_ka",
         "ikss_c_hv_ka",
         "ikss_e_hv_ka",
         "ikss_1_hv_ka",
         "ikss_2_hv_ka",
+        "ikss_a_hv_degree",
+        "ikss_b_hv_degree",
+        "ikss_c_hv_degree",
+        "ikss_e_hv_degree",
+        "ikss_1_hv_degree",
+        "ikss_2_hv_degree",
         "ikss_a_lv_ka",
         "ikss_b_lv_ka",
         "ikss_c_lv_ka",
         "ikss_e_lv_ka",
         "ikss_1_lv_ka",
         "ikss_2_lv_ka",
+        "ikss_a_lv_degree",
+        "ikss_b_lv_degree",
+        "ikss_c_lv_degree",
+        "ikss_e_lv_degree",
+        "ikss_1_lv_degree",
+        "ikss_2_lv_degree",
     ];
     let mut columns = vec!["ikss_ka"];
     columns.extend(if sides == ["hv", "lv"] {
@@ -164,7 +192,22 @@ fn line_columns(currents: &Currents) -> Vec<&'static str> {
     columns
 }
 
-const EARTHING_COLUMNS: [&str; 2] = ["ikss_e_ka", "vm_n_kv"];
+const EARTHING_COLUMNS: [&str; 3] = ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"];
+
+const VOLTAGE_COLUMNS: [&str; 12] = [
+    "vm_a_pu",
+    "va_a_degree",
+    "vm_b_pu",
+    "va_b_degree",
+    "vm_c_pu",
+    "va_c_degree",
+    "vm_0_pu",
+    "va_0_degree",
+    "vm_1_pu",
+    "va_1_degree",
+    "vm_2_pu",
+    "va_2_degree",
+];
 
 impl SequenceBranchResults {
     /// The tables of a fault at a bus that has no voltage: every row NaN.
@@ -185,6 +228,7 @@ impl SequenceBranchResults {
                 &net.earthings.index,
                 &EARTHING_COLUMNS,
             ),
+            voltages: ResultTable::with_columns("res_bus_v_sc", &net.buses.index, &VOLTAGE_COLUMNS),
         }
     }
 }
@@ -301,9 +345,29 @@ impl SequenceNetworks {
     /// `ikss_ka` is the largest current of a line at either end, and for
     /// lines `ip_ka`, `ith_ka` are its peak and thermal equivalent.
     ///
+    /// Every current has its angle beside it, `.._degree`. A current is
+    /// counted into the branch at its end. The angles are against the
+    /// equivalent voltage source at the fault: the voltage to earth of
+    /// phase `a` there before the fault, as the network at the faulted bus
+    /// has its phases; elsewhere the vector groups turn them.
+    ///
     /// `res_earthing_sc` holds the current through each row of
-    /// `net.earthing` into earth, `ikss_e_ka`, and the voltage it raises
-    /// across the impedance between neutral and earth, `vm_n_kv`.
+    /// `net.earthing` into earth, `ikss_e_ka` and `ikss_e_degree`, and the
+    /// voltage it raises across the impedance between neutral and earth,
+    /// `vm_n_kv`.
+    ///
+    /// `res_bus_v_sc` holds for every bus the voltages to earth of the
+    /// three lines `vm_a_pu`, .. and their angles `va_a_degree`, .., the
+    /// zero-sequence voltage `vm_0_pu` (the displacement of the neutral;
+    /// an open delta of voltage transformers measures three times it) and
+    /// the positive- and negative-sequence voltages, per unit of the
+    /// nominal voltage to earth. Before the fault every bus has the voltage
+    /// factor of the faulted bus, as the method has it, so the voltages
+    /// are those of the method, not of an operating point. Where
+    /// zero-sequence current has no way back the neutral floats, and the
+    /// zero-sequence and line voltages are NaN. As for three-phase faults,
+    /// voltages are written only if every transformer has its nominal
+    /// ratio.
     ///
     /// The currents are those the fault draws: loads and the charging
     /// currents before the fault are not in them. A branch that is not part
@@ -349,24 +413,25 @@ impl SequenceNetworks {
         };
         let positive = position(&self.positive.branches);
         let zero = position(&self.zero_branches);
-        // The six values of one end in kA from its sequence currents in the
-        // frame of the matrices, and the largest of its lines.
+        // The twelve values of one end from its sequence currents in the
+        // frame of the matrices: kA, then degrees, of the three lines, of
+        // 3 I0 and of the two other sequences; and the largest of its lines.
+        let degrees = |z: Complex64| z.arg().to_degrees();
+        let turn_at =
+            |row: usize| Complex64::from_polar(1.0, self.shift[row] - self.shift[fault.row]);
         let end = |row: usize, i0: Complex64, i1: Complex64, i2: Complex64| {
-            let turn = Complex64::from_polar(1.0, self.shift[row] - self.shift[fault.row]);
+            let turn = turn_at(row);
+            let (i1, i2) = (small(i1 * turn), small(i2 * turn.conj()));
             let base = ka(row);
-            let lines = phases([i0, i1 * turn, i2 * turn.conj()]).map(|i| i.norm() * base);
-            let largest = lines.iter().copied().fold(0.0, f64::max);
-            (
-                [
-                    lines[0],
-                    lines[1],
-                    lines[2],
-                    3.0 * i0.norm() * base,
-                    i1.norm() * base,
-                    i2.norm() * base,
-                ],
-                largest,
-            )
+            let [a, b, c] = phases([i0, i1, i2]).map(small);
+            let all = [a, b, c, i0 * 3.0, i1, i2];
+            let mut values = [0.0; 12];
+            for (k, current) in all.into_iter().enumerate() {
+                values[k] = current.norm() * base;
+                values[6 + k] = degrees(current);
+            }
+            let largest = values[..3].iter().copied().fold(0.0, f64::max);
+            (values, largest)
         };
         // Both ends of a branch: the zero-sequence currents are those of
         // its zero-sequence two-port, or of what it joins to earth.
@@ -451,15 +516,48 @@ impl SequenceNetworks {
             let Some(&i) = row_of.get(&shunt.element.index) else {
                 continue;
             };
-            let current = 3.0 * (shunt.y * v[0][shunt.row]).norm() * ka(shunt.row);
+            let into_earth = small(shunt.y * v[0][shunt.row]) * 3.0;
+            let current = into_earth.norm() * ka(shunt.row);
             let zn = zn.get(&shunt.element).copied().unwrap_or(f64::NAN);
-            earthings.set(i, &[current, current * zn]);
+            earthings.set(i, &[current, degrees(into_earth), current * zn]);
+        }
+
+        // The voltages: the source voltage of the fault's row before the
+        // fault in the positive sequence, and what the fault changes.
+        let mut voltages =
+            ResultTable::with_columns("res_bus_v_sc", &net.buses.index, &VOLTAGE_COLUMNS);
+        let c = self.positive.problem.voltage_factor[fault.row];
+        let nominal = self.positive.branches.iter().all(|b| b.ratio == 1.0);
+        for (k, &bus) in net.buses.index.iter().enumerate() {
+            let Some(row) = self.positive.provenance.row_of_bus(bus) else {
+                continue;
+            };
+            if !nominal {
+                continue;
+            }
+            let turn = turn_at(row);
+            let v1 = small((c + v[1][row]) * turn);
+            let v2 = small(v[2][row] * turn.conj());
+            let polar = |z: Complex64| [z.norm(), degrees(z)];
+            let mut values = [f64::NAN; 12];
+            if self.zero_path[row] != ZeroPath::Open {
+                let v0 = v[0][row];
+                let lines = phases([v0, v1, v2]).map(small);
+                for (p, line) in lines.into_iter().enumerate() {
+                    values[2 * p..2 * p + 2].copy_from_slice(&polar(line));
+                }
+                values[6..8].copy_from_slice(&polar(v0));
+            }
+            values[8..10].copy_from_slice(&polar(v1));
+            values[10..12].copy_from_slice(&polar(v2));
+            voltages.set(k, &values);
         }
 
         SequenceBranchResults {
             lines,
             trafos,
             earthings,
+            voltages,
         }
     }
 }

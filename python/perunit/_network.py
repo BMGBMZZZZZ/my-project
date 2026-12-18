@@ -438,7 +438,7 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
     return tables
 
 
-_SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc", "res_earthing_sc")
+_SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc", "res_earthing_sc", "res_bus_v_sc")
 
 
 def calc_sc(
@@ -548,10 +548,23 @@ def calc_sc(
         star winding the current in the neutral); ``ikss_1_.._ka`` and
         ``ikss_2_.._ka``, the positive- and negative-sequence currents;
         ``ikss_ka`` is the largest current of a line at either end.
+        Every current has its angle beside it (``.._degree``). A current
+        is counted into the branch at its end; the angles are against the
+        equivalent voltage source at the fault, the voltage to earth of
+        phase ``a`` there, and the vector groups turn them elsewhere.
         ``res_earthing_sc`` has for every row of ``net.earthing`` the
-        current through it into earth, ``ikss_e_ka``, and the voltage across
-        what lies between neutral and earth, ``vm_n_kv``. Angles and
-        voltages are not written.
+        current through it into earth, ``ikss_e_ka``, ``ikss_e_degree``,
+        and the voltage across what lies between neutral and earth,
+        ``vm_n_kv``. ``res_bus_v_sc`` has for every bus the voltages to
+        earth of the three lines, ``vm_a_pu``, ``va_a_degree``, .., the
+        zero-sequence voltage ``vm_0_pu`` (the displacement of the neutral;
+        an open delta measures three times it) and the positive- and
+        negative-sequence voltages, per unit of the nominal voltage to
+        earth. They are the voltages of the method: before the fault every
+        bus has the voltage factor of the faulted bus, and no load flows.
+        Where zero-sequence current has no way back, the zero-sequence and
+        line voltages are NaN; and as for three-phase faults voltages are
+        written only where every transformer has its nominal ratio.
 
     Not modelled in unbalanced faults: what converters feed in (static
     generators that are sources of current are left out, with a warning);

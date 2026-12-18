@@ -79,7 +79,16 @@ def test_a_delta_star_transformer_spreads_the_fault_over_the_lines_before_it():
     # the neutral of the star carries what goes into earth at the fault
     # and what the capacitance of the line takes
     assert trafo.ikss_e_lv_ka == pytest.approx(line.ikss_e_from_ka, rel=1e-12)
-    assert net.res_trafo3w_sc.empty and list(net.res_earthing_sc.columns) == ["ikss_e_ka", "vm_n_kv"]
+    assert net.res_trafo3w_sc.empty
+    assert list(net.res_earthing_sc.columns) == ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"]
+    # the voltages: none in the faulted line at the fault, more towards the source
+    v = net.res_bus_v_sc
+    assert list(v.index) == [0, 1, 2] and v.vm_a_pu[2] == pytest.approx(0.0, abs=1e-12)
+    assert 0 < v.vm_a_pu[1] < v.vm_1_pu[1] < v.vm_1_pu[0] < 1.1
+    assert v.vm_0_pu[2] > v.vm_0_pu[1] > 0 and v.vm_0_pu[0] == 0.0
+    # the current lags the source voltage, and leaves the line at the fault
+    assert -90 < line.ikss_a_from_degree < 0
+    assert abs(abs(line.ikss_a_to_degree - line.ikss_a_from_degree) - 180) < 1.0
 
     perunit.calc_sc(net, 2, fault="2ph", branch_results=True)
     trafo = net.res_trafo_sc.loc[0]
@@ -135,6 +144,15 @@ def test_an_isolated_neutral_leaves_the_capacitive_current():
     perunit.calc_sc(two, fault="2ph")
     assert both.res_bus_sc.ikss_ka[2] == pytest.approx(two.res_bus_sc.ikss_ka[2], rel=1e-3)
     assert 0 < both.res_bus_sc.ikss_e_ka[2] < 0.01
+    # with the neutral displaced by the whole voltage the sound lines carry sqrt(3) of it
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
+    v = net.res_bus_v_sc
+    assert v.vm_0_pu[2] == pytest.approx(1.1, rel=1e-2)
+    assert v.loc[2, ["vm_b_pu", "vm_c_pu"]].to_numpy(dtype=float) == pytest.approx(1.1 * np.sqrt(3.0), rel=1e-2)
+    # no voltages where a transformer is off its nominal ratio, as for three-phase faults
+    net.trafo["vn_hv_kv"] = 115.0
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
+    assert net.res_bus_v_sc.isna().all().all() and net.res_line_sc.ikss_e_to_ka.notna().all()
     assert two.res_bus_sc.ikss_e_ka[2] == 0.0
 
 

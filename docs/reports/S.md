@@ -31,6 +31,7 @@ drawn with the network.
 | Currents of the three lines and `3 I0` in branches; phase shift of vector groups | hand calculation | Dyn: line-to-earth, line-to-line, line-to-line-to-earth; a resistance-earthed and an isolated 35 kV station | equal to 1e-9 |
 | `"2ph-g"`: currents of the three lines, current into earth | the formulas of symmetrical components in the test, fed with the impedances of the `"1ph"` result and the source voltage of the `"2ph"` result; equation for `I"kE2E` with `Z2 = Z1` | 60 random, every bus | equal to 1e-9 |
 | A row of `net.earthing` at a bus (earthing transformer with neutral impedance) | pandapower with a YNd transformer to an empty bus in its place | 40 random, both cases | equal to 1e-8 |
+| Angles of the currents; voltages of the three lines and the three sequences at every bus (`res_bus_v_sc`) | hand calculation: sound-line voltages `a^2 E - I0 (Z0 - Z1)`, `U = R I` across a fault resistance, the neutral of an isolated network at `c`, `3 I0` against `-U0` by the angle of the zero-sequence impedance behind | three built for it | equal to 1e-9, the isolated network within 1 % |
 | Capacitive earth-fault current of an isolated network | `sqrt(3) c Un omega C0` | two built for it | within 1 % (the estimate neglects the series impedances) |
 
 ## What the evidence does not cover
@@ -70,4 +71,5 @@ On the same random networks with the difference switched on
 Three-winding transformers and impedance elements in the zero sequence,
 an earthed zigzag at a low-voltage side (all refused by name); the mutual
 coupling of the zero sequences of parallel lines; what converters feed
-into an unbalanced fault; angles and voltages in the result tables.
+into an unbalanced fault; voltages where a transformer is off its nominal
+ratio, and where the neutral floats without any capacitance.

@@ -620,7 +620,12 @@ fn run_unbalanced_short_circuit<'py>(
                 }
                 _ => SequenceBranchResults::without_fault(&net, &currents),
             };
-            tables.extend([branches.lines, branches.trafos, branches.earthings]);
+            tables.extend([
+                branches.lines,
+                branches.trafos,
+                branches.earthings,
+                branches.voltages,
+            ]);
         }
         Ok((tables, compiled.positive.problem.current_sources.len()))
     });

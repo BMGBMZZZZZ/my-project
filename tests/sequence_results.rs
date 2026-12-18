@@ -323,3 +323,126 @@ fn an_isolated_station_has_the_capacitive_current_and_none_in_the_open_earthing(
     close(value(&branches.lines, "ikss_e_to_ka"), fault);
     close(value(&branches.lines, "ikss_e_from_ka"), 0.0);
 }
+
+fn at(table: &ResultTable, column: &str, row: usize) -> f64 {
+    table.column(column).unwrap()[row]
+}
+
+/// The difference of two angles in degrees, as an angle.
+fn turned(found: f64, expected: f64) -> f64 {
+    let d = (found - expected).to_radians();
+    d.sin().atan2(d.cos()).to_degrees().abs()
+}
+
+#[test]
+fn the_voltages_of_a_line_to_earth_fault_follow_from_the_impedances() {
+    let (bus, branches) = tables(&delta_star(), FaultKind::LineToEarth, 2);
+    let v = &branches.voltages;
+    assert_eq!(v.index, [0, 1, 2]);
+    // at the fault: nothing in the faulted line; in the others
+    // a^2 E - I0 (Z0 - Z1) and a E - I0 (Z0 - Z1), with E = c
+    close(at(v, "vm_a_pu", 2), 0.0);
+    let base_z = 20.0 * 20.0 / 100.0;
+    let z1 = Complex64::new(value(&bus, "rk_ohm"), value(&bus, "xk_ohm")) / base_z;
+    let z0 = Complex64::new(value(&bus, "rk0_ohm"), value(&bus, "xk0_ohm")) / base_z;
+    let i0 = Complex64::new(1.1, 0.0) / (z1 * 2.0 + z0);
+    let a = Complex64::from_polar(1.0, 2.0 * PI / 3.0);
+    for (phase, turn) in [("b", a * a), ("c", a)] {
+        let expected = turn * 1.1 - i0 * (z0 - z1);
+        close(at(v, &format!("vm_{phase}_pu"), 2), expected.norm());
+        assert!(
+            turned(
+                at(v, &format!("va_{phase}_degree"), 2),
+                expected.arg().to_degrees()
+            ) < 1e-9
+        );
+    }
+    close(at(v, "vm_0_pu", 2), (z0 * i0).norm());
+    close(
+        at(v, "vm_1_pu", 2),
+        (Complex64::new(1.1, 0.0) - z1 * i0).norm(),
+    );
+    close(at(v, "vm_2_pu", 2), (z1 * i0).norm());
+    // Before the transformer no zero-sequence voltage comes from this
+    // fault, and the positive sequence leads that behind it by 30 degrees.
+    close(at(v, "vm_0_pu", 0), 0.0);
+    assert!(turned(at(v, "va_1_degree", 0) - at(v, "va_1_degree", 1), 30.0) < 1.0);
+    assert!(at(v, "vm_1_pu", 0) > at(v, "vm_1_pu", 1));
+
+    // The current of the faulted line: out of the line at the fault, into
+    // it at the other end, behind the source voltage by the angle of the
+    // impedances.
+    let line = &branches.lines;
+    let angle = (i0 * 3.0).arg().to_degrees();
+    assert!(turned(value(line, "ikss_a_from_degree"), angle) < 1e-9);
+    assert!(turned(value(line, "ikss_e_from_degree"), angle) < 1e-9);
+    assert!(turned(value(line, "ikss_a_to_degree"), angle + 180.0) < 1e-9);
+    // What a directional earth-fault relay at the head of the line sees:
+    // 3 I0 into the line against -U0 at its bus by the angle of the
+    // zero-sequence impedance behind the relay, the transformer's.
+    let behind = value(line, "ikss_e_from_degree") - (at(v, "va_0_degree", 1) + 180.0);
+    let x_t = (0.12_f64 * 0.12 - 0.004 * 0.004).sqrt();
+    assert!(turned(behind, -(x_t / 0.004).atan().to_degrees()) < 1e-6);
+}
+
+#[test]
+fn an_isolated_neutral_takes_the_voltage_of_the_faulted_line() {
+    let (_, branches) = tables(&station(false), FaultKind::LineToEarth, 2);
+    let v = &branches.voltages;
+    // the neutral is displaced by the whole voltage, the sound lines rise
+    // to the voltage between lines: sqrt(3) c
+    close(at(v, "vm_a_pu", 2), 0.0);
+    for bus in [1, 2] {
+        assert!((at(v, "vm_0_pu", bus) / 1.1 - 1.0).abs() < 1e-2);
+        for phase in ["b", "c"] {
+            let found = at(v, &format!("vm_{phase}_pu"), bus);
+            assert!((found / (3.0_f64.sqrt() * 1.1) - 1.0).abs() < 1e-2);
+        }
+    }
+    // the current into the capacitance of the cable leads U0 by 90 degrees
+    let lead = value(&branches.lines, "ikss_e_to_degree") - at(v, "va_0_degree", 2);
+    assert!(turned(lead, 90.0) < 0.1, "{lead}");
+    // at 110 kV zero-sequence current has no way back: the neutral floats
+    assert!(at(v, "vm_0_pu", 0).is_nan() && at(v, "vm_a_pu", 0).is_nan());
+    assert!(at(v, "vm_1_pu", 0) > 1.0);
+}
+
+#[test]
+fn a_fault_impedance_carries_the_voltage_of_the_faulted_line() {
+    let net = delta_star();
+    let options = ShortCircuitOptions {
+        r_fault_ohm: 3.0,
+        ..ShortCircuitOptions::default()
+    };
+    let seq = compile_sequence(&net, &options).unwrap();
+    let rows = seq.rows_of(&[2]);
+    let fault = &solve_unbalanced::<DefaultLu>(&seq.problem(), FaultKind::LineToEarth, &rows, true)
+        .unwrap()[0];
+    let values = SequenceFaultValues {
+        kind: FaultKind::LineToEarth,
+        z: fault.z,
+        z0: fault.z0,
+        i: fault.i,
+        r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
+    };
+    let [zero, positive, negative] = fault.transfer.as_ref().unwrap();
+    let branches = seq.branch_results(
+        &net,
+        &SequenceBranchFault {
+            row: fault.row,
+            values,
+            transfer: [zero, positive, negative],
+        },
+        &CURRENTS,
+    );
+    let bus = seq.bus_results(
+        &net,
+        &[2],
+        FaultKind::LineToEarth,
+        &|_| Some(values),
+        &CURRENTS,
+    );
+    // U = R I, in kV to earth
+    let volts = at(&branches.voltages, "vm_a_pu", 2) * 20.0 / 3.0_f64.sqrt();
+    close(volts, 3.0 * value(&bus, "ikss_ka"));
+}
