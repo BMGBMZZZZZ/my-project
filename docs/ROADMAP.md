@@ -16,6 +16,26 @@ doubtful; the two prototypes in `experiments/` and
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
 
+## Kernel line: sequence networks and unbalanced faults
+
+Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
+`claude/nifty-keller-y1e5db`. Scope: steady-state phasors only.
+
+| # | Package | State |
+|---|---|---|
+| S0 | ADRs: tables of perunit's own ([ADR-0010](adr/0010-extension-tables.md)); the contract for three sequence networks ([ADR-0005, amendment 4](adr/0005-numeric-contract-v1.md)) | written, **proposed**: for the project lead to accept |
+| S1 | Model and reader: zero-sequence columns of lines, transformers and feeders, with pandapower's names; the table `earthing`; which of its rows are in effect (`perunit_compile::earthing::earth_paths`) | **done**; a power flow and a three-phase fault are unchanged by them (test) |
+| S2 | Zero-sequence topology; `compile_sequence`: three admittance matrices | |
+| S3 | `SequenceFaultProblem`, `solve_unbalanced` | |
+| S4 | Result tables in phase quantities, `res_earthing_sc` | |
+| S5 | Against pandapower (`"1ph"`, `"2ph"`); by hand and against PowerFactory where pandapower has nothing: line-to-line-to-earth, everything that depends on `earthing` | |
+| S6 | Capacitive earth-fault current of parts without a path to earth | |
+| S7 | Report | |
+
+Not in this line: three-winding transformers in the zero sequence, the
+mutual coupling of parallel lines, what converters feed into an unbalanced
+fault (stage K4).
+
 ## Main line
 
 | | Milestone | Acceptance | Status |

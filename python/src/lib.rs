@@ -14,9 +14,9 @@ use perunit::compile::{
 };
 use perunit::control::{CountedDemand, solve_with_reactive_limits};
 use perunit::model::{
-    Bus, Column, ColumnKind, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor, Network,
-    Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w, TrafoCharacteristic,
-    Ward, Xward,
+    Bus, Column, ColumnKind, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
+    Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
+    TrafoCharacteristic, Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, PfProblem};
 use perunit::solve::continuation::solve_by_continuation;
@@ -263,6 +263,7 @@ fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
     schema.set_item(Storage::NAME, columns_of::<Storage>(py)?)?;
     schema.set_item(Motor::NAME, columns_of::<Motor>(py)?)?;
     schema.set_item(Dcline::NAME, columns_of::<Dcline>(py)?)?;
+    schema.set_item(Earthing::NAME, columns_of::<Earthing>(py)?)?;
     schema.set_item(
         TrafoCharacteristic::NAME,
         columns_of::<TrafoCharacteristic>(py)?,
@@ -334,6 +335,7 @@ fn network_from(tables: &Bound<'_, PyDict>, f_hz: f64, sn_mva: f64) -> PyResult<
         storages: table_from(tables)?,
         motors: table_from(tables)?,
         dclines: table_from(tables)?,
+        earthings: table_from(tables)?,
         trafo_characteristics: table_from(tables)?,
         shunt_characteristics: table_from(tables)?,
     })

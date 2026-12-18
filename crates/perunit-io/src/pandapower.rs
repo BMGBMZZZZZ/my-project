@@ -16,9 +16,9 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use perunit_model::{
-    Bus, Column, ColumnKind, ColumnSpec, Dcline, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
-    Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, TableError, Trafo, Trafo3w,
-    TrafoCharacteristic, Ward, Xward,
+    Bus, Column, ColumnKind, ColumnSpec, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line,
+    Load, Motor, Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, TableError,
+    Trafo, Trafo3w, TrafoCharacteristic, Ward, Xward,
 };
 use serde_json::{Map, Value};
 
@@ -324,6 +324,7 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         storages: table::<Storage>(tables, &mut report)?,
         motors: table::<Motor>(tables, &mut report)?,
         dclines: table::<Dcline>(tables, &mut report)?,
+        earthings: table::<Earthing>(tables, &mut report)?,
         trafo_characteristics: table::<TrafoCharacteristic>(tables, &mut report)?,
         shunt_characteristics: table::<ShuntCharacteristic>(tables, &mut report)?,
     };
@@ -345,6 +346,7 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         Storage::NAME,
         Motor::NAME,
         Dcline::NAME,
+        Earthing::NAME,
         TrafoCharacteristic::NAME,
         ShuntCharacteristic::NAME,
     ];
@@ -696,6 +698,72 @@ mod tests {
         assert_eq!(report.format_version, "3.3.0");
         assert_eq!(report.pandapower_version.as_deref(), Some("3.5.6"));
         assert_eq!(report.ignored_columns, [("bus", vec!["type".to_owned()])]);
+    }
+
+    #[test]
+    fn the_earthing_table_and_zero_sequence_columns_are_read() {
+        let earthing = frame_of(
+            &[
+                "name",
+                "element_type",
+                "element",
+                "x0_ohm",
+                "rn_ohm",
+                "closed",
+            ],
+            json!([0, 1]),
+            json!([
+                ["ZIG_I", "bus", 0, 6.0, 50.5, false],
+                ["G", "gen", 3, 0.8, null, true]
+            ]),
+        );
+        let lines = frame_of(
+            &[
+                "from_bus",
+                "to_bus",
+                "length_km",
+                "r_ohm_per_km",
+                "x_ohm_per_km",
+                "c_nf_per_km",
+                "r0_ohm_per_km",
+                "x0_ohm_per_km",
+                "c0_nf_per_km",
+            ],
+            json!([3]),
+            json!([[0, 5, 2.5, 0.1, 0.4, 10.0, 0.4, 1.6, 5.0]]),
+        );
+        let (net, report) = read_str(&file(
+            json!({"bus": two_buses(), "line": lines, "earthing": earthing}),
+        ))
+        .unwrap();
+        // a table of perunit's own is neither unknown nor unsupported
+        assert!(report.unknown.is_empty() && report.check_supported().is_ok());
+        let t = &net.earthings;
+        assert_eq!(t.index, [0, 1]);
+        assert_eq!(
+            t.element_type,
+            [Some("bus".to_owned()), Some("gen".to_owned())]
+        );
+        assert_eq!((t.element[1], t.x0_ohm[0], t.rn_ohm[0]), (3, 6.0, 50.5));
+        assert_eq!(
+            (&t.closed[..], &t.in_service[..]),
+            (&[false, true][..], &[true, true][..])
+        );
+        assert_eq!(t.r0_ohm, [0.0, 0.0]);
+        assert!(t.rn_ohm[1].is_nan()); // given and empty: for the compile layer to name
+        assert_eq!(
+            (
+                net.lines.r0_ohm_per_km[0],
+                net.lines.x0_ohm_per_km[0],
+                net.lines.c0_nf_per_km[0],
+                net.lines.g0_us_per_km[0]
+            ),
+            (0.4, 1.6, 5.0, 0.0)
+        );
+
+        // without them: no earthing, no zero-sequence data
+        let (net, _) = read_str(&file(json!({"bus": two_buses()}))).unwrap();
+        assert!(net.earthings.is_empty());
     }
 
     #[test]

@@ -72,11 +72,16 @@ pub enum Kind {
     Motor,
     /// A DC line (`net.dcline`).
     Dcline,
+    /// An earthing transformer at a bus or the neutral earthing of a
+    /// generator (`net.earthing`): a table of perunit's own, not one of
+    /// pandapower's (ADR-0010).
+    Earthing,
 }
 
 impl Kind {
-    /// Every kind, in the order pandapower lists its tables.
-    pub const ALL: [Kind; 16] = [
+    /// Every kind, in the order pandapower lists its tables; perunit's own
+    /// tables come last.
+    pub const ALL: [Kind; 17] = [
         Kind::Bus,
         Kind::Load,
         Kind::Sgen,
@@ -93,6 +98,7 @@ impl Kind {
         Kind::Storage,
         Kind::Motor,
         Kind::Dcline,
+        Kind::Earthing,
     ];
 
     /// The name of the pandapower table.
@@ -114,6 +120,7 @@ impl Kind {
             Kind::Storage => "storage",
             Kind::Motor => "motor",
             Kind::Dcline => "dcline",
+            Kind::Earthing => "earthing",
         }
     }
 }
@@ -189,6 +196,14 @@ table! {
         /// Short circuit: conductor temperature at the end of the fault in
         /// degrees Celsius, for the lowest currents.
         endtemp_degree: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: series resistance in ohm per km; NaN if not given.
+        r0_ohm_per_km: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: series reactance in ohm per km; NaN if not given.
+        x0_ohm_per_km: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: capacitance to earth in nF per km; NaN if not given.
+        c0_nf_per_km: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: dielectric conductance in microsiemens per km.
+        g0_us_per_km: Float = Fill::Float(0.0),
         /// Whether the line is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -265,6 +280,29 @@ table! {
         /// Short circuit: whether the transformer forms a power station
         /// unit with a generator.
         power_station_unit: Bool = Fill::Bool(false),
+        /// Zero sequence: the vector group without its clock number
+        /// (`"Dyn"`, `"YNd"`, `"YNyn"`, ...); a neutral named `N` or `n` is
+        /// earthed. None if not given.
+        vector_group: Text = Fill::NoText,
+        /// Zero sequence: short-circuit voltage in percent; NaN if not given.
+        vk0_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of the short-circuit voltage in
+        /// percent; NaN if not given.
+        vkr0_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: magnetising impedance in percent of the
+        /// short-circuit impedance; NaN if not given.
+        mag0_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: R/X of the magnetising impedance; NaN if not given.
+        mag0_rx: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: share of the short-circuit impedance on the
+        /// high-voltage side of the magnetising branch; NaN if not given.
+        si0_hv_partial: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: reactance between an earthed neutral and earth in
+        /// ohm; NaN for a neutral earthed directly.
+        xn_ohm: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistance between an earthed neutral and earth
+        /// in ohm; NaN for a neutral earthed directly.
+        rn_ohm: Float = Fill::Float(f64::NAN),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -405,6 +443,18 @@ table! {
         rx_max: Float = Fill::Float(f64::NAN),
         /// Short circuit: R/X of the feeder for the lowest currents.
         rx_min: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: X0/X1 of the feeder for the highest currents; NaN
+        /// if not given.
+        x0x_max: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: R0/X0 of the feeder for the highest currents; NaN
+        /// if not given.
+        r0x0_max: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: X0/X1 of the feeder for the lowest currents; NaN
+        /// if not given.
+        x0x_min: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: R0/X0 of the feeder for the lowest currents; NaN
+        /// if not given.
+        r0x0_min: Float = Fill::Float(f64::NAN),
         /// Weight with which the external grid shares the slack power of its bus.
         slack_weight: Float = Fill::Float(1.0),
         /// Whether the external grid is in service.
@@ -743,6 +793,42 @@ table! {
     }
 }
 
+table! {
+    /// Connections to earth that pandapower has no table for
+    /// (`net.earthing`, ADR-0010): an earthing transformer at a bus, or the
+    /// earthing of a generator's neutral. A row is a path for
+    /// zero-sequence current, `Z0 + 3 ZN` per phase, and nothing else: it
+    /// takes no part in a power flow or in a three-phase fault.
+    ///
+    /// The neutral of a transformer is not earthed here but by its
+    /// `vector_group`, `xn_ohm` and `rn_ohm`, as in pandapower. A generator
+    /// without a row has an isolated neutral.
+    Earthing, "earthing", {
+        /// Name, if it has one.
+        name: Text = Fill::NoText,
+        /// What `element` refers to: `"bus"` for an earthing transformer
+        /// connected to that bus, `"gen"` for the neutral of that generator.
+        element_type: Text = Fill::NoText,
+        /// Row label of the bus or the generator.
+        element: Int = Fill::Required,
+        /// Zero-sequence resistance per phase in ohm, of the earthing
+        /// transformer or of the generator itself.
+        r0_ohm: Float = Fill::Float(0.0),
+        /// Zero-sequence reactance per phase in ohm, of the earthing
+        /// transformer or of the generator itself.
+        x0_ohm: Float = Fill::Float(0.0),
+        /// Resistance between the neutral and earth in ohm.
+        rn_ohm: Float = Fill::Float(0.0),
+        /// Reactance between the neutral and earth in ohm.
+        xn_ohm: Float = Fill::Float(0.0),
+        /// Whether its disconnector is closed: the switching state, which
+        /// an interlock may change with the mode of operation.
+        closed: Bool = Fill::Bool(true),
+        /// Whether it is in service.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
 /// A network: its component tables and the two numbers that belong to it as
 /// a whole.
 #[derive(Debug, Clone, PartialEq)]
@@ -785,6 +871,8 @@ pub struct Network {
     pub motors: Motor,
     /// DC lines.
     pub dclines: Dcline,
+    /// Earthing transformers and earthed neutrals of generators.
+    pub earthings: Earthing,
     /// Characteristics of transformers by tap position.
     pub trafo_characteristics: TrafoCharacteristic,
     /// Characteristics of shunts by step.
@@ -814,6 +902,7 @@ impl Default for Network {
             storages: Storage::default(),
             motors: Motor::default(),
             dclines: Dcline::default(),
+            earthings: Earthing::default(),
             trafo_characteristics: TrafoCharacteristic::default(),
             shunt_characteristics: ShuntCharacteristic::default(),
         }
@@ -840,7 +929,8 @@ impl Network {
         self.xwards.validate()?;
         self.storages.validate()?;
         self.motors.validate()?;
-        self.dclines.validate()
+        self.dclines.validate()?;
+        self.earthings.validate()
     }
 
     /// Number of rows of the table of `kind`.
@@ -862,6 +952,7 @@ impl Network {
             Kind::Storage => self.storages.len(),
             Kind::Motor => self.motors.len(),
             Kind::Dcline => self.dclines.len(),
+            Kind::Earthing => self.earthings.len(),
         }
     }
 
@@ -920,6 +1011,7 @@ mod tests {
             Storage::NAME,
             Motor::NAME,
             Dcline::NAME,
+            Earthing::NAME,
         ];
         let kinds: Vec<_> = Kind::ALL.iter().map(|k| k.table_name()).collect();
         assert_eq!(kinds, names);

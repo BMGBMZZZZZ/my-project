@@ -27,6 +27,7 @@
 //! compute the start pandapower calls `init="dc"`.
 
 mod dc_results;
+pub mod earthing;
 mod elements;
 mod error;
 pub mod models;
@@ -700,6 +701,44 @@ mod tests {
 
     fn close(a: Complex64, b: Complex64) -> bool {
         (a - b).norm() <= 1e-12 * a.norm().max(b.norm()).max(1.0)
+    }
+
+    #[test]
+    fn earthing_and_zero_sequence_data_change_neither_power_flow_nor_three_phase_fault() {
+        use crate::short_circuit::{ShortCircuitOptions, compile_short_circuit};
+        use perunit_model::Earthing;
+
+        let mut plain = feeder();
+        plain.ext_grids.s_sc_max_mva = vec![5000.0];
+        plain.ext_grids.rx_max = vec![0.1];
+        let mut earthed = plain.clone();
+        earthed.earthings = filled(Earthing {
+            index: vec![0],
+            element_type: vec![Some("bus".into())],
+            element: vec![1],
+            x0_ohm: vec![6.0],
+            rn_ohm: vec![50.5],
+            ..Earthing::default()
+        });
+        earthed.lines.r0_ohm_per_km = vec![0.4];
+        earthed.lines.x0_ohm_per_km = vec![1.6];
+        earthed.lines.c0_nf_per_km = vec![150.0];
+        earthed.trafos.vector_group = vec![Some("YNd".into())];
+        earthed.trafos.vk0_percent = vec![12.0];
+        earthed.trafos.vkr0_percent = vec![0.0];
+        earthed.trafos.rn_ohm = vec![5.0];
+        earthed.ext_grids.x0x_max = vec![1.0];
+        earthed.ext_grids.r0x0_max = vec![0.1];
+        assert_eq!(earthing::earth_paths(&earthed).unwrap().len(), 1);
+
+        let (a, b) = (compile(&plain).unwrap(), compile(&earthed).unwrap());
+        assert_eq!(a.problem, b.problem);
+        assert_eq!(a.provenance, b.provenance);
+        let options = ShortCircuitOptions::default();
+        let a = compile_short_circuit(&plain, &options).unwrap();
+        let b = compile_short_circuit(&earthed, &options).unwrap();
+        assert_eq!(a.problem, b.problem);
+        assert_eq!(a.provenance, b.provenance);
     }
 
     #[test]
