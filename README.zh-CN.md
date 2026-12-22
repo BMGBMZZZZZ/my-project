@@ -94,8 +94,9 @@ LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告]
 | | |
 |---|---|
 | 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取 |
-| 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
-| 没有做 | 不对称短路（缺零序数据）；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
+| 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)、[S](docs/reports/S.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
+| 可用，与 pandapower 及手算对拍过，未与第三方程序对拍（[报告](docs/reports/S.md)） | 基于序网的不对称短路（单相接地、两相、两相接地），含双绕组与三绕组变压器、接地变压器与中性点阻抗、中性点不接地系统的电容性接地电流，以及每条支路的三相电流（[路线图](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)） |
+| 没有做 | 不对称短路中的：换流器、平行线路的零序互感、三绕组变压器的零序励磁阻抗；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
 | 有计划但未开始 | 批量引擎（M3）；可解释诊断与灵敏度（M4，[ADR-0007](docs/adr/0007-signature-features.md)，原型在 `experiments/`）；发布（M5） |
 | 遗留问题 | 短路计算中有七处与 pandapower 做法一致、但是否符合标准存疑（[M2S 报告](docs/reports/M2S.md#open-against-the-standard)） |
 

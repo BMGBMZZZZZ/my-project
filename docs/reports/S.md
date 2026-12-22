@@ -106,6 +106,8 @@ pandapower.
 - **Three-winding transformers and impedance elements**: refused by name
   as soon as the fault is unbalanced, also for a line-to-line fault,
   which reads no other zero-sequence data and would not need theirs.
+  *No longer so since 2026-12-22: see the
+  [addendum](#addendum-three-winding-transformers-and-impedance-elements-in-the-zero-sequence).*
 - **Autotransformers** (`YNa0`): not a vector group here.
 - **An impedance between the joint of a line-to-line-to-earth fault and
   earth.** The fault impedance is in each faulted line; for a
@@ -312,3 +314,359 @@ Found, and left:
   transformers in the zero sequence (they also stand between perunit and
   the network of IEC TR 60909-4); the coupling of parallel lines; what
   converters feed into the negative sequence (stage K4).
+
+## Addendum: three-winding transformers and impedance elements in the zero sequence
+
+- Date: 2026-12-22
+- Branch: `claude/optimistic-brown-b78vx9`
+- Decision behind it: [ADR-0010, amendment 1](../adr/0010-extension-tables.md#amendment-1-proposed-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer),
+  which is **proposed and not accepted**: the neutral of a winding of a
+  three-winding transformer in the table `earthing`
+- Compared against: `pandapower.shortcircuit.calc_sc`, pandapower 3.5.6,
+  hand calculation, and pandapower's two-winding transformer as an
+  equivalent
+- Reviewed independently by two reviewers on 2026-12-22; what they found
+  and what was done about it is under
+  [Review of the addendum](#review-of-the-addendum)
+
+What is above is the report as it was written on 2026-12-18 and is left
+as it was. This section is what came after.
+
+### What was built
+
+`perunit.calc_sc(net, fault="1ph" | "2ph" | "2ph-g")` no longer refuses a
+network with three-winding transformers or impedance elements.
+
+| Layer | What |
+|---|---|
+| Model, reader | pandapower's columns: `trafo3w.vector_group`, `vk0_hv_percent`, `vkr0_hv_percent` and the same for `mv` and `lv`; `impedance.rft0_pu`, `xft0_pu`, `rtf0_pu`, `xtf0_pu`, `gf0_pu`, `bf0_pu`, `gt0_pu`, `bt0_pu`. Of perunit's own: the column `side` of `earthing` (amendment 1) |
+| Compile | `models::zero_trafo3w`: the star of the three zero-sequence impedances, one two-port per winding. `sequence::compile_sequence`: its branches and what it joins to earth, the phase shifts of its windings, the impedance element. `earthing::winding_neutrals`: the rows of `earthing` for neutrals of windings. `sequence_results`: `res_trafo3w_sc` for unbalanced faults; the neutrals in `res_earthing_sc` |
+| Contract, solve | nothing: the three matrices and the map of rows are what they were |
+| Python | the tables of `calc_sc`; no new argument |
+
+**The three-winding transformer.** The zero-sequence short-circuit
+voltages of the three pairs of windings become the impedances of a star
+exactly as the positive-sequence ones do: each pair on the smaller rating
+of its two windings, brought to the rating of the high-voltage winding,
+split into three, at the star point that the positive sequence has too.
+`K_T` of each pair multiplies them, computed from the positive-sequence
+values of the pair, for the highest currents only unless `kt_at_min` is
+set. Then one rule per winding:
+
+| Winding | What its impedance `Z` does |
+|---|---|
+| earthed star (`YN`) | `Z + 3 ZN` between the star point and its bus, behind the ratio of its rated voltage |
+| delta (`D`) | `Z` between the star point and earth; nothing at its bus |
+| star with an isolated neutral (`Y`) | nothing |
+
+All 27 combinations of the three follow from it; there is no table of
+vector groups. `ZN` is what a row of `earthing` puts between the neutral
+and earth, in ohm at that winding, without `K_T`; with the disconnector of
+the row open the winding is an isolated star. Without a row the neutral
+is earthed solidly, as in pandapower.
+
+Zero-sequence current flows only from an earthed star to another one or
+to a delta. A transformer without that is open, none of its zero-sequence
+data are asked for, and its star point has no row in the matrix, like
+every part of the network that nothing joins to earth.
+
+A vector group may carry the clock numbers of the second and the third
+winding (`"YNyn0d5"`; a `0` after the first is read over). They are
+checked against `shift_mv_degree` and `shift_lv_degree`, which are checked
+in any case as `shift_degree` of a two-winding transformer is: odd or even
+multiples of 30 degrees by the connections, 0 or 180 degrees between two
+earthed stars, also between the second and the third winding. The
+positive sequence behind a winding is turned by its angle and the
+negative sequence the other way, as for two windings.
+
+**The impedance element** is its positive-sequence model with the
+zero-sequence columns in place of the others: a series impedance that may
+differ by direction and an admittance to earth at either end. All eight
+columns have to be there. pandapower needs the same eight for a
+line-to-earth fault and stops with a `KeyError` without them; perunit
+names the element and the column, and takes nothing from the positive
+sequence in its place.
+
+Its admittances to earth are a way back for zero-sequence current, as the
+capacitances of lines are. `zero_path` = 1 in `res_bus_sc` therefore says
+that no neutral is earthed in that part of the network and that the
+current returns through the admittances to earth of lines and impedance
+elements only. In a network of lines that is the capacitive earth-fault
+current of the report above; an impedance element may have a conductance
+or an inductive susceptance to earth (`gf0_pu`, a negative `bf0_pu`), and
+the mark is the same.
+
+**The tables.** `res_trafo3w_sc` has for each of the three sides what
+`res_trafo_sc` has for two: the currents of the three lines, `3 I0`,
+`I1`, `I2`, each with its angle, and `ikss_ka`, the largest current of a
+line at any side. `res_earthing_sc` has, for a row that earths the
+neutral of a winding, the current through the neutral (three times the
+zero-sequence current of the winding) and the voltage across the
+impedance. There is no table for impedance elements, as there is none
+for three-phase faults.
+
+### Evidence, case by case
+
+The networks are of our own design: 110, 20 and 10 kV, each with a feeder
+with zero-sequence data at the end of a line with zero-sequence data, and
+between them a transformer of 63/40/25 MVA rated 115/21/10.5 kV
+(`station`); the same transformer alone with feeders at its terminals
+(`terminals`); and the random networks of the report above with one or
+two three-winding transformers and one to three impedance elements added
+(`random_net(seed, ("three windings", "impedances"))`).
+
+| Case | Evidence | Result |
+|---|---|---|
+| The nine vector groups pandapower models (`ynyd`, `yndy`, `yynd`, `ydyn`, `ynynd`, `yndyn`, `yndd`, `ynyy`, `dynyn`) and one it leaves open (`dyd`) | pandapower: every column of `res_bus_sc` at every bus of `station`, `"1ph"` and `"2ph"`, both cases; for a fault at each bus the positive-sequence current at both ends of every line and at the three sides of the transformer against pandapower's branch currents | equal; largest relative difference 4.9e-15 at the buses |
+| The same in larger networks | pandapower: 80 random networks with 118 three-winding transformers in 14 vector groups and 161 impedance elements, every bus (400 networks with 590 and 793 in a run for this report); the branch currents on 40 of them, of which pandapower fails on 6 | equal; largest relative difference 8.5e-11, on the 400 as well |
+| All 27 combinations of `YN`, `Y`, `D` | a nodal calculation in ohm with four nodes, written out in the test (`by_hand`), with feeders at all three terminals, at the first only, and at the second and third only; both cases; the three kinds of fault. Where pandapower has the combination (17 of 27) that calculation is first shown to give pandapower's impedances | equal to 1e-9 |
+| `Dyny`, `Dyyn` (not in pandapower) | pandapower's two-winding transformer in `Dyn` between the two windings, with the third at a bus with nothing else; and the nodal calculation | equal to 1e-9 (measured 3e-15) |
+| `YNyny`, `YNyyn`, `Yynyn` (not in pandapower) | pandapower's two-winding transformer in `YNyn` with a magnetising impedance of 1e12 times the short-circuit impedance; and the nodal calculation | equal to 1e-9 |
+| `Yyny`, `Yyyn` (not in pandapower): one earthed star that no winding answers | the nodal calculation: open | equal |
+| `Dynd`, `Ddyn`, `YNynyn` (not in pandapower) | the nodal calculation alone | equal to 1e-9 |
+| An impedance at a neutral | by hand from the network to the tables (`tests/sequence_trafo3w.rs`: `YNyn0d5` with `8 + 2j` ohm at 20 kV, seen from both sides; a 100 ohm reactor as the only way back, `sqrt(3) c Un / 300 ohm` less what the transformer adds); the nodal calculation for eight vector groups with a different impedance at every earthed winding; pandapower's two-winding transformer with `rn_ohm`, `xn_ohm` where the third winding carries nothing (`Dyny`, `Dyyn`, `YNdy`, `YNyd`, `Ydyn`) | equal to 1e-9 |
+| An open neutral | pandapower with a star in place of the earthed star (`YNynd` with the second neutral open is `YNyd`, and four more); the nodal calculation | equal to 1e-9 |
+| `res_earthing_sc` for a neutral | by hand (`tests/sequence_trafo3w.rs`); the nodal calculation, which gives the current in every neutral for a fault at every terminal | equal to 1e-9 |
+| The currents of the three lines at the three sides, with their angles; `res_bus_v_sc` | the tables of the two-winding transformer that is the same circuit (seven pairs of windings, among them `Ydyn` between the second and the third, the three kinds of fault at both buses), which the report above checks by hand and by ampere-turns; Kirchhoff's law per line at the three terminals from the tables alone, six vector groups; by hand: how `3 I0` divides between a delta and the windings, the voltages behind a delta turned by 150 degrees (`tests/sequence_trafo3w.rs`) | equal to 1e-9, angles to 1e-6 degrees |
+| `"2ph-g"` | by hand at a three-winding transformer (`tests/sequence_trafo3w.rs`); the formulas of symmetrical components with the impedances of the nodal calculation, all 27 combinations; the same formulas fed with the impedances of the `"1ph"` result on 30 random networks | equal to 1e-9 |
+| A star point that nothing reaches | unit tests of the matrix: no row; `tests/sequence_trafo3w.rs`: the currents are those without the transformer | exact |
+| A delta at the high-voltage side rated 115 kV at a bus of 110 kV | by hand (unit test and `tests/sequence_trafo3w.rs`); pandapower (`dynyn`) | equal |
+| A winding at a bus out of service | pandapower, the ten vector groups, each side; by hand (`tests/sequence_trafo3w.rs`): the current of the fault and what the remaining windings carry; the twelve columns of that side in `res_trafo3w_sc` are NaN and the row of its neutral in `res_earthing_sc` is not in effect (also `python/tests/test_calc_sc_trafo3w.py`, the three kinds of fault) | equal; to 1e-9 |
+| Two three-winding transformers, each with an impedance at a neutral, whose labels are not their positions | by hand: the entries of the zero-sequence matrix (unit test of `sequence`), and from the network to the tables with the current of the fault dividing between the two neutrals by their admittances (`tests/sequence_trafo3w.rs`, `python/tests/test_calc_sc_trafo3w.py`, both cases) | equal to 1e-9 |
+| The angles of `3 I0` at the sides of the transformer | by hand (`tests/sequence_trafo3w.rs`): what the transformer brings to a fault enters at one side and leaves at the other, where it is counted against its sense | equal to 2e-7 degrees |
+| Voltages, and for a three-phase fault the voltages and powers of branches, where a transformer is rated at the nominal voltages of its buses and the ratio is 1 to rounding only (110/30, 110/6, 110/6.3, 20/0.69, 220/30 kV; three windings at 110/20/6, 110/30/10, 220/110/30 kV, and at 110/30/6.3 kV for unbalanced faults) | three-phase: pandapower, every column of `res_line_sc` and `res_trafo_sc` (`python/tests/test_calc_sc.py`; two windings in both cases). Unbalanced: by hand, with the low-voltage side at 10 and at 6 kV (`tests/sequence_trafo3w.rs`), and at five sets of levels, of which 110/20/10 kV is the one whose ratios are 1 (`python/tests/test_calc_sc_trafo3w.py`) | equal to 1e-8 against pandapower, to 1e-9 by hand |
+| `zero_path` = 1 through the admittance to earth of an impedance element: a conductance, an inductive and a capacitive susceptance | by hand in ohm (`python/tests/test_calc_sc_trafo3w.py`); unit test of `sequence` | equal to 1e-9 |
+| `K_T` of the zero sequence with a characteristic for the short-circuit voltages | pandapower | equal: both take it from the rated values |
+| The impedance element, with zero-sequence values that differ by direction and admittances to earth | pandapower on a network built for it, every bus, both cases, with the branch currents; the 161 of the random networks; by hand (`tests/sequence_trafo3w.rs`) | equal; 2.3e-15 on the network built for it |
+| A power flow and a three-phase fault with and without all the new data and rows | each other, Rust and Python | identical |
+| What is refused | a test for each: unit tests of `sequence` and `earthing`, `python/tests/test_calc_sc_trafo3w.py` | — |
+
+The hand calculations were made by the author of the code, as before.
+The nodal calculation is in ohm and knows nothing of per-unit bases or of
+the code's two-ports; it shares with the code the reading of the data
+(how a pair of windings becomes a star, `K_T`), and that reading is
+pandapower's wherever pandapower has the vector group.
+
+### Where it differs from pandapower
+
+| Difference | Why | Size |
+|---|---|---|
+| The ten combinations pandapower does not have are calculated. pandapower stops ("not supported yet for trafo3w") | they follow from the rule | — |
+| An impedance or an open disconnector at the neutral of a winding, through `earthing` | pandapower has no place for it and earths every such neutral solidly | as the data say; in the test with a 100 ohm reactor at a 10 kV neutral 0.063 kA where more than a hundred times that flow into a solid earth |
+| A star point that nothing joins to earth has no row. pandapower keeps the leg of an earthed star and joins what floats to the rest through impedances of 1e20 | its matrix is then badly conditioned. Found with `YNyy`, feeders at 20 and 10 kV, nothing else at 110 kV: no zero-sequence current can pass the transformer, and each bus has its own feeder | pandapower 16.62 kA where 13.90 kA flow at 20 kV (+20 %), and 25.25 kA where 15.80 kA flow at 10 kV (+60 %), for the highest currents; for the lowest currents its values are right. That is rounding, measured on one machine. With `Yyy`, where pandapower keeps no leg, it gives 13.90 and 15.80 kA |
+| Clock numbers in `vector_group` are read | pandapower compares the string with its list and stops at `"YNyn0d5"` | — |
+| `shift_mv_degree`, `shift_lv_degree` that contradict the vector group are refused for an unbalanced fault | as for two windings: the currents of the lines behind the transformer follow them | — |
+| Missing zero-sequence data are named by element and column. pandapower stops too, with an error that names neither: an `AttributeError` or a `KeyError` for a column that is not there, a `FloatingPointError` for a value that is not | — | — |
+| `res_trafo3w_sc` of an unbalanced fault holds the currents of the three lines per side. pandapower writes one current per side, the positive-sequence current times 3 or sqrt(3) | as for the other branch tables | all |
+| Whether a transformer has its nominal ratio, which decides whether voltages are written, is decided to 1e-12. pandapower tests its ratio for equality with 1 (three-phase faults; it has no voltages for unbalanced ones) | where both windings are rated off the voltages of their buses by the same factor it is rounding whether pandapower finds 1 (found after the review, see [M2S, difference 13](M2S.md#where-perunit-differs-from-pandapower-on-purpose)) | of 133 such transformers pandapower leaves the voltages out for 14; where the rated voltages are the nominal ones the two agree |
+
+Looked for and not found: pandapower divides the admittance of a delta
+at the high-voltage side (`dynyn`) by the square of the ratio of the
+high-voltage branch, whose impedance is already at the star point. That
+ratio is 1 by construction (the branch is rated at the high-voltage
+winding on both sides, and the star point has the nominal voltage of the
+high-voltage bus), so nothing follows from it: with 115 kV rated at a bus
+of 110 kV perunit's value, calculated by hand, and pandapower's agree to
+3e-15.
+
+Not a difference, but a choice made as pandapower makes it: with a
+`trafo_characteristic_table` the positive sequence takes the
+short-circuit voltages of the tap position and `K_T` from them, and the
+zero sequence takes `K_T` from the rated values.
+
+### Limits
+
+- **No zero-sequence magnetising impedance of a three-winding
+  transformer.** pandapower has none, and perunit conforms. A transformer
+  without a delta winding on a three-limb core has a finite one: its
+  zero-sequence flux closes through the tank. Here `YNyy` is open, where
+  such a transformer lets a part of the current of a line-to-earth fault
+  through, and `YNyny` passes zero-sequence current from one side to the
+  other without anything to earth between. A line-to-earth current at such
+  a transformer is too low by what the core would carry. With a delta
+  winding the error is small, since the delta is the far lower impedance.
+- **A zigzag winding and an auto-connected winding** (`a`) of a
+  three-winding transformer are refused by name. An autotransformer with
+  a delta tertiary can be given as `YNynd` with the short-circuit
+  voltages of its pairs while its neutral is earthed solidly. Its two
+  star windings share that neutral, so an impedance there is not `3 ZN`
+  in the branch of one winding, and cannot be said.
+- **`res_bus_v_sc` is NaN** as soon as the rated voltages of one
+  transformer are not to each other as the nominal voltages of its buses,
+  as it was for two windings and for three-phase faults. A transformer
+  rated at the nominal voltages of its buses has the nominal ratio at
+  every voltage level; see the review below for where it had not.
+- **A loop around which the phase shifts of the transformers do not add
+  up to zero is refused** for an unbalanced fault: the positive sequence
+  at one bus then has no one angle against that at another. Transformers
+  in parallel whose phase shifts differ are named by a transformer and the
+  column of its phase shift, and any transformer of the loop may be the
+  one whose data are wrong. A line, an impedance element or a switch that
+  closes such a loop (an impedance element between the 20 kV and the
+  10 kV side of a transformer in `YNynd`) is named as what closes it, with
+  the angle that is left over; it need not be the branch that is wrong
+  either. A three-phase fault in the same network is calculated.
+- **A zero-sequence star with a leg of exactly no impedance** is refused
+  where that leg carries current, by `vk0_hv_percent`, `vk0_mv_percent` or
+  `vk0_lv_percent` and the winding: the short-circuit voltages of the
+  three pairs can cancel in one leg (8, 12 and 20 percent on equal
+  ratings without `K_T`). pandapower stops there too. A leg close to zero
+  or below it is calculated as it is given.
+- **What circulates in a delta winding** is in no table, and the
+  zero-sequence voltage of the star point is not written.
+- **The neutral of a two-winding transformer** stays in `trafo.rn_ohm`,
+  `xn_ohm`; a neutral disconnector of a two-winding transformer still has
+  no place.
+- **An impedance element read from a MATPOWER case** has no zero-sequence
+  values, so an unbalanced fault in such a network names it.
+- **Nothing from a third program**, again. The network of IEC TR 60909-4
+  still does not run: it has power station units. pandapower's test
+  suite holds, for that network, 0.0634 kA as the line-to-earth current at
+  the 10 kV side of a transformer in `Yynd` whose neutral, a remark there
+  says, is earthed through 100 ohm; its test of that fault is skipped.
+  What is shown here is a transformer of that kind in a network of our
+  own, not that network.
+
+### Open against the standard
+
+Without the text of the standard, as before; what is recalled is marked.
+
+1. **`K_T` of each pair of windings on the zero-sequence impedances of
+   that pair**, with the voltage factor of high voltage for all three
+   pairs. As pandapower has it. Recalled: the standard gives three
+   factors for a three-winding transformer, one per pair, from the
+   reactances of the pairs, and applies correction factors to the
+   zero-sequence impedances too; not checked.
+2. **No `K_T` on what lies between a neutral and earth.** Recalled: the
+   standard says so for transformers; not checked.
+3. **`K_T` of the zero sequence from the rated short-circuit voltages
+   where a characteristic gives others for the tap position.** As
+   pandapower has it; listed because the positive sequence does it the
+   other way.
+
+### Review of the addendum
+
+Two reviewers on 2026-12-22, independent of the author and of each other,
+with the code and the means to run it against pandapower, and without the
+text of the standard. The first was told to find wrong numbers and wrote
+a reference of its own: in ohm, with the fault solved in the quantities
+of the three lines, derived neither from this code nor from pandapower's.
+The second read the code and the documents against each other and
+changed the code to see which tests notice. Their scripts are not in the
+repository.
+
+Confirmed by the first reviewer:
+
+- **Against its reference**, `"1ph"`, `"2ph"` and `"2ph-g"`, both cases,
+  with and without `kt_at_min`, all 27 combinations, clock numbers,
+  impedances and open disconnectors at neutrals, rows out of service,
+  impedance elements, two transformers in parallel: 3900 tables of
+  `res_bus_sc` on 650 random networks of its own (largest relative
+  difference 3.1e-10) and 3402 on the transformer between feeders
+  (1.1e-11); the six phasors at every end of every line and transformer
+  and `res_earthing_sc` in 11 700 faults (7.0e-8 of the fault current);
+  251 160 phasors of `res_bus_v_sc` (2.7e-9).
+- **Against pandapower** where it has the vector group: 1000 tables on 250
+  random networks (7.2e-11).
+- **Kirchhoff's laws from the tables alone**: 6.2e-12 of the fault
+  current.
+- **The difference at a star point that floats** (above): its reference
+  gives 13.90 and 15.80 kA, pandapower 16.62 and 25.25 kA. And that the
+  delta at the high-voltage side rated off its bus is no defect of
+  pandapower (32 cases, the three agree).
+- **A power flow and a three-phase fault** are bit for bit the same with
+  and without the new columns and rows. The figures of this addendum
+  reproduce.
+
+Confirmed by the second reviewer: 58 changes of the code, one at a time,
+of which 50 made a Rust test fail (the other eight are below); the hand
+calculations of three tests redone in ohm; what pandapower does not have,
+against pandapower on equivalent networks; no crash from malformed data
+in about 6000 calls.
+
+Found, and fixed:
+
+1. **Voltages were NaN for transformers rated at the nominal voltages of
+   their buses, at many voltage levels.** The ratio of a branch is
+   `(vn_hv / vn_lv) * (vn_lv_bus / vn_hv_bus)`, and "nominal" was tested
+   as `ratio == 1.0`. In floating point `(110 / 6) * (6 / 110)` is one bit
+   short of 1, as are 110/30, 220/30 and 20/0.69 kV; 110/20 and 110/10 kV,
+   which every test used, give 1. `res_bus_v_sc` of an unbalanced fault
+   was NaN in the whole network then, and so were the voltages and powers
+   of branches in a **three-phase** fault, where pandapower writes them:
+   the same test has been in the three-phase branch results since they
+   were written (M2S). Both now use one definition, a ratio within 1e-12
+   of 1.
+   **This changes three-phase results**: `vm_.._pu`, `va_.._degree`,
+   `p_.._mw`, `q_.._mvar` of `res_line_sc` and `res_trafo_sc` hold values
+   at those levels where they held NaN. No value that a conformance test
+   held changes; the new values are compared with pandapower. A ratio that
+   is off by one part in a million still leaves the voltages out, as in
+   pandapower. Where both windings are rated off by the same factor
+   pandapower's own test, which is for equality too, holds by rounding
+   only; that is a difference now, and it is declared (above, and
+   difference 13 of the M2S report).
+2. **`zero_path` = 1 was described as "the capacitances of lines only"**,
+   which the impedance elements of this addendum made false. The mark is
+   what it was; the descriptions say what it means (above).
+3. **The refusal of a loop of phase shifts named a column that does not
+   exist** (`impedance[0].shift_degree`), and could name a transformer
+   whose data are right where a line closed the loop. Transformers are
+   now taken first, so that a loop of transformers alone names a
+   transformer, and a branch without a phase shift that closes a loop is
+   named without a column (limits, above).
+4. **A zero-sequence star leg of exactly zero was refused as "has no
+   series impedance"**, the words of the positive sequence, without a
+   column. It names the zero-sequence columns now (limits, above).
+5. **Behaviour that no test held**: five changes of the code survived
+   the Rust tests, four of them the Python tests too. Rows going to every
+   transformer, and the same `side` refused at two transformers (every
+   test had one transformer, at position 0); 0 for NaN at the side at a
+   bus out of service, and the row of its neutral reported; the
+   zero-sequence current of the high-voltage side taken at the wrong end,
+   which shows in its angle only. Each has tests now (evidence, above),
+   and each of the five changes makes a Rust test fail.
+6. In the documents: when the vector-group check of a row of `earthing`
+   runs (ADR-0010, amendment 1); that the amendment is proposed, in the
+   docstring of `calc_sc`; "measured" beside the figures in the roadmap;
+   the status table of `README.zh-CN.md`, which did not know of unbalanced
+   faults.
+
+Found, and left:
+
+- The zero-sequence branches of a three-winding transformer carry the
+  fields `shift` and `x` of the positive-sequence branch, which nothing
+  reads; the branches of two-winding transformers do the same. Two of the
+  eight changes that no Rust test noticed are changes of these fields. A
+  third changes nothing that can be observed: an earthed star at a bus out
+  of service has no branch either way.
+- Not checked by either reviewer: anything against the text of the
+  standard or a third program; a `trafo_characteristic_table` with
+  three-winding transformers in unbalanced faults, which the tests of the
+  repository compare with pandapower. Against pandapower only, since the
+  reviewer's reference has neither: tap changers of three-winding
+  transformers; `ip_ka` and `ith_ka` of unbalanced faults.
+- The tests in Python were not run against the five changes of the code
+  after they were written; the Rust tests were.
+
+### Tests
+
+`python/tests/test_calc_sc_trafo3w.py` (125); `tests/sequence_trafo3w.rs`
+(10); unit tests in `perunit-compile` (`sequence`, `earthing`,
+`short_circuit`, and the invariance of the power-flow and three-phase
+problems in `lib`) and in `perunit-io`; for the nominal ratio in
+three-phase faults `python/tests/test_calc_sc.py`.
+`python/tests/random_sequence_networks.py` draws the new elements only
+when asked, from a random stream of their own, so the networks of the
+report above are what they were.
+
+One test that was there had to change: the unit test of `sequence` that
+held the refusal of a three-winding transformer now holds that its
+missing `vector_group` is named.
+
+`cargo xtask check` passes, with 176 Rust tests where there were 147;
+`cargo xtask python` passes, with 620 tests where there were 475, and 136
+skipped as before (`python/tests/study`, which needs two other
+repositories). Not run after the review: `cargo xtask reference`, which
+passed before it, and the other extras of `cargo xtask check --all` (KLU,
+licences, MSRV).

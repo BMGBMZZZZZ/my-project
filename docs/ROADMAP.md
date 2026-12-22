@@ -32,10 +32,13 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 | S6 | Capacitive earth-fault current of parts without an earthed neutral | **in S3**: the capacitances are in the zero-sequence matrix, so a line-to-earth fault in such a part is that current. `zero_path` = 1 in `res_bus_sc` marks it |
 | S7 | Report | **done** ([report](reports/S.md)), with an independent review: no wrong result for consistent data; six findings fixed (among them: a phase shift that contradicts the vector group is refused; a line-to-line fault reads no zero-sequence data), four doubts about the standard recorded. Open: a third program, the text of the standard |
 
-Not in this line: three-winding transformers and impedance elements in the
-zero sequence, an earthed zigzag at a low-voltage side (all three refused
-by name), the mutual coupling of parallel lines, what converters feed into
-an unbalanced fault (stage K4).
+| S8 | Three-winding transformers and impedance elements in the zero sequence (2026-12-22, branch `claude/optimistic-brown-b78vx9`); the neutral of a winding of a three-winding transformer in `earthing` ([ADR-0010, amendment 1](adr/0010-extension-tables.md#amendment-1-proposed-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer)) | **done, reviewed by two reviewers; what they found is fixed or listed ([review](reports/S.md#review-of-the-addendum)); amendment 1 is proposed and awaits the project lead** ([addendum of the report](reports/S.md#addendum-three-winding-transformers-and-impedance-elements-in-the-zero-sequence)). One rule per winding (an earthed star joins the star point to its bus, a delta joins it to earth, a star does nothing) gives all 27 combinations; pandapower has 17. Equal to pandapower at every bus for the nine vector groups it models, on a network built for it (largest relative difference measured 4.9e-15) and on 80 random networks with such transformers and impedance elements (measured 8.5e-11); the other combinations, impedances and open disconnectors at neutrals, and `"2ph-g"` by a nodal calculation in ohm, by hand in `tests/sequence_trafo3w.rs`, and against pandapower's two-winding transformer where the third winding carries nothing. `res_trafo3w_sc` for unbalanced faults. No zero-sequence magnetising impedance, as in pandapower |
+
+Not in this line: the zero-sequence magnetising impedance of a
+three-winding transformer; a zigzag or an auto-connected winding of one,
+and an earthed zigzag at the low-voltage side of a two-winding
+transformer (these are refused by name); the mutual coupling of parallel
+lines; what converters feed into an unbalanced fault (stage K4).
 
 Where the zero sequence differs from pandapower's, on purpose:
 
@@ -46,7 +49,16 @@ Where the zero sequence differs from pandapower's, on purpose:
   `earthing` has an isolated neutral.
 - **A part of the network without any path to earth has no rows** in the
   zero-sequence matrix. pandapower keeps it connected through branches of
-  1e20 p.u.
+  1e20 p.u. That can cost pandapower the result: with a three-winding
+  transformer in YNyy whose 110 kV bus has nothing else in the zero
+  sequence it gave 16.6 kA where 13.9 kA flow at 20 kV (S8; rounding,
+  measured on one machine).
+- **A three-winding transformer in any combination of earthed star, star
+  and delta**, with clock numbers in its vector group if it has them, and
+  with an impedance or a disconnector at the neutral of a winding through
+  `earthing`. pandapower has 17 of the 27 combinations, compares the
+  vector group as a string without clock numbers, and earths every
+  neutral solidly.
 - **The neutral impedance of a YNyn transformer** is at the high-voltage
   neutral. pandapower adds it to the short-circuit impedance and splits
   the sum by `si0_hv_partial`. One column cannot describe two neutrals;

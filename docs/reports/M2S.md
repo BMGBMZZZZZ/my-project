@@ -129,6 +129,26 @@ DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in
 service.
 
+Added on 2026-12-22, after the review of the addendum of the
+[S report](S.md#review-of-the-addendum):
+
+13. **Whether a transformer has its nominal ratio is decided to 1e-12,
+    not by equality.** Voltages and powers of branches are written only
+    where every transformer has its nominal ratio. Until that review
+    perunit tested its ratio, a product of four voltages, for equality
+    with 1, and left the voltages out for transformers rated exactly at
+    the nominal voltages of their buses at 110/30, 110/6, 110/6.3, 220/30
+    and 20/0.69 kV, where pandapower writes them; there it now equals
+    pandapower. pandapower tests its own ratio for equality with 1, which
+    holds whenever the rated voltages are the nominal ones, and by
+    rounding only where both windings are rated off by the same factor:
+    of 133 such transformers with the rated voltages written out as
+    decimal numbers it left the voltages out for 14 (121/6.6 kV at 110
+    and 6 kV, for one) and wrote them for 119. perunit writes them for
+    all, and for the one named they are pandapower's for the same
+    transformer given at the voltages of its buses
+    (`python/tests/test_calc_sc.py`).
+
 ## What it does not do
 
 - **Unbalanced faults** (line-to-earth, line-to-line, with earth). They

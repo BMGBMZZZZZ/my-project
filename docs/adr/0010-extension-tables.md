@@ -114,5 +114,131 @@ phase at its bus, and nothing else
 - A later version of pandapower that gains an earthing element supersedes
   the table: perunit then reads pandapower's, and this ADR is superseded.
 - Three-winding transformers have zero-sequence columns in pandapower
-  too. They are not read yet; a network that needs them is refused by
-  name when sequence networks are compiled.
+  too: `vector_group`, `vk0_hv_percent`, `vkr0_hv_percent` and the same
+  for `mv` and `lv`. They are read since 2026-12-22, from pandapower's
+  columns and with pandapower's meaning. What pandapower has no column
+  for, an impedance or a disconnector between the neutral of one of
+  their windings and earth, is the subject of
+  [amendment 1](#amendment-1-proposed-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer),
+  which is proposed and not accepted.
+
+## Amendment 1 (proposed 2026-12-22): the neutral of a winding of a three-winding transformer
+
+- Status: Proposed — awaiting the project lead
+- Report: [S, addendum](../reports/S.md#addendum-three-winding-transformers-and-impedance-elements-in-the-zero-sequence)
+
+### Context
+
+A two-winding transformer has `trafo.rn_ohm`, `xn_ohm` for what lies
+between its earthed neutral and earth. `trafo3w` has no such column in
+pandapower 3.5.6: `vector_group` says which windings are earthed stars,
+and each of them is earthed solidly
+(`pd2ppc_zero.py`, `_add_trafo3w_sc_impedance_zero`). A reactor or a
+resistor at a neutral, and a neutral disconnector that is open, cannot be
+said.
+
+It decides currents by orders of magnitude. The test network of
+IEC TR 60909-4, as pandapower's test suite holds it, has a transformer in
+`"Yynd"`, 115/10.5/10.5 kV, with the remark that a reactor of 100 ohm is
+at its neutral, and 0.0634 kA as the expected line-to-earth current at
+its 10 kV bus; that test is skipped there. `sqrt(3) * 1.1 * 10 kV / 300 ohm`
+is 0.0635 kA. A transformer of that kind in a network of our own
+(`tests/sequence_trafo3w.rs`) has 0.063 kA with the reactor and more than
+a hundred times that with the neutral bolted to earth.
+
+By the rules above this is data pandapower has no place for, so it
+belongs in a table of perunit's own, and by "one ADR per table, or an
+amendment here" the place to say so is this one.
+
+### Options
+
+1. **Rows of `earthing`** with `element_type = "trafo3w"` and a new column
+   `side` (`"hv"`, `"mv"`, `"lv"`) that names the winding. This is the
+   form pandapower itself uses where a row refers to one side of an
+   element (`measurement.side`).
+2. **Three more values of `element_type`**: `"trafo3w_hv"`, `"trafo3w_mv"`,
+   `"trafo3w_lv"`. No new column; the side is then read out of a string,
+   and `element_type` no longer names a table.
+3. **Columns on `trafo3w`** (`rn_hv_ohm`, ...). That is a column on one of
+   pandapower's tables, which the rules above keep free of perunit's
+   names, and it has no place for a disconnector.
+
+### Decision (proposed)
+
+Option 1. `earthing` gains the column `side`, a string, empty for the two
+kinds of row it had. A row with `element_type = "trafo3w"` means:
+
+| Column | Meaning for such a row |
+|---|---|
+| `element`, `side` | the three-winding transformer, and its winding: `"hv"`, `"mv"` or `"lv"` |
+| `rn_ohm`, `xn_ohm` | the impedance between the neutral of that winding and earth, in ohm at that winding. The zero-sequence branch of the winding has three times it in series; `K_T` does not apply to it |
+| `r0_ohm`, `x0_ohm` | have to be zero or empty: the impedance of the winding itself is in `vk0_hv_percent` and the like |
+| `closed` | `false`: the neutral is open, and the winding is a star with an isolated neutral |
+| `in_service` | `false`: the row is as if it were not there, and the neutral is earthed as `vector_group` says |
+
+Unlike the other two kinds, such a row is no path of its own: it changes
+the branch of a winding that `vector_group` earths. So:
+
+- **The vector group stays pandapower's.** The row has to name a winding
+  that is an earthed star (`YN`, `yn`). A row for a delta or for a star
+  with an isolated neutral is refused: earthing a winding is said in
+  `vector_group`, where pandapower reads it, and not here.
+- **When a row is checked.** `element` and `side` are checked for every
+  row, in service or not, whenever the table is read: for `"1ph"` and
+  `"2ph-g"`. Against the vector group a row is checked only where the
+  zero sequence of its transformer is compiled: the row in service, the
+  transformer in service, the same two kinds of fault. A row at a delta
+  of a transformer that is out of service is therefore accepted. A
+  three-phase fault, `"2ph"` and a power flow read none of the table.
+- **Without a row nothing changes**: the neutral is earthed solidly, as in
+  pandapower.
+- Refused by name, with row and column: a transformer that does not
+  exist, a `side` that is none of the three, `r0_ohm` or `x0_ohm` other
+  than zero, a second row in service for the same winding, a `side` in a
+  row for a bus or a generator.
+- `res_earthing_sc` has the row like any other: the current through the
+  neutral into earth, three times the zero-sequence current of the
+  winding, and the voltage across the impedance.
+
+The fallback, option 2, was not needed: the `table!` macro and the reader
+take a further string column as they take any other.
+
+### Evidence
+
+- `cargo test -p perunit-compile earthing`: what the rows mean, and every
+  refusal.
+- `cargo test -p perunit-compile zero_sequence_data_of_three_winding`:
+  with such rows, and with all zero-sequence columns of three-winding
+  transformers and impedance elements filled, the power-flow problem and
+  the three-phase fault problem of a network are equal, field by field,
+  to those without. `python/tests/test_calc_sc_trafo3w.py` holds the same
+  for the result tables of `runpp` and of a three-phase `calc_sc`.
+- `cargo test -p perunit-io zero_sequence_columns`: the column `side` is
+  read from a pandapower file and not reported as unknown.
+- What the rows do to the currents has no pandapower result to be
+  compared with. It is checked by hand calculation
+  (`tests/sequence_trafo3w.rs`; a nodal calculation in ohm in
+  `python/tests/test_calc_sc_trafo3w.py`), against pandapower's
+  two-winding transformer with `rn_ohm`, `xn_ohm` where the third winding
+  carries nothing, and, for an open neutral, against pandapower's vector
+  group with a star in place of the earthed star. The addendum of the S
+  report lists it case by case.
+
+### Consequences
+
+- A network with such rows still loads and runs in pandapower, which
+  ignores the table and earths those neutrals solidly: its line-to-earth
+  currents are then not those of the network that was described.
+- `earthing` now holds rows that are no path to earth of their own.
+  `perunit_compile::earthing::earth_paths` skips them;
+  `winding_neutrals` reads them.
+- The neutral of a two-winding transformer stays in `trafo.rn_ohm`,
+  `xn_ohm`, by "pandapower first". Two transformers of the same station
+  then have their neutral impedances in two places. A neutral
+  disconnector of a two-winding transformer still has no place; it could
+  take the same form (`element_type = "trafo"`, `side`), which is not
+  proposed here.
+- If this amendment is not accepted, the rows are refused again
+  (`element_type` has to be `"bus"` or `"gen"`), the column `side` goes,
+  and a three-winding transformer keeps what pandapower gives it:
+  neutrals earthed solidly.
