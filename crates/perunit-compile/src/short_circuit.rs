@@ -736,7 +736,24 @@ pub struct BranchResults {
     pub trafo3ws: crate::ResultTable,
 }
 
+/// How far the ratio of a branch may be from 1 and still be the nominal
+/// one. The ratio is a product of rated and nominal voltages, and for a
+/// transformer rated at the nominal voltages of its buses that product is 1
+/// to rounding only: `(110 / 6) * (6 / 110)` is one bit short of it. A ratio
+/// that differs from 1 by this much moves a voltage by as little.
+const NOMINAL_RATIO_TOLERANCE: f64 = 1e-12;
+
 impl ShortCircuit {
+    /// Whether every branch has its nominal ratio: the rated voltages of
+    /// every transformer are to each other as the nominal voltages of its
+    /// buses. Only then does the one voltage factor of the method describe
+    /// the voltages before a fault.
+    pub(crate) fn nominal_ratios(&self) -> bool {
+        self.branches
+            .iter()
+            .all(|branch| (branch.ratio - 1.0).abs() <= NOMINAL_RATIO_TOLERANCE)
+    }
+
     /// The factor of the peak current for a fault at `row`.
     pub(crate) fn peak_factor_at(
         &self,
@@ -760,9 +777,11 @@ impl ShortCircuit {
     ///
     /// The currents are those the fault draws through the passive network,
     /// with what the current sources feed in superposed. Voltages and
-    /// powers are written only if every branch has its nominal ratio:
-    /// otherwise the one voltage factor of the method does not describe
-    /// the voltages before the fault, and pandapower leaves them out too.
+    /// powers are written only if every branch has its nominal ratio (the
+    /// rated voltages of every transformer are to each other as the nominal
+    /// voltages of its buses, to 1e-12): otherwise the one voltage factor
+    /// of the method does not describe the voltages before the fault, and
+    /// pandapower leaves them out too.
     ///
     /// A branch that is not part of the network that was solved (out of
     /// service, open at both ends, in a part without supply) holds NaN.
@@ -802,7 +821,7 @@ impl ShortCircuit {
             .map(|row| small(fault.source_voltages[row] - fault.transfer[row] * second))
             .collect();
         let c = self.problem.voltage_factor[fault.row];
-        let nominal = self.branches.iter().all(|branch| branch.ratio == 1.0);
+        let nominal = self.nominal_ratios();
         let voltage = |row: usize| small(c + v1[row]) + v2[row];
         let factor = self.peak_factor_at(fault.row, &fault.values, currents.method);
         let m = currents
@@ -952,5 +971,71 @@ mod tests {
         let m = thermal_m(1.8, 50.0, 1.0);
         assert!((0.04..0.06).contains(&m), "{m}");
         assert_eq!(thermal_m(1.995, 50.0, 1.0), 0.0);
+    }
+
+    /// A 110 kV feeder and a transformer to a bus of 6 kV, rated
+    /// `rated_kv` at buses of 110 and 6 kV.
+    fn feeder_and_transformer(rated_kv: [f64; 2]) -> ShortCircuit {
+        use perunit_model::{Bus, ExtGrid, Table, Trafo};
+        fn filled<T: Table>(mut table: T) -> T {
+            let rows = table.len();
+            for spec in T::COLUMNS {
+                if table
+                    .column(spec.name)
+                    .is_some_and(|column| column.len() != rows)
+                {
+                    let column = spec.fill.column(rows).unwrap();
+                    table.set_column(spec.name, column).unwrap();
+                }
+            }
+            table
+        }
+        let net = Network {
+            sn_mva: 100.0,
+            buses: filled(Bus {
+                index: vec![0, 1],
+                vn_kv: vec![110.0, 6.0],
+                ..Bus::default()
+            }),
+            ext_grids: filled(ExtGrid {
+                index: vec![0],
+                bus: vec![0],
+                vm_pu: vec![1.0],
+                s_sc_max_mva: vec![5000.0],
+                rx_max: vec![0.1],
+                ..ExtGrid::default()
+            }),
+            trafos: filled(Trafo {
+                index: vec![0],
+                hv_bus: vec![0],
+                lv_bus: vec![1],
+                sn_mva: vec![25.0],
+                vn_hv_kv: vec![rated_kv[0]],
+                vn_lv_kv: vec![rated_kv[1]],
+                vk_percent: vec![12.0],
+                vkr_percent: vec![0.5],
+                pfe_kw: vec![0.0],
+                i0_percent: vec![0.0],
+                ..Trafo::default()
+            }),
+            ..Network::default()
+        };
+        compile_short_circuit(&net, &ShortCircuitOptions::default()).unwrap()
+    }
+
+    #[test]
+    fn a_ratio_is_nominal_to_rounding() {
+        // Rated at the nominal voltages of its buses. The ratio is
+        // (110 / 6) * (6 / 110), which is not 1 in floating point: one
+        // bit is missing. It is the nominal ratio all the same.
+        let rated_at_nominal = feeder_and_transformer([110.0, 6.0]);
+        assert_eq!(rated_at_nominal.branches[0].ratio, 1.0 - f64::EPSILON / 2.0);
+        assert!(rated_at_nominal.nominal_ratios());
+        // Both windings 5 % above the voltages of their buses: the same
+        // ratio as theirs.
+        assert!(feeder_and_transformer([115.5, 6.3]).nominal_ratios());
+        // One winding off, by 5 % and by one part in a million: not nominal.
+        assert!(!feeder_and_transformer([115.5, 6.0]).nominal_ratios());
+        assert!(!feeder_and_transformer([110.0, 6.000_006]).nominal_ratios());
     }
 }

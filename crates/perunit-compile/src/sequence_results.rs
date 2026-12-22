@@ -532,7 +532,7 @@ impl SequenceNetworks {
         let mut voltages =
             ResultTable::with_columns("res_bus_v_sc", &net.buses.index, &VOLTAGE_COLUMNS);
         let c = self.positive.problem.voltage_factor[fault.row];
-        let nominal = self.positive.branches.iter().all(|b| b.ratio == 1.0);
+        let nominal = self.positive.nominal_ratios();
         for (k, &bus) in net.buses.index.iter().enumerate() {
             let Some(row) = self.positive.provenance.row_of_bus(bus) else {
                 continue;

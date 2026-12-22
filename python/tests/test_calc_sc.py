@@ -3,6 +3,7 @@
 import copy
 import logging
 import warnings
+from decimal import Decimal
 
 import numpy as np
 import pandapower as pp
@@ -342,6 +343,133 @@ def test_voltages_and_powers_only_where_every_ratio_is_nominal():
     into = net.res_line_sc.ikss_to_ka[2] * np.exp(1j * np.deg2rad(net.res_line_sc.ikss_to_degree[2]))
     into += net.res_line_sc.ikss_to_ka[4] * np.exp(1j * np.deg2rad(net.res_line_sc.ikss_to_degree[4]))
     assert abs(into) == pytest.approx(net.res_bus_sc.ikss_ka[4], rel=1e-9)
+
+
+def station(hv_kv, lv_kv, rated=None, third_kv=None):
+    """A feeder, a transformer of 25 MVA and 2 km of line behind it, at
+    buses of `hv_kv` and `lv_kv`; the transformer is rated at the voltages
+    of its buses unless `rated` says otherwise. With `third_kv`, a
+    three-winding transformer beside it to a bus of that voltage."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (hv_kv, lv_kv, lv_kv)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=5000.0, rx_max=0.1, s_sc_min_mva=3000.0, rx_min=0.15)
+    vn_hv_kv, vn_lv_kv = rated or (hv_kv, lv_kv)
+    pp.create_transformer_from_parameters(
+        net, b[0], b[1], sn_mva=25.0, vn_hv_kv=vn_hv_kv, vn_lv_kv=vn_lv_kv, vk_percent=12.0, vkr_percent=0.5,
+        pfe_kw=0.0, i0_percent=0.0,
+    )  # fmt: skip
+    pp.create_line_from_parameters(
+        net, b[1], b[2], 2.0, r_ohm_per_km=0.1, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0, endtemp_degree=80.0
+    )
+    if third_kv is not None:
+        third = pp.create_bus(net, third_kv)
+        pp.create_transformer3w_from_parameters(
+            net, b[0], b[1], third, vn_hv_kv=hv_kv, vn_mv_kv=lv_kv, vn_lv_kv=third_kv, sn_hv_mva=40.0, sn_mv_mva=25.0,
+            sn_lv_mva=15.0, vk_hv_percent=10.5, vk_mv_percent=6.5, vk_lv_percent=17.0, vkr_hv_percent=0.4,
+            vkr_mv_percent=0.35, vkr_lv_percent=0.5, pfe_kw=0.0, i0_percent=0.0,
+        )  # fmt: skip
+    return net
+
+
+# Voltage levels at which a transformer rated at the nominal voltages of its
+# buses has a ratio of 1 to rounding only: (110 / 6) * (6 / 110) is one bit
+# short of it, (110 / 6.3) * (6.3 / 110) two bits above. At 110 and 20 kV
+# the product is 1.
+ROUNDED = [(110.0, 30.0), (110.0, 6.0), (20.0, 0.69), (220.0, 30.0), (110.0, 6.3), (110.0, 20.0)]
+
+
+@pytest.mark.parametrize("levels", ROUNDED)
+@pytest.mark.parametrize("case", ["max", "min"])
+def test_a_ratio_is_nominal_to_rounding_and_the_voltages_and_powers_are_pandapowers(levels, case):
+    net = station(*levels)
+    options = dict(bus=2, case=case, branch_results=True)
+    assert branch_difference(net, options) is None
+    perunit.calc_sc(net, **options)
+    # they are written: the comparison above would also hold with NaN on both sides
+    for table, ends in (("res_line_sc", ("from", "to")), ("res_trafo_sc", ("hv", "lv"))):
+        for end in ends:
+            for column in (f"vm_{end}_pu", f"va_{end}_degree", f"p_{end}_mw", f"q_{end}_mvar"):
+                assert net[table][column].notna().all(), f"{table}.{column}"
+    # behind the transformer the voltage is what the current raises across the line
+    line = net.res_line_sc.loc[0]
+    ohm = 2.0 * np.hypot(0.1 * (1.0 if case == "max" else 1.0 + 0.004 * 60.0), 0.4)
+    assert line.vm_from_pu * levels[1] / np.sqrt(3.0) == pytest.approx(line.ikss_ka * ohm, rel=1e-9)
+
+
+@pytest.mark.parametrize("levels", [(110.0, 20.0, 6.0), (110.0, 30.0, 10.0), (220.0, 110.0, 30.0), (110.0, 20.0, 10.0)])
+def test_three_windings_at_the_voltages_of_their_buses_have_the_nominal_ratio(levels):
+    net = station(levels[0], levels[1], third_kv=levels[2])
+    options = dict(bus=2, branch_results=True)
+    assert branch_difference(net, options) is None
+    perunit.calc_sc(net, **options)
+    assert net.res_line_sc.vm_from_pu.notna().all() and net.res_trafo_sc.vm_hv_pu.notna().all()
+
+
+@pytest.mark.parametrize("rated", [(110.0, 6.3), (115.5, 6.0), (110.0, 6.000006)])
+def test_a_winding_rated_off_the_voltage_of_its_bus_leaves_the_voltages_out(rated):
+    # by 5 % and by one part in a million: not the nominal ratio, here and in pandapower
+    net = station(110.0, 6.0, rated=rated)
+    options = dict(bus=2, branch_results=True)
+    assert branch_difference(net, options) is None
+    perunit.calc_sc(net, **options)
+    assert net.res_line_sc.ikss_ka.notna().all() and net.res_line_sc.vm_from_pu.isna().all()
+    # both windings off by the same 5 %: the ratio is that of the buses
+    net = station(110.0, 6.0, rated=(115.5, 6.3))
+    assert branch_difference(net, options) is None
+    perunit.calc_sc(net, **options)
+    assert net.res_line_sc.vm_from_pu.notna().all()
+
+
+def test_both_windings_off_by_the_same_factor_is_the_nominal_ratio_which_pandapower_holds_by_rounding():
+    # Both windings 10 % above the voltages of their buses: the ratio is
+    # that of the buses, and the voltages of the method are defined.
+    # pandapower tests its ratio for equality with 1, and whether it finds
+    # 1 is a matter of rounding: for 121/22 kV at 110 and 20 kV it does,
+    # for 121/6.6 kV at 110 and 6 kV it does not and leaves the voltages
+    # out. perunit writes them in both.
+    options = dict(bus=2, case="min", branch_results=True)
+
+    def tables(net, calc_sc):
+        net = copy.deepcopy(net)
+        calc_sc(net, **options)
+        return net
+
+    assert tables(station(110.0, 20.0, rated=(121.0, 22.0)), sc.calc_sc).res_line_sc.vm_from_pu.notna().all()
+    assert tables(station(110.0, 6.0, rated=(121.0, 6.6)), sc.calc_sc).res_line_sc.vm_from_pu.isna().all()
+    # What perunit writes there is right: the same transformer given at the
+    # voltages of its buses has 1.1^2 times the short-circuit voltage, and
+    # for the lowest currents nothing else depends on its rated voltages
+    # (K_T is 1). pandapower has the voltages of that one.
+    same = station(110.0, 6.0)
+    same.trafo["vk_percent"] *= 1.1**2
+    same.trafo["vkr_percent"] *= 1.1**2
+    ours, theirs = tables(station(110.0, 6.0, rated=(121.0, 6.6)), perunit.calc_sc), tables(same, sc.calc_sc)
+    for table in ("res_line_sc", "res_trafo_sc"):
+        assert list(ours[table].columns) == list(theirs[table].columns)
+        for column in theirs[table].columns:
+            x, y = ours[table][column].to_numpy(dtype=float), theirs[table][column].to_numpy(dtype=float)
+            assert np.isfinite(y).all(), f"{table}.{column}"
+            if "degree" in column:
+                assert np.abs(np.angle(np.exp(1j * np.deg2rad(x - y)))).max() < 1e-7, f"{table}.{column}"
+            else:
+                assert np.allclose(x, y, rtol=1e-8, atol=1e-9), f"{table}.{column}: {x} against {y}"
+    # How often: 19 pairs of voltage levels, both windings off by one of
+    # eight factors, the rated voltages written out as decimal numbers.
+    # perunit writes the voltages in all 152, pandapower 3.5.6 in 138.
+    levels = [
+        "110 30", "110 6", "20 0.69", "220 30", "110 6.3", "110 20", "110 10", "380 110", "20 0.4", "110 35",
+        "66 11", "132 33", "400 132", "220 110", "10 0.4", "30 6", "35 6.3", "150 20", "60 10",
+    ]  # fmt: skip
+    written = 0
+    for hv_kv, lv_kv in (pair.split() for pair in levels):
+        for factor in ("1", "1.05", "1.1", "0.95", "1.025", "1.0125", "1.15", "0.9"):
+            rated = tuple(float(Decimal(vn_kv) * Decimal(factor)) for vn_kv in (hv_kv, lv_kv))
+            net = station(float(hv_kv), float(lv_kv), rated=rated)
+            assert tables(net, perunit.calc_sc).res_line_sc.vm_from_pu.notna().all(), (hv_kv, lv_kv, factor)
+            theirs = tables(net, sc.calc_sc).res_line_sc.vm_from_pu.notna().all()
+            assert theirs or factor != "1"
+            written += theirs
+    assert written == 138
 
 
 def test_branch_results_are_for_one_fault():
