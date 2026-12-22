@@ -11,6 +11,21 @@ calculation are drawn with it.
 ``what`` switches on what perunit does differently from pandapower on
 purpose (see docs/ROADMAP.md and docs/reports/S.md); without it the
 networks are those both read alike.
+
+``what`` also adds elements, from a random stream of their own, so that
+the rest of the network of a seed and its options stay what they are
+without them:
+
+* ``"three windings"``: one or two three-winding transformers from 110 kV
+  to the 20 kV network and to a 10 kV network of their own (a line, and at
+  random a feeder with zero-sequence data), with a vector group pandapower
+  has for three windings, three ratings and rated voltages off the nominal
+  voltages of the buses;
+* ``"impedances"``: one to three impedance elements between 20 kV buses,
+  whose zero-sequence values differ in the two directions and have
+  admittances to earth. Their positive-sequence values are the same in
+  both directions: where they differ pandapower's peak current is another
+  (docs/reports/M2S.md, difference 5).
 """
 
 import numpy as np
@@ -18,6 +33,81 @@ import pandapower as pp
 
 GROUPS = ["Dyn", "YNd", "Yyn", "YNy", "YNyn", "ZNd", "ZNyn", "Yy", "Dd", "Yd", "Dy"]
 ODD = {"Dyn", "YNd", "Yd", "Dy", "ZNyn"}
+
+# The vector groups pandapower 3.5.6 has for three windings: the nine it
+# models and some of the eight that pass no zero-sequence current, by
+# whether the medium-voltage winding turns against the high-voltage one by
+# an odd multiple of 30 degrees.
+GROUPS_3W = {
+    False: ["YNyd", "Yynd", "YNynd", "YNyy", "Yyd", "Yyy", "Ddy"],
+    True: ["YNdy", "Ydyn", "YNdyn", "YNdd", "Dynyn", "Dyd", "Ydd"],
+}
+
+
+def windings_3w(group):
+    """The letters of the three windings of a vector group, in lower case."""
+    rest, found = group.lower(), []
+    while rest:
+        letters = next(name for name in ("yn", "y", "d") if rest.startswith(name))
+        found.append(letters)
+        rest = rest[len(letters) :]
+    return found
+
+
+def add_three_winding_transformers(net, rng, hv, mv, shift_mv):
+    """One or two three-winding transformers from a 110 kV bus to a 20 kV
+    bus and to a 10 kV network of their own. They run in parallel with the
+    feeding transformers, so their medium-voltage winding turns as those
+    do, by ``shift_mv`` degrees."""
+    for _ in range(rng.integers(1, 3)):
+        group = str(rng.choice(GROUPS_3W[shift_mv != 0.0]))
+        high, _, low = windings_3w(group)
+        if (high == "d") != (low == "d"):
+            # two earthed stars at 20 and 10 kV pass zero-sequence current: the same angle or 180 degrees more
+            shift_lv = float(rng.choice([150.0, 330.0] if group == "Dynyn" else [30.0, 150.0, 330.0]))
+        else:
+            shift_lv = float(rng.choice([0.0, 180.0]))
+        ends = [pp.create_bus(net, 10.0) for _ in range(2)]
+        sn = float(rng.uniform(25, 63))
+        vk = rng.uniform([8, 5, 12], [14, 9, 20])
+        vkr = rng.uniform(0.2, 0.8, 3)
+        pp.create_transformer3w_from_parameters(
+            net, int(rng.choice(hv)), int(rng.choice(mv)), ends[0], vn_hv_kv=float(110 * rng.uniform(0.97, 1.07)),
+            vn_mv_kv=float(20 * rng.uniform(0.97, 1.07)), vn_lv_kv=float(10 * rng.uniform(0.97, 1.07)),
+            sn_hv_mva=sn, sn_mv_mva=float(sn * rng.uniform(0.5, 1)), sn_lv_mva=float(sn * rng.uniform(0.2, 0.6)),
+            vk_hv_percent=float(vk[0]), vk_mv_percent=float(vk[1]), vk_lv_percent=float(vk[2]),
+            vkr_hv_percent=float(vkr[0]), vkr_mv_percent=float(vkr[1]), vkr_lv_percent=float(vkr[2]),
+            pfe_kw=0.0, i0_percent=0.0, shift_mv_degree=shift_mv, shift_lv_degree=shift_lv, vector_group=group,
+            vk0_hv_percent=float(vk[0] * rng.uniform(0.7, 1.1)), vk0_mv_percent=float(vk[1] * rng.uniform(0.7, 1.1)),
+            vk0_lv_percent=float(vk[2] * rng.uniform(0.7, 1.1)), vkr0_hv_percent=float(vkr[0] * rng.uniform(0.7, 1.5)),
+            vkr0_mv_percent=float(vkr[1] * rng.uniform(0.7, 1.5)), vkr0_lv_percent=float(vkr[2] * rng.uniform(0.7, 1.5)),
+        )  # fmt: skip
+        pp.create_line_from_parameters(
+            net, ends[0], ends[1], float(rng.uniform(0.3, 4)), r_ohm_per_km=0.2, x_ohm_per_km=0.3, c_nf_per_km=300.0,
+            max_i_ka=0.5, r0_ohm_per_km=float(rng.uniform(0.3, 1)), x0_ohm_per_km=float(rng.uniform(0.4, 1.2)),
+            c0_nf_per_km=float(rng.uniform(100, 300)), endtemp_degree=float(rng.uniform(60, 250)),
+        )  # fmt: skip
+        if rng.random() < 0.5:
+            pp.create_ext_grid(
+                net, ends[1], s_sc_max_mva=float(rng.uniform(100, 400)), rx_max=float(rng.uniform(0.1, 0.4)),
+                s_sc_min_mva=float(rng.uniform(50, 100)), rx_min=float(rng.uniform(0.1, 0.5)),
+                x0x_max=float(rng.uniform(0.5, 3)), r0x0_max=float(rng.uniform(0.05, 0.5)),
+                x0x_min=float(rng.uniform(0.5, 3)), r0x0_min=float(rng.uniform(0.05, 0.5)),
+            )  # fmt: skip
+
+
+def add_impedances(net, rng, mv):
+    """One to three impedance elements between 20 kV buses."""
+    for _ in range(rng.integers(1, 4)):
+        a, b = rng.choice(mv, 2, replace=False)
+        r, x = float(rng.uniform(0.005, 0.05)), float(rng.uniform(0.02, 0.2))
+        pp.create_impedance(
+            net, int(a), int(b), rft_pu=r, xft_pu=x, sn_mva=float(rng.uniform(10, 40)),
+            rft0_pu=float(r * rng.uniform(1, 4)), xft0_pu=float(x * rng.uniform(1, 4)),
+            rtf0_pu=float(r * rng.uniform(1, 4)), xtf0_pu=float(x * rng.uniform(1, 4)),
+            gf0_pu=float(rng.uniform(0, 0.002)), bf0_pu=float(rng.uniform(0, 0.01)),
+            gt0_pu=float(rng.uniform(0, 0.002)), bt0_pu=float(rng.uniform(0, 0.01)),
+        )  # fmt: skip
 
 
 def random_net(seed, what=()):
@@ -124,4 +214,11 @@ def random_net(seed, what=()):
         options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
     if rng.random() < 0.2:
         options["bus"] = [int(b) for b in rng.choice(net.bus.index, 3, replace=False)]
+    # What `what` adds comes last and from a stream of its own: everything
+    # above is the same with it and without it.
+    added = np.random.default_rng([seed, 2])
+    if "three windings" in what:
+        add_three_winding_transformers(net, added, hv, mv, 150.0 if feeding_odd else 0.0)
+    if "impedances" in what:
+        add_impedances(net, added, mv)
     return net, options

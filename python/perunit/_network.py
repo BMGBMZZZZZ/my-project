@@ -482,19 +482,51 @@ def calc_sc(
     line-to-earth fault has the capacitive earth-fault current),
     ``vector_group``, ``vk0_percent``, ``vkr0_percent``, ``mag0_percent``,
     ``mag0_rx``, ``si0_hv_partial``, ``rn_ohm``, ``xn_ohm`` of the
-    transformers, ``x0x_max``, ``r0x0_max`` (or ``_min``) of the external
-    grids, where an infinite ``x0x`` is an isolated neutral, and the table
-    ``net.earthing``, which pandapower does not have: earthing transformers
-    at buses and what lies between the neutral of a generator and earth
+    two-winding transformers, ``vector_group``, ``vk0_hv_percent``,
+    ``vkr0_hv_percent`` and the same for ``mv`` and ``lv`` of the
+    three-winding transformers, ``rft0_pu``, ``xft0_pu``, ``rtf0_pu``,
+    ``xtf0_pu``, ``gf0_pu``, ``bf0_pu``, ``gt0_pu``, ``bt0_pu`` of the
+    impedance elements, ``x0x_max``, ``r0x0_max`` (or ``_min``) of the
+    external grids, where an infinite ``x0x`` is an isolated neutral, and
+    the table ``net.earthing``, which pandapower does not have: earthing
+    transformers at buses, what lies between the neutral of a generator and
+    earth, and what lies between the neutral of a winding of a
+    three-winding transformer and earth
     (``docs/adr/0010-extension-tables.md``). Data are asked for only where
     zero-sequence current can flow, and none of them for ``"2ph"``; what is
-    missing is named. A generator without a row in ``net.earthing`` has an
-    isolated neutral. ``shift_degree`` of every transformer is read as
-    well: it decides which lines carry the current behind the transformer,
-    and it is refused where it contradicts ``vector_group`` (the clock
-    number if the group has one; a star against a delta turns by an odd
-    multiple of 30 degrees). Transformers are at their rated ratio, as the
+    missing is named, and nothing is taken from the positive sequence in
+    its place: an impedance element needs all eight of its columns. A
+    generator without a row in ``net.earthing`` has an isolated neutral.
+    ``shift_degree`` of every transformer is read as well, and
+    ``shift_mv_degree``, ``shift_lv_degree`` of a three-winding one: it
+    decides which lines carry the current behind the transformer, and it
+    is refused where it contradicts ``vector_group`` (the clock number if
+    the group has one; a star against a delta turns by an odd multiple of
+    30 degrees). Around every loop of the network the phase shifts have to
+    add up to zero: transformers in parallel whose phase shifts differ are
+    refused, and so is a line, an impedance element or a switch that
+    closes such a loop. Transformers are at their rated ratio, as the
     standard has it; ``tap_pos`` is not read.
+
+    A three-winding transformer is the star of its three zero-sequence
+    impedances, which come from the short-circuit voltages of its three
+    pairs of windings as the positive-sequence ones do, with the same
+    ``K_T``. Each winding then does what its letters in ``vector_group``
+    say (``"YNynd"``, or with clock numbers ``"YNyn0d5"``): an earthed
+    star (``YN``) joins the star point to its bus, a delta joins the star
+    point to earth, a star with an isolated neutral does nothing. All 27
+    combinations follow from that; pandapower has 17 of them. There is no
+    zero-sequence magnetising impedance, as in pandapower: a transformer
+    without a delta winding whose zero-sequence current has no second
+    earthed star to pass to is open, where a three-limb core would let
+    some through. A row of ``net.earthing`` with ``element_type``
+    ``"trafo3w"``, the transformer in ``element`` and ``side`` ``"hv"``,
+    ``"mv"`` or ``"lv"`` puts ``rn_ohm``, ``xn_ohm`` between the neutral
+    of that winding and earth, in ohm at that winding, or opens the
+    neutral with ``closed=False``; the winding has to be an earthed star.
+    Without a row the neutral is earthed as the vector group says. These
+    rows are amendment 1 of ADR-0010, which is proposed and not yet
+    accepted: the column ``side`` and its values may still change.
 
     What the model assumes, where a result depends on it: the
     negative-sequence impedance of every machine is its positive-sequence
@@ -502,9 +534,12 @@ def calc_sc(
     YNyn is at its high-voltage neutral (pandapower splits it between the
     sides), and with ``parallel`` above 1 it is one impedance for all
     units, as in pandapower; the zero sequences of parallel lines are not
-    coupled. The current of a line-to-earth fault where ``zero_path`` is 1
-    is the capacitive current with the voltage factor ``c`` of the method
-    in it, and without the capacitance of anything that is not a line.
+    coupled. Where ``zero_path`` is 1 the current of a line-to-earth fault
+    is what the admittances to earth of lines and impedance elements let
+    through: in a network of lines the capacitive earth-fault current,
+    with the voltage factor ``c`` of the method in it, and without the
+    capacitance of anything that is neither a line nor an impedance
+    element with ``gf0_pu``, ``bf0_pu``, ``gt0_pu``, ``bt0_pu``.
 
     ``res_bus_sc`` then holds, with pandapower's names, ``ikss_ka`` (the
     current of the faulted line, of two faulted lines the larger),
@@ -513,10 +548,12 @@ def calc_sc(
     own ``ikss_a_ka``, ``ikss_b_ka``, ``ikss_c_ka``, the currents of the
     three lines into the fault, ``ikss_e_ka``, the current into earth
     (three times the zero-sequence current), and ``zero_path``: 0 where
-    zero-sequence current has no way back from the bus, 1 where it returns
-    through the capacitances of lines only, 2 where through an earthed
-    neutral. A line-to-earth fault is in phase ``a``, a fault of two lines
-    in ``b`` and ``c``.
+    zero-sequence current has no way back from the bus, 1 where no neutral
+    is earthed and it returns through the admittances to earth of lines
+    and impedance elements only (the capacitances of an isolated network;
+    of an impedance element also a conductance or an inductive
+    susceptance), 2 where through an earthed neutral. A line-to-earth
+    fault is in phase ``a``, a fault of two lines in ``b`` and ``c``.
 
     Parameters
     ----------
@@ -555,20 +592,23 @@ def calc_sc(
         For a fault at one bus (``bus`` has to name it): what flows in every
         line and transformer during that fault, in ``res_line_sc``,
         ``res_trafo_sc`` and ``res_trafo3w_sc``. Voltages and powers are
-        written only where every transformer has its nominal ratio. For
+        written only where every transformer has its nominal ratio: its
+        rated voltages are to each other as the nominal voltages of its
+        buses, whatever the voltage level. For
         faults at several buses pandapower writes, per branch and per
         column, the largest value over all faults, which mixes faults in
         one row; perunit does not: run it per fault.
 
         For an unbalanced fault the tables are perunit's own, since one
         current per end, as pandapower writes it, is that of no line behind
-        a delta winding. Each end (``from``, ``to``; ``hv``, ``lv``) has
+        a delta winding. Each end (``from``, ``to``; ``hv``, ``lv``; ``hv``,
+        ``mv``, ``lv`` of a three-winding transformer) has
         ``ikss_a_.._ka``, ``ikss_b_.._ka``, ``ikss_c_.._ka``, the currents
         of its lines with the vector groups applied; ``ikss_e_.._ka``, three
         times the zero-sequence current (the residual current; at an earthed
         star winding the current in the neutral); ``ikss_1_.._ka`` and
         ``ikss_2_.._ka``, the positive- and negative-sequence currents;
-        ``ikss_ka`` is the largest current of a line at either end.
+        ``ikss_ka`` is the largest current of a line at any end.
         Every current has its angle beside it (``.._degree``). A current
         is counted into the branch at its end, and that of an earthing from
         the bus into earth, which is against ``3 I0`` at the fault; the angles are against the
@@ -577,7 +617,9 @@ def calc_sc(
         ``res_earthing_sc`` has for every row of ``net.earthing`` the
         current through it into earth, ``ikss_e_ka``, ``ikss_e_degree``,
         and the voltage across what lies between neutral and earth,
-        ``vm_n_kv``. ``res_bus_v_sc`` has for every bus the voltages to
+        ``vm_n_kv``; for the neutral of a winding of a three-winding
+        transformer that is three times the zero-sequence current of the
+        winding. ``res_bus_v_sc`` has for every bus the voltages to
         earth of the three lines, ``vm_a_pu``, ``va_a_degree``, .., the
         zero-sequence voltage ``vm_0_pu`` (the displacement of the neutral;
         an open delta measures three times it) and the positive- and
@@ -586,13 +628,17 @@ def calc_sc(
         bus has the voltage factor of the faulted bus, and no load flows.
         Where zero-sequence current has no way back, the zero-sequence and
         line voltages are NaN; and as for three-phase faults voltages are
-        written only where every transformer has its nominal ratio.
+        written only where every transformer has its nominal ratio (its
+        rated voltages are to each other as the nominal voltages of its
+        buses).
 
     Not modelled in unbalanced faults: what converters feed in (static
     generators that are sources of current are left out, with a warning);
-    three-winding transformers and impedance elements (refused); an earthed
-    zigzag at the low-voltage side (refused); the coupling of the zero
-    sequences of parallel lines.
+    an earthed zigzag at the low-voltage side of a two-winding transformer
+    (refused); a zigzag or an auto-connected winding of a three-winding
+    transformer (refused); the zero-sequence magnetising impedance of a
+    three-winding transformer; the coupling of the zero sequences of
+    parallel lines.
 
     Not modelled, refused: power station units; the
     superposition method (``use_pre_fault_voltage``); method B with

@@ -624,6 +624,7 @@ fn run_unbalanced_short_circuit<'py>(
             tables.extend([
                 branches.lines,
                 branches.trafos,
+                branches.trafo3ws,
                 branches.earthings,
                 branches.voltages,
             ]);
