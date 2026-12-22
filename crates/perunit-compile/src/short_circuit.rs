@@ -766,7 +766,8 @@ impl ShortCircuit {
         self.peak_factor[row].unwrap_or_else(|| match method {
             PeakMethod::Radial => kappa(z.re / z.im),
             PeakMethod::MeshedB => {
-                let highest = if self.vn_kv[row] < 1.0 { 1.8 } else { 2.0 };
+                // low voltage is up to and including 1 kV, as for the voltage factors
+                let highest = if self.vn_kv[row] <= 1.0 { 1.8 } else { 2.0 };
                 (1.15 * kappa(z.re / z.im)).clamp(1.0, highest)
             }
             PeakMethod::EquivalentFrequency => kappa(fault.r_over_x_equivalent_frequency),

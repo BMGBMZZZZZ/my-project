@@ -648,6 +648,16 @@ def test_low_voltage_is_up_to_and_including_one_kilovolt():
         assert net.res_bus_sc.skss_mw[bus] == pytest.approx(power, rel=1e-12)
         z = np.hypot(net.res_bus_sc.rk_ohm[bus], net.res_bus_sc.xk_ohm[bus])
         assert z == pytest.approx(c * 1.0**2 / power, rel=1e-12)
+    # The limit of the peak factor of method B is 1.8 at low voltage and 2.0 above. With
+    # R/X = 0.05 the factor asks for 1.15 * (1.02 + 0.98 exp(-0.15)) = 2.14: at 1 kV the limit
+    # is that of low voltage, as at 0.4 kV; just above 1 kV it is 2.0.
+    for vn_kv, limit in ((1.0, 1.8), (0.4, 1.8), (1.001, 2.0)):
+        net = pp.create_empty_network(sn_mva=10.0)
+        bus = pp.create_bus(net, vn_kv)
+        pp.create_ext_grid(net, bus, s_sc_max_mva=50.0, rx_max=0.05)
+        perunit.calc_sc(net, ip=True, kappa_method="B", topology="meshed")
+        assert 1.15 * (1.02 + 0.98 * np.exp(-0.15)) > 2.0
+        assert net.res_bus_sc.ip_ka[bus] == pytest.approx(limit * np.sqrt(2.0) * net.res_bus_sc.ikss_ka[bus], rel=1e-12)
 
 
 def test_an_asynchronous_machine_feeds_through_its_impedance_and_nothing_else():

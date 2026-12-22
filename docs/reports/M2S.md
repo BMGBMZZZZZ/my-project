@@ -149,6 +149,20 @@ Added on 2026-12-22, after the review of the addendum of the
     transformer given at the voltages of its buses
     (`python/tests/test_calc_sc.py`).
 
+Corrected on 2026-12-22, to make the code do what difference 8 says:
+
+- **The limit of the peak factor of method B at a bus of exactly 1 kV is
+  1.8, that of low voltage.** The voltage factors took 1 kV for low
+  voltage from the start (difference 8), but the limit of method B
+  (1.8 at low voltage, 2.0 above) was tested as "below 1 kV", as
+  pandapower tests it, so a bus of exactly 1 kV had 2.0. The difference
+  from pandapower is that of difference 8 and shows only there: at 1 kV,
+  with `kappa_method="B"`, where `1.15 kappa` exceeds 1.8 (a ratio R/X
+  below about 0.2); `ip_ka` is then lower than pandapower's by up to
+  10 %, and `ith_ka` follows the peak factor. Nothing changes at any
+  other voltage
+  (`python/tests/test_calc_sc.py`).
+
 ## What it does not do
 
 - **Unbalanced faults** (line-to-earth, line-to-line, with earth). They
