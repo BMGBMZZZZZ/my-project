@@ -744,6 +744,107 @@ mod tests {
     }
 
     #[test]
+    fn zero_sequence_data_of_three_winding_transformers_and_impedances_change_nothing_else() {
+        use crate::sequence::compile_sequence;
+        use crate::short_circuit::{ShortCircuitOptions, compile_short_circuit};
+        use perunit_model::{Earthing, Impedance, Trafo3w};
+
+        // The feeder with a 10 kV bus, a three-winding transformer to it
+        // and an impedance element beside the line.
+        let mut plain = feeder();
+        plain.ext_grids.s_sc_max_mva = vec![5000.0];
+        plain.ext_grids.rx_max = vec![0.1];
+        plain.buses = filled(Bus {
+            index: vec![0, 1, 2, 3],
+            vn_kv: vec![110.0, 20.0, 20.0, 10.0],
+            ..Bus::default()
+        });
+        plain.trafo3ws = filled(Trafo3w {
+            index: vec![0],
+            hv_bus: vec![0],
+            mv_bus: vec![2],
+            lv_bus: vec![3],
+            sn_hv_mva: vec![40.0],
+            sn_mv_mva: vec![40.0],
+            sn_lv_mva: vec![10.0],
+            vn_hv_kv: vec![115.0],
+            vn_mv_kv: vec![21.0],
+            vn_lv_kv: vec![10.5],
+            vk_hv_percent: vec![10.0],
+            vk_mv_percent: vec![11.0],
+            vk_lv_percent: vec![12.0],
+            vkr_hv_percent: vec![0.3],
+            vkr_mv_percent: vec![0.3],
+            vkr_lv_percent: vec![0.3],
+            pfe_kw: vec![0.0],
+            i0_percent: vec![0.0],
+            shift_lv_degree: vec![150.0],
+            ..Trafo3w::default()
+        });
+        plain.impedances = filled(Impedance {
+            index: vec![0],
+            from_bus: vec![1],
+            to_bus: vec![2],
+            rft_pu: vec![0.02],
+            xft_pu: vec![0.1],
+            rtf_pu: vec![0.03],
+            xtf_pu: vec![0.12],
+            sn_mva: vec![40.0],
+            ..Impedance::default()
+        });
+        let mut earthed = plain.clone();
+        earthed.trafo3ws.vector_group = vec![Some("YNyn0d5".into())];
+        earthed.trafo3ws.vk0_hv_percent = vec![9.0];
+        earthed.trafo3ws.vk0_mv_percent = vec![10.0];
+        earthed.trafo3ws.vk0_lv_percent = vec![11.0];
+        earthed.trafo3ws.vkr0_hv_percent = vec![0.2];
+        earthed.trafo3ws.vkr0_mv_percent = vec![0.2];
+        earthed.trafo3ws.vkr0_lv_percent = vec![0.2];
+        earthed.impedances.rft0_pu = vec![0.05];
+        earthed.impedances.xft0_pu = vec![0.3];
+        earthed.impedances.rtf0_pu = vec![0.07];
+        earthed.impedances.xtf0_pu = vec![0.35];
+        earthed.impedances.gf0_pu = vec![0.001];
+        earthed.impedances.bf0_pu = vec![0.002];
+        earthed.impedances.gt0_pu = vec![0.0];
+        earthed.impedances.bt0_pu = vec![0.004];
+        // a resistor at the neutral of the 110 kV winding, and the neutral
+        // of the 20 kV winding open
+        earthed.earthings = filled(Earthing {
+            index: vec![0, 1],
+            element_type: vec![Some("trafo3w".into()), Some("trafo3w".into())],
+            element: vec![0, 0],
+            side: vec![Some("hv".into()), Some("mv".into())],
+            rn_ohm: vec![40.0, 0.0],
+            closed: vec![true, false],
+            ..Earthing::default()
+        });
+        assert_eq!(earthing::winding_neutrals(&earthed).unwrap().len(), 2);
+
+        let (a, b) = (compile(&plain).unwrap(), compile(&earthed).unwrap());
+        assert_eq!(a.problem, b.problem);
+        assert_eq!(a.provenance, b.provenance);
+        let options = ShortCircuitOptions::default();
+        let a = compile_short_circuit(&plain, &options).unwrap();
+        let b = compile_short_circuit(&earthed, &options).unwrap();
+        assert_eq!(a.problem, b.problem);
+        assert_eq!(a.provenance, b.provenance);
+        // and the data are read where they belong: the zero sequence has
+        // the resistor in it
+        earthed.lines.r0_ohm_per_km = vec![0.4];
+        earthed.lines.x0_ohm_per_km = vec![1.6];
+        earthed.lines.c0_nf_per_km = vec![150.0];
+        earthed.trafos.vector_group = vec![Some("Yy".into())];
+        earthed.ext_grids.x0x_max = vec![1.0];
+        earthed.ext_grids.r0x0_max = vec![0.1];
+        let with_resistor = compile_sequence(&earthed, &options).unwrap();
+        earthed.earthings.rn_ohm[0] = 0.0;
+        let without = compile_sequence(&earthed, &options).unwrap();
+        assert_ne!(with_resistor.y0, without.y0);
+        assert_eq!(with_resistor.positive.problem, a.problem);
+    }
+
+    #[test]
     fn a_line_is_a_pi_section_on_the_base_of_its_from_bus() {
         let mut net = feeder();
         net.lines.c_nf_per_km = vec![300.0];

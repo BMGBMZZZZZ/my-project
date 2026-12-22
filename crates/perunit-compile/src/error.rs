@@ -58,6 +58,16 @@ pub enum CompileError {
         /// What it uses.
         what: &'static str,
     },
+    /// For an unbalanced fault: a branch without a phase shift of its own
+    /// closes a loop around which the phase shifts of the transformers do
+    /// not add up to zero.
+    PhaseLoop {
+        /// The line, the impedance element or the switch.
+        element: ElementRef,
+        /// What the phase shifts around the loop add up to in degrees,
+        /// above 0 and up to 180.
+        degrees: f64,
+    },
     /// Two elements at one bus ask for different voltages.
     ConflictingSetpoints {
         /// The label of the bus.
@@ -125,6 +135,10 @@ impl fmt::Display for CompileError {
             CompileError::Unsupported { element, what } => {
                 write!(f, "{element} uses {what}, which perunit does not model yet")
             }
+            CompileError::PhaseLoop { element, degrees } => write!(
+                f,
+                "{element} closes a loop around which the phase shifts of the transformers add up to {degrees} degrees and not to zero: no unbalanced fault can be calculated in such a network"
+            ),
             CompileError::ConflictingSetpoints { bus, first, second } => write!(
                 f,
                 "bus {bus} has two voltage setpoints: {} asks for {} p.u., {} for {} p.u.",

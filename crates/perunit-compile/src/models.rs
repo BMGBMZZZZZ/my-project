@@ -1019,3 +1019,113 @@ pub fn zero_trafo<T: Real>(p: &ZeroTrafoParameters<T>, at: &ZeroTrafoSetting) ->
         _ => [zero; 4],
     }
 }
+
+/// The zero-sequence parameters of a three-winding transformer, in
+/// pandapower's units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ZeroTrafo3wParameters<T> {
+    /// `sn_hv_mva`, `sn_mv_mva`, `sn_lv_mva`
+    pub sn_mva: [T; 3],
+    /// `vn_hv_kv`, `vn_mv_kv`, `vn_lv_kv`
+    pub vn_kv: [T; 3],
+    /// `vk0_hv_percent` (high to medium), `vk0_mv_percent` (medium to low),
+    /// `vk0_lv_percent` (high to low), each times the correction factor of
+    /// its pair where one applies
+    pub vk0_percent: [T; 3],
+    /// `vkr0_hv_percent`, `vkr0_mv_percent`, `vkr0_lv_percent`, times the
+    /// same factors
+    pub vkr0_percent: [T; 3],
+    /// The resistance between the neutral of each winding and earth in ohm,
+    /// at the voltage of that winding. Read for an earthed star only.
+    pub rn_ohm: [T; 3],
+    /// The reactance there.
+    pub xn_ohm: [T; 3],
+}
+
+/// What the zero-sequence model of a three-winding transformer needs
+/// besides its parameters.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ZeroTrafo3wSetting {
+    /// Nominal voltages of the buses on the three sides in kV.
+    pub vn_bus_kv: [f64; 3],
+    /// Reference power of the network in MVA.
+    pub sn_mva: f64,
+    /// The high-, the medium- and the low-voltage winding; a zigzag is not
+    /// modelled.
+    pub windings: [Connection; 3],
+    /// Phase shift from the high-voltage winding to the medium- and to the
+    /// low-voltage winding in degrees; it matters between earthed stars.
+    pub shift_degree: [f64; 2],
+}
+
+/// A three-winding transformer in the zero-sequence network: for each
+/// winding the two-port of its branch in the star of [`trafo3w`], high
+/// voltage to star point, star point to medium voltage, star point to low
+/// voltage.
+///
+/// The three zero-sequence short-circuit voltages become the impedances of
+/// the star exactly as the positive-sequence ones do. What a winding then
+/// does with its impedance `Z` is one rule:
+///
+/// | Winding | Its branch |
+/// |---|---|
+/// | earthed star | `Z + 3 ZN` between the star point and its bus |
+/// | delta | `Z` between the star point and earth; nothing at its bus |
+/// | isolated star | nothing |
+///
+/// The branch of a delta is the two-port of an earthed star seen from the
+/// star point with the bus bolted to earth, so rated voltages that differ
+/// from the nominal voltages of the buses are in it. There is no
+/// magnetising branch: a transformer without a delta whose star point
+/// floats is open here, whatever its core.
+pub fn zero_trafo3w<T: Real>(
+    p: &ZeroTrafo3wParameters<T>,
+    at: &ZeroTrafo3wSetting,
+) -> [TwoPort<T>; 3] {
+    let c = T::constant;
+    let zero = Cx::zero();
+    let legs = trafo3w(
+        &Trafo3wParameters {
+            sn_mva: p.sn_mva,
+            vn_kv: p.vn_kv,
+            vk_percent: p.vk0_percent,
+            vkr_percent: p.vkr0_percent,
+            pfe_kw: c(0.0),
+            i0_percent: c(0.0),
+            shift_degree: [c(0.0), c(0.0)],
+            tap: TapParameters::none(),
+        },
+        &Trafo3wSetting {
+            vn_bus_kv: at.vn_bus_kv,
+            sn_mva: at.sn_mva,
+            tap: None,
+            loss_side: Winding::Hv,
+            no_load_current: NoLoadCurrent::Magnitude,
+        },
+    );
+    [0, 1, 2].map(|k| {
+        let leg = &legs[k];
+        // the star point is the to-side of the first branch and the
+        // from-side, where the ratio is, of the other two
+        let ratio2 = leg.ratio * leg.ratio;
+        match at.windings[k] {
+            Connection::StarEarthed => {
+                let vn = at.vn_bus_kv[k];
+                let zn = Cx::new(p.rn_ohm[k], p.xn_ohm[k]).scale(c(3.0 * at.sn_mva / (vn * vn)));
+                let ys = (leg.z + zn).inv();
+                let shift = if k == 0 { 0.0 } else { at.shift_degree[k - 1] };
+                let tap = Cx::from_polar(leg.ratio, c(shift.to_radians()));
+                [ys.scale(c(1.0) / ratio2), -ys / tap.conj(), -ys / tap, ys]
+            }
+            Connection::Delta => {
+                let ys = leg.z.inv();
+                if k == 0 {
+                    [zero, zero, zero, ys]
+                } else {
+                    [ys.scale(c(1.0) / ratio2), zero, zero, zero]
+                }
+            }
+            Connection::Isolated | Connection::ZigzagEarthed => [zero; 4],
+        }
+    })
+}

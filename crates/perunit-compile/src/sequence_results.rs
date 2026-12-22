@@ -63,6 +63,8 @@ pub struct SequenceBranchResults {
     pub lines: ResultTable,
     /// `res_trafo_sc`.
     pub trafos: ResultTable,
+    /// `res_trafo3w_sc`.
+    pub trafo3ws: ResultTable,
     /// `res_earthing_sc`: the current in every row of `net.earthing`.
     pub earthings: ResultTable,
     /// `res_bus_v_sc`: the voltages at every bus during the fault.
@@ -183,6 +185,30 @@ fn end_columns(sides: [&str; 2]) -> Vec<&'static str> {
     columns
 }
 
+/// The columns of the three sides of a three-winding transformer, as
+/// [`end_columns`] has them for two.
+fn trafo3w_columns() -> Vec<&'static str> {
+    const MV: [&str; 12] = [
+        "ikss_a_mv_ka",
+        "ikss_b_mv_ka",
+        "ikss_c_mv_ka",
+        "ikss_e_mv_ka",
+        "ikss_1_mv_ka",
+        "ikss_2_mv_ka",
+        "ikss_a_mv_degree",
+        "ikss_b_mv_degree",
+        "ikss_c_mv_degree",
+        "ikss_e_mv_degree",
+        "ikss_1_mv_degree",
+        "ikss_2_mv_degree",
+    ];
+    let two = end_columns(["hv", "lv"]);
+    let mut columns = two[..13].to_vec();
+    columns.extend(MV);
+    columns.extend(&two[13..]);
+    columns
+}
+
 fn line_columns(currents: &Currents) -> Vec<&'static str> {
     let mut columns = end_columns(["from", "to"]);
     if currents.peak {
@@ -224,6 +250,11 @@ impl SequenceBranchResults {
                 "res_trafo_sc",
                 &net.trafos.index,
                 &end_columns(["hv", "lv"]),
+            ),
+            trafo3ws: ResultTable::with_columns(
+                "res_trafo3w_sc",
+                &net.trafo3ws.index,
+                &trafo3w_columns(),
             ),
             earthings: ResultTable::with_columns(
                 "res_earthing_sc",
@@ -278,11 +309,12 @@ impl SequenceNetworks {
     /// perunit's own: `ikss_a_ka`, `ikss_b_ka`, `ikss_c_ka`, the currents
     /// of the three lines into the fault; `ikss_e_ka`, the current into
     /// earth, three times the zero-sequence current; `zero_path`: 0 if
-    /// zero-sequence current has no way back from the bus, 1 if it returns
-    /// through the capacitances of lines only (an isolated neutral: the
-    /// current of a line-to-earth fault is then the capacitive earth-fault
-    /// current), 2 if through an earthed neutral; not written for a
-    /// line-to-line fault, which the zero sequence has no part in.
+    /// zero-sequence current has no way back from the bus, 1 if no neutral
+    /// is earthed and it returns through the admittances to earth of lines
+    /// and impedance elements only (with lines the current of a
+    /// line-to-earth fault is then the capacitive earth-fault current), 2
+    /// if through an earthed neutral; not written for a line-to-line
+    /// fault, which the zero sequence has no part in.
     ///
     /// A bus whose row `at_row` does not know, or that has none, holds NaN.
     pub fn bus_results(
@@ -341,14 +373,18 @@ impl SequenceNetworks {
     /// What flows in the lines, the transformers and the rows of
     /// `net.earthing` during one unbalanced fault.
     ///
-    /// `res_line_sc` and `res_trafo_sc` hold for each end (`from`, `to`;
-    /// `hv`, `lv`) the currents of the three lines `ikss_a_..`, `ikss_b_..`,
-    /// `ikss_c_..`, three times the zero-sequence current `ikss_e_..` (what
-    /// a residual connection of current transformers measures; at an
-    /// earthed star winding the current in the neutral), and the positive-
-    /// and negative-sequence currents `ikss_1_..`, `ikss_2_..`, all in kA;
-    /// `ikss_ka` is the largest current of a line at either end, and for
-    /// lines `ip_ka`, `ith_ka` are its peak and thermal equivalent.
+    /// `res_line_sc`, `res_trafo_sc` and `res_trafo3w_sc` hold for each end
+    /// (`from`, `to`; `hv`, `lv`; `hv`, `mv`, `lv`) the currents of the
+    /// three lines `ikss_a_..`, `ikss_b_..`, `ikss_c_..`, three times the
+    /// zero-sequence current `ikss_e_..` (what a residual connection of
+    /// current transformers measures; at an earthed star winding the
+    /// current in the neutral), and the positive- and negative-sequence
+    /// currents `ikss_1_..`, `ikss_2_..`, all in kA; `ikss_ka` is the
+    /// largest current of a line at any end, and for lines `ip_ka`,
+    /// `ith_ka` are its peak and thermal equivalent. A side of a
+    /// three-winding transformer at a bus out of service holds NaN. What
+    /// circulates in a delta winding is not at its terminals and in no
+    /// table.
     ///
     /// Every current has its angle beside it, `.._degree`. A current is
     /// counted into the branch at its end. The angles are against the
@@ -359,7 +395,9 @@ impl SequenceNetworks {
     /// `res_earthing_sc` holds the current through each row of
     /// `net.earthing` into earth, `ikss_e_ka` and `ikss_e_degree`, and the
     /// voltage it raises across the impedance between neutral and earth,
-    /// `vm_n_kv`.
+    /// `vm_n_kv`. For the neutral of a winding of a three-winding
+    /// transformer that is three times the zero-sequence current into that
+    /// winding at its bus. A row that is not in effect holds NaN.
     ///
     /// `res_bus_v_sc` holds for every bus the voltages to earth of the
     /// three lines `vm_a_pu`, .. and their angles `va_a_degree`, .., the
@@ -372,7 +410,8 @@ impl SequenceNetworks {
     /// zero-sequence current has no way back the neutral floats, and the
     /// zero-sequence and line voltages are NaN. As for three-phase faults,
     /// voltages are written only if every transformer has its nominal
-    /// ratio.
+    /// ratio: its rated voltages are to each other as the nominal voltages
+    /// of its buses.
     ///
     /// The currents are those the fault draws: loads and the charging
     /// currents before the fault are not in them. A branch that is not part
@@ -417,7 +456,6 @@ impl SequenceNetworks {
                 .collect()
         };
         let positive = position(&self.positive.branches);
-        let zero = position(&self.zero_branches);
         // The twelve values of one end from its sequence currents in the
         // frame of the matrices: kA, then degrees, of the three lines, of
         // 3 I0 and of the two other sequences; and the largest of its lines.
@@ -438,13 +476,15 @@ impl SequenceNetworks {
             let largest = values[..3].iter().copied().fold(0.0, f64::max);
             (values, largest)
         };
-        // Both ends of a branch: the zero-sequence currents are those of
-        // its zero-sequence two-port, or of what it joins to earth.
-        let two_ends = |branch: &Branch| {
+        // Both ends of the branch at position `k` of the positive
+        // sequence: the zero-sequence currents are those of its
+        // zero-sequence two-port, or of what it joins to earth.
+        let two_ends = |k: usize| {
+            let branch = &self.positive.branches[k];
             let i1 = through(branch, &v[1]);
             let i2 = through(branch, &v[2]);
-            let i0 = match zero.get(&branch.element) {
-                Some(&k) => through(&self.zero_branches[k], &v[0]),
+            let i0 = match self.zero_branch_of[k] {
+                Some(z) => through(&self.zero_branches[z], &v[0]),
                 None => {
                     let mut i0 = [Complex64::ZERO; 2];
                     for shunt in &self.earth {
@@ -473,7 +513,7 @@ impl SequenceNetworks {
             let Some(&k) = positive.get(&element) else {
                 continue;
             };
-            let mut values = two_ends(&self.positive.branches[k]);
+            let mut values = two_ends(k);
             let largest = values[0];
             if currents.peak {
                 values.push(2.0_f64.sqrt() * factor * largest);
@@ -494,7 +534,36 @@ impl SequenceNetworks {
             let Some(&k) = positive.get(&element) else {
                 continue;
             };
-            trafos.set(i, &two_ends(&self.positive.branches[k]));
+            trafos.set(i, &two_ends(k));
+        }
+
+        // A three-winding transformer: the high-voltage side is the from
+        // end of its part, the others the to end of theirs. The zero
+        // sequence leaves at the terminals of an earthed star only.
+        let mut trafo3ws =
+            ResultTable::with_columns("res_trafo3w_sc", &net.trafo3ws.index, &trafo3w_columns());
+        for i in 0..net.trafo3ws.len() {
+            let Some(parts) = self.positive.trafo3w_parts[i] else {
+                continue;
+            };
+            let mut values = vec![0.0];
+            for (side, part) in parts.iter().enumerate() {
+                let Some(k) = *part else {
+                    values.extend([f64::NAN; 12]);
+                    continue;
+                };
+                let branch = &self.positive.branches[k];
+                let at = usize::from(side != 0);
+                let i0 = match self.zero_branch_of[k] {
+                    Some(z) => through(&self.zero_branches[z], &v[0])[at],
+                    None => Complex64::ZERO,
+                };
+                let (i1, i2) = (through(branch, &v[1])[at], through(branch, &v[2])[at]);
+                let (twelve, largest) = end([branch.from, branch.to][at], i0, i1, i2);
+                values[0] = f64::max(values[0], largest);
+                values.extend(twelve);
+            }
+            trafo3ws.set(i, &values);
         }
 
         let mut earthings =
@@ -525,6 +594,23 @@ impl SequenceNetworks {
             let current = into_earth.norm() * ka(shunt.row);
             let zn = zn.get(&shunt.element).copied().unwrap_or(f64::NAN);
             earthings.set(i, &[current, degrees(into_earth), current * zn]);
+        }
+        // The neutral of a winding of a three-winding transformer carries
+        // three times the zero-sequence current into the winding at its bus.
+        for neutral in &self.neutrals {
+            let Some(&i) = row_of.get(&neutral.element.index) else {
+                continue;
+            };
+            let Some(z) = neutral.branch else {
+                earthings.set(i, &[0.0; 3]);
+                continue;
+            };
+            let branch = &self.zero_branches[z];
+            let at = usize::from(neutral.bus_at_to);
+            let into_earth = through(branch, &v[0])[at] * 3.0;
+            let current = into_earth.norm() * ka([branch.from, branch.to][at]);
+            let across = current * neutral.zn_ohm.norm();
+            earthings.set(i, &[current, degrees(into_earth), across]);
         }
 
         // The voltages: the source voltage of the fault's row before the
@@ -563,6 +649,7 @@ impl SequenceNetworks {
         SequenceBranchResults {
             lines,
             trafos,
+            trafo3ws,
             earthings,
             voltages,
         }
