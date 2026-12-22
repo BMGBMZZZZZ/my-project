@@ -767,6 +767,118 @@ mod tests {
     }
 
     #[test]
+    fn zero_sequence_columns_of_three_winding_transformers_and_impedances_are_read() {
+        let trafo3w = frame_of(
+            &[
+                "hv_bus",
+                "mv_bus",
+                "lv_bus",
+                "sn_hv_mva",
+                "sn_mv_mva",
+                "sn_lv_mva",
+                "vn_hv_kv",
+                "vn_mv_kv",
+                "vn_lv_kv",
+                "vk_hv_percent",
+                "vk_mv_percent",
+                "vk_lv_percent",
+                "vkr_hv_percent",
+                "vkr_mv_percent",
+                "vkr_lv_percent",
+                "pfe_kw",
+                "i0_percent",
+                "vector_group",
+                "vk0_hv_percent",
+                "vk0_mv_percent",
+                "vk0_lv_percent",
+                "vkr0_hv_percent",
+                "vkr0_mv_percent",
+                "vkr0_lv_percent",
+            ],
+            json!([4]),
+            json!([[
+                0, 5, 5, 40.0, 25.0, 15.0, 115.0, 21.0, 10.5, 10.5, 6.5, 17.0, 0.4, 0.35, 0.5, 0.0,
+                0.0, "YNyn0d5", 9.0, 6.0, 15.0, 0.5, 0.3, null
+            ]]),
+        );
+        let impedance = frame_of(
+            &[
+                "from_bus", "to_bus", "rft_pu", "xft_pu", "rtf_pu", "xtf_pu", "sn_mva", "rft0_pu",
+                "xft0_pu", "rtf0_pu", "xtf0_pu", "gf0_pu", "bf0_pu", "gt0_pu", "bt0_pu",
+            ],
+            json!([2]),
+            json!([[
+                0, 5, 0.02, 0.1, 0.03, 0.12, 40.0, 0.05, 0.3, 0.07, 0.35, 0.001, 0.002, 0.0, 0.004
+            ]]),
+        );
+        let earthing = frame_of(
+            &[
+                "element_type",
+                "element",
+                "side",
+                "rn_ohm",
+                "xn_ohm",
+                "closed",
+            ],
+            json!([0, 1]),
+            json!([
+                ["trafo3w", 4, "mv", 8.0, 2.0, true],
+                ["bus", 0, null, 50.5, 0.0, true]
+            ]),
+        );
+        let (net, report) = read_str(&file(json!({
+            "bus": two_buses(), "trafo3w": trafo3w, "impedance": impedance, "earthing": earthing,
+        })))
+        .unwrap();
+        assert!(report.unknown.is_empty() && report.check_supported().is_ok());
+        // none of the new columns is left unread
+        assert!(
+            report
+                .ignored_columns
+                .iter()
+                .all(|(table, _)| !["trafo3w", "impedance", "earthing"].contains(table)),
+            "{:?}",
+            report.ignored_columns
+        );
+        let t = &net.trafo3ws;
+        assert_eq!(t.vector_group, [Some("YNyn0d5".to_owned())]);
+        assert_eq!(
+            (
+                t.vk0_hv_percent[0],
+                t.vk0_mv_percent[0],
+                t.vk0_lv_percent[0]
+            ),
+            (9.0, 6.0, 15.0)
+        );
+        assert_eq!((t.vkr0_hv_percent[0], t.vkr0_mv_percent[0]), (0.5, 0.3));
+        assert!(t.vkr0_lv_percent[0].is_nan()); // empty: for the compile layer to name
+        let t = &net.impedances;
+        assert_eq!(
+            (t.rft0_pu[0], t.xft0_pu[0], t.rtf0_pu[0], t.xtf0_pu[0]),
+            (0.05, 0.3, 0.07, 0.35)
+        );
+        assert_eq!(
+            (t.gf0_pu[0], t.bf0_pu[0], t.gt0_pu[0], t.bt0_pu[0]),
+            (0.001, 0.002, 0.0, 0.004)
+        );
+        let t = &net.earthings;
+        assert_eq!(t.side, [Some("mv".to_owned()), None]);
+        assert_eq!((t.element[0], t.rn_ohm[0], t.xn_ohm[0]), (4, 8.0, 2.0));
+
+        // without the columns: nothing is given, and nothing is made up
+        let plain = frame_of(
+            &[
+                "from_bus", "to_bus", "rft_pu", "xft_pu", "rtf_pu", "xtf_pu", "sn_mva",
+            ],
+            json!([2]),
+            json!([[0, 5, 0.02, 0.1, 0.03, 0.12, 40.0]]),
+        );
+        let (net, _) = read_str(&file(json!({"bus": two_buses(), "impedance": plain}))).unwrap();
+        let t = &net.impedances;
+        assert!(t.rft0_pu[0].is_nan() && t.xtf0_pu[0].is_nan() && t.bt0_pu[0].is_nan());
+    }
+
+    #[test]
     fn a_missing_column_takes_its_default_and_a_required_one_is_an_error() {
         let lines = frame_of(
             &[

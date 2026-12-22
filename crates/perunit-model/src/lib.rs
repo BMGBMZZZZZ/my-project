@@ -574,6 +574,24 @@ table! {
         /// Which characteristic of `trafo_characteristic_table` applies, if
         /// `tap_dependency_table` says one does; NaN for none.
         id_characteristic_table: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: how the three windings are connected, high voltage
+        /// first, such as `"YNynd"` or `"YNyn0d5"`.
+        vector_group: Text = Fill::NoText,
+        /// Zero sequence: short-circuit voltage between high and medium
+        /// voltage in percent.
+        vk0_hv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: short-circuit voltage between medium and low
+        /// voltage in percent.
+        vk0_mv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: short-circuit voltage between high and low voltage
+        /// in percent.
+        vk0_lv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of `vk0_hv_percent`.
+        vkr0_hv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of `vk0_mv_percent`.
+        vkr0_mv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of `vk0_lv_percent`.
+        vkr0_lv_percent: Float = Fill::Float(f64::NAN),
         /// Whether the transformer is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -607,6 +625,23 @@ table! {
         bt_pu: Float = Fill::Float(0.0),
         /// Rated apparent power the per-unit values refer to, in MVA.
         sn_mva: Float = Fill::Required,
+        /// Zero sequence: resistance from the from-side to the to-side, per
+        /// unit of `sn_mva`.
+        rft0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: reactance from the from-side to the to-side.
+        xft0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistance from the to-side to the from-side.
+        rtf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: reactance from the to-side to the from-side.
+        xtf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: conductance to earth at the from-side.
+        gf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: susceptance to earth at the from-side.
+        bf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: conductance to earth at the to-side.
+        gt0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: susceptance to earth at the to-side.
+        bt0_pu: Float = Fill::Float(f64::NAN),
         /// Whether the impedance is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -795,34 +830,50 @@ table! {
 
 table! {
     /// Connections to earth that pandapower has no table for
-    /// (`net.earthing`, ADR-0010): an earthing transformer at a bus, or the
-    /// earthing of a generator's neutral. A row is a path for
-    /// zero-sequence current, `Z0 + 3 ZN` per phase, and nothing else: it
-    /// takes no part in a power flow or in a three-phase fault.
+    /// (`net.earthing`, ADR-0010): an earthing transformer at a bus, the
+    /// earthing of a generator's neutral, or what lies between the neutral
+    /// of a winding of a three-winding transformer and earth. A row of the
+    /// first two kinds is a path for zero-sequence current, `Z0 + 3 ZN` per
+    /// phase, and nothing else; a row of the third adds `3 ZN` to the
+    /// zero-sequence impedance of its winding, or opens its neutral. None
+    /// takes part in a power flow or in a three-phase fault.
     ///
-    /// The neutral of a transformer is not earthed here but by its
-    /// `vector_group`, `xn_ohm` and `rn_ohm`, as in pandapower. A generator
-    /// without a row has an isolated neutral.
+    /// The neutral of a two-winding transformer is not earthed here but by
+    /// its `vector_group`, `xn_ohm` and `rn_ohm`, as in pandapower. A
+    /// generator without a row has an isolated neutral. A winding of a
+    /// three-winding transformer without a row is earthed as its
+    /// `vector_group` says.
     Earthing, "earthing", {
         /// Name, if it has one.
         name: Text = Fill::NoText,
         /// What `element` refers to: `"bus"` for an earthing transformer
-        /// connected to that bus, `"gen"` for the neutral of that generator.
+        /// connected to that bus, `"gen"` for the neutral of that generator,
+        /// `"trafo3w"` for the neutral of the winding `side` of that
+        /// three-winding transformer.
         element_type: Text = Fill::NoText,
-        /// Row label of the bus or the generator.
+        /// Row label of the bus, the generator or the three-winding
+        /// transformer.
         element: Int = Fill::Required,
+        /// The winding of a three-winding transformer: `"hv"`, `"mv"` or
+        /// `"lv"`; none for the other kinds of row.
+        side: Text = Fill::NoText,
         /// Zero-sequence resistance per phase in ohm, of the earthing
-        /// transformer or of the generator itself.
+        /// transformer or of the generator itself. Zero or empty for a
+        /// winding of a three-winding transformer, whose own impedance is
+        /// in `vk0_hv_percent` and the like.
         r0_ohm: Float = Fill::Float(0.0),
         /// Zero-sequence reactance per phase in ohm, of the earthing
-        /// transformer or of the generator itself.
+        /// transformer or of the generator itself. Zero or empty for a
+        /// winding of a three-winding transformer.
         x0_ohm: Float = Fill::Float(0.0),
-        /// Resistance between the neutral and earth in ohm.
+        /// Resistance between the neutral and earth in ohm; for a winding
+        /// of a three-winding transformer, at the voltage of that winding.
         rn_ohm: Float = Fill::Float(0.0),
         /// Reactance between the neutral and earth in ohm.
         xn_ohm: Float = Fill::Float(0.0),
         /// Whether its disconnector is closed: the switching state, which
-        /// an interlock may change with the mode of operation.
+        /// an interlock may change with the mode of operation. An open
+        /// neutral of a winding leaves that winding an isolated star.
         closed: Bool = Fill::Bool(true),
         /// Whether it is in service.
         in_service: Bool = Fill::Bool(true),
