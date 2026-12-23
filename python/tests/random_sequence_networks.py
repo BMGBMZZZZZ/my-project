@@ -25,11 +25,18 @@ without them:
   whose zero-sequence values differ in the two directions and have
   admittances to earth. Their positive-sequence values are the same in
   both directions: where they differ pandapower's peak current is another
-  (docs/reports/M2S.md, difference 5).
+  (docs/reports/M2S.md, difference 5);
+* ``"power station units"``: one or two generators at 110 kV buses, each at
+  a bus of its own behind a unit transformer (YNd or Yd, at random with an
+  impedance at its neutral), and at random an auxiliary transformer with a
+  motor at the generator's bus. At the bus of such a generator perunit
+  differs from pandapower for a line-to-earth fault on purpose
+  (docs/reports/G.md): ``unit_generator_buses`` says which buses these are.
 """
 
 import numpy as np
 import pandapower as pp
+from random_sc_networks import add_power_station_units
 
 GROUPS = ["Dyn", "YNd", "Yyn", "YNy", "YNyn", "ZNd", "ZNyn", "Yy", "Dd", "Yd", "Dy"]
 ODD = {"Dyn", "YNd", "Yd", "Dy", "ZNyn"}
@@ -221,4 +228,13 @@ def random_net(seed, what=()):
         add_three_winding_transformers(net, added, hv, mv, 150.0 if feeding_odd else 0.0)
     if "impedances" in what:
         add_impedances(net, added, mv)
+    if "power station units" in what:
+        add_power_station_units(net, np.random.default_rng([seed, 3]), hv, zero_sequence=True)
     return net, options
+
+
+def unit_generator_buses(net):
+    """The buses at which the generator of a power station unit is."""
+    if "power_station_trafo" not in net.gen:
+        return []
+    return [int(bus) for bus in net.gen.bus[net.gen.power_station_trafo.notna() & net.gen.in_service]]
