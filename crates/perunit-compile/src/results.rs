@@ -196,6 +196,30 @@ impl ResultTable {
         }
     }
 
+    /// Takes from `other` every row that holds nothing here: all of its
+    /// values are NaN. This puts the tables of the networks of one
+    /// short-circuit calculation together
+    /// ([`ShortCircuit::variants_of`](crate::short_circuit::ShortCircuit::variants_of)):
+    /// each of them writes the rows of the faults it is for.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the two tables do not have the same rows and columns.
+    pub fn fill_from(&mut self, other: &ResultTable) {
+        assert_eq!(self.index, other.index, "the same rows");
+        assert!(
+            self.column_names().eq(other.column_names()),
+            "the same columns"
+        );
+        for row in 0..self.index.len() {
+            if self.columns.iter().all(|(_, values)| values[row].is_nan()) {
+                for ((_, values), (_, others)) in self.columns.iter_mut().zip(&other.columns) {
+                    values[row] = others[row];
+                }
+            }
+        }
+    }
+
     /// The values of a column, or `None` if the table has none of that name.
     pub fn column(&self, name: &str) -> Option<&[f64]> {
         self.columns
@@ -1027,4 +1051,42 @@ pub(crate) fn without_voltage(
         && switches.z_ohm[i] > 0.0
         && compiled.unsupplied.contains(&switches.bus[i])
         && compiled.unsupplied.contains(&switches.element[i])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ResultTable;
+
+    #[test]
+    fn fill_from_takes_the_rows_that_hold_nothing_here() {
+        let columns = ["ikss_ka", "skss_mw"];
+        let mut here = ResultTable::with_columns("res_bus_sc", &[4, 7, 9, 12], &columns);
+        let mut other = here.clone();
+        here.set(0, &[1.0, 2.0]);
+        here.set(1, &[f64::NAN, 3.0]);
+        other.set(0, &[10.0, 20.0]);
+        other.set(1, &[30.0, 40.0]);
+        other.set(2, &[50.0, 60.0]);
+        here.fill_from(&other);
+        let (ikss, skss) = (
+            here.column("ikss_ka").unwrap(),
+            here.column("skss_mw").unwrap(),
+        );
+        // a row that holds values in both tables stays as it is here
+        assert_eq!((ikss[0], skss[0]), (1.0, 2.0));
+        // so does a row that holds one value here: it is not empty
+        assert!(ikss[1].is_nan() && skss[1] == 3.0);
+        // a row that holds nothing here is taken
+        assert_eq!((ikss[2], skss[2]), (50.0, 60.0));
+        // and a row that holds nothing in either stays empty
+        assert!(ikss[3].is_nan() && skss[3].is_nan());
+    }
+
+    #[test]
+    #[should_panic(expected = "the same rows")]
+    fn fill_from_wants_the_same_rows() {
+        let mut here = ResultTable::with_columns("res_bus_sc", &[4, 7], &["ikss_ka"]);
+        let other = ResultTable::with_columns("res_bus_sc", &[4, 8], &["ikss_ka"]);
+        here.fill_from(&other);
+    }
 }

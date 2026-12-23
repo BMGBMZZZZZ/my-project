@@ -421,7 +421,8 @@ fn run_short_circuit<'py>(
     branch_results: bool,
 ) -> PyResult<Bound<'py, PyDict>> {
     use perunit::compile::short_circuit::{
-        BranchFault, BranchResults, Fault, FaultValues, ShortCircuitOptions, compile_short_circuit,
+        BranchFault, BranchResults, Fault, FaultValues, ShortCircuitOptions, Variant,
+        compile_short_circuit,
     };
     use perunit::solve::fault::{FaultError, solve_faults};
 
@@ -434,6 +435,7 @@ fn run_short_circuit<'py>(
         },
         r_fault_ohm,
         x_fault_ohm,
+        variant: Variant::Outside,
     };
     let currents = fault_currents(method, peak, thermal_s)?;
     enum Failure {
@@ -441,37 +443,59 @@ fn run_short_circuit<'py>(
         Fault(FaultError),
     }
     let outcome = py.detach(|| {
-        let compiled = compile_short_circuit(&net, &options).map_err(Failure::Compile)?;
-        let rows = compiled.rows_of(&buses);
-        let study = solve_faults::<DefaultLu>(&compiled.problem, &rows, branch_results)
-            .map_err(Failure::Fault)?;
-        let at_row = |row: usize| {
-            let k = rows.binary_search(&row).ok()?;
-            let fault = &study.faults[k];
-            Some(FaultValues {
-                impedance: fault.impedance,
-                from_voltage_source: fault.from_voltage_source,
-                from_current_sources: fault.from_current_sources,
-                r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-            })
-        };
-        let mut tables = vec![compiled.bus_results(&net, &buses, &at_row, &currents)];
-        // the branches for the one fault asked for; NaN if its bus has no voltage
-        if branch_results && study.faults.is_empty() {
-            let branches = BranchResults::without_fault(&net, &currents);
-            tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
+        // A network with power station units is one network for the faults
+        // outside them and one for each bus of a unit's generator: each is
+        // compiled and solved for its own buses, and writes their rows.
+        let outside = compile_short_circuit(&net, &options).map_err(Failure::Compile)?;
+        let variants = outside.variants_of(&buses);
+        let mut outside = Some(outside);
+        let mut bus_table: Option<perunit::compile::ResultTable> = None;
+        let mut branches: Option<BranchResults> = None;
+        for variant in variants {
+            let compiled = match (variant, outside.take()) {
+                (Variant::Outside, Some(compiled)) => compiled,
+                _ => {
+                    let options = ShortCircuitOptions { variant, ..options };
+                    compile_short_circuit(&net, &options).map_err(Failure::Compile)?
+                }
+            };
+            let rows = compiled.rows_of(&buses);
+            let study = solve_faults::<DefaultLu>(&compiled.problem, &rows, branch_results)
+                .map_err(Failure::Fault)?;
+            let at_row = |row: usize| {
+                let k = rows.binary_search(&row).ok()?;
+                let fault = &study.faults[k];
+                Some(FaultValues {
+                    impedance: fault.impedance,
+                    from_voltage_source: fault.from_voltage_source,
+                    from_current_sources: fault.from_current_sources,
+                    r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
+                })
+            };
+            let table = compiled.bus_results(&net, &buses, &at_row, &currents);
+            match bus_table.as_mut() {
+                Some(merged) => merged.fill_from(&table),
+                None => bus_table = Some(table),
+            }
+            // the branches for the one fault asked for, from its network
+            if let (true, [fault]) = (branch_results, &study.faults[..]) {
+                branches = Some(compiled.branch_results(
+                    &net,
+                    &BranchFault {
+                        row: fault.row,
+                        values: at_row(fault.row).expect("the row that was solved"),
+                        transfer: fault.transfer.as_deref().expect("asked for"),
+                        source_voltages: &study.source_voltages,
+                    },
+                    &currents,
+                ));
+            }
         }
-        if let (true, [fault]) = (branch_results, &study.faults[..]) {
-            let branches = compiled.branch_results(
-                &net,
-                &BranchFault {
-                    row: fault.row,
-                    values: at_row(fault.row).expect("the row that was solved"),
-                    transfer: fault.transfer.as_deref().expect("asked for"),
-                    source_voltages: &study.source_voltages,
-                },
-                &currents,
-            );
+        let mut tables = vec![bus_table.expect("at least one network")];
+        if branch_results {
+            // NaN if the bus of the fault has no voltage
+            let branches =
+                branches.unwrap_or_else(|| BranchResults::without_fault(&net, &currents));
             tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
         }
         Ok(tables)
@@ -556,7 +580,7 @@ fn run_unbalanced_short_circuit<'py>(
     use perunit::compile::sequence_results::{
         SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
     };
-    use perunit::compile::short_circuit::{Fault, ShortCircuitOptions};
+    use perunit::compile::short_circuit::{Fault, ShortCircuitOptions, Variant};
     use perunit::numeric::FaultKind;
     use perunit::solve::fault::{FaultError, solve_unbalanced};
 
@@ -579,6 +603,7 @@ fn run_unbalanced_short_circuit<'py>(
         },
         r_fault_ohm,
         x_fault_ohm,
+        variant: Variant::Outside,
     };
     let currents = fault_currents(method, peak, thermal_s)?;
     enum Failure {
@@ -587,40 +612,61 @@ fn run_unbalanced_short_circuit<'py>(
     }
     let outcome = py.detach(|| {
         let zero = kind != FaultKind::LineToLine;
-        let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
-        let rows = compiled.rows_of(&buses);
-        let faults =
-            solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
-                .map_err(Failure::Fault)?;
-        let at_row = |row: usize| {
-            let k = rows.binary_search(&row).ok()?;
-            let fault = faults.get(k)?;
-            Some(SequenceFaultValues {
-                kind,
-                z: fault.z,
-                z0: fault.z0,
-                i: fault.i,
-                r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-            })
-        };
-        let mut tables = vec![compiled.bus_results(&net, &buses, kind, &at_row, &currents)];
-        if branch_results {
-            // the branches for the one fault asked for; NaN if its bus has no voltage
-            let branches = match &faults[..] {
-                [fault] => {
-                    let [zero, positive, negative] = fault.transfer.as_ref().expect("asked for");
-                    compiled.branch_results(
-                        &net,
-                        &SequenceBranchFault {
-                            row: fault.row,
-                            values: at_row(fault.row).expect("the row that was solved"),
-                            transfer: [zero, positive, negative],
-                        },
-                        &currents,
-                    )
+        // one network for the faults outside power station units, one for
+        // each bus of a unit's generator, as for three-phase faults
+        let outside = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
+        let variants = outside.variants_of(&buses);
+        let left_out = outside.positive.problem.current_sources.len();
+        let mut outside = Some(outside);
+        let mut bus_table: Option<perunit::compile::ResultTable> = None;
+        let mut branches: Option<SequenceBranchResults> = None;
+        for variant in variants {
+            let compiled = match (variant, outside.take()) {
+                (Variant::Outside, Some(compiled)) => compiled,
+                _ => {
+                    let options = ShortCircuitOptions { variant, ..options };
+                    compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?
                 }
-                _ => SequenceBranchResults::without_fault(&net, &currents),
             };
+            let rows = compiled.rows_of(&buses);
+            let faults =
+                solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
+                    .map_err(Failure::Fault)?;
+            let at_row = |row: usize| {
+                let k = rows.binary_search(&row).ok()?;
+                let fault = faults.get(k)?;
+                Some(SequenceFaultValues {
+                    kind,
+                    z: fault.z,
+                    z0: fault.z0,
+                    i: fault.i,
+                    r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
+                })
+            };
+            let table = compiled.bus_results(&net, &buses, kind, &at_row, &currents);
+            match bus_table.as_mut() {
+                Some(merged) => merged.fill_from(&table),
+                None => bus_table = Some(table),
+            }
+            // the branches for the one fault asked for, from its network
+            if let (true, [fault]) = (branch_results, &faults[..]) {
+                let [zero, positive, negative] = fault.transfer.as_ref().expect("asked for");
+                branches = Some(compiled.branch_results(
+                    &net,
+                    &SequenceBranchFault {
+                        row: fault.row,
+                        values: at_row(fault.row).expect("the row that was solved"),
+                        transfer: [zero, positive, negative],
+                    },
+                    &currents,
+                ));
+            }
+        }
+        let mut tables = vec![bus_table.expect("at least one network")];
+        if branch_results {
+            // NaN if the bus of the fault has no voltage
+            let branches =
+                branches.unwrap_or_else(|| SequenceBranchResults::without_fault(&net, &currents));
             tables.extend([
                 branches.lines,
                 branches.trafos,
@@ -629,7 +675,7 @@ fn run_unbalanced_short_circuit<'py>(
                 branches.voltages,
             ]);
         }
-        Ok((tables, compiled.positive.problem.current_sources.len()))
+        Ok((tables, left_out))
     });
     match outcome {
         Ok((tables, left_out)) => {

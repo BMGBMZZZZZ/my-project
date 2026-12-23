@@ -51,6 +51,10 @@ pub(crate) struct Rows<'a> {
     /// Set when the network is compiled for a fault: branches are then the
     /// impedances IEC 60909 prescribes.
     pub fault: Option<crate::short_circuit::Fault>,
+    /// For a fault: for every two-winding transformer that is the
+    /// transformer of a power station unit, by table position, the factor
+    /// that takes the place of `K_T`. Empty for a power flow.
+    pub unit_trafo_factor: Vec<Option<f64>>,
     /// With [`LoadShares::PerBus`](crate::LoadShares::PerBus): for every row
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
@@ -329,18 +333,16 @@ pub(crate) fn trafo(
         no_load_current: rows.no_load_current,
     };
     if let Some(fault) = rows.fault {
-        if t.power_station_unit[i] {
-            return Err(CompileError::Unsupported {
-                element,
-                what: "a power station unit (power_station_unit) in a short-circuit calculation",
-            });
-        }
         // For a fault a transformer is its short-circuit impedance at the
         // principal tap, without magnetising branch and vector group, times
         // the correction factor K_T for the highest currents. K_T is that
         // of the rated values, also where a characteristic gives others
-        // for the tap position, as in pandapower.
-        let factor = fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus);
+        // for the tap position, as in pandapower. The transformer of a
+        // power station unit has the factor of its unit in its place.
+        let factor = match rows.unit_trafo_factor.get(i).copied().flatten() {
+            Some(factor) => factor,
+            None => fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus),
+        };
         parameters.vk_percent *= factor;
         parameters.vkr_percent *= factor;
         parameters.pfe_kw = 0.0;

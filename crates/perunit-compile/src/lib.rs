@@ -530,6 +530,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         load_shares: options.load_shares,
         enforce_q_limits: options.enforce_q_limits,
         fault: None,
+        unit_trafo_factor: Vec::new(),
     };
 
     let Assembled {

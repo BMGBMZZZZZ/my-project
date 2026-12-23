@@ -360,6 +360,9 @@ fn check_turn(
 ///
 /// Whatever [`compile_short_circuit`] reports; zero-sequence data that are
 /// missing for an element that takes part, named by element and column;
+/// the transformer of a power station unit whose zero-sequence two-port
+/// with the factor of the unit is not finite, named by its generator and
+/// `power_station_trafo` as in the positive sequence;
 /// what [`earthing::earth_paths`] and [`earthing::winding_neutrals`]
 /// report; an element that is not modelled in the zero sequence; a loop
 /// around which the phase shifts of the transformers do not add up to
@@ -477,7 +480,12 @@ pub fn compile_sequence_for(
                 }
                 let y = zero_trafo(net, i, element, &positive, branch)?;
                 if !y.iter().all(|&y| usable(y)) {
-                    return Err(CompileError::ZeroImpedance { element });
+                    // The zero-sequence impedance of the transformer of a
+                    // power station unit has the factor of the unit: the
+                    // unit is named, as in the positive sequence.
+                    return Err(positive
+                        .unusable_unit_trafo(i)
+                        .unwrap_or(CompileError::ZeroImpedance { element }));
                 }
                 if y[1] != Complex64::ZERO {
                     zero_branch_of[k] = Some(zero_branches.len());
@@ -1187,12 +1195,18 @@ fn zero_trafo(
         0.0
     };
     let (vn_hv_bus, vn_lv_bus) = (positive.vn_kv[branch.from], positive.vn_kv[branch.to]);
-    // K_T of the rated positive-sequence values, as for the other sequences.
-    let factor =
-        positive
-            .options
-            .fault
-            .transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus);
+    // K_T of the rated positive-sequence values, as for the other
+    // sequences; for the transformer of a power station unit the factor of
+    // its unit in this network. What lies between a neutral and earth has
+    // neither.
+    let factor = match positive.unit_trafo_factor[i] {
+        Some(factor) => factor,
+        None => positive.options.fault.transformer_correction(
+            t.vk_percent[i],
+            t.vkr_percent[i],
+            vn_lv_bus,
+        ),
+    };
     let parameters = ZeroTrafoParameters {
         sn_mva: t.sn_mva[i],
         vn_hv_kv: t.vn_hv_kv[i],

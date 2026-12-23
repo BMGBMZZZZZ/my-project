@@ -475,6 +475,68 @@ def calc_sc(
     capacitances and ward equivalents are left out, as the standard
     prescribes for the positive-sequence system.
 
+    Power station units. A generator whose ``power_station_trafo`` names a
+    two-winding transformer forms a power station unit with it. The
+    transformer has to be marked ``power_station_unit`` and its low-voltage
+    side has to be at the bus of the generator; ``oltc`` of the transformer
+    says whether it has an on-load tap changer. The standard corrects a
+    unit by where the fault is, so a network with units is not one network:
+
+    * For a fault at any bus but that of the unit's generator, generator
+      and transformer both have the factor of the unit in place of ``K_G``
+      and ``K_T``: ``K_S`` with an on-load tap changer, ``K_SO`` without
+      one, which reads ``pg_percent`` of the generator and ``pt_percent``
+      of the transformer (the position of an off-load tap that is
+      permanently used, in percent; NaN or no column means none, and the
+      tap changer's columns are not read for it).
+    * For a fault at the bus of the unit's generator, that generator has
+      ``K_G,S`` (``K_G,SO`` without an on-load tap changer), its
+      transformer has no factor, and the voltage source at the fault is
+      that of the generator's rated voltage, ``c vn_kv / sqrt(3)``,
+      whatever the nominal voltage of the bus. Every other unit is as for
+      a fault outside it. A generator at that bus that names no
+      transformer has its ``K_G`` with that rated voltage in place of the
+      nominal voltage of the bus, so that it feeds what it feeds into a
+      fault at its terminals anywhere; a feeder or a motor there keeps
+      the impedance it has anywhere (``docs/reports/G.md``, difference 8
+      and open against the standard).
+
+    The network is compiled and factorized once for all buses outside the
+    units' generators and once more for every generator bus of a unit that
+    is among the faulted buses; ``res_bus_sc`` has every row from the
+    network of its own fault, and the branch tables of a fault are those
+    of its network. All kinds of fault at a bus use the same network. In
+    the zero sequence the leakage impedance of the unit transformer has the
+    factor of the unit; what lies between its neutral and earth has none.
+    For the lowest currents the factors keep ``c_max``, as ``K_G`` does. A
+    transformer that is marked and that no generator in service names has
+    no factor at all, as in pandapower. A fault in the auxiliaries of a
+    unit, behind a transformer at the generator's bus, sees the network for
+    faults outside the unit, as in pandapower; ``K_T,S`` and ``K_T,SO`` of
+    the standard are not applied (``docs/reports/G.md``, open against the
+    standard). Refused by name: a generator that names a transformer which
+    does not exist, is not marked, is named by another generator in
+    service or has its low-voltage side elsewhere; generators of units at
+    one bus whose rated voltages differ; ``pt_percent`` not between -100
+    and 100; rated values with which the factor of the unit is no number
+    above zero, or with which the transformer has no usable impedance:
+    its impedance with the factor, the reciprocal, or one of the two at
+    the equivalent frequency of method C is not finite or is zero (in the
+    unit of the tests, ``xdss_pu`` from about 3e153). The calculation is
+    then refused whichever buses are asked for. A missing value in
+    ``oltc`` is no tap changer (pandapower reads NaN as one). ``oltc``
+    and ``pt_percent`` are read with every other column, in a power flow
+    too: text in them is refused by name.
+
+    Values of a unit that are absurd by less than that are not refused.
+    They are calculated as the formulas say with what double precision
+    leaves of it, as for any element whose impedance is many orders of
+    magnitude from the others: in the unit of the tests the largest
+    relative error of a result is 2e-9 with ``xdss_pu`` of 1e6 and 2e-5
+    with 1e10; from 1e16 no digit is right, a peak current can come out
+    infinite, and the calculation can end in the solver's refusal, which
+    names no element (``docs/reports/G.md``, "Absurd values of a unit").
+
     Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
     the three sequence networks. The zero-sequence network is made of
     ``r0_ohm_per_km``, ``x0_ohm_per_km``, ``c0_nf_per_km`` of the lines (the
@@ -639,12 +701,13 @@ def calc_sc(
     three-winding transformer; the coupling of the zero sequences of
     parallel lines.
 
-    Not modelled, refused: power station units; the
-    superposition method (``use_pre_fault_voltage``); method B with
-    ``topology="auto"``, which needs a search of paths.
+    Not modelled, refused: the superposition method
+    (``use_pre_fault_voltage``); method B with ``topology="auto"``, which
+    needs a search of paths.
 
     Differences from pandapower are listed in ``docs/reports/M2S.md``, for
-    unbalanced faults in ``docs/reports/S.md``.
+    unbalanced faults in ``docs/reports/S.md``, for power station units in
+    ``docs/reports/G.md``.
 
     Raises
     ------

@@ -21,7 +21,7 @@ use perunit_numeric::{Complex64, FaultKind};
 
 use crate::elements::Branch;
 use crate::sequence::{SequenceNetworks, ZeroPath};
-use crate::short_circuit::{Currents, FaultValues, thermal_m};
+use crate::short_circuit::{Currents, FaultValues, Variant, thermal_m};
 use crate::{ResultTable, earthing};
 
 /// The values of an unbalanced fault that the result tables are written
@@ -267,9 +267,18 @@ impl SequenceBranchResults {
 }
 
 impl SequenceNetworks {
-    /// The rows to fault for results at `buses`, each once, ascending.
+    /// The rows to fault for results at `buses`, each once, ascending:
+    /// those this network serves
+    /// ([`ShortCircuit::rows_of`](crate::short_circuit::ShortCircuit::rows_of)).
     pub fn rows_of(&self, buses: &[i64]) -> Vec<usize> {
         self.positive.rows_of(buses)
+    }
+
+    /// The networks that faults at `buses` need, if the network has power
+    /// station units
+    /// ([`ShortCircuit::variants_of`](crate::short_circuit::ShortCircuit::variants_of)).
+    pub fn variants_of(&self, buses: &[i64]) -> Vec<Variant> {
+        self.positive.variants_of(buses)
     }
 
     /// The factor of the peak current and, if asked for, the factor `m` of
@@ -316,7 +325,8 @@ impl SequenceNetworks {
     /// if through an earthed neutral; not written for a line-to-line
     /// fault, which the zero sequence has no part in.
     ///
-    /// A bus whose row `at_row` does not know, or that has none, holds NaN.
+    /// A bus whose row `at_row` does not know, or that has none, holds NaN,
+    /// and so does a bus whose faults need another network than this one.
     pub fn bus_results(
         &self,
         net: &Network,
@@ -333,6 +343,9 @@ impl SequenceNetworks {
             let Some(row) = self.positive.provenance.row_of_bus(bus) else {
                 continue;
             };
+            if !self.positive.serves(row) {
+                continue;
+            }
             let Some(fault) = at_row(row) else { continue };
             let vn = self.positive.vn_kv[row];
             let base_ka = sn / (sqrt3 * vn);
@@ -429,6 +442,9 @@ impl SequenceNetworks {
         let n = self.positive.problem.n_bus();
         for column in fault.transfer {
             assert_eq!(column.len(), n, "one entry per row");
+        }
+        if !self.positive.serves(fault.row) {
+            return SequenceBranchResults::without_fault(net, currents);
         }
         let sn = net.sn_mva;
         let sqrt3 = 3.0_f64.sqrt();
