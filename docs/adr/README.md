@@ -17,6 +17,7 @@ a later decision supersedes an earlier one and says so.
 | [0008](0008-short-circuit-before-archiving.md) | Short-circuit currents before the project is archived | Accepted |
 | [0009](0009-study-layer.md) | A study layer in Python, apart from the kernel | Accepted |
 | [0010](0010-extension-tables.md) | Tables of perunit's own, beside pandapower's; the first is `earthing` | Accepted; amendment 1 (the neutral of a winding of a three-winding transformer) accepted 2026-12-22 |
+| [0011](0011-a-network-per-fault-location.md) | A network per fault location, for power station units | Proposed — awaiting the project lead |
 
 To add one: copy [`0000-template.md`](0000-template.md), take the next number,
 open a pull request. Decisions that change one of the fixed rules of the

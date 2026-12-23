@@ -29,8 +29,17 @@
 - **One check that does not go through pandapower's code**: the meshed
   network of IEC TR 60909-4 without its generators, against values from
   PowerFactory. Agreement to the four decimals given.
+  *Corrected 2026-12-23: the values are in lists that pandapower's test
+  file names `ikss_pf` and `ip_pf`. The file does not say what `pf`
+  stands for, and pandapower 3.5.6 gives the same ten values, nine
+  rounded and one cut off to the digits quoted. So this check is not
+  shown to be independent of pandapower's code: see the
+  [G report](G.md#where-the-quoted-values-come-from).*
 - **Not done**: unbalanced faults, power station units, the superposition
   method, the breaking current. See [What it does not do](#what-it-does-not-do).
+  *Since 2026-12-22 power station units are calculated and the complete
+  network of IEC TR 60909-4 is compared with the values quoted for it:
+  see the [G report](G.md).*
 - An independent review was run on the code and found no wrong current
   at a bus; what it did find is under [Review](#review).
 
@@ -170,6 +179,7 @@ Corrected on 2026-12-22, to make the code do what difference 8 says:
   groups and earthing of transformers, neutral earthing. Earth-fault
   protection cannot be set with this.
 - **Power station units** (`K_S`, `K_SO`): refused.
+  *No longer so since 2026-12-22: see the [G report](G.md).*
 - **The superposition method** with the voltages of a power flow
   (`use_pre_fault_voltage`).
 - **The breaking current `Ib` and the steady-state current `Ik`**, which
@@ -224,6 +234,11 @@ collection holds no network data of its own for IEC 60909: it runs
 pandapower's tests on the full network, with power station units and a
 line-to-line fault, which perunit does not model. Of the upstream tests
 only the one without generators can be run here.
+*No longer so since 2026-12-22: the complete network and the other
+upstream tests run, and the values quoted for them are compared in the
+[G report](G.md). Corrected 2026-12-23: that the values of this check
+are PowerFactory's is said by the name of their lists (`_pf`) alone; see
+the note in the summary.*
 
 What the evidence does not cover: no result was compared with a hand
 calculation from the standard itself or with its worked examples directly;

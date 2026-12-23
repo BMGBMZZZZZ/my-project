@@ -33,6 +33,16 @@
 - **No value comes from a third program or from the standard's worked
   examples.** This is the main gap, and it is larger than in M2S, which
   had PowerFactory's values for one network.
+  *Since 2026-12-22 the values that pandapower's test file quotes for
+  line-to-line and line-to-earth faults in the network of IEC TR 60909-4
+  are compared: see the [G report](G.md). They are not shown to be a
+  third program's (corrected 2026-12-23): the file names no source for
+  them; those for line-to-line faults are pandapower's own output,
+  rounded or cut off to the digits quoted (29 and 1 of the 30), and so,
+  rounded, are the line-to-earth currents but for the two behind the
+  100 ohm at a neutral. The same holds for what M2S had: its values
+  are in lists named `_pf`, and pandapower gives them too. The standard's
+  worked examples were still not at hand.*
 - **Seven deliberate differences** from pandapower, measured below.
 - **An independent review** found no wrong current, angle or voltage for
   data that are consistent, by hand calculation of 132 cases of its own
@@ -87,7 +97,7 @@ the test suite pins 30 of them.
 
 | Difference | Why | Networks that differ | Largest relative difference |
 |---|---|---|---|
-| Missing zero-sequence data are an error that names element and column. pandapower takes the positive-sequence `vk` where `vk0_percent` is zero throughout, and gives every generator the admittance `1 / (1e3 + 1e3j)` | a default nobody chose is a result nobody can vouch for | — | — |
+| Missing zero-sequence data are an error that names element and column. pandapower takes the positive-sequence `vk` where `vk0_percent` is zero throughout, and gives every generator the admittance `1 / (1e3 + 1e3j)` *(measured 2026-12-23: per unit on 1 MVA and the nominal voltage of the bus, an impedance of `Un² · 1000 (1 + j)` ohm to earth, 400 kilohm (1 + j) at 20 kV; not where a feeder is at the generator's bus: [G report](G.md))* | a default nobody chose is a result nobody can vouch for | — | — |
 | The neutral impedance of a YNyn transformer is at the high-voltage neutral. pandapower adds it to the short-circuit impedance and splits the sum by `si0_hv_partial` | one column cannot describe two neutrals; decided by the project lead, 2026-12-18 | 5 | 0.40 (`rk0_ohm`) |
 | An earthed zigzag at a high-voltage side is referred with the ratio of that side; pandapower uses the other side's | it is connected there | 27 with the side rated 5 % off nominal | 0.09 (`rk0_ohm`) |
 | A feeder with an isolated neutral (`x0x = inf`) is calculated | pandapower fails with NaN in its matrix | all with `"1ph"` | — |
@@ -128,6 +138,8 @@ pandapower.
 - **Faults elsewhere than at a bus, simultaneous faults, open conductors.**
 - **Power station units, the breaking current, near-to-generator decay**:
   as in M2S.
+  *Power station units are calculated since 2026-12-22: see the
+  [G report](G.md).*
 
 ## Limits of the method, whatever the implementation
 
@@ -190,6 +202,11 @@ What the evidence does not cover:
   PowerFactory's values for the network of IEC TR 60909-4 with unbalanced
   faults; that network has three-winding transformers and power station
   units, which perunit refuses.
+  *No longer so since 2026-12-22: that network runs, and the values
+  quoted for its line-to-line and line-to-earth faults are compared in
+  the [G report](G.md). The file does not say that they are
+  PowerFactory's, and most of them are pandapower's own output: see
+  there.*
 - **A row of `earthing` at a generator**: unit tests of the admittance
   only.
 - **In the test suite**: a row of `earthing` at a generator, the split of
@@ -527,6 +544,12 @@ zero sequence takes `K_T` from the rated values.
   says, is earthed through 100 ohm; its test of that fault is skipped.
   What is shown here is a transformer of that kind in a network of our
   own, not that network.
+  *No longer so since 2026-12-22: the network runs with its power
+  station units, and with the 100 ohm given the two 10 kV buses have
+  0.0634 and 0.0633 kA. These two are values that pandapower's test
+  file quotes without a source and that pandapower does not give;
+  perunit's are calculated by hand in a test. They are not shown to be
+  a third program's: see the [G report](G.md).*
 
 ### Open against the standard
 

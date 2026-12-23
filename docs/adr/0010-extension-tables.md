@@ -237,3 +237,28 @@ take a further string column as they take any other.
   disconnector of a two-winding transformer still has no place; it could
   take the same form (`element_type = "trafo"`, `side`), which is not
   proposed here.
+
+## Notes
+
+**2026-12-23, from the [G report](../reports/G.md): two places of the
+text above are not exact.** The text stands as it was accepted; this says
+what was found since.
+
+- *Context, the row "The neutral of a generator".* The admittance
+  `1 / (1e3 + 1e3j)` that pandapower 3.5.6 gives a generator in the zero
+  sequence is per unit on 1 MVA and the nominal voltage of the
+  generator's bus, whatever `net.sn_mva` is: an impedance of
+  `Un² · 1000 (1 + j)` ohm between the bus and earth with `Un` in kV,
+  100 kilohm (1 + j) at 10 kV and 400 kilohm (1 + j) at 20 kV. Not every
+  generator has it: there is none where a feeder (`ext_grid`) is at the
+  generator's bus. Measured for the G report: given to perunit as rows
+  of `earthing`, the two programs agree below 1e-9
+  (`test_pandapowers_impedance_at_a_generator_in_the_zero_sequence` in
+  `python/tests/test_power_station_units.py`); see "Known before and
+  showing here" in the
+  [G report](../reports/G.md#where-perunit-differs-from-pandapower-on-purpose)
+  and the note of the same date in the [S report](../reports/S.md).
+- *Decision, "Same form".* There is no `perunit.schema()`, and there was
+  none when this was written. The tables and columns the reader knows
+  are listed by `perunit._native.schema()`, a function of the private
+  module; `earthing` is in that list (`python/tests/test_calc_sc.py`).

@@ -33,6 +33,7 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 | S7 | Report | **done** ([report](reports/S.md)), with an independent review: no wrong result for consistent data; six findings fixed (among them: a phase shift that contradicts the vector group is refused; a line-to-line fault reads no zero-sequence data), four doubts about the standard recorded. Open: a third program, the text of the standard |
 
 | S8 | Three-winding transformers and impedance elements in the zero sequence (2026-12-22, branch `claude/optimistic-brown-b78vx9`); the neutral of a winding of a three-winding transformer in `earthing` ([ADR-0010, amendment 1](adr/0010-extension-tables.md#amendment-1-accepted-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer)) | **done, reviewed by two reviewers; what they found is fixed or listed ([review](reports/S.md#review-of-the-addendum)); amendment 1 was accepted by the project lead on 2026-12-22** ([addendum of the report](reports/S.md#addendum-three-winding-transformers-and-impedance-elements-in-the-zero-sequence)). One rule per winding (an earthed star joins the star point to its bus, a delta joins it to earth, a star does nothing) gives all 27 combinations; pandapower has 17. Equal to pandapower at every bus for the nine vector groups it models, on a network built for it (largest relative difference measured 4.9e-15) and on 80 random networks with such transformers and impedance elements (measured 8.5e-11); the other combinations, impedances and open disconnectors at neutrals, and `"2ph-g"` by a nodal calculation in ohm, by hand in `tests/sequence_trafo3w.rs`, and against pandapower's two-winding transformer where the third winding carries nothing. `res_trafo3w_sc` for unbalanced faults. No zero-sequence magnetising impedance, as in pandapower |
+| S9 | Power station units (`K_S`, `K_SO`; `K_G,S`, `K_G,SO` and the generator's voltage for a fault at the generator's bus) in three-phase and unbalanced faults, by one network per kind of fault location ([ADR-0011](adr/0011-a-network-per-fault-location.md)); the complete network of IEC TR 60909-4 (2026-12-22, branch `claude/optimistic-brown-b78vx9`) | **done, reviewed independently by two reviewers (2026-12-22 and 23), corrected, and the corrections verified by a third party (2026-12-23); ADR-0011 is proposed and awaits the project lead** ([report](reports/G.md)). Equal to pandapower where both calculate the same: three-phase and line-to-line faults at every bus, line-to-earth faults but at the generators' buses, on a network built for it and on 60 + 40 + 60 random networks with units (below 1e-8), whose unit transformers are YNd or Yd; the other vector groups (YNy, Dd, Yy, Dy, ZNd, Dyn, Yyn, YNyn, ZNyn) on one network, where an earthed star at the low-voltage side of a unit transformer is a declared difference. By hand in `tests/power_station_units.rs`. Of 138 values that pandapower's test file quotes for the network of IEC TR 60909-4 and its smaller variants, 130 are reproduced within 1e-4 kA or 1e-2 MW, among them 0.0634 and 0.0633 kA for a line-to-earth fault at the 10 kV buses behind the 100 ohm at a neutral of a three-winding transformer; the eight others are named in the report. What the quoted values are worth: the file names no source for the 88 of the complete network, and the 68 of them for three-phase and line-to-line faults are pandapower's own output, rounded or cut off to the digits quoted (66 and 2); 50 of the smaller networks are in lists named `_pf`, which is all that says they are another program's. No value is shown to be a third program's, and the technical report itself was not at hand. Ten differences from pandapower, six doubts about the standard. Open: `K_T,S`, a fault in the auxiliaries of a unit, a feeder or a motor at the bus of a unit's generator, the text of the standard; and, found when the work was closed and not fixed, that a value of a unit which is absurd by ten or more orders of magnitude and not yet refused by name (`xdss_pu` between 1e10 and 3e153 in the example) gives numbers that are not those of the formulas, as such a value does in any element and in pandapower |
 
 Not in this line: the zero-sequence magnetising impedance of a
 three-winding transformer; a zigzag or an auto-connected winding of one,
@@ -47,6 +48,10 @@ Where the zero sequence differs from pandapower's, on purpose:
   throughout, and gives every generator the admittance `1 / (1e3 + 1e3j)`.
   perunit names the element and the column; a generator without a row in
   `earthing` has an isolated neutral.
+  *Measured on 2026-12-23: that admittance is per unit on 1 MVA and the
+  nominal voltage of the bus, an impedance of `Un² · 1000 (1 + j)` ohm
+  to earth (400 kilohm (1 + j) at 20 kV), and it is not there where a
+  feeder is at the generator's bus ([G report](reports/G.md)).*
 - **A part of the network without any path to earth has no rows** in the
   zero-sequence matrix. pandapower keeps it connected through branches of
   1e20 p.u. That can cost pandapower the result: with a three-winding
@@ -168,12 +173,12 @@ Decided 2026-12-01: short circuit now, then the archive. Work is on
 | # | Package | State |
 |---|---|---|
 | 1 | Model and reader: the columns short circuit needs (`s_sc_max_mva`, `rx_max`, `xdss_pu`, `k`, `lrc_pu`, `endtemp_degree`, ...); networks built for the purpose, with pandapower's results |**done** |
-| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current |**done** (`compile_short_circuit`); power station units refused |
+| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current |**done** (`compile_short_circuit`); power station units refused (calculated since 2026-12-22: S9 above) |
 | 3 | Solve: a complex solve on the real LU backends; equivalent impedance and `I"k` at every bus; `perunit.calc_sc` writing `res_bus_sc` |**done** (`solve_faults`, `perunit.calc_sc`) |
 | 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` |**done**; method B with `topology="auto"` refused |
 | 5 | Converters as current sources; asynchronous machines; the minimum case |**done** |
 | 6 | Branch results for a fault (`res_line_sc`, `res_trafo_sc`, ...) |**done** for a fault at one bus: `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc` |
-| 7 | Random networks against pandapower, in the test suite; a worked example of IEC TR 60909-4 if its data can be had |**done**: 60 + 60 random networks in the test suite (300 and 400 outside it). The network of IEC TR 60909-4 without generators agrees with PowerFactory's values; ported by decision of the project lead (`python/tests/test_iec60909_4.py`, with pandapower's licence beside it) |
+| 7 | Random networks against pandapower, in the test suite; a worked example of IEC TR 60909-4 if its data can be had |**done**: 60 + 60 random networks in the test suite (300 and 400 outside it). The network of IEC TR 60909-4 without generators agrees with PowerFactory's values (*2026-12-23: with the values of lists that pandapower's test file names `ikss_pf` and `ip_pf`; the file does not say what `pf` stands for, and pandapower gives the same values, rounded or cut off to the digits quoted: [G report](reports/G.md#where-the-quoted-values-come-from)*); ported by decision of the project lead (`python/tests/test_iec60909_4.py`, with pandapower's licence beside it). The complete network since 2026-12-22: S9 above |
 | 8 | Report `docs/reports/M2S.md`; README and roadmap for the archive |**done**: [report](reports/M2S.md), reviewed; README and roadmap say that the project is archived |
 
 ### M2: plan and state
@@ -354,3 +359,14 @@ Still open:
 3. The copyright line in `LICENSE-MIT` reads "B and the perunit contributors",
    carrying over the name from the repository's initial `LICENSE`. Reword as
    you see fit.
+4. [ADR-0011](adr/0011-a-network-per-fault-location.md), a network per kind
+   of fault location for power station units: proposed with S9 on
+   2026-12-22 and in use on the branch; it awaits the project lead.
+5. Values that are absurd by ten or more orders of magnitude give numbers
+   that are not those of the formulas, in any element and in pandapower
+   too (found on 2026-12-23,
+   [G report](reports/G.md#absurd-values-of-a-unit)). Three ways: leave it
+   as documented, which is the state; bound the correction factor of a
+   power station unit from below; or guard every calculation (refuse a
+   result that is not finite, estimate the digits the solution has left),
+   which touches the solve layer or the numeric contract and needs an ADR.
