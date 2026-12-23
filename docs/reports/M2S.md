@@ -777,5 +777,19 @@ findings, and what was done:
 None of the five touches a result. The two gates ran once more on the
 tree as it was committed, with the counts above.
 
+Found after that commit, when the macOS job of the continuous
+integration did not get a machine and the new tests were read for what
+they ask of another machine's mathematical library: one assertion of the
+unit test `the_factor_m_is_the_heat_of_the_decaying_component` asked that
+`m` does not fall between a factor of 1.99 and the next numbers above
+it, to the last bit. `m` rises by 8 units in the last place there at
+0.01 s, and the expression that is kept up to 1.99 is rounded by up to
+50 of them: the assertion held on Linux and on Windows by how one value
+of `exp` is rounded. It now allows that rounding (1e-13); that there is
+no step is held to 1e-12 as before. A hand value of the test beside it
+got its last two digits. No other assertion of the new Rust tests
+depends on the rounding of a library function in its last bits; the
+ones that compare bits compare two calculations of the same program.
+
 Not done by the review or the verification: the text of the standard, a
 third program.

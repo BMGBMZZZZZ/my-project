@@ -1727,13 +1727,20 @@ mod tests {
         assert!(thermal_m(f64::NAN, 50.0, 1.0).is_nan());
         assert!(thermal_m(0.5, 50.0, 1.0).is_nan());
         // no step where pandapower has one, at 1.99, and none below 2:
-        // the next number below 2 and the one a hundred of them below
+        // the next number below 2 and the one a hundred of them below.
+        // `m` rises with the factor. Between 1.99 and the next numbers
+        // above it, it rises by 2e-15 at 0.01 s, which is less than the
+        // rounding of the expression that is kept up to 1.99 (`exp() - 1`
+        // at x = -0.01: one unit in the last place of `exp` is 1e-14 in
+        // `m`); there "does not fall" is asked to that rounding, not to
+        // the last bit, which would hold or not by how one value of `exp`
+        // is rounded on the machine.
         let below_two = 2.0 - f64::EPSILON;
-        for (lower, upper, step) in [
-            (1.99 - 1e-9, 1.99 + 1e-9, 1e-6),
-            (1.99, 1.99 + 4.0 * f64::EPSILON, 1e-12),
-            (2.0 - 100.0 * f64::EPSILON, below_two, 1e-10),
-            (below_two, 2.0, 1e-10),
+        for (lower, upper, step, rounding) in [
+            (1.99 - 1e-9, 1.99 + 1e-9, 1e-6, 0.0),
+            (1.99, 1.99 + 4.0 * f64::EPSILON, 1e-12, 1e-13),
+            (2.0 - 100.0 * f64::EPSILON, below_two, 1e-10, 0.0),
+            (below_two, 2.0, 1e-10, 0.0),
         ] {
             for duration in [0.01, 0.1, 1.0, 3.0] {
                 let (a, b) = (
@@ -1741,7 +1748,7 @@ mod tests {
                     thermal_m(upper, 50.0, duration),
                 );
                 assert!(
-                    a <= b && b - a < step,
+                    a <= b + rounding && b - a < step,
                     "{lower} {upper} {duration}: {a} {b}"
                 );
             }
@@ -1791,10 +1798,11 @@ mod tests {
         }
         // By hand, a factor of 1.8 at 50 Hz: x = 100 Tk ln 0.8 =
         // -22.314355 Tk and m = 2 + 2x + 4/3 x^2 for a small x.
-        // 1 ns: x = -2.2314355e-8, m = 2 - 4.4628710e-8 = 1.999999955371290
+        // 1 ns: x = -2.2314355131e-8, m = 2 - 4.4628710263e-8 + 6.6e-16
+        //                               = 1.9999999553712904
         // 1 us: x = -2.2314355e-5, m = 2 - 4.4628710e-5 + 6.6e-10
         //                            = 1.999955371953
-        assert!((thermal_m(1.8, 50.0, 1e-9) - 1.999_999_955_371_29).abs() < 1e-15);
+        assert!((thermal_m(1.8, 50.0, 1e-9) - 1.999_999_955_371_290_4).abs() < 1e-15);
         assert!((thermal_m(1.8, 50.0, 1e-6) - 1.999_955_371_953).abs() < 1e-12);
         // No step at 1.99 for a short fault either, and no value above 2:
         // the expression of the longer faults, `exp() - 1`, would give 0
