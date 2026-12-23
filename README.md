@@ -21,7 +21,9 @@ English | [简体中文](README.zh-CN.md)
 > against pandapower 3.5.6: in pandapower's readings 56 of the 57 networks
 > of its library that were tried give its power-flow results (the last is
 > one neither solves), and the short-circuit currents equal its on every
-> network compared, some 700 of them random.
+> network compared, some 700 of them random, but for the thermal current
+> where perunit's is its own by decision: above a peak factor of 1.99 and
+> under method B ([M2S report](docs/reports/M2S.md), differences 14 and 15).
 
 <!-- First-screen slots, to be filled when there is something true to show:
      demo recording (`pu.runpp(net)` on a pandapower network: possible since M1),
@@ -110,13 +112,13 @@ dependency. Host, versions, all seven cases and the commands are in the
 
 | | |
 |---|---|
-| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files |
+| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches (`Ith` is perunit's own, checked by hand and not against pandapower, above a peak factor of 1.99 and under method B: [M2S report](docs/reports/M2S.md), differences 14 and 15); a reader for MATPOWER case files |
 | Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md), [S](docs/reports/S.md), [G](docs/reports/G.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
 | Works, compared with pandapower and by hand, not with a third program ([report](docs/reports/S.md)) | unbalanced faults by sequence networks (line to earth, two lines, two lines and earth), with two- and three-winding transformers, earthing transformers and neutral impedances, the capacitive earth-fault current of isolated networks, and the currents of the three lines in every branch ([roadmap](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)) |
 | Works, compared with pandapower and by hand, not with a third program: of the 138 values that pandapower's test file quotes for the network of IEC TR 60909-4, 130 are reproduced, and most of the 138 are pandapower's own output ([report](docs/reports/G.md), reviewed independently) | power station units in three-phase and unbalanced faults: `K_S`, `K_SO` for a fault outside the unit, `K_G,S`, `K_G,SO` and the generator's voltage for a fault at the generator's bus, by one network per kind of fault location ([ADR-0011](docs/adr/0011-a-network-per-fault-location.md), proposed) |
 | Not there | in unbalanced faults: converters, coupled parallel lines, the zero-sequence magnetising impedance of three-winding transformers; for power station units: `K_T,S`, a network of its own for a fault in the auxiliaries; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
 | Planned and not started | the batch engine (M3), explainable diagnostics and sensitivities (M4, [ADR-0007](docs/adr/0007-signature-features.md), with prototypes in `experiments/`), a release (M5) |
-| Open questions | seven places in the short-circuit calculation where perunit does what pandapower does and it is doubted that the standard says so ([M2S report](docs/reports/M2S.md#open-against-the-standard)), and six more for power station units ([G report](docs/reports/G.md#open-against-the-standard)) |
+| Open questions | seven places in the short-circuit calculation where perunit does what pandapower does and it is doubted that the standard says so, and two where perunit departs from pandapower by a decision that could not be checked against the text of the standard: the factor of the thermal current under method B, and the thermal current where the reactance at the fault is below zero, behind a series capacitor ([M2S report](docs/reports/M2S.md#open-against-the-standard)); six more for power station units ([G report](docs/reports/G.md#open-against-the-standard)) |
 
 It is not an engineering tool: use pandapower, PowerFactory or ETAP for
 work that has to be signed. What it is: a power-flow and short-circuit

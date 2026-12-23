@@ -213,6 +213,14 @@ generator that is no unit. Its unit transformers are YNd and Yd.
 | Two units whose generators are labelled 7 and 3 and whose transformers 5 and 9 (labels that are no positions), three-phase highest and line-to-line lowest | equal, below 1e-9 |
 | The values of `oltc` and `pt_percent` in a network without units | identical tables |
 
+*Added 2026-12-23: since that day the thermal current is perunit's own
+above a peak factor of 1.99 and under method B (differences 14 and 15 of
+the [M2S report](M2S.md#where-perunit-differs-from-pandapower-on-purpose)).
+Where a row above says that `ith` equals pandapower's, with `ip` "by
+three methods", that holds for pandapower's thermal currents put right
+for these two differences (`python/tests/thermal_current.py`), which is
+how the tests compare them now. `ip` is what it was.*
+
 The random generators (`python/tests/random_sc_networks.py`,
 `random_sequence_networks.py`) draw units only when asked to
 (`what=("power station units",)`), from a random stream of their own:
@@ -598,6 +606,19 @@ table too; no other number came out not finite. All of them are with
 `xdss_pu`, `gen.vn_kv` or `trafo.sn_mva` between 1e16 and 1e154, or
 `trafo.vn_lv_kv` at 1e-26.
 
+*Added 2026-12-23: what the decision of that day on the thermal current
+makes of such a factor (M2S report, difference 14). Where the peak
+factor is infinite or above 2, the factor `m` is 2 and `ith_ka` is
+`sqrt(3) ikss_ka`, finite, whatever `ip_ka` is; until then it was
+`ikss_ka`. Where the peak factor is NaN, `ith_ka` is NaN, as before.
+Unit tests of `perunit-compile` hold both. The calls of this section
+were not run again. A factor above 2 or without bound is not only what
+absurd values give: a network of ordinary values has one wherever the
+reactance at the fault is below zero, behind a series capacitor, and
+`sqrt(3) ikss_ka` is a convention there (M2S report, difference 14 and
+row 9 of its
+[Open against the standard](M2S.md#open-against-the-standard)).*
+
 The formulas of the units are not what goes wrong. The admittance
 matrix that the compile layer hands to the solver is right all the way:
 for `xdss_pu` from 0.14 to 1e150, with and without a tap changer, every
@@ -937,6 +958,9 @@ corrections below (what holds of it afterwards is under
   generators' buses of units with rows of `net.earthing` too; the branch
   tables of a fault at a generator's bus within 1.3e-8, but for 2.4e-7
   on a line-to-earth current of 1e-13 kA.
+  *(Added 2026-12-23: the thermal currents of that comparison are those
+  of the code of that time. Under method B and above a peak factor of
+  1.99 perunit's are others now: M2S report, differences 14 and 15.)*
 - **Against pandapower** on the 300 of them that pandapower can
   calculate: three-phase and line-to-line, within 8.6e-14; line-to-earth
   away from the generators' buses of units below 1e-6 with pandapower's

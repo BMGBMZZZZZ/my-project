@@ -34,6 +34,7 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 
 | S8 | Three-winding transformers and impedance elements in the zero sequence (2026-12-22, branch `claude/optimistic-brown-b78vx9`); the neutral of a winding of a three-winding transformer in `earthing` ([ADR-0010, amendment 1](adr/0010-extension-tables.md#amendment-1-accepted-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer)) | **done, reviewed by two reviewers; what they found is fixed or listed ([review](reports/S.md#review-of-the-addendum)); amendment 1 was accepted by the project lead on 2026-12-22** ([addendum of the report](reports/S.md#addendum-three-winding-transformers-and-impedance-elements-in-the-zero-sequence)). One rule per winding (an earthed star joins the star point to its bus, a delta joins it to earth, a star does nothing) gives all 27 combinations; pandapower has 17. Equal to pandapower at every bus for the nine vector groups it models, on a network built for it (largest relative difference measured 4.9e-15) and on 80 random networks with such transformers and impedance elements (measured 8.5e-11); the other combinations, impedances and open disconnectors at neutrals, and `"2ph-g"` by a nodal calculation in ohm, by hand in `tests/sequence_trafo3w.rs`, and against pandapower's two-winding transformer where the third winding carries nothing. `res_trafo3w_sc` for unbalanced faults. No zero-sequence magnetising impedance, as in pandapower |
 | S9 | Power station units (`K_S`, `K_SO`; `K_G,S`, `K_G,SO` and the generator's voltage for a fault at the generator's bus) in three-phase and unbalanced faults, by one network per kind of fault location ([ADR-0011](adr/0011-a-network-per-fault-location.md)); the complete network of IEC TR 60909-4 (2026-12-22, branch `claude/optimistic-brown-b78vx9`) | **done, reviewed independently by two reviewers (2026-12-22 and 23), corrected, and the corrections verified by a third party (2026-12-23); ADR-0011 is proposed and awaits the project lead** ([report](reports/G.md)). Equal to pandapower where both calculate the same: three-phase and line-to-line faults at every bus, line-to-earth faults but at the generators' buses, on a network built for it and on 60 + 40 + 60 random networks with units (below 1e-8), whose unit transformers are YNd or Yd; the other vector groups (YNy, Dd, Yy, Dy, ZNd, Dyn, Yyn, YNyn, ZNyn) on one network, where an earthed star at the low-voltage side of a unit transformer is a declared difference. By hand in `tests/power_station_units.rs`. Of 138 values that pandapower's test file quotes for the network of IEC TR 60909-4 and its smaller variants, 130 are reproduced within 1e-4 kA or 1e-2 MW, among them 0.0634 and 0.0633 kA for a line-to-earth fault at the 10 kV buses behind the 100 ohm at a neutral of a three-winding transformer; the eight others are named in the report. What the quoted values are worth: the file names no source for the 88 of the complete network, and the 68 of them for three-phase and line-to-line faults are pandapower's own output, rounded or cut off to the digits quoted (66 and 2); 50 of the smaller networks are in lists named `_pf`, which is all that says they are another program's. No value is shown to be a third program's, and the technical report itself was not at hand. Ten differences from pandapower, six doubts about the standard. Open: `K_T,S`, a fault in the auxiliaries of a unit, a feeder or a motor at the bus of a unit's generator, the text of the standard; and, found when the work was closed and not fixed, that a value of a unit which is absurd by ten or more orders of magnitude and not yet refused by name (`xdss_pu` between 1e10 and 3e153 in the example) gives numbers that are not those of the formulas, as such a value does in any element and in pandapower |
+| S10 | The factor `m` of the thermal equivalent current (2026-12-23, branch `claude/optimistic-brown-b78vx9`), in three-phase and unbalanced faults: it follows its formula up to a peak factor of 2, and under method B for meshed networks it is found with the factor of `R/X` at the fault, without the 1.15 | **done on 2026-12-23 by decision of the project lead ([Decisions](#decisions)); reviewed the same day by two reviewers, corrected, and the corrections verified by a third party ([M2S report](reports/M2S.md#review-of-the-differences-14-and-15)).** Declared differences 14 and 15 of the [M2S report](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose), with sizes: without resistance `Ith` is `sqrt(3) I"k` where pandapower writes `I"k`; under method B `Ith` is that of `topology="radial"` bit for bit, between 30 % below and 39 % above pandapower's for `R/X` from 0.03 to 0.5 in the table there. `ip` is unchanged. By hand in `tests/thermal_current.rs` and `python/tests/test_thermal_current.py`; the comparisons with pandapower go on in every column, with pandapower's thermal currents put right first (`python/tests/thermal_current.py`). Open: which factor the standard means for `m` under method B (row 8 of [Open against the standard](reports/M2S.md#open-against-the-standard)); in a mesh of branches with different `R/X` the thermal current of method B is too low (7 % at 0.1 s for two feeders of `R/X` 0.05 and 1), and method C, the default, is closer and too low as well (2.5 % there). And what `m` should be where the reactance at the fault is below zero, behind a series capacitor (row 9 there): "a factor above 2 is taken as 2" gives `sqrt(3) I"k` there, a convention that is neither the heat of that circuit nor a bound of it, with a step of 73 % where the reactance changes its sign |
 
 Not in this line: the zero-sequence magnetising impedance of a
 three-winding transformer; a zigzag or an auto-connected winding of one,
@@ -85,7 +86,9 @@ Where the zero sequence differs from pandapower's, on purpose:
   factors of the three-phase fault; pandapower leaves them NaN at the
   bus. That the standard allows the factor of the three-phase fault for
   unbalanced faults is from memory of clause 8, not yet checked against
-  the text.
+  the text. *Since 2026-12-23 `ith_ka` of every kind of fault has the
+  factor `m` of row S10: continuous up to a factor of 2, and under
+  method B that of `R/X` at the fault.*
 - **`fault="2ph-g"`** is not in pandapower.
 - **A `shift_degree` that contradicts `vector_group`** is refused for an
   unbalanced fault; pandapower reads neither for it. The currents of the
@@ -175,7 +178,7 @@ Decided 2026-12-01: short circuit now, then the archive. Work is on
 | 1 | Model and reader: the columns short circuit needs (`s_sc_max_mva`, `rx_max`, `xdss_pu`, `k`, `lrc_pu`, `endtemp_degree`, ...); networks built for the purpose, with pandapower's results |**done** |
 | 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current |**done** (`compile_short_circuit`); power station units refused (calculated since 2026-12-22: S9 above) |
 | 3 | Solve: a complex solve on the real LU backends; equivalent impedance and `I"k` at every bus; `perunit.calc_sc` writing `res_bus_sc` |**done** (`solve_faults`, `perunit.calc_sc`) |
-| 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` |**done**; method B with `topology="auto"` refused |
+| 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` |**done**; method B with `topology="auto"` refused. `Ith` since 2026-12-23: S10 above |
 | 5 | Converters as current sources; asynchronous machines; the minimum case |**done** |
 | 6 | Branch results for a fault (`res_line_sc`, `res_trafo_sc`, ...) |**done** for a fault at one bus: `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc` |
 | 7 | Random networks against pandapower, in the test suite; a worked example of IEC TR 60909-4 if its data can be had |**done**: 60 + 60 random networks in the test suite (300 and 400 outside it). The network of IEC TR 60909-4 without generators agrees with PowerFactory's values (*2026-12-23: with the values of lists that pandapower's test file names `ikss_pf` and `ip_pf`; the file does not say what `pf` stands for, and pandapower gives the same values, rounded or cut off to the digits quoted: [G report](reports/G.md#where-the-quoted-values-come-from)*); ported by decision of the project lead (`python/tests/test_iec60909_4.py`, with pandapower's licence beside it). The complete network since 2026-12-22: S9 above |
@@ -350,6 +353,27 @@ Taken by the project lead on 2026-11-30:
   of M1 on the branch `m2-generic-elements`; the rule for every model M2
   adds.
 
+Taken by the project lead on 2026-12-23, on the factor `m` of the thermal
+equivalent current `Ith = I"k sqrt(m + n)`, each in answer to a question
+that showed the sizes ([M2S report](reports/M2S.md#decided-by-the-project-lead-2026-12-23)):
+
+- **`m` is continuous** ("改为连续公式"): the formula is followed up to a
+  peak factor of 2, where pandapower 3.5.6 and perunit until then wrote
+  `m = 0` above 1.99.
+- **Under method B for meshed networks `m` is found with the peak factor
+  without the 1.15** ("不含 1.15 的峰值系数"): with the factor of `R/X` at
+  the fault.
+
+What follows from them is the orchestrator's reading, which the project
+lead has not confirmed point by point: the limits of method B (1.8
+and 2.0) are not applied to that factor either; `ip` is unchanged;
+`ith_ka` of method B is that of `topology="radial"` bit for bit; a factor
+above 2 is taken as 2; the factor that a doubly-fed machine gives its bus
+is used for `ip` and `m` in every method; `m` stays that of the network's
+frequency; unbalanced faults take the factors of the three-phase fault
+for `m` too. No option was added and no ADR written: one function holds
+the decision. Row S10 above.
+
 Still open:
 
 1. Project name. `perunit` is a working name, free on crates.io and PyPI on
@@ -370,3 +394,22 @@ Still open:
    power station unit from below; or guard every calculation (refuse a
    result that is not finite, estimate the digits the solution has left),
    which touches the solve layer or the numeric contract and needs an ADR.
+6. Which factor the standard means for `m` under method B. Decided on
+   2026-12-23 without its text: the factor of `R/X` at the fault. The
+   other reading, 1.15 times it with the limits of the method and `m`
+   continuous, gives a higher thermal current (table under difference 15
+   of the [M2S report](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose)).
+   An option that selects it could be added; none was. Neither reading
+   is on the safe side in a mesh whose branches differ in `R/X` (second
+   table there).
+7. What `m` is where the reactance at the fault is below zero with a
+   positive resistance (a series capacitor that outweighs the reactance
+   in front of it). By the reading of the decisions of 2026-12-23 the
+   factor, which is above 2 there, is taken as 2, and `Ith` is
+   `sqrt(3) I"k`: a convention, not the heat of that circuit and no bound
+   of it, and with a step of 73 % at `X = 0` (difference 14 of the
+   M2S report, with the circuit worked out). The alternatives: the factor
+   1.02 of a circuit without reactance for every reactance at or below
+   zero, which removes the step and is nearer the circuit for a capacitor
+   that just outweighs the reactance; or to refuse `ith` at such a bus.
+   Found by the review of 2026-12-23; not decided.

@@ -13,7 +13,8 @@
 > 并联元件和 ward 等值；支持无功限值、直流潮流和快速解耦法。`perunit.calc_sc(net)` 按
 > IEC 60909-0:2016 计算三相短路电流。两者都与 pandapower 3.5.6 对拍过：按 pandapower 的读法，
 > 其网络库中试过的 57 个网络有 56 个潮流结果一致（剩下一个两者都不收敛）；短路电流在所有比较过的网络上
-> 一致，其中约 700 个是随机网络。
+> 一致，其中约 700 个是随机网络。例外是热等效电流 Ith：峰值系数大于 1.99 时以及采用方法 B 时，
+> perunit 按项目负责人的决定用自己的算法（[M2S 报告](docs/reports/M2S.md)，差异 14 与 15）。
 
 <!-- 首屏预留位，等有真实内容再填：
      演示动图（对 pandapower 网络执行 `pu.runpp(net)`：M1 起已可录制），
@@ -93,13 +94,13 @@ LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告]
 
 | | |
 |---|---|
-| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取 |
+| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路；峰值系数大于 1.99 时以及方法 B 下的 Ith 是 perunit 自己的算法，只有手算验证、不与 pandapower 一致：[M2S 报告](docs/reports/M2S.md)，差异 14 与 15）；MATPOWER 算例读取 |
 | 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)、[S](docs/reports/S.md)、[G](docs/reports/G.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
 | 可用，与 pandapower 及手算对拍过，未与第三方程序对拍（[报告](docs/reports/S.md)） | 基于序网的不对称短路（单相接地、两相、两相接地），含双绕组与三绕组变压器、接地变压器与中性点阻抗、中性点不接地系统的电容性接地电流，以及每条支路的三相电流（[路线图](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)） |
 | 可用，与 pandapower 及手算对拍过，未与第三方程序对拍：pandapower 测试文件中为 IEC TR 60909-4 算例网络所引的 138 个数值复现了 130 个，但这 138 个中的多数就是 pandapower 自己的输出（[报告](docs/reports/G.md)，已经独立评审） | 三相与不对称短路中的发电机-变压器组：机组外故障用 `K_S`、`K_SO`，机端母线故障用 `K_G,S`、`K_G,SO` 和发电机额定电压；按故障位置分别建网（[ADR-0011](docs/adr/0011-a-network-per-fault-location.md)，待批准） |
 | 没有做 | 不对称短路中的：换流器、平行线路的零序互感、三绕组变压器的零序励磁阻抗；发电机-变压器组的 `K_T,S` 与厂用系统故障的专用网络；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
 | 有计划但未开始 | 批量引擎（M3）；可解释诊断与灵敏度（M4，[ADR-0007](docs/adr/0007-signature-features.md)，原型在 `experiments/`）；发布（M5） |
-| 遗留问题 | 短路计算中有七处与 pandapower 做法一致、但是否符合标准存疑（[M2S 报告](docs/reports/M2S.md#open-against-the-standard)）；发电机-变压器组另有六处（[G 报告](docs/reports/G.md#open-against-the-standard)） |
+| 遗留问题 | 短路计算中有七处与 pandapower 做法一致、但是否符合标准存疑；另有两处按决定与 pandapower 不同、但未能对照标准原文核实：方法 B 下热等效电流所用的系数，以及故障点电抗为负（串联电容器之后）时的热等效电流（[M2S 报告](docs/reports/M2S.md#open-against-the-standard)）；发电机-变压器组另有六处（[G 报告](docs/reports/G.md#open-against-the-standard)） |
 
 它不是工程工具：需要签字负责的计算请用 pandapower、PowerFactory 或 ETAP。它是一个 Rust 写的潮流与短路
 计算内核，结果与 pandapower 逐列对拍过，差异都写了下来。

@@ -186,6 +186,15 @@ drawn with the network.
 | Limits of the solver: equal sequence impedances give the three-phase current; no way back gives no current to earth | by construction | unit tests | exact |
 | A power flow and a three-phase fault with and without all the new data | each other | Rust and Python | identical |
 
+*Added 2026-12-23: `ith_ka` in the first row is compared with
+pandapower's put right for the differences 14 and 15 of the
+[M2S report](M2S.md#where-perunit-differs-from-pandapower-on-purpose)
+since that day (`python/tests/thermal_current.py`): under method B and
+above a peak factor of 1.99 perunit's thermal current is its own, for a
+line-to-line fault as for a three-phase one. For a line-to-earth fault
+pandapower writes none; perunit's is pinned by the formula in
+`python/tests/test_thermal_current.py` and `tests/thermal_current.rs`.*
+
 Tests: `python/tests/test_calc_sc_unbalanced.py` (70),
 `tests/sequence_results.rs` (9), `tests/sequence_faults.rs` (3), unit
 tests in `perunit-compile` (`sequence`, `earthing`) and `perunit-solve`
@@ -244,6 +253,13 @@ Neither the author nor the reviewer had the text of the standard.
    not to 0: with method B and `R/X` below about 0.1 `ith_ka` equals
    `ikss_ka` and is too low, by 20 % in the reviewer's case at 0.1 s.
    This is in the three-phase results of M2S as well.
+   *No longer so since 2026-12-23, by decision of the project lead: `m`
+   follows the formula up to a factor of 2, and under method B it is
+   found with the factor of `R/X` at the fault, without the 1.15, for
+   every kind of fault. These are the differences 14 and 15 of the
+   [M2S report](M2S.md#where-perunit-differs-from-pandapower-on-purpose);
+   what is open about method B now is row 8 of its
+   [Open against the standard](M2S.md#open-against-the-standard).*
 6. **The capacitive earth-fault current is not a result of IEC 60909-0.**
    The reviewer recalls, without certainty, that earth faults in isolated
    and resonant-earthed networks are outside its scope. The current here
