@@ -525,8 +525,7 @@ def calc_sc(
     of that winding and earth, in ohm at that winding, or opens the
     neutral with ``closed=False``; the winding has to be an earthed star.
     Without a row the neutral is earthed as the vector group says. These
-    rows are amendment 1 of ADR-0010, which is proposed and not yet
-    accepted: the column ``side`` and its values may still change.
+    rows are amendment 1 of ADR-0010.
 
     What the model assumes, where a result depends on it: the
     negative-sequence impedance of every machine is its positive-sequence

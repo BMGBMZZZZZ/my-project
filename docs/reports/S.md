@@ -319,9 +319,10 @@ Found, and left:
 
 - Date: 2026-12-22
 - Branch: `claude/optimistic-brown-b78vx9`
-- Decision behind it: [ADR-0010, amendment 1](../adr/0010-extension-tables.md#amendment-1-proposed-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer),
-  which is **proposed and not accepted**: the neutral of a winding of a
-  three-winding transformer in the table `earthing`
+- Decision behind it: [ADR-0010, amendment 1](../adr/0010-extension-tables.md#amendment-1-accepted-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer),
+  accepted by the project lead on 2026-12-22 (a proposal when this
+  addendum was written): the neutral of a winding of a three-winding
+  transformer in the table `earthing`
 - Compared against: `pandapower.shortcircuit.calc_sc`, pandapower 3.5.6,
   hand calculation, and pandapower's two-winding transformer as an
   equivalent

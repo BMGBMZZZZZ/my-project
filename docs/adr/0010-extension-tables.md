@@ -119,12 +119,11 @@ phase at its bus, and nothing else
   columns and with pandapower's meaning. What pandapower has no column
   for, an impedance or a disconnector between the neutral of one of
   their windings and earth, is the subject of
-  [amendment 1](#amendment-1-proposed-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer),
-  which is proposed and not accepted.
+  [amendment 1](#amendment-1-accepted-2026-12-22-the-neutral-of-a-winding-of-a-three-winding-transformer).
 
-## Amendment 1 (proposed 2026-12-22): the neutral of a winding of a three-winding transformer
+## Amendment 1 (accepted 2026-12-22): the neutral of a winding of a three-winding transformer
 
-- Status: Proposed — awaiting the project lead
+- Status: Accepted by the project lead, 2026-12-22 (proposed the same day)
 - Report: [S, addendum](../reports/S.md#addendum-three-winding-transformers-and-impedance-elements-in-the-zero-sequence)
 
 ### Context
@@ -163,7 +162,7 @@ amendment here" the place to say so is this one.
    pandapower's tables, which the rules above keep free of perunit's
    names, and it has no place for a disconnector.
 
-### Decision (proposed)
+### Decision
 
 Option 1. `earthing` gains the column `side`, a string, empty for the two
 kinds of row it had. A row with `element_type = "trafo3w"` means:
@@ -238,7 +237,3 @@ take a further string column as they take any other.
   disconnector of a two-winding transformer still has no place; it could
   take the same form (`element_type = "trafo"`, `side`), which is not
   proposed here.
-- If this amendment is not accepted, the rows are refused again
-  (`element_type` has to be `"bus"` or `"gen"`), the column `side` goes,
-  and a three-winding transformer keeps what pandapower gives it:
-  neutrals earthed solidly.
