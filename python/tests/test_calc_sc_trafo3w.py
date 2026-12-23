@@ -6,7 +6,14 @@ not (ten of the 27 triples of earthed star, star and delta; an impedance
 or a disconnector at a neutral; two lines and earth): against a nodal
 calculation in ohm that is written out here, against the two-winding
 transformer that is the same circuit, and against the formulas of
-symmetrical components."""
+symmetrical components.
+
+Thermal currents are compared with pandapower's put right where perunit
+differs from them on purpose (thermal_current.py; docs/reports/M2S.md,
+differences 4, 14 and 15): at a frequency other than 50 Hz, above a factor
+of the peak current of 1.99, and under method B for meshed networks.
+perunit's own values there are pinned in test_thermal_current.py.
+"""
 
 import copy
 import logging
@@ -19,6 +26,7 @@ import pandas as pd
 import pytest
 
 import perunit
+from thermal_current import put_right
 
 logging.getLogger("pandapower").setLevel(logging.ERROR)
 
@@ -117,11 +125,13 @@ def neutral(net, side, rn_ohm=0.0, xn_ohm=0.0, closed=True, index=None):
 
 
 def pandapowers(net, **options):
+    """pandapower's tables, its thermal currents put right where perunit
+    differs from them on purpose (thermal_current.py)."""
     theirs = copy.deepcopy(net)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         sc.calc_sc(theirs, **options)
-    return theirs
+    return put_right(theirs, net, **options)
 
 
 def assert_bus_results_equal(ours, theirs, fault, rtol=1e-9, buses=None):

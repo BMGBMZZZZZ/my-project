@@ -283,7 +283,10 @@ impl SequenceNetworks {
 
     /// The factor of the peak current and, if asked for, the factor `m` of
     /// the thermal equivalent current: those of the three-phase fault at
-    /// the row, which IEC 60909-0:2016 allows for unbalanced faults.
+    /// the row, which IEC 60909-0:2016 allows for unbalanced faults. As
+    /// for the three-phase fault, `m` is found without the 1.15 of method
+    /// B: a decision of the project (M2S report, difference 15), not a
+    /// reading of the standard.
     fn factors(
         &self,
         net: &Network,
@@ -300,9 +303,12 @@ impl SequenceNetworks {
         let factor = self
             .positive
             .peak_factor_at(row, &three_phase, currents.method);
-        let m = currents
-            .thermal_s
-            .map(|duration| thermal_m(factor, net.f_hz, duration));
+        let m = currents.thermal_s.map(|duration| {
+            let decaying = self
+                .positive
+                .thermal_factor_at(row, &three_phase, currents.method);
+            thermal_m(decaying, net.f_hz, duration)
+        });
         (factor, m)
     }
 

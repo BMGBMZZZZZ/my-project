@@ -1097,7 +1097,9 @@ pub enum PeakMethod {
     /// From `R/X` of the impedance at the fault: exact in a radial network.
     Radial,
     /// Method B for meshed networks: 1.15 times the radial factor, not
-    /// above 1.8 at low voltage and 2.0 elsewhere.
+    /// above 1.8 at low voltage and 2.0 elsewhere. That is the factor of
+    /// the peak current; the thermal current is found with the radial
+    /// factor itself.
     MeshedB,
     /// Method C: from `R/X` at the equivalent frequency.
     EquivalentFrequency,
@@ -1106,13 +1108,22 @@ pub enum PeakMethod {
 /// Which currents are written besides the initial one.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Currents {
-    /// How the factor of the peak current is found, which the thermal
-    /// current needs too.
+    /// How the factor of the peak current is found. The thermal current
+    /// is found with the same factor, but for [`PeakMethod::MeshedB`],
+    /// whose 1.15 and limits it leaves out: its thermal current is that of
+    /// [`PeakMethod::Radial`].
     pub method: PeakMethod,
     /// Whether the peak current `ip` is written.
     pub peak: bool,
     /// The thermal equivalent current `Ith` for a fault of this duration in
-    /// seconds.
+    /// seconds, which has to be positive and finite. Nothing in this crate
+    /// checks that; `perunit.calc_sc` refuses any other. What the formula
+    /// has outside it, at a peak factor above 1 and below 2: for a
+    /// duration of zero `sqrt(3)` times the initial current, for one below
+    /// zero more than that, for one without end the initial current, for
+    /// NaN no number. At a factor of 2 it is `sqrt(3)` times the initial
+    /// current for every duration but one without end, which gives no
+    /// number; at a factor of exactly 1 a duration of zero gives none.
     pub thermal_s: Option<f64>,
 }
 
@@ -1210,7 +1221,11 @@ impl ShortCircuit {
     /// ([`variant_of`](Self::variant_of)).
     ///
     /// As in pandapower, what current sources add is added by magnitude,
-    /// and it adds to the peak current without the peak factor.
+    /// and it adds to the peak current without the peak factor. The thermal
+    /// current is the initial one, what current sources add included, times
+    /// `sqrt(m + 1)`; other than in pandapower `m` follows its formula up
+    /// to a peak factor of 2 and is found without the 1.15 of method B
+    /// (M2S report, differences 14 and 15).
     pub fn bus_results(
         &self,
         net: &Network,
@@ -1249,7 +1264,8 @@ impl ShortCircuit {
                 values.push(2.0_f64.sqrt() * (factor * first + second));
             }
             if let Some(duration) = currents.thermal_s {
-                values.push(initial * (thermal_m(factor, net.f_hz, duration) + 1.0).sqrt());
+                let decaying = self.thermal_factor_at(row, &fault, currents.method);
+                values.push(initial * (thermal_m(decaying, net.f_hz, duration) + 1.0).sqrt());
             }
             let base_z = vn * vn / sn;
             values.extend([z.re * base_z, z.im * base_z]);
@@ -1260,14 +1276,51 @@ impl ShortCircuit {
 }
 
 /// The factor `m` for the heat of the decaying component of the current
-/// (IEC 60909-0, equation 105), from the peak factor, the frequency and the
-/// duration of the fault. `n` is 1 far from generators.
+/// (IEC 60909-0, recalled as its equation 105), from the peak factor, the
+/// frequency and the duration of the fault: `(e^(2x) - 1) / x` with
+/// `x = 2 f Tk ln(kappa - 1)`. `n` is 1 far from generators.
+///
+/// The formula is written here as it is recalled; the text of the standard
+/// was not at hand. What it stands for is checked in the tests: the
+/// component decays as `e^(-t / tau)` and is `kappa - 1` of its start half
+/// a period into the fault, and `m` is the mean of its square over the
+/// duration, in units of the square of the initial current. At a factor of
+/// 2 the component does not decay and `m` is 2, the limit of the formula,
+/// which is also its limit as the duration goes to nothing. A factor above
+/// 2, which `R/X` below zero gives, is taken as 2: read by the formula it
+/// would be a component that grows. That is a convention and not the heat
+/// of a circuit: where the reactance at the fault is that of a series
+/// capacitor nothing grows (M2S report, difference 14). A factor that is
+/// no number gives none. pandapower writes `m = 0` above a factor of 1.99.
+///
+/// The duration has to be positive and finite, and nothing here checks
+/// that it is. What the expressions below make of any other, at a factor
+/// above 1 and below 2: 2 for a duration of zero, more than 2 for one
+/// below zero, 0 for one without end. At a factor of 2 the exponent is
+/// zero whatever the duration and `m` is 2, but for a duration without
+/// end, which gives no number; at a factor of exactly 1 the logarithm has
+/// no end, and a duration of zero gives no number.
 pub(crate) fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
-    if peak_factor > 1.99 {
-        return 0.0;
+    // not `min`, which would make a factor of 2 of what is no number
+    let kappa = if peak_factor > 2.0 { 2.0 } else { peak_factor };
+    let x = 2.0 * f_hz * duration_s * (kappa - 1.0).ln();
+    if kappa > 1.99 || x > -1e-3 {
+        // The exponent goes to zero as the factor goes to 2 and as the
+        // duration goes to nothing. `exp() - 1` loses its digits there,
+        // all of them below about 1e-16, and `0 / 0` is the limit 2.
+        if x == 0.0 {
+            2.0
+        } else {
+            (2.0 * x).exp_m1() / x
+        }
+    } else {
+        // As it was written when these values were compared with
+        // pandapower's, so that none of them changes in its last bit:
+        // those of every factor up to 1.99 and a fault of a millisecond
+        // or more at 50 and 60 Hz, of three milliseconds at 16.7 Hz.
+        // `exp() - 1` has 13 digits or more here.
+        ((2.0 * x).exp() - 1.0) / x
     }
-    let x = 2.0 * f_hz * duration_s * (peak_factor - 1.0).ln();
-    ((2.0 * x).exp() - 1.0) / x
 }
 
 /// The columns of `res_line_sc`.
@@ -1390,6 +1443,29 @@ impl ShortCircuit {
         })
     }
 
+    /// The factor that the heat of the decaying component is found with
+    /// ([`thermal_m`]) for a fault at `row`: the factor of the peak
+    /// current, but for method B, where it is the factor of `R/X` at the
+    /// fault without the 1.15 and without the limits that go with it, as
+    /// in a radial network. The formula for `m` reads the factor as how
+    /// fast the component decays, and 1.15 times the factor, limited to 2,
+    /// says "not at all" for every `R/X` below 0.103. A factor that a
+    /// machine prescribes at the row is kept, as for the peak current.
+    /// pandapower finds `m` with the product; which of the two the
+    /// standard means is open (M2S report, difference 15).
+    pub(crate) fn thermal_factor_at(
+        &self,
+        row: usize,
+        fault: &FaultValues,
+        method: PeakMethod,
+    ) -> f64 {
+        let method = match method {
+            PeakMethod::MeshedB => PeakMethod::Radial,
+            other => other,
+        };
+        self.peak_factor_at(row, fault, method)
+    }
+
     /// What flows in the branches during one fault.
     ///
     /// The currents are those the fault draws through the passive network,
@@ -1446,9 +1522,10 @@ impl ShortCircuit {
         let nominal = self.nominal_ratios();
         let voltage = |row: usize| small(c + v1[row]) + v2[row];
         let factor = self.peak_factor_at(fault.row, &fault.values, currents.method);
-        let m = currents
-            .thermal_s
-            .map(|duration| thermal_m(factor, net.f_hz, duration));
+        let m = currents.thermal_s.map(|duration| {
+            let decaying = self.thermal_factor_at(fault.row, &fault.values, currents.method);
+            thermal_m(decaying, net.f_hz, duration)
+        });
         let position: HashMap<ElementRef, usize> = self
             .branches
             .iter()
@@ -1588,16 +1665,452 @@ mod tests {
             (corrected.transformer_correction(12.0, 0.5, 0.4) - expected * 1.05 / 1.1).abs()
                 < 1e-15
         );
-        // m of a fault of one second at a peak factor of 1.8 and 50 Hz
-        // (IEC 60909-0, figure 18, reads about 0.05)
+        // m of a fault of one second at a peak factor of 1.8 and 50 Hz:
+        // 0.0448 by the formula (the curves of m in IEC 60909-0 are
+        // recalled as its figure 18; they were not at hand)
         let m = thermal_m(1.8, 50.0, 1.0);
         assert!((0.04..0.06).contains(&m), "{m}");
-        assert_eq!(thermal_m(1.995, 50.0, 1.0), 0.0);
     }
 
-    /// A 110 kV feeder and a transformer to a bus of 6 kV, rated
-    /// `rated_kv` at buses of 110 and 6 kV.
-    fn feeder_and_transformer(rated_kv: [f64; 2]) -> ShortCircuit {
+    /// The heat of the decaying component by its definition: the component
+    /// is `sqrt(2) I"k e^(-t / tau)`, and `kappa - 1` of its start after
+    /// half a period, so `tau = -1 / (2 f ln(kappa - 1))`; `m` is the mean
+    /// of `2 e^(-2 t / tau)` over the duration, here by Simpson's rule.
+    fn m_by_integration(kappa: f64, f_hz: f64, duration_s: f64) -> f64 {
+        let tau = -1.0 / (2.0 * f_hz * (kappa - 1.0).ln());
+        let square = |t: f64| 2.0 * (-2.0 * t / tau).exp();
+        let steps = 200_000;
+        let h = duration_s / f64::from(steps);
+        let mut sum = square(0.0) + square(duration_s);
+        for k in 1..steps {
+            sum += if k % 2 == 1 { 4.0 } else { 2.0 } * square(f64::from(k) * h);
+        }
+        sum * h / 3.0 / duration_s
+    }
+
+    #[test]
+    fn the_factor_m_is_the_heat_of_the_decaying_component() {
+        for f_hz in [16.7, 50.0, 60.0] {
+            for duration in [0.05, 0.5, 3.0] {
+                for kappa in [1.1, 1.5, 1.8, 1.95, 1.99, 1.995, 1.9999] {
+                    let (m, expected) = (
+                        thermal_m(kappa, f_hz, duration),
+                        m_by_integration(kappa, f_hz, duration),
+                    );
+                    assert!(
+                        (m - expected).abs() < 1e-9 * expected,
+                        "kappa {kappa}, {f_hz} Hz, {duration} s: {m} against {expected}"
+                    );
+                }
+            }
+        }
+        // By hand, at 50 Hz and one second. A factor of 1.8:
+        // x = 100 ln 0.8 = -22.314355, e^(2x) = 4.1e-20,
+        // m = (e^(2x) - 1) / x = 1 / 22.314355 = 0.044814201.
+        assert!((thermal_m(1.8, 50.0, 1.0) - 0.044_814_201).abs() < 1e-9);
+        // A factor of 1.995: x = 100 ln 0.995 = -0.5012542,
+        // e^(2x) = 0.3669580, m = -0.6330420 / -0.5012542 = 1.2629165.
+        // pandapower has 0 there.
+        assert!((thermal_m(1.995, 50.0, 1.0) - 1.262_916_5).abs() < 1e-7);
+        // a component that does not decay: twice the square of the initial
+        // current, so that Ith = sqrt(3) I"k, for any duration and frequency
+        assert_eq!(thermal_m(2.0, 50.0, 1.0), 2.0);
+        assert_eq!(thermal_m(2.0, 60.0, 0.02), 2.0);
+        assert_eq!(thermal_m(2.0, 16.7, 1e300), 2.0);
+        // R/X below zero: no growing component
+        assert_eq!(thermal_m(2.0 + f64::EPSILON, 50.0, 1.0), 2.0);
+        assert_eq!(thermal_m(2.3, 50.0, 1.0), 2.0);
+        assert_eq!(thermal_m(f64::INFINITY, 50.0, 1.0), 2.0);
+        // no decaying component at all
+        assert_eq!(thermal_m(1.0, 50.0, 1.0), 0.0);
+        // what is not a factor stays what it is
+        assert!(thermal_m(f64::NAN, 50.0, 1.0).is_nan());
+        assert!(thermal_m(0.5, 50.0, 1.0).is_nan());
+        // no step where pandapower has one, at 1.99, and none below 2:
+        // the next number below 2 and the one a hundred of them below
+        let below_two = 2.0 - f64::EPSILON;
+        for (lower, upper, step) in [
+            (1.99 - 1e-9, 1.99 + 1e-9, 1e-6),
+            (1.99, 1.99 + 4.0 * f64::EPSILON, 1e-12),
+            (2.0 - 100.0 * f64::EPSILON, below_two, 1e-10),
+            (below_two, 2.0, 1e-10),
+        ] {
+            for duration in [0.01, 0.1, 1.0, 3.0] {
+                let (a, b) = (
+                    thermal_m(lower, 50.0, duration),
+                    thermal_m(upper, 50.0, duration),
+                );
+                assert!(
+                    a <= b && b - a < step,
+                    "{lower} {upper} {duration}: {a} {b}"
+                );
+            }
+        }
+        // one number below 2, x = -100 * 2.2e-16 and m = 2 (1 + x) to all
+        // digits, 2 less 4.4e-14, where `exp() - 1` has two digits left
+        let m = thermal_m(below_two, 50.0, 1.0);
+        assert!((m - (2.0 - 200.0 * f64::EPSILON)).abs() < 1e-15, "{m}");
+        // it rises with the factor and stays within 0 and 2
+        for duration in [0.1, 1.0] {
+            let mut last = 0.0;
+            for k in 1..=1000 {
+                let m = thermal_m(1.0 + f64::from(k) / 1000.0, 50.0, duration);
+                assert!(m > last && m <= 2.0, "{k}: {m} after {last}");
+                last = m;
+            }
+        }
+        // the longer the fault, the less of the component is in it: none
+        // in the limit
+        for kappa in [1.5, 1.99, 1.995, 1.9999] {
+            let m = thermal_m(kappa, 50.0, 1e300);
+            assert!((0.0..1e-290).contains(&m), "{kappa}: {m}");
+        }
+    }
+
+    #[test]
+    fn the_shorter_the_fault_the_nearer_m_is_to_2_at_every_factor() {
+        // All of the component is in a fault that is short enough: m goes
+        // to 2 as the duration goes to nothing, whatever the factor. For
+        // x below zero `e^(2x) - 1` lies between `2x` and `2x + 2x^2`, so
+        // m lies between 2 + 2x and 2; the first of the two is given the
+        // rounding of its own sum here.
+        let factors = [1.0001, 1.02, 1.5, 1.8, 1.99, 1.995, 1.9999];
+        for f_hz in [16.7, 50.0, 60.0] {
+            for kappa in factors {
+                for duration in [5e-324, 1e-300, 1e-18, 1e-15, 1e-12, 1e-9, 1e-6, 1e-4] {
+                    let x = 2.0 * f_hz * duration * (kappa - 1.0_f64).ln();
+                    let m = thermal_m(kappa, f_hz, duration);
+                    assert!(
+                        2.0 + 2.0 * x - 4.0 * f64::EPSILON <= m && m <= 2.0,
+                        "kappa {kappa}, {f_hz} Hz, {duration:e} s: {m}"
+                    );
+                }
+                assert_eq!(thermal_m(kappa, f_hz, 5e-324), 2.0);
+                assert_eq!(thermal_m(kappa, f_hz, 1e-300), 2.0);
+            }
+        }
+        // By hand, a factor of 1.8 at 50 Hz: x = 100 Tk ln 0.8 =
+        // -22.314355 Tk and m = 2 + 2x + 4/3 x^2 for a small x.
+        // 1 ns: x = -2.2314355e-8, m = 2 - 4.4628710e-8 = 1.999999955371290
+        // 1 us: x = -2.2314355e-5, m = 2 - 4.4628710e-5 + 6.6e-10
+        //                            = 1.999955371953
+        assert!((thermal_m(1.8, 50.0, 1e-9) - 1.999_999_955_371_29).abs() < 1e-15);
+        assert!((thermal_m(1.8, 50.0, 1e-6) - 1.999_955_371_953).abs() < 1e-12);
+        // No step at 1.99 for a short fault either, and no value above 2:
+        // the expression of the longer faults, `exp() - 1`, would give 0
+        // below 1.99 at 1e-17 s, where it has no digit left, and 2.0000016
+        // for a factor of 1.8 at 1e-12 s.
+        for duration in [1e-300, 1e-17, 1e-12, 1e-9, 1e-6, 1e-4, 1e-3] {
+            let (a, b) = (
+                thermal_m(1.99, 50.0, duration),
+                thermal_m(1.99 + 4.0 * f64::EPSILON, 50.0, duration),
+            );
+            assert!((b - a).abs() < 1e-12, "{duration:e}: {a} {b}");
+        }
+        // Where the two expressions meet, at x = -0.001, both are the
+        // series 2 + 2x + 4/3 x^2 + 2/3 x^3 + 4/15 x^4 + 4/45 x^5 to 13
+        // digits. At 50 Hz that is a fault of 1 ms for a factor of 1.99
+        // and of 14 us for one of 1.5.
+        for kappa in [1.02, 1.5, 1.8, 1.99] {
+            let per_second = 100.0 * (kappa - 1.0_f64).ln();
+            for at in [-0.5e-3, -0.999e-3, -1.0e-3, -1.001e-3, -2e-3, -5e-3] {
+                let duration = at / per_second;
+                let x = duration * per_second;
+                let series = 2.0
+                    + 2.0 * x
+                    + 4.0 / 3.0 * x * x
+                    + 2.0 / 3.0 * x.powi(3)
+                    + 4.0 / 15.0 * x.powi(4)
+                    + 4.0 / 45.0 * x.powi(5);
+                let m = thermal_m(kappa, 50.0, duration);
+                assert!((m - series).abs() < 2e-13, "kappa {kappa}, x {x}: {m}");
+            }
+        }
+    }
+
+    #[test]
+    fn up_to_a_factor_of_1_99_m_of_a_fault_of_a_millisecond_or_more_has_the_bits_it_had() {
+        // The expression that was compared with pandapower's values, bit
+        // for bit, wherever a factor up to 1.99 meets x of -0.001 or
+        // below: at 50 and 60 Hz every fault of a millisecond or more, at
+        // 16.7 Hz of three or more.
+        let as_it_was = |kappa: f64, f_hz: f64, duration: f64| {
+            let x = 2.0 * f_hz * duration * (kappa - 1.0).ln();
+            ((2.0 * x).exp() - 1.0) / x
+        };
+        let with_exp_m1 = |kappa: f64, f_hz: f64, duration: f64| {
+            let x = 2.0 * f_hz * duration * (kappa - 1.0).ln();
+            (2.0 * x).exp_m1() / x
+        };
+        let (mut compared, mut others) = (0, 0);
+        for f_hz in [16.7, 50.0, 60.0] {
+            for duration in [0.003, 0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1.0, 3.0] {
+                for k in 1..=990 {
+                    let kappa = 1.0 + f64::from(k) / 1000.0;
+                    let m = thermal_m(kappa, f_hz, duration);
+                    assert_eq!(
+                        m.to_bits(),
+                        as_it_was(kappa, f_hz, duration).to_bits(),
+                        "kappa {kappa}, {f_hz} Hz, {duration} s"
+                    );
+                    compared += 1;
+                    others +=
+                        usize::from(m.to_bits() != with_exp_m1(kappa, f_hz, duration).to_bits());
+                }
+            }
+        }
+        // The test says something: `exp_m1`, which is as good or better,
+        // gives other last bits at some of these points (at one in ten of
+        // them where this was written), most of them of short faults.
+        assert_eq!(compared, 3 * 9 * 990);
+        assert!(others > 0, "{others}");
+        // 1.99 itself is of them, the next number above it is not
+        assert_eq!(
+            thermal_m(1.99, 50.0, 0.1).to_bits(),
+            as_it_was(1.99, 50.0, 0.1).to_bits()
+        );
+        let above = 1.99 + 4.0 * f64::EPSILON;
+        assert_eq!(
+            thermal_m(above, 50.0, 0.1).to_bits(),
+            with_exp_m1(above, 50.0, 0.1).to_bits()
+        );
+        // The seam from its other side: where x is above -0.001, however
+        // little, the bits are those of `exp_m1` at every factor, and they
+        // are others than the old expression's at some of these points.
+        let (mut nearer_zero, mut others) = (0, 0);
+        for f_hz in [16.7, 50.0, 60.0] {
+            for kappa in [1.02, 1.5, 1.8, 1.99] {
+                let per_second = 2.0 * f_hz * (kappa - 1.0_f64).ln();
+                for at in [-0.999e-3, -0.99e-3, -0.97e-3, -0.95e-3, -0.93e-3, -0.91e-3] {
+                    let duration = at / per_second;
+                    let x = per_second * duration;
+                    assert!(-1e-3 < x && x < -0.9e-3, "{kappa}, {f_hz} Hz: {x}");
+                    let m = thermal_m(kappa, f_hz, duration);
+                    assert_eq!(
+                        m.to_bits(),
+                        with_exp_m1(kappa, f_hz, duration).to_bits(),
+                        "kappa {kappa}, {f_hz} Hz, x {x}"
+                    );
+                    nearer_zero += 1;
+                    others +=
+                        usize::from(m.to_bits() != as_it_was(kappa, f_hz, duration).to_bits());
+                }
+            }
+        }
+        assert_eq!(nearer_zero, 3 * 4 * 6);
+        assert!(others > nearer_zero / 2, "{others}");
+    }
+
+    #[test]
+    fn a_duration_that_is_none_gives_what_the_formula_has_there() {
+        // Nothing checks the duration here (`perunit.calc_sc` does, and
+        // the compilation the frequency); what comes out is the formula
+        // as it stands, alike below and above a factor of 1.99.
+        for kappa in [1.02, 1.5, 1.99, 1.995, 1.9999, 2.0] {
+            // no duration, or no frequency: the limit, 2
+            assert_eq!(thermal_m(kappa, 50.0, 0.0), 2.0);
+            assert_eq!(thermal_m(kappa, 0.0, 1.0), 2.0);
+            // what is no number stays none
+            assert!(thermal_m(kappa, 50.0, f64::NAN).is_nan());
+        }
+        for kappa in [1.02, 1.5, 1.99, 1.995, 1.9999] {
+            // without end: nothing of the component is left
+            assert_eq!(thermal_m(kappa, 50.0, f64::INFINITY), 0.0);
+            // below zero: more than 2, the mean of a component that grows
+            assert!(thermal_m(kappa, 50.0, -1.0) > 2.0);
+            assert!(thermal_m(kappa, 50.0, -1e-9) > 2.0);
+        }
+        // a component that does not decay over a time without end: no number
+        assert!(thermal_m(2.0, 50.0, f64::INFINITY).is_nan());
+        // The two ends of the factor. At 2 the exponent is zero whatever
+        // the duration, one below zero too; at exactly 1 the logarithm has
+        // no end, and no duration times that is no number.
+        assert_eq!(thermal_m(2.0, 50.0, -1.0), 2.0);
+        assert_eq!(thermal_m(2.5, 50.0, -1.0), 2.0);
+        assert!(thermal_m(1.0, 50.0, 0.0).is_nan());
+        assert_eq!(thermal_m(1.0, 50.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn the_thermal_current_of_method_b_has_the_factor_of_the_fault_itself() {
+        let kappa = |r_over_x: f64| 1.02 + 0.98 * (-3.0 * r_over_x).exp();
+        let fault_with = |r_over_x: f64| FaultValues {
+            impedance: Complex64::new(r_over_x, 1.0),
+            from_voltage_source: Complex64::ZERO,
+            from_current_sources: Complex64::ZERO,
+            r_over_x_equivalent_frequency: 0.3,
+        };
+        // rows at 110 and 6 kV, at 20 and exactly 1 kV, at 20 and 0.4 kV
+        for bus_kv in [[110.0, 6.0], [20.0, 1.0], [20.0, 0.4]] {
+            let sc = compile_short_circuit(
+                &feeder_and_transformer_at(bus_kv, bus_kv),
+                &ShortCircuitOptions::default(),
+            )
+            .unwrap();
+            for r_over_x in [0.0, 0.02, 0.07, 0.1, 0.103, 0.2, 0.5] {
+                let fault = fault_with(r_over_x);
+                for row in 0..2 {
+                    // the peak current has 1.15 times the factor, not above
+                    // 2, and at low voltage, up to 1 kV, not above 1.8
+                    let highest = if bus_kv[row] <= 1.0 { 1.8 } else { 2.0 };
+                    let peak = sc.peak_factor_at(row, &fault, PeakMethod::MeshedB);
+                    assert_eq!(peak, (1.15 * kappa(r_over_x)).min(highest));
+                    // the heat has the factor itself, as a radial network
+                    // has it, also where it is above 1.8 at low voltage
+                    let heat = sc.thermal_factor_at(row, &fault, PeakMethod::MeshedB);
+                    assert_eq!(heat, kappa(r_over_x));
+                    assert_eq!(heat, sc.peak_factor_at(row, &fault, PeakMethod::Radial));
+                    // the other methods have one factor for both
+                    for method in [PeakMethod::Radial, PeakMethod::EquivalentFrequency] {
+                        assert_eq!(
+                            sc.thermal_factor_at(row, &fault, method),
+                            sc.peak_factor_at(row, &fault, method)
+                        );
+                    }
+                }
+            }
+            // at low voltage the factor of R/X = 0.02 is above 1.8 and is used as it is
+            assert!(kappa(0.02) > 1.8);
+            // R/X below zero, and an impedance that is none: the factor is
+            // what the formula gives, and `m` makes 2 or no number of it
+            for (z, m) in [
+                (Complex64::new(-0.1, 1.0), 2.0),
+                (Complex64::new(1.0, -0.001), 2.0),
+                (Complex64::new(0.0, 0.0), f64::NAN),
+                (Complex64::new(f64::NAN, 1.0), f64::NAN),
+            ] {
+                let fault = FaultValues {
+                    impedance: z,
+                    ..fault_with(0.0)
+                };
+                let heat = sc.thermal_factor_at(1, &fault, PeakMethod::MeshedB);
+                assert!(heat > 2.0 || heat.is_nan(), "{z}: {heat}");
+                let found = thermal_m(heat, 50.0, 1.0);
+                assert!(found == m || (found.is_nan() && m.is_nan()), "{z}: {found}");
+            }
+            // R/X without bound, a resistance alone: the lowest factor
+            let fault = FaultValues {
+                impedance: Complex64::new(1.0, 0.0),
+                ..fault_with(0.0)
+            };
+            assert_eq!(sc.thermal_factor_at(1, &fault, PeakMethod::MeshedB), 1.02);
+        }
+    }
+
+    #[test]
+    fn a_factor_that_a_machine_prescribes_is_that_of_the_heat_in_every_method() {
+        let mut sc = feeder_and_transformer([110.0, 6.0]);
+        sc.peak_factor[1] = Some(1.7);
+        let fault = FaultValues {
+            impedance: Complex64::new(0.05, 1.0),
+            from_voltage_source: Complex64::ZERO,
+            from_current_sources: Complex64::ZERO,
+            r_over_x_equivalent_frequency: 0.3,
+        };
+        for method in [
+            PeakMethod::Radial,
+            PeakMethod::MeshedB,
+            PeakMethod::EquivalentFrequency,
+        ] {
+            assert_eq!(sc.peak_factor_at(1, &fault, method), 1.7);
+            assert_eq!(sc.thermal_factor_at(1, &fault, method), 1.7);
+            // the other row has none
+            assert_ne!(sc.thermal_factor_at(0, &fault, method), 1.7);
+        }
+    }
+
+    #[test]
+    fn the_bus_table_has_the_thermal_current_of_the_factor_of_the_fault() {
+        let net = feeder_and_transformer_at([20.0, 0.4], [20.0, 0.4]);
+        let sc = compile_short_circuit(&net, &ShortCircuitOptions::default()).unwrap();
+        let currents = |method| Currents {
+            method,
+            peak: true,
+            thermal_s: Some(0.5),
+        };
+        let table = |fault: FaultValues, method| {
+            let table = sc.bus_results(&net, &[1], &|_| Some(fault), &currents(method));
+            let value = |name: &str| table.column(name).unwrap()[0];
+            (value("ikss_ka"), value("ip_ka"), value("ith_ka"))
+        };
+        let kappa = |r_over_x: f64| 1.02 + 0.98 * (-3.0 * r_over_x).exp();
+        // A fault at the 0.4 kV bus with R/X = 0.05 at the fault and 0.4 at
+        // the equivalent frequency; what the voltage source drives is 3 per
+        // unit, what sources of current add 0.5 per unit.
+        let fault = FaultValues {
+            impedance: Complex64::new(0.05, 1.0),
+            from_voltage_source: Complex64::new(0.0, -3.0),
+            from_current_sources: Complex64::new(0.3, -0.4),
+            r_over_x_equivalent_frequency: 0.4,
+        };
+        let base_ka = 100.0 / (3.0_f64.sqrt() * 0.4);
+        let (radial, meshed, by_c) = (
+            table(fault, PeakMethod::Radial),
+            table(fault, PeakMethod::MeshedB),
+            table(fault, PeakMethod::EquivalentFrequency),
+        );
+        // the initial current: both parts by magnitude
+        assert!((radial.0 - 3.5 * base_ka).abs() < 1e-9);
+        assert_eq!((radial.0, by_c.0), (meshed.0, meshed.0));
+        // the peak current: the factor at the first part only; under
+        // method B 1.15 times it, which is 2.17 here, limited to 1.8
+        let sqrt2 = 2.0_f64.sqrt();
+        assert!(1.15 * kappa(0.05) > 2.0);
+        assert!((radial.1 - sqrt2 * (kappa(0.05) * 3.0 + 0.5) * base_ka).abs() < 1e-9);
+        assert!((meshed.1 - sqrt2 * (1.8 * 3.0 + 0.5) * base_ka).abs() < 1e-9);
+        assert!((by_c.1 - sqrt2 * (kappa(0.4) * 3.0 + 0.5) * base_ka).abs() < 1e-9);
+        // the thermal current: the whole initial current times sqrt(m + 1),
+        // with m of the factor of R/X, 1.8635 here, under method B too
+        let with = |factor: f64| 3.5 * base_ka * (thermal_m(factor, 50.0, 0.5) + 1.0).sqrt();
+        assert!((1.863..1.864).contains(&kappa(0.05)));
+        assert!((radial.2 - with(kappa(0.05))).abs() < 1e-9);
+        assert_eq!(meshed.2.to_bits(), radial.2.to_bits());
+        assert!((by_c.2 - with(kappa(0.4))).abs() < 1e-9);
+        // pandapower's would be that of the limited product, 1.8
+        assert!((meshed.2 / with(1.8) - 1.0).abs() > 1e-3);
+
+        // A factor that is infinite or above 2 gives m = 2 and a thermal
+        // current of sqrt(3) times the initial one, whatever the peak
+        // current is; a factor that is no number gives none.
+        let fault_with = |z: Complex64| FaultValues {
+            impedance: z,
+            r_over_x_equivalent_frequency: z.re / z.im,
+            ..fault
+        };
+        for z in [
+            Complex64::new(0.0, 1.0),
+            Complex64::new(-0.05, 1.0),
+            Complex64::new(-1e6, 1.0),
+        ] {
+            for method in [
+                PeakMethod::Radial,
+                PeakMethod::MeshedB,
+                PeakMethod::EquivalentFrequency,
+            ] {
+                let (ikss, ip, ith) = table(fault_with(z), method);
+                assert!((ith - 3.0_f64.sqrt() * ikss).abs() < 1e-12 * ikss, "{z}");
+                assert!(ith.is_finite() && ip >= sqrt2 * 1.8 * 3.0 * base_ka);
+                // the peak current of a factor without bound is without bound,
+                // but for method B, which limits it
+                assert_eq!(
+                    ip.is_infinite(),
+                    z.re == -1e6 && method != PeakMethod::MeshedB
+                );
+            }
+        }
+        for method in [
+            PeakMethod::Radial,
+            PeakMethod::MeshedB,
+            PeakMethod::EquivalentFrequency,
+        ] {
+            let (ikss, ip, ith) = table(fault_with(Complex64::new(f64::NAN, 1.0)), method);
+            assert!(ikss.is_finite() && ip.is_nan() && ith.is_nan());
+        }
+    }
+
+    /// A feeder and a transformer of 25 MVA rated `rated_kv` between buses
+    /// of the nominal voltages `bus_kv`.
+    fn feeder_and_transformer_at(bus_kv: [f64; 2], rated_kv: [f64; 2]) -> Network {
         use perunit_model::{Bus, ExtGrid, Table, Trafo};
         fn filled<T: Table>(mut table: T) -> T {
             let rows = table.len();
@@ -1612,11 +2125,11 @@ mod tests {
             }
             table
         }
-        let net = Network {
+        Network {
             sn_mva: 100.0,
             buses: filled(Bus {
                 index: vec![0, 1],
-                vn_kv: vec![110.0, 6.0],
+                vn_kv: bus_kv.to_vec(),
                 ..Bus::default()
             }),
             ext_grids: filled(ExtGrid {
@@ -1641,7 +2154,13 @@ mod tests {
                 ..Trafo::default()
             }),
             ..Network::default()
-        };
+        }
+    }
+
+    /// A 110 kV feeder and a transformer to a bus of 6 kV, rated
+    /// `rated_kv` at buses of 110 and 6 kV.
+    fn feeder_and_transformer(rated_kv: [f64; 2]) -> ShortCircuit {
+        let net = feeder_and_transformer_at([110.0, 6.0], rated_kv);
         compile_short_circuit(&net, &ShortCircuitOptions::default()).unwrap()
     }
 

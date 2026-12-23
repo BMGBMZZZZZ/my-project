@@ -1,4 +1,11 @@
-"""perunit.calc_sc against pandapower.shortcircuit.calc_sc."""
+"""perunit.calc_sc against pandapower.shortcircuit.calc_sc.
+
+Thermal currents are compared with pandapower's put right where perunit
+differs from them on purpose (thermal_current.py; docs/reports/M2S.md,
+differences 4, 14 and 15): at a frequency other than 50 Hz, above a factor
+of the peak current of 1.99, and under method B for meshed networks.
+perunit's own values there are pinned in test_thermal_current.py.
+"""
 
 import copy
 import logging
@@ -11,6 +18,7 @@ import pandapower.shortcircuit as sc
 import pytest
 
 import perunit
+from thermal_current import put_right
 
 warnings.filterwarnings("ignore")
 logging.getLogger("pandapower").setLevel(logging.ERROR)
@@ -38,9 +46,12 @@ def grid():
 
 def assert_same_currents(net, *, tolerance=1e-9, **options):
     """Runs both on copies of ``net`` and compares ``res_bus_sc``: columns
-    and their order, row labels, where NaN stands, values."""
+    and their order, row labels, where NaN stands, values. pandapower's
+    thermal currents are put right first where perunit differs from them on
+    purpose (thermal_current.py)."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     sc.calc_sc(theirs, **options)
+    put_right(theirs, net, **options)
     perunit.calc_sc(ours, **options)
     a, b = ours.res_bus_sc, theirs.res_bus_sc
     assert list(a.columns) == list(b.columns) and list(a.index) == list(b.index), options
@@ -212,6 +223,7 @@ def test_what_feeds_a_fault_and_what_carries_it(situation, case):
 
 
 def currents(net, **options):
+    """``res_bus_sc`` of both, pandapower's as it writes it."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     perunit.calc_sc(ours, **options)
     sc.calc_sc(theirs, **options)
@@ -276,6 +288,14 @@ def test_the_thermal_current_follows_the_frequency():
     ours, theirs = currents(net, ith=True, ip=True)
     assert np.allclose(ours.ip_ka, theirs.ip_ka, rtol=1e-12)
     assert (ours.ith_ka < theirs.ith_ka).all()
+    # by the formula with 60 Hz in it and the factor of the peak current
+    kappa = (ours.ip_ka / (np.sqrt(2.0) * ours.ikss_ka)).to_numpy()
+    x = 2.0 * 60.0 * 1.0 * np.log(kappa - 1.0)
+    assert np.allclose(ours.ith_ka, ours.ikss_ka * np.sqrt(np.expm1(2.0 * x) / x + 1.0), rtol=1e-12, atol=0.0)
+    # and it is pandapower's in every column once pandapower's factor m is
+    # that of 60 Hz (thermal_current.py)
+    assert_same_currents(net, ith=True, ip=True)
+    assert_same_currents(net, ith=True, ip=True, tk_s=0.2, topology="radial")
     fifty = grid()
     assert_same_currents(fifty, ith=True, tk_s=0.2)
 
@@ -286,12 +306,15 @@ BRANCH_TABLES = ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
 
 
 def branch_difference(net, options):
-    """None if perunit's tables of a fault equal pandapower's, else what differs."""
+    """None if perunit's tables of a fault equal pandapower's, else what
+    differs. pandapower's thermal currents are put right first where
+    perunit differs from them on purpose (thermal_current.py)."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     try:
         sc.calc_sc(theirs, **options)
     except Exception as error:  # pandapower's branch results fail on some networks
         return f"pandapower fails: {type(error).__name__}"
+    put_right(theirs, net, **options)
     perunit.calc_sc(ours, **options)
     for table in ("res_bus_sc", *BRANCH_TABLES):
         b = theirs[table]

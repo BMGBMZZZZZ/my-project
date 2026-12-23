@@ -630,11 +630,41 @@ def calc_sc(
     ip, ith, tk_s
         Whether the peak current and the thermal equivalent current for a
         fault of ``tk_s`` seconds are written. Both are those of a fault far
-        from generators.
+        from generators. The thermal current is the initial current times
+        ``sqrt(m + 1)``, where ``m = (exp(2 x) - 1) / x`` with
+        ``x = 2 f tk_s ln(kappa - 1)`` is the heat of the decaying
+        aperiodic component, ``f`` the network's frequency and ``kappa``
+        the factor of the peak current as ``topology`` and
+        ``kappa_method`` find it, without the 1.15 and the limits of
+        method B. The formula is followed up to a factor of 2, where
+        ``m = 2``, and a factor above 2 (R/X below zero) is taken as 2:
+        the thermal current is at most ``sqrt(3)`` times the initial
+        current, whatever ``tk_s``. R/X is below zero also where the
+        reactance at the fault is, behind a series capacitor that
+        outweighs the reactance in front of it: ``sqrt(3)`` times the
+        initial current is a convention there, neither the heat of that
+        circuit nor a bound of it, and the thermal current steps by 73 %
+        where the reactance at the fault changes its sign. pandapower
+        3.5.6 writes the initial current above a factor of 1.99, uses
+        the factor with the 1.15 under method B and 50 Hz whatever the
+        network's frequency (docs/reports/M2S.md, differences 14, 15 and
+        4).
     topology, kappa_method
         How the factor of the peak current is found: ``topology="radial"``
         from R/X at the fault; otherwise method ``"C"`` (the equivalent
-        frequency) or ``"B"`` with ``topology="meshed"``.
+        frequency) or ``"B"`` with ``topology="meshed"``: 1.15 times the
+        factor of R/X at the fault, at most 1.8 at low voltage and 2.0
+        above. The 1.15 and its limits are for the peak current only:
+        ``ith_ka`` of method B is that of ``topology="radial"``. In a
+        meshed network whose branches differ in R/X that is too low
+        (R/X at the fault understates how slowly the aperiodic component
+        decays there, which is what the 1.15 is for): by 7 % at 0.1 s
+        and 1 % at 1 s for two feeders of R/X 0.05 and 1 at one bus.
+        Method C, the default, is closer there and too low as well, by
+        2.5 % and 0.4 % (docs/reports/M2S.md, difference 15).
+        A doubly-fed generator gives its own factor (``sgen.kappa``) for
+        a fault at its bus, for the peak current and for the heat, in
+        every method.
     r_fault_ohm, x_fault_ohm
         The impedance of the fault itself, in every faulted line. For
         ``"2ph"`` the two lines are joined through twice the value: an arc

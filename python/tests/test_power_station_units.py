@@ -9,6 +9,12 @@ three-phase and line-to-line faults; there perunit has to give its numbers
 at every bus. Where perunit departs from it on purpose, the test says what
 pandapower does, how large the difference is, and what perunit's number is
 checked against (docs/reports/G.md lists them all).
+
+Thermal currents are compared with pandapower's put right where perunit
+differs from them on purpose (thermal_current.py; docs/reports/M2S.md,
+differences 4, 14 and 15): at a frequency other than 50 Hz, above a factor
+of the peak current of 1.99, and under method B for meshed networks.
+perunit's own values there are pinned in test_thermal_current.py.
 """
 
 import copy
@@ -22,6 +28,7 @@ import pandas as pd
 import pytest
 
 import perunit
+from thermal_current import put_right
 
 logging.getLogger("pandapower").setLevel(logging.ERROR)
 
@@ -99,11 +106,13 @@ def station(direct_generator=True):
 def difference(net, options, skip=()):
     """The largest relative difference between perunit's and pandapower's
     ``res_bus_sc`` over the columns pandapower has, the buses in ``skip``
-    left out, and where it is."""
+    left out, and where it is. pandapower's thermal currents are put right
+    first where perunit differs from them on purpose (thermal_current.py)."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         sc.calc_sc(theirs, **options)
+        put_right(theirs, net, **options)
         perunit.calc_sc(ours, **options)
     a, b = ours.res_bus_sc, theirs.res_bus_sc
     assert list(a.columns[: len(b.columns)]) == list(b.columns) and list(a.index) == list(b.index)
@@ -266,7 +275,9 @@ BRANCH_TABLES = ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
 
 
 def branch_difference(net, options):
-    """None if perunit's tables of a three-phase fault equal pandapower's, else what differs."""
+    """None if perunit's tables of a three-phase fault equal pandapower's,
+    else what differs. pandapower's thermal currents are put right first
+    where perunit differs from them on purpose (thermal_current.py)."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -274,6 +285,7 @@ def branch_difference(net, options):
             sc.calc_sc(theirs, **options)
         except Exception as error:  # pandapower's branch results fail on some networks
             return f"pandapower fails: {type(error).__name__}"
+        put_right(theirs, net, **options)
         perunit.calc_sc(ours, **options)
     for table in ("res_bus_sc", *BRANCH_TABLES):
         b = theirs[table]
@@ -341,6 +353,7 @@ def test_random_networks_with_units_give_pandapowers_three_phase_currents():
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             sc.calc_sc(theirs, **options)
+            put_right(theirs, net, **options)  # the thermal currents, where perunit differs on purpose
             perunit.calc_sc(ours, **options)
         a, b = ours.res_bus_sc, theirs.res_bus_sc
         assert list(a.columns) == list(b.columns) and list(a.index) == list(b.index)

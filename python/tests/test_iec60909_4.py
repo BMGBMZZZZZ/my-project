@@ -95,6 +95,7 @@ import pandas as pd
 import pytest
 
 import perunit
+from thermal_current import put_right
 
 logging.getLogger("pandapower").setLevel(logging.ERROR)
 
@@ -140,12 +141,14 @@ def test_initial_and_peak_currents_at_the_five_buses_of_the_meshed_network():
 
 
 def pandapowers(net, **options):
-    """``res_bus_sc`` of pandapower for a copy of ``net``."""
-    net = copy.deepcopy(net)
+    """``res_bus_sc`` of pandapower for a copy of ``net``, its thermal
+    currents put right where perunit differs from them on purpose
+    (thermal_current.py)."""
+    theirs = copy.deepcopy(net)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        sc.calc_sc(net, **options)
-    return net.res_bus_sc
+        sc.calc_sc(theirs, **options)
+    return put_right(theirs, net, **options).res_bus_sc
 
 
 def assert_pandapowers(net, skip=(), tolerance=1e-9, **options):

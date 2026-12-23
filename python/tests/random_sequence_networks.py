@@ -10,7 +10,10 @@ calculation are drawn with it.
 
 ``what`` switches on what perunit does differently from pandapower on
 purpose (see docs/ROADMAP.md and docs/reports/S.md); without it the
-networks are those both read alike.
+networks are those both read alike. The thermal current is the exception:
+the options drawn ask for it under method B for meshed networks too,
+where perunit's is its own (docs/reports/M2S.md, differences 14 and 15),
+and the comparisons put pandapower's right first (thermal_current.py).
 
 ``what`` also adds elements, from a random stream of their own, so that
 the rest of the network of a seed and its options stay what they are

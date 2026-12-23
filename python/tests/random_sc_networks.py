@@ -10,6 +10,12 @@ Left out on purpose, because perunit differs from pandapower there (see
 docs/reports/M2S.md): two machines with an impedance at one bus, ward
 equivalents, impedance elements that differ by direction.
 
+Not left out, though perunit differs there too: the thermal current under
+method B for meshed networks and above a factor of the peak current of
+1.99 (differences 15 and 14 there). The options drawn ask for it, and the
+comparisons put pandapower's thermal currents right first
+(thermal_current.py).
+
 ``what`` adds elements, from a random stream of their own, so that the rest
 of the network of a seed and its options stay what they are without them:
 

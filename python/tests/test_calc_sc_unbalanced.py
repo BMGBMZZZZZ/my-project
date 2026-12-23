@@ -1,5 +1,12 @@
 """perunit.calc_sc for unbalanced faults: against pandapower where it has
-the quantity, against arithmetic where it does not."""
+the quantity, against arithmetic where it does not.
+
+Thermal currents are compared with pandapower's put right where perunit
+differs from them on purpose (thermal_current.py; docs/reports/M2S.md,
+differences 4, 14 and 15): at a frequency other than 50 Hz, above a factor
+of the peak current of 1.99, and under method B for meshed networks.
+perunit's own values there are pinned in test_thermal_current.py.
+"""
 
 import copy
 import logging
@@ -12,6 +19,7 @@ import pandas as pd
 import pytest
 
 import perunit
+from thermal_current import put_right
 
 logging.getLogger("pandapower").setLevel(logging.ERROR)
 
@@ -49,6 +57,7 @@ def test_the_currents_at_the_fault_are_pandapowers(vector_group, case, fault, r_
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         sc.calc_sc(theirs, **options)
+    put_right(theirs, net, **options)
     perunit.calc_sc(ours, **options)
     a, b = ours.res_bus_sc, theirs.res_bus_sc
     # pandapower's columns first and in its order, then perunit's own
@@ -237,11 +246,14 @@ def test_converters_are_left_out_of_unbalanced_faults_and_it_is_said():
 
 def difference(net, options):
     """The largest relative difference between perunit's and pandapower's
-    ``res_bus_sc`` over the columns pandapower has, and where it is."""
+    ``res_bus_sc`` over the columns pandapower has, and where it is.
+    pandapower's thermal currents are put right first where perunit differs
+    from them on purpose (thermal_current.py)."""
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         sc.calc_sc(theirs, **options)
+        put_right(theirs, net, **options)
         perunit.calc_sc(ours, **options)
     a, b = ours.res_bus_sc, theirs.res_bus_sc
     assert list(a.columns[: len(b.columns)]) == list(b.columns) and list(a.index) == list(b.index)
