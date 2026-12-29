@@ -200,8 +200,6 @@ def runpp(
         This one and the one above are pandapower's ``LoadflowNotConverged``
         too if pandapower is loaded.
     """
-    import pandas as pd
-
     _options.take("runpp", _options.NETWORK, pandapower_options)
     if init == "auto":
         init = "dc"
@@ -269,8 +267,7 @@ def runpp(
     except Exception:
         _forget_results(net)
         raise
-    for name, table in out["tables"].items():
-        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
+    _write(net, out["tables"])
     _blank_results_of_other_tables(net)
     net["converged"] = True
     _warn(out["caveats"])
@@ -318,8 +315,6 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
         reference bus. pandapower's ``LoadflowNotConverged`` too if
         pandapower is loaded.
     """
-    import pandas as pd
-
     _options.take("rundcpp", _options.NETWORK, pandapower_options)
     if negative_i0 not in ("pandapower", "capacitive"):
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
@@ -334,8 +329,7 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
     except Exception:
         _forget_results(net)
         raise
-    for name, table in tables.items():
-        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
+    _write(net, tables)
     _blank_results_of_other_tables(net)
     net["converged"] = True
     _warn(caveats)
@@ -513,6 +507,50 @@ def schema() -> dict[str, Any]:
     return tables
 
 
+def _labels(name: str, index: Any) -> np.ndarray:
+    """The row labels of a table as 64-bit integers.
+
+    Labels are integers. Where they are held as something else (floats after
+    two tables were put together, objects after one was transposed, nothing
+    at all in an empty table) they are taken as what they are, as values in a
+    column of integers would be."""
+    import pandas as pd
+
+    if isinstance(index, pd.MultiIndex):
+        raise NetworkError(f"the row labels of table {name} are not integers but have several levels")
+    if not len(index):
+        return np.empty(0, dtype=np.int64)
+    if index.dtype == np.int64:
+        return np.ascontiguousarray(index.to_numpy())
+    for label in index:
+        if isinstance(label, numbers.Integral) and not isinstance(label, bool):
+            if abs(int(label)) >= 2**63:
+                raise NetworkError(f"table {name} has a row label too large for a 64-bit integer")
+        # beyond 2**53 a float stands for more than one integer
+        elif not (isinstance(label, (float, np.floating)) and float(label).is_integer() and abs(label) <= 2**53):
+            shown = label.item() if isinstance(label, np.generic) else label
+            raise NetworkError(f"the row labels of table {name} are not integers: {shown!r} is among them")
+    return np.array([int(label) for label in index], dtype=np.int64)
+
+
+_ELEMENT_OF = {result: element for result, element, _ in _native.result_schema()} | {
+    f"res_{element}_sc": element for element in ("line", "trafo", "trafo3w")
+}
+
+
+def _write(net: Any, tables: dict[str, dict[str, Any]]) -> None:
+    """Puts result tables into ``net``. Their rows have the labels of the
+    element tables, in the type and under the name they have there."""
+    import pandas as pd
+
+    for name, table in tables.items():
+        index = pd.Index(table["index"])
+        element = net[_ELEMENT_OF[name]] if name in _ELEMENT_OF else None
+        if element is not None and len(element) and np.array_equal(_labels(name, element.index), table["index"]):
+            index = element.index.copy()
+        net[name] = pd.DataFrame(table["columns"], index=index)
+
+
 def _tables(net: Any) -> dict[str, dict[str, Any]]:
     """The tables and columns perunit reads, as arrays of the types it expects.
 
@@ -530,17 +568,14 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             raise NetworkError(f"net.{name} is not a table (a pandas DataFrame)")
         if not frame.columns.is_unique:
             raise NetworkError(f"table {name} has the column {frame.columns[frame.columns.duplicated()][0]!r} more than once")
-        if not pd.api.types.is_integer_dtype(frame.index.dtype) or isinstance(frame.index, pd.MultiIndex):
-            raise NetworkError(f"the row labels of table {name} are not integers")
-        if len(frame) and int(frame.index.max()) > np.iinfo(np.int64).max:
-            raise NetworkError(f"table {name} has a row label too large for a 64-bit integer")
+        labels = _labels(name, frame.index)
         if name in OWN_TABLES:
             # no other program reads it: nobody else would notice the name
             known = [column for column, _, _ in columns]
             unknown = [column for column in frame.columns if column not in known]
             if unknown:
                 raise NetworkError(f"net.{name} has a column {unknown[0]!r}, which is none of its own: {', '.join(known)}")
-        entry: dict[str, Any] = {"index": np.ascontiguousarray(frame.index.to_numpy(dtype=np.int64))}
+        entry: dict[str, Any] = {"index": labels}
 
         def shown(value: Any) -> str:
             return repr(value.item() if isinstance(value, np.generic) else value)
@@ -862,7 +897,7 @@ def calc_sc(
     if not _has(net, "bus"):
         raise NetworkError("this is not a pandapower network: it has no bus table")
     if bus is None:
-        buses = [int(label) for label in net["bus"].index]
+        buses = _labels("bus", net["bus"].index).tolist()
     else:
         labels = np.atleast_1d(bus).tolist()
         if any(isinstance(label, (bool, np.bool_)) for label in labels):
@@ -904,6 +939,5 @@ def calc_sc(
         tables, caveats = _native.run_short_circuit(*base, *arguments)
     else:
         tables, caveats = _native.run_unbalanced_short_circuit(*base, fault, *arguments)
-    for name, table in tables.items():
-        net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
+    _write(net, tables)
     _warn(caveats)

@@ -1209,6 +1209,65 @@ def test_a_line_with_a_negative_length_or_rating_is_refused():
         perunit.calc_sc(net)
 
 
+def test_row_labels_are_integers_whatever_holds_them():
+    def relabelled(table, labels):
+        net = feeder()
+        pp.create_load(net, 3, 0.4, 0.1)
+        net[table].index = labels
+        return net
+
+    reference = relabelled("load", [0, 1])
+    perunit.runpp(reference)
+    ways = (
+        pd.Index([0.0, 1.0]),
+        pd.Index([0, 1], dtype=object),
+        pd.Index([0, 1.0], dtype=object),
+        pd.Index([0, 1], dtype="Int64"),
+        pd.Index([0, 1], dtype="int32"),
+        pd.Index([0, 1], dtype="uint8"),
+        pd.Index([0, 1], name="id"),
+    )
+    for labels in ways:
+        for table in ("load", "line"):
+            net = relabelled(table, labels if table == "load" else labels.append(labels[:1] + 2).rename(labels.name))
+            ours, theirs, _ = assert_same_results(net, context=f"{table} {labels!r}")
+            assert ours[f"res_{table}"].index.equals(net[table].index) and ours[f"res_{table}"].index.name == net[table].index.name
+            assert np.array_equal(ours.res_bus.to_numpy(), reference.res_bus.to_numpy())
+    # a table without rows, whatever its labels would be
+    net = feeder()
+    empties = (
+        pd.DataFrame(columns=net.gen.columns, index=[]),
+        pd.DataFrame(columns=net.gen.columns),
+        pd.DataFrame([], columns=net.gen.columns, index=pd.Index([])),
+        net.gen.set_axis(pd.Index([], dtype=float)),
+        net.gen.set_axis(pd.Index([], dtype=object)),
+    )
+    for empty in empties:
+        net.gen = empty
+        perunit.runpp(net)
+        assert np.array_equal(net.res_bus.to_numpy(), assert_same_results(feeder())[0].res_bus.to_numpy())
+        assert len(net.res_gen) == 0
+    # labels that are no integers
+    several = pd.MultiIndex.from_tuples([(0, 0), (0, 1)])
+    for labels, shown in (([0.5, 1.0], "0.5"), ([0.0, np.nan], "nan"), (["load 1", 1], "'load 1'"), ([True, False], "True"), (several, "several levels"), ([1e300, 1.0], "1e\\+300"), ([2**63, 1], "too large")):
+        for run in (perunit.runpp, perunit.rundcpp):
+            with pytest.raises(perunit.NetworkError, match=rf"table load .*{shown}"):
+                run(relabelled("load", labels))
+    # a short circuit reads and writes them in the same way
+    net = feeder()
+    net.sgen["in_service"] = False
+    net.ext_grid["s_sc_max_mva"], net.ext_grid["rx_max"] = 1000.0, 0.1
+    numbered = copy.deepcopy(net)
+    net.line.index = net.line.index.astype(float)
+    net.bus.index = net.bus.index.astype(object)
+    for one in (net, numbered):
+        perunit.calc_sc(one, bus=2, branch_results=True)
+    assert np.array_equal(net.res_line_sc.to_numpy(), numbered.res_line_sc.to_numpy()) and net.res_line_sc.index.dtype == float
+    perunit.calc_sc(net)
+    perunit.calc_sc(numbered)
+    assert np.array_equal(net.res_bus_sc.to_numpy(), numbered.res_bus_sc.to_numpy())
+
+
 def test_reactive_limits_that_leave_nothing_are_refused():
     def with_machine(table, low, high):
         net = feeder()
