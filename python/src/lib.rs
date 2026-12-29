@@ -8,21 +8,24 @@ use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
+use perunit::compile::superposition::{SuperpositionOptions, compile_superposition};
 use perunit::compile::{
     Caveat, CompileError, CompileOptions, Compiled, Decoupling, LoadShares, NoLoadCurrent,
-    RESULT_TABLES, Results, compile_with, dc_results, results,
+    RESULT_TABLES, ResultTable, Results, compile_with, dc_results, results,
 };
 use perunit::control::{CountedDemand, HeldRows, solve_with_reactive_limits};
 use perunit::model::{
-    Bus, Column, ColumnKind, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
-    Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
+    Bus, Column, ColumnKind, Converter, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line,
+    Load, Motor, Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
     TrafoCharacteristic, Ward, Xward,
 };
-use perunit::numeric::{BusType, CscMatrix, PfProblem};
+use perunit::numeric::{BusType, CscMatrix, FaultKind, PfProblem};
 use perunit::solve::continuation::solve_by_continuation;
 use perunit::solve::dc::{DcError, solve_dc};
 use perunit::solve::decoupled::solve_decoupled;
 use perunit::solve::diagnosis::{Miss, diagnose};
+use perunit::solve::fault::FaultError;
+use perunit::solve::limited::{LimitedFaultSolver, LimitedOptions};
 use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
 
@@ -279,8 +282,8 @@ macro_rules! of_every_table {
     ($py:expr, $of:ident) => {
         of_every_table!(
             $py, $of: Bus, Line, Trafo, Load, Sgen, Gen, ExtGrid, Shunt, Switch, Trafo3w,
-            Impedance, Ward, Xward, Storage, Motor, Dcline, Earthing, TrafoCharacteristic,
-            ShuntCharacteristic
+            Impedance, Ward, Xward, Storage, Motor, Dcline, Earthing, Converter,
+            TrafoCharacteristic, ShuntCharacteristic
         )
     };
     ($py:expr, $of:ident: $($table:ident),*) => {{
@@ -387,6 +390,7 @@ fn network_from(
         motors: table_from(tables, purpose)?,
         dclines: table_from(tables, purpose)?,
         earthings: table_from(tables, purpose)?,
+        converters: table_from(tables, purpose)?,
         trafo_characteristics: table_from(tables, purpose)?,
         shunt_characteristics: table_from(tables, purpose)?,
     })
@@ -535,7 +539,7 @@ fn in_words(caveats: &[Caveat]) -> Vec<String> {
 /// The tables of a short-circuit calculation as `{name: {"index", "columns"}}`.
 fn fault_tables_to_python<'py>(
     py: Python<'py>,
-    tables: &[perunit::compile::ResultTable],
+    tables: &[ResultTable],
 ) -> PyResult<Bound<'py, PyDict>> {
     let written = PyDict::new(py);
     for table in tables {
@@ -553,6 +557,19 @@ fn fault_tables_to_python<'py>(
         written.set_item(table.name, entry)?;
     }
     Ok(written)
+}
+
+/// What a fault joins, by the name it has in Python.
+fn kind_of_fault(name: &str) -> PyResult<FaultKind> {
+    match name {
+        "3ph" => Ok(FaultKind::ThreePhase),
+        "1ph" => Ok(FaultKind::LineToEarth),
+        "2ph" => Ok(FaultKind::LineToLine),
+        "2ph-g" => Ok(FaultKind::LineToLineToEarth),
+        other => Err(PyValueError::new_err(format!(
+            "unknown kind of fault {other:?}"
+        ))),
+    }
 }
 
 /// How the peak and the thermal equivalent current are found.
@@ -605,19 +622,9 @@ fn run_unbalanced_short_circuit<'py>(
         SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
     };
     use perunit::compile::short_circuit::{Fault, ShortCircuitOptions};
-    use perunit::numeric::FaultKind;
     use perunit::solve::fault::solve_unbalanced;
 
-    let kind = match kind {
-        "1ph" => FaultKind::LineToEarth,
-        "2ph" => FaultKind::LineToLine,
-        "2ph-g" => FaultKind::LineToLineToEarth,
-        other => {
-            return Err(PyValueError::new_err(format!(
-                "unknown kind of fault {other:?}"
-            )));
-        }
-    };
+    let kind = kind_of_fault(kind)?;
     let net = network_from(tables, f_hz, sn_mva, Purpose::Fault)?;
     let options = ShortCircuitOptions {
         fault: Fault {
@@ -631,7 +638,7 @@ fn run_unbalanced_short_circuit<'py>(
     let currents = fault_currents(method, peak, thermal_s)?;
     let (tables, caveats) = py.detach(|| {
         let zero = match kind {
-            FaultKind::LineToLine => ZeroSequence::Unused,
+            FaultKind::ThreePhase | FaultKind::LineToLine => ZeroSequence::Unused,
             FaultKind::LineToEarth | FaultKind::LineToLineToEarth => ZeroSequence::FaultsAt(&buses),
         };
         let compiled = compile_sequence_for(&net, &options, zero)?;
@@ -686,9 +693,15 @@ fn run_unbalanced_short_circuit<'py>(
     Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm)
+/// What faults are asked for after a power flow: the buses, the kind,
+/// whether the highest currents, the voltage tolerance in low-voltage
+/// networks in percent, resistance and reactance of the fault in ohm, and
+/// whether what flows elsewhere is written.
+type AskedInPython = (Vec<i64>, String, bool, u8, f64, f64, bool);
+
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm, faults)
 ///
-/// Low-level entry point; use `perunit.runpp`.
+/// Low-level entry point; use `perunit.runpp` and `perunit.calc_fault`.
 #[pyfunction]
 #[allow(clippy::too_many_arguments)]
 fn run_network<'py>(
@@ -703,6 +716,7 @@ fn run_network<'py>(
     shares_per_bus: bool,
     reactive_limits: &str,
     algorithm: &str,
+    faults: Option<AskedInPython>,
 ) -> PyResult<Bound<'py, PyDict>> {
     let (dc_start, by_continuation) = match init {
         "dc" => (true, false),
@@ -735,6 +749,23 @@ fn run_network<'py>(
             )));
         }
     };
+    let faults = faults
+        .map(
+            |(buses, kind, maximum, lv_tolerance_percent, r_fault_ohm, x_fault_ohm, flows)| {
+                Ok::<_, PyErr>(Faults {
+                    buses,
+                    options: SuperpositionOptions {
+                        kind: kind_of_fault(&kind)?,
+                        maximum,
+                        lv_tolerance_percent,
+                        r_fault_ohm,
+                        x_fault_ohm,
+                    },
+                    flows,
+                })
+            },
+        )
+        .transpose()?;
     let net = network_from(tables, f_hz, sn_mva, Purpose::PowerFlow)?;
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {
@@ -788,7 +819,18 @@ fn run_network<'py>(
         };
         if run.converged {
             caveats.extend(compiled.caveats_of(&solved.voltages));
-            run.tables = Some(results(&net, &compiled, &solved.voltages));
+            let flows = results(&net, &compiled, &solved.voltages);
+            if let Some(faults) = &faults {
+                match faults.solve(&net, &compiled, &solved.voltages, &flows) {
+                    Ok((tables, more)) => {
+                        run.fault_tables = tables;
+                        caveats.extend(more);
+                    }
+                    // the power flow is what it is all the same
+                    Err(error) => run.fault_failure = Some(error),
+                }
+            }
+            run.tables = Some(flows);
         } else if let Some(found) = diagnose::<DefaultLu>(&compiled.problem, &options) {
             let named = |miss: Miss| {
                 let bus = compiled.provenance.bus_of_row[miss.bus];
@@ -816,7 +858,54 @@ fn run_network<'py>(
     out.set_item("caveats", in_words(&run.caveats))?;
     let written = tables_to_python(py, run.tables.as_ref())?;
     out.set_item("tables", written)?;
+    out.set_item(
+        "fault_tables",
+        fault_tables_to_python(py, &run.fault_tables)?,
+    )?;
+    let failure = run.fault_failure.map(PyErr::from);
+    out.set_item(
+        "fault_failure",
+        failure.map(|error| error.into_value(py).into_any()),
+    )?;
     Ok(out)
+}
+
+/// The faults asked for after a power flow.
+struct Faults {
+    buses: Vec<i64>,
+    options: SuperpositionOptions,
+    /// Whether what flows elsewhere in the network is written, which is
+    /// for a fault at one bus.
+    flows: bool,
+}
+
+impl Faults {
+    fn solve(
+        &self,
+        net: &Network,
+        compiled: &Compiled,
+        voltages: &[Complex64],
+        flows: &Results,
+    ) -> Result<(Vec<ResultTable>, Vec<Caveat>), RunError> {
+        let faulted =
+            compile_superposition(net, compiled, voltages, flows, &self.buses, &self.options)?;
+        let failed =
+            |err: FaultError| RunError::Solver(err.message(|row| compiled.name_of_row(row)));
+        let mut solver: LimitedFaultSolver<'_, DefaultLu> =
+            LimitedFaultSolver::new(&faulted.problem).map_err(failed)?;
+        let rows = faulted.rows_of(&self.buses);
+        let found = rows
+            .iter()
+            .map(|&row| solver.solve(self.options.kind, row, &LimitedOptions::default()))
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(failed)?;
+        let at_row = |row: usize| found.get(rows.binary_search(&row).ok()?);
+        let mut tables = vec![faulted.bus_results(&self.buses, &at_row)];
+        if self.flows {
+            tables.extend(faulted.flows(found.first()));
+        }
+        Ok((tables, faulted.caveats(&self.buses, &at_row)))
+    }
 }
 
 /// How a power flow is to be solved.
@@ -856,6 +945,10 @@ struct Run {
     rounding: bool,
     stuck_at: Option<(String, i64, f64)>,
     at_start: Option<(String, i64, f64)>,
+    /// The tables of the faults asked for after it.
+    fault_tables: Vec<ResultTable>,
+    /// Why there are none.
+    fault_failure: Option<RunError>,
 }
 
 fn solve_network(

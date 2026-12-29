@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import functools
+import inspect
 import math
 import numbers
 import operator
@@ -235,7 +236,40 @@ def runpp(
         This one and the one above are pandapower's ``LoadflowNotConverged``
         too if pandapower is loaded.
     """
-    _options.take("runpp", _options.NETWORK, pandapower_options)
+    out = _solve(
+        "runpp",
+        net,
+        None,
+        init=init,
+        algorithm=algorithm,
+        tolerance_mva=tolerance_mva,
+        max_iteration=max_iteration,
+        negative_i0=negative_i0,
+        voltage_dependent_loads=voltage_dependent_loads,
+        enforce_q_lims=enforce_q_lims,
+        pandapower_options=pandapower_options,
+    )
+    _warn(out["caveats"])
+
+
+def _solve(
+    function: str,
+    net: Any,
+    faults: tuple[Any, ...] | None,
+    *,
+    init: str,
+    algorithm: str,
+    tolerance_mva: float,
+    max_iteration: int | str,
+    negative_i0: str,
+    voltage_dependent_loads: str,
+    enforce_q_lims: bool | str,
+    pandapower_options: dict[str, Any],
+) -> dict[str, Any]:
+    """The power flow of :func:`runpp`, written into ``net``, and what
+    ``faults`` asks for on top of it. Returns what the extension module says,
+    of which the caveats and the faults are left to ``function``."""
+    _options.take(function, _options.NETWORK, pandapower_options)
     if init == "auto":
         init = "dc"
     if init not in ("dc", "flat", "continuation"):
@@ -279,10 +313,11 @@ def runpp(
             voltage_dependent_loads == "pandapower",
             reactive_limits,
             algorithm,
+            faults,
         )
         if not out["converged"]:
             # what is worth a word about the data may be why
-            _warn(out["caveats"])
+            _warn(out["caveats"], above=1)
             if out["failure"] is not None:
                 raise SolverError(out["failure"])
             raise _not_converged(out, init, algorithm, max_iteration, bool(enforce_q_lims))
@@ -295,7 +330,7 @@ def runpp(
     _write(net, out["tables"])
     _blank_results_of_other_tables(net)
     net["converged"] = True
-    _warn(out["caveats"])
+    return out
 
 
 def _not_converged(
@@ -356,10 +391,11 @@ def _reactive_limits(enforce_q_lims: Any) -> str:
     raise TypeError(f'enforce_q_lims has to be True, False or "pandapower", not {enforce_q_lims!r}')
 
 
-def _warn(caveats: Iterable[str]) -> None:
-    """What a result does not say by itself, to whoever called the function that calls this."""
+def _warn(caveats: Iterable[str], above: int = 0) -> None:
+    """What a result does not say by itself, to whoever called the function
+    that calls this, or the one ``above`` it."""
     for caveat in caveats:
-        warnings.warn(caveat, UserWarning, stacklevel=3)
+        warnings.warn(caveat, UserWarning, stacklevel=3 + above)
 
 
 def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: Any) -> None:
@@ -548,8 +584,8 @@ def _blank_results_of_other_tables(net: Any) -> None:
             net[name] = pd.DataFrame(np.nan, index=frame.index.copy(), columns=result.columns)
 
 
-OWN_TABLES = ("earthing",)
-"""Tables pandapower does not have (ADR-0010)."""
+OWN_TABLES = ("earthing", "converter")
+"""Tables pandapower does not have (ADR-0010, ADR-0011)."""
 
 _SCHEMA = _native.schema()
 _DEFAULTS = _native.defaults()
@@ -565,8 +601,9 @@ def schema() -> dict[str, Any]:
         ``"int"``, ``"bool"``, ``"text"``), ``required``, and ``default``,
         what the column holds where the table does not have it (none for a
         required one). Tables of perunit's own, which pandapower neither
-        reads nor checks: ``earthing``. A column of theirs that is not in
-        this list is refused; one of pandapower's tables is ignored.
+        reads nor checks: ``earthing`` and ``converter``. A column of theirs
+        that is not in this list is refused; one of pandapower's tables is
+        ignored.
     """
     import pandas as pd
 
@@ -607,9 +644,13 @@ def _labels(name: str, index: Any) -> np.ndarray:
     return np.array([int(label) for label in index], dtype=np.int64)
 
 
-_ELEMENT_OF = {result: element for result, element, _ in _native.result_schema()} | {
-    f"res_{element}_sc": element for element in ("line", "trafo", "trafo3w")
-}
+_FLOWS_OF_A_FAULT = ("line", "trafo", "earthing", "ext_grid", "gen", "sgen", "storage", "motor", "converter")
+
+_ELEMENT_OF = (
+    {result: element for result, element, _ in _native.result_schema()}
+    | {f"res_{element}_sc": element for element in ("line", "trafo", "trafo3w")}
+    | {f"res_{element}_fault": element for element in _FLOWS_OF_A_FAULT}
+)
 
 
 def _write(net: Any, tables: dict[str, dict[str, Any]]) -> None:
@@ -619,7 +660,7 @@ def _write(net: Any, tables: dict[str, dict[str, Any]]) -> None:
 
     for name, table in tables.items():
         index = pd.Index(table["index"])
-        element = net[_ELEMENT_OF[name]] if name in _ELEMENT_OF else None
+        element = net[_ELEMENT_OF[name]] if _ELEMENT_OF.get(name) in net else None
         if element is not None and len(element) and np.array_equal(_labels(name, element.index), table["index"]):
             index = element.index.copy()
         net[name] = pd.DataFrame(table["columns"], index=index)
@@ -723,6 +764,46 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             entry[column] = np.ascontiguousarray(np.asarray(exact).astype(np.int64))
         tables[name] = entry
     return tables
+
+
+def _faulted(function: str, net: Any, bus: Any, branch_results: bool) -> list[int]:
+    """The labels of the buses that ``function`` is to fault."""
+    if not _has(net, "bus"):
+        raise NetworkError("this is not a pandapower network: it has no bus table")
+    if bus is None:
+        buses = _labels("bus", net["bus"].index).tolist()
+    else:
+        labels = np.atleast_1d(bus).tolist()
+        if any(isinstance(label, (bool, np.bool_)) for label in labels):
+            raise TypeError(f"bus has to be a row label of net.bus or several, not {bus!r}")
+        buses = [operator.index(label) for label in labels]
+        unknown = [label for label in buses if label not in net["bus"].index]
+        if unknown:
+            raise ValueError(f"bus {unknown[0]} is not in net.bus")
+    if branch_results and len(buses) != 1:
+        raise NotImplementedError(
+            "branch results are written for a fault at one bus: name it with bus=...; "
+            f"for several faults, run {function} for each"
+        )
+    return buses
+
+
+def _what_fault(fault: Any, case: Any, lv_tol_percent: Any, ohms: dict[str, Any], flags: dict[str, Any]) -> None:
+    """Raise for what a fault cannot be."""
+    if fault not in ("3ph", "1ph", "2ph", "2ph-g"):
+        raise ValueError(f'fault has to be "3ph", "1ph", "2ph" or "2ph-g", not {fault!r}')
+    if case not in ("max", "min"):
+        raise ValueError(f'case has to be "max" or "min", not {case!r}')
+    if lv_tol_percent not in (6, 10) or isinstance(lv_tol_percent, bool):
+        raise ValueError(f"lv_tol_percent has to be 6 or 10, as IEC 60909 has it, not {lv_tol_percent!r}")
+    for name, flag in flags.items():
+        if not isinstance(flag, (bool, np.bool_)):
+            raise TypeError(f"{name} has to be True or False, not {flag!r}")
+    for name, value in ohms.items():
+        if isinstance(value, bool) or not isinstance(value, numbers.Real) or not math.isfinite(value):
+            raise TypeError(f"{name} has to be a number, not {value!r}")
+        if value < 0:
+            raise ValueError(f"{name} has to be zero or positive, not {value!r}")
 
 
 _SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc", "res_earthing_sc", "res_bus_v_sc")
@@ -942,24 +1023,21 @@ def calc_sc(
     import pandas as pd
 
     _options.take("calc_sc", _options.SHORT_CIRCUIT, pandapower_options)
-    if fault not in ("3ph", "1ph", "2ph", "2ph-g"):
-        raise ValueError(f'fault has to be "3ph", "1ph", "2ph" or "2ph-g", not {fault!r}')
-    if case not in ("max", "min"):
-        raise ValueError(f'case has to be "max" or "min", not {case!r}')
-    if lv_tol_percent not in (6, 10) or isinstance(lv_tol_percent, bool):
-        raise ValueError(f"lv_tol_percent has to be 6 or 10, as IEC 60909 has it, not {lv_tol_percent!r}")
+    _what_fault(
+        fault,
+        case,
+        lv_tol_percent,
+        {"r_fault_ohm": r_fault_ohm, "x_fault_ohm": x_fault_ohm},
+        {"ip": ip, "ith": ith, "branch_results": branch_results, "kt_at_min": kt_at_min},
+    )
     if topology not in ("auto", "radial", "meshed"):
         raise ValueError(f'topology has to be "auto", "radial" or "meshed", not {topology!r}')
     if kappa_method not in ("B", "C"):
         raise ValueError(f'kappa_method has to be "B" or "C", not {kappa_method!r}')
-    for name, flag in (("ip", ip), ("ith", ith), ("branch_results", branch_results), ("kt_at_min", kt_at_min)):
-        if not isinstance(flag, (bool, np.bool_)):
-            raise TypeError(f"{name} has to be True or False, not {flag!r}")
-    for name, value, least in (("tk_s", tk_s, 0.0), ("r_fault_ohm", r_fault_ohm, None), ("x_fault_ohm", x_fault_ohm, None)):
-        if isinstance(value, bool) or not isinstance(value, numbers.Real) or not math.isfinite(value):
-            raise TypeError(f"{name} has to be a number, not {value!r}")
-        if (least is not None and value <= least) or (least is None and value < 0):
-            raise ValueError(f"{name} has to be {'positive' if least is not None else 'zero or positive'}, not {value!r}")
+    if isinstance(tk_s, bool) or not isinstance(tk_s, numbers.Real) or not math.isfinite(tk_s):
+        raise TypeError(f"tk_s has to be a number, not {tk_s!r}")
+    if tk_s <= 0:
+        raise ValueError(f"tk_s has to be positive, not {tk_s!r}")
     if topology == "radial":
         peak = "radial"
     elif kappa_method == "C" or not (ip or ith):
@@ -971,23 +1049,7 @@ def calc_sc(
             'kappa_method="B" with topology="auto" searches the paths from every bus to every source, '
             'which perunit does not do; say topology="meshed" or "radial", or use kappa_method="C"'
         )
-    if not _has(net, "bus"):
-        raise NetworkError("this is not a pandapower network: it has no bus table")
-    if bus is None:
-        buses = _labels("bus", net["bus"].index).tolist()
-    else:
-        labels = np.atleast_1d(bus).tolist()
-        if any(isinstance(label, (bool, np.bool_)) for label in labels):
-            raise TypeError(f"bus has to be a row label of net.bus or several, not {bus!r}")
-        buses = [operator.index(label) for label in labels]
-        unknown = [label for label in buses if label not in net["bus"].index]
-        if unknown:
-            raise ValueError(f"bus {unknown[0]} is not in net.bus")
-    if branch_results and len(buses) != 1:
-        raise NotImplementedError(
-            "branch results are written for a fault at one bus: name it with bus=...; "
-            "for several faults, run calc_sc for each"
-        )
+    buses = _faulted("calc_sc", net, bus, branch_results)
     if net.f_hz not in (50, 60) and (ip or ith) and peak == "c":
         raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net.f_hz,))
     # No table of an earlier call stays, whatever happens now: they are
@@ -1018,3 +1080,165 @@ def calc_sc(
         tables, caveats = _native.run_unbalanced_short_circuit(*base, fault, *arguments)
     _write(net, tables)
     _warn(caveats)
+
+
+_FAULT_TABLES = ("res_bus_fault", "res_bus_v_fault", *(f"res_{element}_fault" for element in _FLOWS_OF_A_FAULT))
+
+
+def calc_fault(
+    net: Any,
+    bus: Any = None,
+    *,
+    fault: str = "3ph",
+    case: str = "max",
+    lv_tol_percent: int = 10,
+    r_fault_ohm: float = 0.0,
+    x_fault_ohm: float = 0.0,
+    branch_results: bool = False,
+    **power_flow: Any,
+) -> None:
+    """Faults from the operating point of the network, with converters whose
+    current is limited.
+
+    :func:`calc_sc` follows IEC 60909-0: a voltage source at the fault, no
+    load, a converter as a source of a current that does not depend on the
+    voltage. It is the method to rate equipment by, and it has nothing to
+    calculate with in a network that converters alone supply. This function
+    calculates what a fault does to the network as it runs: the power flow
+    first, and from its voltages the state during the fault by
+    superposition, with what ``net.converter`` says of every converter
+    (:func:`perunit.create_converter`): the voltage it holds behind its
+    impedance, or the current it adds when the voltage drops, and the limit
+    of its current. An island on grid-forming storage, a grid-connected
+    microgrid with a fault behind a long cable, or the voltages that the
+    protection sees are what it is for.
+
+    It is no method of a standard. The currents are the symmetrical ones
+    after the controls of the converters have settled and before those of
+    machines act; a peak or a thermal equivalent current is not derived from
+    them.
+
+    What the elements do during the fault:
+
+    ============================ ==============================================
+    lines, transformers, shunts  as in the power flow, tap changers where they
+                                 stand
+    loads, wards                 the impedance that takes their power at the
+                                 voltage before the fault
+    motors                       ``case="max"``: a voltage behind the
+                                 locked-rotor impedance (the data
+                                 :func:`calc_sc` needs); ``"min"``: like loads
+    external grids               a voltage behind ``c Un**2 / S"k``
+    generators                   a voltage behind ``rdss_ohm`` and ``xdss_pu``
+    asynchronous static          ``case="max"``: a voltage behind the impedance
+    generators                   of :func:`calc_sc`; ``"min"``: nothing
+    storages, other static       a row of ``net.converter``, which has to be
+    generators                   there
+    ============================ ==============================================
+
+    No voltage factor ``c`` drives the fault and no correction factor
+    ``K_T``, ``K_G`` is applied: they stand for an operating point that
+    IEC 60909 does not know. A result can therefore lie above or below that
+    of :func:`calc_sc`, and is right for this operating point only.
+
+    A converter in an island: enter the grid-forming one that sets voltage
+    and frequency of the power flow as an external grid, or as a generator
+    with ``slack=True``, and give that element a row in ``net.converter``.
+    Its limit then counts and no short-circuit data of a machine are asked
+    for.
+
+    ``net.res_bus_fault`` holds for every fault ``ikss_ka``, the current of
+    the faulted line, of two faulted lines the larger; the currents of the
+    three lines ``ikss_a_ka``, ``ikss_b_ka``, ``ikss_c_ka`` and the one into
+    earth ``ikss_e_ka``; for faults with earth ``zero_path`` as
+    :func:`calc_sc` writes it; ``limited`` and ``blocked``, how many
+    converters are held at the limit of their current and how many have
+    stopped because the voltage is below their ``vm_block_pu``; and
+    ``converged``, 1 or 0. Where no solution was found the currents are NaN
+    and a ``UserWarning`` names the buses: with a converter whose angle
+    refers to its terminal voltage during the fault there may be none.
+
+    The tables of the power flow are written as by :func:`runpp`.
+
+    Parameters
+    ----------
+    bus
+        One label or several; every bus if not given. Each fault is on its
+        own.
+    fault
+        ``"3ph"``; ``"1ph"``, line ``a`` to earth; ``"2ph"``, lines ``b``
+        and ``c``; ``"2ph-g"``, these two and earth. The data of the zero
+        sequence are those of :func:`calc_sc`. What a converter does in the
+        negative sequence is ``x2_pu`` in ``net.converter``; without it no
+        negative-sequence current flows through it.
+    case
+        ``"max"`` or ``"min"``: which data of the external grids are read
+        (``s_sc_max_mva``, ``rx_max``, or their ``_min``), and whether
+        motors and asynchronous generators feed the fault. Converters count
+        in both.
+    lv_tol_percent
+        6 or 10: sets the factor ``c`` in the impedance of an external grid
+        at low voltage.
+    r_fault_ohm, x_fault_ohm
+        The impedance of the fault itself, in every faulted line.
+    branch_results
+        For a fault at one bus: what flows everywhere during it, the load
+        current included. ``res_line_fault``, ``res_trafo_fault``,
+        ``res_earthing_fault``, ``res_bus_v_fault`` have the columns of the
+        tables of an unbalanced fault by :func:`calc_sc`, also for
+        ``"3ph"``. ``res_ext_grid_fault``, ``res_gen_fault``,
+        ``res_sgen_fault``, ``res_storage_fault``, ``res_motor_fault`` hold
+        what each source feeds into the network, magnitude and angle of the
+        three lines and of the three sequences. ``res_converter_fault``
+        holds for every row of ``net.converter`` its largest line current as
+        a multiple of the rated one, ``i_pu``, beside the limit ``k``;
+        whether it is ``limited`` or ``blocked``; the positive- and
+        negative-sequence voltage at its bus; and the power it feeds in with
+        the positive sequence. The angles are those of the power flow.
+    power_flow
+        Options of :func:`runpp`, except
+        ``voltage_dependent_loads="pandapower"``.
+
+    Not modelled, refused: extended wards and DC lines in service, and in
+    the zero sequence what :func:`calc_sc` refuses there.
+
+    Raises
+    ------
+    ValueError, TypeError
+        An option has a value that is not offered.
+    NetworkError
+        The network cannot be compiled, for the power flow or for the fault:
+        a converter without a row in ``net.converter``, one that carries
+        more than its limit before the fault, missing short-circuit data.
+        The message names the element. In the second case the tables of the
+        power flow are written.
+    PowerFlowNotConverged, SolverError
+        As for :func:`runpp`.
+    """
+    import pandas as pd
+
+    _what_fault(
+        fault,
+        case,
+        lv_tol_percent,
+        {"r_fault_ohm": r_fault_ohm, "x_fault_ohm": x_fault_ohm},
+        {"branch_results": branch_results},
+    )
+    arguments = inspect.signature(runpp).bind(net, **power_flow)
+    arguments.apply_defaults()
+    options = arguments.arguments
+    del options["net"]
+    if options["voltage_dependent_loads"] == "pandapower":
+        raise ValueError(
+            'calc_fault does not take voltage_dependent_loads="pandapower": the powers written for the elements at a bus '
+            "are then not what each of them takes, and the fault starts from what each takes"
+        )
+    buses = _faulted("calc_fault", net, bus, branch_results)
+    for name in _FAULT_TABLES:
+        net[name] = pd.DataFrame()
+    faults = (buses, fault, case == "max", int(lv_tol_percent), float(r_fault_ohm), float(x_fault_ohm), bool(branch_results))
+    out = _solve("calc_fault", net, faults, **options)
+    if out["fault_failure"] is not None:
+        raise out["fault_failure"]
+    _write(net, out["fault_tables"])
+    _warn(out["caveats"])

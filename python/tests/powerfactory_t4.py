@@ -7,20 +7,27 @@ a PowerFactory export: the operating mode, the event, what protection and
 operator do after it, and which generators run. ``read_export`` reads such
 an export.
 
+``island`` puts it into an operating section of the islanded mode T4-M21,
+in which converters alone supply it, with what they do in a fault.
+
 Nothing here calculates, and nothing needs the repository the network came
 from.
 """
 
 import csv
+import functools
 import math
 from pathlib import Path
 
 import pandapower as pp
 import pandas as pd
 
+import perunit
+
 STUDY = Path(__file__).parents[2] / "docs" / "study"
 HANDOVER = STUDY / "results" / "pf_handover" / "T4"
 RERUN = STUDY / "powerfactory/reruns/2026-12-10/route-v0.2/interlock/short_circuit_20261210_173456_197617/exports"
+K4 = STUDY / "powerfactory/reruns/2026-12-10/route-v0.2"
 TIE_10KV = "SW_TIE_LOAD_10"
 NOTHING = ("-", "NA", "")
 
@@ -188,3 +195,75 @@ def apply_state(net, mode, event, generators, interlock_10kv):
             net[table].at[index, "in_service"] = r[key] not in out and (not behind_a_breaker or closed[r["switch"]])
     for r in data["earthing_transformer"]:
         net["earthing"].at[at[r["zig_id"]][1], "closed"] = closed[r["switch"]]
+
+
+@functools.lru_cache(maxsize=None)
+def _operating_points(name, key, value):
+    """What PowerFactory's package 2 found in the sections of mode T4-M21
+    without an event: ``{section: {key: value}}``."""
+    found = {}
+    with open(STUDY / "results/pf_exports/T4" / name, encoding="utf-8-sig", newline="") as stream:
+        for r in csv.DictReader(stream):
+            if r["mode_id"] == "T4-M21" and r["event_id"] == "NONE" and r[value] not in NOTHING:
+                found.setdefault(r["section_id"], {})[r[key]] = float(r[value])
+    return found
+
+
+def island(section, k_storage, k_pv, negative=0.0, x1_pu=0.10):
+    """The network in ``section`` of mode T4-M21 without diesel generators:
+    four storage units form the island and share what it needs, the
+    photovoltaic plants follow. Returns it with the voltages PowerFactory
+    found there, by the names of the buses.
+
+    The operating point is that of the hand-over and of PowerFactory's
+    package 2 (loads, taps, capacitors, the voltage at the storage). The
+    storage holds its voltage behind ``x1_pu`` and shows ``negative`` times
+    the admittance of that to the negative sequence; the plants add twice
+    the drop of the voltage. The 10 kV feeders are there as the capacitance
+    that gives 13 A of earth-fault current per section.
+    """
+    net = build_net()
+    apply_state(net, "T4-M21", "NONE", (), False)
+    at, data = net["at"], net["handover"]
+    powers = next(r for r in rows(HANDOVER / "sections.csv") if r["section_id"] == section)
+    controls = _operating_points("pkg2_controls.csv", "element_id", "value")[section]
+    voltages = _operating_points("pkg2_bus.csv", "bus_id", "vm_pu")[section]
+    for r in data["static_generator"]:
+        index, p_mw = at[r["sgen_id"]][1], float(powers[r["sgen_id"] + "_p_mw"])
+        if r["kind"] == "bess":
+            net.sgen.loc[index, "in_service"] = False
+            bus = int(net.sgen.bus[index])
+            forming = pp.create_ext_grid(net, bus, vm_pu=voltages[r["bus"]], name=r["sgen_id"])
+            perunit.create_converter(
+                net, forming, "ext_grid", control="grid_forming", k=k_storage, sn_mva=float(r["sn_mva"]), x1_pu=x1_pu,
+                x2_pu=x1_pu / negative if negative else math.nan,
+            )  # fmt: skip
+        elif p_mw:
+            net.sgen.loc[index, "p_mw"] = p_mw
+            # the drop is counted from the voltage before the fault
+            perunit.create_converter(net, index, control="grid_following", k=k_pv, k_factor=2.0, vm_support_pu=2.0)
+        else:
+            net.sgen.loc[index, "in_service"] = False
+    for r in data["load"]:
+        p_mw = -float(powers[r["load_id"] + "_p_mw"])
+        net.load.loc[at[r["load_id"]][1], ["p_mw", "q_mvar"]] = p_mw, p_mw * float(r["q_rated_mvar"]) / float(r["p_rated_mw"])
+    for r in data["motor"]:
+        motor = net.motor.loc[at[r["motor_id"]][1]]
+        electrical = motor.pn_mech_mw / (motor.efficiency_percent / 100.0)
+        net.motor.loc[motor.name, "loading_percent"] = -100.0 * float(powers[r["motor_id"] + "_p_mw"]) / electrical
+    for r in data["shunt"]:
+        net.shunt.loc[at[r["cap_id"]][1], "in_service"] &= bool(controls[r["cap_id"]])
+    for r in data["transformer"]:
+        if r["oltc"] == "1":
+            of = net.trafo.index == at[r["tr_id"]][1]
+            net.trafo.loc[of, ["tap_side", "tap_changer_type"]] = r["tap_side"], "Ratio"
+            for column, value in (("neutral", r["tap_neutral"]), ("step_percent", r["tap_step_percent"]), ("pos", controls[r["tr_id"]])):
+                net.trafo.loc[of, f"tap_{column}"] = float(value)
+    capacitance = 13.0 / (math.sqrt(3.0) * 10_000.0 * 2.0 * math.pi * 50.0) * 1e9
+    for name in ("BUS_LOAD_10_I", "BUS_LOAD_10_II"):
+        end = pp.create_bus(net, 10.0)
+        pp.create_line_from_parameters(
+            net, at[name][1], end, 1.0, r_ohm_per_km=1e-4, x_ohm_per_km=1e-4, c_nf_per_km=0.0, max_i_ka=1.0,
+            r0_ohm_per_km=1e-4, x0_ohm_per_km=1e-4, c0_nf_per_km=capacitance,
+        )  # fmt: skip
+    return net, voltages

@@ -1,4 +1,4 @@
-"""Rows of the tables pandapower does not have (ADR-0010)."""
+"""Rows of the tables pandapower does not have (ADR-0010, ADR-0011)."""
 
 from __future__ import annotations
 
@@ -6,6 +6,30 @@ import math
 from typing import Any
 
 from ._network import _DEFAULTS, _SCHEMA
+
+
+def _append(net: Any, name: str, row: dict[str, Any], index: int | None) -> int:
+    """Adds ``row`` to the table ``name`` of our own, which is made if there
+    is none. Returns the row label."""
+    import pandas as pd
+
+    table = net[name] if name in net else pd.DataFrame()
+    if index is None:
+        index = int(table.index.max()) + 1 if len(table) else 0
+    elif index in table.index:
+        raise ValueError(f"{name} {index} exists")
+    types = {"float": float, "int": "int64", "bool": bool, "text": object}
+    kinds = {column: types[kind] for column, kind, _ in _SCHEMA[name]}
+    new = pd.DataFrame([row], index=pd.Index([int(index)], dtype="int64"), columns=list(kinds)).astype(kinds)
+    if len(table):
+        # a row beside others that leave columns out: they keep the default
+        table = table.copy()
+        for column in kinds:
+            if column not in table.columns and column in _DEFAULTS[name]:
+                table[column] = pd.Series(_DEFAULTS[name][column], index=table.index, dtype=kinds[column])
+        new = pd.concat([table, new[[column for column in kinds if column in table.columns]]])
+    net[name] = new
+    return int(index)
 
 
 def create_earthing(
@@ -88,8 +112,6 @@ def create_earthing(
         No such bus or generator, a row label that is taken, a value that
         is not a number.
     """
-    import pandas as pd
-
     if element_type not in ("bus", "gen"):
         raise ValueError(f'element_type has to be "bus" or "gen", not {element_type!r}')
     if element not in net[element_type].index:
@@ -108,20 +130,163 @@ def create_earthing(
         "closed": bool(closed),
         "in_service": bool(in_service),
     }
-    table = net["earthing"] if "earthing" in net else pd.DataFrame()
-    if index is None:
-        index = int(table.index.max()) + 1 if len(table) else 0
-    elif index in table.index:
-        raise ValueError(f"earthing {index} exists")
-    types = {"float": float, "int": "int64", "bool": bool, "text": object}
-    kinds = {column: types[kind] for column, kind, _ in _SCHEMA["earthing"]}
-    new = pd.DataFrame([row], index=pd.Index([int(index)], dtype="int64"), columns=list(kinds)).astype(kinds)
-    if len(table):
-        # a row beside others that leave columns out: they keep the default
-        table = table.copy()
-        for column in kinds:
-            if column not in table.columns and column in _DEFAULTS["earthing"]:
-                table[column] = pd.Series(_DEFAULTS["earthing"][column], index=table.index, dtype=kinds[column])
-        new = pd.concat([table, new[[column for column in kinds if column in table.columns]]])
-    net["earthing"] = new
-    return int(index)
+    return _append(net, "earthing", row, index)
+
+
+def create_converter(
+    net: Any,
+    element: int,
+    element_type: str = "sgen",
+    *,
+    control: str,
+    k: float,
+    sn_mva: float = math.nan,
+    r1_pu: float = 0.0,
+    x1_pu: float = math.nan,
+    x2_pu: float = math.nan,
+    k_factor: float = math.nan,
+    vm_support_pu: float = 0.9,
+    angle_reference: str = "prefault",
+    vm_block_pu: float = 0.0,
+    in_service: bool = True,
+    name: str | None = None,
+    index: int | None = None,
+) -> int:
+    """Says in ``net.converter`` what a converter does during a fault.
+
+    pandapower has no table for it. :func:`perunit.calc_fault` reads it: every storage and
+    every static generator that is no asynchronous machine needs a row there,
+    and an external grid or a generator with a row is a converter instead of
+    a source with short-circuit data. Nothing else reads it: a power flow
+    and :func:`perunit.calc_sc` are the same with it. The table is made if
+    there is none.
+
+    All values per unit are on the rated values of the converter: its
+    nominal current is ``sn_mva / (sqrt(3) * vn_kv)`` with the nominal voltage
+    of its bus, its nominal impedance ``vn_kv**2 / sn_mva``. Voltages are
+    those at its bus: enter a unit transformer as a transformer.
+
+    Two kinds of control:
+
+    ``"grid_forming"``
+        It holds the voltage from before the fault behind
+        ``r1_pu + j x1_pu``, the output reactance or the virtual impedance
+        of its control. Where its current would be above the limit, all of
+        it is made smaller by one factor at the same angle, as if the
+        reactance had grown.
+    ``"grid_following"``
+        It keeps its reactive current from before the fault and adds
+        ``k_factor`` times what the positive-sequence voltage at its bus is
+        below ``vm_support_pu``, at most the limit: the voltage support that
+        grid codes ask for (``K1`` in GB/T 19964 and GB/T 44659.3, the
+        k-factor of VDE-AR-N 4110 and 4120). The active current is what
+        keeps the power, within what the reactive one leaves of the limit.
+
+    Parameters
+    ----------
+    net
+        The pandapower network, changed in place.
+    element, element_type
+        The row label of the converter in ``net.sgen``, ``net.storage``,
+        ``net.gen`` or ``net.ext_grid``, and which of these it is. The
+        converter that forms an island is there as an external grid or as a
+        generator with ``slack=True``.
+    control
+        ``"grid_forming"`` or ``"grid_following"``.
+    k
+        The largest current of a line that it can carry during the fault,
+        as a multiple of its rated current: the value of the manufacturer
+        for the time that is of interest, not the peak of the first
+        milliseconds.
+    sn_mva
+        Its rated power. If not given, that of the element; an external grid
+        has none.
+    r1_pu, x1_pu
+        For a grid-forming converter the impedance it holds the voltage
+        behind. ``x1_pu`` has to be positive.
+    x2_pu
+        The reactance it shows to the negative sequence. If not given its
+        control lets no negative-sequence current flow. A control that feeds
+        in ``K2`` times the negative-sequence voltage, as codes that ask for
+        support in unsymmetrical faults have it, is ``x2_pu = 1 / K2``.
+    k_factor
+        For a grid-following converter the reactive current it adds, per
+        unit of its rated current and per unit of voltage; 0 for none.
+    vm_support_pu
+        For a grid-following converter the voltage below which it adds
+        reactive current. One that was at a lower voltage before the fault
+        starts from there.
+    angle_reference
+        For a grid-following converter what active and reactive refer to:
+        ``"prefault"``, the voltage before the fault, or ``"terminal"``, that
+        during the fault, as an ideal phase-locked loop has it. With the
+        second there may be no solution near the fault, which is the loss of
+        synchronism of such a converter.
+    vm_block_pu
+        The positive-sequence voltage at its bus below which it stops
+        feeding in; 0 for never.
+    in_service
+        Whether the row counts. An element whose row does not is one
+        without.
+    name
+        A name.
+    index
+        The row label; the next free one if not given.
+
+    Returns
+    -------
+    int
+        The row label.
+
+    Raises
+    ------
+    ValueError
+        No such element, one that has a row already, a row label that is
+        taken, or a value that cannot be.
+    """
+    if element_type not in ("sgen", "storage", "gen", "ext_grid"):
+        raise ValueError(f'element_type has to be "sgen", "storage", "gen" or "ext_grid", not {element_type!r}')
+    if element not in net[element_type].index:
+        raise ValueError(f"there is no {element_type} {element}")
+    if "converter" in net and len(net["converter"]) and in_service:
+        table = net["converter"]
+        same = (table["element_type"] == element_type) & (table["element"] == element)
+        if "in_service" in table.columns:
+            same &= table["in_service"].astype(bool)
+        if same.any():
+            raise ValueError(f"{element_type} {element} has a row in service in net.converter already: {table.index[same][0]}")
+    if control not in ("grid_forming", "grid_following"):
+        raise ValueError(f'control has to be "grid_forming" or "grid_following", not {control!r}')
+    if angle_reference not in ("prefault", "terminal"):
+        raise ValueError(f'angle_reference has to be "prefault" or "terminal", not {angle_reference!r}')
+    needed = "x1_pu" if control == "grid_forming" else "k_factor"
+    values = {
+        "sn_mva": sn_mva,
+        "k": k,
+        "r1_pu": r1_pu,
+        "x1_pu": x1_pu,
+        "x2_pu": x2_pu,
+        "k_factor": k_factor,
+        "vm_support_pu": vm_support_pu,
+        "vm_block_pu": vm_block_pu,
+    }
+    may_be_left_out = {"sn_mva", "x1_pu", "x2_pu", "k_factor"} - {needed}
+    above_zero = {"sn_mva", "k", "x1_pu", "x2_pu"}
+    for column, value in values.items():
+        if math.isnan(value) and column in may_be_left_out:
+            continue
+        if not math.isfinite(value) or value < 0 or (value == 0 and column in above_zero):
+            wanted = "positive" if column in above_zero else "zero or positive"
+            raise ValueError(f"{column} has to be a {wanted} number" + (f" for {control}" if column == needed else "") + f", not {value!r}")
+    if element_type == "ext_grid" and math.isnan(sn_mva):
+        raise ValueError("sn_mva has to be given for an ext_grid, which has no rated power of its own")
+    row = {
+        "name": name,
+        "element_type": element_type,
+        "element": int(element),
+        "control": control,
+        **{column: float(value) for column, value in values.items()},
+        "angle_reference": angle_reference,
+        "in_service": bool(in_service),
+    }
+    return _append(net, "converter", row, index)

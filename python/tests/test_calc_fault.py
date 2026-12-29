@@ -1,0 +1,570 @@
+"""perunit.calc_fault: faults from an operating point, with converters whose
+current is limited.
+
+Against what knows nothing of the code: arithmetic by hand; the laws of
+every element and Kirchhoff's current law, held against the tables by
+:mod:`fault_state`; ``calc_sc`` where there is no load and pandapower's
+superposition method where there is no converter; and, for a network that
+converters alone supply, PowerFactory's complete method and the prototype of
+the TR4 study.
+"""
+
+import copy
+import logging
+import math
+import warnings
+
+import numpy as np
+import pandapower as pp
+import pandapower.shortcircuit as sc
+import pandas as pd
+import pytest
+from fault_state import check
+from powerfactory_t4 import K4, island
+from random_sequence_networks import random_net
+
+import perunit
+
+logging.getLogger("pandapower").setLevel(logging.ERROR)
+
+ROOT3 = math.sqrt(3.0)
+KINDS = ("3ph", "1ph", "2ph", "2ph-g")
+
+
+def quiet(net, *args, **options):
+    """calc_fault without its warnings, which other tests are about."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        perunit.calc_fault(net, *args, **options)
+
+
+# ---------------------------------------------------------------- by hand
+
+LOAD_MVA, LINE_OHM, RATED_MVA = 2.0 + 0.5j, 0.4 + 0.2j, 5.0
+
+
+def one_converter(k, x2_pu=math.nan, load=True, r0_ohm=None):
+    """A grid-forming converter of 5 MVA with a reactance of 0.1 per unit at
+    10 kV, a load beside it, and a line of 0.4 + j 0.2 ohm to bus 1."""
+    net = pp.create_empty_network(sn_mva=3.0)
+    a, b = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, a, vm_pu=1.0)
+    pp.create_line_from_parameters(
+        net, a, b, 2.0, r_ohm_per_km=0.2, x_ohm_per_km=0.1, c_nf_per_km=0.0, max_i_ka=1.0,
+        r0_ohm_per_km=0.8, x0_ohm_per_km=0.35, c0_nf_per_km=0.0,
+    )  # fmt: skip
+    if load:
+        pp.create_load(net, a, LOAD_MVA.real, LOAD_MVA.imag)
+    perunit.create_converter(net, 0, "ext_grid", control="grid_forming", k=k, sn_mva=RATED_MVA, x1_pu=0.1, x2_pu=x2_pu)
+    if r0_ohm is not None:
+        perunit.create_earthing(net, a, rn_ohm=r0_ohm / 3.0)
+    return net
+
+
+def test_a_converter_at_its_limit_by_hand():
+    """At the limit the current is known whatever holds it there: k times the
+    rated one, into the load and the line side by side."""
+    net = one_converter(k=1.5)
+    perunit.calc_fault(net, 1, branch_results=True)
+    limit = 1.5 * RATED_MVA / (ROOT3 * 10.0)
+    y_load = LOAD_MVA.conjugate() / 10.0**2
+    beside = 1.0 / (y_load + 1.0 / LINE_OHM)
+    voltage, current = limit * abs(beside), limit * abs(beside) / abs(LINE_OHM)
+    assert net.res_bus_fault.ikss_ka[1] == pytest.approx(current, rel=1e-9)
+    assert net.res_bus_fault.columns.tolist() == [
+        "ikss_ka", "ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka", "limited", "blocked", "converged",
+    ]  # fmt: skip
+    assert net.res_bus_fault.loc[1, ["limited", "blocked", "converged"]].tolist() == [1, 0, 1]
+    assert net.res_bus_v_fault.vm_1_pu[0] == pytest.approx(voltage / (10.0 / ROOT3), rel=1e-9)
+    converter = net.res_converter_fault.loc[0]
+    assert converter.i_pu == pytest.approx(1.5, rel=1e-9) and converter.k == 1.5 and converter.limited == 1
+    # the power into the load and the line, three times U^2 Y
+    power = 3.0 * voltage**2 * (1.0 / beside).conjugate()
+    assert [converter.p_mw, converter.q_mvar] == pytest.approx([power.real, power.imag], rel=1e-9)
+    assert net.res_ext_grid_fault.ikss_ka[0] == pytest.approx(limit, rel=1e-9)
+    assert net.res_line_fault.ikss_ka[0] == pytest.approx(current, rel=1e-9)
+
+
+def test_a_converter_below_its_limit_by_hand():
+    """A voltage behind its reactance: the one that gives the current before
+    the fault, not the one at the terminals."""
+    net = one_converter(k=100.0)
+    perunit.calc_fault(net, 1, branch_results=True)
+    x = 0.1j * 10.0**2 / RATED_MVA
+    before = LOAD_MVA.conjugate() / (ROOT3 * 10.0)
+    held = 10.0 / ROOT3 + x * before
+    y_load = LOAD_MVA.conjugate() / 10.0**2
+    beside = 1.0 / (y_load + 1.0 / LINE_OHM)
+    current = held / (x + beside)
+    fault = current * beside / LINE_OHM
+    assert net.res_bus_fault.ikss_ka[1] == pytest.approx(abs(fault), rel=1e-9)
+    assert net.res_bus_fault.limited[1] == 0
+    row = net.res_ext_grid_fault.loc[0]
+    assert row.ikss_a_ka == pytest.approx(abs(current), rel=1e-9)
+    assert row.ikss_a_degree == pytest.approx(math.degrees(np.angle(current)), abs=1e-7)
+    assert row.ikss_b_degree == pytest.approx(math.degrees(np.angle(current)) + 240.0, abs=1e-7)
+    # a resistance of the fault adds to the line
+    quiet(net, 1, r_fault_ohm=5.0)
+    beside = 1.0 / (y_load + 1.0 / (LINE_OHM + 5.0))
+    fault = held / (x + beside) * beside / (LINE_OHM + 5.0)
+    assert net.res_bus_fault.ikss_ka[1] == pytest.approx(abs(fault), rel=1e-9)
+
+
+def test_two_lines_at_a_converter_by_hand():
+    """Without load the converter alone feeds the two lines. Its limit is one
+    of the current in a line, not of the positive sequence."""
+    volts, base = 10.0 / ROOT3, 10.0**2 / RATED_MVA
+    unlimited = ROOT3 * volts / ((0.1 + 0.2) * base)
+    rated = RATED_MVA / (ROOT3 * 10.0)
+    net = one_converter(k=100.0, x2_pu=0.2, load=False)
+    perunit.calc_fault(net, 0, fault="2ph", branch_results=True)
+    assert net.res_bus_fault.ikss_ka[0] == pytest.approx(unlimited, rel=1e-9)
+    row = net.res_ext_grid_fault.loc[0]
+    assert row.ikss_1_ka == pytest.approx(unlimited / ROOT3, rel=1e-9)
+    assert row.ikss_2_ka == pytest.approx(unlimited / ROOT3, rel=1e-9)
+    net.converter["k"] = 1.5
+    perunit.calc_fault(net, 0, fault="2ph", branch_results=True)
+    assert net.res_bus_fault.ikss_ka[0] == pytest.approx(1.5 * rated, rel=1e-9)
+    assert net.res_ext_grid_fault.ikss_1_ka[0] == pytest.approx(1.5 * rated / ROOT3, rel=1e-9)
+
+
+def test_a_line_to_earth_by_hand():
+    """Through an earthing transformer beside the converter: the three
+    sequences in series."""
+    volts, base = 10.0 / ROOT3, 10.0**2 / RATED_MVA
+    net = one_converter(k=100.0, x2_pu=0.2, load=False, r0_ohm=60.0)
+    perunit.calc_fault(net, 1, fault="1ph", branch_results=True)
+    zero = 60.0 + 1.6 + 0.7j
+    around = 0.3j * base + 2.0 * LINE_OHM + zero
+    assert net.res_bus_fault.ikss_ka[1] == pytest.approx(3.0 * volts / abs(around), rel=1e-9)
+    assert net.res_bus_fault.zero_path[1] == 2
+    earthing = net.res_earthing_fault.loc[0]
+    assert earthing.ikss_e_ka == pytest.approx(3.0 * volts / abs(around), rel=1e-9)
+    assert earthing.vm_n_kv == pytest.approx(20.0 * earthing.ikss_e_ka, rel=1e-9)
+
+
+def test_voltage_support_by_hand():
+    """A photovoltaic plant on a strong grid behind 4 ohm: at the voltage the
+    fault leaves it adds k_factor times the drop below 0.9."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    a, b, c = (pp.create_bus(net, 20.0) for _ in range(3))
+    pp.create_ext_grid(net, a, vm_pu=1.0, s_sc_max_mva=1e9, rx_max=0.0)
+    for f, t in ((a, b), (b, c)):
+        pp.create_line_from_parameters(net, f, t, 10.0, r_ohm_per_km=0.0, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0)
+    pp.create_sgen(net, b, 0.0, sn_mva=4.0)
+    perunit.create_converter(net, 0, control="grid_following", k=1.2, k_factor=2.0)
+    # a fault behind 10 ohm: the plant is at j 14 against j 4 of the grid
+    quiet(net, c, x_fault_ohm=10.0, branch_results=True)
+    # everything is a reactance, so the magnitudes add: V (1/4 + 1/14) = 1/4 E + I;
+    # the grid itself has 0.4 microohm
+    rated = 4.0 / (ROOT3 * 20.0)
+    per_volt = 2.0 * rated / (20.0 / ROOT3)
+    volts = (20.0 / ROOT3 / 4.0 + 2.0 * rated * 0.9) / (1.0 / 4.0 + 1.0 / 14.0 + per_volt)
+    assert 0.5 < volts / (20.0 / ROOT3) < 0.9
+    row = net.res_converter_fault.loc[0]
+    assert row.vm_1_pu == pytest.approx(volts * ROOT3 / 20.0, rel=1e-7)
+    assert row.i_pu == pytest.approx(2.0 * (0.9 - row.vm_1_pu), rel=1e-9) and row.limited == 0
+    assert net.res_bus_fault.ikss_ka[c] == pytest.approx(volts / 14.0, rel=1e-7)
+    # bolted, 1.2 times the rated current is less than it asks for: 2 (0.9 - V)
+    quiet(net, b, branch_results=True)
+    assert net.res_converter_fault.i_pu[0] == pytest.approx(1.2) and net.res_converter_fault.limited[0] == 1
+    # one that blocks below 0.2 feeds in nothing there
+    net.converter["vm_block_pu"] = 0.2
+    quiet(net, b, branch_results=True)
+    assert net.res_converter_fault.loc[0, ["i_pu", "limited", "blocked"]].tolist() == [0, 0, 1]
+    assert net.res_bus_fault.blocked[b] == 1 and net.res_sgen_fault.ikss_ka[0] == 0.0
+
+
+# ------------------------------------------------- the laws of the elements
+
+
+def network_with_converters(seed):
+    """A random network with load, a synchronous machine and up to four
+    converters of both kinds, 40 % of them an island that a converter forms."""
+    net, options = random_net(seed)
+    rng = np.random.default_rng(10_000 + seed)
+    mv = [int(b) for b in net.bus.index[net.bus.vn_kv == 20.0]]
+    for b in rng.choice(mv, min(3, len(mv)), replace=False):
+        pp.create_load(
+            net, int(b), float(rng.uniform(0.2, 4)), float(rng.uniform(-0.5, 2)),
+            const_z_p_percent=float(rng.choice([0, 30])), const_i_p_percent=float(rng.choice([0, 40])),
+        )  # fmt: skip
+    if rng.random() < 0.4:
+        pp.create_shunt(net, int(rng.choice(mv)), q_mvar=float(rng.uniform(-2, 2)), p_mw=0.01)
+    if rng.random() < 0.5:
+        g = pp.create_gen(
+            net, int(rng.choice(mv)), float(rng.uniform(0.5, 6)), vm_pu=1.0, sn_mva=8.0, vn_kv=21.0,
+            xdss_pu=float(rng.uniform(0.1, 0.25)), rdss_ohm=0.1, cos_phi=0.8,
+        )  # fmt: skip
+        if rng.random() < 0.5:
+            perunit.create_earthing(net, g, "gen", x0_ohm=2.0, rn_ohm=float(rng.uniform(0, 40)))
+    for _ in range(int(rng.integers(1, 5))):
+        sn = float(rng.uniform(1, 12))
+        p, q = float(rng.uniform(0, 0.95)) * sn, float(rng.uniform(-0.2, 0.2)) * sn
+        if rng.random() < 0.5:
+            law = dict(control="grid_forming", x1_pu=float(rng.uniform(0.05, 0.3)), r1_pu=float(rng.uniform(0, 0.05)))
+        else:
+            law = dict(
+                control="grid_following", k_factor=float(rng.choice([0, 1.5, 2, 3, 6])), vm_support_pu=float(rng.uniform(0.85, 0.95))
+            )
+        law.update(
+            k=float(rng.uniform(1.0, 2.0)), x2_pu=float(rng.choice([np.nan, 0.2, 0.5])), vm_block_pu=float(rng.choice([0, 0, 0, 0.2]))
+        )
+        b = int(rng.choice(mv))
+        if rng.random() < 0.5:
+            element = pp.create_storage(net, b, p_mw=p * float(rng.choice([-1, 1])), max_e_mwh=1.0, sn_mva=sn, q_mvar=q)
+            perunit.create_converter(net, element, "storage", **law)
+        else:
+            element = pp.create_sgen(net, b, p_mw=p, sn_mva=sn, q_mvar=q)
+            perunit.create_converter(net, element, "sgen", **law)
+    if rng.random() < 0.4:
+        perunit.create_converter(
+            net, 0, "ext_grid", control="grid_forming", sn_mva=float(rng.uniform(30, 80)), k=1.5, x1_pu=0.1,
+            x2_pu=float(rng.choice([np.nan, 0.2])),
+        )  # fmt: skip
+    for t in net.trafo.index:
+        if np.isfinite(net.trafo.tap_neutral[t]) and rng.random() < 0.6:
+            net.trafo.loc[t, "tap_pos"] = net.trafo.tap_neutral[t] + int(rng.integers(-3, 4))
+    return net, {name: options.get(name, default) for name, default in (("case", "max"), ("r_fault_ohm", 0.0), ("x_fault_ohm", 0.0))}
+
+
+@pytest.mark.parametrize("first", range(0, 24, 6))
+def test_every_law_holds_in_random_networks(first):
+    seen = np.zeros(4)
+    for seed in range(first, first + 6):
+        net, options = network_with_converters(seed)
+        live = None
+        for fault in KINDS:
+            if live is None:
+                quiet(net, max_iteration=30, **options)
+                live = net.bus.index[net.res_bus.vm_pu.notna()]
+            bus = int(live[(7 * seed + len(fault)) % len(live)])
+            quiet(net, bus, fault=fault, branch_results=True, max_iteration=30, **options)
+            row = net.res_bus_fault.loc[bus]
+            assert row.converged == 1, (seed, fault)
+            what, off = check(net, bus, fault, **options).worst()
+            assert off < 1e-6, (seed, fault, bus, what, off)
+            seen += [1, row.limited, row.blocked, row.ikss_ka > 0]
+    # they are networks in which something is at stake
+    assert seen[0] == 24 and seen[1] >= 10 and seen[3] >= 20
+
+
+# ---------------------------------------------------------- other programs
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_an_idle_network_has_the_lowest_currents_of_iec_60909(seed):
+    """At the nominal voltage and without load the operating point is the one
+    of the standard but for its voltage factor c."""
+    net, options = random_net(seed)
+    for table in ("load", "motor", "sgen"):
+        net[table]["in_service"] = False
+    net.line["c_nf_per_km"], net.line["endtemp_degree"] = 0.0, 20.0
+    net.trafo[["pfe_kw", "i0_percent"]] = 0.0
+    for side in ("hv", "lv"):
+        net.trafo[f"vn_{side}_kv"] = net.bus.vn_kv.loc[net.trafo[f"{side}_bus"]].to_numpy()
+    if seed % 2:
+        g = pp.create_gen(net, 4, 0.0, vm_pu=1.0, sn_mva=8.0, vn_kv=20.0, xdss_pu=0.15, rdss_ohm=0.1, cos_phi=0.8)
+        perunit.create_earthing(net, g, "gen", x0_ohm=2.0, rn_ohm=10.0)
+    options = dict(
+        case="min", lv_tol_percent=options["lv_tol_percent"], r_fault_ohm=options.get("r_fault_ohm", 0.0),
+        x_fault_ohm=options.get("x_fault_ohm", 0.0),
+    )  # fmt: skip
+    at_low_voltage = 0.95 if options["lv_tol_percent"] == 6 else 0.9
+    c = np.where(net.bus.vn_kv < 1.0, at_low_voltage, 1.0)
+    for fault in KINDS:
+        quiet(net, fault=fault, **options)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            perunit.calc_sc(net, fault=fault, **options)
+        for column in ["ikss_ka"] + ([] if fault == "3ph" else ["ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka"]):
+            ours, theirs = net.res_bus_fault[column] * c, net.res_bus_sc[column]
+            ours, theirs = ours[net.res_bus.vm_pu.notna()], theirs[net.res_bus.vm_pu.notna()]
+            assert len(ours) >= 4
+            assert np.allclose(ours, theirs, rtol=1e-10, atol=1e-12), (fault, column)
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_without_converters_it_is_pandapowers_superposition_method(seed):
+    net, options = random_net(seed)
+    rng = np.random.default_rng(seed)
+    net.sgen["in_service"] = False
+    for b in rng.choice(net.bus.index[net.bus.vn_kv == 20.0], 2, replace=False):
+        pp.create_load(net, int(b), float(rng.uniform(0.5, 5)), float(rng.uniform(-1, 2)))
+    net.trafo["tap_pos"] = net.trafo.tap_neutral + rng.integers(-3, 4, len(net.trafo))
+    options = {name: options[name] for name in ("case", "lv_tol_percent", "r_fault_ohm", "x_fault_ohm") if name in options}
+    theirs = copy.deepcopy(net)
+    pp.runpp(theirs, calculate_voltage_angles=False, tolerance_mva=1e-10, max_iteration=30)
+    if options["case"] == "min":  # a motor that feeds nothing is a load, which pandapower leaves out with it
+        theirs.motor["in_service"] = False
+        for m in net.motor.index:
+            pp.create_load(theirs, net.motor.bus[m], theirs.res_motor.p_mw[m], theirs.res_motor.q_mvar[m])
+    dead = theirs.res_bus.vm_pu.isna()
+    theirs.bus.loc[dead, "in_service"] = False
+    theirs.res_bus = theirs.res_bus.fillna(1.0)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sc.calc_sc(theirs, use_pre_fault_voltage=True, **options)
+    quiet(net, tolerance_mva=1e-10, max_iteration=30, **options)
+    ours, theirs = net.res_bus_fault.ikss_ka[~dead], theirs.res_bus_sc.ikss_ka.reindex(net.bus.index)[~dead]
+    assert np.allclose(ours, theirs, rtol=1e-8, atol=0.0)
+
+
+BUSES = {"NEW35": "BUS_NEW_35_I", "LOAD35": "BUS_LOAD_35_I", "LOAD10_I": "BUS_LOAD_10_I", "LOAD10_II": "BUS_LOAD_10_II"}
+
+
+@pytest.mark.parametrize("section", ["S005", "S006", "S007", "S035", "S036", "S038", "S039", "S042"])
+def test_eight_islands_of_converters_against_the_studys_prototype(section):
+    """64 faults each: four places, four kinds, two limits, two controls of
+    the negative sequence. The prototype solves the same equations written
+    down another way, for this network only."""
+    table = pd.read_csv(K4 / "k4/faults.csv", encoding="utf-8-sig")
+    table = table[table.section == section]
+    assert len(table) == 64
+    kinds = {"3PH": "3ph", "LL": "2ph", "LLG": "2ph-g", "LG": "1ph"}
+    limited = 0
+    for (_, negative), some in table.groupby(["stage", "neg_strategy"]):
+        net, voltages = island(
+            section, some.bess_limit_pu.iloc[0], some.pv_limit_pu.iloc[0], negative={"suppress": 0.0, "admittance_0.5": 0.5}[negative]
+        )
+        label = {name: net["at"][bus][1] for name, bus in BUSES.items()}
+        for fault, rows in some.groupby("fault"):
+            quiet(net, sorted(set(label.values())), fault=kinds[fault], case="min")
+            for r in rows.itertuples():
+                ours = net.res_bus_fault.loc[label[r.fault_bus]]
+                got = ours[["ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka"]].to_numpy(dtype=float)
+                expected = np.array([r.ia_ka, r.ib_ka, r.ic_ka, r.i_earth_ka])
+                assert np.abs(got - expected).max() < 1e-6 * r.ik_max_phase_ka, (fault, r.fault_bus, got, expected)
+                limited += ours.limited > 0
+        # the operating point is PowerFactory's
+        for bus, vm_pu in voltages.items():
+            assert net.res_bus.vm_pu[net["at"][bus][1]] == pytest.approx(vm_pu, abs=1e-8)
+    assert limited >= 30
+
+
+@pytest.mark.parametrize(("stage", "k"), [("short", 1.5), ("sustained", 1.1)])
+def test_an_island_of_storage_against_powerfactory(stage, k):
+    """PowerFactory's complete method, S006: four storage units at their
+    limit. With the motors as load the currents are 0.12 to 0.20 % apart
+    (PowerFactory leaves a small voltage at the fault), with motors that
+    feed back 0.7 to 0.9 %, where the models of the motor differ."""
+    theirs = pd.read_csv(K4 / "k4_pf/motor_effect.csv", encoding="utf-8-sig")
+    theirs = theirs[theirs.stage == stage].set_index("bus")
+    net, _ = island("S006", k, 1.2)
+    label = {name: net["at"][bus][1] for name, bus in BUSES.items()}
+    for case, column, apart in (("min", "native_static_pq_ka", 0.0025), ("max", "native_asm_ka", 0.01)):
+        quiet(net, list(label.values()), case=case)
+        assert (net.res_bus_fault.limited == 4).all()
+        for name, bus in label.items():
+            assert net.res_bus_fault.ikss_ka[bus] == pytest.approx(theirs.at[name, column], rel=apart)
+
+
+# ----------------------------------------------- what is said, and refused
+
+
+def grid_with_a_plant(**law):
+    """A 20 kV feeder, 10 km of cable, a photovoltaic plant at its end."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, a, s_sc_max_mva=500.0, rx_max=0.1, s_sc_min_mva=300.0, rx_min=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_line(net, a, b, 10.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
+    pp.create_load(net, b, 1.0, 0.2)
+    pp.create_sgen(net, b, 3.0, sn_mva=4.0)
+    if law:
+        perunit.create_converter(net, 0, **{"control": "grid_following", "k": 1.2, "k_factor": 2.0, **law})
+    return net
+
+
+def test_a_converter_needs_its_row():
+    net = grid_with_a_plant()
+    with pytest.raises(perunit.NetworkError, match=r"sgen\[0\] is a converter.*create_converter"):
+        perunit.calc_fault(net)
+    # the power flow is written all the same, and no fault
+    assert net.converged and net.res_bus.vm_pu.notna().all() and net.res_bus_fault.empty
+    perunit.create_converter(net, 0, control="grid_following", k=1.2, k_factor=2.0)
+    perunit.calc_fault(net)
+    assert len(net.res_bus_fault) == 2 and (net.res_bus_fault.converged == 1).all()
+    # a row that does not count is none
+    net.converter["in_service"] = False
+    with pytest.raises(perunit.NetworkError, match="create_converter"):
+        perunit.calc_fault(net)
+    assert net.res_bus_fault.empty
+    # an element out of service needs none
+    net.sgen["in_service"] = False
+    perunit.calc_fault(net)
+    # nor does an asynchronous machine, whose data are those of calc_sc
+    net.sgen["in_service"], net.sgen["generator_type"] = True, "async"
+    with pytest.raises(perunit.NetworkError, match=r"sgen\[0\].lrc_pu"):
+        perunit.calc_fault(net)
+    net.sgen["lrc_pu"], net.sgen["rx"] = 5.0, 0.1
+    perunit.calc_fault(net, 1, branch_results=True)
+    assert net.res_sgen_fault.ikss_ka[0] > 0.3
+    perunit.calc_fault(net, 1, case="min", branch_results=True)
+    assert net.res_sgen_fault.ikss_ka[0] == 0.0 and net.res_bus_fault.limited[1] == 0
+    net.converter["in_service"] = True
+    with pytest.raises(perunit.NetworkError, match="names an asynchronous machine"):
+        perunit.calc_fault(net)
+
+
+def test_more_current_before_the_fault_than_the_limit_is_an_error():
+    net = grid_with_a_plant(k=0.7)
+    with pytest.raises(perunit.NetworkError, match=r"sgen\[0\] carries 0\.7\d\d times its rated current .* k = 0.7 of converter\[0\]"):
+        perunit.calc_fault(net)
+
+
+def test_what_a_row_cannot_say():
+    for change, message in (
+        ({"control": "grid_supporting"}, 'control.*"grid_forming" or "grid_following"'),
+        ({"control": None}, 'control.*"grid_forming" or "grid_following"'),
+        ({"k": np.nan}, r"converter\[0\]\.k"),
+        ({"k_factor": np.nan}, "k_factor"),
+        ({"k_factor": np.inf}, "k_factor"),
+        ({"angle_reference": "grid"}, "angle_reference"),
+        ({"control": "grid_forming"}, "x1_pu"),
+        ({"x2_pu": 0.0}, "x2_pu"),
+        ({"vm_block_pu": 1.2}, "above the voltage before the fault"),
+        ({"element": 7}, "does not exist"),
+        ({"element_type": "load"}, 'element_type.*"sgen", "storage"'),
+        ({"element_type": "ext_grid", "sn_mva": 100.0}, "only a grid-forming converter does"),
+    ):
+        net = grid_with_a_plant(k_factor=2.0)
+        if change.get("element_type") == "ext_grid":
+            net = grid_with_a_plant()
+            perunit.create_converter(net, 0, control="grid_following", k=1.2, k_factor=2.0)
+            perunit.create_converter(net, 0, "ext_grid", control="grid_following", k=1.2, k_factor=2.0, sn_mva=100.0)
+        for column, value in change.items():
+            if change.get("element_type") != "ext_grid":
+                net.converter[column] = value
+        with pytest.raises(perunit.NetworkError, match=message):
+            perunit.calc_fault(net, fault="2ph")
+    net = grid_with_a_plant(k_factor=2.0)
+    net.converter = pd.concat([net.converter, net.converter.rename(index={0: 1})])
+    with pytest.raises(perunit.NetworkError, match="another row in service"):
+        perunit.calc_fault(net)
+    net.converter = net.converter.rename(columns={"k": "k_max"})
+    with pytest.raises(perunit.NetworkError, match="none of its own"):
+        perunit.calc_fault(net)
+
+
+def test_elements_that_are_not_modelled_are_refused():
+    net = grid_with_a_plant(k_factor=2.0)
+    pp.create_xward(net, 1, 0.0, 0.0, 0.0, 0.0, 0.1, 1.0, 1.0)
+    with pytest.raises(perunit.NetworkError, match="extended ward in a fault"):
+        perunit.calc_fault(net)
+    net.xward["in_service"] = False
+    perunit.calc_fault(net)
+    pp.create_dcline(net, 0, 1, 0.1, 0.0, 0.0, 1.0, 1.0)
+    with pytest.raises(perunit.NetworkError, match="DC line in a fault"):
+        perunit.calc_fault(net)
+
+
+def test_a_converter_that_follows_its_own_terminals_can_lose_synchronism():
+    """Near a fault with a resistance on the way a current at right angles to
+    the voltage it makes is none that the network can take."""
+    net = grid_with_a_plant(angle_reference="terminal", k_factor=6.0)
+    net.line["r_ohm_per_km"] = 0.4
+    with pytest.warns(UserWarning, match="at bus 0 the results are NaN: no currents were found"):
+        perunit.calc_fault(net)
+    assert np.isnan(net.res_bus_fault.ikss_ka[0]) and net.res_bus_fault.converged.tolist() == [0, 1]
+    with pytest.warns(UserWarning, match="synchronism"):
+        perunit.calc_fault(net, 0, branch_results=True)
+    assert net.res_line_fault.isna().all(axis=None) and net.res_converter_fault.isna().all(axis=None)
+    # against the voltage before the fault there is one
+    net.converter["angle_reference"] = "prefault"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_fault(net)
+    assert (net.res_bus_fault.converged == 1).all()
+
+
+def test_warnings_of_what_a_result_rests_on():
+    # no converter carries negative-sequence current: the load does
+    net = one_converter(k=1.5)
+    with pytest.warns(UserWarning, match="only loads and capacitances"):
+        perunit.calc_fault(net, fault="2ph")
+    net.converter["x2_pu"] = 0.2
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_fault(net, fault="2ph")
+        net.converter["x2_pu"] = np.nan
+        perunit.calc_fault(net)  # nor has a three-phase fault any
+    # a load that feeds in
+    pp.create_load(net, 0, -0.1)
+    with pytest.warns(UserWarning, match=r"load\[1\]: feeds in active power and counts as an impedance"):
+        perunit.calc_fault(net)
+    # an island without a reference
+    net = grid_with_a_plant(k_factor=2.0)
+    c = pp.create_bus(net, 20.0)
+    pp.create_storage(net, c, -1.0, 1.0, sn_mva=2.0)
+    perunit.create_converter(net, 0, "storage", control="grid_forming", k=1.5, x1_pu=0.1)
+    with pytest.warns(UserWarning, match="at bus 2 the results are NaN.*no operating point.*slack = True"):
+        perunit.calc_fault(net)
+    assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True]
+
+
+def test_the_tables_of_the_power_flow_are_those_of_runpp():
+    net = grid_with_a_plant(k_factor=2.0)
+    alone = copy.deepcopy(net)
+    perunit.runpp(alone, algorithm="nr_damped", tolerance_mva=1e-10)
+    before = {name: net[name].copy() for name in ("bus", "line", "load", "sgen", "converter")}
+    perunit.calc_fault(net, 1, branch_results=True, algorithm="nr_damped", tolerance_mva=1e-10)
+    for name in ("res_bus", "res_line", "res_sgen", "res_load", "res_ext_grid"):
+        pd.testing.assert_frame_equal(net[name], alone[name])
+    for name, table in before.items():
+        pd.testing.assert_frame_equal(net[name], table)
+    assert net.converged
+    # and nothing of a fault before is left when one cannot be calculated
+    net.load["p_mw"] = 1e4
+    with pytest.raises(perunit.PowerFlowNotConverged):
+        perunit.calc_fault(net)
+    assert net.res_bus_fault.empty and net.res_line_fault.empty and net.res_bus.vm_pu.isna().all() and not net.converged
+
+
+def test_options():
+    net = grid_with_a_plant(k_factor=2.0)
+    perunit.calc_fault(net, [1, 0, 1], r_fault_ohm=1.0)
+    assert net.res_bus_fault.index.tolist() == [1, 0, 1]
+    for wrong, options in (
+        (ValueError, dict(fault="4ph")), (ValueError, dict(case="mean")), (ValueError, dict(bus=9)), (TypeError, dict(bus=True)),
+        (ValueError, dict(r_fault_ohm=-1.0)), (TypeError, dict(x_fault_ohm="1")), (ValueError, dict(lv_tol_percent=5)),
+        (TypeError, dict(branch_results=1, bus=1)), (NotImplementedError, dict(branch_results=True)),
+        (ValueError, dict(voltage_dependent_loads="pandapower")), (TypeError, dict(ip=True)), (ValueError, dict(init="results")),
+    ):  # fmt: skip
+        with pytest.raises(wrong):
+            perunit.calc_fault(net, **options)
+    with pytest.raises(TypeError, match=r"calc_fault\(\) got an unexpected keyword argument 'topology'"):
+        perunit.calc_fault(net, topology="radial")
+
+
+def test_create_converter():
+    net = grid_with_a_plant()
+    assert perunit.create_converter(net, 0, control="grid_following", k=1.2, k_factor=2.0, name="PV") == 0
+    row = net.converter.loc[0]
+    assert (row["name"], row.element_type, row.element, row.control, row.k, row.k_factor) == ("PV", "sgen", 0, "grid_following", 1.2, 2.0)
+    assert np.isnan(row.sn_mva) and np.isnan(row.x2_pu) and row.vm_support_pu == 0.9 and row.angle_reference == "prefault"
+    schema = perunit.schema()["converter"]
+    assert net.converter.columns.tolist() == schema.index.tolist() and schema.loc["element", "required"]
+    pp.create_storage(net, 1, -1.0, 1.0, sn_mva=2.0)
+    assert perunit.create_converter(net, 0, "storage", control="grid_forming", k=1.5, x1_pu=0.1, index=5) == 5
+    for wrong in (
+        dict(element=0),  # has a row
+        dict(element=3),
+        dict(element_type="load"),
+        dict(element_type="ext_grid"),  # has no rated power
+        dict(element_type="ext_grid", sn_mva=10.0, control="droop"),
+        dict(element_type="ext_grid", sn_mva=10.0, k=0.0),
+        dict(element_type="ext_grid", sn_mva=10.0, k_factor=-1.0),
+        dict(element_type="ext_grid", sn_mva=10.0, k_factor=np.inf),
+        dict(element_type="ext_grid", sn_mva=10.0, control="grid_forming"),  # without a reactance
+        dict(element_type="ext_grid", sn_mva=10.0, control="grid_forming", x1_pu=0.0),
+        dict(element_type="ext_grid", sn_mva=10.0, x2_pu=0.0),
+        dict(element_type="ext_grid", sn_mva=10.0, vm_block_pu=np.nan),
+        dict(element_type="ext_grid", sn_mva=10.0, angle_reference="pll"),
+        dict(element_type="ext_grid", sn_mva=10.0, index=5),
+    ):
+        with pytest.raises(ValueError):
+            perunit.create_converter(net, **{"element": 0, "control": "grid_following", "k": 1.2, "k_factor": 2.0, **wrong})
+    assert net.converter.index.tolist() == [0, 5]
+    # a row out of service leaves room for another
+    net.converter.loc[0, "in_service"] = False
+    assert perunit.create_converter(net, 0, control="grid_following", k=1.1, k_factor=2.0) == 6
