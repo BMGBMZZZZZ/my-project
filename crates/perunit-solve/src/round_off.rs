@@ -14,16 +14,26 @@
 //! of admittances in the row: half an `eps` for every partial sum, about one
 //! for every product, and two for the voltages, which can only be where a
 //! magnitude and an angle in double precision put them. A mismatch of up to
-//! that passes for rounding. The tests iterate on stiff networks to the
-//! bottom and find less than half of it.
+//! that passes for rounding, once a step no longer halves it. The tests
+//! iterate on stiff networks to the bottom and find less than half of it.
 
 use perunit_numeric::{Complex64, CscMatrix, PfProblem};
 
-/// The largest mismatch that passes for rounding, in MVA: 100 W. A bus
-/// coupler gets there with 2 microohm at 380 kV or 2 nanoohm at 10 kV. What
-/// is smaller is not an impedance but a way of writing zero, and the flow
-/// found over it would be made of rounding.
+/// The largest mismatch that rounding may leave at a bus, in MVA: 100 W. A
+/// bus coupler gets there with 2 microohm at 380 kV or 2 nanoohm at 10 kV.
+/// What is smaller is not an impedance but a way of writing zero, and the
+/// flow found over it would be made of rounding: a load of 50 W behind it is
+/// lost in what the voltages cannot express.
 pub const LARGEST_MVA: f64 = 1e-4;
+
+/// Whether an iteration is at the bottom: its last `steps` have not even
+/// halved the largest mismatch, which `history` holds as it was at the start
+/// and after every step. Of a start nothing is known: a load that is small
+/// against the rounding there is still to be found.
+pub(crate) fn at_the_bottom(history: &[f64], steps: usize) -> bool {
+    let before = history.len().checked_sub(steps + 1);
+    before.is_some_and(|before| history[history.len() - 1] > 0.5 * history[before])
+}
 
 /// The yardstick for the buses of one network structure.
 #[derive(Debug)]
@@ -47,8 +57,9 @@ impl RoundOff {
     }
 
     /// Whether what is `left` of the mismatch at the voltages `v` is
-    /// rounding, at every bus, and below `largest_pu`. `left` is the
-    /// mismatch at a bus where it is above the tolerance, and zero elsewhere.
+    /// rounding, at every bus, of which there may be `largest_pu`. `left` is
+    /// the mismatch at a bus where it is above the tolerance, and zero
+    /// elsewhere.
     ///
     /// Takes one pass over the admittances once the mismatch is below
     /// `largest_pu`, and none before.
@@ -75,7 +86,8 @@ impl RoundOff {
         (0..v.len()).all(|bus| {
             let left = left(bus);
             let yardstick = f64::EPSILON * self.sum[bus] * v[bus].norm();
-            left == 0.0 || left < self.factor[bus] * yardstick
+            let rounding = self.factor[bus] * yardstick;
+            left == 0.0 || left < rounding && rounding < largest_pu
         })
     }
 }
@@ -159,7 +171,7 @@ mod tests {
     #[test]
     fn a_coupler_of_a_tenth_of_a_milliohm_at_380_kv_is_solved() {
         let options = NewtonOptions::default();
-        for z_ohm in [1e-2, 1e-3, 1e-4, 1e-5] {
+        for z_ohm in (0..=3000).map(|k| 10f64.powf(-2.0 - 0.001 * f64::from(k))) {
             let problem = coupler(z_ohm);
             let mut solver: NewtonSolver = NewtonSolver::new(&problem).unwrap();
             let report = solver.solve(&problem, &options).unwrap();
@@ -216,6 +228,49 @@ mod tests {
         let mut solver: NewtonSolver = NewtonSolver::new(&small).unwrap();
         assert!(!solver.solve(&small, &none).unwrap().converged);
         assert!(solver.solve(&small, &options).unwrap().converged);
+    }
+
+    #[test]
+    fn small_loads_behind_next_to_no_impedance_are_found_or_refused() {
+        // loads at 0.4 kV behind closed switches with an impedance that
+        // stands for zero, on 1 MVA: each is less than rounding leaves
+        // there, and at the start none of them is supplied
+        let options = NewtonOptions::default();
+        let (mut found, mut refused) = (0, 0);
+        for n in [1, 40] {
+            for exponent in 60..140 {
+                let z_ohm = 10f64.powf(-0.1 * f64::from(exponent));
+                for load_w in [5.0, 60.0, 90.0] {
+                    let mut parent = vec![1; n + 1];
+                    parent[0] = 0;
+                    let mut y = vec![Complex64::new(0.16 / z_ohm, 0.0); n + 1];
+                    y[0] = Complex64::new(1.0, -10.0);
+                    let mut load = vec![Complex64::new(load_w * 1e-6, 0.0); n + 1];
+                    load[0] = Complex64::ZERO;
+                    let problem = tree(&parent, &y, &load);
+                    let mut solver: NewtonSolver = NewtonSolver::new(&problem).unwrap();
+                    for damped in [false, true] {
+                        let outcome = if damped {
+                            solver.solve_damped(&problem, &options)
+                        } else {
+                            solver.solve(&problem, &options)
+                        };
+                        if !outcome.is_ok_and(|report| report.converged) {
+                            refused += 1;
+                            continue;
+                        }
+                        found += 1;
+                        let v = solver.voltages();
+                        let mut flows = vec![Complex64::ZERO; v.len()];
+                        problem.ybus.mul_vec_into(v, &mut flows);
+                        let fed_in_w = 1e6 * (v[0] * flows[0].conj()).re;
+                        let off = (fed_in_w - n as f64 * load_w).abs();
+                        assert!(off < 50.0, "{n} of {load_w} W, {z_ohm:.1e} ohm: {off} W");
+                    }
+                }
+            }
+        }
+        assert!(found > 400 && refused > 400, "{found}, {refused}");
     }
 
     #[test]

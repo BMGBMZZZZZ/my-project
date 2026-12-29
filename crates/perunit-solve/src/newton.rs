@@ -22,7 +22,7 @@ use std::fmt;
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem, ProblemError};
 
 use crate::linear::{LinearError, Pattern, SparseLu};
-use crate::round_off::{LARGEST_MVA, RoundOff};
+use crate::round_off::{LARGEST_MVA, RoundOff, at_the_bottom};
 
 #[cfg(any(feature = "faer", feature = "klu"))]
 use crate::linear::DefaultLu;
@@ -483,9 +483,10 @@ impl<L: SparseLu> NewtonSolver<L> {
     /// Like [`Self::solve`], with step control: a Newton step that does not
     /// bring the mismatch down is halved until it does.
     ///
-    /// Where the plain iteration converges this takes the same steps. Where
-    /// a full step overshoots (a start far from the solution, a network near
-    /// its limit) it goes on where the plain iteration diverges or wanders.
+    /// Where every step of the plain iteration brings the mismatch down this
+    /// takes the same steps. Where a full step overshoots (a start far from
+    /// the solution, a network near its limit) it goes on where the plain
+    /// iteration diverges or wanders.
     /// It cannot find a solution that does not exist: if no fraction of a
     /// step down to 1/1024 brings the mismatch down, it stops, and the
     /// report says not converged with fewer steps than the limit.
@@ -524,11 +525,16 @@ impl<L: SparseLu> NewtonSolver<L> {
             iterations += 1;
             mismatch = s.evaluate(problem);
             let mut scale = 1.0;
-            // "not lower", which a NaN is too
-            while s.merit().partial_cmp(&before) != Some(std::cmp::Ordering::Less) {
+            // "not lower", which a NaN is too. What rounding leaves goes up
+            // and down as it likes, and a full step that ends there has
+            // solved every equation: half of it would not have.
+            while s.merit().partial_cmp(&before) != Some(std::cmp::Ordering::Less)
+                && !s.is_rounding(problem, options.tolerance_pu)
+            {
                 scale *= 0.5;
                 if scale < 1.0 / 1024.0 {
-                    // No way down along this step: back to where it started.
+                    // No way down along this step: back to where it started,
+                    // which is as good as it gets.
                     s.va.copy_from_slice(&va);
                     s.vm.copy_from_slice(&vm);
                     s.apply_step(0.0);
@@ -536,7 +542,7 @@ impl<L: SparseLu> NewtonSolver<L> {
                     s.history.push(mismatch);
                     // the step that was taken back does not count
                     return Ok(NewtonReport {
-                        converged: false,
+                        converged: s.is_rounding(problem, options.tolerance_pu),
                         iterations: iterations - 1,
                         mismatch_pu: mismatch,
                     });
@@ -744,11 +750,16 @@ impl<L: SparseLu> Inner<L> {
     }
 
     /// Whether the equations hold at the current voltages: the largest
-    /// `mismatch` is below the tolerance, or rounding explains what is left.
+    /// `mismatch` is below the tolerance, or rounding explains what is left
+    /// and the last step has not brought it down.
     fn holds(&mut self, problem: &PfProblem, mismatch: f64, tolerance: f64) -> bool {
-        if mismatch < tolerance {
-            return true;
-        }
+        mismatch < tolerance
+            || at_the_bottom(&self.history, 1) && self.is_rounding(problem, tolerance)
+    }
+
+    /// Whether rounding explains what is left of the mismatch above the
+    /// tolerance, for an iteration that brings it down no further.
+    fn is_rounding(&mut self, problem: &PfProblem, tolerance: f64) -> bool {
         let at = |equation: usize| self.mismatch[equation].abs();
         let left = |bus: usize| {
             let p = Some(self.theta_idx[bus])

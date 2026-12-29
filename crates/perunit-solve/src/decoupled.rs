@@ -11,7 +11,7 @@ use perunit_numeric::{BusType, Complex64, CscMatrix, DecoupledMatrices, PfProble
 
 use crate::linear::{LinearError, Pattern, SparseLu};
 use crate::newton::{NewtonError, NewtonOptions, NewtonReport};
-use crate::round_off::{LARGEST_MVA, RoundOff};
+use crate::round_off::{LARGEST_MVA, RoundOff, at_the_bottom};
 
 /// The outcome of a fast-decoupled power flow.
 #[derive(Debug, Clone, PartialEq)]
@@ -178,7 +178,9 @@ pub fn solve_decoupled<L: SparseLu>(
         }
     };
     let mut round_off = RoundOff::new(&problem.ybus);
+    let mut history = Vec::new();
     let mut holds = |v: &[Complex64], miss: &[Complex64], norm: f64| {
+        history.push(norm);
         let left = |bus: usize| {
             let left = match types[bus] {
                 BusType::Ref => 0.0,
@@ -189,7 +191,10 @@ pub fn solve_decoupled<L: SparseLu>(
             if left < tolerance { 0.0 } else { left }
         };
         let largest = LARGEST_MVA / problem.base_mva;
-        norm < options.tolerance_pu || round_off.explains(problem, v, left, largest)
+        // an angle step leaves the reactive mismatch, a magnitude step the
+        // active one: only the two together bring the largest down
+        norm < options.tolerance_pu
+            || at_the_bottom(&history, 2) && round_off.explains(problem, v, left, largest)
     };
     let mut converged = holds(&v, &miss, norm);
     while !converged && iterations < options.max_iterations {
