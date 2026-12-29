@@ -8,7 +8,7 @@ passes solves the equations of the fault, however it was found.
 """
 
 import numpy as np
-from windings import Winding, group, line_currents, star
+from windings import Winding, group, line_currents, neutrals, star
 
 A = np.exp(2j * np.pi / 3)
 ROOT3 = np.sqrt(3.0)
@@ -137,9 +137,9 @@ def _coils_of_two(trafo):
     return [high, low], _no_load(trafo.sn_mva * n, trafo.i0_percent, trafo.pfe_kw * n), y0
 
 
-def _coils_of_three(trafo, connected):
+def _coils_of_three(trafo, connected, neutral_ohm):
     """The windings of a three-winding transformer; ``connected`` says which
-    of its terminals are."""
+    of its terminals are, ``neutral_ohm`` what is at their neutrals."""
     sides = ("hv", "mv", "lv")
     sn = [trafo[f"sn_{s}_mva"] for s in sides]
     z1 = star(sn, *([trafo[f"{name}_{s}_percent"] for s in sides] for name in ("vk", "vkr")))
@@ -150,7 +150,7 @@ def _coils_of_three(trafo, connected):
         assert not trafo.tap_at_star_point and not np.nan_to_num(trafo.tap_step_degree)
         turns[sides.index(trafo.tap_side)] += (trafo.tap_pos - trafo.tap_neutral) * trafo.tap_step_percent / 100.0
     return [
-        Winding(letter, hours[k], trafo[f"vn_{s}_kv"] * turns[k], z1[k], z0[k], connected=connected[k])
+        Winding(letter, hours[k], trafo[f"vn_{s}_kv"] * turns[k], z1[k], z0[k], neutral_ohm[k], connected[k])
         for k, (letter, s) in enumerate(zip(group(trafo.vector_group), sides))
     ]
 
@@ -310,11 +310,19 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
         if not trafo.in_service or not any(connected):
             continue
         volts = [lines_of(*(v[s][at] if s in sequences else 0.0 for s in (0, 1, 2))) if live else None for (at, _), live in zip(sides, connected)]
-        expected = line_currents(_coils_of_three(trafo, connected), volts)
-        for side, (at, currents), live, others in zip(("hv", "mv", "lv"), sides, connected, expected):
-            if live:
-                for line, value, other in zip("abc", lines_of(*currents), others):
-                    state.check(("trafo3w", label, side, line), value, other, scale[at])
+        between = neutrals(net, label)
+        expected = line_currents(_coils_of_three(trafo, connected, between), volts)
+        for k, (side, (at, currents), live, others) in enumerate(zip(("hv", "mv", "lv"), sides, connected, expected)):
+            if not live:
+                continue
+            for line, value, other in zip("abc", lines_of(*currents), others):
+                state.check(("trafo3w", label, side, line), value, other, scale[at])
+            if fault == "3ph" or not between[k]:
+                continue
+            row = net.earthing[(net.earthing.element_type == "trafo3w") & (net.earthing.element == label) & (net.earthing.side == side)]
+            r = net.res_earthing_fault.loc[row.index[0]]
+            state.check(("neutral", label, side), phasor(r.ikss_e_ka, r.ikss_e_degree), sum(others), scale[at])
+            state.check(("neutral", label, side, "kV"), r.vm_n_kv, abs(sum(others) * between[k]), net.bus.vn_kv[at])
     for label, z in net.impedance.iterrows():
         f, t = int(z.from_bus), int(z.to_bus)
         if not z.in_service or f not in known or t not in known:

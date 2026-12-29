@@ -871,6 +871,7 @@ mod tests {
             vn_kv: [121.0, 35.0, 10.0],
             vk0_percent: [9.0, 6.0, 16.0],
             vkr0_percent: [0.0; 3],
+            zn_ohm: [Cx::zero(); 3],
         };
         let mut at = ZeroTrafo3wSetting {
             vn_bus_kv: [110.0, 35.0, 10.0],
@@ -917,6 +918,24 @@ mod tests {
         at.windings = [Isolated, StarEarthed, Isolated];
         let [hv, _, lv] = zero_trafo3w(&p, &at);
         assert_eq!([hv, lv], [ZeroWinding::Open; 2]);
+        // three times what lies between a neutral and earth, in ohm at the
+        // terminals: 20 ohm of 35 kV, and with a tap changer there of the
+        // voltage it makes, since the star point sees the ratio
+        at.inverted[0] = false;
+        let with_coil = ZeroTrafo3wParameters {
+            zn_ohm: [Cx::zero(), Cx::new(0.0, 20.0), Cx::zero()],
+            ..p
+        };
+        for tap in [1.0, 0.95] {
+            at.taps[1][1] = tap;
+            let [_, mv, _] = zero_trafo3w(&with_coil, &at);
+            let ZeroWinding::Through(y) = mv else {
+                panic!("{mv:?}")
+            };
+            let ohm = 35.0 * 35.0 / 100.0;
+            near(y[3], 0.0, -1.0 / (own * tap * tap + 60.0 / ohm));
+            near(y[1].scale(1.1), 0.0, -y[3].im * tap);
+        }
     }
 
     #[test]
@@ -1110,6 +1129,8 @@ pub struct ZeroTrafo3wParameters<T> {
     /// `vkr0_hv_percent`, `vkr0_mv_percent`, `vkr0_lv_percent`, times the
     /// same factors
     pub vkr0_percent: [T; 3],
+    /// What lies between the neutral of every earthed star and earth in ohm.
+    pub zn_ohm: [Cx<T>; 3],
 }
 
 /// What the zero-sequence model of a three-winding transformer needs
@@ -1147,53 +1168,46 @@ pub enum ZeroWinding<T> {
 /// A three-winding transformer in the zero-sequence network: the star of the
 /// positive sequence ([`trafo3w`]) with the zero-sequence short-circuit
 /// voltages, and at the end of every winding what its connection makes of
-/// it. A magnetising branch is not part of it: where no winding is a delta
-/// it is open at the star point.
+/// it; in an earthed star three times what lies between its neutral and
+/// earth is in series. A magnetising branch is not part of it: where no
+/// winding is a delta it is open at the star point.
 pub fn zero_trafo3w<T: Real>(
     p: &ZeroTrafo3wParameters<T>,
     at: &ZeroTrafo3wSetting,
 ) -> [ZeroWinding<T>; 3] {
     let c = T::constant;
+    // Per unit of the network's power at the rated voltage of the winding.
     let star = star_of_three(p.sn_mva, p.vk0_percent, p.vkr0_percent);
+    let own = |k: usize| {
+        let (vk, vkr) = star[k];
+        let x = (vk * vk - vkr * vkr).sqrt_or_zero();
+        let x = if vk.value() < 0.0 { -x } else { x };
+        Cx::new(vkr, x).scale(c(0.01 * at.sn_mva) / p.sn_mva[k])
+    };
     let star_kv = at.vn_bus_kv[0];
     [0, 1, 2].map(|k| match at.windings[k] {
         Connection::StarEarthed => {
-            let parameters = TrafoParameters {
-                sn_mva: p.sn_mva[k],
-                vn_hv_kv: p.vn_kv[0] * c(at.taps[k][0]),
-                vn_lv_kv: p.vn_kv[k] * c(at.taps[k][1]),
-                vk_percent: star[k].0,
-                vkr_percent: star[k].1,
-                pfe_kw: c(0.0),
-                i0_percent: c(0.0),
-                shift_degree: c(if k > 0 && at.inverted[k - 1] {
-                    180.0
-                } else {
-                    0.0
-                }),
-                taps: [TapParameters::none(); 2],
-                leakage_resistance_ratio_hv: c(0.5),
-                leakage_reactance_ratio_hv: c(0.5),
-            };
-            let setting = TrafoSetting {
-                vn_hv_bus_kv: star_kv,
-                vn_lv_bus_kv: at.vn_bus_kv[k],
-                parallel: 1.0,
-                sn_mva: at.sn_mva,
-                taps: [None; 2],
-                no_load_current: NoLoadCurrent::default(),
-            };
-            ZeroWinding::Through(trafo(&parameters, &setting).y)
+            // The branch it is in the positive sequence: the impedance at
+            // the end of the lower voltage, behind the ratio of its ends.
+            let ends = [p.vn_kv[0] * c(at.taps[k][0]), p.vn_kv[k] * c(at.taps[k][1])];
+            let terminal = if k == 0 { ends[0] } else { ends[1] };
+            let zn = p.zn_ohm[k].scale(c(3.0 * at.sn_mva) / (terminal * terminal));
+            let [hv, lv] = [ends[0] / c(star_kv), ends[1] / c(at.vn_bus_kv[k])];
+            let y = (own(k) + zn).scale(lv * lv).inv();
+            let turned = c(if k > 0 && at.inverted[k - 1] {
+                -1.0
+            } else {
+                1.0
+            });
+            let by_ratio = turned * lv / hv;
+            let transfer = -y.scale(by_ratio);
+            ZeroWinding::Through([y.scale(by_ratio * by_ratio), transfer, transfer, y])
         }
         Connection::Delta => {
             // from the star point, whose voltage is that of the
             // high-voltage winding without its tap changer
-            let (vk, vkr) = star[k];
-            let x = (vk * vk - vkr * vkr).sqrt_or_zero();
-            let x = if vk.value() < 0.0 { -x } else { x };
             let ratio = p.vn_kv[0] / c(star_kv);
-            let base = ratio * ratio * c(0.01 * at.sn_mva) / p.sn_mva[k];
-            ZeroWinding::ToEarth(Cx::new(vkr, x).scale(base).inv())
+            ZeroWinding::ToEarth(own(k).scale(ratio * ratio).inv())
         }
         Connection::Isolated | Connection::ZigzagEarthed => ZeroWinding::Open,
     })

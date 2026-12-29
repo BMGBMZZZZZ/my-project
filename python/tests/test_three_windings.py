@@ -17,7 +17,7 @@ import pandapower as pp
 import pytest
 from random_sequence_networks import random_net_with_three_windings
 from test_calc_sc_unbalanced import difference
-from windings import Winding, group, line_currents, star
+from windings import Winding, group, line_currents, neutrals, star
 
 import perunit
 
@@ -187,14 +187,23 @@ def furthest(net, letters, hours, bus, fault, case):
     sn = [t[f"sn_{s}_mva"] for s in SIDES]
     z1 = star(sn, *zip(*pairs), factors)
     z0 = star(sn, *([t[f"{name}_{s}_percent"] for s in SIDES] for name in ("vk0", "vkr0")), factors)
-    coils = [Winding(letters[k], ([0] + hours)[k], t[f"vn_{s}_kv"], z1[k], z0[k]) for k, s in enumerate(SIDES)]
+    ohm = neutrals(net, 0)
+    coils = [Winding(letters[k], ([0] + hours)[k], t[f"vn_{s}_kv"], z1[k], z0[k], ohm[k]) for k, s in enumerate(SIDES)]
     at = [int(t[f"{s}_bus"]) for s in SIDES]
     result = net.res_trafo3w_sc.iloc[0]
     for b, side, expected in zip(at, SIDES, line_currents(coils, [lines_of(*volts[b]) for b in at])):
         current = np.array([phasor(result, f"ikss_{line}_{side}") for line in "abc"])
         into[b] += current
         off.append(np.abs(current - expected).max() * kv[b])
-        assert abs(3 * lines_of(*current)[0] / 3 - phasor(result, f"ikss_e_{side}")) < 1e-9 * row.ikss_ka * kv[bus] / kv[b]
+        off.append(abs(sum(current) - phasor(result, f"ikss_e_{side}")) * kv[b])
+    for label, neutral in net.earthing.iterrows() if "earthing" in net else ():
+        k, through = SIDES.index(neutral.side), net.res_earthing_sc.loc[label]
+        if ohm[k] is None:  # an open disconnector
+            assert through.isna().all()
+            continue
+        expected = phasor(result, f"ikss_e_{neutral.side}")
+        off.append(abs(phasor(through, "ikss_e") - expected) * kv[at[k]])
+        off.append(abs(through.vm_n_kv - abs(expected * ohm[k])) * row.ikss_ka)
     for label, line in net.line.iterrows():
         for side in ("from", "to"):
             into[int(line[f"{side}_bus"])] += [phasor(net.res_line_sc.loc[label], f"ikss_{p}_{side}") for p in "abc"]
@@ -224,8 +233,14 @@ def furthest(net, letters, hours, bus, fault, case):
 def test_every_vector_group_against_the_coils_on_the_core(letters):
     rng = np.random.default_rng(sum(ord(c) * 7**k for k, c in enumerate("".join(letters))))
     ways = set()
-    for _ in range(2):
+    for with_neutrals in (False, True):
         net, hours = station(rng, letters)
+        for side, letter in zip(SIDES, letters):
+            if with_neutrals and letter == "yn":  # a resistor, a coil, a disconnector that may be open
+                perunit.create_earthing(
+                    net, 0, "trafo3w", side=side, rn_ohm=float(rng.uniform(0, 30)), xn_ohm=float(rng.choice([0, 5, 50])),
+                    closed=bool(rng.random() < 0.7),
+                )  # fmt: skip
         for bus, fault in itertools.product(net.bus.index, ("1ph", "2ph", "2ph-g")):
             case = str(rng.choice(["max", "min"]))
             off = furthest(net, letters, hours, bus, fault, case)
@@ -350,6 +365,96 @@ def test_stars_wound_against_each_other_turn_the_zero_sequence():
         assert one[f"vm_{line}_pu"] == pytest.approx(other[f"vm_{line}_pu"], rel=1e-9)
     a, b = (tables[shift].res_bus_sc.ikss_ka[0] for shift in (0.0, 180.0))
     assert a == pytest.approx(b, rel=1e-12)
+
+
+def test_a_resistor_at_the_neutral_of_the_medium_voltage_side_by_hand():
+    # 110/35/10 kV in YNynd11 with 20 ohm at the 35 kV neutral, fault at 35 kV
+    net = substation()
+    row = perunit.create_earthing(net, 0, "trafo3w", side="mv", rn_ohm=20.0)
+    quiet(net, 1, fault="1ph", case="min", branch_results=True)
+    base = KV[1] ** 2 / 63.0
+    x = np.sqrt(1.01)
+    feeder = complex(0.1, 1.0) / x * KV[0] ** 2 / 1000.0 / (KV[0] ** 2 / 63.0)
+    z1 = base * (feeder + 0.105j)
+    behind = complex(0.1 * feeder.imag, feeder.imag)
+    z0 = base * (-0.005j + 1 / (1 / 0.065j + 1 / (0.095j + behind))) + 3 * 20.0
+    current = 3 * KV[1] / ROOT3 / abs(2 * z1 + z0)
+    assert net.res_bus_sc.ikss_ka[1] == pytest.approx(current, rel=1e-12) and 0.9 < current < 1.0
+    # all of it flows through the resistor, whose voltage is that of the neutral
+    through = net.res_earthing_sc.loc[row]
+    assert through.ikss_e_ka == pytest.approx(current, rel=1e-12)
+    assert through.vm_n_kv == pytest.approx(20.0 * current, rel=1e-12)
+    # with the disconnector open nothing returns; the transformer has no other way at 35 kV
+    net.earthing.loc[row, "closed"] = False
+    quiet(net, 1, fault="1ph", case="min", branch_results=True)
+    assert net.res_bus_sc.ikss_ka[1] == 0.0 and net.res_bus_sc.zero_path[1] == 0
+    assert net.res_earthing_sc.isna().all(axis=None)
+    # without the row the neutral is earthed directly, as the vector group has it
+    direct = substation()
+    quiet(direct, 1, fault="1ph", case="min")
+    net.earthing.loc[row, ["closed", "rn_ohm"]] = [True, 0.0]
+    quiet(net, 1, fault="1ph", case="min")
+    assert net.res_bus_sc.ikss_ka[1] == pytest.approx(direct.res_bus_sc.ikss_ka[1], rel=1e-12)
+
+
+def test_an_earth_fault_at_high_voltage_moves_the_neutral_of_a_medium_voltage_network():
+    # The 35 kV network has 200 km of lines and an arc suppression coil at the neutral of the transformer.
+    # A fault at 110 kV moves that neutral if the 110 kV neutral of the transformer is earthed, and not if it
+    # is isolated (but for the capacitance between the windings, which no table holds).
+    def neutral(closed):
+        net = substation()
+        pp.create_line_from_parameters(
+            net, 1, pp.create_bus(net, 35.0), 200.0, r_ohm_per_km=0.1, x_ohm_per_km=0.4, c_nf_per_km=9.0, max_i_ka=1.0,
+            r0_ohm_per_km=0.3, x0_ohm_per_km=1.2, c0_nf_per_km=5.0, g0_us_per_km=0.0, endtemp_degree=80.0,
+        )  # fmt: skip
+        perunit.create_earthing(net, 0, "trafo3w", side="hv", closed=closed)
+        coil = perunit.create_earthing(net, 0, "trafo3w", side="mv", rn_ohm=30.0, xn_ohm=1200.0)
+        quiet(net, 0, fault="1ph", branch_results=True)
+        return net.res_earthing_sc.vm_n_kv[coil], net.res_bus_v_sc.vm_0_pu[1] * 35.0 / ROOT3
+
+    (isolated, _), (earthed, at_the_bus) = neutral(False), neutral(True)
+    assert isolated < 1e-9 < 0.5 < earthed
+    # the coil is near resonance with the capacitance: its voltage is above what the bus shows
+    assert earthed > 0.9 * at_the_bus
+
+
+def test_a_row_for_a_neutral_that_cannot_be_is_refused():
+    for changes, message in (
+        ({"side": "lv", "vn_kv": 10.0}, "side names a winding that has no neutral"),
+        ({"side": None}, 'side has to be "hv", "mv" or "lv"'),
+        ({"element": 7}, "element names a three-winding transformer that does not exist"),
+        ({"x0_ohm": 1.0}, "x0_ohm has to be zero"),
+        ({"rn_ohm": -1.0}, "rn_ohm has to be zero or positive"),
+        ({"xn_ohm": np.nan}, "xn_ohm"),
+        ({"vn_kv": 110.0}, "vn_kv is not the nominal voltage of its bus"),
+        ({"element_type": "bus", "element": 1}, "side is for a neutral of a three-winding transformer only"),
+    ):
+        net = substation()
+        perunit.create_earthing(net, 0, "trafo3w", side="mv", rn_ohm=20.0)
+        for column, value in changes.items():
+            net.earthing[column] = value
+        with pytest.raises(perunit.NetworkError, match=rf"earthing\[0\]\.{message}"):
+            perunit.calc_sc(net, 1, fault="1ph")
+        perunit.calc_sc(net, 1, fault="3ph")
+    # two rows in effect for one neutral; with one of them open the other counts
+    net = substation()
+    for ohm in (20.0, 30.0):
+        perunit.create_earthing(net, 0, "trafo3w", side="mv", rn_ohm=ohm)
+    with pytest.raises(perunit.NetworkError, match=r"earthing\[1\].*another row in effect"):
+        perunit.calc_sc(net, 1, fault="1ph")
+    net.earthing.loc[0, "closed"] = False
+    quiet(net, 1, fault="1ph")
+    one = substation()
+    perunit.create_earthing(one, 0, "trafo3w", side="mv", rn_ohm=30.0)
+    quiet(one, 1, fault="1ph")
+    assert net.res_bus_sc.equals(one.res_bus_sc)
+    for arguments, message in (
+        (dict(), "side has to be"), (dict(side="mv", x0_ohm=1.0), "in net.trafo3w"), (dict(side="iv"), "side has to be"),
+    ):  # fmt: skip
+        with pytest.raises(ValueError, match=message):
+            perunit.create_earthing(net, 0, "trafo3w", **arguments)
+    with pytest.raises(ValueError, match="three-winding transformer only"):
+        perunit.create_earthing(net, 0, side="hv", x0_ohm=1.0)
 
 
 def test_what_cannot_be_calculated_is_refused_by_name():

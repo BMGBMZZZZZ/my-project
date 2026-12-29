@@ -43,18 +43,27 @@ def create_earthing(
     xn_ohm: float = 0.0,
     closed: bool = True,
     in_service: bool = True,
+    side: str | None = None,
     name: str | None = None,
     index: int | None = None,
 ) -> int:
     """Adds a connection to earth to ``net.earthing``.
 
-    pandapower has no table for it: an earthing transformer at a bus, or
-    the earthing of the neutral of a generator. A row is a path for
+    pandapower has no place for it: an earthing transformer at a bus, the
+    earthing of the neutral of a generator, or what lies between a neutral
+    of a three-winding transformer and earth. A row is a path for
     zero-sequence current of ``Z0 + 3 ZN`` per phase and nothing else; a
     power flow and a three-phase fault are the same with it. The neutral of
-    a transformer of the network is earthed by its ``vector_group``,
+    a two-winding transformer is earthed by its ``vector_group``,
     ``rn_ohm`` and ``xn_ohm``, as in pandapower. The table is made if there
     is none.
+
+    A neutral that the ``vector_group`` of a three-winding transformer
+    brings out (the ``n`` of ``YNynd``) is earthed directly as long as it has
+    no row here. With a row it is earthed through ``rn_ohm`` and ``xn_ohm``,
+    a coil or a resistor, and isolated while ``closed`` or ``in_service`` is
+    ``False``: a transformer whose neutral is not earthed in the present
+    state of the network is a row with ``closed=False``.
 
     pandapower's functions that renumber buses do not know the table, and
     ``element`` keeps the old number. Carry it over with the lookup they
@@ -71,7 +80,8 @@ def create_earthing(
         rows = list(lookup["earthing"].values())
         net.earthing.loc[rows, "element"] = net.earthing.element[rows].map(lookup["bus"])
 
-    (rows of ``"gen"`` with ``lookup["gen"]``). ``vn_kv``, the nominal
+    (rows of ``"gen"`` with ``lookup["gen"]``, of ``"trafo3w"`` with
+    ``lookup["trafo3w"]``). ``vn_kv``, the nominal
     voltage of the bus, is kept in the row to notice a forgotten one:
     ``calc_sc`` refuses a row whose bus has another. That does not catch
     two buses of the same voltage. ``select_subnet`` leaves the table out
@@ -82,13 +92,16 @@ def create_earthing(
     net
         The pandapower network, changed in place.
     element
-        The bus or the generator: a row label of ``net.bus`` or ``net.gen``.
+        The bus, the generator or the transformer: a row label of
+        ``net.bus``, ``net.gen`` or ``net.trafo3w``.
     element_type
         ``"bus"`` for an earthing transformer connected to that bus,
-        ``"gen"`` for the neutral of that generator.
+        ``"gen"`` for the neutral of that generator, ``"trafo3w"`` for a
+        neutral of that three-winding transformer.
     r0_ohm, x0_ohm
         Zero-sequence impedance per phase in ohm, of the earthing
-        transformer or of the generator itself.
+        transformer or of the generator itself. Not for a neutral of a
+        three-winding transformer: ``net.trafo3w`` has it.
     rn_ohm, xn_ohm
         Impedance between the neutral and earth in ohm; counted three times
         per phase.
@@ -96,6 +109,9 @@ def create_earthing(
         Whether its disconnector is closed: the switching state.
     in_service
         Whether it is in service.
+    side
+        For ``"trafo3w"``: ``"hv"``, ``"mv"`` or ``"lv"``, the winding whose
+        neutral it is.
     name
         A name.
     index
@@ -109,22 +125,31 @@ def create_earthing(
     Raises
     ------
     ValueError
-        No such bus or generator, a row label that is taken, a value that
-        is not a number.
+        No such bus, generator or transformer, a row label that is taken, a
+        value that is not a number, a side where there is none or none where
+        one is needed.
     """
-    if element_type not in ("bus", "gen"):
-        raise ValueError(f'element_type has to be "bus" or "gen", not {element_type!r}')
+    if element_type not in ("bus", "gen", "trafo3w"):
+        raise ValueError(f'element_type has to be "bus", "gen" or "trafo3w", not {element_type!r}')
     if element not in net[element_type].index:
         raise ValueError(f"there is no {element_type} {element}")
+    if element_type == "trafo3w":
+        if side not in ("hv", "mv", "lv"):
+            raise ValueError(f'side has to be "hv", "mv" or "lv" for a neutral of a three-winding transformer, not {side!r}')
+        if r0_ohm or x0_ohm:
+            raise ValueError("the zero-sequence impedances of a three-winding transformer are in net.trafo3w, not in r0_ohm and x0_ohm")
+    elif side is not None:
+        raise ValueError('side is for a neutral of a three-winding transformer only (element_type="trafo3w")')
     ohms = {"r0_ohm": r0_ohm, "x0_ohm": x0_ohm, "rn_ohm": rn_ohm, "xn_ohm": xn_ohm}
     for column, value in ohms.items():
         if not math.isfinite(value):
             raise ValueError(f"{column} has to be a number, not {value!r}")
-    bus = element if element_type == "bus" else net["gen"].at[element, "bus"]
+    bus = element if element_type == "bus" else net[element_type].at[element, f"{side}_bus" if side else "bus"]
     row = {
         "name": name,
         "element_type": element_type,
         "element": int(element),
+        "side": side,
         "vn_kv": float(net["bus"].at[bus, "vn_kv"]),
         **{column: float(value) for column, value in ohms.items()},
         "closed": bool(closed),

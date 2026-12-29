@@ -23,6 +23,7 @@ import pytest
 from fault_state import check
 from powerfactory_t4 import K4, island
 from random_sequence_networks import random_net, random_net_with_three_windings
+from windings import group as group_of
 
 import perunit
 
@@ -242,6 +243,12 @@ def with_three_windings(seed):
         }  # fmt: skip
         for column, value in changer.items():
             net.trafo3w.loc[t, column] = value
+        for side, letter in zip(("hv", "mv", "lv"), group_of(net.trafo3w.vector_group[t])):
+            if letter == "yn" and rng.random() < 0.6:  # a coil, a resistor or an open disconnector
+                perunit.create_earthing(
+                    net, t, "trafo3w", side=side, rn_ohm=float(rng.uniform(0, 30)), xn_ohm=float(rng.choice([0, 5, 50])),
+                    closed=bool(rng.random() < 0.7),
+                )  # fmt: skip
     return net, options
 
 

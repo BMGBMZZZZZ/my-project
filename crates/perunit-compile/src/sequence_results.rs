@@ -140,6 +140,33 @@ pub(crate) fn three_ends(
     values
 }
 
+/// The rows of `net.earthing` for `neutrals` of three-winding transformers
+/// ([`EARTHING_COLUMNS`]): what flows into such a winding from its three
+/// lines goes into earth at its neutral.
+pub(crate) fn neutral_currents(
+    net: &Network,
+    neutrals: &earthing::Neutrals,
+    parts_of: &[Option<[Option<usize>; 3]>],
+    two_ends: &dyn Fn(usize) -> Vec<f64>,
+    table: &mut ResultTable,
+) {
+    for (&(label, side), neutral) in neutrals {
+        let Some(zn) = neutral.zn_ohm else { continue };
+        let position = |index: &[i64], label| index.iter().position(|&other| other == label);
+        let row = position(&net.earthings.index, neutral.element.index);
+        let i = position(&net.trafo3ws.index, label);
+        let (Some(row), Some(i)) = (row, i) else {
+            continue;
+        };
+        let Some(part) = parts_of[i].and_then(|parts| parts[side]) else {
+            continue;
+        };
+        let at = if side == 0 { 1 } else { 13 };
+        let end = &two_ends(part)[at..at + 12];
+        table.set(row, &[end[3], end[9], end[3] * zn.norm()]);
+    }
+}
+
 /// The initial short-circuit current of a fault from the currents of its
 /// three lines: that of the faulted line, of two faulted lines the larger.
 pub(crate) fn initial(kind: FaultKind, [a, b, c]: [f64; 3]) -> f64 {
@@ -591,14 +618,18 @@ impl SequenceNetworks {
 
         let mut earthings =
             ResultTable::with_columns("res_earthing_sc", &net.earthings.index, &EARTHING_COLUMNS);
-        let zn: HashMap<ElementRef, f64> = earthing::earth_paths(net)
-            .map(|paths| {
-                paths
-                    .iter()
-                    .map(|path| (path.element, path.zn_ohm.norm()))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let (paths, neutrals) = earthing::read(net).unwrap_or_default();
+        neutral_currents(
+            net,
+            &neutrals,
+            &self.positive.trafo3w_parts,
+            &two_ends,
+            &mut earthings,
+        );
+        let zn: HashMap<ElementRef, f64> = paths
+            .iter()
+            .map(|path| (path.element, path.zn_ohm.norm()))
+            .collect();
         let row_of: HashMap<i64, usize> = net
             .earthings
             .index

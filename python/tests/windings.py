@@ -58,10 +58,14 @@ def _joined(letter, hours, reference):
 class Winding:
     """One winding: ``letter`` ``"y"``, ``"yn"`` or ``"d"``; the hours by
     which it lags the first winding; its rated voltage in kV; its leakage
-    impedances as a share of the rated voltage per MVA; the impedance between
-    its neutral and earth; ``connected=False`` if its terminals are open."""
+    impedances as a share of the rated voltage per MVA; the impedance in ohm
+    between the neutral of a ``"yn"`` and earth, ``None`` if there is nothing;
+    ``connected=False`` if its terminals are open."""
 
     def __init__(self, letter, hours, kv, z1, z0, neutral_ohm=0.0, connected=True):
+        # what is between an isolated neutral and earth is None
+        if letter == "yn" and neutral_ohm is None:
+            letter, neutral_ohm = "y", 0.0
         self.letter, self.hours, self.z1, self.z0 = letter, hours, z1, z0
         self.neutral_ohm, self.connected = neutral_ohm, connected
         self.turns = kv if letter == "d" else kv / np.sqrt(3.0)
@@ -138,6 +142,22 @@ def star(sn_mva, vk_percent, vkr_percent, factors=(1.0, 1.0, 1.0)):
         between.append(complex(vkr, np.sqrt(vk**2 - vkr**2)) / 100.0 / power * factor)
     hm, ml, hl = between
     return (hm + hl - ml) / 2, (hm + ml - hl) / 2, (ml + hl - hm) / 2
+
+
+def neutrals(net, label):
+    """What lies between the neutrals of a three-winding transformer and earth
+    by the rows of ``net.earthing``, in ohm: high, medium, low voltage."""
+    ohm = [0.0, 0.0, 0.0]
+    if "earthing" in net:
+        rows = net.earthing[(net.earthing.element_type == "trafo3w") & (net.earthing.element == label)]
+        for k, side in enumerate(("hv", "mv", "lv")):
+            here = rows[rows.side == side]
+            closed = here[here.closed & here.in_service]
+            if len(closed):
+                ohm[k] = complex(closed.rn_ohm.iloc[0], closed.xn_ohm.iloc[0])
+            elif len(here):
+                ohm[k] = None
+    return ohm
 
 
 def group(text):

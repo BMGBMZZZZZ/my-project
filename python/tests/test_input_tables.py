@@ -172,7 +172,7 @@ def test_an_earthing_that_cannot_be_is_refused_where_it_is_created():
         perunit.create_earthing(net, 9, x0_ohm=6.0)
     with pytest.raises(ValueError, match="no gen 1"):
         perunit.create_earthing(net, 1, "gen", x0_ohm=6.0)
-    with pytest.raises(ValueError, match='"bus" or "gen"'):
+    with pytest.raises(ValueError, match='"bus", "gen" or "trafo3w"'):
         perunit.create_earthing(net, 1, "trafo", x0_ohm=6.0)
     with pytest.raises(ValueError, match="earthing 0 exists"):
         perunit.create_earthing(net, 1, x0_ohm=6.0, index=0)

@@ -17,7 +17,11 @@
 //!   a way of earthing;
 //! * a generator has at most one row in effect, and none means that its
 //!   neutral is isolated; a bus may have several earthing transformers,
-//!   which is for whoever judges the state of the network to object to.
+//!   which is for whoever judges the state of the network to object to;
+//! * a neutral of a three-winding transformer ([`neutrals`]) has at most
+//!   one row in effect as well. Its row says what lies between it and
+//!   earth, which may be nothing at all; if it has rows and none is in
+//!   effect it is isolated; and if it has no row the vector group speaks.
 
 use std::collections::HashMap;
 
@@ -41,6 +45,21 @@ pub struct EarthPath {
     pub zn_ohm: Complex64,
 }
 
+/// What `net.earthing` says of a neutral of a three-winding transformer.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Neutral {
+    /// The row that is in effect; one of them if none is.
+    pub element: ElementRef,
+    /// What lies between the neutral and earth in ohm; `None` if no row is
+    /// in effect, and the neutral is isolated.
+    pub zn_ohm: Option<Complex64>,
+}
+
+/// The neutrals of three-winding transformers that `net.earthing` has rows
+/// for, by the row label of the transformer and its side: 0 for high, 1 for
+/// medium, 2 for low voltage.
+pub type Neutrals = HashMap<(i64, usize), Neutral>;
+
 impl EarthPath {
     /// `Z0 + 3 ZN` in ohm, at the nominal voltage of its bus.
     pub fn z_ohm(&self) -> Complex64 {
@@ -48,16 +67,37 @@ impl EarthPath {
     }
 }
 
-/// The connections to earth of `net.earthing` that are in effect, in the
-/// order of the table.
+/// The connections to earth at a bus that `net.earthing` has in effect, in
+/// the order of the table: earthing transformers and neutrals of generators.
 ///
 /// # Errors
 ///
-/// A row that names neither `"bus"` nor `"gen"`, a bus or a generator that
-/// does not exist, or a `vn_kv` that is not that of its bus, whether the row
-/// is in effect or not; for a row in effect, an impedance that is not finite, a negative resistance, no
-/// impedance at all, or a generator that another row earths already.
+/// See [`read`].
 pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
+    read(net).map(|(paths, _)| paths)
+}
+
+/// What `net.earthing` says of the neutrals of three-winding transformers.
+///
+/// # Errors
+///
+/// See [`read`].
+pub fn neutrals(net: &Network) -> Result<Neutrals, CompileError> {
+    read(net).map(|(_, neutrals)| neutrals)
+}
+
+/// Both of [`earth_paths`] and [`neutrals`].
+///
+/// # Errors
+///
+/// A row that names neither `"bus"` nor `"gen"` nor `"trafo3w"`, a bus, a
+/// generator or a transformer that does not exist, a side where there is
+/// none or none where there is one, or a `vn_kv` that is not that of its
+/// bus, whether the row is in effect or not; for a row in effect, an
+/// impedance that is not finite, a negative resistance, no impedance at all
+/// (but for a neutral of a three-winding transformer, which has none of its
+/// own), or a neutral that another row earths already.
+pub fn read(net: &Network) -> Result<(Vec<EarthPath>, Neutrals), CompileError> {
     let t = &net.earthings;
     let position = |index: &[i64]| -> HashMap<i64, usize> {
         index
@@ -68,12 +108,48 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
     };
     let buses = position(&net.buses.index);
     let gens = position(&net.gens.index);
+    let trafo3ws = position(&net.trafo3ws.index);
     let mut earthed: HashMap<i64, ElementRef> = HashMap::new();
     let mut paths = Vec::new();
+    let mut neutrals = Neutrals::new();
     for i in 0..t.index.len() {
         let element = ElementRef::new(Kind::Earthing, t.index[i]);
+        let bad = |column, problem| CompileError::BadValue {
+            element,
+            column,
+            problem,
+        };
+        let mut neutral = None;
+        if t.element_type[i].as_deref() != Some("trafo3w") && t.side[i].is_some() {
+            return Err(bad(
+                "side",
+                "is for a neutral of a three-winding transformer only (element_type \"trafo3w\")",
+            ));
+        }
         let (generator, bus, connected) = match t.element_type[i].as_deref() {
             Some("bus") => (None, t.element[i], true),
+            Some("trafo3w") => {
+                let Some(&w) = trafo3ws.get(&t.element[i]) else {
+                    return Err(bad(
+                        "element",
+                        "names a three-winding transformer that does not exist",
+                    ));
+                };
+                let t3 = &net.trafo3ws;
+                let (side, bus) = match t.side[i].as_deref() {
+                    Some("hv") => (0, t3.hv_bus[w]),
+                    Some("mv") => (1, t3.mv_bus[w]),
+                    Some("lv") => (2, t3.lv_bus[w]),
+                    _ => {
+                        return Err(bad(
+                            "side",
+                            "has to be \"hv\", \"mv\" or \"lv\": which neutral of the transformer",
+                        ));
+                    }
+                };
+                neutral = Some((t.element[i], side));
+                (None, bus, t3.in_service[w])
+            }
             Some("gen") => {
                 let Some(&g) = gens.get(&t.element[i]) else {
                     return Err(CompileError::BadValue {
@@ -92,7 +168,7 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
                 return Err(CompileError::BadValue {
                     element,
                     column: "element_type",
-                    problem: "has to be \"bus\" or \"gen\"",
+                    problem: "has to be \"bus\", \"gen\" or \"trafo3w\"",
                 });
             }
         };
@@ -115,7 +191,17 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
                 problem: "is not the nominal voltage of its bus: if the buses have been renumbered, element still names the old one",
             });
         }
-        if !(t.in_service[i] && t.closed[i] && connected && net.buses.in_service[b]) {
+        if let Some(neutral) = neutral {
+            // a row says that something can be between the neutral and earth;
+            // if none of them is in effect nothing is
+            neutrals.entry(neutral).or_insert(Neutral {
+                element,
+                zn_ohm: None,
+            });
+        }
+        // a neutral does not ask for the bus its winding is at
+        let connected = connected && (neutral.is_some() || net.buses.in_service[b]);
+        if !(t.in_service[i] && t.closed[i] && connected) {
             continue;
         }
         for (column, value, signed) in [
@@ -137,6 +223,30 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
         }
         let z0_ohm = Complex64::new(t.r0_ohm[i], t.x0_ohm[i]);
         let zn_ohm = Complex64::new(t.rn_ohm[i], t.xn_ohm[i]);
+        if let Some(neutral) = neutral {
+            if z0_ohm != Complex64::ZERO {
+                return Err(bad(
+                    if t.r0_ohm[i] == 0.0 {
+                        "x0_ohm"
+                    } else {
+                        "r0_ohm"
+                    },
+                    "has to be zero for a neutral of a three-winding transformer: the impedances of its windings are in net.trafo3w, and this row is for what lies between the neutral and earth (rn_ohm, xn_ohm)",
+                ));
+            }
+            let here = neutrals.get_mut(&neutral).expect("entered above");
+            if here.zn_ohm.is_some() {
+                return Err(bad(
+                    "element",
+                    "names a neutral that another row in effect earths already",
+                ));
+            }
+            *here = Neutral {
+                element,
+                zn_ohm: Some(zn_ohm),
+            };
+            continue;
+        }
         if z0_ohm + zn_ohm * 3.0 == Complex64::ZERO {
             return Err(CompileError::ZeroImpedance { element });
         }
@@ -157,13 +267,13 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
             zn_ohm,
         });
     }
-    Ok(paths)
+    Ok((paths, neutrals))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use perunit_model::{Bus, Earthing, Gen, Table};
+    use perunit_model::{Bus, Earthing, Gen, Table, Trafo3w};
 
     fn filled<T: Table>(mut table: T) -> T {
         let rows = table.len();
@@ -274,10 +384,113 @@ mod tests {
         assert_eq!(earth_paths(&net).unwrap().len(), 1);
     }
 
+    /// A 35/10/10 kV transformer between the buses of [`station`], with a
+    /// row for the neutral of its high-voltage and one for that of its
+    /// medium-voltage winding.
+    fn with_neutrals() -> Network {
+        let mut net = station();
+        net.trafo3ws = filled(Trafo3w {
+            index: vec![6],
+            hv_bus: vec![1],
+            mv_bus: vec![3],
+            lv_bus: vec![3],
+            sn_hv_mva: vec![40.0],
+            sn_mv_mva: vec![40.0],
+            sn_lv_mva: vec![10.0],
+            vn_hv_kv: vec![35.0],
+            vn_mv_kv: vec![10.5],
+            vn_lv_kv: vec![10.5],
+            vk_hv_percent: vec![10.0],
+            vk_mv_percent: vec![10.0],
+            vk_lv_percent: vec![10.0],
+            vkr_hv_percent: vec![0.3],
+            vkr_mv_percent: vec![0.3],
+            vkr_lv_percent: vec![0.3],
+            pfe_kw: vec![0.0],
+            i0_percent: vec![0.0],
+            ..Trafo3w::default()
+        });
+        net.earthings = filled(Earthing {
+            index: vec![20, 21],
+            element_type: vec![Some("trafo3w".into()); 2],
+            element: vec![6, 6],
+            side: vec![Some("hv".into()), Some("mv".into())],
+            rn_ohm: vec![0.0, 15.0],
+            xn_ohm: vec![7.0, 0.0],
+            ..Earthing::default()
+        });
+        net
+    }
+
+    #[test]
+    fn a_neutral_of_three_windings_is_earthed_as_its_row_says() {
+        let mut net = with_neutrals();
+        let (paths, of) = read(&net).unwrap();
+        // it is no path at a bus
+        assert!(paths.is_empty());
+        assert_eq!(of.len(), 2);
+        assert_eq!(of[&(6, 0)].zn_ohm, Some(Complex64::new(0.0, 7.0)));
+        assert_eq!(of[&(6, 1)].zn_ohm, Some(Complex64::new(15.0, 0.0)));
+        assert_eq!(of[&(6, 1)].element.to_string(), "earthing[21]");
+        // earthed directly is a state like any other
+        net.earthings.rn_ohm[1] = 0.0;
+        let zero = Some(Complex64::ZERO);
+        assert_eq!(neutrals(&net).unwrap()[&(6, 1)].zn_ohm, zero);
+        // an open disconnector isolates it, and so does a row out of service
+        net.earthings.closed[0] = false;
+        net.earthings.in_service[1] = false;
+        let of = neutrals(&net).unwrap();
+        assert_eq!((of[&(6, 0)].zn_ohm, of[&(6, 1)].zn_ohm), (None, None));
+        // of two rows for one neutral the one in effect counts
+        net.earthings.side[0] = Some("mv".into());
+        net.earthings.closed[0] = true;
+        let of = neutrals(&net).unwrap();
+        assert_eq!(of.len(), 1);
+        assert_eq!(of[&(6, 1)].element.to_string(), "earthing[20]");
+        assert_eq!(of[&(6, 1)].zn_ohm, Some(Complex64::new(0.0, 7.0)));
+        net.earthings.in_service[1] = true;
+        assert!(matches!(
+            neutrals(&net),
+            Err(CompileError::BadValue { element, column: "element", .. })
+                if element == ElementRef::new(Kind::Earthing, 21)
+        ));
+        // a dead bus does not isolate the neutral of the winding at it
+        net.earthings.side[0] = Some("hv".into());
+        net.buses.in_service[0] = false;
+        assert!(neutrals(&net).unwrap()[&(6, 0)].zn_ohm.is_some());
+    }
+
+    #[test]
+    fn a_row_that_names_no_neutral_is_an_error() {
+        let refused = |change: &dyn Fn(&mut Earthing), expected: &str| {
+            let mut net = with_neutrals();
+            change(&mut net.earthings);
+            match read(&net) {
+                Err(CompileError::BadValue { column, .. }) => assert_eq!(column, expected),
+                other => panic!("{other:?}"),
+            }
+        };
+        refused(&|t| t.side[0] = None, "side");
+        refused(&|t| t.side[0] = Some("HV".into()), "side");
+        refused(&|t| t.element[0] = 5, "element");
+        refused(&|t| t.vn_kv[0] = 10.5, "vn_kv");
+        refused(&|t| t.r0_ohm[1] = 0.1, "r0_ohm");
+        refused(&|t| t.x0_ohm[1] = 0.1, "x0_ohm");
+        refused(&|t| t.rn_ohm[1] = -0.1, "rn_ohm");
+        // a side where there is only one neutral, or none
+        refused(
+            &|t| {
+                t.element_type[0] = Some("gen".into());
+                t.element[0] = 4;
+            },
+            "side",
+        );
+    }
+
     #[test]
     fn rows_that_say_nothing_usable_are_named() {
         let mut net = station();
-        net.earthings.element_type[0] = Some("trafo".into());
+        net.earthings.element_type[0] = Some("line".into());
         assert!(matches!(
             earth_paths(&net),
             Err(CompileError::BadValue { element, column: "element_type", .. })

@@ -848,39 +848,48 @@ table! {
 }
 
 table! {
-    /// Connections to earth that pandapower has no table for
-    /// (`net.earthing`, ADR-0010): an earthing transformer at a bus, or the
-    /// earthing of a generator's neutral. A row is a path for
-    /// zero-sequence current, `Z0 + 3 ZN` per phase, and nothing else: it
-    /// takes no part in a power flow or in a three-phase fault.
+    /// Connections to earth that pandapower has no table or no column for
+    /// (`net.earthing`, ADR-0010): an earthing transformer at a bus, the
+    /// earthing of a generator's neutral, or that of a neutral of a
+    /// three-winding transformer. A row is a path for zero-sequence current,
+    /// `Z0 + 3 ZN` per phase, and nothing else: it takes no part in a power
+    /// flow or in a three-phase fault.
     ///
-    /// The neutral of a transformer is not earthed here but by its
-    /// `vector_group`, `xn_ohm` and `rn_ohm`, as in pandapower. A generator
-    /// without a row has an isolated neutral.
+    /// The neutral of a two-winding transformer is not earthed here but by
+    /// its `vector_group`, `xn_ohm` and `rn_ohm`, as in pandapower. A
+    /// generator without a row has an isolated neutral. A neutral of a
+    /// three-winding transformer without a row is what the vector group
+    /// says: earthed directly where it has an `n`.
     Earthing, "earthing", {
         /// Name, if it has one.
         name: Text = Fill::NoText,
         /// What `element` refers to: `"bus"` for an earthing transformer
-        /// connected to that bus, `"gen"` for the neutral of that generator.
+        /// connected to that bus, `"gen"` for the neutral of that
+        /// generator, `"trafo3w"` for a neutral of that three-winding
+        /// transformer.
         element_type: Text = Fill::NoText,
-        /// Row label of the bus or the generator.
+        /// Row label of the bus, the generator or the transformer.
         element: Int = Fill::Required,
+        /// Which neutral of a three-winding transformer: `"hv"`, `"mv"` or
+        /// `"lv"`; no text for anything else.
+        side: Text = Fill::NoText,
         /// Nominal voltage in kV of the bus it is at, to notice that
         /// `element` names another bus after a renumbering; NaN if that is
         /// not to be checked.
         vn_kv: Float = Fill::Float(f64::NAN),
         /// Zero-sequence resistance per phase in ohm, of the earthing
-        /// transformer or of the generator itself.
+        /// transformer or of the generator itself; zero for a neutral of a
+        /// three-winding transformer, whose own is in its table.
         r0_ohm: Float = Fill::Float(0.0),
-        /// Zero-sequence reactance per phase in ohm, of the earthing
-        /// transformer or of the generator itself.
+        /// Zero-sequence reactance per phase in ohm, likewise.
         x0_ohm: Float = Fill::Float(0.0),
         /// Resistance between the neutral and earth in ohm.
         rn_ohm: Float = Fill::Float(0.0),
         /// Reactance between the neutral and earth in ohm.
         xn_ohm: Float = Fill::Float(0.0),
         /// Whether its disconnector is closed: the switching state, which
-        /// an interlock may change with the mode of operation.
+        /// an interlock may change with the mode of operation. An open one
+        /// isolates the neutral.
         closed: Bool = Fill::Bool(true),
         /// Whether it is in service.
         in_service: Bool = Fill::Bool(true),

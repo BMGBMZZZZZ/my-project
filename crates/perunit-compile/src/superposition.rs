@@ -49,8 +49,8 @@ use perunit_numeric::{
 use crate::elements::Branch;
 use crate::sequence::{Base, EarthShunt, ZeroPath, ZeroSequence, phase_turns, zero_network};
 use crate::sequence_results::{
-    EARTHING_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values, initial, phases, three_ends,
-    without_zero,
+    EARTHING_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values, initial, neutral_currents,
+    phases, three_ends, without_zero,
 };
 use crate::short_circuit::{
     Fault, StaticGenerator, asynchronous, feeder, motor, not_negative, positive, static_generator,
@@ -964,7 +964,13 @@ impl Superposition<'_> {
         })
         .collect();
         if let Some(fault) = fault.filter(|fault| fault.converged) {
-            self.branches(fault, &mut lines, &mut trafos, &mut trafo3ws);
+            self.branches(
+                fault,
+                &mut lines,
+                &mut trafos,
+                &mut trafo3ws,
+                &mut earthings,
+            );
             self.earthings(fault, &mut earthings);
             self.voltages(fault, &mut voltages);
             for (kind, table) in &mut sources {
@@ -984,6 +990,7 @@ impl Superposition<'_> {
         lines: &mut ResultTable,
         trafos: &mut ResultTable,
         trafo3ws: &mut ResultTable,
+        earthings: &mut ResultTable,
     ) {
         let [v0, v1, v2] = &fault.v;
         // the columns of the branch at position `k`
@@ -1029,6 +1036,14 @@ impl Superposition<'_> {
                 trafo3ws.set(i, &three_ends(parts, &two_ends));
             }
         }
+        let parts: Vec<_> = self
+            .compiled
+            .trafo3w_parts
+            .iter()
+            .map(|parts| parts.as_ref().map(|(parts, _)| *parts))
+            .collect();
+        let neutrals = earthing::neutrals(self.net).unwrap_or_default();
+        neutral_currents(self.net, &neutrals, &parts, &two_ends, earthings);
     }
 
     /// What flows into earth through each row of `net.earthing`.

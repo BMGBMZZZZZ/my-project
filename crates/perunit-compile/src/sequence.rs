@@ -447,6 +447,7 @@ pub(crate) fn zero_network(
     // what is missing or not modelled, and the rows it is at
     let mut unknown: Vec<(Vec<usize>, CompileError)> = Vec::new();
     let mut without_core: Vec<(Vec<usize>, ElementRef)> = Vec::new();
+    let (earth_paths, neutrals) = earthing::read(net)?;
     for (k, branch) in base.branches.iter().enumerate() {
         let element = branch.element;
         let ends = vec![branch.from, branch.to];
@@ -516,14 +517,31 @@ pub(crate) fn zero_network(
             .iter()
             .find_map(|&k| branch(k).map(|branch| if k == 0 { branch.to } else { branch.from }));
         let Some(star) = star else { continue };
-        if let Some(windings) = net.trafo3ws.vector_group[i]
+        let named = net.trafo3ws.vector_group[i]
             .as_deref()
-            .and_then(three_windings)
-            && !windings.contains(&Connection::Delta)
-        {
+            .and_then(three_windings);
+        let mut windings = named.unwrap_or([Connection::Isolated; 3]);
+        let mut zn_ohm = [Complex64::ZERO; 3];
+        for k in 0..3 {
+            let Some(neutral) = neutrals.get(&(element.index, k)) else {
+                continue;
+            };
+            if named.is_some() && windings[k] != Connection::StarEarthed {
+                return Err(CompileError::BadValue {
+                    element: neutral.element,
+                    column: "side",
+                    problem: "names a winding that has no neutral to be earthed by the vector_group of its transformer: a star has an n where it is brought out",
+                });
+            }
+            match neutral.zn_ohm {
+                Some(zn) => zn_ohm[k] = zn,
+                None => windings[k] = Connection::Isolated,
+            }
+        }
+        if !windings.contains(&Connection::Delta) {
             without_core.push((earthed_sides(windings, sides), element));
         }
-        match zero_trafo3w(net, i, element, base, *parts, sides) {
+        match zero_trafo3w(net, i, element, base, *parts, sides, windings, zn_ohm) {
             Ok(windings) => {
                 for (part, winding) in parts.iter().zip(windings) {
                     match (winding, part) {
@@ -576,7 +594,7 @@ pub(crate) fn zero_network(
     // factor of a generator applies to its own impedance, not to what lies
     // between its neutral and earth.
     let gens = position(&net.gens.index);
-    for path in earthing::earth_paths(net)? {
+    for path in earth_paths {
         let (row, z_ohm) = match path.generator {
             Some(generator) => match base.generators[gens[&generator.index]] {
                 Some((row, k_g)) => (row, path.z0_ohm * k_g + path.zn_ohm * 3.0),
@@ -827,8 +845,11 @@ fn zero_impedance(net: &Network, i: usize, branch: &Branch) -> Result<Branch, Co
 
 /// The three windings of the transformer at table position `i` in the zero
 /// sequence. `parts` are the positions of its branches in the positive one,
-/// `sides` the rows of its buses, for those that take part. With an error
-/// come the rows at which it matters.
+/// `sides` the rows of its buses, for those that take part; `windings` are
+/// their connections as they are switched, and `zn_ohm` is what lies between
+/// their neutrals and earth. With an error come the rows at which it
+/// matters.
+#[allow(clippy::too_many_arguments)]
 fn zero_trafo3w(
     net: &Network,
     i: usize,
@@ -836,6 +857,8 @@ fn zero_trafo3w(
     base: &Base<'_>,
     parts: [Option<usize>; 3],
     sides: [Option<usize>; 3],
+    windings: [Connection; 3],
+    zn_ohm: [Complex64; 3],
 ) -> Result<[ZeroWinding<f64>; 3], (Vec<usize>, CompileError)> {
     let t = &net.trafo3ws;
     let everywhere = || sides.into_iter().flatten().collect::<Vec<usize>>();
@@ -848,7 +871,7 @@ fn zero_trafo3w(
             },
         ));
     };
-    let Some(windings) = three_windings(group) else {
+    if three_windings(group).is_none() {
         return Err((
             everywhere(),
             CompileError::BadValue {
@@ -857,7 +880,7 @@ fn zero_trafo3w(
                 problem: "is not the vector group of three windings: letters for the high-, the medium- and the low-voltage side, such as \"YNynd\"",
             },
         ));
-    };
+    }
     let at = earthed_sides(windings, sides);
     if windings.contains(&Connection::ZigzagEarthed) {
         return Err((
@@ -949,6 +972,7 @@ fn zero_trafo3w(
         vn_kv: [t.vn_hv_kv[i], t.vn_mv_kv[i], t.vn_lv_kv[i]],
         vk0_percent,
         vkr0_percent,
+        zn_ohm: zn_ohm.map(|zn| Cx::new(zn.re, zn.im)),
     };
     let setting = ZeroTrafo3wSetting {
         vn_bus_kv,
@@ -1874,6 +1898,52 @@ mod tests {
             shunt.unwrap().y
         };
         assert!(close(of(&without), of(&seq)));
+    }
+
+    #[test]
+    fn what_is_at_a_neutral_of_three_windings_is_in_the_zero_sequence() {
+        let element = ElementRef::new(Kind::Trafo3w, 0);
+        let y_of = |net: &Network, side: usize| {
+            let seq = compiled(net);
+            let parts = seq.positive.trafo3w_parts[0].unwrap();
+            let k = seq.zero_of[parts[side].unwrap()]?;
+            assert_eq!(seq.zero_branches[k].element, element);
+            Some(seq.zero_branches[k].y)
+        };
+        let mut net = with_three_windings();
+        let direct = y_of(&net, 0).unwrap();
+        net.earthings = filled(Earthing {
+            index: vec![0],
+            element_type: vec![Some("trafo3w".into())],
+            element: vec![0],
+            side: vec![Some("hv".into())],
+            rn_ohm: vec![5.0],
+            xn_ohm: vec![40.0],
+            ..Earthing::default()
+        });
+        // three times 5 + j40 ohm at 110 kV, per unit of the network's power
+        let base_ohm = 110.0 * 110.0 / net.sn_mva;
+        let through = y_of(&net, 0).unwrap();
+        let more = through[3].inv() - direct[3].inv();
+        assert!(close(more, Complex64::new(15.0, 120.0) / base_ohm));
+        // the other winding is as it was
+        assert_eq!(y_of(&net, 2), y_of(&with_three_windings(), 2));
+        // with the disconnector open the winding is, and only the other is left
+        net.earthings.closed[0] = false;
+        assert_eq!(y_of(&net, 0), None);
+        assert!(y_of(&net, 2).is_some());
+        // the delta at 20 kV has no neutral
+        net.earthings.side[0] = Some("mv".into());
+        let refused = compile_sequence_for(
+            &net,
+            &ShortCircuitOptions::default(),
+            ZeroSequence::FaultsAt(&[0]),
+        );
+        assert!(matches!(
+            refused,
+            Err(CompileError::BadValue { element, column: "side", .. })
+                if element == ElementRef::new(Kind::Earthing, 0)
+        ));
     }
 
     #[test]
