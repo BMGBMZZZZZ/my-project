@@ -155,3 +155,26 @@ layer reads it in `perunit_solve::fault::solve_unbalanced`.
 - **Current sources are not read.** What converters feed into an
   unbalanced fault is not modelled; the compile layer hands over a
   problem without them, and says so.
+
+## Amendment 5 (2026-12-29): current sources in every kind of fault
+
+The audit of the short-circuit calculation (see [ADR-0008](0008-short-circuit-before-archiving.md),
+amendment of the same day) changed what the solve layer gives back, not what
+it is given:
+
+- **Current sources are read for unbalanced faults too.** They feed the
+  positive sequence and are open in the two others. This replaces the last
+  point of amendment 4. In a positive-sequence network every current source
+  raises a voltage at the row of the fault; that voltage adds to the one
+  that drives the fault, and every sequence current grows in proportion.
+  The solver returns those voltages once per problem (`SourceVoltages`), for
+  three-phase and for unbalanced faults alike.
+- **What current sources add is returned twice**: as phasors, which the
+  currents of branches need, and with the share of every source counted by
+  its magnitude, `sum |Z_kj| I_j / |Z_kk|`, which is how IEC 60909-0 writes
+  the sum. The solver does one solve per row that has a source, so the sum
+  by magnitude is exact also where the admittance matrix is not symmetrical.
+- **The impedance of the fault itself is one at the network's frequency.**
+  Method C scales its reactance by `frequency_ratio` like every other. Where
+  the impedance at the fault has no positive reactance the method has no
+  factor, and `R/X` is NaN.

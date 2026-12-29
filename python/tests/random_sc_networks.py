@@ -8,7 +8,9 @@ of the calculation are drawn with it.
 
 Left out on purpose, because perunit differs from pandapower there (see
 docs/reports/M2S.md): two machines with an impedance at one bus, ward
-equivalents, impedance elements that differ by direction.
+equivalents, impedance elements that differ by direction; converters at
+several buses or with several angles; a reactance of the fault itself where
+method C gives the peak current. ``test_sc_standard.py`` has these.
 """
 
 import numpy as np
@@ -54,15 +56,15 @@ def random_net(seed):
             vn = net.bus.vn_kv[b]
             pp.create_motor(net, b, pn_mech_mw=float(rng.uniform(0.02, 1.0)) * (0.1 if vn < 1 else 1), cos_phi=0.9, cos_phi_n=float(rng.uniform(0.8, 0.9)),
                             efficiency_n_percent=float(rng.uniform(90, 97)), lrc_pu=float(rng.uniform(4, 7)), rx=float(rng.uniform(0.1, 0.45)), vn_kv=float(vn))
-    for _ in range(rng.integers(0, 4)):            # converters may share buses with anything
-        b = int(rng.choice(mv + lv))
-        pp.create_sgen(net, b, 0.5, sn_mva=float(rng.uniform(0.1, 5)), k=float(rng.uniform(1.0, 1.5)))
+    with_converters = int(rng.choice(mv + lv))     # converters share a bus, and may share it with anything
+    for _ in range(rng.integers(0, 4)):
+        pp.create_sgen(net, with_converters, 0.5, sn_mva=float(rng.uniform(0.1, 5)), k=float(rng.uniform(1.0, 1.5)))
     if rng.random() < 0.3:
         b = source_bus(mv)
         if b is not None:
             pp.create_sgen(net, b, 0.5, sn_mva=float(rng.uniform(1, 5)), generator_type="async", lrc_pu=float(rng.uniform(4, 7)), rx=float(rng.uniform(0.1, 0.4)), current_source=False)
     if len(net.sgen) and "current_angle_degree" not in net.sgen and rng.random() < 0.3:
-        net.sgen["current_angle_degree"] = rng.uniform(-90, -30, len(net.sgen))
+        net.sgen["current_angle_degree"] = float(rng.uniform(-90, -30))
     for _ in range(rng.integers(0, 3)):            # switches
         kind = rng.choice(["l", "b", "bz", "oos"])
         if kind == "l":
@@ -78,6 +80,8 @@ def random_net(seed):
     r = rng.random()
     if r < 0.2: options["topology"] = "radial"
     elif r < 0.35: options.update(topology="meshed", kappa_method="B")
-    if rng.random() < 0.3: options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
+    if rng.random() < 0.3:
+        options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
+        if "topology" not in options and (options["ip"] or options["ith"]): options["x_fault_ohm"] = 0.0
     if rng.random() < 0.2: options["bus"] = [int(b) for b in rng.choice(net.bus.index, 3, replace=False)]
     return net, options

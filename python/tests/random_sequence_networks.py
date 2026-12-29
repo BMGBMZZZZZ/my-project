@@ -122,6 +122,8 @@ def random_net(seed, what=()):
         options.update(topology="meshed", kappa_method="B")
     if rng.random() < 0.3:
         options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
+        if "topology" not in options and (options["ip"] or options["ith"]):
+            options["x_fault_ohm"] = 0.0  # method C of pandapower does not scale it
     if rng.random() < 0.2:
         options["bus"] = [int(b) for b in rng.choice(net.bus.index, 3, replace=False)]
     return net, options

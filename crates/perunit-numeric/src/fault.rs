@@ -36,7 +36,9 @@ pub struct FaultProblem {
     pub frequency_ratio: f64,
     /// The voltage factor `c` of every row.
     pub voltage_factor: Vec<f64>,
-    /// The impedance of the fault itself at every row, per unit.
+    /// The impedance of the fault itself at every row, per unit, at the
+    /// frequency of the network. Method C sees its reactance scaled by
+    /// `frequency_ratio`, like every other.
     pub fault_impedance: Vec<Complex64>,
     /// Sources of current.
     pub current_sources: Vec<CurrentSource>,
@@ -64,9 +66,9 @@ pub enum FaultKind {
 /// symmetrical components (IEC 60909-0:2016; ADR-0005, amendment 4).
 ///
 /// Three passive networks. The positive-sequence one is that of a
-/// three-phase fault; its current sources are not read: what converters
-/// feed into an unbalanced fault is not modelled. No matrix holds the
-/// phase shift of a vector group.
+/// three-phase fault, with its current sources: they feed the positive
+/// sequence and are open in the two others (amendment 5). No matrix holds
+/// the phase shift of a vector group.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SequenceFaultProblem {
     /// The positive-sequence network, with the voltage factor and the

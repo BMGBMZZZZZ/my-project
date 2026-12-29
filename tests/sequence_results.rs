@@ -42,8 +42,8 @@ const CURRENTS: Currents = Currents {
 fn tables(net: &Network, kind: FaultKind, bus: i64) -> (ResultTable, SequenceBranchResults) {
     let seq: SequenceNetworks = compile_sequence(net, &ShortCircuitOptions::default()).unwrap();
     let rows = seq.rows_of(&[bus]);
-    let faults = solve_unbalanced::<DefaultLu>(&seq.problem(), kind, &rows, true).unwrap();
-    let fault = &faults[0];
+    let study = solve_unbalanced::<DefaultLu>(&seq.problem(), kind, &rows, true).unwrap();
+    let fault = &study.faults[0];
     let values = SequenceFaultValues {
         kind,
         z: fault.z,
@@ -417,7 +417,8 @@ fn a_fault_impedance_carries_the_voltage_of_the_faulted_line() {
     let seq = compile_sequence(&net, &options).unwrap();
     let rows = seq.rows_of(&[2]);
     let fault = &solve_unbalanced::<DefaultLu>(&seq.problem(), FaultKind::LineToEarth, &rows, true)
-        .unwrap()[0];
+        .unwrap()
+        .faults[0];
     let values = SequenceFaultValues {
         kind: FaultKind::LineToEarth,
         z: fault.z,

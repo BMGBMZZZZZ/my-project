@@ -124,6 +124,22 @@ Found by the review and added to this list:
     that converter; pandapower then returns NaN for every bus. Difference
     1 also holds for generators at buses joined by a switch.
 
+Found by the audit of 2026-12-29 and added to this list:
+
+13. **What several converters add is the sum of the magnitudes** of what
+    each adds by itself, `sum |Z_kj| I_j / |Z_kk|`: IEC 60909-0 writes the
+    sum with the absolute values of the impedances. pandapower adds the
+    converters among themselves as phasors, and the result to that of the
+    voltage source by magnitude. The two agree for one converter, and for
+    several at one bus with one angle. The branch tables hold phasors in
+    both programs, so `current_angle_degree` changes those and no longer
+    `res_bus_sc`.
+14. **Method C scales the reactance of the fault itself**
+    (`x_fault_ohm`), like every other reactance; pandapower leaves it at
+    the frequency of the network. In one path from a source method C has to
+    give the ratio `R/X` of that path, and now does with a fault impedance
+    too (0.4 kV, 8 MVA, 0.02 ohm at the fault: 1.638 against 1.770).
+
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in
@@ -163,7 +179,7 @@ service.
   network fed mainly by converters, this is the case that matters and the
   one the method says least about.
 - **Currents of current sources add by magnitude** to that of the voltage
-  source, as in pandapower: an upper bound, not a phasor sum.
+  source and to one another: an upper bound, not a phasor sum.
 
 ## Evidence
 

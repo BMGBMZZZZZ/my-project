@@ -452,6 +452,7 @@ fn run_short_circuit<'py>(
                 impedance: fault.impedance,
                 from_voltage_source: fault.from_voltage_source,
                 from_current_sources: fault.from_current_sources,
+                from_current_sources_by_magnitude: fault.from_current_sources_by_magnitude,
                 r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
             })
         };
@@ -468,7 +469,7 @@ fn run_short_circuit<'py>(
                     row: fault.row,
                     values: at_row(fault.row).expect("the row that was solved"),
                     transfer: fault.transfer.as_deref().expect("asked for"),
-                    source_voltages: &study.source_voltages,
+                    source_voltages: &study.sources.voltages,
                 },
                 &currents,
             );
@@ -591,7 +592,8 @@ fn run_unbalanced_short_circuit<'py>(
         let rows = compiled.rows_of(&buses);
         let faults =
             solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
-                .map_err(Failure::Fault)?;
+                .map_err(Failure::Fault)?
+                .faults;
         let at_row = |row: usize| {
             let k = rows.binary_search(&row).ok()?;
             let fault = faults.get(k)?;

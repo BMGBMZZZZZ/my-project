@@ -45,7 +45,9 @@ def grid(vector_group="Dyn", shift_degree=None):
 def test_the_currents_at_the_fault_are_pandapowers(vector_group, case, fault, r_fault_ohm):
     net = grid(vector_group)
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
-    options = dict(fault=fault, case=case, ip=True, ith=True, r_fault_ohm=r_fault_ohm, x_fault_ohm=r_fault_ohm / 2)
+    options = dict(fault=fault, case=case, ip=True, ith=True)
+    if r_fault_ohm:  # method C of pandapower does not scale the reactance of the fault
+        options.update(r_fault_ohm=r_fault_ohm, x_fault_ohm=r_fault_ohm / 2, topology="radial")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         sc.calc_sc(theirs, **options)

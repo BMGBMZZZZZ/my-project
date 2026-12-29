@@ -255,6 +255,7 @@ impl SequenceNetworks {
             impedance: fault.z[0],
             from_voltage_source: Complex64::ZERO,
             from_current_sources: Complex64::ZERO,
+            from_current_sources_by_magnitude: 0.0,
             r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
         };
         let factor = self

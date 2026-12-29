@@ -572,8 +572,10 @@ pub struct FaultValues {
     pub impedance: Complex64,
     /// Current driven by the equivalent voltage source, per unit.
     pub from_voltage_source: Complex64,
-    /// Current added by the current sources, per unit.
+    /// Current added by the current sources, per unit, as phasors.
     pub from_current_sources: Complex64,
+    /// The same with the share of every source counted by its magnitude.
+    pub from_current_sources_by_magnitude: f64,
     /// `R/X` by method C.
     pub r_over_x_equivalent_frequency: f64,
 }
@@ -596,8 +598,9 @@ impl ShortCircuit {
     /// `xk_ohm`. `at_row` gives the fault at a row; a bus whose row it does
     /// not know, or that has none, holds NaN.
     ///
-    /// As in pandapower, what current sources add is added by magnitude,
-    /// and it adds to the peak current without the peak factor.
+    /// What current sources add is added by magnitude, source by source, as
+    /// IEC 60909-0 writes the sum with the absolute values of the
+    /// impedances; and it adds to the peak current without the peak factor.
     pub fn bus_results(
         &self,
         net: &Network,
@@ -624,7 +627,7 @@ impl ShortCircuit {
             let vn = self.vn_kv[row];
             let base_ka = sn / (sqrt3 * vn);
             let first = fault.from_voltage_source.norm() * base_ka;
-            let second = fault.from_current_sources.norm() * base_ka;
+            let second = fault.from_current_sources_by_magnitude * base_ka;
             let initial = first + second;
             let z = fault.impedance;
             let factor = self.peak_factor_at(row, &fault, currents.method);

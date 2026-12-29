@@ -11,8 +11,8 @@ use std::f64::consts::PI;
 use perunit::compile::sequence::{ZeroPath, compile_sequence};
 use perunit::compile::short_circuit::ShortCircuitOptions;
 use perunit::model::{Bus, Earthing, ExtGrid, Line, Network, Table, Trafo};
-use perunit::numeric::{Complex64, FaultKind};
-use perunit::solve::fault::{solve_faults, solve_unbalanced};
+use perunit::numeric::{Complex64, FaultKind, SequenceFaultProblem};
+use perunit::solve::fault::{UnbalancedFault, solve_faults, solve_unbalanced};
 use perunit::solve::linear::DefaultLu;
 
 fn filled<T: Table>(mut table: T) -> T {
@@ -109,6 +109,14 @@ fn z1() -> Complex64 {
     feeder + trafo + cable
 }
 
+/// The fault of one kind at one row.
+fn fault_at(problem: &SequenceFaultProblem, kind: FaultKind, row: usize) -> UnbalancedFault {
+    solve_unbalanced::<DefaultLu>(problem, kind, &[row], true)
+        .unwrap()
+        .faults
+        .remove(0)
+}
+
 /// Base current at 35 kV in kA.
 fn base_ka() -> f64 {
     SN / (3.0_f64.sqrt() * 35.0)
@@ -122,8 +130,7 @@ fn a_line_to_earth_fault_behind_a_neutral_resistor_by_hand() {
         seq.zero_path,
         [ZeroPath::Open, ZeroPath::Earthed, ZeroPath::Earthed]
     );
-    let fault = &solve_unbalanced::<DefaultLu>(&seq.problem(), FaultKind::LineToEarth, &[2], true)
-        .unwrap()[0];
+    let fault = fault_at(&seq.problem(), FaultKind::LineToEarth, 2);
 
     // Zero sequence at bus 2, in ohm: the earthing transformer with three
     // times its resistor, beside half the capacitance of the cable; then
@@ -162,8 +169,7 @@ fn with_the_disconnector_open_the_fault_drives_the_capacitive_current() {
         [ZeroPath::Open, ZeroPath::Capacitive, ZeroPath::Capacitive]
     );
     let problem = seq.problem();
-    let fault =
-        &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[2], false).unwrap()[0];
+    let fault = fault_at(&problem, FaultKind::LineToEarth, 2);
     // Ic = sqrt(3) w C0 l c Un = 26.2 A; the series impedances change it by less than 1 %
     let capacitive = 3.0_f64.sqrt() * 2.0 * PI * 50.0 * C0 * LENGTH * 1.1 * 35.0;
     let found = fault.initial_current() * base_ka();
@@ -174,11 +180,8 @@ fn with_the_disconnector_open_the_fault_drives_the_capacitive_current() {
     assert!((capacitive * 1e3 - 26.2).abs() < 0.1);
 
     // a second line to earth makes it a line-to-line fault but for those 26 A
-    let two =
-        &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[2], false).unwrap()[0];
-    let two_earth =
-        &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLineToEarth, &[2], false)
-            .unwrap()[0];
+    let two = fault_at(&problem, FaultKind::LineToLine, 2);
+    let two_earth = fault_at(&problem, FaultKind::LineToLineToEarth, 2);
     let three = &solve_faults::<DefaultLu>(&problem.positive, &[2], false)
         .unwrap()
         .faults[0];
@@ -188,8 +191,7 @@ fn with_the_disconnector_open_the_fault_drives_the_capacitive_current() {
     assert!(two_earth.earth_current().norm() * base_ka() < capacitive * 1.01);
 
     // at 110 kV, where nothing is earthed, no current at all
-    let grid =
-        &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0], false).unwrap()[0];
+    let grid = fault_at(&problem, FaultKind::LineToEarth, 0);
     assert_eq!((grid.z0, grid.initial_current()), (None, 0.0));
 }
 
