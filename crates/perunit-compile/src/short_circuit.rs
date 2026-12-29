@@ -125,6 +125,8 @@ pub struct ShortCircuit {
     /// For every generator that feeds a fault, by table position: its row
     /// and its correction factor `K_G`, 1 for the lowest currents.
     pub(crate) generators: Vec<Option<(usize, f64)>>,
+    /// What is worth a word about single elements.
+    pub(crate) notes: Vec<(ElementRef, elements::Note)>,
     /// The buses in service that nothing the method knows as a source of
     /// voltage supplies, each with the number of its part of the network.
     pub(crate) unsupplied: HashMap<i64, usize>,
@@ -217,9 +219,10 @@ pub fn compile_short_circuit(
         load_shares: crate::LoadShares::default(),
         enforce_q_limits: false,
         fault: Some(fault),
-        odd_taps: Vec::new(),
+        notes: Vec::new(),
     };
     let assembled = assemble(net, &topology, &mut rows)?;
+    let notes = std::mem::take(&mut rows.notes);
     let trafo3w_parts = assembled
         .trafo3w_parts
         .iter()
@@ -547,6 +550,7 @@ pub fn compile_short_circuit(
         trafo3w_parts,
         feeders,
         generators,
+        notes,
         unsupplied: topology.unsupplied,
     })
 }

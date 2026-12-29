@@ -139,8 +139,8 @@ pub struct Compiled {
     pub(crate) enforce_q_limits: bool,
     /// Phase shifts that do not add up around a loop.
     pub(crate) unequal_shifts: Option<UnequalShifts>,
-    /// Tap changers that do not do what their columns seem to say.
-    pub(crate) odd_taps: Vec<(ElementRef, elements::OddTap)>,
+    /// What is worth a word about single elements.
+    pub(crate) notes: Vec<(ElementRef, elements::Note)>,
 }
 
 impl Compiled {
@@ -670,7 +670,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         load_shares: options.load_shares,
         enforce_q_limits: options.enforce_q_limits,
         fault: None,
-        odd_taps: Vec::new(),
+        notes: Vec::new(),
     };
 
     let Assembled {
@@ -730,7 +730,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         shunt_conductance[row] += demand.re * z_p;
     }
     let (mut bus_types, mut v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
-    let odd_taps = std::mem::take(&mut rows.odd_taps);
+    let notes = std::mem::take(&mut rows.notes);
     for (row, vm) in sources {
         bus_types[row] = BusType::Pv;
         v_start[row] = Complex64::new(vm, 0.0);
@@ -781,7 +781,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         rated_demand,
         enforce_q_limits: options.enforce_q_limits,
         unequal_shifts,
-        odd_taps,
+        notes,
     })
 }
 
@@ -1042,7 +1042,7 @@ mod tests {
         assert_eq!(compiled.branches[1].ratio, 1.0);
         // but not in silence
         assert_eq!(
-            compiled.caveats(&net),
+            compiled.caveats(),
             [Caveat::TapWithoutEffect {
                 elements: vec![ElementRef::new(Kind::Trafo, 0)],
                 missing: "tap_changer_type"
@@ -1129,7 +1129,7 @@ mod tests {
                 .into_iter()
                 .collect();
             let compiled = compile(&net).unwrap();
-            assert_eq!(compiled.caveats(&net), expected, "case {k}");
+            assert_eq!(compiled.caveats(), expected, "case {k}");
             let moved = compiled.branches[1].ratio != 1.0;
             assert_eq!(moved, k == 0, "case {k}");
         }
@@ -1144,7 +1144,7 @@ mod tests {
                 .into_iter()
                 .collect();
             let compiled = compile(&net).unwrap();
-            assert_eq!(compiled.caveats(&net), expected, "position {pos}");
+            assert_eq!(compiled.caveats(), expected, "position {pos}");
             assert!((compiled.branches[1].ratio - (1.0 + 0.025 * pos)).abs() < 1e-15);
         }
         // a fault is calculated at the principal tap, whatever the table says
@@ -1775,11 +1775,7 @@ mod tests {
     fn phase_shifts_that_do_not_add_up_around_a_loop_are_named() {
         let shown = |net: &Network| -> Vec<String> {
             let compiled = compile(net).unwrap();
-            compiled
-                .caveats(net)
-                .iter()
-                .map(ToString::to_string)
-                .collect()
+            compiled.caveats().iter().map(ToString::to_string).collect()
         };
         // two transformers in parallel, Dyn11 and Yyn0
         let mut net = feeder();

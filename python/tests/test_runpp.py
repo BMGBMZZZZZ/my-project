@@ -1112,7 +1112,6 @@ def test_switches_with_an_impedance_as_in_pandapower():
         "with an impedance, without, and with a negative one": lambda n: (
             behind_a_switch(n, z_ohm=0.5), behind_a_switch(n, z_ohm=0.0), behind_a_switch(n, z_ohm=-1.0),
         ),
-        "between buses of different nominal voltage": lambda n: behind_a_switch(n, z_ohm=0.5, vn_kv=10.0),
         "an impedance at a line switch and a transformer switch does nothing": lambda n: (
             pp.create_switch(n, 3, 2, "l", z_ohm=0.5), pp.create_switch(n, 2, 0, "t", z_ohm=0.5),
         ),
@@ -1125,6 +1124,45 @@ def test_switches_with_an_impedance_as_in_pandapower():
         change(net)
         ours = assert_same_results(net, context=name)[0]
     assert ours.res_switch.p_from_mw[0] > 0.9  # the switch carries the load
+
+    # From 20 to 10 kV it would be a transformer without losses; which side
+    # is the first one would decide on the result.
+    for name in ("bus", "element"):
+        net = feeder()
+        behind_a_switch(net, z_ohm=0.5, vn_kv=10.0)
+        if name == "element":
+            net.switch["bus"], net.switch["element"] = net.switch.element, net.switch.bus
+        for run in (perunit.runpp, perunit.rundcpp):
+            with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element is a bus of another nominal voltage than bus"):
+                run(net)
+    net.bus.loc[5, "vn_kv"] = 21.0
+    with pytest.warns(UserWarning, match=r"switch\[0\]: the two buses differ in their nominal voltage"):
+        perunit.runpp(net)
+
+
+def test_a_line_with_a_negative_length_or_rating_is_refused():
+    # and one with a negative resistance or reactance is not: equivalents
+    # have them, case145 and case300 among them
+    for column in ("length_km", "max_i_ka", "df"):
+        for run in (perunit.runpp, perunit.rundcpp):
+            net = feeder()
+            net.line.loc[1, column] *= -1.0
+            with pytest.raises(perunit.NetworkError, match=rf"line\[1\]\.{column} has to be zero or positive"):
+                run(net)
+            net.line.loc[1, "in_service"] = False
+            net.load["in_service"] = net.sgen["in_service"] = False
+            run(net)
+    net = feeder()
+    net.line.loc[1, ["r_ohm_per_km", "x_ohm_per_km"]] *= -1.0
+    assert_same_results(net)
+    # a fault does not read the rating
+    net.ext_grid["s_sc_max_mva"], net.ext_grid["rx_max"] = 1000.0, 0.1
+    net.sgen["in_service"] = False
+    net.line.loc[1, ["max_i_ka", "df"]] = -1.0
+    perunit.calc_sc(net)
+    net.line.loc[1, "length_km"] = -1.0
+    with pytest.raises(perunit.NetworkError, match=r"line\[1\]\.length_km has to be zero or positive"):
+        perunit.calc_sc(net)
 
 
 def assert_same_dc_results(net, *, context=""):

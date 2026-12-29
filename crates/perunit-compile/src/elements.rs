@@ -77,22 +77,25 @@ pub(crate) struct Rows<'a> {
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
     pub shares_at_row: Vec<Option<([f64; 4], usize)>>,
-    /// Tap changers that do not do what their columns seem to say.
-    pub odd_taps: Vec<(ElementRef, OddTap)>,
+    /// What is worth a word about single elements.
+    pub notes: Vec<(ElementRef, Note)>,
 }
 
-/// What is odd about a tap changer. It is modelled as pandapower does, and
+/// Something about an element that is modelled as pandapower does and that
 /// whoever reads the results should know.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum OddTap {
-    /// It is away from its neutral position and changes nothing, for want of
-    /// a value in this column.
-    WithoutEffect {
+pub(crate) enum Note {
+    /// A line or a switch between two buses of slightly different nominal
+    /// voltage.
+    StepOfNominalVoltage,
+    /// A tap changer that is away from its neutral position and changes
+    /// nothing, for want of a value.
+    TapWithoutEffect {
         /// The column without a value.
         missing: &'static str,
     },
-    /// The position in this column is outside of the range given for it.
-    OutOfRange {
+    /// A tap position outside of the range given for it.
+    TapOutOfRange {
         /// The column of the position.
         column: &'static str,
     },
@@ -163,6 +166,35 @@ impl Rows<'_> {
         }
     }
 
+    /// Checks that both buses of a line or of a switch have one nominal
+    /// voltage. A larger step is a transformer that is missing or a wrong
+    /// bus, and per unit would carry the current across it without a word;
+    /// a smaller one is worth one ([`Note::StepOfNominalVoltage`]).
+    /// The pair is the column of the second bus and what is wrong with it.
+    fn one_nominal_voltage(
+        &mut self,
+        element: ElementRef,
+        buses: [i64; 2],
+        (column, problem): (&'static str, &'static str),
+    ) -> Result<(), CompileError> {
+        let ends = buses.map(|bus| self.position_of_bus[&bus]);
+        if !ends.iter().all(|&at| self.net.buses.in_service[at]) {
+            return Ok(());
+        }
+        let [a, b] = ends.map(|at| self.net.buses.vn_kv[at]);
+        if a.min(b) < 0.9 * a.max(b) {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem,
+            });
+        }
+        if a != b {
+            self.notes.push((element, Note::StepOfNominalVoltage));
+        }
+        Ok(())
+    }
+
     /// A value that a power flow needs and a fault does not read: for a
     /// fault it is zero, whatever the table holds.
     fn for_power_flow(
@@ -195,21 +227,6 @@ pub(crate) fn finite(
     }
 }
 
-/// By what share the nominal voltage of one bus of the line at table
-/// position `i` is below that of the other; 0 if a bus is out of service.
-pub(crate) fn step_of_nominal_voltage(
-    net: &Network,
-    position_of_bus: &HashMap<i64, usize>,
-    i: usize,
-) -> f64 {
-    let ends = [net.lines.from_bus[i], net.lines.to_bus[i]].map(|bus| position_of_bus[&bus]);
-    if !ends.iter().all(|&at| net.buses.in_service[at]) {
-        return 0.0;
-    }
-    let [a, b] = ends.map(|at| net.buses.vn_kv[at]);
-    1.0 - a.min(b) / a.max(b)
-}
-
 /// A line as a pi section.
 pub(crate) fn line(
     rows: &mut Rows<'_>,
@@ -231,22 +248,31 @@ pub(crate) fn line(
             problem: "has to be at least 1",
         });
     }
-    if lines.length_km[i] < 0.0 {
-        return Err(CompileError::BadValue {
-            element,
-            column: "length_km",
-            problem: "has to be zero or positive",
-        });
+    // Negative resistances and reactances occur in equivalents; a negative
+    // length or rating is a mistake. For a fault the rating is not read.
+    let quantities = [
+        (lines.length_km[i], "length_km"),
+        (lines.max_i_ka[i], "max_i_ka"),
+        (lines.df[i], "df"),
+    ];
+    let read = if rows.fault.is_some() { 1 } else { 3 };
+    for &(value, column) in &quantities[..read] {
+        if value < 0.0 {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "has to be zero or positive",
+            });
+        }
     }
-    // A line has one voltage. A larger step is a transformer that is
-    // missing or a wrong bus; a smaller one is worth a word (`Caveat`).
-    if step_of_nominal_voltage(rows.net, rows.position_of_bus, i) > 0.1 {
-        return Err(CompileError::BadValue {
-            element,
-            column: "to_bus",
-            problem: "is a bus of another nominal voltage than from_bus, by more than 10 percent",
-        });
-    }
+    rows.one_nominal_voltage(
+        element,
+        [lines.from_bus[i], lines.to_bus[i]],
+        (
+            "to_bus",
+            "is a bus of another nominal voltage than from_bus, by more than 10 percent",
+        ),
+    )?;
     let mut parameters = LineParameters {
         length_km: finite(lines.length_km[i], element, "length_km")?,
         r_ohm_per_km: finite(lines.r_ohm_per_km[i], element, "r_ohm_per_km")?,
@@ -357,7 +383,7 @@ pub(crate) fn trafo(
         (None, TapParameters::none())
     } else {
         tap_changer(
-            &mut rows.odd_taps,
+            &mut rows.notes,
             element,
             &FIRST_TAP,
             TapColumns {
@@ -381,7 +407,7 @@ pub(crate) fn trafo(
         (None, TapParameters::none())
     } else {
         tap_changer(
-            &mut rows.odd_taps,
+            &mut rows.notes,
             element,
             &SECOND_TAP,
             TapColumns {
@@ -532,22 +558,22 @@ impl TapColumns<'_> {
 
 /// How a tap changer acts, and its values, from its columns; `names` are
 /// theirs. `tabulated` is ratio and angle from a characteristic table, which
-/// takes the place of the steps. What is odd about it goes to `odd`.
+/// takes the place of the steps. What is worth a word goes to `notes`.
 ///
 /// As in pandapower: a tap changer without a kind does nothing; `"Ratio"`
 /// and `"Symmetrical"` add a voltage per step, at the angle `step_degree`;
 /// `"Ideal"` turns the angle only.
 fn tap_changer(
-    odd: &mut Vec<(ElementRef, OddTap)>,
+    notes: &mut Vec<(ElementRef, Note)>,
     element: ElementRef,
     names: &TapNames,
     columns: TapColumns<'_>,
     tabulated: Option<(f64, f64)>,
 ) -> Result<(Option<Tap>, TapParameters<f64>), CompileError> {
     if let Some(missing) = columns.missing(names, tabulated.is_some()) {
-        odd.push((element, OddTap::WithoutEffect { missing }));
+        notes.push((element, Note::TapWithoutEffect { missing }));
     } else if columns.out_of_range() {
-        odd.push((element, OddTap::OutOfRange { column: names.pos }));
+        notes.push((element, Note::TapOutOfRange { column: names.pos }));
     }
     let none = Ok((None, TapParameters::none()));
     let side = match columns.side {
@@ -1178,7 +1204,7 @@ pub(crate) fn trafo3w(
         (None, TapParameters::none())
     } else {
         tap_changer(
-            &mut rows.odd_taps,
+            &mut rows.notes,
             element,
             &FIRST_TAP,
             TapColumns {
@@ -1487,13 +1513,21 @@ const SWITCH_R_OVER_X: f64 = 2.0;
 
 /// A closed switch with an impedance between two buses, as a branch.
 pub(crate) fn switch(
-    rows: &Rows<'_>,
+    rows: &mut Rows<'_>,
     i: usize,
     (from, to): (usize, usize),
 ) -> Result<Branch, CompileError> {
     let t = &rows.net.switches;
     let element = ElementRef::new(Kind::Switch, t.index[i]);
     let (vn, _) = rows.bus(element, "bus", t.bus[i])?;
+    rows.one_nominal_voltage(
+        element,
+        [t.bus[i], t.element[i]],
+        (
+            "element",
+            "is a bus of another nominal voltage than bus, by more than 10 percent",
+        ),
+    )?;
     let z = finite(t.z_ohm[i], element, "z_ohm")? / (vn * vn / rows.net.sn_mva);
     let length = (1.0 + SWITCH_R_OVER_X * SWITCH_R_OVER_X).sqrt();
     let z = Complex64::new(z * SWITCH_R_OVER_X / length, z / length);

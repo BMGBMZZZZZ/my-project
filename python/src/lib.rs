@@ -428,7 +428,7 @@ fn run_dc<'py>(
     let outcome = py.detach(|| {
         let compiled = compile_with(&net, &options)?;
         let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
-        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.caveats(&net)))
+        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.caveats()))
     });
     match outcome {
         Ok((tables, caveats)) => Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats))),
@@ -766,7 +766,7 @@ fn run_network<'py>(
             compiled.set_start_angles(&angles);
         }
         let mut level = 1.0;
-        let mut caveats = compiled.caveats(&net);
+        let mut caveats = compiled.caveats();
         let (voltages, report) = match decoupling {
             None if by_continuation => {
                 let reached = solve_by_continuation::<DefaultLu>(&compiled.problem, &options)?;

@@ -1,12 +1,12 @@
 //! What a calculation does that whoever reads its results has to know.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fmt;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::Complex64;
 
-use crate::elements::{OddTap, step_of_nominal_voltage};
+use crate::elements::Note;
 use crate::sequence::SequenceNetworks;
 use crate::sequence_results::SequenceFaultValues;
 use crate::short_circuit::{Currents, FaultValues, PeakMethod, ShortCircuit};
@@ -37,8 +37,8 @@ pub enum Caveat {
     /// Rows that stand for several transformers in parallel, with one
     /// impedance between neutral and earth.
     SharedNeutralImpedance(Vec<ElementRef>),
-    /// Lines whose two buses differ in their nominal voltage, by less than
-    /// what is refused.
+    /// Lines and switches whose two buses differ in their nominal voltage, by
+    /// less than what is refused.
     StepOfNominalVoltage(Vec<ElementRef>),
     /// Buses whose machines are held at a reactive limit although the
     /// voltage is on the side of the setpoint where the limit would not keep
@@ -231,52 +231,35 @@ impl fmt::Display for Caveat {
     }
 }
 
-/// The lines `among` whose buses differ in their nominal voltage.
-fn steps_of_nominal_voltage(net: &Network, among: impl Iterator<Item = usize>) -> Option<Caveat> {
-    let position: HashMap<i64, usize> = net
-        .buses
-        .index
-        .iter()
-        .enumerate()
-        .map(|(position, &bus)| (bus, position))
-        .collect();
-    let lines: Vec<ElementRef> = among
-        .filter(|&i| step_of_nominal_voltage(net, &position, i) > 0.0)
-        .map(|i| ElementRef::new(Kind::Line, net.lines.index[i]))
-        .collect();
-    (!lines.is_empty()).then_some(Caveat::StepOfNominalVoltage(lines))
+/// One caveat for all elements that have the same thing about them.
+fn in_groups(notes: impl Iterator<Item = (ElementRef, Note)>) -> Vec<Caveat> {
+    let mut groups: Vec<(Note, Vec<ElementRef>)> = Vec::new();
+    for (element, note) in notes {
+        match groups.iter_mut().find(|(group, _)| *group == note) {
+            Some((_, elements)) => elements.push(element),
+            None => groups.push((note, vec![element])),
+        }
+    }
+    groups
+        .into_iter()
+        .map(|(note, elements)| match note {
+            Note::StepOfNominalVoltage => Caveat::StepOfNominalVoltage(elements),
+            Note::TapWithoutEffect { missing } => Caveat::TapWithoutEffect { elements, missing },
+            Note::TapOutOfRange { column } => Caveat::TapOutOfRange { elements, column },
+        })
+        .collect()
 }
 
 impl crate::Compiled {
     /// What whoever reads the results of a power flow has to know.
-    pub fn caveats(&self, net: &Network) -> Vec<Caveat> {
-        let kept = (0..net.lines.len()).filter(|&i| self.line_ends[i].kept);
+    pub fn caveats(&self) -> Vec<Caveat> {
         let unequal = self.unequal_shifts.clone();
-        steps_of_nominal_voltage(net, kept)
+        in_groups(self.notes.iter().copied())
             .into_iter()
             .chain(unequal.map(|unequal| Caveat::UnequalPhaseShifts {
                 elements: unequal.elements,
                 degrees: unequal.degrees,
             }))
-            .chain(self.odd_taps())
-            .collect()
-    }
-
-    /// One caveat for all tap changers that have the same thing about them.
-    fn odd_taps(&self) -> Vec<Caveat> {
-        let mut groups: Vec<(OddTap, Vec<ElementRef>)> = Vec::new();
-        for &(element, odd) in &self.odd_taps {
-            match groups.iter_mut().find(|(group, _)| *group == odd) {
-                Some((_, elements)) => elements.push(element),
-                None => groups.push((odd, vec![element])),
-            }
-        }
-        groups
-            .into_iter()
-            .map(|(odd, elements)| match odd {
-                OddTap::WithoutEffect { missing } => Caveat::TapWithoutEffect { elements, missing },
-                OddTap::OutOfRange { column } => Caveat::TapOutOfRange { elements, column },
-            })
             .collect()
     }
 
@@ -412,19 +395,12 @@ impl ShortCircuit {
             }
         }
 
-        let position: HashMap<i64, usize> = net
-            .lines
-            .index
-            .iter()
-            .enumerate()
-            .map(|(i, &line)| (line, i))
-            .collect();
-        let lines = self
-            .branches
-            .iter()
-            .filter(|branch| branch.element.kind == Kind::Line && concerned(branch.from))
-            .map(|branch| position[&branch.element.index]);
-        out.extend(steps_of_nominal_voltage(net, lines));
+        let mut here = |element: ElementRef| {
+            let mut branches = self.branches.iter();
+            branches.any(|branch| branch.element == element && concerned(branch.from))
+        };
+        let notes = self.notes.iter().copied();
+        out.extend(in_groups(notes.filter(|&(element, _)| here(element))));
         out
     }
 

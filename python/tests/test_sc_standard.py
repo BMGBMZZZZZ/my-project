@@ -515,8 +515,17 @@ def test_a_line_across_a_step_of_the_nominal_voltage():
     for run in (perunit.calc_sc, perunit.runpp, perunit.rundcpp):
         with pytest.raises(perunit.NetworkError, match=r"line\[0\]\.to_bus .*nominal voltage"):
             run(net)
-    # an impedance element is in per unit and may join two levels
+    # a closed switch with an impedance is a short line
     net.line = net.line.drop(index=0)
+    pp.create_switch(net, 0, far, "b", z_ohm=0.1)
+    for run in (perunit.calc_sc, perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element .*nominal voltage"):
+            run(net)
+    net.bus.loc[far, "vn_kv"] = 10.5
+    assert "switch[0]" in said(net) and "nominal voltage" in said(net)
+    # an impedance element is in per unit and may join two levels
+    net.switch = net.switch.drop(index=0)
+    net.bus.loc[far, "vn_kv"] = 0.4
     pp.create_impedance(net, 0, far, 0.01, 0.1, 10.0)
     assert said(net) == ""
 
