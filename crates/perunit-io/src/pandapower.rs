@@ -52,14 +52,24 @@ const NOT_NEEDED: &[&str] = &[
 ];
 
 /// Column names of earlier format versions that pandapower renames when it
-/// loads a file: table, old name. A file that still carries one is refused,
-/// because the column would otherwise count as absent.
-const RENAMED_COLUMNS: &[(&str, &str)] = &[
-    ("line", "imax_ka"),
-    ("load", "const_z_percent"),
-    ("load", "const_i_percent"),
-    ("gen", "qmin_mvar"),
-    ("gen", "qmax_mvar"),
+/// loads a file: table, old name, and the name that has its place now (the
+/// first, where there are two). Format version 3.0.0 still has some of them.
+/// A network in which one of them says anything is refused, because the
+/// column would otherwise count as absent.
+pub const RENAMED_COLUMNS: &[(&str, &str, &str)] = &[
+    ("line", "imax_ka", "max_i_ka"),
+    ("load", "const_z_percent", "const_z_p_percent"),
+    ("load", "const_i_percent", "const_i_p_percent"),
+    ("gen", "qmin_mvar", "min_q_mvar"),
+    ("gen", "qmax_mvar", "max_q_mvar"),
+];
+
+/// The table of capability curves, under its name of today and the one it
+/// had before. pandapower takes reactive limits from it when they are
+/// enforced.
+pub const CAPABILITY_CURVES: &[&str] = &[
+    "q_capability_characteristic",
+    "q_capability_curve_characteristic",
 ];
 
 /// A table and how many of its rows count.
@@ -108,7 +118,9 @@ pub struct LoadReport {
 impl LoadReport {
     /// An error that names what stands between the network that was read
     /// and the network in the file, if anything does: tables perunit cannot
-    /// model, stored power-flow options.
+    /// model, stored power-flow options. Whether reactive limits can be
+    /// enforced as well says
+    /// [`check_reactive_limits`](Self::check_reactive_limits).
     pub fn check_supported(&self) -> Result<(), ReadError> {
         if !self.unsupported.is_empty() {
             Err(ReadError::Unsupported {
@@ -120,6 +132,25 @@ impl LoadReport {
             })
         } else {
             Ok(())
+        }
+    }
+
+    /// An error if the file has capability curves. pandapower takes the
+    /// reactive limits of machines from them when limits are enforced; the
+    /// network that was read has only the limits of the columns
+    /// `min_q_mvar` and `max_q_mvar`. Without limits the curves change
+    /// nothing.
+    pub fn check_reactive_limits(&self) -> Result<(), ReadError> {
+        let curves: Vec<TableRows> = self
+            .unknown
+            .iter()
+            .filter(|table| table.rows > 0 && CAPABILITY_CURVES.contains(&table.table.as_str()))
+            .cloned()
+            .collect();
+        if curves.is_empty() {
+            Ok(())
+        } else {
+            Err(ReadError::Unsupported { tables: curves })
         }
     }
 }
@@ -172,7 +203,8 @@ pub enum ReadError {
     },
     /// The tables are well stored and not well formed.
     Invalid(TableError),
-    /// A table carries a column under the name an earlier format version gave it.
+    /// A table has data in a column under the name an earlier format version
+    /// gave it.
     RenamedColumn {
         /// The table.
         table: &'static str,
@@ -200,7 +232,7 @@ impl fmt::Display for ReadError {
             ReadError::UnsupportedFormat { found } => write!(
                 f,
                 "pandapower format version {found} is not supported; this reader understands version {FORMAT_MAJOR}.x \
-                 (load and save the file with pandapower 3 to convert it)"
+                 (load and save the file with a current pandapower to convert it)"
             ),
             ReadError::Malformed { table, problem } => {
                 write!(f, "table {table} is malformed: {problem}")
@@ -223,8 +255,8 @@ impl fmt::Display for ReadError {
             ReadError::Invalid(source) => write!(f, "{source}"),
             ReadError::RenamedColumn { table, column } => write!(
                 f,
-                "table {table} has the column {column}, a name from an earlier format version; \
-                 load and save the file with pandapower 3 to convert it"
+                "table {table} has data in the column {column}, a name from an earlier format \
+                 version; load and save the file with a current pandapower to convert it"
             ),
             ReadError::StoredOptions { options } => write!(
                 f,
@@ -515,11 +547,21 @@ fn table<T: Table>(tables: &Map<String, Value>, report: &mut LoadReport) -> Resu
         problem: "it is not a data frame".to_owned(),
     })?;
 
-    for &(_, column) in RENAMED_COLUMNS
+    for &(_, column, now) in RENAMED_COLUMNS
         .iter()
-        .filter(|(table, _)| *table == T::NAME)
+        .filter(|(table, _, _)| *table == T::NAME)
     {
-        if frame.columns.iter().any(|name| name == column) {
+        let Some(position) = frame.columns.iter().position(|name| name == column) else {
+            continue;
+        };
+        // what a column that is not there stands for changes nothing
+        let absent = T::COLUMNS.iter().find(|spec| spec.name == now);
+        let absent = absent.and_then(|spec| match spec.fill {
+            Fill::Float(value) => Some(value),
+            _ => None,
+        });
+        let says_something = |cell: &Value| !cell.is_null() && cell.as_f64() != absent;
+        if frame.data.iter().any(|row| says_something(&row[position])) {
             return Err(ReadError::RenamedColumn {
                 table: T::NAME,
                 column,
@@ -885,9 +927,54 @@ mod tests {
             read_str(&file(json!({"load": loads})))
                 .unwrap_err()
                 .to_string(),
-            "table load has the column const_z_percent, a name from an earlier format version; \
-             load and save the file with pandapower 3 to convert it"
+            "table load has data in the column const_z_percent, a name from an earlier format \
+             version; load and save the file with a current pandapower to convert it"
         );
+        // The same column without anything in it, as pandapower 3.0 writes it,
+        // is what a column that is missing stands for.
+        for nothing in [json!(0.0), json!(0), json!(null)] {
+            let loads = frame_of(
+                &["bus", "p_mw", "q_mvar", "const_z_percent"],
+                json!([0]),
+                json!([[1, 1.0, 0.0, nothing]]),
+            );
+            let (net, _) = read_str(&file(json!({"load": loads}))).unwrap();
+            assert_eq!(net.loads.const_z_p_percent, [0.0]);
+        }
+        // For a limit it is an empty cell; zero is a limit.
+        for (limit, refused) in [(json!(null), false), (json!(0.0), true)] {
+            let gens = frame_of(
+                &["bus", "p_mw", "vm_pu", "qmin_mvar"],
+                json!([0]),
+                json!([[1, 1.0, 1.0, limit]]),
+            );
+            let read = read_str(&file(json!({"gen": gens})));
+            assert_eq!(
+                matches!(
+                    read,
+                    Err(ReadError::RenamedColumn {
+                        table: "gen",
+                        column: "qmin_mvar"
+                    })
+                ),
+                refused
+            );
+        }
+
+        // Limits that depend on the active power, under either name.
+        for table in CAPABILITY_CURVES {
+            let curves = frame_of(&["p_mw", "q_min_mvar"], json!([0]), json!([[1.0, -1.0]]));
+            let (_, report) = read_str(&file(json!({*table: curves}))).unwrap();
+            assert!(report.check_supported().is_ok());
+            assert_eq!(
+                report.check_reactive_limits().unwrap_err().to_string(),
+                format!(
+                    "the network has elements that perunit does not model yet: {table} (1 row)"
+                )
+            );
+        }
+        let (_, report) = read_str(&file(json!({"bus": two_buses()}))).unwrap();
+        assert!(report.check_reactive_limits().is_ok());
 
         // Options that pandapower.runpp would apply.
         let (_, report) = read_str(&file(json!({
@@ -981,7 +1068,7 @@ mod tests {
         assert!(
             error
                 .to_string()
-                .contains("load and save the file with pandapower 3")
+                .contains("load and save the file with a current pandapower")
         );
     }
 

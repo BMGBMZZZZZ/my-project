@@ -1,6 +1,7 @@
 """perunit.runpp on live pandapower networks, against pandapower.runpp."""
 
 import copy
+import functools
 import itertools
 import warnings
 
@@ -1171,11 +1172,79 @@ def test_columns_of_older_formats_that_pandapower_still_applies_are_refused():
     net.trafo["tap_dependent_impedance"] = True
     with pytest.raises(perunit.NetworkError, match="net.trafo uses tap_dependent_impedance"):
         perunit.runpp(net)
+    # whatever the flag says: off meant that the tap changer changes the ratio
+    for flag in (True, False, None):
+        net = feeder()
+        del net.trafo["tap_changer_type"]
+        net.trafo["tap_phase_shifter"] = flag
+        with pytest.raises(perunit.NetworkError, match="net.trafo has tap_phase_shifter and no tap_changer_type"):
+            perunit.rundcpp(net)
+    net.trafo = net.trafo.drop(net.trafo.index)  # nothing to misread
+    net.switch = net.switch.drop(net.switch.index)
+    perunit.rundcpp(net)
+
+
+def test_networks_in_the_format_of_another_version_are_refused():
+    # As an older pandapower makes them; its own loader converts them.
+    def in_format(version):
+        net = feeder()
+        net["format_version"] = version
+        return net
+
+    for version in ("2.14.0", "1.2.0", 1.2, "4.0.0", "10.0", ""):
+        for run in (perunit.runpp, perunit.rundcpp, perunit.calc_sc, functools.partial(perunit.calc_sc, fault="1ph")):
+            net = in_format(version)
+            with pytest.raises(perunit.NetworkError, match=rf"in version {version} of pandapower's format .*pandapower.convert_format"):
+                run(net)
+            assert net.converged is False or run is not perunit.runpp
+    net = in_format("3.0.0")
+    perunit.runpp(net)
+    # very old ones have a version only, hand-made ones neither
     net = feeder()
-    del net.trafo["tap_changer_type"]
-    net.trafo["tap_phase_shifter"] = True
-    with pytest.raises(perunit.NetworkError, match="net.trafo has tap_phase_shifter and no tap_changer_type"):
-        perunit.rundcpp(net)
+    del net["format_version"]
+    net["version"] = "2.1.0"
+    with pytest.raises(perunit.NetworkError, match=r"in version 2\.1\.0 of"):
+        perunit.runpp(net)
+    del net["version"]
+    perunit.runpp(net)
+
+
+@pytest.mark.parametrize(
+    ("table", "column", "changes", "nothing"),
+    [
+        ("load", "const_z_percent", 100.0, (0.0, np.nan)),
+        ("load", "const_i_percent", 30.0, (0.0, np.nan)),
+        ("line", "imax_ka", 0.3, (np.nan,)),
+        ("gen", "qmin_mvar", 0.0, (np.nan,)),
+        ("gen", "qmax_mvar", 0.0, (np.nan,)),
+    ],
+)
+def test_columns_under_a_name_of_format_3_0_are_refused_if_they_say_anything(table, column, changes, nothing):
+    # pandapower 3.0.0 to 3.1.2 write format 3.0.0 with the old names
+    net = feeder()
+    pp.create_gen(net, 4, 0.1, 1.0)
+    expected = copy.deepcopy(net)
+    perunit.runpp(expected)
+    net["format_version"] = "3.0.0"
+    net[table][column] = np.nan
+    net[table].loc[net[table].index[0], column] = changes
+    for run in (perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.NetworkError, match=rf"net.{table} has data in the column {column}, a name from an earlier"):
+            run(net)
+    for value in nothing:
+        net[table][column] = value
+        perunit.runpp(net)
+        assert net.res_bus.equals(expected.res_bus)
+
+
+def test_capability_curves_are_refused_under_both_names():
+    for name in ("q_capability_characteristic", "q_capability_curve_characteristic"):
+        net = feeder()
+        pp.create_gen(net, 4, 0.1, 1.0, min_q_mvar=-1.0, max_q_mvar=1.0)
+        net[name] = pd.DataFrame({"id_q_capability_characteristic": [0], "p_mw": [0.0], "q_min_mvar": [-1.0], "q_max_mvar": [1.0]})
+        perunit.runpp(net)  # without limits they change nothing
+        with pytest.raises(perunit.NetworkError, match=f"net.{name} holds capability curves"):
+            perunit.runpp(net, enforce_q_lims=True)
 
 
 def test_only_numbers_are_numbers_and_only_flags_are_flags():

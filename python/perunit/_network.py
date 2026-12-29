@@ -77,7 +77,8 @@ def runpp(
     is NaN. Anything else that takes part in pandapower's power flow raises
     :class:`NetworkError` with the name of the table or element: FACTS
     devices, asymmetric elements, a tap changer at a star point, options
-    stored in ``net.user_pf_options``. So does a line between buses whose
+    stored in ``net.user_pf_options``. So does a network made by pandapower
+    2 and not converted, and a line between buses whose
     nominal voltages differ by more than 10 %, which pandapower takes as it
     is; for less there is a ``UserWarning``. Columns
     that pandapower's power flow does not read (names, geodata, types, cost
@@ -365,17 +366,47 @@ def _refuse_elements(net: Any, names: Iterable[str]) -> None:
         raise NetworkError("the network has elements that perunit does not model yet: " + ", ".join(unsupported))
 
 
+_CONVERT = "convert the network with a current pandapower (pandapower.convert_format)"
+
+
+def _refuse_another_format(net: Any) -> None:
+    """Raise if another major version of pandapower gave the tables their form.
+
+    pandapower converts a file when it loads it. A network made with an older
+    pandapower and never saved, or loaded without converting, still has the
+    names and rules of that version, and what perunit does not find under the
+    names of today would count as absent.
+    """
+    version = next((net[name] for name in ("format_version", "version") if _has(net, name)), None)
+    if version is not None and str(version).partition(".")[0] != str(_native.FORMAT_MAJOR):
+        raise NetworkError(
+            f"the network is in version {version} of pandapower's format and perunit reads version "
+            f"{_native.FORMAT_MAJOR}; {_CONVERT}"
+        )
+
+
 def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None:
     """Raise if the network has what would change a power flow and is not modelled."""
     import pandas as pd
 
     _refuse_elements(net, _native.NOT_MODELLED)
-    curves = net["q_capability_characteristic"] if "q_capability_characteristic" in net else None
-    if enforce_q_lims and isinstance(curves, pd.DataFrame) and len(curves):
-        raise NetworkError(
-            "net.q_capability_characteristic holds capability curves, from which pandapower takes reactive "
-            "limits when they are enforced; perunit does not model them yet"
-        )
+    _refuse_another_format(net)
+    # Names that format version 3.0 still has
+    for name, column, now in _native.RENAMED_COLUMNS:
+        table = net[name] if name in net else None
+        if isinstance(table, pd.DataFrame) and column in table.columns:
+            values = table[column].dropna()
+            if not (values == _DEFAULTS[name][now]).all():
+                raise NetworkError(
+                    f"net.{name} has data in the column {column}, a name from an earlier version of the format; {_CONVERT}"
+                )
+    for name in _native.CAPABILITY_CURVES if enforce_q_lims else ():
+        curves = net[name] if name in net else None
+        if isinstance(curves, pd.DataFrame) and len(curves):
+            raise NetworkError(
+                f"net.{name} holds capability curves, from which pandapower takes reactive "
+                "limits when they are enforced; perunit does not model them yet"
+            )
     # Columns of older versions of the format that pandapower still acts on
     # and that have no place in perunit's tables.
     for name in ("trafo", "trafo3w"):
@@ -391,11 +422,14 @@ def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None
                 f"net.{name} uses tap_dependent_impedance with spline characteristics, the form before "
                 "trafo_characteristic_table; pandapower still applies it and perunit does not read it"
             )
-        if "tap_changer_type" not in table.columns and switched_on("tap_phase_shifter"):
-            raise NetworkError(
-                f"net.{name} has tap_phase_shifter and no tap_changer_type: the format of an older "
-                "pandapower, which perunit does not read; convert the network with a current pandapower"
-            )
+        # A tap changer without a type does nothing today; with the flag of
+        # old, off or on, it did.
+        for tap in ("tap", "tap2"):
+            if len(table) and f"{tap}_phase_shifter" in table.columns and f"{tap}_changer_type" not in table.columns:
+                raise NetworkError(
+                    f"net.{name} has {tap}_phase_shifter and no {tap}_changer_type: the format of an older "
+                    f"pandapower, which perunit does not read; {_CONVERT}"
+                )
     stored = net["user_pf_options"] if "user_pf_options" in net else None
     if stored:
         raise NetworkError(
@@ -843,6 +877,7 @@ def calc_sc(
             net[name] = pd.DataFrame()
     # asymmetric loads are left out like any other load
     _refuse_elements(net, (name for name in _native.NOT_MODELLED if name != "asymmetric_load"))
+    _refuse_another_format(net)
     arguments = (
         case == "max",
         int(lv_tol_percent),

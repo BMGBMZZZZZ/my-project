@@ -877,6 +877,15 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         "NOT_MODELLED",
         perunit::io::pandapower::NOT_MODELLED.to_vec(),
     )?;
+    module.add("FORMAT_MAJOR", perunit::io::pandapower::FORMAT_MAJOR)?;
+    module.add(
+        "RENAMED_COLUMNS",
+        perunit::io::pandapower::RENAMED_COLUMNS.to_vec(),
+    )?;
+    module.add(
+        "CAPABILITY_CURVES",
+        perunit::io::pandapower::CAPABILITY_CURVES.to_vec(),
+    )?;
     module.add_function(wrap_pyfunction!(newton_pf, module)?)?;
     module.add_function(wrap_pyfunction!(schema, module)?)?;
     module.add_function(wrap_pyfunction!(defaults, module)?)?;
