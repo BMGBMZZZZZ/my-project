@@ -123,10 +123,16 @@ pandapower.
   split of `3 I0` between them are wrong by what the coupling is; a
   directional or distance earth-fault setting must not be taken from here
   for such lines.
-- **Voltages where a transformer is off its nominal ratio** (`res_bus_v_sc`
-  is NaN then, as the voltages of three-phase faults are), and the
-  zero-sequence and line voltages where the neutral floats without any
-  capacitance.
+- **Voltages where the network has no state without current.** Before the
+  fault no load flows, the faulted bus has the voltage factor `c`, and the
+  ratios of the transformers on the way give the voltage of the others
+  (since 2026-12-29; before, one transformer off its nominal ratio, such
+  as 35/10.5 kV on a 10 kV bus, left the whole table NaN). Unlike
+  transformers in parallel drive a current without any fault: the
+  positive-sequence and line voltages are NaN then. The zero- and
+  negative-sequence voltages are the fault's alone and are written all the
+  same. Nor are there zero-sequence and line voltages where the neutral
+  floats without any capacitance.
 - **Arc suppression coils by tuning.** A coil can be given as `xn_ohm` of
   an earthing; the residual current then depends on a difference of two
   large numbers and on losses and harmonics that the data do not hold.
@@ -143,8 +149,8 @@ pandapower.
   for negative-sequence support (VDE-AR-N 4110, 4120) is not in the
   method. In a network fed mainly by converters the negative-sequence
   currents here are those of the feeders and machines alone.
-- **The voltages are those of the method.** Every bus has the voltage
-  factor of the faulted bus before the fault, and no load flows. An
+- **The voltages are those of the method.** Before the fault the faulted
+  bus has its voltage factor and no load flows. An
   earth-fault factor or a temporary overvoltage read from `res_bus_v_sc`
   carries the factor `c`.
 - **The currents in branches are those the fault draws.** Load and the

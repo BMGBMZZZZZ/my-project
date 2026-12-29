@@ -385,13 +385,15 @@ impl SequenceNetworks {
     /// zero-sequence voltage `vm_0_pu` (the displacement of the neutral;
     /// an open delta of voltage transformers measures three times it) and
     /// the positive- and negative-sequence voltages, per unit of the
-    /// nominal voltage to earth. Before the fault every bus has the voltage
-    /// factor of the faulted bus, as the method has it, so the voltages
-    /// are those of the method, not of an operating point. Where
+    /// nominal voltage to earth. Before the fault the voltages are those of
+    /// the network without load, with the voltage factor of the method at
+    /// the faulted bus, and the ratios of the transformers on the way to
+    /// the others: voltages of the method, not of an operating point.
+    /// Where these ratios do not allow a state without current the
+    /// positive-sequence and line voltages are NaN; the zero- and
+    /// negative-sequence ones, which are the fault's alone, are not. Where
     /// zero-sequence current has no way back the neutral floats, and the
-    /// zero-sequence and line voltages are NaN. As for three-phase faults,
-    /// voltages are written only if every transformer has its nominal
-    /// ratio.
+    /// zero-sequence and line voltages are NaN.
     ///
     /// The currents are those the fault draws, and what current sources feed
     /// in on their way to it and to the other sources, as phasors: loads and
@@ -592,16 +594,13 @@ impl SequenceNetworks {
         // fault in the positive sequence, and what the fault changes.
         let mut voltages =
             ResultTable::with_columns("res_bus_v_sc", &net.buses.index, &VOLTAGE_COLUMNS);
-        let nominal = self.positive.branches.iter().all(|b| b.ratio == 1.0);
+        let before = self.positive.voltages_without_load(fault.row);
         for (k, &bus) in net.buses.index.iter().enumerate() {
             let Some(row) = self.positive.provenance.row_of_bus(bus) else {
                 continue;
             };
-            if !nominal {
-                continue;
-            }
             let turn = turn_at(row);
-            let v1 = small((c + v[1][row]) * turn);
+            let v1 = small((c * before[row] + v[1][row]) * turn);
             let v2 = small(v[2][row] * turn.conj());
             let polar = |z: Complex64| [z.norm(), degrees(z)];
             let mut values = [f64::NAN; 12];

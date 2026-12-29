@@ -595,15 +595,20 @@ def calc_sc(
     branch_results
         For a fault at one bus (``bus`` has to name it): what flows in every
         line and transformer during that fault, in ``res_line_sc``,
-        ``res_trafo_sc`` and ``res_trafo3w_sc``. Voltages and powers are
-        written only where every transformer has its nominal ratio. For
-        faults at several buses pandapower writes, per branch and per
-        column, the largest value over all faults, which mixes faults in
-        one row; perunit does not: run it per fault.
+        ``res_trafo_sc`` and ``res_trafo3w_sc``. The voltages, and the
+        powers with them, are those of the method: before the fault no
+        load flows, the faulted bus has its voltage factor ``c``, and the
+        others have what the ratios of the transformers on the way make of
+        it. Where these ratios do not multiply to one around a loop, as
+        with unlike transformers in parallel, they are NaN; pandapower
+        leaves them out as soon as one transformer is off its nominal
+        ratio. For faults at several buses pandapower writes, per branch
+        and per column, the largest value over all faults, which mixes
+        faults in one row; perunit does not: run it per fault.
 
         For an unbalanced fault the tables are perunit's own, since one
         current per end, as pandapower writes it, is that of no line behind
-        a delta winding. Each end (``from``, ``to``; ``hv``, ``lv``) has
+        a delta winding, and ``res_trafo3w_sc`` is not written. Each end (``from``, ``to``; ``hv``, ``lv``) has
         ``ikss_a_.._ka``, ``ikss_b_.._ka``, ``ikss_c_.._ka``, the currents
         of its lines with the vector groups applied; ``ikss_e_.._ka``, three
         times the zero-sequence current (the residual current; at an earthed
@@ -623,17 +628,19 @@ def calc_sc(
         zero-sequence voltage ``vm_0_pu`` (the displacement of the neutral;
         an open delta measures three times it) and the positive- and
         negative-sequence voltages, per unit of the nominal voltage to
-        earth. They are the voltages of the method: before the fault every
-        bus has the voltage factor of the faulted bus, and no load flows.
-        Where zero-sequence current has no way back, the zero-sequence and
-        line voltages are NaN; and as for three-phase faults voltages are
-        written only where every transformer has its nominal ratio.
+        earth. They are the voltages of the method, as for three-phase
+        faults. Where the ratios of the transformers do not multiply to one
+        around a loop, the positive-sequence and line voltages are NaN; the
+        two others are not, since the fault alone makes them. Where
+        zero-sequence current has no way back, the zero-sequence and line
+        voltages are NaN.
 
     Not modelled in unbalanced faults: what converters feed into the
-    negative sequence, which is up to their control;
-    three-winding transformers and impedance elements (refused); an earthed
-    zigzag at the low-voltage side (refused); the coupling of the zero
-    sequences of parallel lines.
+    negative sequence, which is up to their control; the coupling of the
+    zero sequences of parallel lines; and in the zero sequence three-winding
+    transformers, impedance elements and an earthed zigzag at the
+    low-voltage side: a fault with earth that reaches one of these is
+    refused, any other fault is calculated.
 
     Not modelled, refused: power station units; the
     superposition method (``use_pre_fault_voltage``); method B with

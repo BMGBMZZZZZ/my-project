@@ -39,6 +39,25 @@ pub struct Branch {
     pub shift: f64,
 }
 
+impl Branch {
+    /// By how much the voltage at the from-side is the larger one if no
+    /// current flows. That is the off-nominal ratio of a transformer; for an
+    /// impedance element with legs to earth it follows from these, if they
+    /// stand for a ratio, and NaN says that they do not: without load a
+    /// current flows into them.
+    pub(crate) fn ratio_without_load(&self) -> f64 {
+        if self.element.kind != Kind::Impedance {
+            return self.ratio;
+        }
+        let ratio = -self.y[3] / self.y[2];
+        let other = -self.y[1] / self.y[0];
+        let stands_for_one = ratio.re > 0.0
+            && ratio.im.abs() <= 1e-9 * ratio.re
+            && (ratio - other).norm() <= 1e-9 * ratio.re;
+        if stands_for_one { ratio.re } else { f64::NAN }
+    }
+}
+
 /// The network and where its buses went.
 pub(crate) struct Rows<'a> {
     pub net: &'a Network,

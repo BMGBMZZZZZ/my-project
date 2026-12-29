@@ -810,13 +810,69 @@ impl ShortCircuit {
         }
     }
 
+    /// The voltages before a fault at `row` in every row, as multiples of
+    /// that at the fault.
+    ///
+    /// The method knows the voltage before the fault at the place of the
+    /// fault only. The voltages elsewhere are those of the network without
+    /// load: the ratios of the transformers on the way, and 1 where all are
+    /// nominal. If the ratios around some loop do not multiply to one, a
+    /// current flows in it without any load, and it depends on what the
+    /// method leaves out: the part of the network with the fault holds NaN
+    /// then. So does another part whose transformers are off their nominal
+    /// ratio, since nothing says what its voltage is.
+    pub(crate) fn voltages_without_load(&self, row: usize) -> Vec<f64> {
+        let n = self.problem.n_bus();
+        let mut neighbours: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+        for branch in &self.branches {
+            let ratio = branch.ratio_without_load();
+            neighbours[branch.from].push((branch.to, ratio.recip()));
+            neighbours[branch.to].push((branch.from, ratio));
+        }
+        let mut voltages = vec![f64::NAN; n];
+        let mut seen = vec![false; n];
+        for start in std::iter::once(row).chain(0..n) {
+            if seen[start] {
+                continue;
+            }
+            seen[start] = true;
+            voltages[start] = 1.0;
+            let mut part = vec![start];
+            let mut consistent = true;
+            let mut next = 0;
+            while let Some(&here) = part.get(next) {
+                next += 1;
+                for &(there, times) in &neighbours[here] {
+                    let voltage = voltages[here] * times;
+                    if !seen[there] {
+                        seen[there] = true;
+                        voltages[there] = voltage;
+                        part.push(there);
+                    }
+                    // not so if either is NaN
+                    consistent &= (voltages[there] - voltage).abs() <= 1e-6 * voltage;
+                }
+            }
+            if start != row {
+                consistent &= part.iter().all(|&at| (voltages[at] - 1.0).abs() < 1e-9);
+            }
+            if !consistent {
+                for at in part {
+                    voltages[at] = f64::NAN;
+                }
+            }
+        }
+        voltages
+    }
+
     /// What flows in the branches during one fault.
     ///
     /// The currents are those the fault draws through the passive network,
-    /// with what the current sources feed in superposed. Voltages and
-    /// powers are written only if every branch has its nominal ratio:
-    /// otherwise the one voltage factor of the method does not describe
-    /// the voltages before the fault, and pandapower leaves them out too.
+    /// with what the current sources feed in superposed. Before the fault
+    /// the voltages are those of the network without load, with the voltage
+    /// factor at the fault; where the ratios of the transformers do not
+    /// allow one, voltages and powers hold NaN. pandapower leaves them out
+    /// as soon as one transformer is off its nominal ratio.
     ///
     /// A branch that is not part of the network that was solved (out of
     /// service, open at both ends, in a part without supply) holds NaN.
@@ -856,8 +912,8 @@ impl ShortCircuit {
             .map(|row| small(fault.source_voltages[row] - fault.transfer[row] * second))
             .collect();
         let c = self.problem.voltage_factor[fault.row];
-        let nominal = self.branches.iter().all(|branch| branch.ratio == 1.0);
-        let voltage = |row: usize| small(c + v1[row]) + v2[row];
+        let before = self.voltages_without_load(fault.row);
+        let voltage = |row: usize| small(c * before[row] + v1[row]) + v2[row];
         let Factors { peak: factor, m } =
             self.factors_at(fault.row, &fault.values, currents, net.f_hz);
         let position: HashMap<ElementRef, usize> = self
@@ -889,13 +945,9 @@ impl ShortCircuit {
             for side in 0..2 {
                 let current = i1[side] + i2[side];
                 values.extend([current.norm() * ka(rows[side]), degrees(current)]);
-                if nominal {
-                    let v = voltage(rows[side]);
-                    let s = v * current.conj() * sn;
-                    rest.push([s.re, s.im, v.norm(), degrees(v)]);
-                } else {
-                    rest.push([f64::NAN; 4]);
-                }
+                let v = voltage(rows[side]);
+                let s = v * current.conj() * sn;
+                rest.push([s.re, s.im, v.norm(), degrees(v)]);
             }
             values.extend([rest[0][0], rest[0][1], rest[1][0], rest[1][1]]);
             values.extend([rest[0][2], rest[0][3], rest[1][2], rest[1][3]]);

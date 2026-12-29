@@ -155,10 +155,11 @@ def test_an_isolated_neutral_leaves_the_capacitive_current():
     v = net.res_bus_v_sc
     assert v.vm_0_pu[2] == pytest.approx(1.1, rel=1e-2)
     assert v.loc[2, ["vm_b_pu", "vm_c_pu"]].to_numpy(dtype=float) == pytest.approx(1.1 * np.sqrt(3.0), rel=1e-2)
-    # no voltages where a transformer is off its nominal ratio, as for three-phase faults
+    # also where a transformer is off its nominal ratio
     net.trafo["vn_hv_kv"] = 115.0
     perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
-    assert net.res_bus_v_sc.isna().all().all() and net.res_line_sc.ikss_e_to_ka.notna().all()
+    assert net.res_bus_v_sc.vm_0_pu[2] == pytest.approx(1.1, rel=1e-2)
+    assert net.res_bus_v_sc.vm_1_pu[0] == pytest.approx(1.1 * 115.0 / 110.0, rel=1e-2)
     assert two.res_bus_sc.ikss_e_ka[2] == 0.0
 
 
@@ -516,3 +517,44 @@ def test_what_an_earth_fault_does_not_reach_does_not_stand_in_its_way(fault):
     pd.testing.assert_frame_equal(net.res_bus_sc, alone.res_bus_sc)
     with pytest.raises(perunit.NetworkError, match=r"trafo\[1\].*zigzag"):
         perunit.calc_sc(net, low, fault=fault)
+
+
+def test_the_displacement_of_the_neutral_whatever_the_ratio_of_the_transformer():
+    # 35/10.5 kV on buses of 35 and 10 kV: the same transformer on buses of
+    # its rated voltages gives the same voltages per unit
+    def station(vn_kv):
+        net = pp.create_empty_network(sn_mva=100.0)
+        b = [pp.create_bus(net, kv) for kv in (35.0, vn_kv, vn_kv)]
+        pp.create_ext_grid(net, b[0], s_sc_max_mva=500.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+        pp.create_transformer_from_parameters(
+            net, b[0], b[1], sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=10.5, vk_percent=7.5, vkr_percent=0.6,
+            pfe_kw=0.0, i0_percent=0.0, shift_degree=330.0, vector_group="Yd11", vk0_percent=7.5,
+            vkr0_percent=0.6, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5,
+        )  # fmt: skip
+        pp.create_line_from_parameters(
+            net, b[1], b[2], 5.0, r_ohm_per_km=0.16, x_ohm_per_km=0.11, c_nf_per_km=300.0, max_i_ka=1.0,
+            r0_ohm_per_km=0.5, x0_ohm_per_km=0.35, c0_nf_per_km=280.0,
+        )  # fmt: skip
+        return net
+
+    net, same = station(10.0), station(10.5)
+    for each in (net, same):
+        perunit.calc_sc(each, 2, fault="1ph", branch_results=True)
+    ours, theirs = net.res_bus_v_sc, same.res_bus_v_sc
+    assert ours.vm_0_pu[2] == pytest.approx(1.1015, abs=1e-4)
+    assert ours.loc[1:].to_numpy() == pytest.approx(theirs.loc[1:].to_numpy(), rel=1e-9, abs=1e-9)
+    # at 35 kV everything is by 10.5/10 less, as the source voltage c Un is
+    sizes = [column for column in ours if column.startswith("vm_")]
+    assert 1.05 * ours.loc[0, sizes].to_numpy() == pytest.approx(theirs.loc[0, sizes].to_numpy(), rel=1e-9, abs=1e-9)
+
+    # unlike transformers in parallel drive a current without any fault: what
+    # the voltages were before it is not known, what the fault does to them is
+    pp.create_transformer_from_parameters(
+        net, 0, 1, sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=10.0, vk_percent=7.5, vkr_percent=0.6,
+        pfe_kw=0.0, i0_percent=0.0, shift_degree=330.0, vector_group="Yd11", vk0_percent=7.5,
+        vkr0_percent=0.6, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5,
+    )  # fmt: skip
+    perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
+    v = net.res_bus_v_sc
+    assert v.vm_0_pu[2] == pytest.approx(1.1, abs=2e-3) and v.vm_2_pu.notna().all()
+    assert v[["vm_a_pu", "vm_b_pu", "vm_c_pu", "vm_1_pu"]].isna().all().all()

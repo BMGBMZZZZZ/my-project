@@ -191,6 +191,14 @@ Found by the audit of 2026-12-29 and added to this list:
     transformer of off-nominal ratio has them; the MATPOWER reader writes
     such elements.
 
+23. **Voltages and powers in `branch_results` are written also where a
+    transformer is off its nominal ratio**; pandapower leaves them NaN in
+    the whole network then, and a unit of 35/10.5 kV on a 10 kV bus is
+    enough. Before the fault the faulted bus has its voltage factor, and
+    the others what the ratios on the way make of it, without load. They
+    are NaN where these ratios do not multiply to one around a loop, and
+    in another part of the network whose ratios are not nominal.
+
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in

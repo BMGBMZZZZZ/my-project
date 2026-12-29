@@ -7,6 +7,7 @@ import warnings
 import numpy as np
 import pandapower as pp
 import pandapower.shortcircuit as sc
+import pandas as pd
 import pytest
 from reading import for_pandapower
 
@@ -288,7 +289,11 @@ BRANCH_TABLES = ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
 
 
 def branch_difference(net, options):
-    """None if perunit's tables of a fault equal pandapower's, else what differs."""
+    """None if perunit's tables of a fault equal pandapower's, else what differs.
+
+    pandapower writes no voltages and powers as soon as one transformer is
+    off its nominal ratio, perunit does.
+    """
     ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
     try:
         sc.calc_sc(theirs, **options)
@@ -314,6 +319,8 @@ def branch_difference(net, options):
                 if np.isnan(turn).any() or turn.max(initial=0.0) > 1e-7:
                     return f"{table}.{column}: angles differ"
                 continue
+            if column.startswith(("p_", "q_", "vm_")) and np.isnan(y).all():
+                continue
             if not np.array_equal(np.isnan(x), np.isnan(y)):
                 return f"{table}.{column}: NaN in other rows"
             if np.isfinite(y).any() and np.nanmax(np.abs(x - y) / np.maximum(np.abs(y), 1.0)) > 1e-8:
@@ -332,12 +339,147 @@ def test_branches_during_a_fault(case, bus):
     assert branch_difference(net, dict(bus=bus, case=case, branch_results=True, ip=True, ith=True)) is None
 
 
-def test_voltages_and_powers_only_where_every_ratio_is_nominal():
-    net = grid()
-    net.trafo.loc[0, "vn_hv_kv"] = 115.0
-    assert branch_difference(net, dict(bus=4, branch_results=True)) is None
-    perunit.calc_sc(net, bus=4, branch_results=True)
-    assert net.res_line_sc.ikss_ka.notna().all() and net.res_line_sc.vm_from_pu.isna().all()
+def losses_of_branches(net):
+    """The largest difference between the power that goes into a line or a
+    transformer at both ends, and three times the square of the current
+    times the impedance, relative to it: Ohm's law with the voltages of
+    both ends."""
+    worst = 0.0
+    line, a = net.line, net.res_line_sc
+    z = (line.r_ohm_per_km + 1j * line.x_ohm_per_km) * line.length_km / line.parallel
+    pairs = [(a.p_from_mw + a.p_to_mw + 1j * (a.q_from_mvar + a.q_to_mvar), 3 * a.ikss_from_ka**2 * z)]
+    trafo, b = net.trafo, net.res_trafo_sc
+    square = trafo.vn_hv_kv**2 / trafo.sn_mva / 100.0 / trafo.parallel
+    z = trafo.vkr_percent + 1j * np.sqrt(trafo.vk_percent**2 - trafo.vkr_percent**2)
+    # K_T of the highest currents: c_max of the low-voltage side
+    c = np.where(net.bus.vn_kv.loc[trafo.lv_bus].to_numpy() > 1.0, 1.1, net.get("c_low", 1.1))
+    z = z * square * 0.95 * c / (1 + 0.6 * z.to_numpy().imag / 100.0)
+    pairs.append((b.p_hv_mw + b.p_lv_mw + 1j * (b.q_hv_mvar + b.q_lv_mvar), 3 * b.ikss_hv_ka**2 * z))
+    for into, lost in pairs:
+        both = ((into.abs() > 1e-6) | (lost.abs() > 1e-6)).to_numpy()
+        difference = ((into - lost).abs() / lost.abs())[both]
+        worst = max(worst, difference.max() if len(difference) else 0.0)
+    return worst
+
+
+def test_voltages_and_powers_where_a_ratio_is_not_nominal():
+    # 35/10.5 kV on buses of 35 and 10 kV, as most of them are, and 5 km of cable
+    def station(vn_lv_kv, bus_kv=10.0):
+        net = pp.create_empty_network(sn_mva=100.0)
+        b = [pp.create_bus(net, vn_kv) for vn_kv in (35.0, bus_kv, bus_kv)]
+        pp.create_ext_grid(net, b[0], s_sc_max_mva=500.0, rx_max=0.1)
+        pp.create_transformer_from_parameters(
+            net, b[0], b[1], sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=vn_lv_kv, vk_percent=7.5, vkr_percent=0.6,
+            pfe_kw=0.0, i0_percent=0.0, shift_degree=330.0,
+        )  # fmt: skip
+        pp.create_line_from_parameters(net, b[1], b[2], 5.0, 0.16, 0.11, 0.0, 1.0)
+        return net
+
+    net, same = station(10.5), station(10.5, bus_kv=10.5)
+    assert branch_difference(net, dict(bus=2, branch_results=True)) is None
+    assert branch_difference(same, dict(bus=2, branch_results=True)) is None
+    for each in (net, same):
+        perunit.calc_sc(each, bus=2, branch_results=True)
+        # the fault at the end of the line: all of the voltage at its head is across it
+        line = each.res_line_sc.loc[0]
+        across = np.sqrt(3.0) * line.ikss_ka * np.hypot(0.16, 0.11) * 5.0
+        assert line.vm_from_pu * each.bus.vn_kv[1] == pytest.approx(across, rel=1e-12)
+        assert line.vm_to_pu == 0.0
+        assert losses_of_branches(each) < 1e-10
+    # the same transformer on buses of its rated voltages: the source
+    # voltage c Un is 10.5/10 higher there, and with it everything
+    for table in ("res_line_sc", "res_trafo_sc"):
+        for column in net[table]:
+            power = 2 if column[:2] in ("p_", "q_") else 1
+            if column.startswith("vm_") and column != "vm_hv_pu":
+                power = 0  # per unit of the nominal voltage of the bus
+            if "degree" in column:
+                power = 0
+            assert net[table][column][0] * 1.05**power == pytest.approx(same[table][column][0], rel=1e-9, abs=1e-9), column
+    # before the fault 35 kV has 1.1 times 10 kV by the ratio of the transformer
+    perunit.calc_sc(net, bus=1, branch_results=True)
+    drop = np.sqrt(3.0) * net.res_trafo_sc.ikss_hv_ka[0] * 1.1 * 35.0**2 / 500.0 / 35.0  # across the feeder
+    assert net.res_trafo_sc.vm_hv_pu[0] == pytest.approx(1.1 * 10.0 / 10.5 - drop, abs=2e-3)
+
+    # a transformer in another part of the network has no say
+    with_another = copy.deepcopy(same)
+    b = [pp.create_bus(with_another, vn_kv) for vn_kv in (35.0, 10.0)]
+    pp.create_ext_grid(with_another, b[0], s_sc_max_mva=500.0, rx_max=0.1)
+    pp.create_transformer_from_parameters(
+        with_another, *b, sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=10.5, vk_percent=7.5, vkr_percent=0.6,
+        pfe_kw=0.0, i0_percent=0.0,
+    )  # fmt: skip
+    perunit.calc_sc(with_another, bus=2, branch_results=True)
+    pd.testing.assert_series_equal(with_another.res_line_sc.loc[0], same.res_line_sc.loc[0])
+    pd.testing.assert_series_equal(with_another.res_trafo_sc.loc[0], same.res_trafo_sc.loc[0])
+    # and has no voltages itself: nothing says what it had before the fault
+    assert np.isnan(with_another.res_trafo_sc.vm_lv_pu[1]) and with_another.res_trafo_sc.ikss_lv_ka[1] == 0.0
+
+    # unlike transformers in parallel: a current flows without any fault
+    unlike = copy.deepcopy(net)
+    pp.create_transformer_from_parameters(
+        unlike, 0, 1, sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=10.0, vk_percent=7.5, vkr_percent=0.6,
+        pfe_kw=0.0, i0_percent=0.0, shift_degree=330.0,
+    )  # fmt: skip
+    perunit.calc_sc(unlike, bus=2, branch_results=True)
+    assert unlike.res_line_sc.ikss_ka.notna().all() and np.isnan(unlike.res_line_sc.vm_from_pu[0])
+
+
+def test_an_impedance_that_stands_for_a_ratio_carries_the_voltages_like_a_transformer():
+    # the pi section of a transformer of ratio t, as the MATPOWER reader writes it
+    def station(section):
+        net = pp.create_empty_network(sn_mva=100.0)
+        b = [pp.create_bus(net, 10.0) for _ in range(3)]
+        pp.create_ext_grid(net, b[0], s_sc_max_mva=500.0, rx_max=0.1)
+        pp.create_line_from_parameters(net, b[1], b[2], 2.0, 0.16, 0.11, 0.0, 1.0)
+        t, x = 1.05, 0.1
+        if section:
+            pp.create_impedance(
+                net, b[0], b[1], rft_pu=0.0, xft_pu=t * x, sn_mva=100.0,
+                bf_pu=-(1 / t - 1) / (t * x), bt_pu=-(t - 1) / (t * x),
+            )  # fmt: skip
+        else:
+            pp.create_transformer_from_parameters(
+                net, b[0], b[1], sn_mva=100.0, vn_hv_kv=10.5, vn_lv_kv=10.0, vk_percent=10.0, vkr_percent=0.0,
+                pfe_kw=0.0, i0_percent=0.0,
+            )  # fmt: skip
+        return net
+
+    # for the lowest currents, without K_T
+    options = dict(bus=2, case="min", branch_results=True)
+    tables = []
+    for section in (True, False):
+        net = station(section)
+        net.ext_grid["s_sc_min_mva"], net.ext_grid["rx_min"] = 400.0, 0.1
+        net.line["endtemp_degree"] = 80.0
+        perunit.calc_sc(net, **options)
+        tables.append(net.res_line_sc)
+    pd.testing.assert_frame_equal(*tables, rtol=1e-12)
+    assert tables[0].vm_from_pu.notna().all()
+
+
+def test_ohms_law_holds_between_the_voltages_whatever_the_ratios():
+    from random_sc_networks import random_net
+
+    compared = 0
+    for seed in range(120):
+        net, _ = random_net(seed)
+        net.trafo["vn_lv_kv"] *= 1.05
+        if len(net.trafo3w):
+            net.trafo3w["in_service"] = False
+        net["c_low"] = 1.1
+        options = dict(case="max", lv_tol_percent=10, branch_results=True)
+        options["bus"] = int(np.random.default_rng(seed).choice(net.bus.index[net.bus.in_service]))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            perunit.calc_sc(net, **options)
+        if net.res_line_sc.vm_from_pu.notna().any():
+            assert losses_of_branches(net) < 1e-7, f"seed {seed}"
+            compared += int(net.res_trafo_sc.vm_hv_pu.notna().sum())
+    assert compared > 60
+
+
+def test_voltages_and_powers_at_the_fault():
     # at the fault the voltage is zero, and what flows towards it adds up to the fault current
     net = grid()
     perunit.calc_sc(net, bus=4, branch_results=True)
