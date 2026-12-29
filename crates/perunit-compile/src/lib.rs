@@ -24,7 +24,8 @@
 //! tables into the network a fault sees, with the voltage and correction
 //! factors of the standard, [`sequence`] adds the negative- and the
 //! zero-sequence network, and [`sequence_results`] writes what flows in the
-//! three lines.
+//! three lines. [`superposition`] takes the network at the operating point
+//! that a power flow found, with converters whose current is limited.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The
@@ -45,6 +46,7 @@ pub mod scalar;
 pub mod sequence;
 pub mod sequence_results;
 pub mod short_circuit;
+pub mod superposition;
 mod topology;
 
 pub use caveat::Caveat;

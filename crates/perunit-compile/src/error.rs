@@ -84,6 +84,23 @@ pub enum CompileError {
         /// The other external grid and its angle in degrees.
         second: (ElementRef, f64),
     },
+    /// A converter in service about which `net.converter` says nothing.
+    NoConverterRow {
+        /// The element that is a converter.
+        element: ElementRef,
+    },
+    /// A converter that carries more before a fault than the limit of its
+    /// current allows.
+    AboveCurrentLimit {
+        /// The row of `net.converter`.
+        converter: ElementRef,
+        /// The element it is about.
+        element: ElementRef,
+        /// Its current before the fault as a multiple of the rated one.
+        before: f64,
+        /// The limit of that, `k`.
+        limit: f64,
+    },
     /// No external grid and no slack generator is in service.
     NoReference,
     /// For a fault: nothing in service feeds one.
@@ -147,6 +164,22 @@ impl fmt::Display for CompileError {
                 f,
                 "bus {bus} has two voltage angles: {} asks for {} degrees, {} for {} degrees",
                 first.0, first.1, second.0, second.1
+            ),
+            CompileError::NoConverterRow { element } => write!(
+                f,
+                "{element} is a converter, and nothing says what it does in a fault: give it a \
+                 row in net.converter (perunit.create_converter)"
+            ),
+            CompileError::AboveCurrentLimit {
+                converter,
+                element,
+                before,
+                limit,
+            } => write!(
+                f,
+                "{element} carries {before:.3} times its rated current before the fault, more \
+                 than the k = {limit} of {converter}: the power flow is no operating point of \
+                 this converter"
             ),
             CompileError::NoSource => write!(
                 f,

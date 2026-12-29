@@ -87,6 +87,17 @@ pub enum Caveat {
     /// Buses that see a negative resistance or reactance: the factor of the
     /// peak current is not defined.
     NoPeakFactor(Vec<i64>),
+    /// Buses without an external grid or a slack generator to set an
+    /// operating point.
+    WithoutReference(Vec<i64>),
+    /// Buses where the faults have no solution that was found, with the
+    /// limits of the converters.
+    NoStateFound(Vec<i64>),
+    /// Buses where only loads and capacitances return the
+    /// negative-sequence current of an unbalanced fault.
+    NegativeSequenceThroughLoads(Vec<i64>),
+    /// Loads that feed in and count as an impedance in a fault.
+    LoadsThatFeedIn(Vec<ElementRef>),
     /// Buses where converters count with their full short-circuit current
     /// in a fault that leaves the positive-sequence voltage where it was or
     /// above, and by what share at most they raise its current.
@@ -235,6 +246,36 @@ impl fmt::Display for Caveat {
                 "at {} the impedance has a negative resistance or reactance, for which the factor \
                  of the peak current is not defined: ip_ka and ith_ka are NaN",
                 buses(at)
+            ),
+            Caveat::WithoutReference(at) => write!(
+                f,
+                "at {} the results are NaN, which does not mean that no current flows: no \
+                 external grid and no slack generator supplies this part of the network, so that \
+                 it has no operating point. In an island enter one grid-forming converter as an \
+                 external grid or as a generator with slack = True",
+                buses(at)
+            ),
+            Caveat::NoStateFound(at) => write!(
+                f,
+                "at {} the results are NaN: no currents were found at which every converter does \
+                 what net.converter says of it within its limit. There may be none: a converter \
+                 whose angle refers to the voltage at its terminals during the fault \
+                 (angle_reference = \"terminal\") loses synchronism if the network cannot take \
+                 its current at that angle",
+                buses(at)
+            ),
+            Caveat::NegativeSequenceThroughLoads(at) => write!(
+                f,
+                "at {} no machine, no external grid and no converter with x2_pu carries the \
+                 negative-sequence current of the fault, only loads and capacitances: the \
+                 currents and voltages of the lines depend on what these are at that moment",
+                buses(at)
+            ),
+            Caveat::LoadsThatFeedIn(elements) => write!(
+                f,
+                "{}: feeds in active power and counts as an impedance during the fault, as every \
+                 load does. A source is better entered as what it is",
+                Listed(elements)
             ),
             Caveat::ConvertersAtFullVoltage { buses: at, by } => write!(
                 f,
