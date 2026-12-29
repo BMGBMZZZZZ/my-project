@@ -136,7 +136,7 @@ ours unless an ADR says otherwise. What has been pinned down so far:
 | Topic | Convention | Source |
 |---|---|---|
 | Convergence test | infinity norm of the per-unit power mismatch, strict `<` | `pypower/newtonpf.py`, pandapower 3.5.6 |
-| `tolerance_mva` | compared with the **per-unit** mismatch, not divided by the base power. With `sn_mva = 100` the default 1e-8 is 1e-6 MVA | same; [ADR-0003](adr/0003-conformance-strategy.md) |
+| `tolerance_mva` | compared with the **per-unit** mismatch, not divided by the base power. With `sn_mva = 100` the default 1e-8 is 1e-6 MVA | same, except that a mismatch the rounding of double precision explains counts as none ([M2.md](reports/M2.md), difference 23); [ADR-0003](adr/0003-conformance-strategy.md) |
 | Default start vector | DC power-flow angles, 1.0 p.u. at PQ buses, setpoints at generator buses (`init="dc"` for Newton-Raphson) | `run_newton_raphson_pf.py` |
 | Why not a flat start | `mv_oberrhein` has 110/20 kV transformers with a 150° vector-group shift; from 0° everywhere plain Newton diverges. The start vector has to carry phase shifts | `crates/perunit-solve/tests/reference_cases.rs` |
 | Islands without a reference | should not reach the solver, and the kernel refuses them by name (`IslandWithoutReference`, `IsolatedBus`). Without that check a floating island whose start satisfies its equations looks converged | `crates/perunit-solve/src/newton.rs`, `python/tests/test_kernel.py` |

@@ -22,6 +22,7 @@ use std::fmt;
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem, ProblemError};
 
 use crate::linear::{LinearError, Pattern, SparseLu};
+use crate::round_off::RoundOff;
 
 #[cfg(any(feature = "faer", feature = "klu"))]
 use crate::linear::DefaultLu;
@@ -36,7 +37,9 @@ pub struct NewtonOptions {
     ///
     /// pandapower's `tolerance_mva` is compared against the per-unit mismatch
     /// in exactly the same way (it is not divided by the base power), so the
-    /// same number means the same thing here.
+    /// same number means the same thing here. Where double precision cannot
+    /// bring the mismatch that far down, what it can do is enough
+    /// ([`round_off`](crate::round_off)).
     pub tolerance_pu: f64,
     /// Maximum number of Newton steps.
     pub max_iterations: usize,
@@ -58,7 +61,9 @@ impl Default for NewtonOptions {
 /// voltages of the last iterate stay available for inspection.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NewtonReport {
-    /// Whether the mismatch dropped below the tolerance.
+    /// Whether the mismatch dropped below the tolerance, or to what rounding
+    /// leaves of it ([`round_off`](crate::round_off)): then `mismatch_pu` is
+    /// above the tolerance.
     pub converged: bool,
     /// Number of Newton steps taken.
     pub iterations: usize,
@@ -221,6 +226,7 @@ struct Inner<L> {
     /// Union-find forest and per-root flag of the connectivity check.
     parent: Vec<usize>,
     has_ref: Vec<bool>,
+    round_off: RoundOff,
 }
 
 fn find_root(parent: &mut [usize], mut bus: usize) -> usize {
@@ -405,6 +411,7 @@ impl<L: SparseLu> NewtonSolver<L> {
                 history: Vec::with_capacity(HISTORY_RESERVE + 1),
                 parent,
                 has_ref,
+                round_off: RoundOff::new(ybus),
             },
         })
     }
@@ -442,7 +449,7 @@ impl<L: SparseLu> NewtonSolver<L> {
                     iteration: iterations,
                 });
             }
-            let converged = mismatch < options.tolerance_pu;
+            let converged = s.holds(problem, mismatch, options.tolerance_pu);
             if converged || iterations >= options.max_iterations {
                 return Ok(NewtonReport {
                     converged,
@@ -490,7 +497,7 @@ impl<L: SparseLu> NewtonSolver<L> {
                     iteration: iterations,
                 });
             }
-            let converged = mismatch < options.tolerance_pu;
+            let converged = s.holds(problem, mismatch, options.tolerance_pu);
             if converged || iterations >= options.max_iterations {
                 return Ok(NewtonReport {
                     converged,
@@ -533,6 +540,15 @@ impl<L: SparseLu> NewtonSolver<L> {
             // the factors belong to the voltages before the step
             s.history.push(mismatch);
         }
+    }
+
+    /// One full Newton step from the `v_start` of `problem`, whatever the
+    /// mismatch there.
+    #[cfg(test)]
+    pub(crate) fn step(&mut self, problem: &PfProblem) -> Result<(), LinearError> {
+        self.inner.set_voltages(&problem.v_start);
+        self.inner.evaluate(problem);
+        self.inner.newton_step(problem)
     }
 
     /// Evaluates the power-flow Jacobian of `problem` at the voltages `v`
@@ -719,6 +735,26 @@ impl<L: SparseLu> Inner<L> {
                 norm.max(f.abs())
             }
         })
+    }
+
+    /// Whether the equations hold at the current voltages: the largest
+    /// `mismatch` is below the tolerance, or rounding explains what is left.
+    fn holds(&mut self, problem: &PfProblem, mismatch: f64, tolerance: f64) -> bool {
+        if mismatch < tolerance {
+            return true;
+        }
+        let at = |equation: usize| self.mismatch[equation].abs();
+        let left = |bus: usize| {
+            let p = Some(self.theta_idx[bus])
+                .filter(|&k| k != NONE)
+                .map_or(0.0, at);
+            let q = Some(self.vm_idx[bus])
+                .filter(|&k| k != NONE)
+                .map_or(0.0, |k| at(self.n_theta + k));
+            let left = p.max(q);
+            if left < tolerance { 0.0 } else { left }
+        };
+        self.round_off.explains(problem, &self.v, left)
     }
 
     /// Writes the Jacobian values for the current voltages. Requires

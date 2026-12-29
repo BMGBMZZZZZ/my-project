@@ -1140,6 +1140,44 @@ def test_switches_with_an_impedance_as_in_pandapower():
         perunit.runpp(net)
 
 
+def test_a_coupler_with_the_resistance_of_its_contacts_is_solved():
+    # 0.1 milliohm at 380 kV is 1.4e9 per unit on pandapower's base of 1 MVA:
+    # rounding alone leaves more than the tolerance of 1e-8 per unit
+    def station(vn_kv, z_ohm, sn_mva=1.0):
+        net = pp.create_empty_network(sn_mva=sn_mva)
+        for _ in range(4):
+            pp.create_bus(net, vn_kv)
+        pp.create_ext_grid(net, 0, 1.02)
+        cable = dict(r_ohm_per_km=0.03, x_ohm_per_km=0.3, c_nf_per_km=12.0, max_i_ka=2.0)
+        pp.create_line_from_parameters(net, 0, 1, 40.0, **cable)
+        pp.create_switch(net, 1, 2, "b", closed=True, z_ohm=z_ohm)
+        pp.create_line_from_parameters(net, 2, 3, 30.0, **cable)
+        p_mw = 30.0 * (vn_kv / 110.0) ** 2
+        pp.create_load(net, 3, p_mw, 0.3 * p_mw)
+        pp.create_load(net, 1, p_mw / 2, 0.1 * p_mw)
+        return net
+
+    for vn_kv in (110.0, 220.0, 380.0):
+        for z_ohm in (1e-2, 1e-3, 1e-4, 1e-5):
+            for options in ({}, {"algorithm": "nr_damped"}, {"algorithm": "fdxb"}, {"init": "continuation"}, {"enforce_q_lims": True}):
+                net, reference = station(vn_kv, z_ohm), station(vn_kv, z_ohm, 100.0)
+                perunit.runpp(net, **options)
+                perunit.runpp(reference, tolerance_mva=1e-10)
+                assert np.allclose(net.res_bus.vm_pu, reference.res_bus.vm_pu, rtol=0, atol=1e-9)
+                for table in ("res_line", "res_switch", "res_ext_grid"):
+                    a, b = net[table].filter(regex="^[pqi]_"), reference[table].filter(regex="^[pqi]_")
+                    assert np.allclose(a, b, rtol=1e-6, atol=1e-4), (vn_kv, z_ohm, options, table)
+    with pytest.raises(pp.LoadflowNotConverged):
+        pp.runpp(station(380.0, 1e-4))
+    # a nanoohm is a way of writing zero, and the way to write zero is zero
+    with pytest.raises(perunit.PowerFlowNotConverged):
+        perunit.runpp(station(380.0, 1e-9))
+    joined, coupled = station(380.0, 0.0), station(380.0, 1e-5)
+    perunit.runpp(joined)
+    perunit.runpp(coupled)
+    assert np.allclose(joined.res_bus.vm_pu, coupled.res_bus.vm_pu, rtol=0, atol=1e-7)
+
+
 def test_a_line_with_a_negative_length_or_rating_is_refused():
     # and one with a negative resistance or reactance is not: equivalents
     # have them, case145 and case300 among them

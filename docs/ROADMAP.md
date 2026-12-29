@@ -258,8 +258,11 @@ for the first the default is the physical reading:
 - Independent review covered the Newton kernel and CI. Still to be reviewed:
   LU backends and the KLU FFI, the Python binding, the reference generator,
   the factual claims in the docs, benchmark methodology, the crate structure.
-- A reference tolerance that scales with the size of the injections, so that
-  networks with a higher round-off floor can join the reference set: M2.
+- A reference tolerance that scales with the round-off floor, so that
+  networks with a higher one can join the reference set. The solvers have
+  known that floor since 2026-12-29 (`perunit_solve::round_off`): it follows
+  the admittances at a bus, not the size of the injections, as this item
+  used to say.
 - A third-party notices file for the crates linked into the wheel: before the
   first wheel is published (M5).
 - Packaging for crates.io: the facade is the workspace's root package, so what goes into its crate file has to be listed explicitly: M5.

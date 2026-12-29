@@ -104,7 +104,12 @@ def runpp(
         calculates voltage angles.
     tolerance_mva
         Stop when the largest power mismatch, in per-unit of ``net.sn_mva``,
-        is below this. pandapower applies the number in the same way.
+        is below this. pandapower applies the number in the same way. Next to
+        a very small impedance (0.1 milliohm of a coupler at 380 kV, on a
+        base of 1 MVA) no voltages in double precision bring the mismatch
+        below 1e-8: what is left at a bus then counts as nothing if rounding
+        explains it and it is below 100 W. pandapower reports such a network
+        as not converged.
     max_iteration
         Largest number of steps; ``"auto"`` is 10 for Newton's method and
         30 for the fast-decoupled one, as in pandapower.
