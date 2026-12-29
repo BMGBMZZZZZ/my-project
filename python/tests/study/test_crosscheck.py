@@ -60,11 +60,14 @@ def test_the_solver_is_named_and_perunit_unless_asked(cases_root, monkeypatch):
 def test_pandapower_gives_the_matrix_of_e3_on_the_small_case(small_e3, cases_root, sections_root, tmp_path):  # noqa: F811
     """One section, T1: the verdict and the binding criterion of every cell are those perunit gives.
 
-    The numbers differ in the peak current: at a bus that a generator
-    shares with another source (here a motor, through closed switches),
+    Two numbers differ. The highest currents, by up to some ampere:
+    pandapower adds what the converters feed as phasors, perunit by
+    magnitude (docs/reports/M2S.md, difference 13; the size is worked out
+    in test_e3.py). And the peak current: at a bus that a generator shares
+    with another source (here a motor, through closed switches),
     pandapower's method C keeps the generator alone at the equivalent
-    frequency and perunit keeps both (docs/reports/M2S.md, difference 2;
-    worked by hand in python/tests/test_iec60909_by_hand.py).
+    frequency and perunit keeps both (difference 2; worked by hand in
+    python/tests/test_iec60909_by_hand.py).
     """
     e3_out, _ = small_e3
     summary = crosscheck.run(e3_out, cases_root, sections_root, tmp_path, config=config_module.load(), topologies=("T1",), sections=("S001",))
@@ -72,8 +75,10 @@ def test_pandapower_gives_the_matrix_of_e3_on_the_small_case(small_e3, cases_roo
     assert summary["backend"] == "pandapower" and summary["cells"] > 0
     assert summary["cells_with_another_verdict"] == 0 and summary["cells_with_another_binding_criterion"] == 0
     found = summary["topologies"]["T1"]["cells"]["columns_differing"]
-    for name in ("vm_min_pu", "vm_max_pu", "loss_mw", "ik_max_ka", "trafo_loading_max_percent"):
-        assert name not in found  # the power flow and the initial short-circuit current: the same to the digits written
+    for name in ("vm_min_pu", "vm_max_pu", "loss_mw", "trafo_loading_max_percent"):
+        assert name not in found  # the power flow: the same to the digits written
+    assert 0 < found["ik_max_ka"]["largest_abs_difference"] < 2e-3
+    assert float(found["ik_max_ka"]["perunit"]) > float(found["ik_max_ka"]["other"])
     assert json.loads((tmp_path / "summary.json").read_text(encoding="utf-8")) == summary
     assert set(summary["inputs"]) == {"e3", "cases", "sections"}
     with open(tmp_path / "differences.csv", encoding="utf-8", newline="") as stream:

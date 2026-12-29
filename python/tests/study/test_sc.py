@@ -232,6 +232,13 @@ def test_lowest_currents_off_grid_take_the_weaker_generator(network, cfg_control
     found = sc.ik_min(network, state, NO_EVENT, config=cfg_controls, kernel=kernel)
     highest = sc.ik_max(network, state, NO_EVENT, config=cfg_controls, kernel=kernel)
     assert found.violations == [] and found.ik_sources_ka["BUS_LOAD_10_I"] < highest.ik_ka["BUS_LOAD_10_I"]
-    # both generators are alike and the 10 kV buses are joined: one generator alone, c_min = 1.0, K_G with c_max:
-    # the lowest current is below Un / (sqrt 3 x"d Zn) = 10 / (sqrt 3 x 0.18 x 10.5^2 / 33.75) = 9.82 kA by K_G only
-    assert found.ik_sources_ka["BUS_LOAD_10_I"] == pytest.approx(9.82, rel=0.12)
+    # both generators are alike and the 10 kV buses are joined: one generator alone, c_min = 1.0, and no correction factor,
+    # which is for the highest currents: Z = |0.0075 + j0.18| x 10.5^2 / 33.75 = 0.58851 ohm, I"k = 10 / (sqrt 3 x 0.58851)
+    assert found.ik_sources_ka["BUS_LOAD_10_I"] == pytest.approx(9.8104, abs=1e-4)
+
+
+def test_of_buses_with_the_same_lowest_current_the_first_is_named():
+    """Two equal islands give two numbers that differ in the last bit, by the order of the calculation: that is no difference."""
+    assert sc._lowest({"BUS_B": 9.810369875957516, "BUS_A": 9.810369875957518, "BUS_C": 9.9}) == "BUS_A"
+    assert sc._lowest({"BUS_B": 9.8103, "BUS_A": 9.8104}) == "BUS_B"
+    assert sc._lowest({}) is None

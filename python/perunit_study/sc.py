@@ -371,6 +371,11 @@ def scan_min(network: NetworkModel, modes: Sequence[Mode], events: Sequence[Cont
     }
 
 
+def _lowest(values: Mapping[str, float]) -> str | None:
+    """The name with the lowest value; of values that differ by rounding only, the first by name."""
+    return min(sorted(values), key=lambda name: round(values[name], 9), default=None)
+
+
 def min_rows(network: NetworkModel, modes: Sequence[Mode], events: Sequence[Contingency], found: Mapping[tuple[str, str], MinShortCircuit], config: Mapping[str, Any]) -> list[dict[str, Any]]:
     """One row per (event, mode) of the scan of the lowest currents.
 
@@ -390,7 +395,7 @@ def min_rows(network: NetworkModel, modes: Sequence[Mode], events: Sequence[Cont
             row: dict[str, Any] = {"event": event.id, "mode": mode.id, "pcc": mode.pcc, "allowed": int(not item.violations)}
             for level in levels:
                 here = {b: v for b, v in item.ik_sources_ka.items() if network.vn_kv[b] == float(level)}
-                bus = min(sorted(here), key=here.get, default=None)
+                bus = _lowest(here)
                 row[f"ik_min_sources_{level}kv_ka"] = None if bus is None else here[bus]
                 row[f"ik_min_{level}kv_bus"] = bus or ""
                 row[f"converter_sum_{level}kv_ka"] = None if bus is None else item.converter_ka.get(bus)
@@ -399,7 +404,7 @@ def min_rows(network: NetworkModel, modes: Sequence[Mode], events: Sequence[Cont
                 for b, v in item.ik_sources_ka.items()
                 if network.vn_kv[b] == scr_level and b in network.station_buses and item.converter_mva.get(b)
             }
-            bus = min(sorted(ratios), key=ratios.get, default=None)
+            bus = _lowest(ratios)
             row.update({"scr_min": None if bus is None else ratios[bus], "scr_bus": bus or "", "scr_converter_mva": None if bus is None else item.converter_mva[bus]})
             for level in levels:
                 value = item.capacitive_a.get(level) if not item.violations else None

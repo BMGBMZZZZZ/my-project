@@ -126,7 +126,12 @@ def test_judged_again_is_solved_again(small, cases_root, sections_root, tmp_path
 
 
 def test_small_scan_has_the_recorded_outcome(small):
-    """A change here is a change of results: explain it."""
+    """A change here is a change of results: explain it.
+
+    2026-12-29: 33.7872, 31.9235 and 0.8149 became 33.7880, 31.9241 and
+    0.8148, since the shares of the converters are summed by magnitude
+    (docs/reports/M2S.md, difference 13). No verdict changed.
+    """
     _, out, _, summary = small
     low = summary["by_factor"]["factor_0.800"]["topologies"]["T1"]
     full = summary["by_factor"]["factor_1.000"]["topologies"]["T1"]
@@ -135,15 +140,15 @@ def test_small_scan_has_the_recorded_outcome(small):
     # line out it is 32.69 kA at 1.0 and 31.40 kA at 0.8, which is the 8 cells that pass at 0.8 only
     assert (full["cells_passed"], low["cells_passed"]) == (260, 268)
     assert (full["cells_failing_short_circuit_only"], low["cells_failing_short_circuit_only"]) == (24, 16)
-    assert low["short_circuit_scan"]["highest_ik_max_10kv_ka"] < full["short_circuit_scan"]["highest_ik_max_10kv_ka"] == pytest.approx(33.7872, abs=1e-4)
+    assert low["short_circuit_scan"]["highest_ik_max_10kv_ka"] < full["short_circuit_scan"]["highest_ik_max_10kv_ka"] == pytest.approx(33.7880, abs=1e-4)
     assert low["short_circuit_scan"]["highest_ik_max_35kv_ka"] < full["short_circuit_scan"]["highest_ik_max_35kv_ka"]
     rows = {(r["event"], r["mode"]): r for r in __import__("csv").DictReader(open(out / "thresholds.csv", encoding="utf-8", newline=""))}
     assert ("NONE", "T1-M06") not in rows  # off grid, 10 kV tie closed: 29.79 kA at 1.0, within the rating
     grid = rows[("NONE", "T1-M05")]  # NEW side, 10 kV tie closed: 33.23 kA at 1.0, 31.92 kA at 0.8
     assert grid["passed_at_1"] == grid["passed_at_0.8"] == "0" and grid["factor_at_the_rating"] == "" and "0.8" in grid["note"]
-    assert float(grid["ik_max_10kv_ka_at_0.8"]) == pytest.approx(31.9235, abs=1e-4)
+    assert float(grid["ik_max_10kv_ka_at_0.8"]) == pytest.approx(31.9241, abs=1e-4)
     out_of_service = rows[("OUT_LINE_STATION_I", "T1-M05")]
-    assert (out_of_service["passed_at_1"], out_of_service["passed_at_0.8"]) == ("0", "1") and float(out_of_service["factor_at_the_rating"]) == pytest.approx(0.8149, abs=1e-4)
+    assert (out_of_service["passed_at_1"], out_of_service["passed_at_0.8"]) == ("0", "1") and float(out_of_service["factor_at_the_rating"]) == pytest.approx(0.8148, abs=1e-4)
     assert summary["inputs"]["e3"]["files"].keys() == {"T1/matrix.csv", "T1/cells.csv"} and summary["config"]["values"]["sensitivity"]["converter_contribution_factors"] == list(TWO)
     assert summary["by_factor"]["factor_0.800"]["order_and_levels"] == "T1" and summary["ranking_changes_between"] == []  # one topology: nothing to change places
     ranking = (out / "ranking.csv").read_text(encoding="utf-8").splitlines()

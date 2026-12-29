@@ -112,7 +112,8 @@ def test_ik_max_scan_of_t1(small_e3):
     assert (scan["cases"], scan["not_allowed"], scan["failing"], scan["with_converter_fed_buses"]) == (66, 16, 6, 4)
     # parts fed by converters alone are judged by their upper bound, sum of k x In: 4.52 kA at 35 kV at the most (all eight: 274.08 MVA of k x Sn)
     assert scan["failing_peak_current"] == 0 and scan["highest_converter_bound_ka"] == pytest.approx(4.5211, abs=1e-4)
-    assert scan["highest_ik_max_35kv_ka"] == pytest.approx(21.968, abs=1e-3) and scan["highest_ik_max_10kv_ka"] == pytest.approx(33.787, abs=1e-3)
+    # 21.9683 and 33.7872 kA until 2026-12-29: what the converters add is summed by magnitude since (docs/reports/M2S.md, difference 13)
+    assert scan["highest_ik_max_35kv_ka"] == pytest.approx(21.9689, abs=1e-4) and scan["highest_ik_max_10kv_ka"] == pytest.approx(33.7880, abs=1e-4)
     with open(out / "T1" / "ik_max.csv", encoding="utf-8", newline="") as stream:
         rows = {(r["event"], r["mode"]): r for r in csv.DictReader(stream)}
     # grid connected, 10 kV tie open: within the rating; tie closed, both transformers feed the fault: above it
@@ -131,8 +132,9 @@ def test_lowest_currents_ratio_and_capacitive_current_are_recorded(small_e3):
     # with a grid: 9.46 kA at the end of a collector line, the grid at 711.2 MVA and the cables at their end temperature
     assert low["grid_connected"]["lowest_ik_min_sources_35kv_ka"] == pytest.approx(9.465, abs=1e-3)
     assert low["grid_connected"]["lowest_scr_min"] == pytest.approx(3.268, abs=1e-3)  # against all eight converters, 203.2 MVA
-    # off grid one generator is the only voltage source: 1.86 kA at 35 kV, a ratio below one
-    assert low["island"]["lowest_ik_min_sources_35kv_ka"] == pytest.approx(1.859, abs=1e-3) and low["island"]["lowest_scr_min"] == pytest.approx(0.568, abs=1e-3)
+    # off grid one generator is the only voltage source: 1.79 kA at 35 kV, a ratio below one. Until 2026-12-29 1.859 kA
+    # and 0.568: the generator's impedance had the factor K_G in it, which is for the highest currents (difference 19)
+    assert low["island"]["lowest_ik_min_sources_35kv_ka"] == pytest.approx(1.795, abs=1e-3) and low["island"]["lowest_scr_min"] == pytest.approx(0.548, abs=1e-3)
     # 10.8 km of 35 kV cable: 49 A; the 10 kV has no cable in the model, which is no data and not zero
     assert low["grid_connected"]["highest_capacitive_current_35kv_a"] == pytest.approx(49.075, abs=1e-3)
     assert low["grid_connected"]["highest_capacitive_current_10kv_a"] == "no data"
@@ -160,8 +162,12 @@ def test_power_factor_at_the_pcc_is_judged_by_the_reactive_power_drawn(small_e3)
 def test_short_circuit_agrees_with_pandapower_where_the_comparison_holds(cases_root, cfg_controls, kernel):
     """Grid-connected modes of T4, every converter and motor in: perunit against pandapower 3.5.6.
 
-    Off grid the generators are checked by hand and, both on one bus,
-    against pandapower as well.
+    What the converters add is the sum of what each adds alone, by magnitude
+    (framework 7.2, and formula (34) of IEC 60909-0:2016 as others quote it).
+    pandapower adds the converters among themselves as phasors, which is a
+    little less, so it is asked for each of them alone. Off grid the
+    generators are checked by hand and, both on one bus, against pandapower
+    as well.
     """
     import pandapower.shortcircuit as pp_sc
 
@@ -176,17 +182,31 @@ def test_short_circuit_agrees_with_pandapower_where_the_comparison_holds(cases_r
             captured.append(copy.deepcopy(net))
             super().short_circuit(net, **options)
 
+    def by_pandapower(net, converters):
+        net = copy.deepcopy(net)
+        net.sgen["in_service"] = net.sgen.index.isin(converters)
+        pp_sc.calc_sc(net, case="max")
+        return net.res_bus_sc.ikss_ka
+
     spy = Spy.from_cases(cases_root)
     worst = 0.0
+    short_of_the_sum = 0.0
     for mode, event in (("T4-M07", "NONE"), ("T4-M10", "NONE"), ("T4-M10", "OUT_TR_MAIN_I"), ("T4-M22", "OUT_LINE_STATION_II")):
         found = sc.ik_max(network, network.initial_state(modes[mode].switches, config=cfg_controls), events[event], config=cfg_controls, kernel=spy)
         reference = captured[-1]
-        pp_sc.calc_sc(reference, case="max")
+        converters = list(reference.sgen.index[reference.sgen.in_service.astype(bool)])
+        assert len(converters) >= 4
+        sources = by_pandapower(reference, [])
+        summed = sources + sum(by_pandapower(reference, [one]) - sources for one in converters)
+        together = by_pandapower(reference, converters)
         for bus, value in found.ik_ka.items():
             index = reference.tr4_metadata["ac_bus_indices"][bus]
-            worst = max(worst, abs(value - float(reference.res_bus_sc.at[index, "ikss_ka"])))
+            worst = max(worst, abs(value - float(summed[index])))
+            short_of_the_sum = max(short_of_the_sum, float(summed[index] - together[index]))
+            assert summed[index] > together[index] - 1e-9
         assert len(found.ik_ka) >= 10
     assert worst < 1e-9
+    assert 1e-4 < short_of_the_sum < 5e-3  # kA: what adding phasors leaves out here
 
     # the corrected inputs hold what is required of the generators: both rated 10.5 kV, x"d = 0.18 p.u.
     assert {(g["vn_kv"], g["xdss_pu"]) for g in network.data["generators"]} == {(10.5, 0.18)}
