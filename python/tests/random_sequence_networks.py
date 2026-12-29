@@ -13,8 +13,11 @@ purpose (see docs/ROADMAP.md and docs/reports/S.md); without it the
 networks are those both read alike.
 """
 
+import copy
+
 import numpy as np
 import pandapower as pp
+from pi_section import pi_section
 
 GROUPS = ["Dyn", "YNd", "Yyn", "YNy", "YNyn", "ZNd", "ZNyn", "Yy", "Dd", "Yd", "Dy"]
 ODD = {"Dyn", "YNd", "Yd", "Dy", "ZNyn"}
@@ -127,6 +130,32 @@ def random_net(seed, what=()):
     if rng.random() < 0.2:
         options["bus"] = [int(b) for b in rng.choice(net.bus.index, 3, replace=False)]
     return net, options
+
+
+def with_impedance_elements(net, seed, up_to_degree=0.0):
+    """``net`` with a second transformer beside some of the others, and the same with some of them written as impedance
+    elements, in either direction. With ``up_to_degree`` some of these turn the voltage by an angle of their own, up to
+    that size, beside that of the transformer. Without what a fault leaves out: magnetising and vector groups."""
+    rng = np.random.default_rng(1_000_000 + seed)
+    net = copy.deepcopy(net)
+    net.trafo[["pfe_kw", "i0_percent"]], net.trafo["vector_group"] = 0.0, None
+    beside = net.trafo[rng.random(len(net.trafo)) < 0.5]
+    beside.index = range(len(net.trafo), len(net.trafo) + len(beside))
+    beside = beside.assign(vk_percent=beside.vk_percent * 1.3, sn_mva=beside.sn_mva * 0.8)
+    for t, row in beside.iterrows():
+        net.trafo.loc[t] = row
+    other = copy.deepcopy(net)
+    for t in net.trafo.index[rng.random(len(net.trafo)) < 0.5]:
+        row = net.trafo.loc[t]
+        (high, low), r = (row.hv_bus, row.lv_bus), row.vkr_percent / 100.0
+        z = complex(r, np.sqrt((row.vk_percent / 100.0) ** 2 - r**2))
+        ratio = row.vn_hv_kv / net.bus.vn_kv[high]
+        shift = row.shift_degree + up_to_degree * float(rng.uniform(-1.0, 1.0)) * (rng.random() < 0.6)
+        if rng.random() < 0.5:
+            high, low, z, ratio, shift = low, high, z * ratio**2, 1.0 / ratio, -shift
+        pi_section(other, high, low, z.real, z.imag, 0.0, ratio, shift, row.sn_mva)
+        other.trafo.drop(index=t, inplace=True)
+    return net, other
 
 
 # the groups of three windings that pandapower has a zero-sequence model for

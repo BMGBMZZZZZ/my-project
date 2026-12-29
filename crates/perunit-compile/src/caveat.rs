@@ -8,7 +8,7 @@ use perunit_numeric::Complex64;
 
 use crate::elements::{Note, line_or_transformer};
 use crate::models::Connection;
-use crate::sequence::{SequenceNetworks, windings};
+use crate::sequence::{SequenceNetworks, angles_of_vector_groups, windings};
 use crate::sequence_results::SequenceFaultValues;
 use crate::short_circuit::{Currents, Factors, FaultValues, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
@@ -60,6 +60,9 @@ pub enum Caveat {
         /// The angle that is left, in degrees.
         degrees: f64,
     },
+    /// For a three-phase fault: transformers in a loop whose vector groups do
+    /// not add up, which it leaves out.
+    VectorGroupsDiffer(Vec<ElementRef>),
     /// Transformers whose tap changer is away from its neutral position and
     /// changes nothing, because a value is missing.
     TapWithoutEffect {
@@ -151,7 +154,7 @@ pub enum Caveat {
 }
 
 /// Some of a list, and how many more there are.
-struct Listed<'a, T>(&'a [T]);
+pub(crate) struct Listed<'a, T>(pub(crate) &'a [T]);
 
 impl<T: fmt::Display> fmt::Display for Listed<'_, T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -261,6 +264,14 @@ impl fmt::Display for Caveat {
                 "{}: the phase shifts (shift_degree, tap changers) around a loop, or between two \
                  references, do not add up, and an angle of {degrees:.0} degrees is left that \
                  drives a current whatever the load. Transformers in parallel need the same \
+                 vector group",
+                Listed(elements)
+            ),
+            Caveat::VectorGroupsDiffer(elements) => write!(
+                f,
+                "{}: the phase shifts around the loop these are in do not add up. A three-phase \
+                 fault leaves them out and is calculated as if they did; in operation they drive a \
+                 current around the loop whatever the load. Transformers in parallel need the same \
                  vector group",
                 Listed(elements)
             ),
@@ -621,6 +632,9 @@ impl ShortCircuit {
         };
         let notes = self.notes.iter().copied();
         out.extend(in_groups(notes.filter(|&(element, _)| here(element))));
+        if let Err(elements) = angles_of_vector_groups(self, concerned) {
+            out.push(Caveat::VectorGroupsDiffer(elements));
+        }
         out
     }
 

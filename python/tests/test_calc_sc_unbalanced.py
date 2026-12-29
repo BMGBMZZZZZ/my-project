@@ -153,6 +153,93 @@ def test_an_isolated_network_upstream_as_a_line_to_an_empty_bus(case, c):
     assert net.res_bus_sc.zero_path[bus] == 1
 
 
+def test_a_line_to_line_fault_sends_nothing_through_the_connections_to_earth():
+    # zero, which is known, and not NaN, which is not: a row that is not in effect has that
+    net = substation()
+    for side, vk0 in (("hv", 9.0), ("mv", 6.0), ("lv", 15.0)):
+        net.trafo3w[f"vk0_{side}_percent"], net.trafo3w[f"vkr0_{side}_percent"] = vk0, 0.3
+    net.impedance["rft0_pu"], net.impedance["xft0_pu"], net.impedance["rtf0_pu"], net.impedance["xtf0_pu"] = 0.001, 0.06, 0.001, 0.06
+    shared = dict(x0_ohm=6.0, rn_ohm=50.0)
+    perunit.create_earthing(net, 1, **shared)
+    perunit.create_earthing(net, 1, closed=False, **shared)
+    perunit.create_earthing(net, 0, "trafo3w", side="hv", rn_ohm=5.0)
+    dead = pp.create_bus(net, float(net.bus.vn_kv[1]), in_service=False)
+    perunit.create_earthing(net, dead, **shared)
+    earthed = {}
+    for fault in ("1ph", "2ph-g", "2ph"):
+        perunit.calc_sc(net, bus=1, fault=fault, branch_results=True)
+        earthed[fault] = net.res_earthing_sc.copy()
+        assert earthed[fault].isna().all(axis=1).tolist() == [False, True, False, True], fault
+    assert (earthed["2ph"].loc[[0, 2]] == 0.0).all(axis=None)
+    assert (earthed["1ph"].ikss_e_ka[[0, 2]] > 0.0).all() and earthed["1ph"].vm_n_kv[0] > 1.0
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g", "3ph"])
+def test_the_angles_do_not_depend_on_the_order_of_the_buses(fault):
+    # neither in the part of the fault nor in one that no branch joins to it: 0 and -150 degrees there, or 150 and 0
+    grid_data = dict(s_sc_max_mva=2000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    net = pp.create_empty_network(sn_mva=100.0)
+    for vn_kv in (10.0, 110.0, 10.0, 110.0, 10.0, 10.0):
+        pp.create_bus(net, vn_kv)
+    for grid, high, low, end in ((0, None, 0, 2), (1, 1, 4, 5)):
+        pp.create_ext_grid(net, grid, **grid_data)
+        if high is not None:
+            pp.create_transformer_from_parameters(
+                net, high, low, 25.0, 110.0, 10.0, 0.4, 11.0, 0.0, 0.0, shift_degree=150.0, vector_group="Dyn5",
+                vk0_percent=11.0, vkr0_percent=0.4, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.9,
+            )  # fmt: skip
+        pp.create_line_from_parameters(net, low, end, 2.0, 0.1, 0.3, 10.0, 0.5, r0_ohm_per_km=0.3, x0_ohm_per_km=1.0, c0_nf_per_km=5.0)
+    net.bus = net.bus.drop(3)
+    tables = {}
+    for order in ([0, 1, 2, 4, 5], [5, 4, 2, 1, 0], [2, 4, 0, 5, 1]):
+        turned = copy.deepcopy(net)
+        turned.bus = turned.bus.loc[order]
+        # the fault at the end of either part
+        for bus in (2, 5):
+            perunit.calc_sc(turned, bus=bus, fault=fault, branch_results=True)
+            found = [turned[name].sort_index() for name in ("res_line_sc", "res_trafo_sc")]
+            if fault != "3ph":
+                found.append(turned.res_bus_v_sc.sort_index())
+                angles = found[-1].va_1_degree
+                # a fault turns the voltages behind a transformer by some degrees more
+                assert angles[4] - angles[1] == pytest.approx(-150.0, abs=5.0 if bus == 5 else 1e-9)
+            for table, first in zip(found, tables.setdefault(bus, found)):
+                same = [column for column in table if not column.endswith("_degree")]
+                pd.testing.assert_frame_equal(table[same], first[same], rtol=1e-9, atol=1e-9)
+                for column in table.columns.difference(same):
+                    apart = np.exp(1j * np.radians(table[column])) - np.exp(1j * np.radians(first[column]))
+                    assert np.allclose(np.abs(apart), 0.0, atol=1e-6, equal_nan=True), (bus, column)
+
+
+def test_transformers_written_as_impedance_elements_change_nothing():
+    """Random networks, elements in either direction and some beside a transformer: the currents and voltages of the three
+    lines, magnitudes and angles."""
+    from random_sequence_networks import random_net, with_impedance_elements
+
+    elements = beside = 0
+    for seed in range(20):
+        net, options = random_net(seed)
+        net, other = with_impedance_elements(net, seed)
+        ends = [set(map(tuple, np.sort(table[columns].to_numpy(dtype=int)).tolist())) for table, columns in (
+            (other.trafo, ["hv_bus", "lv_bus"]), (other.impedance, ["from_bus", "to_bus"]),
+        )]  # fmt: skip
+        elements, beside = elements + len(other.impedance), beside + len(ends[0] & ends[1])
+        options = dict(options, case="min", bus=int(np.random.default_rng(seed).choice(net.bus.index)), branch_results=True)
+        for fault in ("3ph", "2ph"):
+            for n in (net, other):
+                perunit.calc_sc(n, **dict(options, fault=fault))
+            for name in ("res_bus_sc", "res_line_sc", "res_trafo_sc") + ("res_bus_v_sc",) * (fault == "2ph"):
+                ours = other[name]
+                theirs = net[name].loc[ours.index]
+                for column in ours.columns.drop("zero_path", errors="ignore"):
+                    a, b = ours[column].to_numpy(dtype=float), theirs[column].to_numpy(dtype=float)
+                    if column.endswith("_degree"):  # what is zero has no angle
+                        size = theirs[column.replace("_degree", "_ka" if "ikss" in column else "_pu").replace("va_", "vm_")]
+                        a, b = (np.where(size < 1e-6, 0.0, np.exp(1j * np.radians(angle))) for angle in (a, b))
+                    assert np.allclose(a, b, rtol=1e-9, atol=1e-9, equal_nan=True), (seed, fault, name, column)
+    assert elements > 25 and beside > 10
+
+
 def test_an_isolated_neutral_leaves_the_capacitive_current():
     net = isolated(False)
     perunit.calc_sc(net, fault="1ph")

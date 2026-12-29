@@ -47,7 +47,9 @@ use perunit_numeric::{
 };
 
 use crate::elements::Branch;
-use crate::sequence::{Base, EarthShunt, ZeroPath, ZeroSequence, phase_turns, zero_network};
+use crate::sequence::{
+    Base, EarthShunt, ZeroPath, ZeroSequence, check_vector_groups, zero_network,
+};
 use crate::sequence_results::{
     EARTHING_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values, initial, neutral_currents,
     phases, three_ends, without_zero,
@@ -721,7 +723,7 @@ pub fn compile_superposition<'a>(
         by_the_standard: None,
     };
     if unbalanced {
-        phase_turns(net, &base)?;
+        check_vector_groups(net, &base)?;
     }
     let zero = zero_network(
         net,

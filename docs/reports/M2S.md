@@ -62,7 +62,7 @@ What the element models do for a fault:
 | Asynchronous motor | `Z_M = U_rM² / (I_LR/I_rM · S_rM)`, for the highest currents only |
 | Asynchronous generator, doubly-fed generator | an impedance, by `generator_type`, for the highest currents only |
 | Full-size converter | a source of the current `k` times its rated current, for the highest currents only |
-| Impedance | its series impedances; its ratio and its angle too where it stands for a transformer (difference 22) |
+| Impedance | its series impedances; where it stands for a transformer its ratio too (difference 22), and of its angle what the network around it does not turn by as well (difference 26) |
 | Switch with an impedance | as it is |
 | Load, shunt, storage, ward | left out |
 
@@ -220,6 +220,23 @@ Found by the review of these changes, on the same day:
     whichever side of the transformer is entered as `lv_bus`; pandapower
     takes that of `lv_bus`. It matters with `lv_tol_percent=6` for a
     transformer that steps up from 1 kV or less.
+26. **The angle of an impedance element counts like the vector group of a
+    transformer.** A fault leaves vector groups out: around a loop they add
+    up to nothing, and what they make of the currents of the three lines is
+    applied to the results. pandapower leaves out those of transformers and
+    keeps the angle of an impedance element that stands for one, which is
+    what its MATPOWER reader makes of a phase shift. Beside a transformer
+    that turns as much the element is then the only one to turn: with two
+    ways of 0.002 + j0.08 p.u. (100 MVA) in parallel, a transformer and an
+    element, behind 500 MVA at 110 kV, both of 30 degrees, 2.919 kA, both of 150
+    degrees 12.385 kA, where 2.188 kA flow whatever the angle. perunit did
+    the same, and refused an unbalanced fault for phase shifts that do not
+    add up. Now the angle is taken out as far as the network around the
+    element turns by it too. What is left is that of a phase shifter in a
+    loop, which is there for the fault as well (beside a transformer of 0
+    degrees one of 30: 2.919 kA, by hand and in both programs). In the branch
+    tables of a three-phase fault voltages and currents behind such an
+    element are not turned by its angle, as they are not behind a transformer.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
@@ -244,7 +261,10 @@ No number changes.
 | The impedance at a bus has a negative resistance or reactance | there is no peak factor; what is asked for of `ip` and `Ith` is NaN where it needs one, and named; `I"k` stays |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
 | Converters raise the current of an unbalanced fault by more than 5 % although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
-| A line joins two nominal voltages less than 10 % apart; also in a power flow | voltages in per unit pass unchanged, as through a transformer |
+| Transformers in a loop whose vector groups do not add up, three-phase faults | the fault leaves them out and is calculated as if they did; in operation they drive a current around the loop. An unbalanced fault is refused |
+| An impedance element without resistance that can be a line or a transformer off its nominal ratio; also in a DC power flow | it is taken for a line (difference 22) |
+| The rated voltages of a transformer fit its buses better with two of them exchanged; also in a power flow | it is calculated as it stands, connected the wrong way round |
+| A line or a switch joins two nominal voltages less than 10 % apart; also in a power flow | voltages in per unit pass unchanged, as through a transformer |
 
 ## What it does not do
 
@@ -291,6 +311,8 @@ No number changes.
 | 35 situations of sources, branches, switches, islands | pandapower | equal |
 | 300 random networks, `res_bus_sc` | pandapower | no difference |
 | 400 random networks, branch tables for one fault | pandapower | 338 equal, 62 on which pandapower fails |
+| 132 random networks in which transformers are written as impedance elements, in either direction, some beside another transformer (2026-12-29) | the same networks with transformers, every column of a three-phase and a line-to-line fault | equal, 2e-12 |
+| 105 random networks with impedance elements of any angle in loops with transformers (2026-12-29) | `calc_fault` of the network without load, which has every angle in its matrices | equal, 1e-14 |
 | Network of IEC TR 60909-4 without generators, `I"k` and `ip` by method C at five buses | values from PowerFactory, as given in pandapower's test file | largest difference 9e-5 kA in 40 kA |
 | The feeder alone | its own short-circuit power | exact |
 | A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |

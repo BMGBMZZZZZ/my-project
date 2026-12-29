@@ -8,6 +8,7 @@
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{BusType, Complex64};
 use std::collections::HashMap;
+use std::f64::consts::TAU;
 
 use crate::lookup::{self, ByStep};
 use crate::models::{
@@ -39,7 +40,8 @@ pub struct Branch {
     /// Phase shift from the from-side to the to-side in radians; 0 for a
     /// line. In a loop it can differ from the angle of the table by full
     /// turns, so that a vector group written as 330 degrees in one
-    /// transformer and as -30 in another is one.
+    /// transformer and as -30 in another is one. In a fault it is what is left
+    /// without the vector groups.
     pub shift: f64,
     /// What tap changers make of `shift`, in radians; the rest is that of
     /// the vector group.
@@ -76,6 +78,21 @@ impl Branch {
             self.y[3] - series[1],
         ];
         (series, earth)
+    }
+
+    /// Takes `angle`, in radians, out of what it turns the voltages by from its
+    /// from-side to its to-side.
+    pub(crate) fn turn_back(&mut self, angle: f64) {
+        let turn = Complex64::from_polar(1.0, angle);
+        let [there, back] = [self.y[1] * turn.conj(), self.y[2] * turn];
+        (self.y[1], self.y[2]) = (there, back);
+        let left = self.shift - angle;
+        self.shift = left - TAU * (left / TAU).round();
+        if self.shift.abs() <= SAME {
+            self.shift = 0.0;
+            let mean = (there + back) / 2.0;
+            (self.y[1], self.y[2]) = (mean, mean);
+        }
     }
 }
 

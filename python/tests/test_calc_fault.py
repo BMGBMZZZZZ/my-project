@@ -23,7 +23,7 @@ import pytest
 from fault_state import check
 from pi_section import pi_section
 from powerfactory_t4 import K4, island
-from random_sequence_networks import random_net, random_net_with_three_windings
+from random_sequence_networks import random_net, random_net_with_three_windings, with_impedance_elements
 from windings import group as group_of
 
 import perunit
@@ -315,6 +315,29 @@ def test_an_idle_network_has_the_lowest_currents_of_iec_60909(seed):
             ours, theirs = ours[net.res_bus.vm_pu.notna()], theirs[net.res_bus.vm_pu.notna()]
             assert len(ours) >= 4
             assert np.allclose(ours, theirs, rtol=1e-10, atol=1e-12), (fault, column)
+
+
+def test_phase_shifters_in_loops_give_both_calculations_the_same_currents():
+    """Impedance elements that turn the voltage by up to 40 degrees against a transformer beside them drive a current
+    around the loop without any load. What a fault sees is the same either way: its current is that of IEC 60909, by
+    the voltage before the fault in place of c. Here every angle is in the matrices, there the vector groups are not."""
+    shifters = 0
+    for seed in range(12):
+        net, options = random_net(seed)
+        for table in ("load", "motor", "sgen"):
+            net[table]["in_service"] = False
+        net.line["c_nf_per_km"], net.line["endtemp_degree"] = 0.0, 20.0
+        transformers, net = with_impedance_elements(net, seed, up_to_degree=40.0)
+        options = dict(case="min", lv_tol_percent=options["lv_tol_percent"])
+        c = np.where(net.bus.vn_kv < 1.0, 0.95 if options["lv_tol_percent"] == 6 else 0.9, 1.0)
+        for fault, columns in (("3ph", ["ikss_ka"]), ("2ph", ["ikss_ka", "ikss_b_ka", "ikss_c_ka"])):
+            quiet(net, fault=fault, **options)
+            live = net.res_bus.vm_pu.notna()
+            ours = net.res_bus_fault[columns].mul(c / net.res_bus.vm_pu, axis=0)[live]
+            perunit.calc_sc(net, fault=fault, **options)
+            assert np.allclose(ours, net.res_bus_sc.loc[live, columns], rtol=1e-10, atol=1e-12), (seed, fault)
+        shifters += (net.res_bus.vm_pu[live] < 0.999).any()
+    assert shifters > 5
 
 
 @pytest.mark.parametrize("fault", ["3ph", "2ph"])

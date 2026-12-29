@@ -3,6 +3,8 @@ use std::fmt;
 use perunit_model::{ElementRef, TableError};
 use perunit_numeric::ProblemError;
 
+use crate::caveat::Listed;
+
 /// Why a network could not be compiled. Every variant that concerns an
 /// element names it the way a pandapower user would: `trafo[3]`.
 #[derive(Debug, Clone, PartialEq)]
@@ -84,6 +86,13 @@ pub enum CompileError {
         /// The other external grid and its angle in degrees.
         second: (ElementRef, f64),
     },
+    /// Transformers in a loop whose phase shifts do not add up: for an
+    /// unbalanced fault there are no angles then that the sequence networks
+    /// could be put together with.
+    UnequalPhaseShifts {
+        /// The transformers in the loop.
+        elements: Vec<ElementRef>,
+    },
     /// A converter in service about which `net.converter` says nothing.
     NoConverterRow {
         /// The element that is a converter.
@@ -164,6 +173,13 @@ impl fmt::Display for CompileError {
                 f,
                 "bus {bus} has two voltage angles: {} asks for {} degrees, {} for {} degrees",
                 first.0, first.1, second.0, second.1
+            ),
+            CompileError::UnequalPhaseShifts { elements } => write!(
+                f,
+                "{}: the phase shifts around the loop these are in do not add up, so that an \
+                 unbalanced fault cannot be calculated. Transformers in parallel need the same \
+                 vector group",
+                Listed(elements)
             ),
             CompileError::NoConverterRow { element } => write!(
                 f,

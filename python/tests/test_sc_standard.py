@@ -891,6 +891,118 @@ def test_a_pi_section_that_stands_for_a_transformer_is_one(r, x, charging, ratio
                 assert np.allclose(lines[column], expected[column], rtol=1e-9, atol=1e-9, equal_nan=True), (fault, bus, column)
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+@pytest.mark.parametrize(
+    "of_transformer, of_element, expected",
+    [
+        (0.0, 0.0, 2.18767), (30.0, 30.0, 2.18767), (330.0, -30.0, 2.18767), (150.0, 150.0, 2.18767),
+        (0.0, 8.0, 2.24073), (30.0, 22.0, 2.24073), (0.0, 30.0, 2.91864), (150.0, 120.0, 2.91864),
+    ],
+)  # fmt: skip
+def test_an_impedance_element_and_a_transformer_beside_it_turn_alike(of_transformer, of_element, expected, reverse):
+    """110 kV, 500 MVA with R/X = 0.1, two ways of z = 0.002 + j0.08 on 100 MVA in parallel; lowest currents.
+
+    Where both turn the voltage by the same angle, its size makes no difference: the fault sees Z_Q + z/2, 1/2.18767 of
+    the 0.52486 kA of 100 MVA. Where they do not, the element is a phase shifter in a loop, and the fault sees more or
+    less than that. The other way round an element is one of the opposite angle.
+
+    A fault leaves the vector groups out. With the angle of the element left in, a pair that turns by 30 degrees gave
+    2.91864 kA, as if one of the two turned alone, and a line-to-line fault was refused.
+    """
+    z, z_q = 0.002 + 0.08j, split(100.0 / 500.0, 0.1)
+    net = station(110.0, 500.0, 0.1)
+    far = pp.create_bus(net, 110.0)
+    line(net, far, pp.create_bus(net, 110.0), 0.1, 0.4)
+    pp.create_transformer_from_parameters(net, 0, far, 100.0, 110.0, 110.0, 0.2, 100.0 * abs(z), 0.0, 0.0, shift_degree=of_transformer)
+    if reverse:
+        pi_section(net, far, 0, z.real, z.imag, 0.0, 1.0, -of_element, 100.0)
+    else:
+        pi_section(net, 0, far, z.real, z.imag, 0.0, 1.0, of_element, 100.0)
+    # two ways that turn by d against each other: nodal equations of the two buses
+    turn = np.exp(1j * np.deg2rad(of_element - of_transformer))
+    nodal = np.array([[1 / z_q + 2 / z, -(1 + turn) / z], [-(1 + 1 / turn) / z, 2 / z]])
+    by_hand = 100.0 / (SQRT3 * 110.0) / abs(np.linalg.inv(nodal)[1, 1])
+    assert by_hand == pytest.approx(expected, abs=5e-6)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert results(net, case="min").ikss_ka[far] == pytest.approx(by_hand, rel=1e-12)
+        two_lines = results(net, case="min", fault="2ph").ikss_ka[far]
+    # the negative sequence is turned the other way, which changes its impedance as little or as much
+    assert two_lines == pytest.approx(SQRT3 / 2.0 * by_hand, rel=1e-12)
+
+
+def test_impedance_elements_beside_a_transformer_of_three_windings():
+    """110/20/10 kV, with an element or a transformer from the high side to either of the others."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, medium, low = (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0))
+    pp.create_ext_grid(net, high, s_sc_min_mva=1500.0, rx_min=0.1)
+    for bus, vn_kv in ((medium, 20.0), (low, 10.0)):
+        line(net, bus, pp.create_bus(net, vn_kv), 0.2, 0.3)
+    pp.create_transformer3w_from_parameters(
+        net, high, medium, low, 110.0, 20.0, 10.0, 40.0, 40.0, 25.0, 10.0, 11.0, 6.0, 0.3, 0.3, 0.3, 0.0, 0.0,
+        shift_mv_degree=150.0, shift_lv_degree=330.0,
+    )  # fmt: skip
+    other = copy.deepcopy(net)
+    r, x = 0.004, 0.12
+    for bus, vn_kv, shift in ((medium, 20.0, 150.0), (low, 10.0, -30.0)):
+        pp.create_transformer_from_parameters(net, high, bus, 40.0, 110.0, vn_kv, 100.0 * r, 100.0 * abs(complex(r, x)), 0.0, 0.0, shift_degree=shift)
+        pi_section(other, high, bus, r, x, 0.0, 1.0, shift, 40.0)
+    for fault in ("3ph", "2ph"):
+        options = dict(fault=fault, case="min", ip=True, ith=True)
+        assert np.allclose(results(other, **options), results(net, **options), rtol=1e-10, equal_nan=True)
+        for bus in (medium, low):
+            for table in ("res_line_sc", "res_trafo3w_sc"):
+                a, b = (results(n, table, bus=bus, branch_results=True, **options) for n in (other, net))
+                flowing = [column for column in b if column.endswith("_ka")]
+                assert np.allclose(a[flowing], b[flowing], rtol=1e-9, atol=1e-9, equal_nan=True), (fault, bus, table)
+
+
+def test_vector_groups_in_parallel_that_do_not_agree_are_said():
+    """A three-phase fault leaves them out, whatever they are; an unbalanced one is refused."""
+    net = station(110.0, 500.0, 0.1)
+    far = pp.create_bus(net, 20.0)
+    for shift in (30.0, 330.0):
+        pp.create_transformer_from_parameters(net, 0, far, 40.0, 110.0, 20.0, 0.4, 12.0, 0.0, 0.0, shift_degree=shift)
+    apart = pp.create_bus(net, 110.0)
+    pp.create_ext_grid(net, apart, s_sc_max_mva=500.0, rx_max=0.1)
+    around = r"trafo\[0\](,| and) trafo\[1\]: the phase shifts around the loop these are in do not add up"
+    with pytest.warns(UserWarning, match=around + r"\. A three-phase fault leaves them out"):
+        ikss_ka = results(net, ip=True).ikss_ka
+    with pytest.raises(ValueError, match=around):
+        results(net, fault="2ph")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        results(net, bus=apart)  # not where they are
+        net.trafo["shift_degree"] = 30.0, -330.0
+        assert (results(net, ip=True).ikss_ka == ikss_ka).all()
+
+
+def test_what_can_be_a_line_or_a_transformer_is_said_where_it_matters():
+    """A charging of 0.86 p.u. makes both legs capacitive in spite of the ratio of 0.98. Without resistance a line with
+    such legs has the same four admittances; with one the two are told apart, and the ratio counts."""
+
+    def network(r):
+        net = station(110.0, 5000.0, 0.1)
+        pi_section(net, 0, pp.create_bus(net, 110.0), r, 0.05, 0.86, 0.98, 0.0, 100.0)
+        return net
+
+    net = network(0.0)
+    assert net.impedance.bf_pu[0] > 0.0 and net.impedance.bt_pu[0] > 0.0
+    for calculate in (perunit.calc_sc, perunit.rundcpp):
+        with pytest.warns(UserWarning, match=r"impedance\[0\]: without resistance, a line .* and a transformer .* taken for a line"):
+            calculate(net)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        # the four admittances are all that a power flow needs
+        perunit.runpp(net)
+        net = network(0.002)
+        perunit.rundcpp(net)
+        ikss_ka = results(net).ikss_ka[1]
+    seen = split(1.1 * 100.0 / 5000.0, 0.1) / 0.98**2 + complex(0.002, 0.05)
+    # the voltage of the source is that of the faulted bus, 1.1 p.u.
+    assert ikss_ka == pytest.approx(1.1 / abs(seen) * 100.0 / SQRT3 / 110.0, rel=1e-9)
+
+
 # --- data that a fault does not read ---------------------------------------------
 
 

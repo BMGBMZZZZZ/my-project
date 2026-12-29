@@ -522,8 +522,16 @@ impl SequenceNetworks {
             .map(|(k, branch)| (branch.element, k))
             .collect();
         let degrees = |z: Complex64| z.arg().to_degrees();
-        let turn_at =
-            |row: usize| Complex64::from_polar(1.0, self.shift[row] - self.shift[fault.row]);
+        // against the fault, and in a part that nothing joins to it against
+        // its bus with the highest nominal voltage
+        let turn_at = |row: usize| {
+            let from = if joined[row] {
+                self.shift[fault.row]
+            } else {
+                0.0
+            };
+            Complex64::from_polar(1.0, self.shift[row] - from)
+        };
         // the currents are in the frame of the matrices
         let end = |row: usize, i0: Complex64, i1: Complex64, i2: Complex64| {
             let turn = turn_at(row);
@@ -640,6 +648,16 @@ impl SequenceNetworks {
             .enumerate()
             .map(|(i, &label)| (label, i))
             .collect();
+        if without_zero(fault.values.kind) {
+            // there is no zero-sequence network: nothing flows to earth, and
+            // no neutral is displaced
+            for path in &paths {
+                let live = self.positive.provenance.row_of_bus(path.bus).is_some();
+                if let (true, Some(&i)) = (live, row_of.get(&path.element.index)) {
+                    earthings.set(i, &[0.0; 3]);
+                }
+            }
+        }
         for shunt in &self.earth {
             if shunt.element.kind != Kind::Earthing {
                 continue;

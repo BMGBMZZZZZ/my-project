@@ -77,6 +77,7 @@ use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, CscMatrix, CurrentSource, FaultProblem, r_over_x};
 
 use crate::elements::{self, Branch, active, finite};
+use crate::sequence::leave_out_vector_groups;
 use crate::topology::UnionFind;
 use crate::{CompileError, Provenance, assemble, topology};
 
@@ -114,6 +115,10 @@ pub struct ShortCircuit {
     pub provenance: Provenance,
     /// The branches, as they stand in the admittance matrix.
     pub branches: Vec<Branch>,
+    /// For every branch the angle in radians by which it turns the voltages
+    /// from its from-side to its to-side and which its two-port does not have:
+    /// the vector group of a transformer, however it is entered.
+    pub(crate) left_out: Vec<f64>,
     /// What was asked for.
     pub options: ShortCircuitOptions,
     /// The nominal voltage of every row in kV.
@@ -383,12 +388,13 @@ pub fn compile_short_circuit(
     };
     let assembled = assemble(net, &topology, &mut rows)?;
     let notes = std::mem::take(&mut rows.notes);
-    let trafo3w_parts = assembled
+    let trafo3w_parts: Vec<_> = assembled
         .trafo3w_parts
         .iter()
         .map(|parts| parts.map(|(positions, _)| positions))
         .collect();
-    let branches = assembled.branches;
+    let mut branches = assembled.branches;
+    let left_out = leave_out_vector_groups(net, &trafo3w_parts, &mut branches, n);
 
     // What feeds a fault.
     let mut feeds: Vec<Feed> = Vec::new();
@@ -628,6 +634,7 @@ pub fn compile_short_circuit(
         problem,
         provenance,
         branches,
+        left_out,
         options: *options,
         vn_kv,
         trafo3w_parts,
@@ -914,9 +921,8 @@ impl ShortCircuit {
     /// The method knows the voltage before the fault at the place of the
     /// fault only. The voltages elsewhere are those of the network without
     /// load: the ratios of the transformers on the way, and 1 where all are
-    /// nominal. They are turned where an impedance element stands for a
-    /// transformer with an angle; the vector groups of transformers are left
-    /// out here. If the ratios around some loop do not multiply to one, a
+    /// nominal. Vector groups are left out here. If the ratios around some loop
+    /// do not multiply to one, or a phase shifter turns the voltage in it, a
     /// current flows in it without any load, and it depends on what the
     /// method leaves out: the part of the network with the fault holds NaN
     /// then. So does another part whose transformers are off their nominal

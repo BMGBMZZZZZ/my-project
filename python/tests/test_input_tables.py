@@ -591,3 +591,102 @@ def test_a_tap_position_that_turns_the_winding_round_is_refused(windings, kind, 
         pp.runpp(theirs)
         assert net.res_bus.vm_pu.to_numpy() == pytest.approx(theirs.res_bus.vm_pu.to_numpy(), abs=1e-8, nan_ok=True)
         assert net.res_bus.va_degree.to_numpy() == pytest.approx(theirs.res_bus.va_degree.to_numpy(), abs=1e-6, nan_ok=True)
+
+
+# --- a refusal names what is wrong -------------------------------------------------
+
+
+def test_the_setpoint_of_a_dc_line_is_named_by_its_column():
+    for column in ("vm_from_pu", "vm_to_pu"):
+        net = everything()
+        net.gen.drop(net.gen.index, inplace=True)
+        net.dcline["in_service"] = True
+        net.dcline["to_bus"] = 1
+        net.dcline[column] = -1.0
+        with pytest.raises(perunit.NetworkError, match=rf"^dcline\[0\]\.{column} has to be a positive voltage$"):
+            perunit.runpp(net)
+
+
+@pytest.mark.parametrize("windings", [2, 3])
+def test_transformers_whose_phase_shifts_disagree_are_named_in_a_fault_too(windings):
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 20.0, 10.0)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=2000.0, rx_max=0.1)
+    if windings == 2:
+        for bus, shift in ((b[1], 330.0), (b[2], 300.0)):
+            pp.create_transformer_from_parameters(net, b[0], bus, 25.0, 110.0, 20.0, 0.5, 11.0, 14.0, 0.07, shift_degree=shift)
+        pp.create_line_from_parameters(net, b[1], b[2], 5.0, 0.16, 0.12, 270.0, 0.4)
+        names = r"trafo\[0\] and trafo\[1\]"
+    else:
+        for shift in (330.0, 300.0):
+            pp.create_transformer3w_from_parameters(
+                net, b[0], b[1], b[3], 110.0, 20.0, 10.0, 40.0, 30.0, 15.0, 10.0, 12.0, 11.0, 0.3, 0.32, 0.35, 30.0, 0.1,
+                shift_mv_degree=330.0, shift_lv_degree=shift,
+            )  # fmt: skip
+        names = r"trafo3w\[0\] and trafo3w\[1\]"
+    with pytest.raises(perunit.NetworkError, match=rf"^{names}: the phase shifts .* same vector group"):
+        perunit.calc_sc(net, fault="2ph")
+
+
+def test_the_angle_of_a_converter_is_a_number_or_nothing():
+    net = everything()
+    net.sgen["current_source"] = True
+    net.sgen["current_angle_degree"] = np.nan
+    perunit.calc_sc(net)
+    for fault in ("3ph", "2ph"):
+        net.sgen["current_angle_degree"] = np.inf
+        with pytest.raises(perunit.NetworkError, match=r"^sgen\[0\]\.current_angle_degree has to be a number"):
+            perunit.calc_sc(copy.deepcopy(net), fault=fault)
+
+
+@pytest.mark.parametrize("column", ["rn_ohm", "xn_ohm"])
+def test_an_infinite_impedance_at_a_neutral_is_refused_by_name(column):
+    net = station()
+    net.trafo["vector_group"], net.trafo["shift_degree"] = "Dyn11", 330.0
+    net.trafo[column] = np.inf
+    with pytest.raises(perunit.NetworkError, match=rf"^trafo\[0\]\.{column} is infinite: .*vector_group"):
+        perunit.calc_sc(net, 1, fault="1ph")
+
+
+def test_a_network_without_a_frequency_is_refused_as_one():
+    net = station()
+    del net["f_hz"]
+    for options in ({}, {"ip": True}, {"ith": True, "tk_s": 1.0}, {"fault": "1ph", "ip": True}):
+        with pytest.raises(perunit.NetworkError, match="the network has no f_hz"):
+            perunit.calc_sc(copy.deepcopy(net), **options)
+    with pytest.raises(perunit.NetworkError, match="the network has no f_hz"):
+        perunit.runpp(net)
+
+
+def test_angles_that_differ_by_a_full_turn_are_the_same():
+    net = bank()
+    expected = copy.deepcopy(net)
+    perunit.runpp(expected)
+    pp.create_ext_grid(net, 0, va_degree=360.0)
+    pp.create_ext_grid(net, 0, va_degree=-720.0)
+    perunit.runpp(net)
+    pd.testing.assert_frame_equal(net.res_bus[["vm_pu", "va_degree"]], expected.res_bus[["vm_pu", "va_degree"]])
+    net.ext_grid.loc[2, "va_degree"] = 330.0
+    with pytest.raises(perunit.NetworkError, match=r"two voltage angles: ext_grid\[0\] asks for 0 degrees, ext_grid\[2\] for 330"):
+        perunit.runpp(net)
+
+
+def test_a_dc_power_flow_says_that_it_takes_one_reactance_for_both_directions():
+    def net_with(ends, xft_pu, xtf_pu):
+        net = pp.create_empty_network(sn_mva=100.0)
+        b = [pp.create_bus(net, 110.0) for _ in range(2)]
+        pp.create_ext_grid(net, b[0])
+        pp.create_line_from_parameters(net, *b, 1.0, 0.0, 0.2 * 121.0, 0.0, 1.0)
+        pp.create_impedance(net, *(b[k] for k in ends), rft_pu=0.0, xft_pu=xft_pu, sn_mva=100.0, rtf_pu=0.0, xtf_pu=xtf_pu)
+        pp.create_load(net, b[1], 1.0)
+        return net
+
+    with pytest.warns(UserWarning, match=r"impedance\[0\]: xft_pu and xtf_pu differ.* xft_pu for both"):
+        perunit.rundcpp(net := net_with((0, 1), 0.1, 0.3))
+    assert net.res_impedance.p_from_mw[0] == pytest.approx(2 / 3)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net)  # reads both
+        perunit.rundcpp(net_with((0, 1), 0.1, 0.1))
+        net.impedance["in_service"] = False
+        perunit.rundcpp(net)

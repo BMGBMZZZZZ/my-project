@@ -9,9 +9,9 @@
 //!   sequence the other way.
 //! * **Negative sequence**: a matrix of its own. Today it is the transposed
 //!   one of the positive sequence: the model has no negative-sequence
-//!   reactance of machines, and an impedance element that turns the phases
-//!   turns them the other way. Converters are open in it: what a real one
-//!   feeds into it is up to its control.
+//!   reactance of machines, and a phase shifter in a loop, whose angle is in
+//!   the matrix, turns the phases the other way. Converters are open in it:
+//!   what a real one feeds into it is up to its control.
 //! * **Zero sequence**: lines with their zero-sequence impedance and
 //!   capacitance, transformers by vector group, and what connects the
 //!   network to earth: earthed neutrals of transformers, feeders,
@@ -34,6 +34,7 @@
 //! behind it apart from everything before it.
 
 use std::collections::{HashMap, HashSet};
+use std::f64::consts::TAU;
 
 use perunit_model::{ElementRef, Kind, Network};
 use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem};
@@ -295,9 +296,10 @@ pub fn compile_sequence_for(
         maximum: options.fault.maximum,
         by_the_standard: Some(options.fault),
     };
-    let turns = phase_turns(net, &base)?;
+    check_vector_groups(net, &base)?;
     let zero = zero_network(net, &base, faults)?;
-    let shift = angles_of_vector_groups(positive.problem.n_bus(), &turns)?;
+    let shift = angles_of_vector_groups(&positive, |_| true)
+        .map_err(|elements| CompileError::UnequalPhaseShifts { elements })?;
     let y1 = &positive.problem.ybus;
     let y2 = if positive.branches.iter().all(|b| b.y[1] == b.y[2]) {
         y1.clone()
@@ -364,18 +366,13 @@ pub(crate) struct ZeroNetwork {
     pub(crate) without_core: Vec<ElementRef>,
 }
 
-/// By what angle in radians every branch turns the positive sequence from
-/// its from-side to its to-side, as `(from, to, angle, element)`.
+/// Checks the phase shifts of the transformers that take part against their
+/// vector groups.
 ///
 /// # Errors
 ///
-/// A phase shift that contradicts the vector group.
-pub(crate) fn phase_turns(
-    net: &Network,
-    base: &Base<'_>,
-) -> Result<Vec<(usize, usize, f64, ElementRef)>, CompileError> {
-    let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
-    let mut shift_of_part: HashMap<usize, f64> = HashMap::new();
+/// A phase shift that is missing or contradicts the vector group.
+pub(crate) fn check_vector_groups(net: &Network, base: &Base<'_>) -> Result<(), CompileError> {
     for (i, parts) in base.trafo3w_parts.iter().enumerate() {
         let Some([_, medium, low]) = *parts else {
             continue;
@@ -390,38 +387,135 @@ pub(crate) fn phase_turns(
             (medium, t.shift_mv_degree[i], "shift_mv_degree", 1),
             (low, t.shift_lv_degree[i], "shift_lv_degree", 2),
         ] {
-            let Some(part) = part else {
+            if part.is_none() {
                 continue;
-            };
+            }
             let shift = finite(shift, element, column)?;
             if let Some(windings) = group {
                 check_shift(element, column, [windings[0], windings[side]], shift)?;
             }
-            shift_of_part.insert(part, shift.to_radians());
+        }
+    }
+    let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
+    for branch in base.branches {
+        let element = branch.element;
+        if element.kind != Kind::Trafo {
+            continue;
+        }
+        let i = trafos[&element.index];
+        let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
+        if let Some(sides) = net.trafos.vector_group[i].as_deref().and_then(two_windings) {
+            check_shift(element, "shift_degree", sides, shift)?;
+        }
+    }
+    Ok(())
+}
+
+/// What an angle in radians is without full turns.
+fn without_turns(angle: f64) -> f64 {
+    angle - TAU * (angle / TAU).round()
+}
+
+/// Rows of the problem that branches join, and by what angle one is ahead of
+/// another.
+struct Angles {
+    /// For every row another one it is joined to, or itself.
+    towards: Vec<usize>,
+    /// By what angle it is ahead of that one.
+    ahead: Vec<f64>,
+}
+
+impl Angles {
+    /// The row that stands for all that are joined to `row`, and by what angle
+    /// `row` is ahead of it.
+    fn find(&mut self, mut row: usize) -> (usize, f64) {
+        let mut angle = 0.0;
+        while self.towards[row] != row {
+            let next = self.towards[row];
+            self.ahead[row] += self.ahead[next];
+            self.towards[row] = self.towards[next];
+            angle += self.ahead[row];
+            row = self.towards[row];
+        }
+        (row, angle)
+    }
+
+    /// By what angle the row `from` is ahead of the row `to`; `angle`, if
+    /// nothing has joined them so far.
+    fn join(&mut self, from: usize, to: usize, angle: f64) -> f64 {
+        let ((from, before), (to, behind)) = (self.find(from), self.find(to));
+        if from == to {
+            return before - behind;
+        }
+        self.towards[from] = to;
+        self.ahead[from] = angle + behind - before;
+        angle
+    }
+}
+
+/// For the `branches` of a fault between `n` rows, the angles in radians by
+/// which they turn the voltages from the from-side to the to-side and which
+/// their two-ports do not have.
+///
+/// For a transformer this is its vector group. Vector groups add up to nothing
+/// around a loop, so that a fault can leave them out; what they make of the
+/// currents of the three lines is applied to the results. An impedance element
+/// that stands for a transformer has its angle in its two-port. Left there it
+/// would be the only one in a loop to turn, and a fault behind a transformer
+/// of 30 degrees with such an element of 30 degrees beside it would see an
+/// angle of 30 degrees between the two. So it is taken out of the two-port as
+/// far as the rest of the network turns by it too. What is left in it is the
+/// angle of a phase shifter in a loop, which is there for the fault as well.
+pub(crate) fn leave_out_vector_groups(
+    net: &Network,
+    trafo3w_parts: &[Option<[Option<usize>; 3]>],
+    branches: &mut [Branch],
+    n: usize,
+) -> Vec<f64> {
+    // a three-phase fault does not ask for them: what is missing counts as none
+    let known = |degrees: f64| match degrees.is_finite() {
+        true => degrees.to_radians(),
+        false => 0.0,
+    };
+    let mut left_out = vec![0.0; branches.len()];
+    let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
+    for (angle, branch) in left_out.iter_mut().zip(&*branches) {
+        if branch.element.kind == Kind::Trafo {
+            *angle = known(net.trafos.shift_degree[trafos[&branch.element.index]]);
+        }
+    }
+    for (i, parts) in trafo3w_parts.iter().enumerate() {
+        let Some([_, medium, low]) = *parts else {
+            continue;
+        };
+        let t = &net.trafo3ws;
+        for (part, degrees) in [(medium, t.shift_mv_degree[i]), (low, t.shift_lv_degree[i])] {
+            if let Some(part) = part {
+                left_out[part] = known(degrees);
+            }
         }
     }
 
-    let mut turns = Vec::with_capacity(base.branches.len());
-    for (k, branch) in base.branches.iter().enumerate() {
-        let element = branch.element;
-        let angle = match element.kind {
-            // the angle of an impedance element is in its admittances
-            Kind::Line | Kind::Switch | Kind::Impedance => 0.0,
-            Kind::Trafo => {
-                let i = trafos[&element.index];
-                let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
-                if let Some(sides) = net.trafos.vector_group[i].as_deref().and_then(two_windings) {
-                    check_shift(element, "shift_degree", sides, shift)?;
-                }
-                shift.to_radians()
-            }
-            Kind::Trafo3w => shift_of_part.get(&k).copied().unwrap_or(0.0),
-            // the branch of an extended ward ends at a source of its own
-            _ => continue,
-        };
-        turns.push((branch.from, branch.to, angle, element));
+    // only impedance elements have an angle in the two-port of a fault
+    if branches.iter().all(|branch| branch.shift == 0.0) {
+        return left_out;
     }
-    Ok(turns)
+    let mut angles = Angles {
+        towards: (0..n).collect(),
+        ahead: vec![0.0; n],
+    };
+    for (&angle, branch) in left_out.iter().zip(&*branches) {
+        if branch.shift == 0.0 {
+            angles.join(branch.from, branch.to, angle);
+        }
+    }
+    for (angle, branch) in left_out.iter_mut().zip(branches) {
+        if branch.shift != 0.0 {
+            *angle = angles.join(branch.from, branch.to, branch.shift);
+            branch.turn_back(*angle);
+        }
+    }
+    left_out
 }
 
 /// The zero-sequence network for certain faults.
@@ -709,23 +803,36 @@ pub(crate) fn zero_network(
     })
 }
 
-/// The angle of every row by the vector groups, from the first row of the
-/// part of the network it is in.
-fn angles_of_vector_groups(
-    n: usize,
-    turns: &[(usize, usize, f64, ElementRef)],
-) -> Result<Vec<f64>, CompileError> {
-    let mut next: Vec<Vec<(usize, f64, ElementRef)>> = vec![Vec::new(); n];
-    for &(from, to, angle, element) in turns {
-        next[from].push((to, -angle, element));
-        next[to].push((from, angle, element));
+/// The angle of every row by the vector groups, from the bus with the highest
+/// nominal voltage in the part of the network it is in, and of several the one
+/// with the lowest label: whatever order the tables have their rows in. Rows
+/// that do not `concern` whoever asks have none.
+///
+/// # Errors
+///
+/// The transformers of a loop whose vector groups do not add up.
+pub(crate) fn angles_of_vector_groups(
+    network: &ShortCircuit,
+    mut concern: impl FnMut(usize) -> bool,
+) -> Result<Vec<f64>, Vec<ElementRef>> {
+    let n = network.vn_kv.len();
+    let mut starts: Vec<usize> = (0..n).collect();
+    starts.sort_unstable_by(|&a, &b| {
+        // a star point has the label of a bus and a row behind those of buses
+        let label = |row: usize| (network.provenance.bus_of_row[row], row);
+        (network.vn_kv[b].total_cmp(&network.vn_kv[a])).then(label(a).cmp(&label(b)))
+    });
+    let mut next: Vec<Vec<(usize, f64, usize)>> = vec![Vec::new(); n];
+    for (k, (branch, angle)) in network.branches.iter().zip(&network.left_out).enumerate() {
+        if concern(branch.from) {
+            next[branch.from].push((branch.to, -angle, k));
+            next[branch.to].push((branch.from, *angle, k));
+        }
     }
     let mut shift: Vec<Option<f64>> = vec![None; n];
-    let wrap = |angle: f64| {
-        let turn = 2.0 * std::f64::consts::PI;
-        angle - turn * (angle / turn).round()
-    };
-    for start in 0..n {
+    // the turn and the row that every row was reached by
+    let mut before: Vec<Option<(usize, usize)>> = vec![None; n];
+    for start in starts {
         if shift[start].is_some() {
             continue;
         }
@@ -733,19 +840,37 @@ fn angles_of_vector_groups(
         let mut stack = vec![start];
         while let Some(row) = stack.pop() {
             let here = shift[row].expect("a row on the stack has its angle");
-            for &(other, angle, element) in &next[row] {
-                let there = wrap(here + angle);
+            for &(other, angle, k) in &next[row] {
+                let there = without_turns(here + angle);
                 match shift[other] {
                     None => {
                         shift[other] = Some(there);
+                        before[other] = Some((k, row));
                         stack.push(other);
                     }
-                    Some(known) if wrap(known - there).abs() > 1e-9 => {
-                        return Err(CompileError::BadValue {
-                            element,
-                            column: "shift_degree",
-                            problem: "does not agree with the phase shifts of the transformers it runs in parallel with",
+                    Some(known) if without_turns(known - there).abs() > 1e-9 => {
+                        // the ways of both rows back, less what they share
+                        let mut around = HashSet::from([k]);
+                        for mut row in [row, other] {
+                            while let Some((k, previous)) = before[row] {
+                                if !around.remove(&k) {
+                                    around.insert(k);
+                                }
+                                row = previous;
+                            }
+                        }
+                        let mut elements: Vec<ElementRef> = (around.into_iter())
+                            .map(|k| (network.branches[k].element, network.left_out[k]))
+                            .filter(|&(element, angle)| {
+                                angle != 0.0 || matches!(element.kind, Kind::Trafo | Kind::Trafo3w)
+                            })
+                            .map(|(element, _)| element)
+                            .collect();
+                        elements.sort_unstable_by_key(|element| {
+                            (element.kind.table_name(), element.index)
                         });
+                        elements.dedup();
+                        return Err(elements);
                     }
                     Some(_) => {}
                 }
@@ -1120,6 +1245,15 @@ fn zero_trafo(
             })
         }
     };
+    for (value, column) in [(t.rn_ohm[i], "rn_ohm"), (t.xn_ohm[i], "xn_ohm")] {
+        if value.is_infinite() {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "is infinite: a neutral that is not earthed is one without an n in vector_group",
+            });
+        }
+    }
     let vk0 = positive_value(t.vk0_percent[i], "vk0_percent")?;
     let vkr0 = finite(t.vkr0_percent[i], element, "vkr0_percent")?;
     if !(0.0..=vk0).contains(&vkr0) {
@@ -1646,13 +1780,13 @@ mod tests {
         assert_eq!(compiled(&net).shift[1], seq.shift[1]);
         net.trafos.shift_degree[1] = 330.0;
         let error = compile_sequence(&net, &ShortCircuitOptions::default()).unwrap_err();
-        assert!(matches!(
+        let both = [0, 1].map(|index| ElementRef::new(Kind::Trafo, index));
+        assert_eq!(
             error,
-            CompileError::BadValue {
-                column: "shift_degree",
-                ..
+            CompileError::UnequalPhaseShifts {
+                elements: both.to_vec()
             }
-        ));
+        );
     }
 
     #[test]
