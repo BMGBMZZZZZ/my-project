@@ -37,8 +37,12 @@ pub struct SequenceFaultValues {
     /// has no way back.
     pub z0: Option<Complex64>,
     /// The currents into the fault in the zero, the positive and the
-    /// negative sequence, per unit.
+    /// negative sequence that the equivalent voltage source drives, per unit.
     pub i: [Complex64; 3],
+    /// What the current sources raise at the row of the fault, each counted
+    /// by its magnitude, per unit: it adds to the voltage factor that drives
+    /// the fault, and every current grows in proportion.
+    pub source_voltage: f64,
     /// `R/X` by method C, that of the three-phase fault.
     pub r_over_x_equivalent_frequency: f64,
 }
@@ -54,6 +58,9 @@ pub struct SequenceBranchFault<'a> {
     /// For the zero, the positive and the negative sequence the column of
     /// the impedance matrix for the row, one entry per row of the problem.
     pub transfer: [&'a [Complex64]; 3],
+    /// The positive-sequence voltages the current sources alone raise at
+    /// every row, as phasors, per unit.
+    pub source_voltages: &'a [Complex64],
 }
 
 /// The tables of what flows during one unbalanced fault.
@@ -280,6 +287,13 @@ impl SequenceNetworks {
     /// current), 2 if through an earthed neutral; not written for a
     /// line-to-line fault, which the zero sequence has no part in.
     ///
+    /// Current sources feed the positive sequence and are open in the two
+    /// others. The voltage they raise at the bus, their shares added by
+    /// magnitude as for a three-phase fault, adds to the one that drives the
+    /// fault, and every current grows in proportion; their part has no peak
+    /// factor. A line-to-line fault is then `sqrt(3)/2` of the three-phase
+    /// one, with converters as without.
+    ///
     /// A bus whose row `at_row` does not know, or that has none, holds NaN.
     pub fn bus_results(
         &self,
@@ -301,7 +315,9 @@ impl SequenceNetworks {
             let vn = self.positive.vn_kv[row];
             let base_ka = sn / (sqrt3 * vn);
             let base_z = vn * vn / sn;
-            let lines = phases(fault.i).map(|i| i.norm() * base_ka);
+            let added = fault.source_voltage / self.positive.problem.voltage_factor[row];
+            let first = phases(fault.i).map(|i| i.norm() * base_ka);
+            let lines = first.map(|i| i * (1.0 + added));
             let ikss = initial(kind, lines);
             let Factors { peak: factor, m } = self.factors(net, row, &fault, currents);
             let mut values = vec![ikss];
@@ -313,7 +329,7 @@ impl SequenceNetworks {
                 },
             }
             if currents.peak {
-                values.push(2.0_f64.sqrt() * factor * ikss);
+                values.push(2.0_f64.sqrt() * (factor + added) * initial(kind, first));
             }
             if let Some(m) = m {
                 values.push(ikss * (m + 1.0).sqrt());
@@ -321,7 +337,7 @@ impl SequenceNetworks {
             let z = fault.z[0];
             values.extend([z.re * base_z, z.im * base_z]);
             values.extend(lines);
-            values.push(3.0 * fault.i[0].norm() * base_ka);
+            values.push(3.0 * fault.i[0].norm() * base_ka * (1.0 + added));
             if kind != FaultKind::LineToLine {
                 values.push(match self.zero_path[row] {
                     ZeroPath::Open => 0.0,
@@ -370,13 +386,15 @@ impl SequenceNetworks {
     /// voltages are written only if every transformer has its nominal
     /// ratio.
     ///
-    /// The currents are those the fault draws: loads and the charging
-    /// currents before the fault are not in them. A branch that is not part
-    /// of the network that was solved holds NaN.
+    /// The currents are those the fault draws, and what current sources feed
+    /// in on their way to it and to the other sources, as phasors: loads and
+    /// the charging currents before the fault are not in them. A branch that
+    /// is not part of the network that was solved holds NaN.
     ///
     /// # Panics
     ///
-    /// Panics if a column of `transfer` does not have one entry per row.
+    /// Panics if a column of `transfer` or `source_voltages` does not have
+    /// one entry per row.
     pub fn branch_results(
         &self,
         net: &Network,
@@ -387,14 +405,37 @@ impl SequenceNetworks {
         for column in fault.transfer {
             assert_eq!(column.len(), n, "one entry per row");
         }
+        assert_eq!(fault.source_voltages.len(), n, "one entry per row");
         let sn = net.sn_mva;
         let sqrt3 = 3.0_f64.sqrt();
         let small = |v: Complex64| if v.norm() < 1e-10 { Complex64::ZERO } else { v };
-        // what the fault changes of the voltages: zero, positive, negative
-        let v: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
+        // What changes the voltages, zero, positive, negative: the fault as
+        // the equivalent voltage source drives it; and the current sources,
+        // with what they add to it. The peak factor applies to the first.
+        let c = self.positive.problem.voltage_factor[fault.row];
+        let added = fault.source_voltages[fault.row] / c;
+        let first: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
             fault.transfer[s]
                 .iter()
                 .map(|&z| small(-z * fault.values.i[s]))
+                .collect()
+        });
+        let second: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
+            let raised = |row: usize| match s {
+                1 => fault.source_voltages[row],
+                _ => Complex64::ZERO,
+            };
+            fault.transfer[s]
+                .iter()
+                .enumerate()
+                .map(|(row, &z)| small(raised(row) - z * fault.values.i[s] * added))
+                .collect()
+        });
+        let v: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
+            first[s]
+                .iter()
+                .zip(&second[s])
+                .map(|(a, b)| a + b)
                 .collect()
         });
         let ka = |row: usize| sn / (sqrt3 * self.positive.vn_kv[row]);
@@ -434,9 +475,10 @@ impl SequenceNetworks {
             let largest = values[..3].iter().copied().fold(0.0, f64::max);
             (values, largest)
         };
-        // Both ends of a branch: the zero-sequence currents are those of
-        // its zero-sequence two-port, or of what it joins to earth.
-        let two_ends = |branch: &Branch| {
+        // The sequence currents at both ends of a branch for the changes
+        // `v` of the voltages: those of the zero sequence from its
+        // zero-sequence two-port, or from what it joins to earth.
+        let sequences = |branch: &Branch, v: &[Vec<Complex64>; 3]| {
             let i1 = through(branch, &v[1]);
             let i2 = through(branch, &v[2]);
             let i0 = match zero.get(&branch.element) {
@@ -452,15 +494,31 @@ impl SequenceNetworks {
                     i0
                 }
             };
+            [0, 1].map(|side| [i0[side], i1[side], i2[side]])
+        };
+        let rows_of_ends = |branch: &Branch| [branch.from, branch.to].into_iter().enumerate();
+        let two_ends = |branch: &Branch| {
+            let i = sequences(branch, &v);
             let mut values = vec![0.0];
-            for (side, row) in [branch.from, branch.to].into_iter().enumerate() {
-                let (six, largest) = end(row, i0[side], i1[side], i2[side]);
+            for (side, row) in rows_of_ends(branch) {
+                let [i0, i1, i2] = i[side];
+                let (six, largest) = end(row, i0, i1, i2);
                 values[0] = f64::max(values[0], largest);
                 values.extend(six);
             }
             values
         };
         let Factors { peak: factor, m } = self.factors(net, fault.row, &fault.values, currents);
+        // the largest peak current of a line at either end
+        let peak = |branch: &Branch| {
+            let (a, b) = (sequences(branch, &first), sequences(branch, &second));
+            rows_of_ends(branch)
+                .map(|(side, row)| {
+                    let [i0, i1, i2] = std::array::from_fn(|s| a[side][s] * factor + b[side][s]);
+                    2.0_f64.sqrt() * end(row, i0, i1, i2).1
+                })
+                .fold(0.0, |a, b| if a >= b { a } else { b })
+        };
 
         let mut lines =
             ResultTable::with_columns("res_line_sc", &net.lines.index, &line_columns(currents));
@@ -472,7 +530,7 @@ impl SequenceNetworks {
             let mut values = two_ends(&self.positive.branches[k]);
             let largest = values[0];
             if currents.peak {
-                values.push(2.0_f64.sqrt() * factor * largest);
+                values.push(peak(&self.positive.branches[k]));
             }
             if let Some(m) = m {
                 values.push(largest * (m + 1.0).sqrt());
@@ -527,7 +585,6 @@ impl SequenceNetworks {
         // fault in the positive sequence, and what the fault changes.
         let mut voltages =
             ResultTable::with_columns("res_bus_v_sc", &net.buses.index, &VOLTAGE_COLUMNS);
-        let c = self.positive.problem.voltage_factor[fault.row];
         let nominal = self.positive.branches.iter().all(|b| b.ratio == 1.0);
         for (k, &bus) in net.buses.index.iter().enumerate() {
             let Some(row) = self.positive.provenance.row_of_bus(bus) else {

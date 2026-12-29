@@ -94,6 +94,7 @@ the test suite pins 30 of them.
 | The branch tables hold the currents of the three lines, `3 I0`, `I1`, `I2`. pandapower writes one current per end: the positive-sequence current times 3 (`"1ph"`) or sqrt(3) (`"2ph"`) | that is the current of no line once the zero sequence spreads differently from the positive one or a delta winding lies between: for a line-to-earth fault behind Dyn it gives sqrt(3) times the current of the two lines that carry any | all | — |
 | A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd or even multiples of 30 degrees by the connections, 0 or 180 degrees between two earthed stars. pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
 | `ip_ka`, `ith_ka` of a line-to-earth fault are written; pandapower leaves them NaN at the bus | see [Open against the standard](#open-against-the-standard) | all with `"1ph"` | — |
+| Converters feed the positive sequence of an unbalanced fault and are open in the two others (added 2026-12-29; before, they were left out with a warning). They raise the voltage that drives the fault, `c Un / sqrt(3)`, by `sum |Z1_kj| I_j`, and every current grows in proportion. pandapower adds `sum |Z1_kj| I_j / |Z1_kk|`, what they add to a three-phase fault, to every kind of fault | superposition; with it a line-to-line fault is `sqrt(3)/2` of the three-phase one with converters as without, with pandapower's sum it is not | all with converters | a 10 kV feeder of 100 MVA with converters of 20 MVA behind 1 km of cable: 0.032 (`"2ph"`), 0.012 (`"1ph"`) |
 
 Not a difference in a result, but in what is offered: `fault="2ph-g"`,
 `res_earthing_sc`, `res_bus_v_sc` and the `earthing` table are not in
@@ -101,8 +102,8 @@ pandapower.
 
 ## What it does not do
 
-- **Converters in unbalanced faults.** Static generators that are sources
-  of current are left out, with a warning. See the next section.
+- **The negative- and zero-sequence current of converters.** They are open
+  there. See the next section.
 - **Three-winding transformers and impedance elements**: refused by name
   as soon as the fault is unbalanced, also for a line-to-line fault,
   which reads no other zero-sequence data and would not need theirs.
@@ -129,12 +130,13 @@ pandapower.
 
 ## Limits of the method, whatever the implementation
 
-- **Converters.** For an unbalanced fault the standard's source of
-  positive-sequence current says nothing about what a converter feeds
-  into the negative sequence; that is control and grid code, and it
-  decides whether negative-sequence and directional elements work. In a
-  network fed mainly by converters the currents here are those of the
-  feeders, machines and earthing alone.
+- **Converters.** For an unbalanced fault a converter is a source of
+  positive-sequence current here. What a real one feeds into the negative
+  sequence is control and grid code, and it decides whether
+  negative-sequence and directional elements work; a grid code that asks
+  for negative-sequence support (VDE-AR-N 4110, 4120) is not in the
+  method. In a network fed mainly by converters the negative-sequence
+  currents here are those of the feeders and machines alone.
 - **The voltages are those of the method.** Every bus has the voltage
   factor of the faulted bus before the fault, and no load flows. An
   earth-fault factor or a temporary overvoltage read from `res_bus_v_sc`
@@ -311,4 +313,5 @@ Found, and left:
 - **What comes next in this line**, if anything: three-winding
   transformers in the zero sequence (they also stand between perunit and
   the network of IEC TR 60909-4); the coupling of parallel lines; what
-  converters feed into the negative sequence (stage K4).
+  converters feed into the negative sequence and faults fed by converters
+  alone (stage K4).

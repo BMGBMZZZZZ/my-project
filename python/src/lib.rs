@@ -590,25 +590,24 @@ fn run_unbalanced_short_circuit<'py>(
         let zero = kind != FaultKind::LineToLine;
         let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
         let rows = compiled.rows_of(&buses);
-        let faults =
-            solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
-                .map_err(Failure::Fault)?
-                .faults;
+        let study = solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
+            .map_err(Failure::Fault)?;
         let at_row = |row: usize| {
             let k = rows.binary_search(&row).ok()?;
-            let fault = faults.get(k)?;
+            let fault = study.faults.get(k)?;
             Some(SequenceFaultValues {
                 kind,
                 z: fault.z,
                 z0: fault.z0,
                 i: fault.i,
+                source_voltage: study.sources.magnitudes[row],
                 r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
             })
         };
         let mut tables = vec![compiled.bus_results(&net, &buses, kind, &at_row, &currents)];
         if branch_results {
             // the branches for the one fault asked for; NaN if its bus has no voltage
-            let branches = match &faults[..] {
+            let branches = match &study.faults[..] {
                 [fault] => {
                     let [zero, positive, negative] = fault.transfer.as_ref().expect("asked for");
                     compiled.branch_results(
@@ -617,6 +616,7 @@ fn run_unbalanced_short_circuit<'py>(
                             row: fault.row,
                             values: at_row(fault.row).expect("the row that was solved"),
                             transfer: [zero, positive, negative],
+                            source_voltages: &study.sources.voltages,
                         },
                         &currents,
                     )
@@ -630,22 +630,10 @@ fn run_unbalanced_short_circuit<'py>(
                 branches.voltages,
             ]);
         }
-        Ok((tables, compiled.positive.problem.current_sources.len()))
+        Ok(tables)
     });
     match outcome {
-        Ok((tables, left_out)) => {
-            if left_out > 0 {
-                PyErr::warn(
-                    py,
-                    &py.get_type::<pyo3::exceptions::PyUserWarning>(),
-                    c"what converters feed into an unbalanced fault is not modelled: \
-                      the static generators that are sources of current are left out, \
-                      and the currents are lower than with them",
-                    2,
-                )?;
-            }
-            fault_tables_to_python(py, &tables)
-        }
+        Ok(tables) => fault_tables_to_python(py, &tables),
         Err(Failure::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
         Err(Failure::Fault(err)) => Err(SolverError::new_err(err.to_string())),
     }

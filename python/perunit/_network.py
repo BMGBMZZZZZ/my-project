@@ -498,9 +498,10 @@ def calc_sc(
     multiple of 30 degrees). Transformers are at their rated ratio, as the
     standard has it; ``tap_pos`` is not read.
 
-    What the model assumes, where a result depends on it: the
-    negative-sequence impedance of every machine is its positive-sequence
-    one; the neutral impedance ``rn_ohm``, ``xn_ohm`` of a transformer in
+    What the model assumes, where a result depends on it: converters feed
+    positive-sequence current only, their part added by magnitude as for a
+    three-phase fault; the negative-sequence impedance of every machine is
+    its positive-sequence one; the neutral impedance ``rn_ohm``, ``xn_ohm`` of a transformer in
     YNyn is at its high-voltage neutral (pandapower splits it between the
     sides), and with ``parallel`` above 1 it is one impedance for all
     units, as in pandapower; the zero sequences of parallel lines are not
@@ -591,8 +592,8 @@ def calc_sc(
         line voltages are NaN; and as for three-phase faults voltages are
         written only where every transformer has its nominal ratio.
 
-    Not modelled in unbalanced faults: what converters feed in (static
-    generators that are sources of current are left out, with a warning);
+    Not modelled in unbalanced faults: what converters feed into the
+    negative sequence, which is up to their control;
     three-winding transformers and impedance elements (refused); an earthed
     zigzag at the low-voltage side (refused); the coupling of the zero
     sequences of parallel lines.

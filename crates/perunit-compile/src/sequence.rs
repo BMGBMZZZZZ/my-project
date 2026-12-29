@@ -1,14 +1,16 @@
 //! The network as three sequence networks, for unbalanced faults
-//! (IEC 60909-0:2016; ADR-0005, amendment 4).
+//! (IEC 60909-0:2016; ADR-0005, amendments 4 and 5).
 //!
 //! * **Positive sequence**: the network of
-//!   [`compile_short_circuit`], unchanged. Vector groups are left out of it,
-//!   as the standard has it; [`SequenceNetworks::shift`] says by what angle
-//!   the positive-sequence quantities of a row are turned against it, and
-//!   those of the negative sequence the other way.
+//!   [`compile_short_circuit`], unchanged, with converters as its current
+//!   sources. Vector groups are left out of it, as the standard has it;
+//!   [`SequenceNetworks::shift`] says by what angle the positive-sequence
+//!   quantities of a row are turned against it, and those of the negative
+//!   sequence the other way.
 //! * **Negative sequence**: a matrix of its own. Today it holds the same
 //!   numbers as the positive one, since the model has no negative-sequence
-//!   reactance of machines.
+//!   reactance of machines. Converters are open in it: what a real one feeds
+//!   into it is up to its control.
 //! * **Zero sequence**: lines with their zero-sequence impedance and
 //!   capacitance, transformers by vector group, and what connects the
 //!   network to earth: earthed neutrals of transformers, feeders,
@@ -28,7 +30,7 @@
 use std::collections::HashMap;
 
 use perunit_model::{ElementRef, Kind, Network};
-use perunit_numeric::{Complex64, CscMatrix, FaultProblem, SequenceFaultProblem};
+use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem};
 
 use crate::elements::{Branch, finite};
 use crate::models::{
@@ -89,15 +91,12 @@ pub struct SequenceNetworks {
 }
 
 impl SequenceNetworks {
-    /// The numeric problem for the solve layer. The current sources of the
-    /// positive sequence are left out: what converters feed into an
-    /// unbalanced fault is not modelled.
+    /// The numeric problem for the solve layer. The current sources are
+    /// those of the positive sequence; in the two others a converter is
+    /// open.
     pub fn problem(&self) -> SequenceFaultProblem {
         SequenceFaultProblem {
-            positive: FaultProblem {
-                current_sources: Vec::new(),
-                ..self.positive.problem.clone()
-            },
+            positive: self.positive.problem.clone(),
             y2: self.y2.clone(),
             y0: self.y0.clone(),
             zero_row: self.zero_row.clone(),

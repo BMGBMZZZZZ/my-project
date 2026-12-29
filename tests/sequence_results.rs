@@ -49,6 +49,7 @@ fn tables(net: &Network, kind: FaultKind, bus: i64) -> (ResultTable, SequenceBra
         z: fault.z,
         z0: fault.z0,
         i: fault.i,
+        source_voltage: study.sources.magnitudes[fault.row],
         r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
     };
     let buses = seq.bus_results(net, &[bus], kind, &|_| Some(values), &CURRENTS);
@@ -59,6 +60,7 @@ fn tables(net: &Network, kind: FaultKind, bus: i64) -> (ResultTable, SequenceBra
             row: fault.row,
             values,
             transfer: [zero, positive, negative],
+            source_voltages: &study.sources.voltages,
         },
         &CURRENTS,
     );
@@ -416,14 +418,15 @@ fn a_fault_impedance_carries_the_voltage_of_the_faulted_line() {
     };
     let seq = compile_sequence(&net, &options).unwrap();
     let rows = seq.rows_of(&[2]);
-    let fault = &solve_unbalanced::<DefaultLu>(&seq.problem(), FaultKind::LineToEarth, &rows, true)
-        .unwrap()
-        .faults[0];
+    let study =
+        solve_unbalanced::<DefaultLu>(&seq.problem(), FaultKind::LineToEarth, &rows, true).unwrap();
+    let fault = &study.faults[0];
     let values = SequenceFaultValues {
         kind: FaultKind::LineToEarth,
         z: fault.z,
         z0: fault.z0,
         i: fault.i,
+        source_voltage: study.sources.magnitudes[fault.row],
         r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
     };
     let [zero, positive, negative] = fault.transfer.as_ref().unwrap();
@@ -433,6 +436,7 @@ fn a_fault_impedance_carries_the_voltage_of_the_faulted_line() {
             row: fault.row,
             values,
             transfer: [zero, positive, negative],
+            source_voltages: &study.sources.voltages,
         },
         &CURRENTS,
     );

@@ -284,3 +284,110 @@ def test_asynchronous_generators_feed_the_highest_currents_only(fault):
             else:
                 with pytest.raises(perunit.NetworkError, match=r"sgen\[0\]\.\w+ has no usable value"):
                     results(net, fault=fault)
+
+
+# --- converters in unbalanced faults --------------------------------------------
+
+
+def with_converters():
+    """10 kV, 200 MVA, a line to bus 1, converters at both buses; and the impedances at bus 1 in ohm."""
+    net = station(x0x_max=3.0, r0x0_max=0.3)
+    far = pp.create_bus(net, 10.0)
+    line(net, 0, far, 0.4, 0.2, r0_ohm_per_km=1.2, x0_ohm_per_km=0.6)
+    pp.create_sgen(net, 0, 0.0, sn_mva=12.0, k=1.2)
+    pp.create_sgen(net, far, 0.0, sn_mva=8.0, k=1.0)
+    z_q = split(1.1 * 10.0**2 / 200.0, 0.2)
+    x0 = 3.0 * z_q.imag
+    return net, z_q, z_q + (0.4 + 0.2j), complex(0.3 * x0, x0) + (1.2 + 0.6j)
+
+
+A = np.exp(2j * np.pi / 3)
+
+
+def line_currents(fault, e, z1, z0):
+    """The currents of the three lines and 3 I0 for the source voltage ``e``, with Z2 = Z1."""
+    if fault == "3ph":
+        i0, i1, i2 = 0.0, e / z1, 0.0
+    elif fault == "1ph":
+        i0 = i1 = i2 = e / (2 * z1 + z0)
+    elif fault == "2ph":
+        i0, i1, i2 = 0.0, e / (2 * z1), -e / (2 * z1)
+    else:
+        i1 = e / (z1 + z1 * z0 / (z1 + z0))
+        i2, i0 = -i1 * z0 / (z1 + z0), -i1 * z1 / (z1 + z0)
+    return np.abs([i0 + i1 + i2, i0 + A * A * i1 + A * i2, i0 + A * i1 + A * A * i2, 3 * i0])
+
+
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_converters_feed_the_positive_sequence_of_every_fault(fault):
+    """A converter is a source of positive-sequence current and open in the two other sequences.
+
+    By superposition the converters raise the voltage at the fault from
+    c Un / sqrt(3) by the sum of |Z1_kj| I_j, and what flows into the fault
+    grows in proportion. pandapower adds the full current sum |Z1_kj| I_j / |Z1_kk|
+    to every kind of fault, as if the converters fed one line to earth with
+    their three-phase current.
+    """
+    net, z_q, z1, z0 = with_converters()
+    e = 1.1 * 10.0 / SQRT3
+    raised = abs(z_q) * 1.2 * 12.0 / (SQRT3 * 10.0) + abs(z1) * 8.0 / (SQRT3 * 10.0)
+    source, every = line_currents(fault, e, z1, z0), line_currents(fault, e + raised, z1, z0)
+    table = results(net, fault=fault, ip=True, ith=True, tk_s=0.5)
+    faulted = [0] if fault in ("3ph", "1ph") else [1, 2]
+    ikss, first = every[faulted].max(), source[faulted].max()
+    assert ikss > 1.05 * first
+    assert table.ikss_ka[1] == pytest.approx(ikss, rel=1e-12)
+    if fault != "3ph":
+        found = table.loc[1, ["ikss_a_ka", "ikss_b_ka", "ikss_c_ka", "ikss_e_ka"]].to_numpy(dtype=float)
+        assert np.allclose(found, every, rtol=1e-12, atol=1e-12)
+    # the converters' share has no peak factor
+    factor = kappa(z1.real / z1.imag)
+    assert table.ip_ka[1] == pytest.approx(SQRT2 * (factor * first + ikss - first), rel=1e-12)
+    assert table.ith_ka[1] == pytest.approx(ikss * math.sqrt(1.0 + heat_factor(factor, 0.5)), rel=1e-12)
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g"])
+def test_the_branches_carry_what_converters_add_to_an_unbalanced_fault(fault):
+    """At the faulted bus the line and the converter there bring the current of the fault, sequence by sequence."""
+    net, z_q, z1, z0 = with_converters()
+    net.sgen = net.sgen.drop(index=0)
+    bus = results(net, fault=fault, bus=1, ip=True)
+    lines = results(net, "res_line_sc", fault=fault, bus=1, branch_results=True, ip=True).loc[0]
+
+    def phasor(sequence):
+        return lines[f"ikss_{sequence}_to_ka"] * np.exp(1j * np.deg2rad(lines[f"ikss_{sequence}_to_degree"]))
+
+    # by default the current of a converter has the angle of the network's impedance at its bus
+    converter = 8.0 / (SQRT3 * 10.0) * np.exp(-1j * np.angle(z1))
+    i1, i2, i0 = converter - phasor("1"), -phasor("2"), -phasor("e") / 3.0
+    assert abs(i0 + i1 + i2) == pytest.approx(bus.ikss_a_ka[1], abs=1e-9)
+    assert abs(i0 + A * A * i1 + A * i2) == pytest.approx(bus.ikss_b_ka[1], abs=1e-9)
+    assert abs(i0 + A * i1 + A * A * i2) == pytest.approx(bus.ikss_c_ka[1], abs=1e-9)
+    # the peak current of the line: its part from the feeder with kappa, that of the converter without
+    assert lines.ip_ka > SQRT2 * lines.ikss_ka
+    e, raised = 1.1 * 10.0 / SQRT3, abs(z1) * 8.0 / (SQRT3 * 10.0)
+    if fault == "1ph":
+        first = e / (2 * z1 + z0)  # in every sequence; the converter adds to the fault and feeds the line back
+        added = first * raised / e
+        peak = abs(3 * (kappa(z1.real / z1.imag) * first + added) - converter)
+        assert lines.ip_ka == pytest.approx(SQRT2 * peak, rel=1e-9)
+
+
+def test_a_line_to_line_fault_is_the_three_phase_one_times_half_the_root_of_three():
+    # with Z2 = Z1, whatever feeds the fault: also with converters anywhere
+    from random_sc_networks import random_net
+
+    tried = 0
+    for seed in range(30):
+        net, options = random_net(seed)
+        rng = np.random.default_rng(seed + 1)
+        for bus in rng.choice(net.bus.index, 2, replace=False):
+            pp.create_sgen(net, int(bus), 0.0, sn_mva=float(rng.uniform(1, 5)), k=1.2)
+        net.trafo["shift_degree"], net.trafo["vector_group"] = 0.0, None
+        if len(net.trafo3w):
+            continue
+        three, two = results(net, **options), results(net, fault="2ph", **options)
+        for column in set(three.columns) & {"ikss_ka", "ip_ka", "ith_ka"}:
+            assert np.allclose(two[column], SQRT3 / 2.0 * three[column], rtol=1e-12, equal_nan=True), (seed, column)
+            tried += 1
+    assert tried > 20

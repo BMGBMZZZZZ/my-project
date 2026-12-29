@@ -221,18 +221,19 @@ def test_a_phase_shift_that_contradicts_the_vector_group_is_refused():
     perunit.calc_sc(grid("Dyn5", 150.0), fault="1ph")
 
 
-def test_converters_are_left_out_of_unbalanced_faults_and_it_is_said():
+def test_converters_count_for_the_highest_currents_only():
     net = grid()
     without = copy.deepcopy(net)
     pp.create_sgen(net, 2, p_mw=5.0, sn_mva=6.0, k=1.2)
-    with pytest.warns(UserWarning, match="converters"):
-        perunit.calc_sc(net, fault="1ph")
-    perunit.calc_sc(without, fault="1ph")
-    assert net.res_bus_sc.equals(without.res_bus_sc)
-    # for the lowest currents they are not sources in any fault: nothing to say
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        perunit.calc_sc(net, fault="1ph", case="min")
+        for fault in ("1ph", "2ph", "2ph-g"):
+            for table in (net, without):
+                perunit.calc_sc(table, fault=fault)
+            assert (net.res_bus_sc.ikss_ka > without.res_bus_sc.ikss_ka).all()
+            for table in (net, without):
+                perunit.calc_sc(table, fault=fault, case="min")
+            assert net.res_bus_sc.equals(without.res_bus_sc)
 
 
 # --- random networks ------------------------------------------------------------
