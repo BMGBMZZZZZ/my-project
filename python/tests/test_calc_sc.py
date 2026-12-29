@@ -576,11 +576,11 @@ def test_options_that_are_not_offered():
         ({"tk_s": 0.0, "ith": True}, ValueError, "tk_s has to be positive"),
         ({"r_fault_ohm": -1.0}, ValueError, "r_fault_ohm has to be zero or positive"),
         ({"bus": 99}, ValueError, "bus 99 is not in net.bus"),
+        ({"use_pre_fault_voltage": True}, ValueError, "the nominal one with the voltage factor c"),
+        ({"use_prefault_voltage": False}, TypeError, "unexpected keyword argument"),
     ]:
         with pytest.raises(error, match=message):
             perunit.calc_sc(net, **options)
-    with pytest.raises(TypeError):
-        perunit.calc_sc(net, use_pre_fault_voltage=True)
     assert "res_bus_sc" not in net or net.res_bus_sc.empty
 
 
