@@ -827,6 +827,35 @@ def test_what_a_fault_does_not_read_may_be_missing(table, columns):
                 pd.testing.assert_frame_equal(results(other, case=case, ip=True), expected)
 
 
+def test_the_share_of_the_leakage_at_either_winding_is_not_read():
+    net = everything()
+    for column in ("leakage_resistance_ratio_hv", "leakage_reactance_ratio_hv"):
+        expected = results(net, ip=True)
+        net.trafo[column] = np.nan
+        pd.testing.assert_frame_equal(results(net, ip=True), expected)
+
+
+def test_the_power_factor_of_a_generator_is_for_the_highest_currents():
+    net = everything()
+    expected = results(net, case="min")
+    net.gen["cos_phi"] = np.nan
+    pd.testing.assert_frame_equal(results(net, case="min"), expected)  # K_G is 1 there
+    with pytest.raises(perunit.NetworkError, match=r"gen\[0\]\.cos_phi"):
+        results(net)
+
+
+def test_k_t_takes_the_voltage_factor_of_the_lower_voltage_whichever_side_it_is_entered_at():
+    """With a tolerance of 6 % c_max is 1.05 at low voltage and 1.10 above."""
+    net = transformer(1.0, (10.0, 0.4), 6.0, 1.0, buses=(10.0, 0.4), s_sc_mva=300.0)
+    other = copy.deepcopy(net)
+    for a, b in (("hv_bus", "lv_bus"), ("vn_hv_kv", "vn_lv_kv")):
+        other.trafo[a], other.trafo[b] = net.trafo[b], net.trafo[a]
+    x = math.sqrt(0.06**2 - 0.01**2)
+    z = split(1.1 * 0.4**2 / 300.0, 0.1) + 0.95 * 1.05 / (1.0 + 0.6 * x) * 0.4**2 * complex(0.01, x)
+    for n in (net, other):
+        assert results(n, lv_tol_percent=6).ikss_ka[1] == pytest.approx(1.05 * 0.4 / (SQRT3 * abs(z)), rel=1e-12)
+
+
 def test_method_b_that_is_not_needed_is_not_refused():
     net = station()
     # the search of paths that perunit does not do is for the peak factor only

@@ -522,17 +522,18 @@ pub(crate) fn trafo(
         vn_lv_kv: vn_lv_rated,
         vk_percent: vk,
         vkr_percent: vkr,
-        // for a fault there is no magnetising branch and no vector group
+        // for a fault there is no vector group and no magnetising branch, so
+        // that it does not matter where between the windings one would be
         pfe_kw: rows.for_power_flow(t.pfe_kw[i], element, "pfe_kw")?,
         i0_percent: rows.for_power_flow(t.i0_percent[i], element, "i0_percent")?,
         shift_degree: rows.for_power_flow(t.shift_degree[i], element, "shift_degree")?,
         taps: [first_values, second_values],
-        leakage_resistance_ratio_hv: finite(
+        leakage_resistance_ratio_hv: rows.for_power_flow(
             t.leakage_resistance_ratio_hv[i],
             element,
             "leakage_resistance_ratio_hv",
         )?,
-        leakage_reactance_ratio_hv: finite(
+        leakage_reactance_ratio_hv: rows.for_power_flow(
             t.leakage_reactance_ratio_hv[i],
             element,
             "leakage_reactance_ratio_hv",
@@ -554,7 +555,7 @@ pub(crate) fn trafo(
             });
         }
         // K_T for the highest currents
-        let factor = fault.transformer_correction(vk, vkr, vn_lv_bus);
+        let factor = fault.transformer_correction(vk, vkr, vn_lv_bus.min(vn_hv_bus));
         parameters.vk_percent *= factor;
         parameters.vkr_percent *= factor;
     }

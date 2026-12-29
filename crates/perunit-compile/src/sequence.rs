@@ -1159,7 +1159,7 @@ fn zero_trafo(
     let (vn_hv_bus, vn_lv_bus) = (base.vn_kv[branch.from], base.vn_kv[branch.to]);
     // K_T of the rated positive-sequence values, as for the other sequences.
     let factor = base.by_the_standard.map_or(1.0, |fault| {
-        fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus)
+        fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus.min(vn_hv_bus))
     });
     let parameters = ZeroTrafoParameters {
         sn_mva: t.sn_mva[i],

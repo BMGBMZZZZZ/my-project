@@ -59,8 +59,9 @@ impl Fault {
     /// The impedance correction factor of a network transformer,
     /// `K_T = 0.95 c_max / (1 + 0.6 x_T)` (IEC 60909-0, equation 12a), from
     /// its short-circuit voltages in percent and the nominal voltage of the
-    /// system at its low-voltage side. For the lowest currents it is 1
-    /// unless `correct_transformers_at_minimum` is set.
+    /// system at its low-voltage side: the lower of the two, whichever side
+    /// it is entered at. For the lowest currents it is 1 unless
+    /// `correct_transformers_at_minimum` is set.
     pub fn transformer_correction(&self, vk_percent: f64, vkr_percent: f64, vn_lv_kv: f64) -> f64 {
         if !(self.maximum || self.correct_transformers_at_minimum) {
             return 1.0;
@@ -428,29 +429,29 @@ pub fn compile_short_circuit(
             });
         }
         let machine = synchronous(net, i)?;
-        let cos_phi = finite(t.cos_phi[i], element, "cos_phi")?;
-        if !(0.0..=1.0).contains(&cos_phi) {
-            return Err(CompileError::BadValue {
-                element,
-                column: "cos_phi",
-                problem: "has to be between 0 and 1",
-            });
-        }
-        let regulation = if t.pg_percent[i].is_nan() {
-            0.0
-        } else {
-            t.pg_percent[i] / 100.0
-        };
-        if !(regulation.is_finite() && regulation > -1.0) {
-            return Err(CompileError::BadValue {
-                element,
-                column: "pg_percent",
-                problem: "has to be a range of the voltage regulation, above -100",
-            });
-        }
-        let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
         // K_G is for the highest currents; for the lowest it is 1.
         let k_g = if fault.maximum {
+            let cos_phi = finite(t.cos_phi[i], element, "cos_phi")?;
+            if !(0.0..=1.0).contains(&cos_phi) {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: "cos_phi",
+                    problem: "has to be between 0 and 1",
+                });
+            }
+            let regulation = if t.pg_percent[i].is_nan() {
+                0.0
+            } else {
+                t.pg_percent[i] / 100.0
+            };
+            if !(regulation.is_finite() && regulation > -1.0) {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: "pg_percent",
+                    problem: "has to be a range of the voltage regulation, above -100",
+                });
+            }
+            let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
             vn / (machine.rated_kv * (1.0 + regulation)) * fault.c_max(vn)
                 / (1.0 + machine.xdss_pu * sin_phi)
         } else {
