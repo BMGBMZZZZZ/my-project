@@ -41,6 +41,9 @@ pub struct Branch {
     /// turns, so that a vector group written as 330 degrees in one
     /// transformer and as -30 in another is one.
     pub shift: f64,
+    /// What tap changers make of the rated voltages of the windings at its
+    /// two ends, as factors; 1 for all but transformers.
+    pub windings: [f64; 2],
 }
 
 impl Branch {
@@ -330,6 +333,7 @@ pub(crate) fn line(
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
+        windings: [1.0; 2],
     }))
 }
 
@@ -518,6 +522,7 @@ pub(crate) fn trafo(
         x: model.z_pi.im,
         ratio: model.ratio,
         shift: model.shift_degree.to_radians(),
+        windings: model.windings,
     }))
 }
 
@@ -1214,6 +1219,7 @@ pub(crate) fn impedance(
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
+        windings: [1.0; 2],
     }))
 }
 
@@ -1437,6 +1443,7 @@ pub(crate) fn trafo3w(
             x: model.z_pi.im,
             ratio: model.ratio,
             shift: model.shift_degree.to_radians(),
+            windings: model.windings,
         });
     }
     Ok(Some((parts, star)))
@@ -1481,6 +1488,7 @@ pub(crate) fn xward_branch(
             x: z.im,
             ratio: 1.0,
             shift: 0.0,
+            windings: [1.0; 2],
         },
         vm,
     )))
@@ -1632,5 +1640,6 @@ pub(crate) fn switch(
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
+        windings: [1.0; 2],
     })
 }

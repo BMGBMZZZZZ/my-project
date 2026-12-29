@@ -148,6 +148,161 @@ fn with_ratio(magnitude: f64, r_over_x: f64) -> Complex64 {
     Complex64::new(r_over_x * x, x)
 }
 
+/// A value that has to be given and to be positive.
+pub(crate) fn positive(
+    value: f64,
+    element: ElementRef,
+    column: &'static str,
+) -> Result<f64, CompileError> {
+    if value.is_finite() && value > 0.0 {
+        Ok(value)
+    } else if value.is_nan() {
+        Err(CompileError::MissingValue { element, column })
+    } else {
+        Err(CompileError::BadValue {
+            element,
+            column,
+            problem: "has to be positive",
+        })
+    }
+}
+
+/// A value that has to be given and to be zero or positive.
+pub(crate) fn not_negative(
+    value: f64,
+    element: ElementRef,
+    column: &'static str,
+) -> Result<f64, CompileError> {
+    if value.is_finite() && value >= 0.0 {
+        Ok(value)
+    } else if value.is_nan() {
+        Err(CompileError::MissingValue { element, column })
+    } else {
+        Err(CompileError::BadValue {
+            element,
+            column,
+            problem: "has to be zero or positive",
+        })
+    }
+}
+
+/// The impedance of the external grid at table position `i`, per unit, at a
+/// bus of `vn_kv`: `Z_Q = c Un^2 / S"kQ` (IEC 60909-0, equation 4).
+pub(crate) fn feeder(
+    net: &Network,
+    i: usize,
+    vn_kv: f64,
+    fault: &Fault,
+) -> Result<Complex64, CompileError> {
+    let t = &net.ext_grids;
+    let element = ElementRef::new(Kind::ExtGrid, t.index[i]);
+    let (power, r_over_x) = if fault.maximum {
+        (
+            positive(t.s_sc_max_mva[i], element, "s_sc_max_mva")?,
+            not_negative(t.rx_max[i], element, "rx_max")?,
+        )
+    } else {
+        (
+            positive(t.s_sc_min_mva[i], element, "s_sc_min_mva")?,
+            not_negative(t.rx_min[i], element, "rx_min")?,
+        )
+    };
+    Ok(with_ratio(fault.c(vn_kv) * net.sn_mva / power, r_over_x))
+}
+
+/// A synchronous generator behind its subtransient impedance.
+pub(crate) struct Synchronous {
+    pub(crate) rated_kv: f64,
+    pub(crate) rated_mva: f64,
+    pub(crate) xdss_pu: f64,
+    /// `R_G + j X"d` in ohm.
+    pub(crate) z_ohm: Complex64,
+}
+
+/// The synchronous generator at table position `i`.
+pub(crate) fn synchronous(net: &Network, i: usize) -> Result<Synchronous, CompileError> {
+    let t = &net.gens;
+    let element = ElementRef::new(Kind::Gen, t.index[i]);
+    let rated_kv = positive(t.vn_kv[i], element, "vn_kv")?;
+    let rated_mva = positive(t.sn_mva[i], element, "sn_mva")?;
+    let xdss_pu = positive(t.xdss_pu[i], element, "xdss_pu")?;
+    let rdss_ohm = not_negative(t.rdss_ohm[i], element, "rdss_ohm")?;
+    Ok(Synchronous {
+        rated_kv,
+        rated_mva,
+        xdss_pu,
+        z_ohm: Complex64::new(rdss_ohm, xdss_pu * rated_kv * rated_kv / rated_mva),
+    })
+}
+
+/// The impedance of the motor at table position `i`, per unit, at a bus of
+/// `vn_kv`: `Z_M = Un^2 / (I_LR/I_r S_r)` (IEC 60909-0, equation 26).
+pub(crate) fn motor(net: &Network, i: usize, vn_kv: f64) -> Result<Complex64, CompileError> {
+    let t = &net.motors;
+    let element = ElementRef::new(Kind::Motor, t.index[i]);
+    let rated_kv = positive(t.vn_kv[i], element, "vn_kv")?;
+    let locked = positive(t.lrc_pu[i], element, "lrc_pu")?;
+    let efficiency = positive(t.efficiency_n_percent[i], element, "efficiency_n_percent")?;
+    let cos_phi = positive(t.cos_phi_n[i], element, "cos_phi_n")?;
+    let r_over_x = not_negative(t.rx[i], element, "rx")?;
+    let mechanical = positive(t.pn_mech_mw[i], element, "pn_mech_mw")?;
+    let rated_mva = mechanical / (efficiency / 100.0 * cos_phi);
+    let z_ohm = rated_kv * rated_kv / (locked * rated_mva);
+    Ok(with_ratio(z_ohm * net.sn_mva / (vn_kv * vn_kv), r_over_x))
+}
+
+/// What a static generator is, by its `generator_type`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum StaticGenerator {
+    Asynchronous,
+    DoublyFed,
+    /// Joined to the network by a full-size converter.
+    Converter,
+}
+
+/// What the static generator at table position `i` is.
+pub(crate) fn static_generator(net: &Network, i: usize) -> Result<StaticGenerator, CompileError> {
+    match net.sgens.generator_type[i].as_deref() {
+        Some("async") => Ok(StaticGenerator::Asynchronous),
+        Some("async_doubly_fed") => Ok(StaticGenerator::DoublyFed),
+        None | Some("" | "current_source") => Ok(StaticGenerator::Converter),
+        Some(_) => Err(CompileError::BadValue {
+            element: ElementRef::new(Kind::Sgen, net.sgens.index[i]),
+            column: "generator_type",
+            problem: "has to be \"current_source\", \"async\" or \"async_doubly_fed\"",
+        }),
+    }
+}
+
+/// The impedance of the asynchronous or doubly-fed generator at table
+/// position `i` of the static generators, per unit, at a bus of `vn_kv`.
+pub(crate) fn asynchronous(net: &Network, i: usize, vn_kv: f64) -> Result<Complex64, CompileError> {
+    let t = &net.sgens;
+    let element = ElementRef::new(Kind::Sgen, t.index[i]);
+    if static_generator(net, i)? == StaticGenerator::Asynchronous {
+        let rated_mva = positive(t.sn_mva[i], element, "sn_mva")?;
+        let locked = positive(t.lrc_pu[i], element, "lrc_pu")?;
+        let r_over_x = not_negative(t.rx[i], element, "rx")?;
+        return Ok(with_ratio(net.sn_mva / (locked * rated_mva), r_over_x));
+    }
+    // Z_WD = sqrt(2) kappa_WD Un / (sqrt(3) i_WDmax) (equation 28). kappa_WD
+    // turns the highest instantaneous current of the unit into its impedance
+    // and has no other use: the peak current of a fault is that of
+    // everything that feeds it.
+    let kappa = positive(t.kappa[i], element, "kappa")?;
+    if !(1.0..=2.0).contains(&kappa) {
+        return Err(CompileError::BadValue {
+            element,
+            column: "kappa",
+            problem: "has to be a factor of the peak current, between 1 and 2",
+        });
+    }
+    let highest = positive(t.max_ik_ka[i], element, "max_ik_ka")?;
+    let r_over_x = not_negative(t.rx[i], element, "rx")?;
+    let z_ohm = 2.0_f64.sqrt() * kappa * vn_kv / (3.0_f64.sqrt() * highest);
+    Ok(with_ratio(z_ohm * net.sn_mva / (vn_kv * vn_kv), r_over_x))
+}
+
 /// Compiles `net` for three-phase faults by IEC 60909-0:2016.
 ///
 /// Network feeders and synchronous generators feed a fault through their
@@ -238,34 +393,7 @@ pub fn compile_short_circuit(
     let mut current_sources: Vec<CurrentSource> = Vec::new();
     let mut feeders = vec![None; net.ext_grids.len()];
     let mut generators = vec![None; net.gens.len()];
-    let needed = |value: f64, element: ElementRef, column: &'static str| {
-        if value.is_finite() && value > 0.0 {
-            Ok(value)
-        } else if value.is_nan() {
-            Err(CompileError::MissingValue { element, column })
-        } else {
-            Err(CompileError::BadValue {
-                element,
-                column,
-                problem: "has to be positive",
-            })
-        }
-    };
-    let ratio = |value: f64, element: ElementRef, column: &'static str| {
-        if value.is_finite() && value >= 0.0 {
-            Ok(value)
-        } else if value.is_nan() {
-            Err(CompileError::MissingValue { element, column })
-        } else {
-            Err(CompileError::BadValue {
-                element,
-                column,
-                problem: "has to be zero or positive",
-            })
-        }
-    };
-
-    // Network feeders: Z_Q = c Un^2 / S"kQ (IEC 60909-0, equation 4).
+    // Network feeders.
     for i in 0..net.ext_grids.len() {
         let t = &net.ext_grids;
         let element = ElementRef::new(Kind::ExtGrid, t.index[i]);
@@ -273,19 +401,8 @@ pub fn compile_short_circuit(
         let Some(row) = active(&mut rows, element, t.in_service[i], row, t.bus[i]) else {
             continue;
         };
-        let (power, r_over_x) = if fault.maximum {
-            (
-                needed(t.s_sc_max_mva[i], element, "s_sc_max_mva")?,
-                ratio(t.rx_max[i], element, "rx_max")?,
-            )
-        } else {
-            (
-                needed(t.s_sc_min_mva[i], element, "s_sc_min_mva")?,
-                ratio(t.rx_min[i], element, "rx_min")?,
-            )
-        };
+        let z = feeder(net, i, vn, &fault)?;
         rows.provenance.at_row[row].push(element);
-        let z = with_ratio(fault.c(vn) * sn / power, r_over_x);
         feeders[i] = Some((row, z));
         feeds.push(Feed {
             element,
@@ -309,10 +426,7 @@ pub fn compile_short_circuit(
                 what: "a power station unit (power_station_trafo) in a short-circuit calculation",
             });
         }
-        let rated_kv = needed(t.vn_kv[i], element, "vn_kv")?;
-        let rated_mva = needed(t.sn_mva[i], element, "sn_mva")?;
-        let xdss = needed(t.xdss_pu[i], element, "xdss_pu")?;
-        let rdss_ohm = ratio(t.rdss_ohm[i], element, "rdss_ohm")?;
+        let machine = synchronous(net, i)?;
         let cos_phi = finite(t.cos_phi[i], element, "cos_phi")?;
         if !(0.0..=1.0).contains(&cos_phi) {
             return Err(CompileError::BadValue {
@@ -333,18 +447,19 @@ pub fn compile_short_circuit(
                 problem: "has to be a range of the voltage regulation, above -100",
             });
         }
-        let x_ohm = xdss * rated_kv * rated_kv / rated_mva;
         let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
         // K_G is for the highest currents; for the lowest it is 1.
         let k_g = if fault.maximum {
-            vn / (rated_kv * (1.0 + regulation)) * fault.c_max(vn) / (1.0 + xdss * sin_phi)
+            vn / (machine.rated_kv * (1.0 + regulation)) * fault.c_max(vn)
+                / (1.0 + machine.xdss_pu * sin_phi)
         } else {
             1.0
         };
         // The fictitious resistance for the peak current (6.6.1).
-        let fictitious = if is_low_voltage(rated_kv) {
+        let x_ohm = machine.z_ohm.im;
+        let fictitious = if is_low_voltage(machine.rated_kv) {
             0.15
-        } else if rated_mva < 100.0 {
+        } else if machine.rated_mva < 100.0 {
             0.07
         } else {
             0.05
@@ -355,12 +470,12 @@ pub fn compile_short_circuit(
         feeds.push(Feed {
             element,
             row,
-            z: Complex64::new(rdss_ohm, x_ohm) * per_unit,
+            z: machine.z_ohm * per_unit,
             for_peak: Some(Complex64::new(fictitious, x_ohm) * per_unit),
         });
     }
 
-    // Asynchronous motors, for the highest currents: Z_M = Un^2 / (I_LR/I_r S_r) (equation 26).
+    // Asynchronous motors, for the highest currents.
     for i in 0..net.motors.len() {
         let t = &net.motors;
         let element = ElementRef::new(Kind::Motor, t.index[i]);
@@ -371,19 +486,12 @@ pub fn compile_short_circuit(
         if !fault.maximum {
             continue;
         }
-        let rated_kv = needed(t.vn_kv[i], element, "vn_kv")?;
-        let locked = needed(t.lrc_pu[i], element, "lrc_pu")?;
-        let efficiency = needed(t.efficiency_n_percent[i], element, "efficiency_n_percent")?;
-        let cos_phi = needed(t.cos_phi_n[i], element, "cos_phi_n")?;
-        let r_over_x = ratio(t.rx[i], element, "rx")?;
-        let mechanical = needed(t.pn_mech_mw[i], element, "pn_mech_mw")?;
-        let rated_mva = mechanical / (efficiency / 100.0 * cos_phi);
-        let z_ohm = rated_kv * rated_kv / (locked * rated_mva);
+        let z = motor(net, i, vn)?;
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
             element,
             row,
-            z: with_ratio(z_ohm * sn / (vn * vn), r_over_x),
+            z,
             for_peak: None,
         });
     }
@@ -396,54 +504,28 @@ pub fn compile_short_circuit(
         let Some(row) = active(&mut rows, element, t.in_service[i], row, t.bus[i]) else {
             continue;
         };
-        match t.generator_type[i].as_deref() {
+        match static_generator(net, i)? {
             // A wind farm may stand still: like motors, asynchronous
             // generators count for the highest currents only.
-            Some("async" | "async_doubly_fed") if !fault.maximum => {}
-            Some("async") => {
-                let rated_mva = needed(t.sn_mva[i], element, "sn_mva")?;
-                let locked = needed(t.lrc_pu[i], element, "lrc_pu")?;
-                let r_over_x = ratio(t.rx[i], element, "rx")?;
+            StaticGenerator::Asynchronous | StaticGenerator::DoublyFed if !fault.maximum => {}
+            StaticGenerator::Asynchronous | StaticGenerator::DoublyFed => {
+                let z = asynchronous(net, i, vn)?;
                 rows.provenance.at_row[row].push(element);
                 feeds.push(Feed {
                     element,
                     row,
-                    z: with_ratio(sn / (locked * rated_mva), r_over_x),
-                    for_peak: None,
-                });
-            }
-            // Z_WD = sqrt(2) kappa_WD Un / (sqrt(3) i_WDmax) (equation 28).
-            // kappa_WD turns the highest instantaneous current of the unit
-            // into its impedance and has no other use: the peak current of
-            // a fault is that of everything that feeds it.
-            Some("async_doubly_fed") => {
-                let kappa = needed(t.kappa[i], element, "kappa")?;
-                if !(1.0..=2.0).contains(&kappa) {
-                    return Err(CompileError::BadValue {
-                        element,
-                        column: "kappa",
-                        problem: "has to be a factor of the peak current, between 1 and 2",
-                    });
-                }
-                let highest = needed(t.max_ik_ka[i], element, "max_ik_ka")?;
-                let r_over_x = ratio(t.rx[i], element, "rx")?;
-                let z_ohm = 2.0_f64.sqrt() * kappa * vn / (3.0_f64.sqrt() * highest);
-                rows.provenance.at_row[row].push(element);
-                feeds.push(Feed {
-                    element,
-                    row,
-                    z: with_ratio(z_ohm * sn / (vn * vn), r_over_x),
+                    z,
                     for_peak: None,
                 });
             }
             // A full-size converter: a source of the current k I_r, counted
             // for the highest currents only, as in pandapower.
-            None | Some("" | "current_source") => {
+            StaticGenerator::Converter => {
                 if !(t.current_source[i] && fault.maximum) {
                     continue;
                 }
-                let rated_mva = needed(t.sn_mva[i], element, "sn_mva")?;
-                let k = ratio(t.k[i], element, "k")?;
+                let rated_mva = positive(t.sn_mva[i], element, "sn_mva")?;
+                let k = not_negative(t.k[i], element, "k")?;
                 rows.provenance.at_row[row].push(element);
                 // beyond 1e100 p.u. the results would not be finite
                 let current = rated_mva / sn * k;
@@ -459,13 +541,6 @@ pub fn compile_short_circuit(
                     magnitude: rated_mva / sn * k,
                     angle: (!t.current_angle_degree[i].is_nan())
                         .then(|| t.current_angle_degree[i].to_radians()),
-                });
-            }
-            Some(_) => {
-                return Err(CompileError::BadValue {
-                    element,
-                    column: "generator_type",
-                    problem: "has to be \"current_source\", \"async\" or \"async_doubly_fed\"",
                 });
             }
         }
@@ -618,13 +693,7 @@ impl ShortCircuit {
     /// The rows to fault for results at `buses`, each once, in ascending
     /// order. Buses without a row (out of service, not supplied) have none.
     pub fn rows_of(&self, buses: &[i64]) -> Vec<usize> {
-        let mut rows: Vec<usize> = buses
-            .iter()
-            .filter_map(|&bus| self.provenance.row_of_bus(bus))
-            .collect();
-        rows.sort_unstable();
-        rows.dedup();
-        rows
+        self.provenance.rows_of(buses)
     }
 
     /// `res_bus_sc`, pandapower's table of fault currents, for `buses`:

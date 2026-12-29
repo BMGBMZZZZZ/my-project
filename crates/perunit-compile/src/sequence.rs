@@ -40,9 +40,9 @@ use crate::models::{
     self, Connection, LineParameters, LineSetting, ZeroTrafoParameters, ZeroTrafoSetting,
 };
 use crate::scalar::Cx;
-use crate::short_circuit::{ShortCircuit, ShortCircuitOptions, compile_short_circuit};
+use crate::short_circuit::{Fault, ShortCircuit, ShortCircuitOptions, compile_short_circuit};
 use crate::topology::UnionFind;
-use crate::{CompileError, earthing};
+use crate::{CompileError, Provenance, earthing};
 
 /// How zero-sequence current gets from a row back to the sources.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -255,24 +255,82 @@ pub fn compile_sequence_for(
     options: &ShortCircuitOptions,
     faults: ZeroSequence<'_>,
 ) -> Result<SequenceNetworks, CompileError> {
-    let zero = faults != ZeroSequence::Unused;
     let positive = compile_short_circuit(net, options)?;
-    let fault = options.fault;
-    let n = positive.problem.n_bus();
-    let sn = net.sn_mva;
-    let position = |index: &[i64]| -> HashMap<i64, usize> {
-        index.iter().enumerate().map(|(i, &l)| (l, i)).collect()
+    let base = Base {
+        provenance: &positive.provenance,
+        branches: &positive.branches,
+        trafo3w_parts: &positive.trafo3w_parts,
+        vn_kv: &positive.vn_kv,
+        feeders: &positive.feeders,
+        generators: &positive.generators,
+        maximum: options.fault.maximum,
+        by_the_standard: Some(options.fault),
     };
-    let (lines, trafos) = (position(&net.lines.index), position(&net.trafos.index));
+    let turns = phase_turns(net, &base)?;
+    let zero = zero_network(net, &base, faults)?;
+    let shift = angles_of_vector_groups(positive.problem.n_bus(), &turns)?;
+    Ok(SequenceNetworks {
+        y2: positive.problem.ybus.clone(),
+        y0: zero.y,
+        zero_row: zero.row,
+        zero_path: zero.path,
+        shift,
+        zero_branches: zero.branches,
+        earth: zero.earth,
+        positive,
+    })
+}
 
-    let mut zero_branches: Vec<Branch> = Vec::new();
-    let mut earth: Vec<EarthShunt> = Vec::new();
-    // what turns the positive sequence between the ends of a branch
-    let mut turns: Vec<(usize, usize, f64, ElementRef)> = Vec::new();
-    // what is missing or not modelled, and the rows it is at
-    let mut unknown: Vec<([usize; 2], CompileError)> = Vec::new();
+/// What the zero sequence is built from: the network as the positive
+/// sequence has it.
+pub(crate) struct Base<'a> {
+    pub(crate) provenance: &'a Provenance,
+    pub(crate) branches: &'a [Branch],
+    /// For every three-winding transformer that takes part, the positions
+    /// of its branches in `branches`.
+    pub(crate) trafo3w_parts: &'a [Option<[Option<usize>; 3]>],
+    /// The nominal voltage of the bus behind every row.
+    pub(crate) vn_kv: &'a [f64],
+    /// For every external grid that feeds a fault, its row and its
+    /// positive-sequence impedance, per unit.
+    pub(crate) feeders: &'a [Option<(usize, Complex64)>],
+    /// For every generator that takes part, its row and the factor on its
+    /// own impedance.
+    pub(crate) generators: &'a [Option<(usize, f64)>],
+    /// Whether the data of the feeders for the highest currents are read.
+    pub(crate) maximum: bool,
+    /// Set where the impedances are those of IEC 60909: hot conductors for
+    /// the lowest currents, corrected transformers.
+    pub(crate) by_the_standard: Option<Fault>,
+}
+
+/// The zero-sequence network.
+pub(crate) struct ZeroNetwork {
+    /// Its admittance matrix, of the rows that have a path.
+    pub(crate) y: CscMatrix<Complex64>,
+    /// For every row of the problem its row in `y`, if it has one.
+    pub(crate) row: Vec<Option<usize>>,
+    /// For every row of the problem, how zero-sequence current returns.
+    pub(crate) path: Vec<ZeroPath>,
+    /// Its branches between rows of the problem.
+    pub(crate) branches: Vec<Branch>,
+    /// What connects rows to earth, the capacitances of lines apart.
+    pub(crate) earth: Vec<EarthShunt>,
+}
+
+/// By what angle in radians every branch turns the positive sequence from
+/// its from-side to its to-side, as `(from, to, angle, element)`.
+///
+/// # Errors
+///
+/// A phase shift that contradicts the vector group.
+pub(crate) fn phase_turns(
+    net: &Network,
+    base: &Base<'_>,
+) -> Result<Vec<(usize, usize, f64, ElementRef)>, CompileError> {
+    let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
     let mut shift_of_part: HashMap<usize, f64> = HashMap::new();
-    for (i, parts) in positive.trafo3w_parts.iter().enumerate() {
+    for (i, parts) in base.trafo3w_parts.iter().enumerate() {
         let Some([_, medium, low]) = *parts else {
             continue;
         };
@@ -297,31 +355,70 @@ pub fn compile_sequence_for(
         }
     }
 
-    for (k, branch) in positive.branches.iter().enumerate() {
+    let mut turns = Vec::with_capacity(base.branches.len());
+    for (k, branch) in base.branches.iter().enumerate() {
         let element = branch.element;
-        let ends = [branch.from, branch.to];
-        match element.kind {
-            Kind::Line => {
-                turns.push((branch.from, branch.to, 0.0, element));
-                if !zero {
-                    continue;
-                }
-                match zero_line(net, lines[&element.index], &positive, branch) {
-                    Ok(branch) => zero_branches.push(branch),
-                    Err(err) => unknown.push((ends, err)),
-                }
-            }
+        let angle = match element.kind {
+            Kind::Line | Kind::Switch | Kind::Impedance => 0.0,
             Kind::Trafo => {
                 let i = trafos[&element.index];
                 let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
-                turns.push((branch.from, branch.to, shift.to_radians(), element));
                 if let Some(sides) = net.trafos.vector_group[i].as_deref().and_then(two_windings) {
                     check_shift(element, "shift_degree", sides, shift)?;
                 }
-                if !zero {
-                    continue;
-                }
-                let y = match zero_trafo(net, i, element, &positive, branch) {
+                shift.to_radians()
+            }
+            Kind::Trafo3w => shift_of_part.get(&k).copied().unwrap_or(0.0),
+            // the branch of an extended ward ends at a source of its own
+            _ => continue,
+        };
+        turns.push((branch.from, branch.to, angle, element));
+    }
+    Ok(turns)
+}
+
+/// The zero-sequence network for certain faults.
+///
+/// # Errors
+///
+/// Zero-sequence data that are missing, and elements that are not modelled
+/// in the zero sequence, where these faults drive a zero-sequence current;
+/// what [`earthing::earth_paths`] reports.
+pub(crate) fn zero_network(
+    net: &Network,
+    base: &Base<'_>,
+    faults: ZeroSequence<'_>,
+) -> Result<ZeroNetwork, CompileError> {
+    let n = base.vn_kv.len();
+    let ZeroSequence::FaultsAt(buses) = faults else {
+        return Ok(ZeroNetwork {
+            y: CscMatrix::from_triplets(0, 0, &[]),
+            row: vec![None; n],
+            path: vec![ZeroPath::Open; n],
+            branches: Vec::new(),
+            earth: Vec::new(),
+        });
+    };
+    let sn = net.sn_mva;
+    let position =
+        |index: &[i64]| -> HashMap<i64, usize> { index.iter().copied().zip(0..).collect() };
+    let (lines, trafos) = (position(&net.lines.index), position(&net.trafos.index));
+    let mut zero_branches: Vec<Branch> = Vec::new();
+    let mut earth: Vec<EarthShunt> = Vec::new();
+    // what is missing or not modelled, and the rows it is at
+    let mut unknown: Vec<([usize; 2], CompileError)> = Vec::new();
+    for branch in base.branches {
+        let element = branch.element;
+        let ends = [branch.from, branch.to];
+        match element.kind {
+            Kind::Line => match zero_line(net, lines[&element.index], base, branch) {
+                Ok(branch) => zero_branches.push(branch),
+                Err(err) => unknown.push((ends, err)),
+            },
+            Kind::Trafo => {
+                let i = trafos[&element.index];
+                let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
+                let y = match zero_trafo(net, i, element, base, branch) {
                     Ok(y) if y.iter().all(|&y| usable(y)) => y,
                     Ok(_) => {
                         unknown.push((ends, CompileError::ZeroImpedance { element }));
@@ -358,43 +455,30 @@ pub fn compile_sequence_for(
                 }
             }
             // an impedance of its own, the same in every sequence
-            Kind::Switch => {
-                turns.push((branch.from, branch.to, 0.0, element));
-                if zero {
-                    zero_branches.push(branch.clone());
-                }
-            }
-            Kind::Trafo3w => {
-                let shift = shift_of_part.get(&k).copied().unwrap_or(0.0);
-                turns.push((branch.from, branch.to, shift, element));
-                unknown.push((
-                    ends,
-                    CompileError::Unsupported {
-                        element,
-                        what: "a three-winding transformer in the zero-sequence network of a fault with earth",
-                    },
-                ));
-            }
-            Kind::Impedance => {
-                turns.push((branch.from, branch.to, 0.0, element));
-                unknown.push((
-                    ends,
-                    CompileError::Unsupported {
-                        element,
-                        what: "an impedance element in the zero-sequence network of a fault with earth",
-                    },
-                ));
-            }
-            // the branch of an extended ward ends at a source of its own
+            Kind::Switch => zero_branches.push(branch.clone()),
+            Kind::Trafo3w => unknown.push((
+                ends,
+                CompileError::Unsupported {
+                    element,
+                    what: "a three-winding transformer in the zero-sequence network of a fault with earth",
+                },
+            )),
+            Kind::Impedance => unknown.push((
+                ends,
+                CompileError::Unsupported {
+                    element,
+                    what: "an impedance element in the zero-sequence network of a fault with earth",
+                },
+            )),
             _ => {}
         }
     }
 
-    for (i, feeder) in positive.feeders.iter().enumerate() {
-        let (true, Some((row, z1))) = (zero, *feeder) else {
+    for (i, feeder) in base.feeders.iter().enumerate() {
+        let Some((row, z1)) = *feeder else {
             continue;
         };
-        match zero_feeder(net, i, z1, fault.maximum) {
+        match zero_feeder(net, i, z1, base.maximum) {
             Ok(Some(y)) => earth.push(EarthShunt {
                 element: ElementRef::new(Kind::ExtGrid, net.ext_grids.index[i]),
                 row,
@@ -409,23 +493,18 @@ pub fn compile_sequence_for(
     // factor of a generator applies to its own impedance, not to what lies
     // between its neutral and earth.
     let gens = position(&net.gens.index);
-    let paths = if zero {
-        earthing::earth_paths(net)?
-    } else {
-        Vec::new()
-    };
-    for path in paths {
+    for path in earthing::earth_paths(net)? {
         let (row, z_ohm) = match path.generator {
-            Some(generator) => match positive.generators[gens[&generator.index]] {
+            Some(generator) => match base.generators[gens[&generator.index]] {
                 Some((row, k_g)) => (row, path.z0_ohm * k_g + path.zn_ohm * 3.0),
                 None => continue,
             },
-            None => match positive.provenance.row_of_bus(path.bus) {
+            None => match base.provenance.row_of_bus(path.bus) {
                 Some(row) => (row, path.z_ohm()),
                 None => continue,
             },
         };
-        let vn = positive.vn_kv[row];
+        let vn = base.vn_kv[row];
         let y = (z_ohm * sn / (vn * vn)).inv();
         if !usable(y) {
             return Err(CompileError::ZeroImpedance {
@@ -444,16 +523,15 @@ pub fn compile_sequence_for(
     for branch in &zero_branches {
         part.union(branch.from, branch.to);
     }
-    if let ZeroSequence::FaultsAt(buses) = faults {
-        let reached: HashSet<usize> = positive
-            .rows_of(buses)
-            .into_iter()
-            .map(|row| part.find(row))
-            .collect();
-        for (rows, err) in unknown {
-            if rows.iter().any(|&row| reached.contains(&part.find(row))) {
-                return Err(err);
-            }
+    let reached: HashSet<usize> = base
+        .provenance
+        .rows_of(buses)
+        .into_iter()
+        .map(|row| part.find(row))
+        .collect();
+    for (rows, err) in unknown {
+        if rows.iter().any(|&row| reached.contains(&part.find(row))) {
+            return Err(err);
         }
     }
     let mut path_of_part = vec![ZeroPath::Open; n];
@@ -499,10 +577,23 @@ pub fn compile_sequence_for(
         let row = zero_row[shunt.row].expect("a row with a connection to earth has a path");
         triplets.push((row, row, shunt.y));
     }
+    Ok(ZeroNetwork {
+        y: CscMatrix::from_triplets(m, m, &triplets),
+        row: zero_row,
+        path: zero_path,
+        branches: zero_branches,
+        earth,
+    })
+}
 
-    // The angles of the vector groups, from the first row of every part.
+/// The angle of every row by the vector groups, from the first row of the
+/// part of the network it is in.
+fn angles_of_vector_groups(
+    n: usize,
+    turns: &[(usize, usize, f64, ElementRef)],
+) -> Result<Vec<f64>, CompileError> {
     let mut next: Vec<Vec<(usize, f64, ElementRef)>> = vec![Vec::new(); n];
-    for &(from, to, angle, element) in &turns {
+    for &(from, to, angle, element) in turns {
         next[from].push((to, -angle, element));
         next[to].push((from, angle, element));
     }
@@ -539,19 +630,10 @@ pub fn compile_sequence_for(
         }
     }
 
-    Ok(SequenceNetworks {
-        y2: positive.problem.ybus.clone(),
-        y0: CscMatrix::from_triplets(m, m, &triplets),
-        zero_row,
-        zero_path,
-        shift: shift
-            .into_iter()
-            .map(|angle| angle.unwrap_or(0.0))
-            .collect(),
-        zero_branches,
-        earth,
-        positive,
-    })
+    Ok(shift
+        .into_iter()
+        .map(|angle| angle.unwrap_or(0.0))
+        .collect())
 }
 
 fn usable(y: Complex64) -> bool {
@@ -563,7 +645,7 @@ fn usable(y: Complex64) -> bool {
 fn zero_line(
     net: &Network,
     i: usize,
-    positive: &ShortCircuit,
+    base: &Base<'_>,
     branch: &Branch,
 ) -> Result<Branch, CompileError> {
     let t = &net.lines;
@@ -588,12 +670,12 @@ fn zero_line(
             });
         }
     }
-    if !positive.options.fault.maximum {
+    if base.by_the_standard.is_some_and(|fault| !fault.maximum) {
         // as for the positive sequence, where it was checked
         parameters.r_ohm_per_km *= 1.0 + 0.004 * (t.endtemp_degree[i] - 20.0);
     }
     let setting = LineSetting {
-        vn_from_kv: positive.vn_kv[branch.from],
+        vn_from_kv: base.vn_kv[branch.from],
         parallel: t.parallel[i] as f64,
         sn_mva: net.sn_mva,
         f_hz: net.f_hz,
@@ -662,7 +744,7 @@ fn zero_trafo(
     net: &Network,
     i: usize,
     element: ElementRef,
-    positive: &ShortCircuit,
+    base: &Base<'_>,
     branch: &Branch,
 ) -> Result<[Complex64; 4], CompileError> {
     let t = &net.trafos;
@@ -758,17 +840,16 @@ fn zero_trafo(
     } else {
         0.0
     };
-    let (vn_hv_bus, vn_lv_bus) = (positive.vn_kv[branch.from], positive.vn_kv[branch.to]);
+    let (vn_hv_bus, vn_lv_bus) = (base.vn_kv[branch.from], base.vn_kv[branch.to]);
     // K_T of the rated positive-sequence values, as for the other sequences.
-    let factor =
-        positive
-            .options
-            .fault
-            .transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus);
+    let factor = base.by_the_standard.map_or(1.0, |fault| {
+        fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus)
+    });
     let parameters = ZeroTrafoParameters {
         sn_mva: t.sn_mva[i],
-        vn_hv_kv: t.vn_hv_kv[i],
-        vn_lv_kv: t.vn_lv_kv[i],
+        // where the tap changers are read, at their position
+        vn_hv_kv: t.vn_hv_kv[i] * branch.windings[0],
+        vn_lv_kv: t.vn_lv_kv[i] * branch.windings[1],
         vk0_percent: vk0 * factor,
         vkr0_percent: vkr0 * factor,
         vm0_percent: vm0,

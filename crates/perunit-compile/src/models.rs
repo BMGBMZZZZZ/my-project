@@ -284,6 +284,9 @@ pub struct TrafoModel<T> {
     /// The phase shift from the high-voltage to the low-voltage side in
     /// degrees: the vector group and what the tap changers add.
     pub shift_degree: T,
+    /// What the tap changers make of the rated voltage of the high- and of
+    /// the low-voltage winding, as factors.
+    pub windings: [T; 2],
 }
 
 /// A two-winding transformer: a T equivalent turned into a pi section, with
@@ -375,6 +378,7 @@ pub fn trafo<T: Real>(p: &TrafoParameters<T>, at: &TrafoSetting) -> TrafoModel<T
         z_pi,
         ratio,
         shift_degree,
+        windings: [vn_hv / p.vn_hv_kv, tapped],
     }
 }
 

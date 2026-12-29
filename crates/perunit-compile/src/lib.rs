@@ -102,6 +102,18 @@ impl Provenance {
         self.row_of_bus.get(&bus).copied()
     }
 
+    /// The rows of these buses, each once, in ascending order. Buses that
+    /// take no part (out of service, not supplied) have none.
+    pub fn rows_of(&self, buses: &[i64]) -> Vec<usize> {
+        let mut rows: Vec<usize> = buses
+            .iter()
+            .filter_map(|&bus| self.row_of_bus(bus))
+            .collect();
+        rows.sort_unstable();
+        rows.dedup();
+        rows
+    }
+
     /// What a row is called in a message: `bus 7`, or for a row that is not
     /// a bus what it is of the element it belongs to.
     pub(crate) fn name_of_row(&self, row: usize, branches: &[Branch]) -> String {
