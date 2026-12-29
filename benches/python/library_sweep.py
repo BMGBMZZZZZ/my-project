@@ -64,7 +64,9 @@ def ours(net):
     if DC:
         perunit.rundcpp(net, negative_i0="pandapower")
     else:
-        perunit.runpp(net, voltage_dependent_loads="pandapower", negative_i0="pandapower", **OPTIONS)  # pandapower's readings
+        # pandapower's readings
+        limits = "pandapower" if OPTIONS else False
+        perunit.runpp(net, voltage_dependent_loads="pandapower", negative_i0="pandapower", enforce_q_lims=limits)
 
 
 def compare(net):

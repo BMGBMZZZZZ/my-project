@@ -54,7 +54,7 @@ def runpp(
     max_iteration: int | str = "auto",
     negative_i0: str = "capacitive",
     voltage_dependent_loads: str = "per_load",
-    enforce_q_lims: bool = False,
+    enforce_q_lims: bool | str = False,
     algorithm: str = "nr",
     **pandapower_options: Any,
 ) -> None:
@@ -154,6 +154,20 @@ def runpp(
         the tolerance of its limit. Capability curves
         (``net.q_capability_characteristic``) are not modelled and are
         refused.
+
+        ``True``: machines held at a limit take their voltage back when the
+        others have settled and the limit is no longer what keeps them from
+        holding it, as a voltage controller does. In the result every bus
+        with limits is at its setpoint within the limits, or at the highest
+        reactive power with the voltage not above the setpoint, or at the
+        lowest with the voltage not below. Where no solution with that is
+        found, a ``UserWarning`` names the buses. ``"pandapower"``: as in
+        pandapower a machine stays at the limit it once reached. All that
+        exceed a limit are held at once, so with two or more machines that
+        regulate different voltages next to each other the result can have
+        one that takes in reactive power at a voltage below its setpoint;
+        use it to compare results with pandapower's. The two agree where no
+        machine has to be let go again.
     pandapower_options
         The other options of ``pandapower.runpp``. One whose value says what
         perunit does anyway is taken (``calculate_voltage_angles=True``,
@@ -193,8 +207,7 @@ def runpp(
         raise ValueError(f"tolerance_mva has to be a positive number, not {tolerance_mva!r}")
     if algorithm not in ("nr", "nr_damped", "fdxb", "fdbx"):
         raise ValueError(f'algorithm has to be "nr", "nr_damped", "fdxb" or "fdbx", not {algorithm!r}')
-    if not isinstance(enforce_q_lims, (bool, np.bool_)):
-        raise TypeError(f"enforce_q_lims has to be True or False, not {enforce_q_lims!r}")
+    reactive_limits = _reactive_limits(enforce_q_lims)
     if algorithm != "nr" and enforce_q_lims:
         raise ValueError('reactive limits are enforced with algorithm="nr" only')
     if init == "continuation" and (enforce_q_lims or algorithm.startswith("fd")):
@@ -221,7 +234,7 @@ def runpp(
             max_iteration,
             negative_i0 == "capacitive",
             voltage_dependent_loads == "pandapower",
-            bool(enforce_q_lims),
+            reactive_limits,
             algorithm,
         )
         if not out["converged"] and init == "continuation":
@@ -251,6 +264,15 @@ def runpp(
     _blank_results_of_other_tables(net)
     net["converged"] = True
     _warn(out["caveats"])
+
+
+def _reactive_limits(enforce_q_lims: Any) -> str:
+    """What the solver calls a value of ``enforce_q_lims``."""
+    if isinstance(enforce_q_lims, (bool, np.bool_)):
+        return "return" if enforce_q_lims else "off"
+    if enforce_q_lims == "pandapower" and isinstance(enforce_q_lims, str):
+        return "stay"
+    raise TypeError(f'enforce_q_lims has to be True, False or "pandapower", not {enforce_q_lims!r}')
 
 
 def _warn(caveats: Iterable[str]) -> None:

@@ -1,6 +1,8 @@
 """perunit.runpp on live pandapower networks, against pandapower.runpp."""
 
 import copy
+import itertools
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -40,6 +42,8 @@ def assert_same_results(net, *, tolerance=1e-6, context="", **options):
     ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
     pp.runpp(theirs, **options)
     # in pandapower's readings, which are not perunit's defaults
+    if options.get("enforce_q_lims"):
+        options["enforce_q_lims"] = "pandapower"
     perunit.runpp(ours, voltage_dependent_loads="pandapower", negative_i0="pandapower", **options)
     assert ours.converged is True
     compared = 0
@@ -650,6 +654,98 @@ def test_reactive_limits_as_in_pandapower():
     assert net.res_gen.q_mvar[0] > 0.2 and net.res_gen.vm_pu[0] == pytest.approx(1.03)
 
 
+def two_inverters():
+    """A 20 kV feeder with two inverters that regulate different voltages.
+
+    The one at the end asks for more than it has, and the other one takes in
+    all it can against it. With the last one at its limit, that is no longer
+    called for."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    for _ in range(4):
+        pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, 0, 1.0)
+    for km in ((0, 1, 8.0), (1, 2, 4.0), (2, 3, 3.0)):
+        pp.create_line_from_parameters(net, *km, r_ohm_per_km=0.125, x_ohm_per_km=0.11, c_nf_per_km=0.0, max_i_ka=0.4)
+    pp.create_load(net, 1, 3.0, 1.0)
+    pp.create_load(net, 3, 4.0, 1.5)
+    pp.create_gen(net, 2, 2.0, 1.00, min_q_mvar=-3.0, max_q_mvar=3.0)
+    pp.create_gen(net, 3, 2.0, 1.05, min_q_mvar=-1.0, max_q_mvar=1.0)
+    return net
+
+
+def left_alone_by_its_controllers(net):
+    """Whether every bus with machines that have limits is at its setpoint
+    within them, or at one of them on that side of the setpoint where the
+    limit is what keeps the machines from holding it."""
+    # generators at a bus with an external grid or a slack generator hold its
+    # voltage whatever their limits are
+    fixed = {*net.ext_grid.bus[net.ext_grid.in_service], *net.gen.bus[net.gen.in_service & net.gen.slack]}
+    held = net.gen[net.gen.in_service & ~net.gen.bus.isin(fixed) & net.res_bus.vm_pu.reindex(net.gen.bus).notna().to_numpy()]
+    for bus, machines in held.groupby("bus"):
+        q = net.res_gen.q_mvar[machines.index].sum()
+        above = net.res_bus.vm_pu[bus] - machines.vm_pu.iloc[0]
+        lowest, highest = machines.min_q_mvar.fillna(-np.inf).sum(), machines.max_q_mvar.fillna(np.inf).sum()
+        at_setpoint = abs(above) < 1e-6 and lowest - 1e-4 < q < highest + 1e-4
+        if not (at_setpoint or (abs(q - highest) < 1e-4 and above < 1e-6) or (abs(q - lowest) < 1e-4 and above > -1e-6)):
+            return False
+    return True
+
+
+def test_a_machine_takes_its_voltage_back_when_the_limit_no_longer_keeps_it_from_holding_it():
+    net = two_inverters()
+    # Each inverter can hold its voltage or stand at either limit. Of the nine
+    # states, solved by pandapower, one is left alone by both controllers.
+    right = []
+    for states in itertools.product(("holds", "min_q_mvar", "max_q_mvar"), repeat=2):
+        state = copy.deepcopy(net)
+        for gen, at in enumerate(states):
+            if at != "holds":
+                state.gen.loc[gen, "in_service"] = False
+                pp.create_sgen(state, net.gen.bus[gen], net.gen.p_mw[gen], net.gen[at][gen], name=gen)
+        pp.runpp(state)
+        state.gen["in_service"] = True
+        for sgen, gen in state.sgen.name.items():
+            state.res_gen.loc[gen, "q_mvar"] = state.sgen.q_mvar[sgen]
+        if left_alone_by_its_controllers(state):
+            right.append(state)
+    (right,) = right
+
+    ours = copy.deepcopy(net)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(ours, enforce_q_lims=True)
+    assert np.allclose(ours.res_bus.vm_pu, right.res_bus.vm_pu, rtol=0, atol=1e-9)
+    assert np.allclose(ours.res_bus.va_degree, right.res_bus.va_degree, rtol=0, atol=1e-7)
+    assert ours.res_gen.q_mvar.to_list() == pytest.approx([3.0, 1.0], abs=1e-7)
+    assert ours.res_ext_grid.q_mvar[0] == pytest.approx(right.res_ext_grid.q_mvar[0], abs=1e-7)
+
+    # pandapower leaves the first one at its lowest reactive power, at a
+    # voltage below its setpoint
+    as_pandapower, _, _ = assert_same_results(net, enforce_q_lims=True)
+    assert as_pandapower.res_gen.q_mvar.to_list() == pytest.approx([-3.0, 1.0], abs=1e-7)
+    assert as_pandapower.res_bus.vm_pu[2] < 0.98 < 0.998 < ours.res_bus.vm_pu[2]
+    assert as_pandapower.res_ext_grid.q_mvar[0] - ours.res_ext_grid.q_mvar[0] > 6.0
+    assert not left_alone_by_its_controllers(as_pandapower)
+
+    # where nothing has to be let go again the two readings agree
+    net.gen["vm_pu"] = [1.0, 1.0]
+    a, b = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.runpp(a, enforce_q_lims=True)
+    perunit.runpp(b, enforce_q_lims="pandapower")
+    assert a.res_bus.vm_pu.equals(b.res_bus.vm_pu) and a.res_gen.equals(b.res_gen)
+
+
+@pytest.mark.parametrize("name", ["case24_ieee_rts", "GBnetwork"])
+def test_machines_that_have_to_be_let_go_again_in_the_library(name):
+    net = getattr(pn, name)()
+    ours, as_pandapower = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.runpp(ours, enforce_q_lims=True)
+    perunit.runpp(as_pandapower, enforce_q_lims="pandapower")
+    assert left_alone_by_its_controllers(ours)
+    assert not left_alone_by_its_controllers(as_pandapower)
+    assert np.nanmax(np.abs(ours.res_gen.q_mvar - as_pandapower.res_gen.q_mvar)) > 4.0
+
+
 def test_tap_changers_that_turn_the_angle_and_characteristic_tables_as_in_pandapower():
     nan = float("nan")
 
@@ -1100,8 +1196,9 @@ def test_only_numbers_are_numbers_and_only_flags_are_flags():
         perunit.runpp(net)
 
     net = feeder()
-    with pytest.raises(TypeError, match="enforce_q_lims has to be True or False"):
-        perunit.runpp(net, enforce_q_lims="no")
+    for value in ("no", "", 1, None, ["pandapower"]):
+        with pytest.raises(TypeError, match='enforce_q_lims has to be True, False or "pandapower"'):
+            perunit.runpp(net, enforce_q_lims=value)
     with pytest.raises(TypeError, match="max_iteration has to be an integer"):
         perunit.runpp(net, max_iteration=True)
     assert "res_bus" not in net or net.res_bus.empty

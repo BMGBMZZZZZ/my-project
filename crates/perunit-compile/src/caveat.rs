@@ -39,6 +39,10 @@ pub enum Caveat {
     /// Lines whose two buses differ in their nominal voltage, by less than
     /// what is refused.
     StepOfNominalVoltage(Vec<ElementRef>),
+    /// Buses whose machines are held at a reactive limit although the
+    /// voltage is on the side of the setpoint where the limit would not keep
+    /// them from holding it: no solution was found in which they do.
+    HeldAgainstSetpoint(Vec<i64>),
     /// Buses where the factor of the peak current from `R/X` at the fault is
     /// lower than by method C, and by what share at most.
     PeakBelowMethodC {
@@ -135,6 +139,13 @@ impl fmt::Display for Caveat {
                 "{}: the two buses differ in their nominal voltage. Voltages in per unit pass \
                  unchanged, as through a transformer of that ratio; give both buses the same vn_kv",
                 Listed(elements)
+            ),
+            Caveat::HeldAgainstSetpoint(at) => write!(
+                f,
+                "at {} the machines are held at a reactive limit although the voltage is on the \
+                 side of the setpoint where they could hold it: no solution was found in which \
+                 they do",
+                buses(at)
             ),
             Caveat::PeakBelowMethodC { buses: at, by } => write!(
                 f,

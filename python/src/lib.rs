@@ -12,7 +12,7 @@ use perunit::compile::{
     Caveat, CompileError, CompileOptions, Decoupling, LoadShares, NoLoadCurrent, RESULT_TABLES,
     compile_with, dc_results, results,
 };
-use perunit::control::{CountedDemand, solve_with_reactive_limits};
+use perunit::control::{CountedDemand, HeldRows, solve_with_reactive_limits};
 use perunit::model::{
     Bus, Column, ColumnKind, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line, Load, Motor,
     Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
@@ -688,7 +688,7 @@ fn run_unbalanced_short_circuit<'py>(
     }
 }
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, enforce_q_lims, algorithm)
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm)
 ///
 /// Low-level entry point; use `perunit.runpp`.
 #[pyfunction]
@@ -703,7 +703,7 @@ fn run_network<'py>(
     max_iterations: usize,
     signed_i0: bool,
     shares_per_bus: bool,
-    enforce_q_lims: bool,
+    reactive_limits: &str,
     algorithm: &str,
 ) -> PyResult<Bound<'py, PyDict>> {
     let (dc_start, by_continuation) = match init {
@@ -727,6 +727,16 @@ fn run_network<'py>(
             )));
         }
     };
+    let held_rows = match reactive_limits {
+        "off" => None,
+        "return" => Some(HeldRows::Return),
+        "stay" => Some(HeldRows::Stay),
+        other => {
+            return Err(PyValueError::new_err(format!(
+                "reactive_limits has to be \"off\", \"return\" or \"stay\", not {other:?}"
+            )));
+        }
+    };
     let net = network_from(tables, f_hz, sn_mva, Purpose::PowerFlow)?;
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {
@@ -739,7 +749,7 @@ fn run_network<'py>(
         } else {
             LoadShares::PerLoad
         },
-        enforce_q_limits: enforce_q_lims,
+        enforce_q_limits: held_rows.is_some(),
     };
     let options = NewtonOptions {
         tolerance_pu,
@@ -755,13 +765,8 @@ fn run_network<'py>(
             let angles = solve_dc::<DefaultLu>(&compiled.dc_problem_at(level)?)?;
             compiled.set_start_angles(&angles);
         }
-        // Without limits every row is free, and this is one plain solve.
-        let limits = if enforce_q_lims {
-            compiled.reactive_limits(&net)
-        } else {
-            vec![None; compiled.problem.n_bus()]
-        };
         let mut level = 1.0;
+        let mut caveats = compiled.caveats(&net);
         let (voltages, report) = match decoupling {
             None if by_continuation => {
                 let reached = solve_by_continuation::<DefaultLu>(&compiled.problem, &options)?;
@@ -797,33 +802,44 @@ fn run_network<'py>(
                 let solved = solve_decoupled::<DefaultLu>(&compiled.problem, &matrices, &options)?;
                 (solved.voltages, solved.report)
             }
-            None => {
-                let counted: Vec<Option<CountedDemand>> = if enforce_q_lims {
-                    compiled
+            None => match held_rows {
+                None => {
+                    let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+                    let report = solver.solve(&compiled.problem, &options)?;
+                    (solver.voltages().to_vec(), report)
+                }
+                Some(held_rows) => {
+                    let counted: Vec<Option<CountedDemand>> = compiled
                         .counted_reactive_demand()
                         .into_iter()
                         .map(|at_row| {
                             at_row.map(|(q_pu, q_per_v2_pu)| CountedDemand { q_pu, q_per_v2_pu })
                         })
-                        .collect()
-                } else {
-                    Vec::new()
-                };
-                let solved = solve_with_reactive_limits::<DefaultLu>(
-                    &compiled.problem,
-                    &limits,
-                    &counted,
-                    &options,
-                )?;
-                let mut report = solved.report;
-                report.iterations = solved.iterations;
-                (solved.voltages, report)
-            }
+                        .collect();
+                    let solved = solve_with_reactive_limits::<DefaultLu>(
+                        &compiled.problem,
+                        &compiled.reactive_limits(&net),
+                        &counted,
+                        held_rows,
+                        &options,
+                    )?;
+                    if !solved.against_setpoint.is_empty() {
+                        let bus_of_row = &compiled.provenance.bus_of_row;
+                        let rows = solved.against_setpoint.iter();
+                        caveats.push(Caveat::HeldAgainstSetpoint(
+                            rows.map(|&row| bus_of_row[row]).collect(),
+                        ));
+                    }
+                    let mut report = solved.report;
+                    report.iterations = solved.iterations;
+                    (solved.voltages, report)
+                }
+            },
         };
         let tables = report
             .converged
             .then(|| results(&net, &compiled, &voltages));
-        Ok::<_, RunError>((report, tables, level, compiled.caveats(&net)))
+        Ok::<_, RunError>((report, tables, level, caveats))
     });
     let (report, tables, level, caveats) = match outcome {
         Ok(done) => done,

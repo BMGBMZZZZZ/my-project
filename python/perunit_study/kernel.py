@@ -161,7 +161,7 @@ class Kernel:
                 _same_tables(tables, _network._tables(net))
             out = _native.run_network(
                 tables, float(net["f_hz"]), float(net["sn_mva"]), init, float(tolerance_mva), int(max_iteration),
-                False, False, bool(enforce_q_lims), algorithm,
+                False, False, _network._reactive_limits(enforce_q_lims), algorithm,
             )
         except perunit.SolverError:
             _network._forget_results(net)
