@@ -115,3 +115,50 @@ def test_singular_jacobian_raises_solver_error():
 def test_iteration_limit_can_be_huge():
     result = solve(load("case14"), max_iterations=2**62)
     assert result.converged
+
+
+def test_lists_of_buses_are_whole_numbers():
+    case = load("case9")
+    everything = (case["ybus"], case["sbus"], case["v0"])
+    expected = solve(case).v
+
+    # whole numbers of any type
+    for kind in (np.int32, np.uint16, np.float64, object):
+        lists = [np.array(case[name], dtype=kind) for name in ("ref", "pv", "pq")]
+        np.testing.assert_array_equal(perunit.newton_pf(*everything, *lists).v, expected)
+    alone = perunit.newton_pf(*everything, int(case["ref"][0]), case["pv"], case["pq"])
+    np.testing.assert_array_equal(alone.v, expected)
+
+    for bad in ([0.9], ["0"], [np.nan], [None], [0 + 0j]):
+        with pytest.raises(TypeError, match="ref has to hold the positions of buses, whole numbers"):
+            perunit.newton_pf(*everything, bad, case["pv"], case["pq"])
+    with pytest.raises(TypeError, match="pq has to hold the positions of buses, whole numbers"):
+        perunit.newton_pf(*everything, case["ref"], case["pv"], [x + 0.9 for x in case["pq"]])
+
+    masks = [np.isin(np.arange(9), case[name]) for name in ("ref", "pv", "pq")]
+    with pytest.raises(TypeError, match=r"ref is a mask.*np\.flatnonzero"):
+        perunit.newton_pf(*everything, *masks)
+    np.testing.assert_array_equal(perunit.newton_pf(*everything, *map(np.flatnonzero, masks)).v, expected)
+
+
+@pytest.mark.parametrize("options, error, message", [
+    ({"tolerance_pu": np.inf}, ValueError, "tolerance_pu has to be a positive number"),
+    ({"tolerance_pu": np.nan}, ValueError, "tolerance_pu has to be a positive number"),
+    ({"tolerance_pu": 0.0}, ValueError, "tolerance_pu has to be a positive number"),
+    ({"tolerance_pu": -1.0}, ValueError, "tolerance_pu has to be a positive number"),
+    ({"tolerance_pu": "1e-8"}, TypeError, "tolerance_pu has to be a number"),
+    ({"tolerance_pu": True}, TypeError, "tolerance_pu has to be a number"),
+    ({"max_iterations": 2.7}, TypeError, "max_iterations has to be an integer"),
+    ({"max_iterations": True}, TypeError, "max_iterations has to be an integer"),
+    ({"max_iterations": -1}, ValueError, "max_iterations has to be zero or more"),
+], ids=str)
+def test_options_that_mean_nothing_are_refused(options, error, message):
+    with pytest.raises(error, match=message):
+        solve(load("case9"), **options)
+
+
+def test_no_steps_at_all_is_the_mismatch_of_the_start():
+    case = load("case9")
+    result = solve(case, max_iterations=np.int64(0))
+    assert (result.converged, result.iterations) == (False, 0)
+    np.testing.assert_array_equal(result.v, case["v0"])
