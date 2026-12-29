@@ -9,7 +9,7 @@ use std::collections::HashMap;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{BusType, Complex64};
 
-use crate::{Branch, Compiled};
+use crate::{Branch, Compiled, lookup};
 
 /// The result tables perunit writes, in pandapower's order: the name of the
 /// table, the element table whose rows it has, and its columns.
@@ -349,6 +349,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         }
     }
     let mut shunts = ResultTable::new("res_shunt", &net.shunts.index);
+    let shunt_steps = crate::elements::shunt_steps(net);
     for i in 0..net.shunts.len() {
         let at = row_of(net.shunts.bus[i]);
         let Some(row) = at.filter(|_| net.shunts.in_service[i]) else {
@@ -365,6 +366,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         };
         let own = crate::elements::shunt_parameters(
             net,
+            &shunt_steps,
             i,
             ElementRef::new(Kind::Shunt, net.shunts.index[i]),
         )
@@ -832,13 +834,13 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     // behind a closed switch, against the switch's rating; 0 for an open one.
     // The power columns are for switches with an impedance.
     let mut switches = ResultTable::new("res_switch", &net.switches.index);
-    let position_in = |index: &[i64], label: i64| index.iter().position(|&other| other == label);
+    let [line_at, trafo_at] = switched(net);
     for i in 0..net.switches.len() {
         let sw = &net.switches;
         let current = match sw.et[i].as_deref() {
-            Some("l") => position_in(&net.lines.index, sw.element[i])
-                .map(|k| lines.column("i_ka").expect("a column of res_line")[k]),
-            Some("t") => position_in(&net.trafos.index, sw.element[i]).map(|k| {
+            Some("l") => (line_at.get(&sw.element[i]))
+                .map(|&k| lines.column("i_ka").expect("a column of res_line")[k]),
+            Some("t") => trafo_at.get(&sw.element[i]).map(|&k| {
                 let side = if net.trafos.hv_bus[k] == sw.bus[i] {
                     "i_hv_ka"
                 } else {
@@ -999,6 +1001,15 @@ fn share(machines: &mut [Machine], fed_in: Complex64, is_reference: bool, alone_
             (low - lowest * part) + fed_in.im * part
         };
     }
+}
+
+/// The positions of lines and of transformers by their labels, for the
+/// switches that name them; nothing where there are no switches.
+pub(crate) fn switched(net: &Network) -> [HashMap<i64, usize>; 2] {
+    if net.switches.is_empty() {
+        return Default::default();
+    }
+    [&net.lines.index, &net.trafos.index].map(|index| lookup::positions(index))
 }
 
 /// Whether a switch is a closed one with an impedance between two buses

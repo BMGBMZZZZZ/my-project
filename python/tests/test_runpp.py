@@ -70,6 +70,45 @@ def test_result_tables_equal_pandapowers(name):
     assert compared == 99
 
 
+def test_the_split_at_a_reference_bus_follows_from_the_solution():
+    # difference 24 of the report of M2
+    net = pp.create_empty_network(sn_mva=1.0)
+    pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, 0)
+    pp.create_line(net, 0, 1, 6.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
+    pp.create_load(net, 1, 5.0, 3.5)
+    pp.create_gen(net, 0, 1.0, 1.0, min_q_mvar=-1.0, max_q_mvar=8.0)
+    pp.create_gen(net, 1, 1.0, 1.05, min_q_mvar=-2.0, max_q_mvar=2.0)
+    # In the first round the far machine holds 1.05 p.u. and presses 34 Mvar
+    # into the grid, so the one beside the grid is at its lowest. Then the far
+    # one is held at 2 Mvar, and 1.3 Mvar are asked for at the grid.
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    pp.runpp(theirs, enforce_q_lims=True)
+    for limits in (True, "pandapower"):
+        perunit.runpp(ours, enforce_q_lims=limits)
+        assert np.allclose(ours.res_bus.to_numpy(), theirs.res_bus.to_numpy(), atol=1e-7)
+        assert np.allclose(ours.res_gen.q_mvar, [1.3037, 2.0], atol=1e-4) and abs(ours.res_ext_grid.q_mvar[0]) < 1e-9
+    assert np.allclose(theirs.res_gen.q_mvar, [-1.0, 2.0], atol=1e-6)
+    total = [n.res_gen.q_mvar[0] + n.res_ext_grid.q_mvar[0] for n in (ours, theirs)]
+    assert abs(total[0] - total[1]) < 1e-6
+
+
+def test_iron_losses_whose_side_is_not_given_are_at_the_high_voltage_side():
+    # difference 25 of the report of M2: pandapower leaves them out
+    losses = {}
+    for side in ("hv", None, np.nan):
+        net = three_winding_station()
+        net.trafo3w["loss_side"] = pd.Series([side], index=net.trafo3w.index, dtype=object)
+        perunit.runpp(net)
+        losses[str(side)] = net.res_trafo3w.pl_mw.iloc[0]
+    assert losses["None"] == losses["nan"] == losses["hv"]
+    pp.runpp(net)
+    assert net.res_trafo3w.pl_mw.iloc[0] < losses["hv"] - 0.9 * net.trafo3w.pfe_kw.iloc[0] / 1000.0
+    net.trafo3w["loss_side"] = "star"
+    with pytest.raises(perunit.NetworkError, match="loss_side has to be"):
+        perunit.runpp(net)
+
+
 def test_external_grids_and_generators_share_as_in_pandapower():
     def variant(build, shift=True):
         net = feeder(shift)

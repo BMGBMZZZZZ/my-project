@@ -32,6 +32,7 @@ mod dc_results;
 pub mod earthing;
 mod elements;
 mod error;
+mod lookup;
 pub mod models;
 mod results;
 pub mod scalar;
@@ -697,6 +698,8 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     provenance.at_row = vec![Vec::new(); n];
     let mut rows = elements::Rows {
         net,
+        trafo_steps: elements::trafo_steps(net),
+        shunt_steps: elements::shunt_steps(net),
         position_of_bus: &position_of_bus,
         provenance: &mut provenance,
         unsupplied: &topology.unsupplied,

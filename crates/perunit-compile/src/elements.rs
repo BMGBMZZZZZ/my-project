@@ -9,6 +9,7 @@ use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{BusType, Complex64};
 use std::collections::HashMap;
 
+use crate::lookup::{self, ByStep};
 use crate::models::{
     self, ImpedanceParameters, LineParameters, LineSetting, ShuntParameters, ShuntSetting, Tap,
     TapKind, TapParameters, TapSide, Trafo3wParameters, Trafo3wSetting, TrafoParameters,
@@ -79,6 +80,21 @@ pub(crate) struct Rows<'a> {
     pub shares_at_row: Vec<Option<([f64; 4], usize)>>,
     /// What is worth a word about single elements.
     pub notes: Vec<(ElementRef, Note)>,
+    /// The rows of the characteristic tables of transformers and of shunts.
+    pub trafo_steps: ByStep,
+    pub shunt_steps: ByStep,
+}
+
+/// The rows of the characteristic table of transformers.
+pub(crate) fn trafo_steps(net: &Network) -> ByStep {
+    let table = &net.trafo_characteristics;
+    ByStep::new(&table.id_characteristic, &table.step)
+}
+
+/// The rows of the characteristic table of shunts.
+pub(crate) fn shunt_steps(net: &Network) -> ByStep {
+    let table = &net.shunt_characteristics;
+    ByStep::new(&table.id_characteristic, &table.step)
 }
 
 /// Something about an element that is modelled as pandapower does and that
@@ -371,7 +387,7 @@ pub(crate) fn trafo(
     // its principal tap, and its impedance is the rated one.
     let tabulated = if t.tap_dependency_table[i] && rows.fault.is_none() {
         Some(characteristic(
-            rows.net,
+            rows,
             element,
             t.id_characteristic_table[i],
             t.tap_pos[i],
@@ -682,27 +698,28 @@ fn tap_changer(
 /// The row of the transformer characteristic table for a characteristic and
 /// a tap position.
 fn characteristic(
-    net: &Network,
+    rows: &Rows<'_>,
     element: ElementRef,
     id: f64,
     step: f64,
 ) -> Result<usize, CompileError> {
-    let table = &net.trafo_characteristics;
-    let mut matching = (0..table.len())
-        .filter(|&row| table.id_characteristic[row] == id && table.step[row] == step);
+    let table = &rows.net.trafo_characteristics;
     let bad = |problem| CompileError::BadValue {
         element,
         column: "id_characteristic_table",
         problem,
     };
-    let row = matching
-        .next()
-        .ok_or(bad("and tap_pos have no row in trafo_characteristic_table"))?;
-    if matching.next().is_some() {
-        return Err(bad(
-            "and tap_pos have more than one row in trafo_characteristic_table",
-        ));
-    }
+    let row = match rows.trafo_steps.rows(id, step) {
+        lookup::Rows::One(row) => row,
+        lookup::Rows::None => {
+            return Err(bad("and tap_pos have no row in trafo_characteristic_table"));
+        }
+        lookup::Rows::Several => {
+            return Err(bad(
+                "and tap_pos have more than one row in trafo_characteristic_table",
+            ));
+        }
+    };
     if !(table.voltage_ratio[row].is_finite() && table.angle_deg[row].is_finite()) {
         return Err(bad(
             "and tap_pos lead to a row of trafo_characteristic_table without a voltage_ratio or an angle_deg",
@@ -741,7 +758,7 @@ pub(crate) fn shunt(
             problem: "has to be positive",
         });
     }
-    let parameters = shunt_parameters(rows.net, i, element)?;
+    let parameters = shunt_parameters(rows.net, &rows.shunt_steps, i, element)?;
     let setting = ShuntSetting {
         vn_bus_kv: vn_bus,
         vn_kv: vn,
@@ -1252,7 +1269,7 @@ pub(crate) fn trafo3w(
     // for a fault the tap changer is not read, as for two windings
     let tabulated = if t.tap_dependency_table[i] && rows.fault.is_none() {
         Some(characteristic(
-            rows.net,
+            rows,
             element,
             t.id_characteristic_table[i],
             t.tap_pos[i],
@@ -1528,6 +1545,7 @@ pub(crate) fn wards(
 /// table gives for the step the shunt is at, as one step.
 pub(crate) fn shunt_parameters(
     net: &Network,
+    steps: &ByStep,
     i: usize,
     element: ElementRef,
 ) -> Result<ShuntParameters<f64>, CompileError> {
@@ -1548,21 +1566,22 @@ pub(crate) fn shunt_parameters(
         });
     }
     let table = &net.shunt_characteristics;
-    let mut matching = (0..table.len())
-        .filter(|&row| table.id_characteristic[row] == id && table.step[row] == step);
     let bad = |problem| CompileError::BadValue {
         element,
         column: "id_characteristic_table",
         problem,
     };
-    let row = matching
-        .next()
-        .ok_or(bad("and step have no row in shunt_characteristic_table"))?;
-    if matching.next().is_some() {
-        return Err(bad(
-            "and step have more than one row in shunt_characteristic_table",
-        ));
-    }
+    let row = match steps.rows(id, step) {
+        lookup::Rows::One(row) => row,
+        lookup::Rows::None => {
+            return Err(bad("and step have no row in shunt_characteristic_table"));
+        }
+        lookup::Rows::Several => {
+            return Err(bad(
+                "and step have more than one row in shunt_characteristic_table",
+            ));
+        }
+    };
     if !table.q_mvar[row].is_finite() {
         return Err(bad(
             "and step lead to a row of shunt_characteristic_table without a q_mvar",

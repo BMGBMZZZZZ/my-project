@@ -209,8 +209,11 @@ pub fn compile_short_circuit(
         .iter()
         .map(|bus| net.buses.vn_kv[position_of_bus[bus]])
         .collect();
+    // tap changers and shunts are not read for a fault
     let mut rows = elements::Rows {
         net,
+        trafo_steps: Default::default(),
+        shunt_steps: Default::default(),
         position_of_bus: &position_of_bus,
         provenance: &mut provenance,
         unsupplied: &topology.unsupplied,

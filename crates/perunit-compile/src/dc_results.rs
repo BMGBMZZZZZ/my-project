@@ -113,6 +113,7 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
         },
         2,
     );
+    let shunt_steps = crate::elements::shunt_steps(net);
     let shunts = at_bus(
         "res_shunt",
         &net.shunts.index,
@@ -120,7 +121,7 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
         &net.shunts.in_service,
         &|i| {
             let element = ElementRef::new(Kind::Shunt, net.shunts.index[i]);
-            let own = crate::elements::shunt_parameters(net, i, element)
+            let own = crate::elements::shunt_parameters(net, &shunt_steps, i, element)
                 .expect("a shunt that was compiled");
             let vn_bus = vn_of[&net.shunts.bus[i]];
             let vn = if net.shunts.vn_kv[i].is_finite() {
@@ -475,7 +476,7 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
     }
 
     let mut switches = ResultTable::new("res_switch", &net.switches.index);
-    let position_in = |index: &[i64], label: i64| index.iter().position(|&other| other == label);
+    let [line_at, trafo_at] = crate::results::switched(net);
     for i in 0..net.switches.len() {
         let sw = &net.switches;
         if let Some(branch) = branch_of.get(&ElementRef::new(Kind::Switch, sw.index[i])) {
@@ -488,9 +489,9 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
             continue;
         }
         let current = match sw.et[i].as_deref() {
-            Some("l") => position_in(&net.lines.index, sw.element[i])
-                .map(|k| lines.column("i_ka").expect("a column of res_line")[k]),
-            Some("t") => position_in(&net.trafos.index, sw.element[i]).map(|k| {
+            Some("l") => (line_at.get(&sw.element[i]))
+                .map(|&k| lines.column("i_ka").expect("a column of res_line")[k]),
+            Some("t") => trafo_at.get(&sw.element[i]).map(|&k| {
                 let side = if net.trafos.hv_bus[k] == sw.bus[i] {
                     "i_hv_ka"
                 } else {
