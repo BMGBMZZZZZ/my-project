@@ -46,10 +46,12 @@ pub enum CompileError {
         /// The line or transformer.
         element: ElementRef,
     },
-    /// A branch has no series reactance, which a DC power flow divides by.
+    /// A branch has no series reactance, which the calculation divides by.
     ZeroReactance {
         /// The line or transformer.
         element: ElementRef,
+        /// The calculation: a DC power flow, the fast-decoupled method.
+        method: &'static str,
     },
     /// The element uses something perunit does not model yet.
     Unsupported {
@@ -116,10 +118,10 @@ impl fmt::Display for CompileError {
             CompileError::ZeroImpedance { element } => {
                 write!(f, "{element} has no series impedance")
             }
-            CompileError::ZeroReactance { element } => {
+            CompileError::ZeroReactance { element, method } => {
                 write!(
                     f,
-                    "{element} has no series reactance, which a DC power flow divides by"
+                    "{element} has no series reactance, which {method} divides by"
                 )
             }
             CompileError::Unsupported { element, what } => {

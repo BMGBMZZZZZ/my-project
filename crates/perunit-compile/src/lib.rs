@@ -150,6 +150,7 @@ impl Compiled {
             if branch.x == 0.0 {
                 return Err(CompileError::ZeroReactance {
                     element: branch.element,
+                    method: "a DC power flow",
                 });
             }
         }
@@ -270,7 +271,14 @@ impl Compiled {
     /// Every branch is taken apart again into its series impedance, the
     /// admittances to earth at its ends, its ratio and its phase shift, and
     /// put together twice with parts left out, as the variant says.
-    pub fn decoupled_matrices(&self, variant: Decoupling) -> DecoupledMatrices {
+    ///
+    /// A branch without reactance is an error: the method finds the active
+    /// power of a branch from angles and the reactive power from magnitudes,
+    /// and in a mere resistance it is the other way round.
+    pub fn decoupled_matrices(
+        &self,
+        variant: Decoupling,
+    ) -> Result<DecoupledMatrices, CompileError> {
         let n = self.problem.n_bus();
         let ybus = &self.problem.ybus;
         // What is at every bus besides the branches: shunts, the constant
@@ -284,6 +292,10 @@ impl Compiled {
         for branch in &self.branches {
             at_bus[branch.from] -= branch.y[0];
             at_bus[branch.to] -= branch.y[3];
+            if branch.from == branch.to {
+                // both ends at one row, beside a closed switch: all of it is there
+                at_bus[branch.from] -= branch.y[1] + branch.y[2];
+            }
         }
         let mut b_p: Vec<(usize, usize, f64)> = Vec::with_capacity(4 * self.branches.len() + n);
         let mut b_q: Vec<(usize, usize, f64)> = Vec::with_capacity(4 * self.branches.len() + n);
@@ -302,14 +314,20 @@ impl Compiled {
                 branch.y[0] * branch.ratio * branch.ratio - series[0],
                 branch.y[3] - series[1],
             );
+            let reactances = if series[0] == series[1] {
+                [branch.x; 2]
+            } else {
+                series.map(|y| (Complex64::ONE / y).im)
+            };
+            if reactances.contains(&0.0) {
+                return Err(CompileError::ZeroReactance {
+                    element: branch.element,
+                    method: "the fast-decoupled method",
+                });
+            }
             let without_resistance = |k: usize| {
-                let reactance = if series[0] == series[1] {
-                    branch.x
-                } else {
-                    (Complex64::ONE / series[k]).im
-                };
-                if reactance != 0.0 && reactance.is_finite() {
-                    Complex64::new(0.0, -1.0 / reactance)
+                if reactances[k].is_finite() {
+                    Complex64::new(0.0, -1.0 / reactances[k])
                 } else {
                     series[k]
                 }
@@ -341,10 +359,10 @@ impl Compiled {
                 (t, f, (for_magnitudes[1] / ratio).im),
             ]);
         }
-        DecoupledMatrices {
+        Ok(DecoupledMatrices {
             b_p: CscMatrix::from_triplets(n, n, &b_p),
             b_q: CscMatrix::from_triplets(n, n, &b_q),
-        }
+        })
     }
 
     /// Replaces the angles of the start vector, keeping its magnitudes.
@@ -1573,11 +1591,63 @@ mod tests {
             compiled.dc_problem().unwrap_err().to_string(),
             "line[7] has no series reactance, which a DC power flow divides by"
         );
+        for variant in [Decoupling::Xb, Decoupling::Bx] {
+            assert_eq!(
+                compiled
+                    .decoupled_matrices(variant)
+                    .unwrap_err()
+                    .to_string(),
+                "line[7] has no series reactance, which the fast-decoupled method divides by"
+            );
+        }
         // For a start its resistance stands in: 10 km of 0.1 ohm/km on 4 ohm.
         let start = compiled.start_problem(1.0);
         let entry = |f, t| start.b.values()[start.b.position(f, t).unwrap()];
         assert!((entry(1, 2) + 4.0).abs() < 1e-12);
         assert!((entry(0, 1) + 1.0 / 0.48).abs() < 1e-12);
+    }
+
+    #[test]
+    fn a_line_beside_a_closed_coupler_adds_its_charging_and_nothing_else() {
+        // buses 1 and 3 joined by a switch, and by a line
+        let mut net = feeder();
+        net.buses.index.push(3);
+        net.buses.vn_kv.push(20.0);
+        net.buses.name.push(None);
+        net.buses.in_service.push(true);
+        net.switches = filled(perunit_model::Switch {
+            index: vec![0],
+            bus: vec![1],
+            element: vec![3],
+            et: vec![Some("b".to_owned())],
+            closed: vec![true],
+            ..perunit_model::Switch::default()
+        });
+        let without = compile(&net).unwrap();
+        net.lines = filled(Line {
+            index: vec![7, 8],
+            from_bus: vec![1, 1],
+            to_bus: vec![2, 3],
+            length_km: vec![10.0, 0.5],
+            r_ohm_per_km: vec![0.1, 0.1],
+            x_ohm_per_km: vec![0.4, 0.12],
+            c_nf_per_km: vec![0.0, 300.0],
+            ..Line::default()
+        });
+        let with = compile(&net).unwrap();
+        let row = with.provenance.row_of_bus(1).unwrap();
+        // the charging of 0.5 km at 300 nF/km, on 4 ohm
+        let charging = std::f64::consts::TAU * 50.0 * 150e-9 * 4.0;
+        for variant in [Decoupling::Xb, Decoupling::Bx] {
+            let diagonal = |compiled: &Compiled| {
+                let matrices = compiled.decoupled_matrices(variant).unwrap();
+                let at = |b: &CscMatrix<f64>| b.values()[b.position(row, row).unwrap()];
+                (at(&matrices.b_p), at(&matrices.b_q))
+            };
+            let ((p, q), (p_without, q_without)) = (diagonal(&with), diagonal(&without));
+            assert!((p - p_without).abs() < 1e-9, "{p} {p_without}");
+            assert!((q - q_without + charging).abs() < 1e-9, "{q} {q_without}");
+        }
     }
 
     #[test]

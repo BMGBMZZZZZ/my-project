@@ -798,7 +798,7 @@ fn run_network<'py>(
                 (solver.voltages().to_vec(), report)
             }
             Some(variant) => {
-                let matrices = compiled.decoupled_matrices(variant);
+                let matrices = compiled.decoupled_matrices(variant)?;
                 let solved = solve_decoupled::<DefaultLu>(&compiled.problem, &matrices, &options)?;
                 (solved.voltages, solved.report)
             }

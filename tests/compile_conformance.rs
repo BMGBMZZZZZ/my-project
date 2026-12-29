@@ -204,7 +204,7 @@ fn the_fast_decoupled_power_flow_reaches_the_same_voltages() {
             let (mut ours, reference) = compiled(case);
             let angles = solve_dc::<DefaultLu>(&ours.dc_problem().unwrap()).unwrap();
             ours.set_start_angles(&angles);
-            let matrices = ours.decoupled_matrices(variant);
+            let matrices = ours.decoupled_matrices(variant).unwrap();
             let solved = solve_decoupled::<DefaultLu>(&ours.problem, &matrices, &options)
                 .unwrap_or_else(|error| panic!("{case} {variant:?}: {error}"));
             eprintln!(

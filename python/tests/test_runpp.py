@@ -326,6 +326,9 @@ def test_a_cable_with_a_resistance_only_is_solved(shift):
         assert np.allclose(net.res_bus.vm_pu, expected.res_bus.vm_pu, rtol=0, atol=1e-8), options
         assert np.allclose(net.res_bus.va_degree, expected.res_bus.va_degree, rtol=0, atol=1e-6), options
         assert np.allclose(net.res_line.pl_mw, expected.res_line.pl_mw, rtol=0, atol=1e-8), options
+    for algorithm in ("fdxb", "fdbx"):
+        with pytest.raises(perunit.NetworkError, match=r"line\[1\] has no series reactance, which the fast-decoupled method divides by"):
+            perunit.runpp(network(0.0), algorithm=algorithm)
 
 
 def test_a_flat_start_finds_the_solution_the_dc_start_finds():
@@ -1237,6 +1240,28 @@ def test_reactive_limits_go_on_past_a_solve_that_does_not_converge():
     finally:
         loop._run_ac_pf_without_qlims_enforced = solve
     assert False in rounds[:-1] and rounds[-1], rounds  # the case is what it is meant to be
+
+
+def test_the_fast_decoupled_method_with_a_branch_beside_a_closed_coupler():
+    # two busbars joined by a coupler, and by a line or an impedance as well
+    for beside in (
+        lambda n: pp.create_line(n, 2, 5, 0.1, "NA2XS2Y 1x240 RM/25 12/20 kV"),
+        lambda n: pp.create_impedance(n, 2, 5, 0.01, 0.02, 10.0, rtf_pu=0.02, xtf_pu=0.03),
+    ):
+        net = feeder(False)
+        pp.create_bus(net, 20.0)
+        pp.create_switch(net, 2, 5, "b", closed=True)
+        pp.create_load(net, 5, 2.0, 0.5)
+        beside(net)
+        expected = copy.deepcopy(net)
+        perunit.runpp(expected)
+        for algorithm in ("fdxb", "fdbx"):
+            theirs = copy.deepcopy(net)
+            pp.runpp(theirs, algorithm=algorithm)
+            ours = copy.deepcopy(net)
+            perunit.runpp(ours, algorithm=algorithm, max_iteration=theirs._ppc["iterations"] + 1)
+            assert np.allclose(ours.res_bus.vm_pu, expected.res_bus.vm_pu, rtol=0, atol=1e-7)
+            assert np.allclose(ours.res_line.p_from_mw, expected.res_line.p_from_mw, rtol=0, atol=1e-6)
 
 
 def test_the_fast_decoupled_method_takes_both_directions_of_an_impedance():
