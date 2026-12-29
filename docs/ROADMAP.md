@@ -51,12 +51,13 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 | S6 | Capacitive earth-fault current of parts without an earthed neutral | **in S3**: the capacitances are in the zero-sequence matrix, so a line-to-earth fault in such a part is that current. `zero_path` = 1 in `res_bus_sc` marks it |
 | S7 | Report | **done** ([report](reports/S.md)), with an independent review: no wrong result for consistent data; six findings fixed (among them: a phase shift that contradicts the vector group is refused; a line-to-line fault reads no zero-sequence data), four doubts about the standard recorded. A third program since 2026-12-29 (S5). Open: the text of the standard |
 
-Not in this line: three-winding transformers and impedance elements in the
-zero sequence, an earthed zigzag at a low-voltage side (all three refused
-by name where a fault with earth reaches them), the mutual coupling of parallel
-lines. Since 2026-12-29 converters are sources in the positive sequence of
-every fault; what they feed into the negative sequence, and faults fed by
-converters alone, are in stage K4.
+Not in this line: an earthed zigzag at a low-voltage side or in a
+three-winding transformer (refused by name where a fault with earth reaches
+it), the mutual coupling of parallel lines. Since 2026-12-29 three-winding
+transformers, their neutral impedances and impedance elements are in the zero
+sequence, and converters are sources in the positive sequence of every fault;
+what they feed into the negative sequence, and faults fed by converters alone,
+are in stage K4.
 
 ## Kernel line: faults from an operating point (K4)
 

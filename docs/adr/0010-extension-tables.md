@@ -1,6 +1,7 @@
 # ADR-0010: Tables of perunit's own, beside pandapower's
 
-- Status: Accepted
+- Status: Accepted; amended 2026-12-29 (see below, to be confirmed by the
+  project lead)
 - Date: 2026-12-18
 - Deciders: project lead
 
@@ -84,7 +85,7 @@ The first such table is `earthing`:
 
 | Column | Meaning |
 |---|---|
-| `element_type`, `element` | `"bus"`: an earthing transformer at that bus. `"gen"`: the neutral of that generator |
+| `element_type`, `element` | `"bus"`: an earthing transformer at that bus. `"gen"`: the neutral of that generator. (`"trafo3w"`: amendment 1) |
 | `vn_kv` | nominal voltage of its bus, to notice a renumbering (see Consequences); not checked if it is not given (added 2026-12-29) |
 | `r0_ohm`, `x0_ohm` | zero-sequence impedance per phase, of the earthing transformer or of the generator itself |
 | `rn_ohm`, `xn_ohm` | impedance between the neutral and earth |
@@ -129,5 +130,44 @@ phase at its bus, and nothing else
 - A later version of pandapower that gains an earthing element supersedes
   the table: perunit then reads pandapower's, and this ADR is superseded.
 - Three-winding transformers have zero-sequence columns in pandapower
-  too. They are not read yet; a network that needs them is refused by
-  name when sequence networks are compiled.
+  too. They are read since 2026-12-29; pandapower has none for what lies
+  between their neutrals and earth (amendment 1).
+
+## Amendment 1 (2026-12-29): neutrals of three-winding transformers
+
+Status: applied in the code, to be confirmed by the project lead.
+
+pandapower's `trafo3w` has the zero-sequence short-circuit voltages and a
+`vector_group`, and no `xn_ohm` or `rn_ohm`: a neutral that the group brings
+out is earthed directly. A 110/35/10 kV transformer whose 35 kV neutral has an
+arc suppression coil or a resistor, or whose 110 kV neutral is not earthed in
+the present state of the network, cannot be described. By the first rule
+above that is what a table of perunit's own is for.
+
+`earthing` has rows for it:
+
+| Column | Meaning |
+|---|---|
+| `element_type`, `element` | `"trafo3w"`: a neutral of that three-winding transformer |
+| `side` | which one: `"hv"`, `"mv"` or `"lv"`; not for the other kinds of row |
+| `rn_ohm`, `xn_ohm` | impedance between the neutral and earth, counted three times in series with that winding, without `K_T`; both zero: earthed directly |
+| `closed`, `in_service` | the disconnector of the neutral; a neutral that has rows of which none is in effect is isolated |
+| `r0_ohm`, `x0_ohm` | have to be zero: the impedance of the winding is in `trafo3w` |
+
+- **Without a row nothing changes**: the neutral is what the group says, as
+  in pandapower. That is unlike a generator, whose neutral is isolated
+  without a row, because there pandapower has no column that says otherwise.
+- A row at a winding that the group gives no neutral (`y`, `d`) is refused:
+  one of the two is wrong.
+- Two rows in effect for one neutral are refused.
+- **Two-winding transformers keep their columns.** `vector_group`, `xn_ohm`
+  and `rn_ohm` of `trafo` say what lies at the neutral; an open disconnector
+  there is a group without the `n`.
+- Results: `res_earthing_sc` and `res_earthing_fault` have the current
+  through the neutral, three times the zero-sequence current of the winding,
+  and the voltage of the neutral.
+
+Evidence: with the coils on the core, for all 27 combinations of windings, and
+by hand for a resistor at 35 kV
+(`python/tests/test_three_windings.py`); with tap changers in
+`python/tests/test_calc_fault.py`. No second program.

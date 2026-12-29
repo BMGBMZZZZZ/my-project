@@ -36,7 +36,12 @@
   no value came from a third program): 14 904 results, see
   [Against PowerFactory](#against-powerfactory). The standard's own worked
   examples are still missing.
-- **Seven deliberate differences** from pandapower, measured below.
+- **Three-winding transformers and impedance elements** in the zero sequence
+  (added 2026-12-29): every combination of star, earthed star and delta,
+  with what lies between a neutral and earth. Equal to PowerFactory on the
+  high-voltage network of IEC TR 60909-4, to pandapower for the groups it
+  has, and for all of them to a calculation by the coils on the core.
+- **Deliberate differences** from pandapower, measured below.
 - **An independent review** found no wrong current, angle or voltage for
   data that are consistent, by hand calculation of 132 cases of its own
   and about 800 random networks. It found that inconsistent data were
@@ -48,11 +53,11 @@
 
 | Layer | What |
 |---|---|
-| Model, reader | Zero-sequence columns with pandapower's names: lines `r0_ohm_per_km`, `x0_ohm_per_km`, `c0_nf_per_km`, `g0_us_per_km`; transformers `vector_group`, `vk0_percent`, `vkr0_percent`, `mag0_percent`, `mag0_rx`, `si0_hv_partial`, `rn_ohm`, `xn_ohm`; feeders `x0x_max`, `r0x0_max` and `_min`. The table `earthing` of perunit's own (ADR-0010): earthing transformers at buses and what lies between the neutral of a generator and earth, each with a `closed` column for its disconnector |
+| Model, reader | Zero-sequence columns with pandapower's names: lines `r0_ohm_per_km`, `x0_ohm_per_km`, `c0_nf_per_km`, `g0_us_per_km`; transformers `vector_group`, `vk0_percent`, `vkr0_percent`, `mag0_percent`, `mag0_rx`, `si0_hv_partial`, `rn_ohm`, `xn_ohm`; feeders `x0x_max`, `r0x0_max` and `_min`; since 2026-12-29 transformers of three windings `vk0_hv_percent`, `vkr0_hv_percent` and `_mv_`, `_lv_`, impedance elements `rft0_pu`, `xft0_pu`, `rtf0_pu`, `xtf0_pu`, `gf0_pu`, `bf0_pu`, `gt0_pu`, `bt0_pu`. The table `earthing` of perunit's own (ADR-0010): earthing transformers at buses, what lies between the neutral of a generator and earth, and between a neutral of a three-winding transformer and earth, each with a `closed` column for its disconnector |
 | Compile | `perunit_compile::sequence::compile_sequence`: three admittance matrices; for every row whether zero-sequence current returns through an earthed neutral, through capacitances only, or not at all; the angle of the vector groups per row. `perunit_compile::sequence_results`: the result tables |
 | Contract | `SequenceFaultProblem`, `FaultKind` (ADR-0005, amendment 4) |
 | Solve | `perunit_solve::fault::solve_unbalanced`: the sequence currents of the three kinds of fault, the impedances seen, the columns of the three impedance matrices |
-| Python | `perunit.calc_sc(fault=...)`; tables `res_bus_sc`, `res_line_sc`, `res_trafo_sc`, `res_earthing_sc`, `res_bus_v_sc` |
+| Python | `perunit.calc_sc(fault=...)`; tables `res_bus_sc`, `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, `res_earthing_sc`, `res_bus_v_sc` |
 
 How the zero sequence is modelled:
 
@@ -64,6 +69,20 @@ How the zero sequence is modelled:
   impedance; YNyn as a T; ZN at the high-voltage side as a shunt. A
   neutral impedance counts three times. `K_T` applies as in the positive
   sequence.
+- **Three-winding transformers** by vector group: the star of the three
+  zero-sequence short-circuit voltages, each on the smaller rated power of
+  its pair of windings. An earthed star joins its bus to the star point; a
+  delta joins the star point to earth, being closed in itself, also when its
+  terminals are open or its bus is out of service; an isolated star is open.
+  With one earthed star and nothing to return through it is open altogether
+  and no data are asked for. Two earthed stars whose clock numbers differ by
+  2, 6 or 10 hours are wound against each other and turn the zero sequence.
+  `K_T` is that of each pair of windings, from its positive-sequence values.
+  Three times what `earthing` has between a neutral and earth is in series
+  with the winding, without `K_T`; a row that is not in effect isolates the
+  neutral; without a row it is earthed directly.
+- **Impedance elements**: their own zero-sequence values; without values for
+  the direction `to`-`from` those of the other.
 - **Feeders**: `X0 = x0x X1`, `R0 = r0x0 X0`; an infinite `x0x` is a
   feeder with an isolated neutral.
 - **Generators**: isolated unless a row of `earthing` names them; then
@@ -97,6 +116,8 @@ the test suite pins 30 of them.
 | The branch tables hold the currents of the three lines, `3 I0`, `I1`, `I2`. pandapower writes one current per end: the positive-sequence current times 3 (`"1ph"`) or sqrt(3) (`"2ph"`) | that is the current of no line once the zero sequence spreads differently from the positive one or a delta winding lies between: for a line-to-earth fault behind Dyn it gives sqrt(3) times the current of the two lines that carry any | all | — |
 | A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd multiples of 30 degrees between a star and a delta or a zigzag and even ones between any other pair, 0 or 180 degrees between two earthed stars (zigzags and the two shifts of a three-winding transformer added 2026-12-29). pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
 | `ip_ka`, `ith_ka` of a line-to-earth fault are written; pandapower leaves them NaN at the bus | see [Open against the standard](#open-against-the-standard) | all with `"1ph"` | — |
+| A winding of a three-winding transformer that the zero sequence cannot pass is no branch (added 2026-12-29). pandapower gives it an impedance of 1e20 p.u. | where the part of the network behind it has no capacitance to earth its voltages are left to rounding, which then reaches the rest. Taking the capacitances away there, which cannot change a current at 110 kV by more than 1e-4 of it (seen by making them ten thousand times smaller), changed what pandapower gives at 110 kV by 1 to 160 % | 27 of 150 random ones with `"1ph"`; in 18 more its matrix is singular | 1.6 (`ikss_ka`) |
+| Every vector group of three windings of Y, YN and D is calculated (added 2026-12-29); pandapower has 17 of the 27 and raises for the others, `YNynyn`, `Ddyn` and `Dynd` among them. It does not read which way two earthed stars are wound | a group is made of its windings; the turn matters where a second path joins the two sides, and for the angle of the currents behind | — | — |
 | Converters feed the positive sequence of an unbalanced fault and are open in the two others (added 2026-12-29; before, they were left out with a warning). They raise the voltage that drives the fault, `c Un / sqrt(3)`, by `sum |Z1_kj| I_j`, and every current grows in proportion. pandapower adds `sum |Z1_kj| I_j / |Z1_kk|`, what they add to a three-phase fault, to every kind of fault | superposition; with it a line-to-line fault is `sqrt(3)/2` of the three-phase one with converters as without, with pandapower's sum it is not | all with converters | a 10 kV feeder of 100 MVA with converters of 20 MVA behind 1 km of cable: 0.032 (`"2ph"`), 0.012 (`"1ph"`) |
 
 Not a difference in a result, but in what is offered: `fault="2ph-g"`,
@@ -107,20 +128,27 @@ pandapower.
 
 - **The negative- and zero-sequence current of converters.** They are open
   there. See the next section.
-- **Three-winding transformers and impedance elements in the zero
-  sequence**: refused by name for a fault with earth whose zero-sequence
-  current could reach them. A line-to-line fault is calculated, and so is
-  a fault with earth that a delta winding or a missing connection keeps
-  apart from them (both since 2026-12-29; before, one such element
-  anywhere refused every unbalanced fault). The same holds for
-  zero-sequence data that are missing: they are asked for where a fault
-  reaches them. `res_trafo3w_sc` is not written for unbalanced faults.
-- **Autotransformers** (`YNa0`): not a vector group here.
+- **Zero-sequence data that are missing** are asked for where a fault with
+  earth reaches the element. A line-to-line fault needs none, nor does a
+  fault with earth that a delta winding or a missing connection keeps apart
+  from it.
+- **The core of a three-winding transformer without a delta.** Its
+  zero-sequence flux returns through air, tank and yokes, and with three
+  limbs that is a way back for zero-sequence current that no column
+  describes; the currents to earth are too low by it. `calc_sc` warns. A
+  stabilising winding that is not brought out is a delta and belongs into
+  `vector_group`.
+- **Autotransformers** (`YNa0`): not a vector group here. One with a delta
+  and a neutral earthed directly can be given as `YNynd` with the
+  short-circuit voltages of its test report: seen from its terminals the star
+  is the same. The current in its one neutral is then the phasor sum of
+  `3 I0` at the two sides, in kA of each side. An impedance at that neutral
+  cannot be given: it would be common to both windings.
 - **An impedance between the joint of a line-to-line-to-earth fault and
   earth.** The fault impedance is in each faulted line; for a
   line-to-line fault the lines are joined through twice the value.
-- **An earthed zigzag at a low-voltage side**: refused where a fault with
-  earth reaches it.
+- **An earthed zigzag at a low-voltage side, or in a three-winding
+  transformer**: refused where a fault with earth reaches it.
 - **The mutual coupling of the zero sequences of parallel lines.** On a
   double-circuit line the zero-sequence impedance of each circuit and the
   split of `3 I0` between them are wrong by what the coupling is; a
@@ -194,6 +222,10 @@ drawn with the network.
 | Currents of the three lines and `3 I0` in branches; the turn of vector groups | hand calculation | Dyn: line-to-earth (two lines at `1/sqrt(3)`), line-to-line (`1 : 1 : 2`), line-to-line-to-earth; Dyn1, Dyn5, Dyn11: which two lines and in which sense, by ampere-turns per limb | equal to 1e-9 |
 | `"2ph-g"`: currents of the three lines, current into earth | the formulas of symmetrical components in the test, fed with the impedances of the `"1ph"` result and the source voltage of the `"2ph"` result; `I"kE2E = sqrt(3) c Un / abs(Z1 + 2 Z0)` | 60 random, every bus | equal to 1e-9 |
 | A row of `earthing` at a bus | pandapower with a YNd transformer to an empty bus in its place | 40 random, both cases | equal to 1e-8 |
+| Three-winding transformers, `ikss_ka` of `"1ph"` | PowerFactory's values in pandapower's test suite: the high-voltage network of IEC TR 60909-4 without its power station units | four networks (`YNyd`; `Yynd` with `YNyd`; two `YNynd`, highest and lowest currents), four buses each | within 1.1e-4 kA, half of which is their rounding; the lowest with `kt_at_min=True` |
+| the same, with reactors: every column of `res_bus_sc` pandapower has | pandapower, 13 vector groups | 60 random in the test suite, 300 in a run for this report | equal to 1e-8 (2e-11 in the run) |
+| Currents of the three lines at the three ends, `res_earthing_sc`; neutrals earthed directly, through an impedance, not at all | the coils on the core: ampere-turns per limb and Kirchhoff's current law at the terminals (`python/tests/windings.py`), with Kirchhoff's law at every bus | all 27 combinations of windings and random clock numbers, 5 791 faults of the three kinds in a run for this report | 8e-9, the accuracy of that calculation |
+| the same with tap changers and converters, by `calc_fault` | the same, and the branch law of every other element | 24 random in the test suite | 1e-6 |
 | The division of an earth-fault current between a neutral resistor and the capacitance of a cable; `res_earthing_sc` | hand calculation | a 35 kV station, 6 ohm earthing transformer with 50.5 ohm | equal to 1e-9 |
 | Capacitive earth-fault current of an isolated network | `sqrt(3) c Un omega C0` | two built for it | within 1 % (the estimate neglects the series impedances) |
 | Voltages: sound lines `a^2 E - I0 (Z0 - Z1)`, `U = R I` across a fault resistance, neutral of an isolated network at `c`, sound lines at `sqrt(3) c` | hand calculation | three built for it | 1e-9; the isolated network within 1 % |
@@ -202,6 +234,7 @@ drawn with the network.
 | A power flow and a three-phase fault with and without all the new data | each other | Rust and Python | identical |
 
 Tests: `python/tests/test_calc_sc_unbalanced.py`,
+`python/tests/test_three_windings.py`,
 `python/tests/test_against_powerfactory.py`, `python/tests/test_sc_standard.py`,
 `tests/sequence_results.rs`, `tests/sequence_faults.rs`, unit tests in
 `perunit-compile` (`sequence`, `earthing`, `caveat`) and `perunit-solve`
@@ -249,8 +282,11 @@ What the evidence does not cover:
 
 - **The standard's own examples.** pandapower's test suite holds
   PowerFactory's values for the network of IEC TR 60909-4 with unbalanced
-  faults; that network has three-winding transformers and power station
-  units, which perunit refuses.
+  faults. Its high-voltage part is compared above; the whole has power
+  station units, which perunit refuses.
+- **Three-winding transformers against a measurement or a second program
+  with neutral impedances or tap changers**: the coils on the core are a
+  calculation by the author of the code.
 - **A row of `earthing` at a generator**: unit tests of the admittance
   only.
 - **In the test suite**: a row of `earthing` at a generator, the split of
@@ -392,8 +428,8 @@ Found, and left:
 - **The text of the standard** for the points above. GB/T 15544.1-2023 is a
   modified and not an identical adoption of IEC 60909-0:2016 (catalogue entry;
   see [M2S](M2S.md#open-against-the-standard), editions).
-- **What comes next in this line**, if anything: three-winding
-  transformers in the zero sequence (they also stand between perunit and
-  the network of IEC TR 60909-4); the coupling of parallel lines. What
-  converters feed into the negative sequence and faults fed by converters
-  alone came on 2026-12-29 ([K4](K4.md)).
+- **What comes next in this line**, if anything: power station units (they
+  stand between perunit and the whole network of IEC TR 60909-4); the
+  coupling of parallel lines. Three-winding transformers in the zero
+  sequence, what converters feed into the negative sequence and faults fed by
+  converters alone ([K4](K4.md)) came on 2026-12-29.
