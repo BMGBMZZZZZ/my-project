@@ -14,7 +14,8 @@
 //! * struct-of-arrays tables, one typed vector per column (ADR-0004).
 //!
 //! A table lists every column that perunit reads, and nothing else. All but
-//! one have pandapower's names; `earthing` is perunit's own (ADR-0010).
+//! two have pandapower's names; `earthing` (ADR-0010) and `converter`
+//! (ADR-0011) are perunit's own.
 //!
 //! ```
 //! use perunit_model::{ElementRef, Kind, Network, Table};
@@ -75,12 +76,15 @@ pub enum Kind {
     /// generator (`net.earthing`): a table of perunit's own, not one of
     /// pandapower's (ADR-0010).
     Earthing,
+    /// What a converter does in a fault (`net.converter`): a table of
+    /// perunit's own (ADR-0011).
+    Converter,
 }
 
 impl Kind {
     /// Every kind, in the order pandapower lists its tables; perunit's own
     /// tables come last.
-    pub const ALL: [Kind; 17] = [
+    pub const ALL: [Kind; 18] = [
         Kind::Bus,
         Kind::Load,
         Kind::Sgen,
@@ -98,6 +102,7 @@ impl Kind {
         Kind::Motor,
         Kind::Dcline,
         Kind::Earthing,
+        Kind::Converter,
     ];
 
     /// The name of the pandapower table.
@@ -120,6 +125,7 @@ impl Kind {
             Kind::Motor => "motor",
             Kind::Dcline => "dcline",
             Kind::Earthing => "earthing",
+            Kind::Converter => "converter",
         }
     }
 }
@@ -684,6 +690,8 @@ table! {
         q_mvar: Float = Fill::Float(0.0),
         /// Factor applied to both powers.
         scaling: Float = Fill::Float(1.0),
+        /// Short circuit: rated apparent power in MVA.
+        sn_mva: Float = Fill::Float(f64::NAN),
         /// Whether the storage is in service.
         in_service: Bool = Fill::Bool(true),
     }
@@ -847,6 +855,60 @@ table! {
     }
 }
 
+table! {
+    /// What converters do in a fault that is calculated from an operating
+    /// point (`net.converter`, ADR-0011): one row for every static
+    /// generator, storage, generator or external grid that is one. The
+    /// power flow does not read it: there the element is what its own table
+    /// says.
+    ///
+    /// Per-unit values are on the rated power of the converter and the
+    /// nominal voltage of its bus.
+    Converter, "converter", {
+        /// Name, if it has one.
+        name: Text = Fill::NoText,
+        /// The table `element` is in: `"sgen"`, `"storage"`, `"gen"` or
+        /// `"ext_grid"`.
+        element_type: Text = Fill::NoText,
+        /// Row label of the element.
+        element: Int = Fill::Required,
+        /// `"grid_forming"`: it holds the voltage it had before the fault
+        /// behind an impedance, up to the limit of its current.
+        /// `"grid_following"`: it feeds in a current that follows the
+        /// voltage at its bus.
+        control: Text = Fill::NoText,
+        /// Rated apparent power in MVA; NaN for that of the element.
+        sn_mva: Float = Fill::Float(f64::NAN),
+        /// The largest current of a line during a fault as a multiple of
+        /// the rated current.
+        k: Float = Fill::Float(f64::NAN),
+        /// Grid-forming: resistance behind which it holds its voltage, per
+        /// unit.
+        r1_pu: Float = Fill::Float(0.0),
+        /// Grid-forming: reactance behind which it holds its voltage, per
+        /// unit, that of the control and of the filter together.
+        x1_pu: Float = Fill::Float(f64::NAN),
+        /// Reactance it shows to the negative sequence, per unit; NaN for a
+        /// control that lets no negative-sequence current flow.
+        x2_pu: Float = Fill::Float(f64::NAN),
+        /// Grid-following: reactive current it adds per unit of voltage
+        /// below `vm_support_pu`, per unit of its rated current.
+        k_factor: Float = Fill::Float(f64::NAN),
+        /// Grid-following: the voltage below which it adds reactive
+        /// current, per unit; NaN for the voltage before the fault.
+        vm_support_pu: Float = Fill::Float(0.9),
+        /// Grid-following: the voltage that the angle of its current refers
+        /// to: `"prefault"` for that before the fault, or `"terminal"` for
+        /// that during the fault; `"prefault"` where nothing is given.
+        angle_reference: Text = Fill::NoText,
+        /// The positive-sequence voltage at its bus below which it feeds in
+        /// nothing any more, per unit; zero for never.
+        vm_block_pu: Float = Fill::Float(0.0),
+        /// Whether the row counts.
+        in_service: Bool = Fill::Bool(true),
+    }
+}
+
 /// A network: its component tables and the two numbers that belong to it as
 /// a whole.
 #[derive(Debug, Clone, PartialEq)]
@@ -891,6 +953,8 @@ pub struct Network {
     pub dclines: Dcline,
     /// Earthing transformers and earthed neutrals of generators.
     pub earthings: Earthing,
+    /// What converters do in a fault.
+    pub converters: Converter,
     /// Characteristics of transformers by tap position.
     pub trafo_characteristics: TrafoCharacteristic,
     /// Characteristics of shunts by step.
@@ -921,6 +985,7 @@ impl Default for Network {
             motors: Motor::default(),
             dclines: Dcline::default(),
             earthings: Earthing::default(),
+            converters: Converter::default(),
             trafo_characteristics: TrafoCharacteristic::default(),
             shunt_characteristics: ShuntCharacteristic::default(),
         }
@@ -948,7 +1013,8 @@ impl Network {
         self.storages.validate()?;
         self.motors.validate()?;
         self.dclines.validate()?;
-        self.earthings.validate()
+        self.earthings.validate()?;
+        self.converters.validate()
     }
 
     /// Number of rows of the table of `kind`.
@@ -971,6 +1037,7 @@ impl Network {
             Kind::Motor => self.motors.len(),
             Kind::Dcline => self.dclines.len(),
             Kind::Earthing => self.earthings.len(),
+            Kind::Converter => self.converters.len(),
         }
     }
 
@@ -1030,6 +1097,7 @@ mod tests {
             Motor::NAME,
             Dcline::NAME,
             Earthing::NAME,
+            Converter::NAME,
         ];
         let kinds: Vec<_> = Kind::ALL.iter().map(|k| k.table_name()).collect();
         assert_eq!(kinds, names);

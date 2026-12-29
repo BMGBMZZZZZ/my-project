@@ -16,9 +16,9 @@ use std::fmt;
 use std::path::{Path, PathBuf};
 
 use perunit_model::{
-    Bus, Column, ColumnKind, ColumnSpec, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line,
-    Load, Motor, Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, TableError,
-    Trafo, Trafo3w, TrafoCharacteristic, Ward, Xward,
+    Bus, Column, ColumnKind, ColumnSpec, Converter, Dcline, Earthing, ExtGrid, Fill, Gen,
+    Impedance, Line, Load, Motor, Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch,
+    Table, TableError, Trafo, Trafo3w, TrafoCharacteristic, Ward, Xward,
 };
 use serde_json::{Map, Value};
 
@@ -125,11 +125,21 @@ pub struct LoadReport {
 impl LoadReport {
     /// An error that names what stands between the network that was read
     /// and the network in the file, if anything does: tables perunit cannot
-    /// model, stored power-flow options. Whether reactive limits can be
-    /// enforced as well says
+    /// model, stored power-flow options, and columns of a table of perunit's
+    /// own that it does not have, which no other program would miss
+    /// (ADR-0010). Whether reactive limits can be enforced as well says
     /// [`check_reactive_limits`](Self::check_reactive_limits).
     pub fn check_supported(&self) -> Result<(), ReadError> {
-        if !self.unsupported.is_empty() {
+        let misspelt = self
+            .ignored_columns
+            .iter()
+            .find(|(table, _)| [Earthing::NAME, Converter::NAME].contains(table));
+        if let Some((table, columns)) = misspelt {
+            Err(ReadError::UnknownColumns {
+                table,
+                columns: columns.clone(),
+            })
+        } else if !self.unsupported.is_empty() {
             Err(ReadError::Unsupported {
                 tables: self.unsupported.clone(),
             })
@@ -218,6 +228,13 @@ pub enum ReadError {
         /// The old name of the column.
         column: &'static str,
     },
+    /// A table of perunit's own has columns that are none of its own.
+    UnknownColumns {
+        /// The table.
+        table: &'static str,
+        /// The columns.
+        columns: Vec<String>,
+    },
     /// The file stores power-flow options that perunit does not read.
     StoredOptions {
         /// The names of the options.
@@ -264,6 +281,11 @@ impl fmt::Display for ReadError {
                 f,
                 "table {table} has data in the column {column}, a name from an earlier format \
                  version; load and save the file with a current pandapower to convert it"
+            ),
+            ReadError::UnknownColumns { table, columns } => write!(
+                f,
+                "table {table} has columns that are none of its own: {}",
+                columns.join(", ")
             ),
             ReadError::StoredOptions { options } => write!(
                 f,
@@ -364,6 +386,7 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         motors: table::<Motor>(tables, &mut report)?,
         dclines: table::<Dcline>(tables, &mut report)?,
         earthings: table::<Earthing>(tables, &mut report)?,
+        converters: table::<Converter>(tables, &mut report)?,
         trafo_characteristics: table::<TrafoCharacteristic>(tables, &mut report)?,
         shunt_characteristics: table::<ShuntCharacteristic>(tables, &mut report)?,
     };
@@ -386,6 +409,7 @@ pub fn read_str(text: &str) -> Result<(Network, LoadReport), ReadError> {
         Motor::NAME,
         Dcline::NAME,
         Earthing::NAME,
+        Converter::NAME,
         TrafoCharacteristic::NAME,
         ShuntCharacteristic::NAME,
     ];
@@ -833,6 +857,55 @@ mod tests {
         // without them: no earthing, no zero-sequence data
         let (net, _) = read_str(&file(json!({"bus": two_buses()}))).unwrap();
         assert!(net.earthings.is_empty());
+    }
+
+    #[test]
+    fn the_table_of_converters_is_read() {
+        let converters = frame_of(
+            &["element_type", "element", "control", "k", "x1_pu"],
+            json!([4]),
+            json!([["ext_grid", 0, "grid_forming", 1.5, 0.1]]),
+        );
+        let (net, report) =
+            read_str(&file(json!({"bus": two_buses(), "converter": converters}))).unwrap();
+        assert!(report.unknown.is_empty() && report.check_supported().is_ok());
+        let t = &net.converters;
+        assert_eq!((t.index[0], t.element[0], t.k[0]), (4, 0, 1.5));
+        assert_eq!(t.control[0].as_deref(), Some("grid_forming"));
+        // what is not there has a meaning or is NaN, for the compile layer
+        // to ask for if it needs it
+        assert_eq!(
+            (t.r1_pu[0], t.vm_support_pu[0], t.vm_block_pu[0]),
+            (0.0, 0.9, 0.0)
+        );
+        assert!(t.sn_mva[0].is_nan() && t.x2_pu[0].is_nan() && t.k_factor[0].is_nan());
+        assert!(t.in_service[0]);
+    }
+
+    #[test]
+    fn a_misspelt_column_of_a_table_of_perunits_own_is_an_error() {
+        let tables = [
+            (
+                "converter",
+                frame_of(&["element", "k_max"], json!([4]), json!([[0, 1.5]])),
+            ),
+            (
+                "earthing",
+                frame_of(&["element", "rn_ohms"], json!([4]), json!([[0, 1.5]])),
+            ),
+        ];
+        for ((name, table), wrong) in tables.into_iter().zip(["k_max", "rn_ohms"]) {
+            let mut content = json!({"bus": two_buses()});
+            content[name] = table;
+            let (_, report) = read_str(&file(content)).unwrap();
+            assert_eq!(
+                report.check_supported().unwrap_err().to_string(),
+                format!("table {name} has columns that are none of its own: {wrong}")
+            );
+        }
+        // one that pandapower's tables have besides is only listed
+        let (_, report) = read_str(&file(json!({"bus": two_buses()}))).unwrap();
+        assert!(report.check_supported().is_ok() && !report.ignored_columns.is_empty());
     }
 
     #[test]
