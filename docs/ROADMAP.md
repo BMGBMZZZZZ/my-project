@@ -7,8 +7,10 @@ lead accepted M2S and archived the project on 2026-12-01, as decided
 beforehand ([ADR-0008](adr/0008-short-circuit-before-archiving.md)). Work has
 gone on since: the study layer from 2026-12-07
 ([ADR-0009](adr/0009-study-layer.md), [docs/study](study/README.md)), the
-sequence networks on 2026-12-18 (report [S](reports/S.md)), and an audit of
-the whole engine on 2026-12-29 (below). M3 to M5 are not started.
+sequence networks on 2026-12-18 (report [S](reports/S.md)), an audit of the
+whole engine (below) and faults from an operating point, with converters at
+their limit (report [K4](reports/K4.md)), both on 2026-12-29. M3 to M5 are
+not started.
 
 "Carried over" in the M2 report, "What it does not do" and "Open against the
 standard" in the reports M2S and S say what is known to be missing or
@@ -51,9 +53,20 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 
 Not in this line: three-winding transformers and impedance elements in the
 zero sequence, an earthed zigzag at a low-voltage side (all three refused
-by name where a fault with earth reaches them), the mutual coupling of parallel lines, what converters feed into
-the negative sequence, faults fed by converters alone (stage K4). Since
-2026-12-29 converters are sources in the positive sequence of every fault.
+by name where a fault with earth reaches them), the mutual coupling of parallel
+lines. Since 2026-12-29 converters are sources in the positive sequence of
+every fault; what they feed into the negative sequence, and faults fed by
+converters alone, are in stage K4.
+
+## Kernel line: faults from an operating point (K4)
+
+Framework 7.2 and 9.2, stage K4: `perunit.calc_fault`, with converters whose
+current is limited, as `net.converter` has them. **Done** 2026-12-29:
+[ADR-0011](adr/0011-faults-from-an-operating-point.md), the contract in
+[ADR-0005, amendment 6](adr/0005-numeric-contract-v1.md), `perunit_solve::limited`,
+`perunit_compile::superposition`, report [K4](reports/K4.md) with what it was
+compared with and what the framework has to decide. Open: an unbalanced fault
+in an island on converters against another program.
 
 Where the zero sequence differs from pandapower's, on purpose:
 

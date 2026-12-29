@@ -394,6 +394,6 @@ Found, and left:
   see [M2S](M2S.md#open-against-the-standard), editions).
 - **What comes next in this line**, if anything: three-winding
   transformers in the zero sequence (they also stand between perunit and
-  the network of IEC TR 60909-4); the coupling of parallel lines; what
+  the network of IEC TR 60909-4); the coupling of parallel lines. What
   converters feed into the negative sequence and faults fed by converters
-  alone (stage K4).
+  alone came on 2026-12-29 ([K4](K4.md)).
