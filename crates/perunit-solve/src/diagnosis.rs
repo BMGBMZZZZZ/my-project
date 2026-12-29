@@ -11,7 +11,7 @@
 //! about. `python/tests/test_failures.py` counts how often either is a bus
 //! of the element with the error.
 
-use perunit_numeric::PfProblem;
+use perunit_numeric::{Complex64, PfProblem};
 
 use crate::linear::SparseLu;
 use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
@@ -35,6 +35,8 @@ pub struct Miss {
 pub struct Diagnosis {
     /// How many steps it took to a solution; `None` if it found none.
     pub solved_in: Option<usize>,
+    /// The voltages where it stopped, per unit.
+    pub voltages: Vec<Complex64>,
     /// The bus with the largest mismatch where it stopped.
     pub stuck_at: Option<Miss>,
     /// The bus with the largest mismatch at the start.
@@ -81,6 +83,7 @@ pub fn diagnose<L: SparseLu>(problem: &PfProblem, options: &NewtonOptions) -> Op
         });
     Some(Diagnosis {
         solved_in,
+        voltages: solver.voltages().to_vec(),
         stuck_at,
         at_start,
         rounding,

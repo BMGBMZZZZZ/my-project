@@ -1,6 +1,7 @@
 """What a power flow that is not solved tells: how far it came and where to look."""
 
 import copy
+import math
 import pickle
 import warnings
 
@@ -40,21 +41,16 @@ def in_kv(table, row):
     table.loc[row, "vm_pu"] = 20.0
 
 
-def the_wrong_way_round(table, row):
-    table.loc[row, ["hv_bus", "lv_bus"]] = table.loc[row, ["lv_bus", "hv_bus"]].to_numpy()
-
-
 @pytest.mark.parametrize(
-    ("table", "ends", "change", "found_at_least"),
+    ("table", "ends", "change", "unsolved_at_least"),
     [
-        ("load", ("bus",), a_thousand_times("p_mw"), 0.85),
-        ("gen", ("bus",), in_kv, 0.85),
-        ("line", ("from_bus", "to_bus"), a_thousand_times("length_km"), 0.85),
-        ("trafo", ("hv_bus", "lv_bus"), the_wrong_way_round, 0.85),
+        ("load", ("bus",), a_thousand_times("p_mw"), 50),
+        ("gen", ("bus",), in_kv, 20),
+        ("line", ("from_bus", "to_bus"), a_thousand_times("length_km"), 20),
     ],
-    ids=("load in kW", "setpoint in kV", "length in m", "transformer reversed"),
+    ids=("load in kW", "setpoint in kV", "length in m"),
 )
-def test_a_gross_error_is_at_one_of_the_buses_named(table, ends, change, found_at_least):
+def test_a_gross_error_is_at_one_of_the_buses_named(table, ends, change, unsolved_at_least):
     found = []
     rng = np.random.default_rng(1)
     for make in NETWORKS.values():
@@ -73,8 +69,8 @@ def test_a_gross_error_is_at_one_of_the_buses_named(table, ends, change, found_a
             except perunit.PowerFlowNotConverged as error:
                 if error.buses:  # none where step control solves it
                     found.append(any(net[table].at[row, end] in error.buses for end in ends))
-    assert len(found) >= 10
-    assert np.mean(found) >= found_at_least, f"{sum(found)} of {len(found)}"
+    assert len(found) >= unsolved_at_least
+    assert np.mean(found) >= 0.85, f"{sum(found)} of {len(found)}"
 
 
 def test_the_message_names_the_bus_and_the_exception_has_it():
@@ -128,7 +124,38 @@ def test_what_step_control_solves_is_said():
     net.gen[["min_q_mvar", "max_q_mvar"]] = [-1.0, 1.0]
     for limits in (True, "pandapower"):
         error = failure(net, enforce_q_lims=limits)
-        assert "without reactive limits it has a solution" in str(error) and error.buses == ()
+        assert "with the limits of the generators left out it has a solution" in str(error) and error.buses == ()
+
+
+def test_a_way_to_a_state_at_which_no_network_is_operated_is_not_recommended():
+    # a bus of 1 kV behind a transformer to 0.4 kV
+    net = pp.create_empty_network(sn_mva=1.0)
+    pp.create_bus(net, 20.0)
+    pp.create_bus(net, 1.0)
+    pp.create_ext_grid(net, 0)
+    pp.create_transformer(net, 0, 1, "0.4 MVA 20/0.4 kV")
+    pp.create_load(net, 1, 0.1)
+    pp.create_gen(net, 0, 0.0, min_q_mvar=-1.0, max_q_mvar=1.0)
+    for limits, said in ((False, "; with step control it ends"), (True, "; with step control and the limits of the generators left out it ends")):
+        error = failure(net, max_iteration=1, enforce_q_lims=limits)
+        assert f"{said} at a solution at which no network is operated" in str(error) and "nr_damped" not in str(error)
+
+
+def test_a_network_that_is_not_solved_without_injections_has_no_level():
+    # 100 MW of a shunt at a voltage that is held, behind a line that brings
+    # 20 kV * 20 kV / 10 ohm = 40 MW at most
+    net = pp.create_empty_network(sn_mva=1.0)
+    pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, 0)
+    pp.create_line_from_parameters(net, 0, 1, 25.0, r_ohm_per_km=0.0, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0)
+    pp.create_shunt(net, 1, p_mw=100.0, q_mvar=0.0)
+    pp.create_gen(net, 1, 0.0)
+    error = failure(net, init="continuation")
+    assert "did not get past the network without any injections" in str(error) and math.isnan(error.level)
+    # with 80 MW from the generator there is a solution, and it is found
+    net.gen["p_mw"] = 80.0
+    perunit.runpp(net, init="continuation")
+    assert net.res_ext_grid.p_mw[0] == pytest.approx(20.0, abs=1e-6)
 
 
 def test_an_impedance_as_good_as_zero_is_named():

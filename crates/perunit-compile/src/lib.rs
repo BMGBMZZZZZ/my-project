@@ -244,6 +244,42 @@ impl Compiled {
         }
     }
 
+    /// The linear problem whose solution is the magnitudes of a start vector
+    /// ([`set_start_magnitudes`](Self::set_start_magnitudes)): those the
+    /// network has between its voltage setpoints as long as nothing is taken
+    /// from it, behind the ratios of its transformers. The setpoints take the
+    /// place of the reference angles of a [`DcProblem`].
+    ///
+    /// The equations of a power flow have more than one solution, and the
+    /// start decides which of them Newton's method finds. A generator that
+    /// holds 1.05 p.u. ten metres of cable away from a busbar that starts at
+    /// 1 p.u. is such a case: the first step has to close that gap over next
+    /// to no impedance, and can end with the network behind the transformer
+    /// turned by half a turn and 17 times its rated current.
+    pub fn magnitude_problem(&self) -> DcProblem {
+        let n = self.problem.n_bus();
+        let mut triplets = Vec::with_capacity(4 * self.branches.len());
+        // a branch from a row to itself holds no voltage between two rows
+        for branch in self.branches.iter().filter(|b| b.from != b.to) {
+            let (f, t) = (branch.from, branch.to);
+            let at_ratio = branch.y[1].norm();
+            triplets.extend([
+                (f, f, at_ratio / branch.ratio),
+                (t, t, at_ratio * branch.ratio),
+                (f, t, -at_ratio),
+                (t, f, -at_ratio),
+            ]);
+        }
+        let holds = |row: usize| self.problem.bus_types[row] != BusType::Pq;
+        DcProblem {
+            b: CscMatrix::from_triplets(n, n, &triplets),
+            p: vec![0.0; n],
+            reference: (0..n)
+                .map(|row| holds(row).then(|| self.problem.v_start[row].norm()))
+                .collect(),
+        }
+    }
+
     /// For every row, the lowest and the highest reactive power, per unit,
     /// that its generators and the ends of DC lines there can feed in
     /// together (`min_q_mvar`, `max_q_mvar`), or `None` for a row without
@@ -306,6 +342,17 @@ impl Compiled {
             .iter()
             .map(|at_row| at_row.map(|(rated, to_earth)| (rated.im, to_earth.im)))
             .collect()
+    }
+
+    /// Tells at which rows the machines are held at a reactive limit, for
+    /// [`results`]: the reactive power written for them is what they feed in,
+    /// which is the limit. In pandapower's reading of voltage-dependent loads
+    /// that is not what the demand at rated voltage would have them feed in,
+    /// which is what is written for a machine that holds its voltage.
+    pub fn set_held_at_limits(&mut self, rows: &[usize]) {
+        for &row in rows {
+            self.rated_demand[row] = None;
+        }
     }
 
     /// What a row of the problem is called in a message: `bus 7`, or, for
@@ -418,6 +465,23 @@ impl Compiled {
         assert_eq!(angles.len(), self.problem.n_bus(), "one angle per bus");
         for (v, &angle) in self.problem.v_start.iter_mut().zip(angles) {
             *v = Complex64::from_polar(v.norm(), angle);
+        }
+    }
+
+    /// Replaces the magnitudes of the start vector at every row that does not
+    /// hold its voltage, keeping the angles
+    /// ([`magnitude_problem`](Self::magnitude_problem)).
+    ///
+    /// # Panics
+    ///
+    /// Panics if `magnitudes` does not have one entry per bus.
+    pub fn set_start_magnitudes(&mut self, magnitudes: &[f64]) {
+        assert_eq!(magnitudes.len(), self.problem.n_bus(), "one per bus");
+        let types = &self.problem.bus_types;
+        for (row, v) in self.problem.v_start.iter_mut().enumerate() {
+            if types[row] == BusType::Pq {
+                *v = Complex64::from_polar(magnitudes[row], v.arg());
+            }
         }
     }
 }
@@ -1906,6 +1970,85 @@ mod tests {
         net.trafos.shift_degree = vec![0.0];
         net.ext_grids.va_degree = vec![10.0, 100.0];
         assert!(shown(&net).is_empty());
+    }
+
+    #[test]
+    fn the_magnitudes_of_a_start_lie_between_the_setpoints() {
+        // 1.02 p.u. before the transformer and 1.05 p.u. at the end of the
+        // line. Between them the voltage divides over the 0.48 p.u. of the
+        // transformer, behind a tap changer that takes 5 % off, and the
+        // 0.25 + 1.0i p.u. of the line.
+        let mut net = feeder();
+        net.trafos.tap_side = vec![Some("hv".to_owned())];
+        net.trafos.tap_pos = vec![2.0];
+        net.trafos.tap_neutral = vec![0.0];
+        net.trafos.tap_step_percent = vec![2.5];
+        net.trafos.tap_changer_type = vec![Some("Ratio".to_owned())];
+        net.gens = filled(Gen {
+            index: vec![0],
+            bus: vec![2],
+            p_mw: vec![1.0],
+            vm_pu: vec![1.05],
+            ..Gen::default()
+        });
+        let mut compiled = compile(&net).unwrap();
+        let problem = compiled.magnitude_problem();
+        let held = |k: usize, v: f64| problem.reference[k].is_some_and(|r| (r - v).abs() < 1e-15);
+        assert!(held(0, 1.02) && problem.reference[1].is_none() && held(2, 1.05));
+        let (trafo, line) = (1.0 / 0.48, 1.0 / 0.25f64.hypot(1.0));
+        let divided = (1.02 / 1.05 * trafo + 1.05 * line) / (trafo + line);
+        let row = |row: usize, v: [f64; 3]| {
+            let entry = |k: usize| problem.b.values()[problem.b.position(row, k).unwrap()];
+            (0..3)
+                .filter(|&k| problem.b.position(row, k).is_some())
+                .map(|k| entry(k) * v[k])
+                .sum::<f64>()
+        };
+        assert!(row(1, [1.02, divided, 1.05]).abs() < 1e-12);
+        // it takes the place of the 1 p.u. of a bus without a setpoint, and
+        // leaves the angle and the setpoints as they are
+        let before = compiled.problem.v_start.clone();
+        compiled.set_start_magnitudes(&[7.0, divided, 7.0]);
+        let after = &compiled.problem.v_start;
+        assert_eq!((after[0], after[2]), (before[0], before[2]));
+        assert!((after[1].norm() - divided).abs() < 1e-15);
+        assert!((after[1].arg() - before[1].arg()).abs() < 1e-15);
+        assert!((before[1].norm() - 1.0).abs() < 1e-15);
+    }
+
+    #[test]
+    fn a_solution_with_more_than_a_quarter_of_a_turn_across_a_branch_is_named() {
+        let mut net = feeder();
+        net.trafos.shift_degree = vec![150.0];
+        let compiled = compile(&net).unwrap();
+        // the angles beside those of a network without flows
+        let said = |angles: [f64; 3]| {
+            let v: Vec<Complex64> = [10.0, -140.0, -140.0]
+                .iter()
+                .zip(angles)
+                .map(|(a, b): (&f64, f64)| Complex64::from_polar(1.0, (a + b).to_radians()))
+                .collect();
+            compiled.caveats_of(&v)
+        };
+        assert!(said([0.0; 3]).is_empty());
+        // what the vector group turns does not count
+        assert!(said([0.0, -80.0, -89.0]).is_empty());
+        assert!(said([0.0, 89.0, 0.0]).is_empty());
+        let [Caveat::PastTheirLimit { elements, degrees }] = &said([0.0, 175.0, 170.0])[..] else {
+            panic!();
+        };
+        assert_eq!(elements[..], [ElementRef::new(Kind::Trafo, 0)]);
+        assert!((degrees - 175.0).abs() < 1e-9);
+        let both = said([0.0, -91.0, 5.0]);
+        let text = both[0].to_string();
+        assert!(
+            both.len() == 1 && text.starts_with("line[7] and trafo[0]: "),
+            "{text}"
+        );
+        assert!(
+            text.contains("more than 90 degrees apart, up to 96 degrees"),
+            "{text}"
+        );
     }
 
     #[test]

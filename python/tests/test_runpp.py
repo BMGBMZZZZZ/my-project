@@ -409,6 +409,76 @@ def test_a_flat_start_finds_the_solution_the_dc_start_finds():
         same(net)
 
 
+# every way to solve a power flow
+STARTS = {
+    "defaults": {},
+    "flat": {"init": "flat"},
+    "continuation": {"init": "continuation"},
+    "step control": {"algorithm": "nr_damped"},
+    "fdxb": {"algorithm": "fdxb", "max_iteration": 60},
+    "fdbx": {"algorithm": "fdbx", "max_iteration": 60},
+}
+
+
+def test_a_generator_beside_a_busbar_is_solved_to_the_state_it_can_be_operated_at():
+    # 110/20 kV, 40 MVA, 12 %, with 8 MW and 2 Mvar at the busbar and a
+    # generator of 5 MW behind a cable. The equations have two solutions. By
+    # hand, without the resistances and the 3 MW: at 1.05 p.u. the generator
+    # feeds 1.05 (1.05 - 1) / 0.12 * 40 = 17.5 Mvar into the grid if the
+    # voltages at the transformer are in phase, and 1.05 (1.05 + 1) / 0.12 *
+    # 40 = 717.5 Mvar if they are half a turn apart, 17 times its rating.
+    for metres, setpoint, shift in itertools.product((1, 10, 100), (0.95, 1.0, 1.05, 1.1), (0, 150)):
+        net = pp.create_empty_network(sn_mva=1.0)
+        pp.create_buses(net, 1, 110.0)
+        pp.create_buses(net, 2, 20.0)
+        pp.create_ext_grid(net, 0)
+        pp.create_transformer_from_parameters(net, 0, 1, 40.0, 110.0, 20.0, 0.4, 12.0, 0.0, 0.0, shift_degree=shift)
+        pp.create_line_from_parameters(net, 1, 2, metres / 1000, r_ohm_per_km=0.1, x_ohm_per_km=0.1, c_nf_per_km=300.0, max_i_ka=0.6)
+        pp.create_load(net, 1, 8.0, 2.0)
+        pp.create_gen(net, 2, 5.0, vm_pu=setpoint, min_q_mvar=-5.0, max_q_mvar=5.0)
+        by_hand = setpoint * (setpoint - 1) / 0.12 * 40 + 2
+        for start, options in STARTS.items():
+            case = (metres, setpoint, shift, start)
+            with warnings.catch_warnings():
+                warnings.simplefilter("error")
+                perunit.runpp(net, **options)
+            assert net.res_gen.q_mvar[0] == pytest.approx(by_hand, abs=0.6), case
+            assert net.res_trafo.loading_percent[0] < 105, case
+            # it is a solution: pandapower stays where it is
+            vm, va = net.res_bus.vm_pu.to_numpy(copy=True), net.res_bus.va_degree.to_numpy(copy=True)
+            pp.runpp(net, init_vm_pu=vm, init_va_degree=va, calculate_voltage_angles=True)
+            assert np.allclose(net.res_bus.vm_pu, vm, rtol=0, atol=1e-7), case
+            assert np.allclose(net.res_bus.va_degree, va, rtol=0, atol=1e-5), case
+        # held at its limit of 5 Mvar, or at its setpoint if that takes less
+        perunit.runpp(net, enforce_q_lims=True)
+        busbar = 1 + 0.12 * (min(max(by_hand, -5), 5) - 2) / 40
+        assert net.res_bus.vm_pu[1] == pytest.approx(busbar, abs=2e-3), (metres, setpoint, shift)
+
+
+def test_a_generator_behind_a_coupler_is_solved_to_the_state_it_can_be_operated_at():
+    # Two sections of a busbar with a coupler between them, the grid behind
+    # 30 km of line at the first and a generator at the second, both at the
+    # same voltage. The coupler is as good as a joint, so there is next to no
+    # reactive power on the line, and its angle is P X / U^2.
+    for vn_kv, z_ohm in itertools.product((20.0, 110.0, 380.0), (1e-5, 1e-4, 1e-3, 1e-2)):
+        net = pp.create_empty_network()
+        pp.create_buses(net, 3, vn_kv)
+        pp.create_ext_grid(net, 0, 1.02)
+        pp.create_line_from_parameters(net, 0, 1, 30.0, r_ohm_per_km=0.03, x_ohm_per_km=0.3, c_nf_per_km=0.0, max_i_ka=2.0)
+        pp.create_switch(net, 1, 2, "b", z_ohm=z_ohm)
+        mw = 100.0 * (vn_kv / 380.0) ** 2
+        pp.create_load(net, 1, 3 * mw)
+        pp.create_gen(net, 2, 2 * mw, vm_pu=1.02)
+        degrees = math.degrees(mw * 9.0 / (1.02 * vn_kv) ** 2)
+        for (start, options), net.sn_mva in itertools.product(STARTS.items(), (1.0, 100.0)):
+            with warnings.catch_warnings():
+                warnings.simplefilter("error")
+                perunit.runpp(net, **options)
+            case = (vn_kv, z_ohm, net.sn_mva, start)
+            assert net.res_bus.va_degree[1] == pytest.approx(-degrees, rel=0.02), case
+            assert net.res_ext_grid.p_mw[0] == pytest.approx(mw, rel=2e-3), case
+
+
 TWO_WINDINGS = dict(
     sn_mva=25, vn_hv_kv=110, vn_lv_kv=20, vkr_percent=0.41, vk_percent=12.0, pfe_kw=14, i0_percent=0.07, shift_degree=0,
 )  # fmt: skip
@@ -611,6 +681,15 @@ def test_a_solution_at_which_no_network_is_operated_is_said_to_be_one():
     pp.create_load(net, 1, 0.1)
     with pytest.warns(UserWarning, match=r"at bus 1 the voltage is below half the nominal one, down to 0\.39\d p\.u\."):
         perunit.runpp(net)
+    # a transformer whose sides were mixed up, once each
+    for net in (pn.mv_oberrhein(), pn.create_cigre_network_mv()):
+        sides = ["hv_bus", "lv_bus"]
+        for row in net.trafo.index:
+            net.trafo.loc[row, sides] = net.trafo.loc[row, sides[::-1]].to_numpy()
+            said = r"the voltage is above one and a half times the nominal one, up to 3\d\.\d+ p\.u\. Look for a transformer"
+            with pytest.warns(UserWarning, match=said):
+                perunit.runpp(net)
+            net.trafo.loc[row, sides] = net.trafo.loc[row, sides[::-1]].to_numpy()
 
 
 def test_no_convergence_is_an_exception_and_a_flag():
@@ -1628,6 +1707,55 @@ def test_reactive_limits_are_tested_on_the_power_that_is_written():
     perunit.runpp(ours, enforce_q_lims=True)
     assert ours.res_gen.q_mvar[0] == pytest.approx(6.9485, abs=1e-6)
     assert ours.res_gen.vm_pu[0] < 1.06
+
+
+@pytest.mark.parametrize("limits", [True, "pandapower"])
+@pytest.mark.parametrize("share", ["const_z_q_percent", "const_i_q_percent"])
+def test_what_is_written_for_a_machine_at_its_limit_is_the_limit(share, limits):
+    # In pandapower's reading of voltage-dependent loads what is written for
+    # a generator is what it would feed in if they took what they take at
+    # rated voltage. One that is held at a limit feeds in the limit.
+    net = pp.create_empty_network(sn_mva=100.0)
+    pp.create_buses(net, 3, 110.0)
+    pp.create_ext_grid(net, 0)
+    for to_bus in (1, 2):
+        pp.create_line_from_parameters(net, 0, to_bus, 50.0, r_ohm_per_km=0.1, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0)
+        pp.create_load(net, to_bus, 20.0, 60.0, **{share: 100.0})
+    for _ in range(2):
+        pp.create_gen(net, 1, 10.0, vm_pu=1.05, min_q_mvar=-50.0, max_q_mvar=45.0)
+    pp.create_dcline(net, 0, 2, 10.0, 0.0, 0.0, 1.0, 1.05, min_q_to_mvar=-90.0, max_q_to_mvar=90.0, min_q_from_mvar=-90.0, max_q_from_mvar=90.0)
+    perunit.runpp(net, enforce_q_lims=limits, voltage_dependent_loads="pandapower")
+    assert net.res_bus.vm_pu[1] < 1.05 and net.res_bus.vm_pu[2] < 1.05
+    assert net.res_gen.q_mvar.to_list() == pytest.approx([45.0, 45.0], abs=1e-6)
+    assert abs(net.res_dcline.q_to_mvar[0]) == pytest.approx(90.0, abs=1e-6)
+    # which is what the line and the load there take
+    taken = net.res_load.q_mvar + net.res_line.q_to_mvar
+    assert taken.to_list() == pytest.approx([90.0, 90.0], abs=1e-5)
+
+
+@pytest.mark.parametrize("limits", [True, "pandapower"])
+def test_machines_at_one_bus_whose_reactive_power_is_fixed_each_have_their_own(limits):
+    net = pp.create_empty_network()
+    pp.create_buses(net, 2, 110.0)
+    pp.create_ext_grid(net, 0)
+    pp.create_line_from_parameters(net, 0, 1, 30.0, r_ohm_per_km=0.1, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0)
+    pp.create_load(net, 1, 20.0, 5.0)
+    for q_mvar in (-1.0, 2.0, 2.0):
+        pp.create_gen(net, 1, 5.0, vm_pu=1.02, min_q_mvar=q_mvar, max_q_mvar=q_mvar)
+    perunit.runpp(net, enforce_q_lims=limits)
+    assert net.res_gen.q_mvar.to_list() == pytest.approx([-1.0, 2.0, 2.0], abs=1e-6)
+    assert net.res_bus.q_mvar[1] == pytest.approx(5.0 - 3.0, abs=1e-6)
+    # the same with the end of a DC line, which res_bus leaves out as pandapower does
+    net.gen = net.gen.iloc[:2]
+    pp.create_dcline(net, 0, 1, 5.0, 0.0, 0.0, 1.0, 1.02, min_q_to_mvar=1.5, max_q_to_mvar=1.5, min_q_from_mvar=-5.0, max_q_from_mvar=5.0)
+    perunit.runpp(net, enforce_q_lims=limits)
+    assert net.res_gen.q_mvar.to_list() == pytest.approx([-1.0, 2.0], abs=1e-6)
+    assert net.res_dcline.q_to_mvar[0] == pytest.approx(-1.5, abs=1e-6)
+    # beside the external grid it takes the rest
+    net.gen["bus"] = np.array([0, 0], dtype=net.gen.bus.dtype)
+    net.gen["vm_pu"] = 1.0
+    perunit.runpp(net, enforce_q_lims=limits)
+    assert net.res_gen.q_mvar.to_list() == pytest.approx([-1.0, 2.0], abs=1e-6)
 
 
 def test_a_generator_beyond_its_limit_by_little_is_held():

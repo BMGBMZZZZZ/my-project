@@ -37,7 +37,7 @@ class PowerFlowNotConverged(SolverError):
         the last step is mostly not.
     level : float or None
         With ``init="continuation"``, the share of the scheduled injections
-        up to which there is a solution; NaN if there is none without any.
+        up to which a solution was found; NaN if none was found without any.
     """
 
     def __init__(
@@ -125,19 +125,26 @@ def runpp(
     net
         A ``pandapowerNet``. Only its tables are read; no pandapower code runs.
     init
-        ``"dc"``: start from a DC power flow. ``"flat"``: start from the
-        setpoints, 1 p.u. where there is none, and the angles the network
-        has when no power flows: that of the external grid, turned by the
-        vector groups on the way (pandapower's flat start leaves the vector
-        groups and the angle of the external grid out, and then fails or
-        ends at a voltage near zero). ``"continuation"``: raise all
-        injections from nothing to their full value, each level starting
-        from the solution of the one before; slower, and it arrives where a
-        direct solve does not. If it does not arrive, the error says up to
-        what share of the injections a solution was found; that is where
-        this path ends, not a proof that no solution lies beyond it. ``"auto"``, pandapower's default,
-        is taken as ``"dc"``, which is what pandapower makes of it when it
-        calculates voltage angles.
+        The equations of a power flow have more than one solution, and the
+        start decides which is found. ``"flat"``: start from the network in
+        which no power flows: the voltage setpoints with what lies between
+        them, and the angle of the external grid, turned by the vector
+        groups on the way. ``"dc"``: the same with the angles of a DC power
+        flow. ``"continuation"``: raise all injections from nothing to their
+        full value, each level starting from the solution of the one before;
+        slower, and it arrives where a direct solve does not. If it does not
+        arrive, the error says up to what share of the injections a solution
+        was found; that is where this path ends, not a proof that no
+        solution lies beyond it. ``"auto"``, pandapower's default, is taken
+        as ``"dc"``.
+
+        pandapower starts the magnitudes at 1 p.u. (``"dc"``, ``"flat"``) or
+        at the mean of the setpoints (``"auto"``), and its flat start leaves
+        out the vector groups and the angle of the external grid. Next to a
+        generator that holds another voltage over a small impedance either
+        can end at a solution at which no network is operated: with the far
+        side of a transformer turned by half a turn, and a multiple of its
+        rated current. A ``UserWarning`` tells of a solution like that.
     tolerance_mva
         Stop when the largest power mismatch, in per-unit of ``net.sn_mva``,
         is below this. pandapower applies the number in the same way. Next to
@@ -152,8 +159,9 @@ def runpp(
     negative_i0
         How a negative ``trafo.i0_percent`` is read. ``"capacitive"`` (the
         default): as a capacitance, which is what older MATPOWER
-        conversions meant by it (``case118``, ``case145`` and ``case300`` of
-        pandapower's library carry such values). ``"pandapower"``: as
+        conversions meant by it (eleven networks of pandapower's library
+        carry such values, ``case118``, ``case300`` and ``GBnetwork`` among
+        them). ``"pandapower"``: as
         pandapower does, the sign is not applied and the magnetising branch
         is inductive; use it to compare results with pandapower's. The two
         agree where no transformer has a negative value.
@@ -180,13 +188,14 @@ def runpp(
         ``"nr"``: Newton's method. ``"nr_damped"``: the same with step
         control: a step that does not bring the mismatch down is halved
         until it does, which helps from a poor start or near the limit of
-        the network and changes nothing where ``"nr"`` converges. ``"fdxb"`` and ``"fdbx"``: the
-        fast-decoupled method in its two variants, which factorizes two
-        constant matrices once and takes more, cheaper steps; ``"fdxb"`` is
-        the usual one, ``"fdbx"`` suits networks with much resistance.
-        All give the same result within the tolerance; the fast-decoupled
-        ones hold the mismatch divided by the voltage magnitude against
-        it, as pandapower's do.
+        the network and changes nothing where every step of ``"nr"`` brings
+        it down. ``"fdxb"`` and ``"fdbx"``: the fast-decoupled method in its
+        two variants, which factorizes two constant matrices once and takes
+        more, cheaper steps; ``"fdxb"`` is the usual one, ``"fdbx"`` suits
+        networks with much resistance. All stop at the same tolerance, and
+        where they end at the same solution they give the same result; the
+        fast-decoupled ones hold the mismatch divided by the voltage
+        magnitude against it, as pandapower's do.
     enforce_q_lims
         Whether reactive limits (``min_q_mvar``, ``max_q_mvar``) are kept.
         Generators and the ends of DC lines: a bus whose machines would have
@@ -341,10 +350,12 @@ def _not_converged(
     iterations, mismatch, level = out["iterations"], out["mismatch_pu"], out["level"]
     left = f"largest mismatch {mismatch:.3g} p.u."
     if init == "continuation":
-        text = "the power flow has no solution that a continuation in the load level reaches: " + (
-            "it is not solved even without any injections"
+        text = (
+            "the power flow was not solved: a continuation in the load level did not get past the network without "
+            "any injections"
             if math.isnan(level)
-            else f"it is solved up to {100 * level:.1f} % of the scheduled injections and not beyond"
+            else "the power flow has no solution that a continuation in the load level reaches: it is solved up to "
+            f"{100 * level:.1f} % of the scheduled injections and not beyond"
         )
     elif math.isinf(mismatch):
         text = f"the power flow diverged: after {iterations} {steps} the mismatch is not a finite number"
@@ -356,8 +367,15 @@ def _not_converged(
     buses: tuple[int, ...] = ()
     if out["solved_in"] is not None:
         # in another way than the one asked for, which is what matters then
-        if limited:
-            text += "; without reactive limits it has a solution"
+        with_limits = " and the limits of the generators left out" if limited else ""
+        if out["at_another_state"]:
+            text += (
+                f"; with step control{with_limits} it ends at a solution at which no network is operated: a voltage "
+                "below half the nominal one or above one and a half times of it, or more than 90 degrees between the "
+                "ends of a branch"
+            )
+        elif limited:
+            text += "; with the limits of the generators left out it has a solution"
         else:
             text += f'; with step control it is solved: algorithm="nr_damped", max_iteration={max(out["solved_in"], 10)}'
     elif stuck is not None:

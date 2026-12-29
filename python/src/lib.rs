@@ -13,7 +13,7 @@ use perunit::compile::{
     Caveat, CompileError, CompileOptions, Compiled, Decoupling, LoadShares, NoLoadCurrent,
     RESULT_TABLES, ResultTable, Results, compile_with, dc_results, results,
 };
-use perunit::control::{CountedDemand, HeldRows, solve_with_reactive_limits};
+use perunit::control::{CountedDemand, HeldRows, ReactiveLimits, solve_with_reactive_limits};
 use perunit::model::{
     Bus, Column, ColumnKind, Converter, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line,
     Load, Motor, Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
@@ -820,6 +820,7 @@ fn run_network<'py>(
             ..Run::default()
         };
         if run.converged {
+            compiled.set_held_at_limits(&solved.at_limits);
             caveats.extend(compiled.caveats_of(&solved.voltages));
             let flows = results(&net, &compiled, &solved.voltages);
             if let Some(faults) = &faults {
@@ -839,6 +840,7 @@ fn run_network<'py>(
                 (compiled.name_of_row(miss.bus), bus, miss.mismatch_pu)
             };
             run.solved_in = found.solved_in;
+            run.at_another_state = !compiled.caveats_of(&found.voltages).is_empty();
             run.rounding = found.rounding;
             run.stuck_at = found.stuck_at.map(named);
             run.at_start = found.at_start.map(named);
@@ -854,6 +856,7 @@ fn run_network<'py>(
     out.set_item("level", run.level)?;
     out.set_item("failure", run.failure)?;
     out.set_item("solved_in", run.solved_in)?;
+    out.set_item("at_another_state", run.at_another_state)?;
     out.set_item("rounding", run.rounding)?;
     out.set_item("stuck_at", run.stuck_at)?;
     out.set_item("at_start", run.at_start)?;
@@ -926,6 +929,8 @@ struct Solved {
     report: NewtonReport,
     /// Share of the scheduled injections that was solved.
     level: f64,
+    /// The rows whose machines ended at a reactive limit.
+    at_limits: Vec<usize>,
 }
 
 /// What Python is told about a run.
@@ -941,9 +946,11 @@ struct Run {
     failure: Option<String>,
     /// For a run that did not converge, what an iteration with step control
     /// makes of the network with every voltage held: the steps to a
-    /// solution, or whether rounding is what keeps it from one, and where
-    /// the mismatch is largest: name, label of the bus, mismatch.
+    /// solution, whether that is one at which no network is operated, or
+    /// whether rounding is what keeps it from one, and where the mismatch is
+    /// largest: name, label of the bus, mismatch.
     solved_in: Option<usize>,
+    at_another_state: bool,
     rounding: bool,
     stuck_at: Option<(String, i64, f64)>,
     at_start: Option<(String, i64, f64)>,
@@ -959,6 +966,10 @@ fn solve_network(
     how: &How,
     caveats: &mut Vec<Caveat>,
 ) -> Result<Solved, RunError> {
+    // without them the start is as good as any
+    if let Ok(magnitudes) = solve_dc::<DefaultLu>(&compiled.magnitude_problem()) {
+        compiled.set_start_magnitudes(&magnitudes);
+    }
     let start = |compiled: &mut Compiled, level: f64| {
         let angles = solve_dc::<DefaultLu>(&compiled.start_problem(level))
             .map_err(|err| start_failed(compiled, &err))?;
@@ -1004,6 +1015,7 @@ fn stopped(
             voltages,
             report,
             level: 1.0,
+            at_limits: Vec::new(),
         }),
         Err(NewtonError::Diverged { iteration }) => Ok(Solved {
             voltages: compiled.problem.v_start.clone(),
@@ -1013,6 +1025,7 @@ fn stopped(
                 mismatch_pu: f64::INFINITY,
             },
             level: 1.0,
+            at_limits: Vec::new(),
         }),
         Err(err) => Err(newton_failed(compiled, &err)),
     }
@@ -1036,6 +1049,7 @@ fn iterate(
                 mismatch_pu: reached.mismatch_pu,
             },
             voltages: reached.voltages,
+            at_limits: Vec::new(),
         });
     }
     if how.damped {
@@ -1062,10 +1076,15 @@ fn iterate(
         .into_iter()
         .map(|at_row| at_row.map(|(q_pu, q_per_v2_pu)| CountedDemand { q_pu, q_per_v2_pu }))
         .collect();
-    let limits = compiled.reactive_limits(net);
-    let outcome =
-        solve_with_reactive_limits::<DefaultLu>(problem, &limits, &counted, held_rows, options);
+    let limits = ReactiveLimits {
+        ranges: &compiled.reactive_limits(net),
+        counted: &counted,
+        magnitudes: Some(&compiled.magnitude_problem()),
+    };
+    let mut at_limits = Vec::new();
+    let outcome = solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options);
     let outcome = outcome.map(|solved| {
+        at_limits = solved.limited.iter().map(|limited| limited.row).collect();
         if !solved.against_setpoint.is_empty() {
             let bus_of_row = &compiled.provenance.bus_of_row;
             let rows = solved.against_setpoint.iter();
@@ -1077,7 +1096,10 @@ fn iterate(
         report.iterations = solved.iterations;
         (solved.voltages, report)
     });
-    stopped(compiled, outcome)
+    Ok(Solved {
+        at_limits,
+        ..stopped(compiled, outcome)?
+    })
 }
 
 #[pymodule]

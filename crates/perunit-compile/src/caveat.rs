@@ -81,6 +81,22 @@ pub enum Caveat {
         /// The lowest voltage.
         lowest_pu: f64,
     },
+    /// Buses above one and a half times their nominal voltage, and the highest
+    /// voltage per unit.
+    HighVoltage {
+        /// The buses.
+        buses: Vec<i64>,
+        /// The highest voltage.
+        highest_pu: f64,
+    },
+    /// Branches whose ends are more than a quarter of a turn apart in the
+    /// solution, besides what a transformer turns, and the largest such angle.
+    PastTheirLimit {
+        /// The lines, transformers, impedances and switches.
+        elements: Vec<ElementRef>,
+        /// The largest angle, in degrees.
+        degrees: f64,
+    },
     /// Buses where the factor of the peak current from `R/X` at the fault is
     /// lower than by method C, and by what share at most.
     PeakBelowMethodC {
@@ -253,6 +269,25 @@ impl fmt::Display for Caveat {
                  another start (init) may lead to another. Or vn_kv does not fit the transformers",
                 buses(at)
             ),
+            Caveat::HighVoltage {
+                buses: at,
+                highest_pu,
+            } => write!(
+                f,
+                "at {} the voltage is above one and a half times the nominal one, up to \
+                 {highest_pu:.3} p.u. Look for a transformer connected the wrong way round, for \
+                 vn_kv of a bus that does not fit the transformers, or for a setpoint that is not \
+                 per unit",
+                buses(at)
+            ),
+            Caveat::PastTheirLimit { elements, degrees } => write!(
+                f,
+                "{}: the voltages at the two ends are more than 90 degrees apart, up to {degrees:.0} \
+                 degrees, which no line and no transformer runs at. The equations of a power flow \
+                 have solutions at which no network is operated; another start (init) or another \
+                 algorithm may lead to another",
+                Listed(elements)
+            ),
             Caveat::PeakBelowMethodC { buses: at, by } => write!(
                 f,
                 "at {} the factor of the peak current from R/X at the fault is up to {:.0} % below \
@@ -350,21 +385,42 @@ impl crate::Compiled {
     /// constant power has two solutions, and the one it can be operated at
     /// has more than half the voltage of the source.
     pub fn caveats_of(&self, voltages: &[Complex64]) -> Vec<Caveat> {
+        let mut degrees = 0.0f64;
+        let past: Vec<ElementRef> = (self.branches.iter())
+            .filter(|branch| {
+                let turned = Complex64::from_polar(1.0, -branch.shift);
+                let across = voltages[branch.from] * voltages[branch.to].conj() * turned;
+                if across.re < 0.0 {
+                    degrees = degrees.max(across.arg().abs().to_degrees());
+                }
+                across.re < 0.0
+            })
+            .map(|branch| branch.element)
+            .collect();
+        let past = (!past.is_empty()).then_some(Caveat::PastTheirLimit {
+            elements: past,
+            degrees,
+        });
         let bus_of_row = &self.provenance.bus_of_row;
         let buses = bus_of_row.len() - self.provenance.internal_rows;
-        let low: Vec<(i64, f64)> = (bus_of_row.iter().zip(voltages))
-            .take(buses)
-            .map(|(&bus, v)| (bus, v.norm()))
-            .filter(|&(_, vm)| vm < 0.5)
-            .collect();
-        let lowest_pu = low.iter().map(|&(_, vm)| vm).fold(f64::INFINITY, f64::min);
-        (!low.is_empty())
-            .then(|| Caveat::LowVoltage {
-                buses: low.into_iter().map(|(bus, _)| bus).collect(),
-                lowest_pu,
-            })
-            .into_iter()
-            .collect()
+        let where_it_is = |wrong: fn(f64) -> bool| -> (Vec<i64>, Vec<f64>) {
+            (bus_of_row.iter().zip(voltages))
+                .take(buses)
+                .map(|(&bus, v)| (bus, v.norm()))
+                .filter(|&(_, vm)| wrong(vm))
+                .unzip()
+        };
+        let (buses, vm) = where_it_is(|vm| vm < 0.5);
+        let low = (!buses.is_empty()).then(|| Caveat::LowVoltage {
+            buses,
+            lowest_pu: vm.into_iter().fold(f64::INFINITY, f64::min),
+        });
+        let (buses, vm) = where_it_is(|vm| vm > 1.5);
+        let high = (!buses.is_empty()).then(|| Caveat::HighVoltage {
+            buses,
+            highest_pu: vm.into_iter().fold(0.0, f64::max),
+        });
+        past.into_iter().chain(low).chain(high).collect()
     }
 }
 

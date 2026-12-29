@@ -511,8 +511,9 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             None => injected[row] - scheduled * sn + held,
         };
         let is_reference = compiled.problem.bus_types[row] == BusType::Ref;
-        share(at_row, fed_in, is_reference, in_all == 1);
-        if is_reference && compiled.enforce_q_limits {
+        let limited = compiled.enforce_q_limits;
+        share(at_row, fed_in, is_reference, in_all == 1, limited);
+        if is_reference && limited {
             within_limits(at_row);
         }
     }
@@ -951,10 +952,18 @@ struct Machine {
 /// Active power: a generator holds its schedule; at a reference bus the
 /// external grids and slack generators take the rest, by their slack weights
 /// if these add up to something, equally otherwise. Reactive power: in
-/// proportion to the reactive ranges, equally where all ranges are the same.
+/// proportion to the reactive ranges, equally where all ranges are the same
+/// or none has any width; but where the limits are kept (`limited`) a machine
+/// whose range has no width has its one value.
 /// A generator without limits has a range of 2e9 Mvar, so one with limits
 /// next to one without takes next to nothing: that is pandapower's result too.
-fn share(machines: &mut [Machine], fed_in: Complex64, is_reference: bool, alone_in_network: bool) {
+fn share(
+    machines: &mut [Machine],
+    fed_in: Complex64,
+    is_reference: bool,
+    alone_in_network: bool,
+    limited: bool,
+) {
     let count = machines.len() as f64;
 
     for machine in machines.iter_mut() {
@@ -991,8 +1000,10 @@ fn share(machines: &mut [Machine], fed_in: Complex64, is_reference: bool, alone_
     for machine in machines.iter_mut() {
         machine.s.im = if alone_in_network {
             fed_in.im
-        } else if same_range || lowest == highest {
+        } else if same_range || lowest == highest && !limited {
             fed_in.im / count
+        } else if lowest == highest {
+            machine.q_range.0 + (fed_in.im - lowest) / count
         } else {
             // low + (fed_in - lowest) * part, ordered so that limits of 1e9
             // cancel before the result is added to them.
