@@ -886,6 +886,10 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         perunit::io::pandapower::RENAMED_COLUMNS.to_vec(),
     )?;
     module.add(
+        "MISSING_TEXT",
+        perunit::io::pandapower::MISSING_TEXT.to_vec(),
+    )?;
+    module.add(
         "CAPABILITY_CURVES",
         perunit::io::pandapower::CAPABILITY_CURVES.to_vec(),
     )?;

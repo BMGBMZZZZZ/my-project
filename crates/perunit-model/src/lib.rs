@@ -266,6 +266,10 @@ table! {
         tap2_pos: Float = Fill::Float(f64::NAN),
         /// Neutral position of a second tap changer; NaN without one.
         tap2_neutral: Float = Fill::Float(f64::NAN),
+        /// Lowest position of a second tap changer; NaN if not given.
+        tap2_min: Float = Fill::Float(f64::NAN),
+        /// Highest position of a second tap changer; NaN if not given.
+        tap2_max: Float = Fill::Float(f64::NAN),
         /// Side of the second tap changer: `"hv"` or `"lv"`; none without one.
         tap2_side: Text = Fill::NoText,
         /// Change of the voltage magnitude per step of the second tap changer in percent.
@@ -561,6 +565,10 @@ table! {
         tap_side: Text = Fill::NoText,
         /// Tap position at which the ratio is the rated one; NaN without a tap changer.
         tap_neutral: Float = Fill::Float(f64::NAN),
+        /// Lowest tap position; NaN if not given.
+        tap_min: Float = Fill::Float(f64::NAN),
+        /// Highest tap position; NaN if not given.
+        tap_max: Float = Fill::Float(f64::NAN),
         /// Change of the voltage magnitude per tap step in percent; NaN if not given.
         tap_step_percent: Float = Fill::Float(f64::NAN),
         /// Change of the voltage angle per tap step in degrees; NaN if not given.

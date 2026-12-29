@@ -217,6 +217,7 @@ pub fn compile_short_circuit(
         load_shares: crate::LoadShares::default(),
         enforce_q_limits: false,
         fault: Some(fault),
+        odd_taps: Vec::new(),
     };
     let assembled = assemble(net, &topology, &mut rows)?;
     let trafo3w_parts = assembled

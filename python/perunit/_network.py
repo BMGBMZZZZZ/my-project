@@ -559,7 +559,8 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
                     entry[column] = np.ascontiguousarray(values.to_numpy(), dtype=np.float64)
                     continue
             if kind == "text":
-                entry[column] = [None if pd.isna(value) else str(value) for value in values]
+                words = (None if pd.isna(value) else str(value) for value in values)
+                entry[column] = [None if word in _native.MISSING_TEXT else word for word in words]
                 continue
             if kind == "bool":
                 missing = values.isna().to_numpy()

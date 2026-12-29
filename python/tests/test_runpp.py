@@ -362,6 +362,116 @@ def test_a_flat_start_finds_the_solution_the_dc_start_finds():
         same(net)
 
 
+TWO_WINDINGS = dict(
+    sn_mva=25, vn_hv_kv=110, vn_lv_kv=20, vkr_percent=0.41, vk_percent=12.0, pfe_kw=14, i0_percent=0.07, shift_degree=0,
+)  # fmt: skip
+THREE_WINDINGS = dict(
+    vn_hv_kv=110, vn_mv_kv=20, vn_lv_kv=10, sn_hv_mva=40, sn_mv_mva=25, sn_lv_mva=15,
+    vk_hv_percent=10.4, vk_mv_percent=10.4, vk_lv_percent=10.4, vkr_hv_percent=0.28, vkr_mv_percent=0.32, vkr_lv_percent=0.35,
+    pfe_kw=35, i0_percent=0.89,
+)  # fmt: skip
+TAP = dict(tap_side="hv", tap_neutral=0, tap_pos=2, tap_min=-9, tap_max=9, tap_step_percent=1.2, tap_step_degree=0.0)
+TAP2 = {f"tap2{name[3:]}": value for name, value in TAP.items()} | dict(tap2_side="lv", tap2_pos=1, tap2_step_percent=1.0)
+
+
+def substation(*transformers):
+    """110, 20 and 10 kV with one transformer per argument, given by the
+    parameters pandapower's own functions are called with."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    for vn_kv in (110.0, 20.0, 10.0):
+        pp.create_bus(net, vn_kv)
+    pp.create_ext_grid(net, 0)
+    pp.create_load(net, 1, 8.0, 2.5)
+    for parameters in transformers:
+        if "vn_mv_kv" in parameters:
+            pp.create_transformer3w_from_parameters(net, 0, 1, 2, **parameters)
+        else:
+            pp.create_transformer_from_parameters(net, 0, 1, **parameters)
+    return net
+
+
+def test_words_for_a_missing_value_in_a_column_of_text():
+    # pandapower's functions leave the word "nan" where a transformer has no
+    # tap changer or no type of one, depending on what was created before it
+    ratio = dict(tap_changer_type="Ratio")
+    without, tapped = THREE_WINDINGS, THREE_WINDINGS | TAP | ratio
+    one, two = TWO_WINDINGS | TAP | ratio, TWO_WINDINGS | TAP | ratio | TAP2 | dict(tap2_changer_type="Ratio")
+    networks = {
+        "3w": substation(without),
+        "3w with a tap changer without a type": substation(THREE_WINDINGS | TAP),
+        "3w without and with": substation(without, tapped),
+        "3w with and without": substation(tapped, without),
+        "2w without and with": substation(TWO_WINDINGS, one),
+        "2w with and without": substation(one, TWO_WINDINGS),
+        "2w with one and with two": substation(one, two),
+        "2w with two and with one": substation(two, one),
+        "2w with two and with none": substation(two, TWO_WINDINGS),
+    }
+    words = 0
+    for name, net in networks.items():
+        for table in (net.trafo, net.trafo3w):
+            words += table.select_dtypes(object).isin(perunit._native.MISSING_TEXT).to_numpy().sum()
+        assert_same_results(net, context=name)
+    assert words > 0
+    # the same words, wherever else they may come from
+    net = substation(one, two)
+    expected = copy.deepcopy(net)
+    perunit.runpp(expected)
+    assert set(perunit._native.MISSING_TEXT) == {"nan", "None", "<NA>"}
+    for word in perunit._native.MISSING_TEXT:
+        for column in ("tap2_side", "tap2_changer_type", "vector_group", "name"):
+            net.trafo[column] = net.trafo[column].astype(object) if column in net.trafo else None
+            net.trafo.loc[0, column] = word
+        perunit.runpp(net)
+        assert np.array_equal(net.res_bus.vm_pu, expected.res_bus.vm_pu, equal_nan=True), word
+
+
+def test_a_tap_changer_that_does_not_do_what_it_says_is_named():
+    # the numbers are pandapower's; what perunit adds is the warning
+    ratio = dict(tap_changer_type="Ratio")
+
+    def warned(net):
+        assert_same_results(net)
+        with warnings.catch_warnings(record=True) as said:
+            warnings.simplefilter("always")
+            perunit.runpp(net)
+        return [str(warning.message) for warning in said]
+
+    def without(parameters, *names):
+        return {name: value for name, value in parameters.items() if name not in names}
+
+    no_effect = "[0]: the tap changer is away from its neutral position and has no effect without {}, as in pandapower."
+    for table, plain in (("trafo", TWO_WINDINGS), ("trafo3w", THREE_WINDINGS)):
+        assert warned(substation(plain)) == []
+        assert warned(substation(plain | TAP | ratio)) == []
+        assert warned(substation(plain | TAP | dict(tap_pos=0))) == []
+        for missing in ("tap_side", "tap_neutral", "tap_step_percent", "tap_changer_type"):
+            message, = warned(substation(without(plain | TAP | ratio, missing)))
+            assert message.startswith(table + no_effect.format(missing)), message
+        for position in (-9, 9):
+            assert warned(substation(plain | TAP | ratio | dict(tap_pos=position))) == []
+        for position in (-10, 11):
+            message, = warned(substation(plain | TAP | ratio | dict(tap_pos=position)))
+            assert message.startswith(f"{table}[0]: tap_pos is outside of the range from tap_min to tap_max, and is"), message
+    # both tap changers of one transformer, and several transformers at once
+    odd = TWO_WINDINGS | TAP | ratio | dict(tap_pos=50) | TAP2
+    messages = warned(substation(odd, odd))
+    assert [message.partition(",")[0] for message in messages] == [
+        "trafo[0] and trafo[1]: tap_pos is outside of the range from tap_min to tap_max",
+        "trafo[0] and trafo[1]: the tap changer is away from its neutral position and has no effect without tap2_changer_type",
+    ]
+    message, = warned(substation(TWO_WINDINGS | TAP | ratio | TAP2 | dict(tap2_changer_type="Ratio", tap2_pos=-12)))
+    assert message.startswith("trafo[0]: tap2_pos is outside of the range from tap2_min to tap2_max")
+    # a DC power flow says so too, a short circuit does not read tap changers
+    net = substation(TWO_WINDINGS | TAP)
+    with pytest.warns(UserWarning, match=r"trafo\[0\]: the tap changer"):
+        perunit.rundcpp(net)
+    net.ext_grid["s_sc_max_mva"], net.ext_grid["rx_max"] = 1000.0, 0.1
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_sc(net, 1)
+
+
 def test_330_and_minus_30_degrees_are_the_same_vector_group():
     # pandapower takes the numbers as they are: its DC run sends 53 MW around
     # the two transformers, and its AC run does not converge from there.

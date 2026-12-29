@@ -6,7 +6,7 @@ use std::fmt;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::Complex64;
 
-use crate::elements::step_of_nominal_voltage;
+use crate::elements::{OddTap, step_of_nominal_voltage};
 use crate::sequence::SequenceNetworks;
 use crate::sequence_results::SequenceFaultValues;
 use crate::short_circuit::{Currents, FaultValues, PeakMethod, ShortCircuit};
@@ -51,6 +51,22 @@ pub enum Caveat {
         elements: Vec<ElementRef>,
         /// The angle that is left, in degrees.
         degrees: f64,
+    },
+    /// Transformers whose tap changer is away from its neutral position and
+    /// changes nothing, because a value is missing.
+    TapWithoutEffect {
+        /// The transformers.
+        elements: Vec<ElementRef>,
+        /// The column without a value.
+        missing: &'static str,
+    },
+    /// Transformers whose tap changer is outside of the range their table
+    /// gives for it.
+    TapOutOfRange {
+        /// The transformers.
+        elements: Vec<ElementRef>,
+        /// The column of the position.
+        column: &'static str,
     },
     /// Buses whose voltage in the solution is below half the nominal one,
     /// and the lowest of these voltages, per unit.
@@ -172,6 +188,21 @@ impl fmt::Display for Caveat {
                  vector group",
                 Listed(elements)
             ),
+            Caveat::TapWithoutEffect { elements, missing } => write!(
+                f,
+                "{}: the tap changer is away from its neutral position and has no effect without \
+                 {missing}, as in pandapower. The voltages are those of the neutral position",
+                Listed(elements)
+            ),
+            Caveat::TapOutOfRange { elements, column } => {
+                let range = column.trim_end_matches("pos");
+                write!(
+                    f,
+                    "{}: {column} is outside of the range from {range}min to {range}max, and is \
+                     calculated as it stands",
+                    Listed(elements)
+                )
+            }
             Caveat::LowVoltage {
                 buses: at,
                 lowest_pu,
@@ -227,6 +258,25 @@ impl crate::Compiled {
                 elements: unequal.elements,
                 degrees: unequal.degrees,
             }))
+            .chain(self.odd_taps())
+            .collect()
+    }
+
+    /// One caveat for all tap changers that have the same thing about them.
+    fn odd_taps(&self) -> Vec<Caveat> {
+        let mut groups: Vec<(OddTap, Vec<ElementRef>)> = Vec::new();
+        for &(element, odd) in &self.odd_taps {
+            match groups.iter_mut().find(|(group, _)| *group == odd) {
+                Some((_, elements)) => elements.push(element),
+                None => groups.push((odd, vec![element])),
+            }
+        }
+        groups
+            .into_iter()
+            .map(|(odd, elements)| match odd {
+                OddTap::WithoutEffect { missing } => Caveat::TapWithoutEffect { elements, missing },
+                OddTap::OutOfRange { column } => Caveat::TapOutOfRange { elements, column },
+            })
             .collect()
     }
 

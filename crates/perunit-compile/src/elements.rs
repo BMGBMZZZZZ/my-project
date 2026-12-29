@@ -77,7 +77,54 @@ pub(crate) struct Rows<'a> {
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
     pub shares_at_row: Vec<Option<([f64; 4], usize)>>,
+    /// Tap changers that do not do what their columns seem to say.
+    pub odd_taps: Vec<(ElementRef, OddTap)>,
 }
+
+/// What is odd about a tap changer. It is modelled as pandapower does, and
+/// whoever reads the results should know.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum OddTap {
+    /// It is away from its neutral position and changes nothing, for want of
+    /// a value in this column.
+    WithoutEffect {
+        /// The column without a value.
+        missing: &'static str,
+    },
+    /// The position in this column is outside of the range given for it.
+    OutOfRange {
+        /// The column of the position.
+        column: &'static str,
+    },
+}
+
+/// The names of the columns of one tap changer.
+struct TapNames {
+    side: &'static str,
+    kind: &'static str,
+    pos: &'static str,
+    neutral: &'static str,
+    step_percent: &'static str,
+    step_degree: &'static str,
+}
+
+const FIRST_TAP: TapNames = TapNames {
+    side: "tap_side",
+    kind: "tap_changer_type",
+    pos: "tap_pos",
+    neutral: "tap_neutral",
+    step_percent: "tap_step_percent",
+    step_degree: "tap_step_degree",
+};
+
+const SECOND_TAP: TapNames = TapNames {
+    side: "tap2_side",
+    kind: "tap2_changer_type",
+    pos: "tap2_pos",
+    neutral: "tap2_neutral",
+    step_percent: "tap2_step_percent",
+    step_degree: "tap2_step_degree",
+};
 
 impl Rows<'_> {
     /// Nominal voltage and row of the bus an element refers to; `None` for
@@ -310,13 +357,15 @@ pub(crate) fn trafo(
         (None, TapParameters::none())
     } else {
         tap_changer(
+            &mut rows.odd_taps,
             element,
-            ["tap_side", "tap_changer_type", "tap_pos"],
+            &FIRST_TAP,
             TapColumns {
                 kind: t.tap_changer_type[i].as_deref(),
                 side: t.tap_side[i].as_deref(),
                 pos: t.tap_pos[i],
                 neutral: t.tap_neutral[i],
+                range: [t.tap_min[i], t.tap_max[i]],
                 step_percent: t.tap_step_percent[i],
                 step_degree: t.tap_step_degree[i],
             },
@@ -332,13 +381,15 @@ pub(crate) fn trafo(
         (None, TapParameters::none())
     } else {
         tap_changer(
+            &mut rows.odd_taps,
             element,
-            ["tap2_side", "tap2_changer_type", "tap2_pos"],
+            &SECOND_TAP,
             TapColumns {
                 kind: t.tap2_changer_type[i].as_deref(),
                 side: t.tap2_side[i].as_deref(),
                 pos: t.tap2_pos[i],
                 neutral: t.tap2_neutral[i],
+                range: [t.tap2_min[i], t.tap2_max[i]],
                 step_percent: t.tap2_step_percent[i],
                 step_degree: t.tap2_step_degree[i],
             },
@@ -434,24 +485,70 @@ struct TapColumns<'a> {
     side: Option<&'a str>,
     pos: f64,
     neutral: f64,
+    /// Lowest and highest position.
+    range: [f64; 2],
     step_percent: f64,
     step_degree: f64,
 }
 
-/// How a tap changer acts, and its values, from its columns. `names` are
-/// the columns of its side, its kind and its position, for error messages. `tabulated` is
-/// ratio and angle from a characteristic table, which takes the place of
-/// the steps.
+impl TapColumns<'_> {
+    /// The column whose missing value keeps the tap changer from having an
+    /// effect, if there is a tap changer and it is away from neutral.
+    fn missing(&self, names: &TapNames, tabulated: bool) -> Option<&'static str> {
+        let given = |text: Option<&str>| text.is_some_and(|text| !text.is_empty());
+        let steps = |step: f64| step.is_finite() && step != 0.0;
+        let described = given(self.kind) || steps(self.step_percent) || steps(self.step_degree);
+        let neutral = if self.neutral.is_nan() {
+            0.0
+        } else {
+            self.neutral
+        };
+        if tabulated {
+            return (!given(self.side)).then_some(names.side);
+        }
+        if !(described && self.pos.is_finite() && self.pos != neutral) {
+            return None;
+        }
+        if !given(self.side) {
+            Some(names.side)
+        } else if !given(self.kind) {
+            Some(names.kind)
+        } else if self.kind == Some("Tabular") {
+            Some("tap_dependency_table")
+        } else if self.neutral.is_nan() {
+            Some(names.neutral)
+        } else if self.kind == Some("Ideal") {
+            let none = self.step_percent.is_nan() && self.step_degree.is_nan();
+            none.then_some(names.step_degree)
+        } else {
+            self.step_percent.is_nan().then_some(names.step_percent)
+        }
+    }
+
+    fn out_of_range(&self) -> bool {
+        self.pos < self.range[0] || self.pos > self.range[1]
+    }
+}
+
+/// How a tap changer acts, and its values, from its columns; `names` are
+/// theirs. `tabulated` is ratio and angle from a characteristic table, which
+/// takes the place of the steps. What is odd about it goes to `odd`.
 ///
 /// As in pandapower: a tap changer without a kind does nothing; `"Ratio"`
 /// and `"Symmetrical"` add a voltage per step, at the angle `step_degree`;
 /// `"Ideal"` turns the angle only.
 fn tap_changer(
+    odd: &mut Vec<(ElementRef, OddTap)>,
     element: ElementRef,
-    names: [&'static str; 3],
+    names: &TapNames,
     columns: TapColumns<'_>,
     tabulated: Option<(f64, f64)>,
 ) -> Result<(Option<Tap>, TapParameters<f64>), CompileError> {
+    if let Some(missing) = columns.missing(names, tabulated.is_some()) {
+        odd.push((element, OddTap::WithoutEffect { missing }));
+    } else if columns.out_of_range() {
+        odd.push((element, OddTap::OutOfRange { column: names.pos }));
+    }
     let none = Ok((None, TapParameters::none()));
     let side = match columns.side {
         Some("hv") => TapSide::Hv,
@@ -460,7 +557,7 @@ fn tap_changer(
         Some(_) => {
             return Err(CompileError::BadValue {
                 element,
-                column: names[0],
+                column: names.side,
                 problem: "has to be \"hv\" or \"lv\"",
             });
         }
@@ -486,7 +583,7 @@ fn tap_changer(
     {
         return Err(CompileError::BadValue {
             element,
-            column: names[1],
+            column: names.kind,
             problem: "belongs to a tap changer with an infinite position, neutral position or step",
         });
     }
@@ -512,7 +609,7 @@ fn tap_changer(
             if along <= -1.0 {
                 return Err(CompileError::BadValue {
                     element,
-                    column: names[2],
+                    column: names.pos,
                     problem: "moves the winding voltage to zero or below",
                 });
             }
@@ -522,7 +619,7 @@ fn tap_changer(
             if values.step_percent != 0.0 && values.step_degree != 0.0 {
                 return Err(CompileError::BadValue {
                     element,
-                    column: names[1],
+                    column: names.kind,
                     problem: "is \"Ideal\", which takes a step in percent or in degrees, not both",
                 });
             }
@@ -533,7 +630,7 @@ fn tap_changer(
         Some(_) => {
             return Err(CompileError::BadValue {
                 element,
-                column: names[1],
+                column: names.kind,
                 problem: "has to be \"Ratio\", \"Symmetrical\", \"Ideal\" or \"Tabular\"",
             });
         }
@@ -1081,13 +1178,15 @@ pub(crate) fn trafo3w(
         (None, TapParameters::none())
     } else {
         tap_changer(
+            &mut rows.odd_taps,
             element,
-            ["tap_side", "tap_changer_type", "tap_pos"],
+            &FIRST_TAP,
             TapColumns {
                 kind: t.tap_changer_type[i].as_deref(),
                 side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
                 pos: t.tap_pos[i],
                 neutral: t.tap_neutral[i],
+                range: [t.tap_min[i], t.tap_max[i]],
                 step_percent: t.tap_step_percent[i],
                 step_degree: t.tap_step_degree[i],
             },

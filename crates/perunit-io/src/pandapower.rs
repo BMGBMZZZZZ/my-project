@@ -72,6 +72,13 @@ pub const CAPABILITY_CURVES: &[&str] = &[
     "q_capability_curve_characteristic",
 ];
 
+/// Words that stand for no value in a column of text. A missing value
+/// becomes one of them where Python turns a column into text, and
+/// pandapower does so: a transformer without a tap changer has the
+/// `tap_changer_type` "nan" if it was made by some of its functions, or if
+/// one with a tap changer was added after it.
+pub const MISSING_TEXT: &[&str] = &["nan", "None", "<NA>"];
+
 /// A table and how many of its rows count.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TableRows {
@@ -681,10 +688,12 @@ fn flag_of(value: &Value) -> Option<bool> {
     }
 }
 
-/// Text that may be absent; a name that is a number is taken as its digits.
+/// Text that may be absent, also as one of the words that say so; a name
+/// that is a number is taken as its digits.
 fn text_of(value: &Value) -> Option<Option<String>> {
     match value {
         Value::Null => Some(None),
+        Value::String(text) if MISSING_TEXT.contains(&text.as_str()) => Some(None),
         Value::String(text) => Some(Some(text.clone())),
         Value::Number(number) => Some(Some(number.to_string())),
         Value::Bool(flag) => Some(Some(flag.to_string())),
@@ -740,6 +749,24 @@ mod tests {
         assert_eq!(report.format_version, "3.3.0");
         assert_eq!(report.pandapower_version.as_deref(), Some("3.5.6"));
         assert_eq!(report.ignored_columns, [("bus", vec!["type".to_owned()])]);
+    }
+
+    #[test]
+    fn words_that_stand_for_no_value_are_none() {
+        let loads = frame_of(
+            &["name", "bus", "p_mw", "q_mvar"],
+            json!([0, 1, 2, 3, 4]),
+            json!([
+                ["nan", 0, 1.0, 0.0],
+                ["None", 0, 1.0, 0.0],
+                ["<NA>", 0, 1.0, 0.0],
+                [null, 0, 1.0, 0.0],
+                ["Nancy", 0, 1.0, 0.0]
+            ]),
+        );
+        let (net, _) = read_str(&file(json!({"bus": two_buses(), "load": loads}))).unwrap();
+        let names: Vec<_> = net.loads.name.iter().map(Option::as_deref).collect();
+        assert_eq!(names, [None, None, None, None, Some("Nancy")]);
     }
 
     #[test]

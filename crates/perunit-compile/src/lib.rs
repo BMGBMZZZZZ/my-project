@@ -139,6 +139,8 @@ pub struct Compiled {
     pub(crate) enforce_q_limits: bool,
     /// Phase shifts that do not add up around a loop.
     pub(crate) unequal_shifts: Option<UnequalShifts>,
+    /// Tap changers that do not do what their columns seem to say.
+    pub(crate) odd_taps: Vec<(ElementRef, elements::OddTap)>,
 }
 
 impl Compiled {
@@ -668,6 +670,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         load_shares: options.load_shares,
         enforce_q_limits: options.enforce_q_limits,
         fault: None,
+        odd_taps: Vec::new(),
     };
 
     let Assembled {
@@ -727,6 +730,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         shunt_conductance[row] += demand.re * z_p;
     }
     let (mut bus_types, mut v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
+    let odd_taps = std::mem::take(&mut rows.odd_taps);
     for (row, vm) in sources {
         bus_types[row] = BusType::Pv;
         v_start[row] = Complex64::new(vm, 0.0);
@@ -777,6 +781,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         rated_demand,
         enforce_q_limits: options.enforce_q_limits,
         unequal_shifts,
+        odd_taps,
     })
 }
 
@@ -1033,7 +1038,123 @@ mod tests {
         net.trafos.tap_neutral = vec![0.0];
         net.trafos.tap_pos = vec![-2.0];
         net.trafos.tap_step_percent = vec![2.5];
-        assert_eq!(compile(&net).unwrap().branches[1].ratio, 1.0);
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.branches[1].ratio, 1.0);
+        // but not in silence
+        assert_eq!(
+            compiled.caveats(&net),
+            [Caveat::TapWithoutEffect {
+                elements: vec![ElementRef::new(Kind::Trafo, 0)],
+                missing: "tap_changer_type"
+            }]
+        );
+    }
+
+    #[test]
+    fn a_tap_changer_that_does_not_do_what_it_says_is_named() {
+        use crate::short_circuit::{ShortCircuitOptions, compile_short_circuit};
+        type Change = fn(&mut Trafo);
+        let complete = || {
+            let mut net = feeder();
+            net.trafos.tap_side = vec![Some("hv".into())];
+            net.trafos.tap_changer_type = vec![Some("Ratio".into())];
+            net.trafos.tap_neutral = vec![0.0];
+            net.trafos.tap_pos = vec![-2.0];
+            net.trafos.tap_step_percent = vec![2.5];
+            net.trafos.tap_min = vec![-9.0];
+            net.trafos.tap_max = vec![9.0];
+            net
+        };
+        let without: [(Change, Option<&str>); 13] = [
+            (|_| {}, None),
+            (|t| t.tap_side = vec![None], Some("tap_side")),
+            (|t| t.tap_side = vec![Some(String::new())], Some("tap_side")),
+            (
+                |t| t.tap_changer_type = vec![None],
+                Some("tap_changer_type"),
+            ),
+            (|t| t.tap_neutral = vec![f64::NAN], Some("tap_neutral")),
+            (
+                |t| t.tap_step_percent = vec![f64::NAN],
+                Some("tap_step_percent"),
+            ),
+            (
+                |t| {
+                    t.tap_changer_type = vec![Some("Ideal".into())];
+                    t.tap_step_percent = vec![f64::NAN];
+                },
+                Some("tap_step_degree"),
+            ),
+            (
+                |t| t.tap_changer_type = vec![Some("Tabular".into())],
+                Some("tap_dependency_table"),
+            ),
+            // a step of zero is a value; without steps, kind or a position
+            // there is no tap changer
+            (|t| t.tap_step_percent = vec![0.0], None),
+            (
+                |t| {
+                    t.tap_side = vec![None];
+                    t.tap_changer_type = vec![None];
+                    t.tap_step_percent = vec![f64::NAN];
+                },
+                None,
+            ),
+            (|t| t.tap_pos = vec![f64::NAN], None),
+            // at neutral nothing is lost
+            (
+                |t| {
+                    t.tap_changer_type = vec![None];
+                    t.tap_pos = vec![0.0];
+                },
+                None,
+            ),
+            (
+                |t| {
+                    t.tap_neutral = vec![f64::NAN];
+                    t.tap_pos = vec![0.0];
+                },
+                None,
+            ),
+        ];
+        let elements = || vec![ElementRef::new(Kind::Trafo, 0)];
+        for (k, (change, missing)) in without.into_iter().enumerate() {
+            let mut net = complete();
+            change(&mut net.trafos);
+            let expected: Vec<Caveat> = missing
+                .map(|missing| Caveat::TapWithoutEffect {
+                    elements: elements(),
+                    missing,
+                })
+                .into_iter()
+                .collect();
+            let compiled = compile(&net).unwrap();
+            assert_eq!(compiled.caveats(&net), expected, "case {k}");
+            let moved = compiled.branches[1].ratio != 1.0;
+            assert_eq!(moved, k == 0, "case {k}");
+        }
+        for (pos, outside) in [(-9.0, false), (9.0, false), (-10.0, true), (9.5, true)] {
+            let mut net = complete();
+            net.trafos.tap_pos = vec![pos];
+            let expected: Vec<Caveat> = outside
+                .then(|| Caveat::TapOutOfRange {
+                    elements: elements(),
+                    column: "tap_pos",
+                })
+                .into_iter()
+                .collect();
+            let compiled = compile(&net).unwrap();
+            assert_eq!(compiled.caveats(&net), expected, "position {pos}");
+            assert!((compiled.branches[1].ratio - (1.0 + 0.025 * pos)).abs() < 1e-15);
+        }
+        // a fault is calculated at the principal tap, whatever the table says
+        let mut net = complete();
+        net.trafos.tap_changer_type = vec![None];
+        net.trafos.tap_pos = vec![50.0];
+        net.ext_grids.s_sc_max_mva = vec![1000.0];
+        net.ext_grids.rx_max = vec![0.1];
+        let fault = compile_short_circuit(&net, &ShortCircuitOptions::default()).unwrap();
+        assert_eq!(fault.caveats(&net, &[1]), []);
     }
 
     #[test]
