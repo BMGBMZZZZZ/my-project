@@ -87,6 +87,15 @@ pub enum Caveat {
     /// Buses that see a negative resistance or reactance: the factor of the
     /// peak current is not defined.
     NoPeakFactor(Vec<i64>),
+    /// Buses where converters count with their full short-circuit current
+    /// in a fault that leaves the positive-sequence voltage where it was or
+    /// above, and by what share at most they raise its current.
+    ConvertersAtFullVoltage {
+        /// The buses.
+        buses: Vec<i64>,
+        /// What they add, as a share of the current without them.
+        by: f64,
+    },
 }
 
 /// Some of a list, and how many more there are.
@@ -226,6 +235,16 @@ impl fmt::Display for Caveat {
                 "at {} the impedance has a negative resistance or reactance, for which the factor \
                  of the peak current is not defined: ip_ka and ith_ka are NaN",
                 buses(at)
+            ),
+            Caveat::ConvertersAtFullVoltage { buses: at, by } => write!(
+                f,
+                "at {} converters raise the current of the fault by up to {:.0} %, though the \
+                 impedance to earth leaves the positive-sequence voltage there no lower than before \
+                 the fault. The method counts them with k times their rated current, as in a \
+                 three-phase fault; at such a voltage they would not feed that much. The currents \
+                 are an upper limit, and a lower one with the converters out of service",
+                buses(at),
+                100.0 * by
             ),
         }
     }
@@ -406,8 +425,12 @@ impl ShortCircuit {
 
     /// The generators that one transformer joins to the network, at its
     /// low-voltage side, and nothing else but transformers for their own
-    /// needs; each with that transformer and the row it is at.
+    /// needs; each with that transformer and the row it is at. A busbar with
+    /// another source, or that feeds more than a unit's own needs, is that
+    /// of a station and its transformer one of the network.
     fn power_station_units(&self, net: &Network) -> Vec<(usize, (ElementRef, ElementRef))> {
+        // the auxiliaries of a unit take a few percent of its rating, at most about this share
+        const OWN_NEEDS: f64 = 0.1;
         let n = self.problem.n_bus();
         let mut sources = vec![0_usize; n];
         for &(row, _) in self.generators.iter().flatten() {
@@ -427,6 +450,27 @@ impl ShortCircuit {
                 otherwise_joined[branch.to] = true;
             }
         }
+        for source in other_sources(net) {
+            if let Some(row) = self.provenance.row_of_bus(source.bus) {
+                sources[row] += usize::from(source.element.kind != Kind::Motor);
+            }
+        }
+        let mut consumed = vec![0.0; n];
+        let mut consume = |bus: i64, s_mva: f64| {
+            // a fault does not ask for the powers: one that is missing counts as none
+            if let (Some(row), true) = (self.provenance.row_of_bus(bus), s_mva.is_finite()) {
+                consumed[row] += s_mva;
+            }
+        };
+        let t = &net.loads;
+        for i in (0..t.len()).filter(|&i| t.in_service[i]) {
+            consume(t.bus[i], t.p_mw[i].hypot(t.q_mvar[i]) * t.scaling[i]);
+        }
+        let t = &net.motors;
+        for i in (0..t.len()).filter(|&i| t.in_service[i]) {
+            let electrical = t.efficiency_n_percent[i] / 100.0 * t.cos_phi_n[i];
+            consume(t.bus[i], t.pn_mech_mw[i] / electrical);
+        }
         self.generators
             .iter()
             .enumerate()
@@ -435,7 +479,9 @@ impl ShortCircuit {
                 let [transformer] = step_up[row][..] else {
                     return None;
                 };
-                let alone = sources[row] == 1 && !otherwise_joined[row];
+                let alone = sources[row] == 1
+                    && !otherwise_joined[row]
+                    && consumed[row] <= OWN_NEEDS * net.gens.sn_mva[i];
                 let generator = ElementRef::new(Kind::Gen, net.gens.index[i]);
                 alone.then_some((row, (generator, transformer)))
             })
@@ -528,6 +574,41 @@ impl SequenceNetworks {
             out.push(Caveat::SharedNeutralImpedance(elements));
         }
         out
+    }
+
+    /// What whoever reads the currents of faults at `buses` has to know
+    /// about the converters in them: where a fault through a large
+    /// impedance to earth does not bring the positive-sequence voltage below
+    /// what it was, `c Un / sqrt(3)`, and they are counted with their full
+    /// current all the same. `at_row` gives the fault at a row.
+    pub fn converter_caveats(
+        &self,
+        buses: &[i64],
+        at_row: &dyn Fn(usize) -> Option<SequenceFaultValues>,
+    ) -> Vec<Caveat> {
+        // a few percent are within what the method is good for
+        const NOTICEABLE: f64 = 0.05;
+        let problem = &self.positive.problem;
+        let (mut at, mut by) = (Vec::new(), 0.0);
+        for &bus in buses {
+            let Some(row) = self.positive.provenance.row_of_bus(bus) else {
+                continue;
+            };
+            let Some(fault) = at_row(row) else { continue };
+            let before = problem.voltage_factor[row];
+            let share = fault.source_voltage / before;
+            let network = fault.z[0] - problem.fault_impedance[row];
+            let during = (Complex64::new(before, 0.0) - network * fault.i[1]) * (1.0 + share);
+            let flows = fault.i[1] != Complex64::ZERO;
+            if flows && share > NOTICEABLE && during.norm() >= before {
+                at.push(bus);
+                by = f64::max(by, share);
+            }
+        }
+        if at.is_empty() {
+            return Vec::new();
+        }
+        vec![Caveat::ConvertersAtFullVoltage { buses: at, by }]
     }
 
     /// As [`ShortCircuit::peak_caveats`]: the factors of unbalanced faults

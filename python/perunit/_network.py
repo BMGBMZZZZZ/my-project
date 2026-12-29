@@ -779,9 +779,11 @@ def calc_sc(
     supply has no source the method can calculate with, and its results are
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
     that of method C; the impedance at a bus has a negative part, for which
-    there is no peak factor; a line joins two nominal voltages; and
+    there is no peak factor; a line joins two nominal voltages;
     transformers in parallel (``parallel`` above 1) share one neutral
-    impedance.
+    impedance; and converters are counted with their full current in a fault
+    to earth that leaves the voltage where it was, because the neutral is
+    earthed through a resistor or a coil, or not at all.
 
     Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
     the three sequence networks. The zero-sequence network is made of
@@ -859,10 +861,11 @@ def calc_sc(
     kt_at_min
         Whether the impedance correction factor ``K_T`` of network
         transformers is applied to the lowest currents too. ``False`` (the
-        default) is what pandapower does: ``K_T`` for the highest currents
-        only. Whether IEC 60909-0:2016, 6.3.3, exempts the lowest currents
-        has not been checked against the text of the standard; with ``True``
-        the factor applies in both cases. It changes nothing for
+        default): for the highest currents only, which is how others quote
+        IEC 60909-0:2016 (6.3.3 and 7.1.2; the text itself was not at hand)
+        and what pandapower does. ``True``: in both cases, for a comparison
+        with calculations by the edition of 2001, whose conditions for the
+        lowest currents do not mention the factor. It changes nothing for
         ``case="max"``.
     branch_results
         For a fault at one bus (``bus`` has to name it): what flows in every

@@ -653,6 +653,7 @@ fn run_unbalanced_short_circuit<'py>(
                 r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
             })
         };
+        caveats.extend(compiled.converter_caveats(&buses, &at_row));
         caveats.extend(compiled.peak_caveats(&buses, &at_row, &currents, net.f_hz));
         let mut tables = vec![compiled.bus_results(&net, &buses, kind, &at_row, &currents)];
         if branch_results {

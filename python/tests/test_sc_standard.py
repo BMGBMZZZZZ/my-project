@@ -454,6 +454,36 @@ def test_a_part_that_only_converters_supply_is_named():
         assert results(net).ikss_ka.isna().tolist() == [False, True, True, True]
 
 
+def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
+    """35 kV with 50 ohm at the neutral: the fault leaves the voltage where it was, and a converter
+    that sees its voltage does not feed k In. The method counts it all the same."""
+    net = station(35.0, 500.0, x0x_max=math.inf, r0x0_max=0.1, x0x_min=math.inf, r0x0_min=0.1)
+    perunit.create_earthing(net, 0, r0_ohm=1.5, x0_ohm=40.0, rn_ohm=50.0)
+    pp.create_sgen(net, 0, 0.0, sn_mva=100.0, k=1.2)
+    e, z1, z0 = 1.1 * 35.0 / SQRT3, split(1.1 * 35.0**2 / 500.0, 0.2), 151.5 + 40j
+    raised = abs(z1) * 1.2 * 100.0 / (SQRT3 * 35.0)
+    assert raised / e == pytest.approx(0.24, abs=1e-3)
+    current = (e + raised) / (2 * z1 + z0)  # in every sequence
+    assert abs(e + raised - z1 * current) > 1.2 * e  # the positive-sequence voltage during the fault
+    assert results(net, fault="1ph").ikss_ka[0] == pytest.approx(3 * abs(current), rel=1e-12)
+    text = said(net, fault="1ph")
+    assert text.startswith("at bus 0 ") and "by up to 24 %" in text and "|" not in text
+    # faults that take the voltage down, and currents without converters
+    assert said(net, fault="2ph-g") == said(net, fault="2ph") == said(net, fault="3ph") == ""
+    assert said(net, fault="1ph", case="min") == ""
+    small = copy.deepcopy(net)
+    small.sgen["sn_mva"] = 20.0  # 4.8 %
+    assert said(small, fault="1ph") == ""
+    # a neutral earthed without a resistor
+    solid = copy.deepcopy(net)
+    solid.earthing["rn_ohm"], solid.earthing["x0_ohm"] = 0.0, 3.0
+    assert said(solid, fault="1ph") == ""
+    # no way back to earth, no current, nothing to say
+    isolated = copy.deepcopy(net)
+    isolated.earthing["closed"] = False
+    assert results(isolated, fault="1ph").ikss_ka[0] == 0.0 and said(isolated, fault="1ph") == ""
+
+
 @pytest.mark.parametrize("auxiliaries", [False, True])
 def test_a_generator_with_a_transformer_of_its_own_is_named(auxiliaries):
     net = pp.create_empty_network(sn_mva=100.0)
@@ -467,10 +497,20 @@ def test_a_generator_with_a_transformer_of_its_own_is_named(auxiliaries):
     text = said(net)
     assert "gen[0]" in text and "trafo[0]" in text and "power station unit" in text
     assert said(net, case="min") == ""  # the factors are 1 there
-    # at a busbar with other lines it is a generator like any other
-    far = pp.create_bus(net, 10.5)
-    line(net, low, far, 0.1, 0.1)
-    assert said(net) == ""
+    # a load that can be the unit's own needs
+    unit = copy.deepcopy(net)
+    pp.create_load(unit, low, 8.0, 5.0)
+    assert said(unit) == text
+    # a busbar that feeds more than that, or has another source, or other lines: a generator like any other
+    for add in (
+        lambda net: pp.create_load(net, low, 15.0, 5.0),
+        lambda net: pp.create_motor(net, low, 12.0, 0.88, efficiency_percent=96.0, lrc_pu=5.0, rx=0.1, vn_kv=10.0, efficiency_n_percent=96.0, cos_phi_n=0.88),
+        lambda net: pp.create_sgen(net, low, 0.0, sn_mva=5.0, k=1.2),
+        lambda net: line(net, low, pp.create_bus(net, 10.5), 0.1, 0.1),
+    ):
+        busbar = copy.deepcopy(net)
+        add(busbar)
+        assert said(busbar) == ""
 
 
 def test_the_radial_method_with_several_sources_is_said_to_be_too_low():
