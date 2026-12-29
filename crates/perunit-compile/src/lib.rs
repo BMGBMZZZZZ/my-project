@@ -618,6 +618,15 @@ pub(crate) fn assemble(
             },
         ));
     }
+    let finite = |branch: &&Branch| {
+        let [ratio, shift] = [branch.ratio, branch.shift].map(f64::is_finite);
+        ratio && shift && branch.y.iter().all(|y| y.is_finite())
+    };
+    if let Some(branch) = branches.iter().find(|branch| !finite(branch)) {
+        return Err(CompileError::NotFinite {
+            element: branch.element,
+        });
+    }
     Ok(Assembled {
         branches,
         trafo3w_parts,
@@ -1700,6 +1709,28 @@ mod tests {
                 });
             },
             "bus 0 has two voltage setpoints: ext_grid[0] asks for 1.02 p.u., gen[0] for 1 p.u.",
+        );
+        check(
+            &|net| {
+                net.gens = filled(Gen {
+                    index: vec![4],
+                    bus: vec![2],
+                    p_mw: vec![1.0],
+                    vm_pu: vec![1.0],
+                    min_q_mvar: vec![2.0],
+                    max_q_mvar: vec![-2.0],
+                    ..Gen::default()
+                });
+            },
+            "gen[4].min_q_mvar is above the highest value; generation counts as positive",
+        );
+        check(
+            &|net| {
+                net.lines.r_ohm_per_km = vec![0.0];
+                net.lines.x_ohm_per_km = vec![1e-300];
+            },
+            "line[7] has an admittance that is not finite: its impedance is as good as zero, or \
+             one of its values is too large to calculate with",
         );
     }
 

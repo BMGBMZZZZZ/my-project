@@ -96,6 +96,12 @@ def test_external_grids_and_generators_share_as_in_pandapower():
     }
     for name, build in variants.items():
         assert_same_results(variant(build), context=name)
+    # ranges without width, which have no share of what is asked for beyond them
+    for ranges in ([(0, 0), (1, 1)], [(0, 0), (0, 0), (2, 2)], [(0, 0), (-3, 3)], [(0.5, 0.5), (0.5, 0.5)], [(-1, 2), (-1, 2)]):
+        net = feeder()
+        for low, high in ranges:
+            pp.create_gen(net, 3, 0.1, 1.01, min_q_mvar=low, max_q_mvar=high)
+        assert_same_results(net, context=f"ranges {ranges}")
     without_shift = {
         "slack generator away from the external grid": lambda n: pp.create_gen(n, 4, 0.5, 1.02, slack=True),
         "two slack generators and a generator at one bus": lambda n: (
@@ -1201,6 +1207,148 @@ def test_a_line_with_a_negative_length_or_rating_is_refused():
     net.line.loc[1, "length_km"] = -1.0
     with pytest.raises(perunit.NetworkError, match=r"line\[1\]\.length_km has to be zero or positive"):
         perunit.calc_sc(net)
+
+
+def test_reactive_limits_that_leave_nothing_are_refused():
+    def with_machine(table, low, high):
+        net = feeder()
+        if table == "dcline":
+            pp.create_dcline(net, 3, 4, 0.5, 1.0, 0.01, 1.0, 1.0, min_q_from_mvar=low, max_q_from_mvar=high)
+        else:
+            q = {"q_mvar": 0.0} if table == "sgen" else {"vm_pu": 1.0}
+            getattr(pp, f"create_{table}")(net, 4, 0.3, min_q_mvar=low, max_q_mvar=high, **q)
+        return net
+
+    inf = float("inf")
+    for table in ("gen", "sgen", "dcline"):
+        column = "q_from_mvar" if table == "dcline" else "q_mvar"
+        for low, high, message in (
+            (2.0, -2.0, f"min_{column} is above the highest value"),
+            (inf, 3.0, f"min_{column} is infinite"),
+            (-3.0, -inf, f"max_{column} is -infinite"),
+        ):
+            for enforced in (False, True, "pandapower"):
+                net = with_machine(table, low, high)
+                # what a static generator can do does not count unless asked for
+                if table == "sgen" and not enforced:
+                    perunit.runpp(net)
+                    continue
+                with pytest.raises(perunit.NetworkError, match=message):
+                    perunit.runpp(net, enforce_q_lims=enforced)
+                net[table]["in_service"] = False
+                perunit.runpp(net, enforce_q_lims=enforced)
+        # infinite on its own side is no limit, as no value is
+        for enforced in (False, True):
+            tables = []
+            for low, high in ((-inf, inf), (np.nan, np.nan), (-1e6, 1e6)):
+                net = with_machine(table, low, high)
+                perunit.runpp(net, enforce_q_lims=enforced)
+                tables.append(net.res_bus.to_numpy())
+            assert np.allclose(tables[0], tables[1], rtol=0, atol=1e-9) and np.allclose(tables[0], tables[2], rtol=0, atol=1e-9)
+    # the other end of a DC line
+    net = with_machine("dcline", -1.0, 1.0)
+    net.dcline[["min_q_to_mvar", "max_q_to_mvar"]] = [2.0, -2.0]
+    with pytest.raises(perunit.NetworkError, match=r"dcline\[0\]\.min_q_to_mvar is above the highest value"):
+        perunit.runpp(net)
+
+
+def test_setpoints_that_differ_in_the_last_bit_are_the_same():
+    from_volts = 0.42 / 0.4
+    assert from_volts != 1.05
+    for coupled in (False, True):
+        for first, second in ((from_volts, 1.05), (1.05, from_volts)):
+            net = feeder()
+            other = 4
+            if coupled:
+                other = pp.create_bus(net, 20.0)
+                pp.create_switch(net, 4, other, "b")
+            pp.create_gen(net, 4, 0.2, first)
+            pp.create_gen(net, other, 0.1, second)
+            assert_same_results(net, context=f"{first} and {second}")
+    net = feeder()
+    pp.create_gen(net, 4, 0.2, 1.05)
+    pp.create_gen(net, 4, 0.1, 1.05001)
+    with pytest.raises(perunit.NetworkError, match=r"bus 4 has two voltage setpoints: gen\[0\] asks for 1\.05 p\.u\., gen\[1\] for 1\.05001 p\.u\."):
+        perunit.runpp(net)
+    net = feeder()
+    net.ext_grid["va_degree"] = 0.1 + 0.2
+    pp.create_ext_grid(net, 0, 1.02, va_degree=0.3)
+    assert net.ext_grid.va_degree.nunique() == 2
+    assert_same_results(net)
+    assert perunit.rundcpp(net) is None
+    net.ext_grid.loc[1, "va_degree"] = 0.31
+    with pytest.raises(perunit.NetworkError, match=r"ext_grid\[1\]"):
+        perunit.runpp(net)
+
+
+def test_an_ideal_tap_changer_turns_by_half_a_turn_at_most():
+    # by steps of the voltage between two positions: a chord of the circle
+    ideal = TAP | dict(tap_changer_type="Ideal", tap_step_degree=np.nan, tap_min=-100, tap_max=100)
+    for transformer, table in ((TWO_WINDINGS, "trafo"), (THREE_WINDINGS, "trafo3w")):
+        for pos, step in ((3, 1.25), (100, 2.0), (-80, 2.5)):
+            net = substation(transformer | ideal | dict(tap_pos=pos, tap_step_percent=step))
+            assert_same_results(net, context=f"{table}, {pos} steps of {step} percent")
+        for pos, step in ((100, 2.01), (-100, 2.5), (1, 1250.0)):
+            net = substation(transformer | ideal | dict(tap_pos=pos, tap_step_percent=step))
+            for run in (perunit.runpp, perunit.rundcpp):
+                with pytest.raises(perunit.NetworkError, match=rf"{table}\[0\]\.tap_pos turns the voltage by more than half a turn"):
+                    run(net)
+
+
+def test_a_branch_that_is_too_good_to_be_true_is_named():
+    net = feeder()
+    net.line.loc[1, ["r_ohm_per_km", "x_ohm_per_km"]] = [0.0, 1e-300]
+    with pytest.raises(perunit.NetworkError, match=r"line\[1\] has an admittance that is not finite"):
+        perunit.runpp(net)
+    net = feeder()
+    pp.create_impedance(net, 3, 4, 0.0, 1e-300, 10.0)
+    with pytest.raises(perunit.NetworkError, match=r"impedance\[0\] has an admittance that is not finite"):
+        perunit.runpp(net)
+
+
+def test_what_is_out_of_service_may_lack_data():
+    # every type of element, every column of numbers
+    out = {"in_service": False}
+    cable = "NA2XS2Y 1x240 RM/25 12/20 kV"
+    create = {
+        "load": lambda n: pp.create_load(n, 3, 1.0, 0.2, **out),
+        "sgen": lambda n: pp.create_sgen(n, 3, 1.0, 0.2, **out),
+        "storage": lambda n: pp.create_storage(n, 3, 1.0, 10.0, **out),
+        "motor": lambda n: pp.create_motor(n, 3, 1.0, 0.9, **out),
+        "gen": lambda n: pp.create_gen(n, 3, 1.0, 1.0, **out),
+        "ext_grid": lambda n: pp.create_ext_grid(n, 3, 1.0, **out),
+        "line": lambda n: pp.create_line(n, 3, 4, 2.0, cable, **out),
+        "trafo": lambda n: pp.create_transformer(n, 1, 2, "25 MVA 110/20 kV", **out),
+        "trafo3w": lambda n: pp.create_transformer3w_from_parameters(n, 1, 2, 3, **THREE_WINDINGS | dict(vn_lv_kv=20.0), **out),
+        "impedance": lambda n: pp.create_impedance(n, 3, 4, 0.01, 0.05, 10.0, **out),
+        "shunt": lambda n: pp.create_shunt(n, 3, 1.0, 0.0, **out),
+        "ward": lambda n: pp.create_ward(n, 3, 1.0, 0.1, 0.1, 0.1, **out),
+        "xward": lambda n: pp.create_xward(n, 3, 1.0, 0.1, 0.1, 0.1, 0.1, 0.2, 1.0, **out),
+        "dcline": lambda n: pp.create_dcline(n, 3, 4, 0.5, 1.0, 0.01, 1.0, 1.0, **out),
+    }
+    columns = 0
+    for table, build in create.items():
+        complete = feeder()
+        build(complete)
+        perunit.runpp(complete)
+        row = complete[table].index[-1]
+        for column in complete[table].select_dtypes("floating").columns:
+            net = copy.deepcopy(complete)
+            net[table].loc[row, column] = np.nan
+            for run in (perunit.runpp, perunit.rundcpp):
+                run(net)
+            perunit.runpp(net)
+            assert np.array_equal(net.res_bus.to_numpy(), complete.res_bus.to_numpy()), f"{table}.{column}"
+            columns += 1
+    assert columns > 100
+    # in service it is missed
+    net = feeder()
+    pp.create_dcline(net, 3, 4, 0.5, 1.0, 0.01, 1.0, 1.0)
+    for column in ("p_mw", "loss_percent", "loss_mw"):
+        broken = copy.deepcopy(net)
+        broken.dcline[column] = np.nan
+        with pytest.raises(perunit.NetworkError, match=rf"dcline\[0\]\.{column}"):
+            perunit.runpp(broken)
 
 
 def assert_same_dc_results(net, *, context=""):

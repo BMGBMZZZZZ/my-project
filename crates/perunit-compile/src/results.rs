@@ -431,6 +431,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     // what the network takes there plus what loads consume there. How that
     // is shared between several of them follows pandapower.
     let mut machines: Vec<Vec<Machine>> = vec![Vec::new(); n];
+    let limit = |value: f64, default: f64| if value.is_finite() { value } else { default };
     for i in 0..net.ext_grids.len() {
         if let Some(row) = row_of(net.ext_grids.bus[i]).filter(|_| net.ext_grids.in_service[i]) {
             machines[row].push(Machine {
@@ -447,13 +448,6 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     }
     for i in 0..net.gens.len() {
         if let Some(row) = row_of(net.gens.bus[i]).filter(|_| net.gens.in_service[i]) {
-            let limit = |value: f64, default: f64, margin: f64| {
-                if value.is_finite() {
-                    value + margin
-                } else {
-                    default
-                }
-            };
             machines[row].push(Machine {
                 table: Kind::Gen,
                 position: i,
@@ -461,8 +455,8 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
                 p_set: net.gens.p_mw[i] * net.gens.scaling[i],
                 slack_weight: net.gens.slack_weight[i],
                 q_range: (
-                    limit(net.gens.min_q_mvar[i], -Q_LIMIT_DEFAULT, -Q_LIMIT_MARGIN),
-                    limit(net.gens.max_q_mvar[i], Q_LIMIT_DEFAULT, Q_LIMIT_MARGIN),
+                    limit(net.gens.min_q_mvar[i], -Q_LIMIT_DEFAULT),
+                    limit(net.gens.max_q_mvar[i], Q_LIMIT_DEFAULT),
                 ),
                 s: Complex64::ZERO,
             });
@@ -480,23 +474,13 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             if let Some(row) = row_of(bus).filter(|_| t.in_service[i]) {
                 let powers = crate::elements::dcline_powers(net, i, element)
                     .expect("a DC line that was compiled");
-                let limit = |value: f64, default: f64, margin: f64| {
-                    if value.is_finite() {
-                        value + margin
-                    } else {
-                        default
-                    }
-                };
                 machines[row].push(Machine {
                     table: Kind::Dcline,
                     position: 2 * i + side,
                     reference: false,
                     p_set: powers[side],
                     slack_weight: 0.0,
-                    q_range: (
-                        limit(low, -Q_LIMIT_DEFAULT, -Q_LIMIT_MARGIN),
-                        limit(high, Q_LIMIT_DEFAULT, Q_LIMIT_MARGIN),
-                    ),
+                    q_range: (limit(low, -Q_LIMIT_DEFAULT), limit(high, Q_LIMIT_DEFAULT)),
                     s: Complex64::ZERO,
                 });
             }
@@ -941,8 +925,6 @@ fn within_limits(machines: &mut [Machine]) {
 
 /// The reactive limits pandapower gives a generator without limits, in Mvar.
 const Q_LIMIT_DEFAULT: f64 = 1e9;
-/// What pandapower widens given reactive limits by, in Mvar.
-const Q_LIMIT_MARGIN: f64 = 1e-10;
 
 /// An external grid or a generator that takes part, and what it feeds in.
 #[derive(Debug, Clone)]

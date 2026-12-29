@@ -649,6 +649,16 @@ fn tap_changer(
                     problem: "is \"Ideal\", which takes a step in percent or in degrees, not both",
                 });
             }
+            // By steps of the voltage between two positions: a chord of the
+            // circle on which the voltage turns, and that is at most twice
+            // the voltage long.
+            if ((values.pos - columns.neutral) * values.step_percent).abs() > 200.0 {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: names.pos,
+                    problem: "turns the voltage by more than half a turn: the steps of an \"Ideal\" tap changer add up to more than 200 percent",
+                });
+            }
             TapKind::Ideal {
                 in_degrees: values.step_degree != 0.0,
             }
@@ -842,6 +852,41 @@ pub(crate) fn injections(
     Ok(())
 }
 
+/// Refuses reactive limits that exclude everything: a lowest value above the
+/// highest, or infinite on the wrong side. `NaN`, and infinite on its own
+/// side, is no limit.
+fn check_reactive_range(
+    element: ElementRef,
+    [low_column, high_column]: [&'static str; 2],
+    [low, high]: [f64; 2],
+) -> Result<(), CompileError> {
+    let bad = |column, problem| {
+        Err(CompileError::BadValue {
+            element,
+            column,
+            problem,
+        })
+    };
+    if low == f64::INFINITY {
+        bad(
+            low_column,
+            "is infinite, which no reactive power reaches; no limit is -inf or no value",
+        )
+    } else if high == f64::NEG_INFINITY {
+        bad(
+            high_column,
+            "is -infinite, below which no reactive power lies; no limit is inf or no value",
+        )
+    } else if low > high {
+        bad(
+            low_column,
+            "is above the highest value; generation counts as positive",
+        )
+    } else {
+        Ok(())
+    }
+}
+
 /// The reactive power of a static generator in Mvar, before scaling: within
 /// its limits if limits are enforced.
 pub(crate) fn sgen_q(
@@ -853,6 +898,11 @@ pub(crate) fn sgen_q(
     let t = &net.sgens;
     let mut q = finite(t.q_mvar[i], element, "q_mvar")?;
     if enforce_q_limits {
+        check_reactive_range(
+            element,
+            ["min_q_mvar", "max_q_mvar"],
+            [t.min_q_mvar[i], t.max_q_mvar[i]],
+        )?;
         // a limit that is not given does not bind
         if t.min_q_mvar[i].is_finite() {
             q = q.max(t.min_q_mvar[i]);
@@ -949,6 +999,8 @@ pub(crate) fn setpoints(
     let mut set_by: Vec<Option<(ElementRef, f64)>> = vec![None; n];
     // Which external grid set the angle of a row, and to what, in degrees.
     let mut angle_by: Vec<Option<(ElementRef, f64)>> = vec![None; n];
+    // 0.42 kV / 0.4 kV and 1.05 are the same setpoint.
+    let differ = |a: f64, b: f64| (a - b).abs() > 1e-9;
 
     let mut control = |rows: &Rows<'_>,
                        row: usize,
@@ -965,7 +1017,7 @@ pub(crate) fn setpoints(
             });
         }
         if let Some((first, first_vm)) = set_by[row] {
-            if first_vm != vm {
+            if differ(first_vm, vm) {
                 return Err(CompileError::ConflictingSetpoints {
                     bus: rows.provenance.bus_of_row[row],
                     first: (first, first_vm),
@@ -998,7 +1050,7 @@ pub(crate) fn setpoints(
         };
         let degrees = finite(grids.va_degree[i], element, "va_degree")?;
         match angle_by[row] {
-            Some((first, first_degrees)) if first_degrees != degrees => {
+            Some((first, first_degrees)) if differ(first_degrees, degrees) => {
                 return Err(CompileError::ConflictingAngles {
                     bus: rows.provenance.bus_of_row[row],
                     first: (first, first_degrees),
@@ -1026,6 +1078,13 @@ pub(crate) fn setpoints(
         let Some(row) = active(rows, element, gens.in_service[i], row, gens.bus[i]) else {
             continue;
         };
+        // the ranges count even where limits are not enforced: they decide
+        // what each of several machines at a bus feeds in
+        check_reactive_range(
+            element,
+            ["min_q_mvar", "max_q_mvar"],
+            [gens.min_q_mvar[i], gens.max_q_mvar[i]],
+        )?;
         let p =
             finite(gens.p_mw[i], element, "p_mw")? * finite(gens.scaling[i], element, "scaling")?;
         s_sched[row] += Complex64::new(p / net.sn_mva, 0.0);
@@ -1049,7 +1108,21 @@ pub(crate) fn setpoints(
     for i in 0..net.dclines.len() {
         let t = &net.dclines;
         let element = ElementRef::new(Kind::Dcline, t.index[i]);
-        let powers = dcline_powers(net, i, element)?;
+        let powers = if t.in_service[i] {
+            check_reactive_range(
+                element,
+                ["min_q_from_mvar", "max_q_from_mvar"],
+                [t.min_q_from_mvar[i], t.max_q_from_mvar[i]],
+            )?;
+            check_reactive_range(
+                element,
+                ["min_q_to_mvar", "max_q_to_mvar"],
+                [t.min_q_to_mvar[i], t.max_q_to_mvar[i]],
+            )?;
+            dcline_powers(net, i, element)?
+        } else {
+            [0.0; 2]
+        };
         let ends = [
             ("from_bus", t.from_bus[i], t.vm_from_pu[i]),
             ("to_bus", t.to_bus[i], t.vm_to_pu[i]),

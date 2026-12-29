@@ -46,6 +46,12 @@ pub enum CompileError {
         /// The line or transformer.
         element: ElementRef,
     },
+    /// The admittance of a branch is not a finite number: its impedance is
+    /// as good as zero, or a value is too large to calculate with.
+    NotFinite {
+        /// The branch.
+        element: ElementRef,
+    },
     /// A branch has no series reactance, which the calculation divides by.
     ZeroReactance {
         /// The line or transformer.
@@ -115,6 +121,11 @@ impl fmt::Display for CompileError {
                 column,
                 problem,
             } => write!(f, "{element}.{column} {problem}"),
+            CompileError::NotFinite { element } => write!(
+                f,
+                "{element} has an admittance that is not finite: its impedance is as good as \
+                 zero, or one of its values is too large to calculate with"
+            ),
             CompileError::ZeroImpedance { element } => {
                 write!(f, "{element} has no series impedance")
             }
