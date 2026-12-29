@@ -90,7 +90,11 @@ def runpp(
         A ``pandapowerNet``. Only its tables are read; no pandapower code runs.
     init
         ``"dc"``: start from a DC power flow. ``"flat"``: start from the
-        setpoints and the reference angle. ``"continuation"``: raise all
+        setpoints, 1 p.u. where there is none, and the angles the network
+        has when no power flows: that of the external grid, turned by the
+        vector groups on the way (pandapower's flat start leaves the vector
+        groups and the angle of the external grid out, and then fails or
+        ends at a voltage near zero). ``"continuation"``: raise all
         injections from nothing to their full value, each level starting
         from the solution of the one before; slower, and it arrives where a
         direct solve does not. If it does not arrive, the error says up to

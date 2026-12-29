@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
+use perunit_numeric::Complex64;
 
 use crate::elements::step_of_nominal_voltage;
 use crate::sequence::SequenceNetworks;
@@ -43,6 +44,22 @@ pub enum Caveat {
     /// voltage is on the side of the setpoint where the limit would not keep
     /// them from holding it: no solution was found in which they do.
     HeldAgainstSetpoint(Vec<i64>),
+    /// Transformers whose phase shifts do not add up around a loop, or
+    /// between two references.
+    UnequalPhaseShifts {
+        /// The transformers in the loop.
+        elements: Vec<ElementRef>,
+        /// The angle that is left, in degrees.
+        degrees: f64,
+    },
+    /// Buses whose voltage in the solution is below half the nominal one,
+    /// and the lowest of these voltages, per unit.
+    LowVoltage {
+        /// The buses.
+        buses: Vec<i64>,
+        /// The lowest voltage.
+        lowest_pu: f64,
+    },
     /// Buses where the factor of the peak current from `R/X` at the fault is
     /// lower than by method C, and by what share at most.
     PeakBelowMethodC {
@@ -147,6 +164,24 @@ impl fmt::Display for Caveat {
                  they do",
                 buses(at)
             ),
+            Caveat::UnequalPhaseShifts { elements, degrees } => write!(
+                f,
+                "{}: the phase shifts (shift_degree, tap changers) around a loop, or between two \
+                 references, do not add up, and an angle of {degrees:.0} degrees is left that \
+                 drives a current whatever the load. Transformers in parallel need the same \
+                 vector group",
+                Listed(elements)
+            ),
+            Caveat::LowVoltage {
+                buses: at,
+                lowest_pu,
+            } => write!(
+                f,
+                "at {} the voltage is below half the nominal one, down to {lowest_pu:.3} p.u. The \
+                 equations of a power flow have solutions at which no network is operated; \
+                 another start (init) may lead to another. Or vn_kv does not fit the transformers",
+                buses(at)
+            ),
             Caveat::PeakBelowMethodC { buses: at, by } => write!(
                 f,
                 "at {} the factor of the peak current from R/X at the fault is up to {:.0} % below \
@@ -185,7 +220,36 @@ impl crate::Compiled {
     /// What whoever reads the results of a power flow has to know.
     pub fn caveats(&self, net: &Network) -> Vec<Caveat> {
         let kept = (0..net.lines.len()).filter(|&i| self.line_ends[i].kept);
-        steps_of_nominal_voltage(net, kept).into_iter().collect()
+        let unequal = self.unequal_shifts.clone();
+        steps_of_nominal_voltage(net, kept)
+            .into_iter()
+            .chain(unequal.map(|unequal| Caveat::UnequalPhaseShifts {
+                elements: unequal.elements,
+                degrees: unequal.degrees,
+            }))
+            .collect()
+    }
+
+    /// What whoever reads the voltages of this solution has to know: buses
+    /// below half their nominal voltage. A line that feeds a load of
+    /// constant power has two solutions, and the one it can be operated at
+    /// has more than half the voltage of the source.
+    pub fn caveats_of(&self, voltages: &[Complex64]) -> Vec<Caveat> {
+        let bus_of_row = &self.provenance.bus_of_row;
+        let buses = bus_of_row.len() - self.provenance.internal_rows;
+        let low: Vec<(i64, f64)> = (bus_of_row.iter().zip(voltages))
+            .take(buses)
+            .map(|(&bus, v)| (bus, v.norm()))
+            .filter(|&(_, vm)| vm < 0.5)
+            .collect();
+        let lowest_pu = low.iter().map(|&(_, vm)| vm).fold(f64::INFINITY, f64::min);
+        (!low.is_empty())
+            .then(|| Caveat::LowVoltage {
+                buses: low.into_iter().map(|(bus, _)| bus).collect(),
+                lowest_pu,
+            })
+            .into_iter()
+            .collect()
     }
 }
 

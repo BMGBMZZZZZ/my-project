@@ -762,7 +762,7 @@ fn run_network<'py>(
         if dc_start {
             // a continuation starts from the network without injections
             let level = if by_continuation { 0.0 } else { 1.0 };
-            let angles = solve_dc::<DefaultLu>(&compiled.dc_problem_at(level)?)?;
+            let angles = solve_dc::<DefaultLu>(&compiled.start_problem(level))?;
             compiled.set_start_angles(&angles);
         }
         let mut level = 1.0;
@@ -775,7 +775,7 @@ fn run_network<'py>(
                     // The network without injections is not always the
                     // easier one (large shunts, say). Then the direct way,
                     // with step control, from the usual start.
-                    let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+                    let angles = solve_dc::<DefaultLu>(&compiled.start_problem(1.0))?;
                     compiled.set_start_angles(&angles);
                     let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
                     let report = solver.solve_damped(&compiled.problem, &options)?;
@@ -839,6 +839,9 @@ fn run_network<'py>(
         let tables = report
             .converged
             .then(|| results(&net, &compiled, &voltages));
+        if report.converged {
+            caveats.extend(compiled.caveats_of(&voltages));
+        }
         Ok::<_, RunError>((report, tables, level, caveats))
     });
     let (report, tables, level, caveats) = match outcome {

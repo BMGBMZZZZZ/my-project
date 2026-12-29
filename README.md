@@ -50,7 +50,7 @@ its library, the largest difference being 8e-8
 differ). What `runpp` does not model yet it refuses
 by name instead of leaving out: `NetworkError: the network has elements that
 perunit does not model yet: svc (1 row)`, `load[3].p_mw has no usable
-value`, `line[5] has no series reactance, which a DC start divides by`.
+value`, `line[5] has no series impedance`.
 
 Below that sits the solver kernel, at the level of pandapower's internal
 `newtonpf`: you give it an admittance matrix, injections and bus types.

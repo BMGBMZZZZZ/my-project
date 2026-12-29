@@ -37,7 +37,7 @@ pandapower 按母线取平均）。case118 含这样的变压器，所以上面�
 （见 [M2 报告](docs/reports/M2.md)，其中也列出了两者仍然不同的情形）。尚未建模的内容不会被悄悄忽略，
 而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
 svc (1 row)`、`load[3].p_mw has no usable value`、
-`line[5] has no series reactance, which a DC start divides by`。
+`line[5] has no series impedance`。
 
 再往下一层是求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
 注入功率和节点类型。

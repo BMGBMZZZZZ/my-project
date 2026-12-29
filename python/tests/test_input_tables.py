@@ -25,6 +25,7 @@ def everything():
     )  # fmt: skip
     pp.create_transformer(net, b[0], b[1], "25 MVA 110/20 kV")
     pp.create_transformer3w(net, b[0], b[2], b[3], "63/25/38 MVA 110/20/10 kV")
+    net.trafo3w["shift_mv_degree"] = 150.0  # as the transformer it is in parallel with
     pp.create_line(net, b[1], b[2], 5.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
     pp.create_impedance(net, b[1], b[2], rft_pu=0.1, xft_pu=0.5, sn_mva=10.0)
     pp.create_switch(net, b[1], 0, et="l", closed=True)

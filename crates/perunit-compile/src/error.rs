@@ -46,7 +46,7 @@ pub enum CompileError {
         /// The line or transformer.
         element: ElementRef,
     },
-    /// A branch has no series reactance, which the DC start divides by.
+    /// A branch has no series reactance, which a DC power flow divides by.
     ZeroReactance {
         /// The line or transformer.
         element: ElementRef,
@@ -119,7 +119,7 @@ impl fmt::Display for CompileError {
             CompileError::ZeroReactance { element } => {
                 write!(
                     f,
-                    "{element} has no series reactance, which a DC start divides by; give it one or use a flat start"
+                    "{element} has no series reactance, which a DC power flow divides by"
                 )
             }
             CompileError::Unsupported { element, what } => {

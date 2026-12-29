@@ -22,9 +22,10 @@
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The
-//! start vector it writes is a flat one (setpoint magnitudes, reference
-//! angle); [`Compiled::dc_problem`] hands the solve layer what it needs to
-//! compute the start pandapower calls `init="dc"`.
+//! start vector it writes is a flat one (setpoint magnitudes, and the angles
+//! the references and the phase shifts give without any flow);
+//! [`Compiled::start_problem`] hands the solve layer what it needs to compute
+//! the start pandapower calls `init="dc"`.
 
 mod caveat;
 mod dc_results;
@@ -45,7 +46,8 @@ pub use elements::Branch;
 pub use error::CompileError;
 pub use results::{RESULT_TABLES, ResultTable, Results, results};
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::f64::consts::TAU;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{BusType, Complex64, CscMatrix, DcProblem, DecoupledMatrices, PfProblem};
@@ -107,7 +109,9 @@ impl Provenance {
 /// A network, compiled.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Compiled {
-    /// The numeric problem, with a flat start vector.
+    /// The numeric problem, with a flat start vector: magnitudes at the
+    /// setpoints, 1 where there is none, and every angle that of the nearest
+    /// reference, turned by the phase shifts of the transformers on the way.
     pub problem: PfProblem,
     /// Every line and transformer of the problem as a two-port between two rows.
     pub branches: Vec<Branch>,
@@ -133,21 +137,36 @@ pub struct Compiled {
     pub(crate) rated_demand: Vec<Option<(Complex64, Complex64)>>,
     /// Whether the problem was compiled with reactive limits enforced.
     pub(crate) enforce_q_limits: bool,
+    /// Phase shifts that do not add up around a loop.
+    pub(crate) unequal_shifts: Option<UnequalShifts>,
 }
 
 impl Compiled {
-    /// The DC power flow whose solution is the start vector pandapower calls
-    /// `init="dc"`: angles from branch reactances, off-nominal ratios and
-    /// phase shifts, magnitudes left at the setpoints.
+    /// The DC power flow: angles from branch reactances, off-nominal ratios,
+    /// phase shifts and active powers. A branch without reactance is an
+    /// error, because the result divides by it.
     pub fn dc_problem(&self) -> Result<DcProblem, CompileError> {
-        self.dc_problem_at(1.0)
+        for branch in &self.branches {
+            if branch.x == 0.0 {
+                return Err(CompileError::ZeroReactance {
+                    element: branch.element,
+                });
+            }
+        }
+        Ok(self.start_problem(1.0))
     }
 
-    /// The DC power flow with all scheduled injections at `level`: 1 for the
-    /// problem as it is, 0 for the network without injections, whose angles
-    /// are those of its phase shifts alone. The start of a continuation in
-    /// the load level.
-    pub fn dc_problem_at(&self, level: f64) -> Result<DcProblem, CompileError> {
+    /// The DC power flow whose solution is the start vector pandapower calls
+    /// `init="dc"` ([`set_start_angles`](Self::set_start_angles)), with all
+    /// scheduled injections at `level`: 1 for the problem as it is, 0 for the
+    /// network without injections, the start of a continuation in the load
+    /// level.
+    ///
+    /// It is [`dc_problem`](Self::dc_problem) except where that is an error:
+    /// for a branch without reactance the magnitude of its impedance stands
+    /// in. A cable whose data sheet gives a resistance only is one, and a
+    /// start needs angles that are about right.
+    pub fn start_problem(&self, level: f64) -> DcProblem {
         let n = self.problem.n_bus();
         let mut triplets = Vec::with_capacity(4 * self.branches.len());
         let mut p: Vec<f64> = (0..n)
@@ -158,12 +177,11 @@ impl Compiled {
             })
             .collect();
         for branch in &self.branches {
-            if branch.x == 0.0 {
-                return Err(CompileError::ZeroReactance {
-                    element: branch.element,
-                });
-            }
-            let b = 1.0 / (branch.x * branch.ratio);
+            let b = if branch.x == 0.0 {
+                branch.y[1].norm()
+            } else {
+                1.0 / (branch.x * branch.ratio)
+            };
             let (f, t) = (branch.from, branch.to);
             triplets.extend([(f, f, b), (t, t, b), (f, t, -b), (t, f, -b)]);
             // A phase shifter acts like an injection of b * shift at its ends.
@@ -176,11 +194,11 @@ impl Compiled {
                     .then(|| self.problem.v_start[row].arg())
             })
             .collect();
-        Ok(DcProblem {
+        DcProblem {
             b: CscMatrix::from_triplets(n, n, &triplets),
             p,
             reference,
-        })
+        }
     }
 
     /// For every row, the lowest and the highest reactive power, per unit,
@@ -340,6 +358,96 @@ impl Compiled {
             *v = Complex64::from_polar(v.norm(), angle);
         }
     }
+}
+
+/// Transformers in one loop, or on one path between two references, whose
+/// phase shifts do not add up.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct UnequalShifts {
+    /// The transformers on the way.
+    pub(crate) elements: Vec<ElementRef>,
+    /// The angle that is left, in degrees, between 0 and 180.
+    pub(crate) degrees: f64,
+}
+
+/// By how much the phase shifts around a loop have to miss each other to be
+/// worth a word, in degrees. The angles of vector groups are multiples of
+/// 30; the tap changers of phase shifters stay below that, as a rule.
+const UNEQUAL_SHIFTS_DEGREES: f64 = 29.5;
+
+/// The angle of every row as long as no power flows: that of the nearest
+/// reference row, turned by the phase shifts of the branches on the way.
+/// `v_start` holds the angles of the references; a row that no branch joins
+/// to one keeps its own.
+///
+/// If the shifts around a loop do not add up there is no such state, and the
+/// loop with the fewest transformers is the second result.
+fn angles_without_flow(
+    branches: &[Branch],
+    bus_types: &[BusType],
+    v_start: &[Complex64],
+) -> (Vec<f64>, Option<UnequalShifts>) {
+    let n = bus_types.len();
+    let mut neighbours: Vec<Vec<(usize, usize, f64)>> = vec![Vec::new(); n];
+    for (k, branch) in branches.iter().enumerate() {
+        neighbours[branch.from].push((k, branch.to, -branch.shift));
+        neighbours[branch.to].push((k, branch.from, branch.shift));
+    }
+    let mut angles: Vec<f64> = v_start.iter().map(|v| v.arg()).collect();
+    let mut queue: VecDeque<usize> = (0..n).filter(|&r| bus_types[r] == BusType::Ref).collect();
+    let mut reached = vec![false; n];
+    queue.iter().for_each(|&row| reached[row] = true);
+    // the branch and the row that every row was reached by
+    let mut before: Vec<Option<(usize, usize)>> = vec![None; n];
+    while let Some(row) = queue.pop_front() {
+        for &(k, next, turned) in &neighbours[row] {
+            if !reached[next] {
+                reached[next] = true;
+                angles[next] = angles[row] + turned;
+                before[next] = Some((k, row));
+                queue.push_back(next);
+            }
+        }
+    }
+
+    let left_by = |branch: &Branch| {
+        let left = angles[branch.from] - branch.shift - angles[branch.to];
+        left.to_degrees().rem_euclid(360.0)
+    };
+    let unequal = branches
+        .iter()
+        .enumerate()
+        .filter(|(_, branch)| reached[branch.from] && reached[branch.to])
+        .map(|(k, branch)| (k, left_by(branch).min(360.0 - left_by(branch))))
+        .filter(|&(_, degrees)| degrees > UNEQUAL_SHIFTS_DEGREES)
+        // one wrong angle shows in every loop it is in
+        .take(100)
+        .map(|(k, degrees)| {
+            // the ways of both ends back to a reference, less what they share
+            let mut around = HashSet::from([k]);
+            for end in [branches[k].from, branches[k].to] {
+                let mut row = end;
+                while let Some((branch, previous)) = before[row] {
+                    if !around.remove(&branch) {
+                        around.insert(branch);
+                    }
+                    row = previous;
+                }
+            }
+            let mut around: Vec<&Branch> = around.into_iter().map(|b| &branches[b]).collect();
+            // angles of references that nothing between them turns were meant
+            if around.iter().all(|branch| branch.shift == 0.0) {
+                around.clear();
+            }
+            around.retain(|branch| matches!(branch.element.kind, Kind::Trafo | Kind::Trafo3w));
+            around.sort_unstable_by_key(|branch| (branch.from, branch.to, branch.element.index));
+            let mut elements: Vec<ElementRef> = around.iter().map(|b| b.element).collect();
+            elements.dedup();
+            UnequalShifts { elements, degrees }
+        })
+        .filter(|unequal| !unequal.elements.is_empty())
+        .min_by_key(|unequal| unequal.elements.len());
+    (angles, unequal)
 }
 
 /// The variants of the fast-decoupled power flow: which of its two matrices
@@ -545,7 +653,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     };
 
     let Assembled {
-        branches,
+        mut branches,
         trafo3w_parts,
         sources,
         xward_sources,
@@ -609,6 +717,20 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     if !bus_types.contains(&BusType::Ref) {
         return Err(CompileError::NoReference);
     }
+    let (angles, unequal_shifts) = angles_without_flow(&branches, &bus_types, &v_start);
+    // 330 and -30 degrees are one vector group. Where branches close a loop a
+    // DC power flow would send power around it for the difference of a full
+    // turn; of the angles that mean the same, the one nearest to the others
+    // is taken.
+    for branch in &mut branches {
+        let left = angles[branch.from] - branch.shift - angles[branch.to];
+        branch.shift += TAU * (left / TAU).round();
+    }
+    for (row, angle) in angles.into_iter().enumerate() {
+        if bus_types[row] != BusType::Ref {
+            v_start[row] = Complex64::from_polar(v_start[row].norm(), angle);
+        }
+    }
     let problem = PfProblem {
         base_mva: net.sn_mva,
         ybus: CscMatrix::from_triplets(n, n, &triplets),
@@ -636,6 +758,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         unsupplied: topology.unsupplied,
         rated_demand,
         enforce_q_limits: options.enforce_q_limits,
+        unequal_shifts,
     })
 }
 
@@ -996,8 +1119,14 @@ mod tests {
             compiled.problem.v_start[0],
             Complex64::from_polar(1.02, 10.0_f64.to_radians())
         ));
-        assert_eq!(compiled.problem.v_start[1], Complex64::new(1.01, 0.0));
-        assert_eq!(compiled.problem.v_start[2], Complex64::ONE);
+        // setpoints or 1, at the angle of the reference
+        for (row, vm) in [(1, 1.01), (2, 1.0)] {
+            let start = compiled.problem.v_start[row];
+            assert!(close(
+                start,
+                Complex64::from_polar(vm, 10.0_f64.to_radians())
+            ));
+        }
         assert_eq!(compiled.provenance.bus_of_row, [0, 1, 2]);
     }
 
@@ -1436,13 +1565,112 @@ mod tests {
     }
 
     #[test]
-    fn a_branch_without_reactance_is_named_when_the_dc_start_is_asked_for() {
+    fn a_branch_without_reactance_is_named_when_a_dc_power_flow_is_asked_for() {
         let mut net = feeder();
         net.lines.x_ohm_per_km = vec![0.0];
         let compiled = compile(&net).unwrap();
         assert_eq!(
             compiled.dc_problem().unwrap_err().to_string(),
-            "line[7] has no series reactance, which a DC start divides by; give it one or use a flat start"
+            "line[7] has no series reactance, which a DC power flow divides by"
         );
+        // For a start its resistance stands in: 10 km of 0.1 ohm/km on 4 ohm.
+        let start = compiled.start_problem(1.0);
+        let entry = |f, t| start.b.values()[start.b.position(f, t).unwrap()];
+        assert!((entry(1, 2) + 4.0).abs() < 1e-12);
+        assert!((entry(0, 1) + 1.0 / 0.48).abs() < 1e-12);
+    }
+
+    #[test]
+    fn phase_shifts_that_do_not_add_up_around_a_loop_are_named() {
+        let shown = |net: &Network| -> Vec<String> {
+            let compiled = compile(net).unwrap();
+            compiled
+                .caveats(net)
+                .iter()
+                .map(ToString::to_string)
+                .collect()
+        };
+        // two transformers in parallel, Dyn11 and Yyn0
+        let mut net = feeder();
+        let mut parallel = |shift: [f64; 2]| {
+            net.trafos = filled(Trafo {
+                index: vec![0, 4],
+                hv_bus: vec![0; 2],
+                lv_bus: vec![1; 2],
+                sn_mva: vec![25.0; 2],
+                vn_hv_kv: vec![110.0; 2],
+                vn_lv_kv: vec![20.0; 2],
+                vk_percent: vec![12.0; 2],
+                vkr_percent: vec![0.0; 2],
+                pfe_kw: vec![0.0; 2],
+                i0_percent: vec![0.0; 2],
+                shift_degree: shift.to_vec(),
+                ..Trafo::default()
+            });
+            shown(&net)
+        };
+        assert!(parallel([330.0, 330.0]).is_empty());
+        assert!(parallel([330.0, -30.0]).is_empty()); // the same angle
+        assert_eq!(
+            parallel([330.0, 0.0]),
+            [
+                "trafo[0] and trafo[4]: the phase shifts (shift_degree, tap changers) around a loop, or between \
+                 two references, do not add up, and an angle of 30 degrees is left that drives a \
+                 current whatever the load. Transformers in parallel need the same vector group"
+            ]
+        );
+        assert!(parallel([330.0, 150.0])[0].contains("180 degrees"));
+
+        // a second grid at the medium voltage whose angle leaves the shift out
+        let mut net = feeder();
+        net.trafos.shift_degree = vec![150.0];
+        let mut second = |angle: f64| {
+            net.ext_grids = filled(ExtGrid {
+                index: vec![0, 1],
+                bus: vec![0, 2],
+                vm_pu: vec![1.02, 1.0],
+                va_degree: vec![10.0, angle],
+                ..ExtGrid::default()
+            });
+            shown(&net)
+        };
+        assert!(second(0.0)[0].starts_with("trafo[0]: the phase shifts"));
+        assert!(second(-140.0).is_empty());
+        assert!(second(-120.0).is_empty()); // a flow, not a mistake
+        // angles that were given and nothing between that turns them
+        net.trafos.shift_degree = vec![0.0];
+        net.ext_grids.va_degree = vec![10.0, 100.0];
+        assert!(shown(&net).is_empty());
+    }
+
+    #[test]
+    fn a_flat_start_has_the_angles_of_a_network_without_flows() {
+        // 110 kV at 10 degrees, 20 kV behind 150 degrees, a second reference
+        // at 40 degrees at the end of the line
+        let mut net = feeder();
+        net.trafos.shift_degree = vec![150.0];
+        let angles = |net: &Network| -> Vec<f64> {
+            let compiled = compile(net).unwrap();
+            let start = compiled.problem.v_start.iter();
+            start.map(|v| v.arg().to_degrees()).collect()
+        };
+        let near = |a: Vec<f64>, b: [f64; 3]| {
+            a.iter()
+                .zip(b)
+                .all(|(a, b)| ((a - b + 180.0).rem_euclid(360.0) - 180.0).abs() < 1e-9)
+        };
+        assert!(near(angles(&net), [10.0, -140.0, -140.0]));
+        // the shift counts from the high-voltage side whichever side the reference is at
+        net.ext_grids.bus = vec![2];
+        assert!(near(angles(&net), [160.0, 10.0, 10.0]));
+        // every row takes the nearest reference
+        net.ext_grids = filled(ExtGrid {
+            index: vec![0, 1],
+            bus: vec![0, 2],
+            vm_pu: vec![1.02, 1.0],
+            va_degree: vec![10.0, 40.0],
+            ..ExtGrid::default()
+        });
+        assert!(near(angles(&net), [10.0, -140.0, 40.0]));
     }
 }

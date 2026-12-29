@@ -294,10 +294,163 @@ def test_a_missing_value_names_the_element():
 def test_errors_are_value_errors_and_name_what_pandapower_does_not():
     net = pn.case14()
     net.line.loc[5, "x_ohm_per_km"] = 0.0
-    with pytest.raises(ValueError, match=r"line\[5\] has no series reactance"):
+    with pytest.raises(ValueError, match=r"line\[5\] has no series reactance, which a DC power flow divides by"):
+        perunit.rundcpp(net)
+    net.line.loc[5, "r_ohm_per_km"] = 0.0
+    with pytest.raises(ValueError, match=r"line\[5\] has no series impedance"):
         perunit.runpp(net)
-    perunit.runpp(net, init="flat")  # a flat start does not divide by it
-    assert net.res_bus.vm_pu.notna().all()
+
+
+@pytest.mark.parametrize("shift", [0.0, 150.0])
+def test_a_cable_with_a_resistance_only_is_solved(shift):
+    # A data sheet of a small cable gives no more. pandapower stops with a
+    # FloatingPointError, so the same cable with next to no reactance is
+    # what this is held against.
+    def network(x_ohm_per_km):
+        net = pp.create_empty_network(sn_mva=1.0)
+        for vn in (20.0, 0.4, 0.4, 0.4):
+            pp.create_bus(net, vn)
+        pp.create_ext_grid(net, 0, 1.0)
+        pp.create_transformer_from_parameters(net, 0, 1, 0.4, 20.0, 0.4, 1.425, 6.0, 1.35, 0.3375, shift_degree=shift)
+        pp.create_line_from_parameters(net, 1, 2, 0.2, 0.2067, 0.0804, 830.0, 0.27)
+        pp.create_line_from_parameters(net, 2, 3, 0.03, 1.83, x_ohm_per_km, 0.0, 0.06)
+        pp.create_load(net, 2, 0.05, 0.01)
+        pp.create_load(net, 3, 0.015, 0.003)
+        return net
+
+    expected = network(1e-6)
+    pp.runpp(expected, calculate_voltage_angles=True)
+    for options in ({}, {"init": "flat"}, {"init": "continuation"}, {"algorithm": "nr_damped"}):
+        net = network(0.0)
+        perunit.runpp(net, **options)
+        assert np.allclose(net.res_bus.vm_pu, expected.res_bus.vm_pu, rtol=0, atol=1e-8), options
+        assert np.allclose(net.res_bus.va_degree, expected.res_bus.va_degree, rtol=0, atol=1e-6), options
+        assert np.allclose(net.res_line.pl_mw, expected.res_line.pl_mw, rtol=0, atol=1e-8), options
+
+
+def test_a_flat_start_finds_the_solution_the_dc_start_finds():
+    def same(net):
+        flat, dc = copy.deepcopy(net), copy.deepcopy(net)
+        perunit.runpp(flat, init="flat")
+        perunit.runpp(dc)
+        assert np.allclose(flat.res_bus.vm_pu, dc.res_bus.vm_pu, rtol=0, atol=1e-8)
+        turned = (flat.res_bus.va_degree - dc.res_bus.va_degree + 180.0) % 360.0 - 180.0
+        assert np.allclose(turned, 0.0, rtol=0, atol=1e-6)
+
+    # The angle of the reference is the start of every bus. From 0 degrees
+    # one cable behind a grid at 90 degrees "converges" at 0.007 p.u.
+    for angle in range(0, 360, 30):
+        net = pp.create_empty_network(sn_mva=1.0)
+        pp.create_buses(net, 2, 20.0)
+        pp.create_ext_grid(net, 0, 1.0, va_degree=angle)
+        pp.create_line(net, 0, 1, 5.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
+        pp.create_load(net, 1, 5.0, 1.0)
+        same(net)
+    # So are the vector groups on the way, whichever side feeds
+    for first, second, feeder_at in itertools.product((0, 150, 330), (0, 150, 330), (0, 2)):
+        net = pp.create_empty_network(sn_mva=10.0)
+        for vn in (110.0, 20.0, 0.4):
+            pp.create_bus(net, vn)
+        pp.create_ext_grid(net, feeder_at, 1.0, va_degree=20.0)
+        pp.create_transformer_from_parameters(net, 0, 1, 25.0, 110.0, 20.0, 0.4, 12.0, 14.0, 0.07, shift_degree=first)
+        pp.create_transformer_from_parameters(net, 1, 2, 1.0, 20.0, 0.4, 1.0, 6.0, 1.7, 0.17, shift_degree=second)
+        pp.create_load(net, 1, 0.3 if feeder_at else 8.0, 0.1)
+        pp.create_load(net, 2 - feeder_at, 0.2, 0.05)
+        same(net)
+
+
+def test_330_and_minus_30_degrees_are_the_same_vector_group():
+    # pandapower takes the numbers as they are: its DC run sends 53 MW around
+    # the two transformers, and its AC run does not converge from there.
+    def network(*shifts, second_grid=None):
+        net = pp.create_empty_network(sn_mva=1.0)
+        for vn in (10.0, 0.4):
+            pp.create_bus(net, vn)
+        pp.create_ext_grid(net, 0, va_degree=10.0)
+        if second_grid is not None:
+            pp.create_ext_grid(net, 1, va_degree=second_grid)
+        for shift in shifts:
+            pp.create_transformer_from_parameters(net, 0, 1, 1.0, 10.0, 0.4, 1.0, 6.0, 1.7, 0.7, shift_degree=shift)
+        pp.create_load(net, 1, 0.8, 0.2)
+        return net
+
+    def same(net, reference):
+        for run in (perunit.runpp, perunit.rundcpp, functools.partial(perunit.runpp, init="flat")):
+            a, b = copy.deepcopy(net), copy.deepcopy(reference)
+            with warnings.catch_warnings():
+                warnings.simplefilter("error")
+                run(a)
+                run(b)
+            for table in ("res_trafo", "res_ext_grid"):
+                x, y = (n[table].filter(regex="^(?!va_)") for n in (a, b))
+                assert np.allclose(x, y, rtol=0, atol=1e-7, equal_nan=True), table
+            assert np.allclose(a.res_bus.vm_pu, b.res_bus.vm_pu, rtol=0, atol=1e-9)
+            turned = (a.res_bus.va_degree - b.res_bus.va_degree + 180.0) % 360.0 - 180.0
+            assert np.allclose(turned, 0.0, rtol=0, atol=1e-7)
+
+    reference = network(-30.0, -30.0)
+    assert_same_dc_results(reference)
+    assert_same_results(reference)
+    for shifts in ((330.0, -30.0), (-30.0, 330.0), (330.0, 330.0), (690.0, -30.0)):
+        same(network(*shifts), reference)
+    # and between two grids: the first one, at 10 degrees, is seen at 40
+    # degrees behind the transformer
+    reference = network(-30.0, second_grid=38.0)
+    assert_same_dc_results(reference)
+    same(network(330.0, second_grid=38.0), reference)
+    assert reference.res_bus.empty  # the network itself was not touched
+    # a loop over three voltage levels that adds up to a full turn
+    net = pp.create_empty_network(sn_mva=10.0)
+    for vn in (110.0, 20.0, 0.4):
+        pp.create_bus(net, vn)
+    pp.create_ext_grid(net, 0)
+    pp.create_transformer_from_parameters(net, 0, 1, 25.0, 110.0, 20.0, 0.4, 12.0, 14.0, 0.07, shift_degree=330.0)
+    pp.create_transformer_from_parameters(net, 1, 2, 1.0, 20.0, 0.4, 1.0, 6.0, 1.7, 0.17, shift_degree=30.0)
+    pp.create_transformer_from_parameters(net, 0, 2, 1.0, 110.0, 0.4, 1.0, 12.0, 1.7, 0.17, shift_degree=0.0)
+    pp.create_load(net, 2, 1.0, 0.2)
+    reference = copy.deepcopy(net)
+    reference.trafo["shift_degree"] = [-30.0, 30.0, 0.0]
+    assert_same_dc_results(reference)
+    same(net, reference)
+
+
+def test_transformers_in_parallel_with_different_vector_groups_are_named():
+    # Dyn11 and Yyn0 at one 0.4 kV busbar: the voltage looks well, and the
+    # transformers carry several times their rated current
+    net = pp.create_empty_network(sn_mva=1.0)
+    for vn in (10.0, 0.4):
+        pp.create_bus(net, vn)
+    pp.create_ext_grid(net, 0)
+    for shift in (330.0, 0.0):
+        pp.create_transformer_from_parameters(net, 0, 1, 1.0, 10.0, 0.4, 1.0, 6.0, 1.7, 0.7, shift_degree=shift)
+    pp.create_load(net, 1, 0.8, 0.2)
+    with pytest.warns(UserWarning, match=r"trafo\[0\] and trafo\[1\]: .* an angle of 30 degrees is left") as said:
+        perunit.runpp(net)
+    assert len(said) == 1 and said[0].filename == __file__
+    assert net.res_bus.vm_pu[1] > 0.9 and net.res_trafo.loading_percent.min() > 350.0
+    with pytest.warns(UserWarning, match="an angle of 30 degrees is left"):
+        perunit.rundcpp(net)
+    net.trafo["shift_degree"] = 330.0
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net)
+    assert net.res_trafo.loading_percent.max() < 50.0
+
+
+def test_a_solution_at_which_no_network_is_operated_is_said_to_be_one():
+    net = feeder()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net)
+    # a bus whose nominal voltage is not that of the transformer's winding
+    net = pp.create_empty_network(sn_mva=1.0)
+    pp.create_bus(net, 20.0)
+    pp.create_bus(net, 1.0)
+    pp.create_ext_grid(net, 0)
+    pp.create_transformer(net, 0, 1, "0.4 MVA 20/0.4 kV")
+    pp.create_load(net, 1, 0.1)
+    with pytest.warns(UserWarning, match=r"at bus 1 the voltage is below half the nominal one, down to 0\.39\d p\.u\."):
+        perunit.runpp(net)
 
 
 def test_no_convergence_is_an_exception_and_a_flag():
@@ -439,6 +592,7 @@ def test_three_winding_transformers_impedances_and_wards_as_in_pandapower():
         bus = pp.create_bus(n, 10.0)
         pp.create_load(n, bus, 2.0, 0.5)
         index = pp.create_transformer3w(n, 1, 2, bus, "63/25/38 MVA 110/20/10 kV")
+        n.trafo3w["shift_mv_degree"] = 150.0  # as the transformer it is in parallel with
         for column, value in columns.items():
             n.trafo3w[column] = [value]
         return index
@@ -761,6 +915,7 @@ def test_tap_changers_that_turn_the_angle_and_characteristic_tables_as_in_pandap
             bus = pp.create_bus(n, 10.0)
             pp.create_load(n, bus, 2.0, 0.5)
             pp.create_transformer3w(n, 1, 2, bus, "63/25/38 MVA 110/20/10 kV")
+            n.trafo3w["shift_mv_degree"] = 150.0
             tapped("trafo3w", **columns)(n)
         return change
 
@@ -912,6 +1067,7 @@ def test_the_dc_power_flow_as_in_pandapower():
         )),
         "three-winding transformer": (True, lambda n: (
             pp.create_bus(n, 10.0), pp.create_load(n, 5, 2.0, 0.5), pp.create_transformer3w(n, 1, 2, 5, "63/25/38 MVA 110/20/10 kV"),
+            n.trafo3w.__setitem__("shift_mv_degree", 150.0),
         )),
         "impedance": (True, lambda n: pp.create_impedance(n, 2, 4, 0.02, 0.1, 40.0, rtf_pu=0.03, xtf_pu=0.12)),
         "storage and motors": (True, lambda n: (
@@ -973,15 +1129,15 @@ def test_step_control_and_a_continuation_in_the_load_level():
         perunit.runpp(net, **options)
         assert np.abs(net.res_bus.vm_pu - newton.res_bus.vm_pu).max() < 1e-8, options
 
-    # from a flat start Newton's method does not find the solution of this
-    # network; the continuation arrives at the one a DC start leads to
+    # A large network whose transformers turn the angle: from 0 degrees at
+    # every bus Newton's method does not find its solution, from the angles
+    # of the transformers it does, and the continuation arrives there too.
     reference = pn.case1888rte()
     perunit.runpp(reference)
-    flat = pn.case1888rte()
-    with pytest.raises(perunit.PowerFlowNotConverged):
-        perunit.runpp(flat, init="flat", max_iteration=30)
-    perunit.runpp(flat, init="continuation", max_iteration=30)
-    assert np.abs(flat.res_bus.vm_pu - reference.res_bus.vm_pu).max() < 1e-6
+    for init in ("flat", "continuation"):
+        net = pn.case1888rte()
+        perunit.runpp(net, init=init, max_iteration=30)
+        assert np.abs(net.res_bus.vm_pu - reference.res_bus.vm_pu).max() < 1e-6, init
 
     # a network loaded beyond what it can carry: how far it has a solution
     net = pn.case57()

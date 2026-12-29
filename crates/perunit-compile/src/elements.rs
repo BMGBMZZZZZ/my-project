@@ -35,7 +35,10 @@ pub struct Branch {
     pub x: f64,
     /// Off-nominal ratio at the from-side; 1 for a line.
     pub ratio: f64,
-    /// Phase shift from the from-side to the to-side in radians; 0 for a line.
+    /// Phase shift from the from-side to the to-side in radians; 0 for a
+    /// line. In a loop it can differ from the angle of the table by full
+    /// turns, so that a vector group written as 330 degrees in one
+    /// transformer and as -30 in another is one.
     pub shift: f64,
 }
 
