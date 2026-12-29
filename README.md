@@ -64,7 +64,7 @@ controlled, and at bus 1, where it is largest at the start
 
 (a load at bus 8 entered in kW instead of MW). With one gross error put
 into a library network, one of the two buses named belonged to the element
-with the error in 321 of 331 networks
+with the error in 315 of the 321 networks that were not solved
 ([M2 report](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)).
 
 Short circuits in the same way:
@@ -132,7 +132,7 @@ dependency. Host, versions, all seven cases and the commands are in the
 
 | | |
 |---|---|
-| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits that let a machine go again, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files (from Rust only) |
+| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits (compared in pandapower's reading; by default a machine is let go again once its limit is no longer what holds it), DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files (from Rust only) |
 | Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md), [S](docs/reports/S.md), [K4](docs/reports/K4.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
 | Works, compared with pandapower, by hand, and on one 35/10 kV network with [PowerFactory](docs/reports/S.md#against-powerfactory) ([report](docs/reports/S.md)) | unbalanced faults by sequence networks (line to earth, two lines, two lines and earth), with converters as sources in the positive sequence, transformers of two and three windings, earthing transformers and neutral impedances, the capacitive earth-fault current of isolated networks, and the currents of the three lines in every branch ([roadmap](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)) |
 | Works, compared with calculations by hand, pandapower's superposition method and [PowerFactory](docs/reports/K4.md#compared-with) on a few cases ([report](docs/reports/K4.md)) | faults from an operating point with converters whose current is limited, also in an island that converters alone supply (`perunit.calc_fault`) |

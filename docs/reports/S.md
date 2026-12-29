@@ -24,16 +24,28 @@
 - **Equal to pandapower where pandapower has the quantity**: the currents
   and impedances at the buses on 150 random networks and 56 situations
   built for it (largest relative difference 6.1e-12), the
-  positive-sequence currents of the branches on 46 random networks.
+  positive-sequence currents of the branches on 46 random networks. Since
+  2026-12-29 the two read the lowest currents differently
+  ([M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose), differences
+  19 and 20), and the networks are written for pandapower so that it follows
+  the same reading (`python/tests/reading.py`). As they are drawn 17 of the
+  150 differ, all of them in the lowest currents, by up to 15 % in `I"k` and
+  17 % in `ip`.
 - **Checked without pandapower where it has none**: line-to-line-to-earth
   faults, earthing transformers, the currents of the three lines behind
   transformers, angles, voltages, the capacitive earth-fault current. By
   hand calculation and, for two of them, by an equivalent that pandapower
   can calculate.
-- **Equal to PowerFactory 24.0.2** on a 35/10 kV network of 24 buses with
-  converters, motors, generators and earthing transformers, for all four
+- **Compared with PowerFactory 24.0.2** on a 35/10 kV network of 24 buses
+  with converters, motors, generators and earthing transformers, for all four
   kinds of fault, highest and lowest currents (added 2026-12-29; until then
-  no value came from a third program): 14 904 results, see
+  no value came from a third program): 14 904 results in three exports. With a
+  grid `I"k` and `3 I0` are equal in every row (7e-7). Off grid they are within
+  1.2 %, at the bus of a generator within 4.8 %, and two settings of
+  PowerFactory explain all of it. `ip` is within 5 % in 14 348 of the 14 376
+  rows that have a current. In the other 28, lowest currents of line-to-earth
+  faults at the 35 kV buses of the converter station, it is 10 to 48 % above
+  PowerFactory's, which adds up the peaks there in another way. See
   [Against PowerFactory](#against-powerfactory). The standard's own worked
   examples are still missing.
 - **Three-winding transformers and impedance elements** in the zero sequence
@@ -83,15 +95,19 @@ How the zero sequence is modelled:
   neutral; without a row it is earthed directly.
 - **Impedance elements**: their own zero-sequence values; without values for
   the direction `to`-`from` those of the other. One that stands for a
-  transformer keeps ratio and angle in the positive and the negative
-  sequence, turned the other way in the latter
-  ([M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose),
-  difference 22).
+  transformer keeps its ratio in the positive and the negative sequence. Its
+  angle counts like a vector group; only what is left of it around a loop, a
+  phase shifter, stays in the two matrices, turned the other way in the
+  negative sequence ([M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose),
+  differences 22 and 26).
 - **Feeders**: `X0 = x0x X1`, `R0 = r0x0 X0`; an infinite `x0x` is a
   feeder with an isolated neutral.
 - **Generators**: isolated unless a row of `earthing` names them; then
-  their zero-sequence impedance (with `K_G`) and three times what lies
-  between neutral and earth (without).
+  their zero-sequence impedance (with `K_G`, for the highest currents) and
+  three times what lies between neutral and earth (without).
+- **Results of `earthing`**: `res_earthing_sc` is 0 for a line-to-line fault,
+  which sends nothing into earth, and NaN for a row that is not in effect
+  (out of service, its disconnector open, its bus without voltage).
 - **Open**: loads, shunts, motors, static generators, ward equivalents.
 - **A part of the network that nothing joins to earth has no rows** in the
   zero-sequence matrix. Its impedance is infinite; nothing is made regular
@@ -113,18 +129,22 @@ Measured on the random networks with the difference switched on
 (`random_net(seed, what)`), 150 networks each in a run for this report;
 the test suite pins 30 of them.
 
-| Difference | Why | Networks that differ | Largest relative difference |
-|---|---|---|---|
-| Missing zero-sequence data are an error that names element and column. pandapower takes the positive-sequence `vk` where `vk0_percent` is zero throughout, and gives every generator the admittance `1 / (1e3 + 1e3j)` | a default nobody chose is a result nobody can vouch for | — | — |
-| The neutral impedance of a YNyn transformer is at the high-voltage neutral. pandapower adds it to the short-circuit impedance and splits the sum by `si0_hv_partial` | one column cannot describe two neutrals; decided by the project lead, 2026-12-18 | 5 | 0.40 (`rk0_ohm`) |
-| An earthed zigzag at a high-voltage side is referred with the ratio of that side; pandapower uses the other side's | it is connected there | 27 with the side rated 5 % off nominal | 0.09 (`rk0_ohm`) |
-| A feeder with an isolated neutral (`x0x = inf`) is calculated | pandapower fails with NaN in its matrix | all with `"1ph"` | — |
-| The branch tables hold the currents of the three lines, `3 I0`, `I1`, `I2`. pandapower writes one current per end: the positive-sequence current times 3 (`"1ph"`) or sqrt(3) (`"2ph"`) | that is the current of no line once the zero sequence spreads differently from the positive one or a delta winding lies between: for a line-to-earth fault behind Dyn it gives sqrt(3) times the current of the two lines that carry any | all | — |
-| A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd multiples of 30 degrees between a star and a delta or a zigzag and even ones between any other pair, 0 or 180 degrees between two earthed stars (zigzags and the two shifts of a three-winding transformer added 2026-12-29). pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
-| `ip_ka`, `ith_ka` of a line-to-earth fault are written; pandapower leaves them NaN at the bus | see [Open against the standard](#open-against-the-standard) | all with `"1ph"` | — |
-| A winding of a three-winding transformer that the zero sequence cannot pass is no branch (added 2026-12-29). pandapower gives it an impedance of 1e20 p.u. | where the part of the network behind it has no capacitance to earth its voltages are left to rounding, which then reaches the rest. Taking the capacitances away there, which cannot change a current at 110 kV by more than 1e-4 of it (seen by making them ten thousand times smaller), changed what pandapower gives at 110 kV by 1 to 160 % | 27 of 150 random ones with `"1ph"`; in 18 more its matrix is singular | 1.6 (`ikss_ka`) |
-| Every vector group of three windings of Y, YN and D is calculated (added 2026-12-29); pandapower has 17 of the 27 and raises for the others, `YNynyn`, `Ddyn` and `Dynd` among them. It does not read which way two earthed stars are wound | a group is made of its windings; the turn matters where a second path joins the two sides, and for the angle of the currents behind | — | — |
-| Converters feed the positive sequence of an unbalanced fault and are open in the two others (added 2026-12-29; before, they were left out with a warning). They raise the voltage that drives the fault, `c Un / sqrt(3)`, by `sum |Z1_kj| I_j`, and every current grows in proportion. pandapower adds `sum |Z1_kj| I_j / |Z1_kk|`, what they add to a three-phase fault, to every kind of fault | superposition; with it a line-to-line fault is `sqrt(3)/2` of the three-phase one with converters as without, with pandapower's sum it is not | all with converters | a 10 kV feeder of 100 MVA with converters of 20 MVA behind 1 km of cable: 0.032 (`"2ph"`), 0.012 (`"1ph"`) |
+| # | Difference | Why | Networks that differ | Largest relative difference |
+|---|---|---|---|---|
+| 1 | Missing zero-sequence data are an error that names element and column. pandapower takes the positive-sequence `vk` where `vk0_percent` is zero throughout, and gives every generator the admittance `1 / (1e3 + 1e3j)` | a default nobody chose is a result nobody can vouch for | — | — |
+| 2 | The neutral impedance of a YNyn transformer is at the high-voltage neutral. pandapower adds it to the short-circuit impedance and splits the sum by `si0_hv_partial` | one column cannot describe two neutrals; decided by the project lead, 2026-12-18 | 5 | 0.40 (`Z0` as a complex number; `rk0_ohm` alone 0.73) |
+| 3 | An earthed zigzag at a high-voltage side is referred with the ratio of that side; pandapower uses the other side's | it is connected there | 27 with the side rated 5 % off nominal | 0.09 (`Z0` as a complex number; `rk0_ohm` alone 0.17) |
+| 4 | A feeder with an isolated neutral (`x0x = inf`) is calculated | pandapower fails with NaN in its matrix | all with `"1ph"` | — |
+| 5 | The branch tables hold the currents of the three lines, `3 I0`, `I1`, `I2`. pandapower writes one current per end: the positive-sequence current times 3 (`"1ph"`) or sqrt(3) (`"2ph"`) | that is the current of no line once the zero sequence spreads differently from the positive one or a delta winding lies between: for a line-to-earth fault behind Dyn it gives sqrt(3) times the current of the two lines that carry any | all | — |
+| 6 | A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd multiples of 30 degrees between a star and a delta or a zigzag and even ones between any other pair, 0 or 180 degrees between two earthed stars (zigzags and the two shifts of a three-winding transformer added 2026-12-29). pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
+| 7 | `ip_ka`, `ith_ka` of a line-to-earth fault are written; pandapower leaves them NaN at the bus | see [Open against the standard](#open-against-the-standard) | all with `"1ph"` | — |
+| 8 | A winding of a three-winding transformer that the zero sequence cannot pass is no branch (added 2026-12-29). pandapower gives it an impedance of 1e20 p.u. | where the part of the network behind it has no capacitance to earth its voltages are left to rounding, which then reaches the rest. Taking the capacitances away there, which cannot change a current at 110 kV by more than 1e-4 of it (seen by making them ten thousand times smaller), changed what pandapower gives at 110 kV by 1 to 160 % | 27 of 150 random ones with `"1ph"`; in 18 more its matrix is singular | 1.6 (`ikss_ka`) |
+| 9 | Every vector group of three windings of Y, YN and D is calculated (added 2026-12-29); pandapower has 17 of the 27 and raises for the others, `YNynyn`, `Ddyn` and `Dynd` among them. It does not read which way two earthed stars are wound | a group is made of its windings; the turn matters where a second path joins the two sides, and for the angle of the currents behind | — | — |
+| 10 | Converters feed the positive sequence of an unbalanced fault and are open in the two others (added 2026-12-29; before, they were left out with a warning). They raise the voltage that drives the fault, `c Un / sqrt(3)`, by `sum |Z1_kj| I_j`, and every current grows in proportion. pandapower adds `sum |Z1_kj| I_j / |Z1_kk|`, what they add to a three-phase fault, to every kind of fault | superposition; with it a line-to-line fault is `sqrt(3)/2` of the three-phase one with converters as without, with pandapower's sum it is not | all with converters | a 10 kV feeder of 100 MVA with converters of 20 MVA behind 1 km of cable: 0.030 to 0.033 (`"2ph"`); `"1ph"`: at most 0.03 where the zero-sequence impedance of the feeder is its positive-sequence one, 0.13 to 0.15 where it is three times that |
+| 11 | `g0_us_per_km` of a line counts, beside `c0_nf_per_km`. pandapower's short-circuit calculation leaves it out | it is the loss a cable has in the zero sequence, and is seen where capacitances are the only way back (the row was missing here until 2026-12-29; the difference is as old as the zero sequence of lines) | none: the random networks have no such value | 20 km of cable with 240 nF/km and 30 µS/km at 20 kV, isolated neutral: 0.0622 against 0.0579 kA, 0.07 |
+
+The differences of the positive sequence are those of
+[M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose).
 
 Not a difference in a result, but in what is offered: `fault="2ph-g"`,
 `res_earthing_sc`, `res_bus_v_sc` and the `earthing` table are not in
@@ -226,7 +246,7 @@ drawn with the network.
 
 | Quantity | Compared with | Networks | Result |
 |---|---|---|---|
-| `ikss_ka`, `rk_ohm`, `xk_ohm`, `rk0_ohm`, `xk0_ohm`, `skss_mw`, `ip_ka`, `ith_ka` at every bus, `"1ph"` and `"2ph"` | pandapower | 150 random; 56 combinations on a network built for it | equal; largest relative difference 6.1e-12 |
+| `ikss_ka`, `rk_ohm`, `xk_ohm`, `rk0_ohm`, `xk0_ohm`, `skss_mw`, `ip_ka`, `ith_ka` at every bus, `"1ph"` and `"2ph"` | pandapower | 150 random, written for the same reading of the lowest currents (see the summary); 56 combinations on a network built for it | equal; largest relative difference 6.1e-12 |
 | Positive-sequence current at both ends of every line and transformer | pandapower's branch currents, which are that current times 3 or sqrt(3) | 46 of 60 random (pandapower fails on 14) | equal to 1e-8 |
 | The zero-sequence admittances as formulas | pandapower's `rk0_ohm`, `xk0_ohm` (`validation/zero_sequence_model.py`) | seven vector groups, both cases, with and without neutral resistor | 1e-14, the two differences above apart |
 | Currents of the three lines and `3 I0` in branches; the turn of vector groups | hand calculation | Dyn: line-to-earth (two lines at `1/sqrt(3)`), line-to-line (`1 : 1 : 2`), line-to-line-to-earth; Dyn1, Dyn5, Dyn11: which two lines and in which sense, by ampere-turns per limb | equal to 1e-9 |
@@ -262,10 +282,13 @@ recorded states are the same.
 | Rows of one export | Compared | Largest relative difference |
 |---|---|---|
 | Four modes with a grid, 3 368: all four faults, highest and lowest | `I"k` and `3 I0` as calculated | 7e-7 |
-| the same | `ip` as calculated | 7e-7, but for 12 earth faults (below) |
+| the same | `ip` as calculated | 7e-7, but for the lowest currents of 10 or 12 faults to earth at a 35 kV bus (below) |
 | Off grid, one or two generators, 200: three-phase, lowest | `I"k`, `ip` as calculated | 1e-7; at the bus of a generator whose main transformer is in PowerFactory has 1.05 times the current (18 rows) |
 | Off grid, 1 600: all four faults, highest and lowest | `I"k`, `3 I0` as calculated | 0.012, and 0.048 at the bus of a generator |
+| the same | `ip` as calculated | 0.048, but for the lowest current of 4 line-to-earth faults at a 35 kV bus (below) |
 | the same | `I"k`, `3 I0` with two settings of PowerFactory taken over | 4e-6 |
+
+Of the 4 968 rows 176 have no current, in PowerFactory and here.
 
 - **The two settings.** PowerFactory looks for power station units by itself
   (`i_autopsu = 1`) and takes the generator and the 35/10 kV main transformer
@@ -273,11 +296,15 @@ recorded states are the same.
   same 10 kV bus. For the lowest currents that errs on the unsafe side, 10.30
   instead of 9.81 kA. And the type of the generator has no negative-sequence
   resistance (`r2sy = 0`), which the study did not mean.
-- **The 12 earth faults** are at a 35 kV bus of the converter station whose
-  sister bus is lost, lowest currents. PowerFactory adds the peaks of the
-  branches there, those of the lines' charging currents without a factor, and
-  has up to 21 % less than with the factor of the three-phase fault, which it
-  takes itself for the same fault in the run with the 10 kV tie closed.
+- **The peak currents that differ** are at a 35 kV bus of the converter
+  station whose sister bus is lost, lowest currents, faults to earth.
+  PowerFactory adds the peaks of the branches there, those of the lines'
+  charging currents without a factor. For a line-to-earth fault it then has up
+  to 21 % less than with the factor of the three-phase fault (0.058 against
+  0.073 kA, with a grid), and off grid 32 % less (0.64 against 0.94 kA); for a
+  line-to-line-to-earth fault 0.02 % more. For one of these faults it takes
+  the factor of the three-phase fault itself in the run with the 10 kV tie
+  closed, and the two are equal there.
 - **What this did for perunit**: before 2026-12-29 the highest currents of
   unbalanced faults were 11 to 22 % too low in the modes with a grid and up
   to 67 % off grid, because converters were left out, and the lowest
@@ -297,12 +324,15 @@ What the evidence does not cover:
 - **Three-winding transformers against a measurement or a second program
   with neutral impedances or tap changers**: the coils on the core are a
   calculation by the author of the code.
-- **A row of `earthing` at a generator**: unit tests of the admittance
-  only.
-- **In the test suite**: a row of `earthing` at a generator, the split of
-  `3 I0` over parallel paths, and synchronous generators are not there
-  beyond unit tests. The reviewer calculated all three by hand (below);
-  those scripts are not in the repository.
+- **Generators and a row of `earthing` at one against another program**: the
+  test suite has one generator with its neutral earthed by hand calculation,
+  highest and lowest currents, and random networks in which `calc_sc` and
+  `calc_fault` agree. PowerFactory's network has one or two generators, all
+  with an isolated neutral.
+- **The split of `3 I0` over parallel paths**: in the test suite only by the
+  laws every element obeys, in random networks with `calc_fault` and where
+  there are three-winding transformers with `calc_sc`. The reviewer calculated
+  it by hand (below); those scripts are not in the repository.
 - **Zigzag windings** beyond the comparison with pandapower.
 - **The hand calculations in the repository were made by the author of
   the code**; those of the review by the reviewer, independent of both.

@@ -5,6 +5,10 @@
 //! and one voltage `c Un / sqrt(3)` at the fault drives the current. What
 //! the compile layer hands on is therefore an admittance matrix that holds
 //! the sources' impedances, and the voltage factor `c` of every row.
+//!
+//! The text of the standard was not at hand: the numbers of clauses and
+//! equations here and in the modules beside it are those by which others quote
+//! it (`docs/reports/M2S.md`, "Open against the standard").
 
 /// Which currents are asked for, and what that says about the network.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -16,9 +20,10 @@ pub struct Fault {
     /// table 1): 6 percent; any other value is taken as 10 percent.
     pub lv_tolerance_percent: u8,
     /// Whether the correction factor `K_T` of network transformers applies
-    /// to the lowest currents too. pandapower applies it to the highest
-    /// only (`false`); whether IEC 60909-0, 6.3.3, suspends it for the
-    /// lowest is not settled here, hence the choice.
+    /// to the lowest currents too. `false`: to the highest only, which is how
+    /// others quote IEC 60909-0:2016 (6.3.3 and 7.1.2) and what pandapower
+    /// does. `true` is the reading of the edition of 2001, whose conditions
+    /// for the lowest currents do not mention the factor.
     pub correct_transformers_at_minimum: bool,
 }
 

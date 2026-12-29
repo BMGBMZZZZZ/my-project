@@ -436,8 +436,9 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
     power and branch reactances, in one solve. Writes pandapower's result
     tables the way ``pandapower.rundcpp`` does: voltage magnitudes are the
     setpoints where there are any and 1 p.u. elsewhere, reactive power is NaN
-    for what sits at a bus and zero for branches, branches have no losses,
-    and loads, shunts and wards count with what they take at rated voltage.
+    for what sits at a bus (motors have theirs) and zero for branches,
+    branches have no losses, and loads, shunts and wards count with what they
+    take at rated voltage.
 
     What is covered and what is refused is as for :func:`runpp`, and so is
     ``negative_i0``: the magnetising branch enters the reactance of a
@@ -905,7 +906,8 @@ def calc_sc(
     shunts, line capacitances and wards are left out, as the standard
     prescribes for the positive-sequence system, and what impedances have
     to earth with them; one that stands for a transformer (the pi section
-    of one off its nominal ratio, or that turns the phases) stays one.
+    of one off its nominal ratio, or that turns the phases) stays one, its
+    angle being taken like a vector group.
 
     A ``UserWarning`` says what the result does not show, as far as it
     concerns the buses asked for. For the highest currents: storages,
@@ -920,8 +922,10 @@ def calc_sc(
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
     that of method C; the impedance at a bus has a negative part, for which
     there is no peak factor and what needs one is NaN; a line joins two
-    nominal voltages; transformers in parallel (``parallel`` above 1) share
-    one neutral impedance; and converters are counted with their full current
+    nominal voltages; the buses of a transformer look exchanged; the vector
+    groups of transformers in a loop do not add up; an impedance element can
+    be a line or a transformer; transformers in parallel (``parallel`` above 1)
+    share one neutral impedance; and converters are counted with their full current
     in an unbalanced fault that leaves the positive-sequence voltage where it
     was, as a fault to earth does if the neutral is earthed through a
     resistor or a coil, or not at all.
@@ -1027,8 +1031,10 @@ def calc_sc(
         with unlike transformers in parallel, they are NaN; pandapower
         leaves them out as soon as one transformer is off its nominal
         ratio. For faults at several buses pandapower writes, per branch
-        and per column, the largest value over all faults, which mixes
-        faults in one row; perunit does not: run it per fault.
+        and per column, the largest value over all faults (for the lowest
+        currents the smallest ``ikss`` that flows, but the largest ``ip`` and
+        ``ith``), which mixes faults in one row; perunit does not: run it per
+        fault.
 
         For an unbalanced fault the tables are perunit's own, since one
         current per end, as pandapower writes it, is that of no line behind
@@ -1048,7 +1054,8 @@ def calc_sc(
         ``res_earthing_sc`` has for every row of ``net.earthing`` the
         current through it into earth, ``ikss_e_ka``, ``ikss_e_degree``,
         and the voltage across what lies between neutral and earth,
-        ``vm_n_kv``. ``res_bus_v_sc`` has for every bus the voltages to
+        ``vm_n_kv``: 0 for ``"2ph"``, NaN for a row that is not in effect.
+        ``res_bus_v_sc`` has for every bus the voltages to
         earth of the three lines, ``vm_a_pu``, ``va_a_degree``, .., the
         zero-sequence voltage ``vm_0_pu`` (the displacement of the neutral;
         an open delta measures three times it) and the positive- and
@@ -1056,9 +1063,9 @@ def calc_sc(
         earth. They are the voltages of the method, as for three-phase
         faults. Where the ratios of the transformers do not multiply to one
         around a loop, the positive-sequence and line voltages are NaN; the
-        two others are not, since the fault alone makes them. Where
-        zero-sequence current has no way back, the zero-sequence and line
-        voltages are NaN.
+        two others are not, since the fault alone makes them. For a fault
+        with earth the zero-sequence and line voltages are NaN where
+        zero-sequence current has no way back.
     pandapower_options
         ``check_connectivity`` and ``inverse_y``, which change nothing here,
         and ``return_all_currents``, ``use_pre_fault_voltage`` if they are
@@ -1082,6 +1089,10 @@ def calc_sc(
     ------
     ValueError, TypeError
         An option has a value that is not offered.
+    NotImplementedError
+        What pandapower offers and this function does not: ``branch_results``
+        for faults at several buses; method B with ``topology="auto"`` if
+        ``ip`` or ``ith`` is asked for.
     NetworkError
         The network cannot be compiled for a fault; the message names the
         element and the column.

@@ -24,15 +24,19 @@ at the end of every working session.
 
 Four reviews of the engine (three-phase short circuits, sequence networks,
 power flow, interfaces and files), each with the means to run it, each
-finding checked by a second reviewer before anything was changed. No wrong
-number was found in a power flow with the default options (2 900 random AC
-and 900 random DC runs). What was wrong or missing, and is corrected:
+finding checked by a second reviewer before anything was changed. Then five
+more of what the repairs had made of it, among them one that compared it with
+solutions of its own. The default options of a power flow gave no wrong number
+in 2 900 random AC and 900 random DC runs. Outside of those networks they did:
+in a DC run with phase shifts that differ by a full turn (difference 20 of the
+M2 report) and in networks saved by older versions of pandapower. What was
+wrong or missing, and is corrected:
 
 | Part | Corrected |
 |---|---|
-| Three-phase short circuits | `m`, `K_G` and generators at the lowest currents, the sum over converters, the peak factor at doubly-fed units, the impedance at a tap position, the fault's own reactance: differences 7 and 13 to 25 of [M2S](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose); warnings for what the tables do not show |
+| Three-phase short circuits | `m`, `K_G` and generators at the lowest currents, the sum over converters, the peak factor at doubly-fed units, the impedance at a tap position, the fault's own reactance, impedance elements that stand for transformers: differences 7 and 13 to 26 of [M2S](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose); warnings for what the tables do not show |
 | Unbalanced faults | converters feed them; voltages behind transformers off their nominal ratio; faults that a three-winding transformer does not concern are calculated ([S](reports/S.md)) |
-| Power flow | machines at a reactive limit take their voltage back; start angles; tap changers that do nothing are named; networks of other format versions are refused; a failure says where to look: differences 17 to 26 of [M2](reports/M2.md#behaviour-of-pandapower-found-in-m2) |
+| Power flow | machines at a reactive limit take their voltage back; start angles; tap changers that do nothing are named; networks of other format versions are refused; a failure says where to look; warnings for solutions at which no network is operated and for data that contradict each other: differences 17 to 29 of [M2](reports/M2.md#behaviour-of-pandapower-found-in-m2) |
 | Interfaces and files | pandapower's options and exceptions, so that its controllers and time series can use `perunit.runpp`; switches at three-winding transformers; row labels, flags and unknown columns; MATPOWER cases with isolated buses; the cache of the study's kernel |
 
 ## Kernel line: sequence networks and unbalanced faults
@@ -233,8 +237,8 @@ unsupplied buses was an error in M1 and is solved now, those buses holding
 NaN; `res_bus` adds up the results of the elements at each bus, so that
 buses joined by a switch each show their own.
 
-Behaviour of pandapower found in M2. The second and third are reproduced;
-for the first the default is the physical reading:
+Behaviour of pandapower found in M2. The second is reproduced, the third is
+not, and for the first the default is the physical reading:
 
 - **Voltage-dependent loads act per bus.** The shares of the loads at a bus
   are averaged without regard to their size, and the average applies to
@@ -250,9 +254,12 @@ for the first the default is the physical reading:
   the conformance tests use. Not reported upstream.
 - **`res_bus` leaves out the ends of DC lines.**
 - **A DC run leaves the reactive power of an earlier AC run in the result
-  tables.** perunit writes NaN there; this is the one place where its DC
-  tables differ from pandapower's, and only on a network that carries old
-  results.
+  tables.** perunit writes NaN there. Where else its DC tables differ from
+  pandapower's: with a transformer open at one side, phase shifts that differ
+  by a full turn, a three-winding transformer without `loss_side`, with a side
+  out of service or with switches at a bus its windings share (differences 15,
+  20, 25, 28 and 29 of the [M2 report](reports/M2.md#behaviour-of-pandapower-found-in-m2)),
+  and in the sign of a negative `i0_percent`.
 - **Where a slack generator shares a bus with external grids**, the split
   of the active power between them in an AC run depends on the start, as
   with different slack weights (M1 report): pandapower adds the losses, by

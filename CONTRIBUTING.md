@@ -49,9 +49,12 @@ lead's sign-off.
 2. **Correctness before speed.** Anything that computes a result needs a
    conformance test against pandapower (1e-6 p.u., 1e-4 degree). Optimise
    afterwards, with a benchmark that shows the gain.
-3. **pandapower compatibility.** Same inputs, same conventions, same results.
-   Where pandapower's behaviour is surprising, match it and document it in
-   `docs/ARCHITECTURE.md`.
+3. **pandapower compatibility.** Same inputs, same conventions, same results,
+   but where pandapower's result is not the physical one or not the standard's.
+   Such a difference is numbered in a report with the size of its effect and
+   has a test, and where it concerns a whole class of networks an option
+   reproduces pandapower
+   ([ADR-0003, amendment](docs/adr/0003-conformance-strategy.md#amendment-2026-12-29)).
 4. **The default build is pure Rust and permissively licensed.** Dependencies
    with other licences, or that need a C toolchain, go behind an opt-in
    feature and into an ADR. `cargo xtask deny` has to pass.

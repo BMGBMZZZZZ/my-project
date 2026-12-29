@@ -18,9 +18,13 @@
   built for the purpose, each for the highest and the lowest currents; 300
   random networks for the currents at the buses; 400 random networks for
   the branches, of which pandapower itself failed on 62 and the other 338
-  were equal. Differences are below 1e-8 relative, most below 1e-13.
-- **Deliberate differences** from pandapower, listed below, most of them
-  pinned by tests.
+  were equal. Differences are below 1e-8 relative, most below 1e-13. Since
+  2026-12-29 the two read the lowest currents differently (differences 19 and
+  20 below), and the networks are written for pandapower so that it follows
+  the same reading (`python/tests/reading.py`). As they are drawn 107 of the
+  300 differ, all of them in the lowest currents, by up to 15 % in `I"k` and
+  17 % in `ip`.
+- **Deliberate differences** from pandapower, listed below, each with a test.
 - **Places where perunit did what pandapower does and the reviewer doubted
   that the standard says so**: what became of each is under
   [Open against the standard](#open-against-the-standard). None was checked
@@ -100,9 +104,10 @@ cargo xtask python
    in `ip`).
 6. **Branch results are for one fault.** For faults at several buses
    pandapower writes per branch and per column the largest value over all
-   faults, so that a row mixes faults; perunit asks for one bus. Where no
-   current flows pandapower writes 1e10 for the lowest currents; perunit
-   writes 0.
+   faults; for the lowest currents the smallest `I"k` that flows in any of
+   them, but still the largest `ip` and `Ith`. A row then mixes faults;
+   perunit asks for one bus. Where no fault sends a current through a branch
+   pandapower writes 1e10 kA for its lowest `ip` and `Ith`; perunit writes 0.
 7. **The impedance of a transformer is that of its principal tap**, with
    two windings and with three, also where a characteristic table gives
    the short-circuit voltages for every tap position (changed on
@@ -200,10 +205,13 @@ Found by the audit of 2026-12-29 and added to this list:
     reactor at one end kept its charging, up to 8.8 % in `I"k`). **One case
     stays ambiguous**: without resistance and angle any two legs fulfil this.
     Two inductive or two capacitive ones are then taken for a line's, an
-    inductive and a capacitive one for a ratio. Method C scales the
-    reactance of such a transformer as a whole; pandapower scales the middle
-    of the pi section and leaves its legs (0.3 % in `ip` at a ratio of 0.95
-    in the test network).
+    inductive and a capacitive one for a ratio. A transformer with so much
+    charging that it hides the ratio is taken for a line: at 110 kV behind
+    500 MVA, with a ratio of 0.98, 0.1 p.u. of reactance and 0.41 p.u. of
+    charging on 100 MVA, 1.8175 kA where 1.7563 flow. `calc_sc` warns of such an
+    element. Method C scales the reactance of such a transformer as a whole;
+    pandapower scales the middle of the pi section and leaves its legs (0.3 %
+    in `ip` at a ratio of 0.95 in the test network).
 
 23. **Voltages and powers in `branch_results` are written also where a
     transformer is off its nominal ratio**; pandapower leaves them NaN in
@@ -245,8 +253,11 @@ Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in
 service; and since 2026-12-29, in a power flow too, a line of negative
-length and a line between buses whose nominal voltages differ by more than
-10 % (a 2 km line from a 10 kV to a 0.4 kV bus gave 222 kA).
+length, a line between buses whose nominal voltages differ by more than
+10 % (a 2 km line from a 10 kV to a 0.4 kV bus gave 222 kA), and an open
+switch of a three-winding transformer at a bus that several of its windings
+share, unless all of them are open ([M2](M2.md#behaviour-of-pandapower-found-in-m2),
+difference 29).
 
 ## What it says beside the numbers
 
@@ -259,8 +270,8 @@ No number changes.
 |---|---|
 | Highest currents, and a storage, an extended ward or a static generator that is neither a source of current nor asynchronous is in service | they feed a fault and are left out: a battery of 22 MVA with `k = 1.2` is 1.45 kA at 10.5 kV |
 | Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
-| Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`: −6.6 % for a fault behind a 100 MVA unit, −4.8 % for a 0.4/10.5 kV diesel set, +3.3 % for a unit with taps |
-| `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source; a generator of 10 MVA behind 5 km of cable beside the grid: −15.7 % in `ip` |
+| Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`. What the unit feeds is then, for usual data of a 100 MVA unit at 110 kV, 17 % lower to 14 % higher than with `K_S` and 11 % lower to 7 % higher than with `K_SO`; for a diesel set behind 0.4/10.5 kV 1 to 8 % lower (the factors as others quote them) |
+| `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source. With a grid of 300 MVA at 10 kV and a generator of 10 MVA behind 5 km of cable `ip` is 4 % too low at the bus of the grid and 22 % at that of the generator |
 | The impedance at a bus has a negative resistance or reactance | there is no peak factor; what is asked for of `ip` and `Ith` is NaN where it needs one, and named; `I"k` stays |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
 | Converters raise the current of an unbalanced fault by more than 5 % although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
@@ -312,7 +323,7 @@ No number changes.
 |---|---|---|
 | Feeder, lines, two transformers; highest and lowest; `ip` by three methods; `Ith`; fault impedance; 6 % tolerance | pandapower | equal, 2e-14 |
 | 35 situations of sources, branches, switches, islands | pandapower | equal |
-| 300 random networks, `res_bus_sc` | pandapower | no difference |
+| 300 random networks, `res_bus_sc` | pandapower | no difference (since 2026-12-29: with the networks written for the same reading of the lowest currents, see the summary) |
 | 400 random networks, branch tables for one fault | pandapower | 338 equal, 62 on which pandapower fails |
 | 132 random networks in which transformers are written as impedance elements, in either direction, some beside another transformer (2026-12-29) | the same networks with transformers, every column of a three-phase and a line-to-line fault | equal, 2e-12 |
 | 105 random networks with impedance elements of any angle in loops with transformers (2026-12-29) | `calc_fault` of the network without load, which has every angle in its matrices | equal, 1e-14 |
@@ -332,9 +343,9 @@ the network taken from pandapower's `test_iec60909_4.py` (BSD-3-Clause,
 licence beside the test) at the commit and file hash that the lead's
 collection of cases (`BMGBMZZZZZ/cases`, `public/iec60909`) pins. That
 collection holds no network data of its own for IEC 60909: it runs
-pandapower's tests on the full network, with power station units and a
-line-to-line fault, which perunit does not model. Of the upstream tests
-only the one without generators can be run here.
+pandapower's tests on the full network, with power station units, which
+perunit does not model, and with a line-to-line fault, which it did not model
+then. Of the upstream tests only the one without generators was run here.
 
 What this evidence did not cover: a hand calculation from the standard
 itself, and the factor `K_G` and asynchronous machines by anything but
@@ -404,9 +415,9 @@ Defects, fixed, each with a test:
 | Refused for data a fault does not read | a tap changer at the star point, an "Ideal" tap changer with both steps; tap changers are no longer read for a fault |
 | `bus=True` | taken as bus 1; now a TypeError |
 
-Not changed: an extended ward without impedance is still refused, though
-ward equivalents take no part. (A switch at a three-winding transformer
-was refused as in the power flow; both model it since 2026-12-29.)
+Changed later: an extended ward without impedance was refused though ward
+equivalents take no part, and a switch at a three-winding transformer as in
+the power flow; both are calculated since 2026-12-29. Not changed:
 `solve_faults` does not check values that are finite and make no sense (a
 negative voltage factor, a fault impedance that cancels the network's).
 

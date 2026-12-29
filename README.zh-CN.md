@@ -46,8 +46,8 @@ PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; l
 controlled, and at bus 1, where it is largest at the start
 ```
 
-（母线 8 上的负荷把 MW 填成了 kW。）在库网络里每次植入一处粗大误差，331 个因此不收敛的网络中
-有 321 个，报出的两条母线之一就属于出错的元件
+（母线 8 上的负荷把 MW 填成了 kW。）在库网络里每次植入一处粗大误差，321 个因此不收敛的网络中
+有 315 个，报出的两条母线之一就属于出错的元件
 （[M2 报告](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)）。
 
 短路计算用法相同：
@@ -111,7 +111,7 @@ LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告]
 
 | | |
 |---|---|
-| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值（条件消失后机组恢复控压）、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取（仅 Rust 接口） |
+| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值（按 pandapower 的读法对拍；默认读法下，限值不再起作用时机组恢复控压）、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取（仅 Rust 接口） |
 | 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)、[S](docs/reports/S.md)、[K4](docs/reports/K4.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
 | 可用，与 pandapower 对拍并手算核对，另在一个 35/10 kV 网络上与 [PowerFactory](docs/reports/S.md#against-powerfactory) 对拍（[报告](docs/reports/S.md)） | 序网法不对称短路（单相接地、两相、两相接地）：变流器作正序电流源，计入双绕组与三绕组变压器的零序、接地变与中性点阻抗、不接地系统的电容电流，给出每条支路的三相电流（[路线图](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)） |
 | 可用，与手算、pandapower 的叠加法对拍，另与 [PowerFactory](docs/reports/K4.md#compared-with) 对拍少量算例（[报告](docs/reports/K4.md)） | 从运行点出发的短路，变流器电流受限，可算仅由变流器供电的孤岛（`perunit.calc_fault`） |
