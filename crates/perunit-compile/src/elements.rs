@@ -42,27 +42,82 @@ pub struct Branch {
     /// transformer and as -30 in another is one.
     pub shift: f64,
     /// What tap changers make of the rated voltages of the windings at its
-    /// two ends, as factors; 1 for all but transformers.
+    /// two ends, as factors; 1 for all but the elements of the two
+    /// transformer tables.
     pub windings: [f64; 2],
 }
 
 impl Branch {
-    /// By how much the voltage at the from-side is the larger one if no
-    /// current flows. That is the off-nominal ratio of a transformer; for an
-    /// impedance element with legs to earth it follows from these, if they
-    /// stand for a ratio, and NaN says that they do not: without load a
-    /// current flows into them.
-    pub(crate) fn ratio_without_load(&self) -> f64 {
-        if self.element.kind != Kind::Impedance {
-            return self.ratio;
-        }
-        let ratio = -self.y[3] / self.y[2];
-        let other = -self.y[1] / self.y[0];
-        let stands_for_one = ratio.re > 0.0
-            && ratio.im.abs() <= 1e-9 * ratio.re
-            && (ratio - other).norm() <= 1e-9 * ratio.re;
-        if stands_for_one { ratio.re } else { f64::NAN }
+    /// The ratio and the angle of its ideal transformer, at the from-side:
+    /// the voltage there against that at the to-side if no current flows.
+    pub(crate) fn tap(&self) -> Complex64 {
+        Complex64::from_polar(self.ratio, self.shift)
     }
+
+    /// Its two-port in the negative sequence. What consists of impedances
+    /// that are the same in both sequences and of transformers has the
+    /// transposed two-port there: an ideal transformer turns the other way,
+    /// and joining such parts keeps it so.
+    pub(crate) fn negative_sequence(&self) -> [Complex64; 4] {
+        let [ff, ft, tf, tt] = self.y;
+        [ff, tf, ft, tt]
+    }
+
+    /// Its series admittances as seen from the two ends and its admittances
+    /// to earth at them, behind its ideal transformer.
+    pub(crate) fn series_and_earth(&self) -> ([Complex64; 2], [Complex64; 2]) {
+        let tap = self.tap();
+        let series = [-self.y[1] * tap.conj(), -self.y[2] * tap];
+        let earth = [
+            self.y[0] * self.ratio * self.ratio - series[0],
+            self.y[3] - series[1],
+        ];
+        (series, earth)
+    }
+}
+
+/// The ratio and the angle in radians, at the from-side, of the transformer
+/// that the two-port `y` of an impedance element stands for, if it does.
+///
+/// A transformer of the ratio `t` and the angle `s` before an admittance `ys`
+/// with an admittance `l` to earth at either end is
+/// `(ys + l) / t^2`, `-ys e^(js) / t`, `-ys e^(-js) / t`, `ys + l`: that is how a
+/// branch of a MATPOWER case is written. `t^2` is the last over the first
+/// whatever `l` is, and a line, which has neither ratio nor angle, is not
+/// taken for one: with a resistance the quotient is real only if its two
+/// admittances to earth are the same. Without resistance it is always real;
+/// legs of the same kind are then those of a line, legs of which one is
+/// inductive and one capacitive those of a transformer.
+fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
+    // what is less than this is rounding
+    const SAME: f64 = 1e-9;
+    let square = y[3] / y[0];
+    let transformer = square.re.is_finite()
+        && square.re > 0.0
+        && square.im.abs() <= SAME * square.re
+        && (y[1].norm() - y[2].norm()).abs() <= SAME * y[1].norm();
+    if !transformer {
+        return None;
+    }
+    let ratio = square.re.sqrt();
+    // the square root that lies on the side of the last entry
+    let root = (y[1] * y[2]).sqrt() * ratio;
+    let series = if (root * y[3].conj()).re >= 0.0 {
+        root
+    } else {
+        -root
+    };
+    let shift = (-y[1] * ratio / series).arg();
+    let turns = shift.abs() > SAME;
+    if (ratio - 1.0).abs() <= SAME && !turns {
+        return None;
+    }
+    let lossless = series.re.abs() <= SAME * series.norm();
+    let legs = [y[0] + y[1], y[3] + y[2]];
+    if lossless && !turns && legs[0].im * legs[1].im >= 0.0 {
+        return None;
+    }
+    Some((ratio, shift))
 }
 
 /// The network and where its buses went.
@@ -1181,7 +1236,7 @@ pub(crate) fn impedance(
             problem: "has to be positive",
         });
     }
-    let mut parameters = ImpedanceParameters {
+    let parameters = ImpedanceParameters {
         rft_pu: finite(t.rft_pu[i], element, "rft_pu")?,
         xft_pu: finite(t.xft_pu[i], element, "xft_pu")?,
         rtf_pu: finite(t.rtf_pu[i], element, "rtf_pu")?,
@@ -1192,26 +1247,13 @@ pub(crate) fn impedance(
         bt_pu: finite(t.bt_pu[i], element, "bt_pu")?,
         sn_mva: sn,
     };
-    // The charging of a cable is left out for a fault, like that of a line.
-    // Legs of opposite sign are the ratio of a transformer written as a pi
-    // section (the MATPOWER reader writes such), and stay.
-    let legs = [
-        parameters.gf_pu,
-        parameters.bf_pu,
-        parameters.gt_pu,
-        parameters.bt_pu,
-    ];
-    if rows.fault.is_some() && legs.iter().all(|&leg| leg >= 0.0) {
-        (parameters.gf_pu, parameters.bf_pu) = (0.0, 0.0);
-        (parameters.gt_pu, parameters.bt_pu) = (0.0, 0.0);
-    }
     if (parameters.rft_pu == 0.0 && parameters.xft_pu == 0.0)
         || (parameters.rtf_pu == 0.0 && parameters.xtf_pu == 0.0)
     {
         return Err(CompileError::ZeroImpedance { element });
     }
     let (y, z) = models::impedance(&parameters, rows.net.sn_mva);
-    Ok(Some(Branch {
+    let mut branch = Branch {
         element,
         from,
         to,
@@ -1220,7 +1262,19 @@ pub(crate) fn impedance(
         ratio: 1.0,
         shift: 0.0,
         windings: [1.0; 2],
-    }))
+    };
+    if let Some((ratio, shift)) = transformer_of(branch.y) {
+        (branch.ratio, branch.shift) = (ratio, shift);
+        branch.x = branch.series_and_earth().0[0].inv().im;
+    }
+    if rows.fault.is_some() {
+        // What it has to earth is left out for a fault, as shunts and the
+        // charging of lines are.
+        let ([from, to], _) = branch.series_and_earth();
+        branch.y[0] = from / (branch.ratio * branch.ratio);
+        branch.y[3] = to;
+    }
+    Ok(Some(branch))
 }
 
 /// The branches of a three-winding transformer to the sides that take part,
@@ -1642,4 +1696,78 @@ pub(crate) fn switch(
         shift: 0.0,
         windings: [1.0; 2],
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A transformer of `ratio` and `degrees` before the admittance `ys`,
+    /// with `leg` to earth at either end of that.
+    fn pi(ys: Complex64, leg: Complex64, ratio: f64, degrees: f64) -> [Complex64; 4] {
+        let turn = Complex64::from_polar(1.0, degrees.to_radians());
+        let both = ys + leg;
+        [
+            both / (ratio * ratio),
+            -ys * turn / ratio,
+            -ys / turn / ratio,
+            both,
+        ]
+    }
+
+    /// A series admittance with one leg to earth at either end.
+    fn legs(y: Complex64, from: Complex64, to: Complex64) -> [Complex64; 4] {
+        [y + from, -y, -y, y + to]
+    }
+
+    fn c(re: f64, im: f64) -> Complex64 {
+        Complex64::new(re, im)
+    }
+
+    #[test]
+    fn ratio_and_angle_are_read_from_a_pi_section() {
+        for ys in [c(1.0, -9.0), c(0.0, -10.0), c(-0.2, 12.0), c(30.0, -20.0)] {
+            for leg in [Complex64::ZERO, c(0.0, 0.05), c(0.01, 0.2)] {
+                for ratio in [0.9, 1.0, 1.0375, 1.1] {
+                    for degrees in [0.0, 5.0, 30.0, -150.0, 180.0] {
+                        let y = pi(ys, leg, ratio, degrees);
+                        let found = transformer_of(y);
+                        if ratio == 1.0 && degrees == 0.0 {
+                            assert_eq!(found, None);
+                            continue;
+                        }
+                        let (t, s) =
+                            found.unwrap_or_else(|| panic!("{ys} {leg} {ratio} {degrees}"));
+                        assert!((t - ratio).abs() < 1e-14);
+                        // half a turn has two names
+                        let turn = Complex64::from_polar(1.0, s - degrees.to_radians());
+                        assert!((turn - 1.0).norm() < 1e-14);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn what_a_line_or_a_reactor_has_to_earth_is_no_ratio() {
+        let y = c(1.0, -9.0);
+        for (from, to) in [
+            (c(0.0, 0.05), c(0.0, 0.05)),
+            (c(0.0, -0.05), c(0.0, -0.03)),
+            (c(0.0, 0.05), c(0.0, -0.03)),
+            (c(0.0, 0.0), c(0.0, -0.03)),
+            (c(0.01, 0.05), c(0.02, -0.03)),
+        ] {
+            assert_eq!(transformer_of(legs(y, from, to)), None);
+        }
+        // without resistance only the sign tells the two apart
+        let y = c(0.0, -10.0);
+        assert_eq!(transformer_of(legs(y, c(0.0, 0.05), c(0.0, 0.02))), None);
+        assert_eq!(transformer_of(legs(y, c(0.0, 0.05), c(0.0, 0.0))), None);
+        assert!(transformer_of(legs(y, c(0.0, 0.05), c(0.0, -0.04))).is_some());
+        // unlike in the two directions, or in resonance with its leg
+        assert_eq!(transformer_of([y, -y, -y * 1.1, y * 1.1]), None);
+        assert_eq!(transformer_of(legs(y, -y, Complex64::ZERO)), None);
+        assert_eq!(transformer_of([Complex64::ZERO; 4]), None);
+    }
 }

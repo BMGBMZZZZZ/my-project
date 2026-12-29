@@ -283,14 +283,6 @@ fn converter(
     })
 }
 
-/// A branch in the negative sequence: that of the positive one, turned the
-/// other way.
-fn negative(branch: &Branch) -> [Complex64; 4] {
-    let twice = Complex64::from_polar(1.0, 2.0 * branch.shift);
-    let [ff, ft, tf, tt] = branch.y;
-    [ff, ft * twice.conj(), tf * twice, tt]
-}
-
 /// The rows from which a negative-sequence current has a way back to
 /// earth. An admittance to earth that is lost in the rounding of the
 /// branches around it is no way.
@@ -303,11 +295,12 @@ fn with_a_way_back(n: usize, branches: &[Branch], to_earth: &[(usize, Complex64)
     let mut earth = vec![0.0_f64; n];
     for branch in branches {
         let part = parts.find(branch.from);
-        let tap = Complex64::from_polar(branch.ratio, branch.shift);
-        let (from, to) = (-branch.y[1] * tap.conj(), -branch.y[2] * tap);
-        series[part] = series[part].max(from.norm()).max(to.norm());
-        earth[part] += (branch.y[0] * branch.ratio * branch.ratio - from).norm();
-        earth[part] += (branch.y[3] - to).norm();
+        let (between, to_earth) = branch.series_and_earth();
+        series[part] = between
+            .iter()
+            .map(|y| y.norm())
+            .fold(series[part], f64::max);
+        earth[part] += to_earth.iter().map(|y| y.norm()).sum::<f64>();
     }
     for &(row, y) in to_earth {
         earth[parts.find(row)] += y.norm();
@@ -691,7 +684,7 @@ pub fn compile_superposition<'a>(
         let mut triplets: Vec<_> = diagonal(m).collect();
         for branch in &compiled.branches {
             if let (Some(f), Some(t)) = (row[branch.from], row[branch.to]) {
-                let [ff, ft, tf, tt] = negative(branch);
+                let [ff, ft, tf, tt] = branch.negative_sequence();
                 triplets.extend([(f, f, ff), (f, t, ft), (t, f, tf), (t, t, tt)]);
             }
         }
@@ -1001,7 +994,7 @@ impl Superposition<'_> {
                 [y[0] * f + y[1] * t, y[2] * f + y[3] * t]
             };
             let i1 = through(&branch.y, v1);
-            let i2 = through(&negative(branch), v2);
+            let i2 = through(&branch.negative_sequence(), v2);
             let i0 = match self.zero_of[k] {
                 Some(zero) => through(&self.zero_branches[zero].y, v0),
                 None => {
@@ -1540,6 +1533,53 @@ mod tests {
             assert!(faulted.problem.negative.row.iter().all(Option::is_some));
             assert!(faulted.caveats(&[2], &|_| None).is_empty());
         });
+    }
+
+    #[test]
+    fn the_legs_of_a_ratio_are_no_way_back_and_those_of_a_cable_are() {
+        // the line is an impedance element instead: 0.1 p.u. on 10 MVA behind a ratio and an angle
+        let mut net = feeder_and_line();
+        net.converters = filled(Converter {
+            index: vec![0],
+            element_type: vec![Some("ext_grid".into())],
+            element: vec![0],
+            control: vec![Some("grid_forming".into())],
+            sn_mva: vec![50.0],
+            k: vec![1.5],
+            x1_pu: vec![0.1],
+            ..Converter::default()
+        });
+        net.lines = Line::default();
+        let ways = |charging: f64, ratio: f64, degrees: f64| {
+            let mut net = net.clone();
+            let (ys, leg) = (Complex64::new(0.1, -10.0), Complex64::new(0.0, charging));
+            let turn = Complex64::from_polar(1.0, degrees.to_radians());
+            let (ft, tf) = (-ys * turn / ratio, -ys / turn / ratio);
+            let from = (ys + leg) / (ratio * ratio) + ft;
+            let to = ys + leg + tf;
+            net.impedances = filled(perunit_model::Impedance {
+                index: vec![0],
+                from_bus: vec![1],
+                to_bus: vec![2],
+                sn_mva: vec![10.0],
+                rft_pu: vec![-ft.inv().re],
+                xft_pu: vec![-ft.inv().im],
+                rtf_pu: vec![-tf.inv().re],
+                xtf_pu: vec![-tf.inv().im],
+                gf_pu: vec![from.re],
+                bf_pu: vec![from.im],
+                gt_pu: vec![to.re],
+                bt_pu: vec![to.im],
+                ..Default::default()
+            });
+            at_no_load(&net, FaultKind::LineToLine, true, |faulted| {
+                faulted.unwrap().problem.negative.row
+            })
+        };
+        assert_eq!(ways(0.0, 1.05, 0.0), [None; 3]);
+        assert_eq!(ways(0.0, 0.95, 30.0), [None; 3]);
+        assert!(ways(0.01, 1.05, 0.0).iter().all(Option::is_some));
+        assert!(ways(0.01, 1.0, 0.0).iter().all(Option::is_some));
     }
 
     #[test]

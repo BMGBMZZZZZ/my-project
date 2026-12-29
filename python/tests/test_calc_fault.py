@@ -21,6 +21,7 @@ import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
 from fault_state import check
+from pi_section import pi_section
 from powerfactory_t4 import K4, island
 from random_sequence_networks import random_net, random_net_with_three_windings
 from windings import group as group_of
@@ -314,6 +315,32 @@ def test_an_idle_network_has_the_lowest_currents_of_iec_60909(seed):
             ours, theirs = ours[net.res_bus.vm_pu.notna()], theirs[net.res_bus.vm_pu.notna()]
             assert len(ours) >= 4
             assert np.allclose(ours, theirs, rtol=1e-10, atol=1e-12), (fault, column)
+
+
+@pytest.mark.parametrize("fault", ["3ph", "2ph"])
+@pytest.mark.parametrize("ratio, shift", [(1.0, 30.0), (1.05, -30.0), (0.95, 150.0), (1.0, 180.0)])
+def test_an_impedance_that_turns_the_phases_turns_the_negative_sequence_the_other_way(fault, ratio, shift):
+    """A transformer, and the same written as a pi section with its angle in unlike impedances from its two sides."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    grid, high, low, far = (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 110.0, 20.0, 20.0))
+    pp.create_ext_grid(net, grid, s_sc_max_mva=2500.0, rx_max=0.1)
+    pp.create_line_from_parameters(net, grid, high, 10.0, 0.1, 0.4, 0.0, 1.0)
+    pp.create_line_from_parameters(net, low, far, 2.0, 0.2, 0.3, 0.0, 1.0)
+    pp.create_load(net, far, 8.0, 2.0)
+    other = copy.deepcopy(net)
+    pp.create_transformer_from_parameters(net, high, low, 40.0, 110.0 * ratio, 20.0, 1.0, 12.0, 0.0, 0.0, shift_degree=shift)
+    pi_section(other, high, low, 0.01, math.sqrt(0.12**2 - 0.01**2), 0.0, ratio, shift, 40.0)
+    for bus in (high, far):
+        for n in (net, other):
+            perunit.calc_fault(n, bus=bus, fault=fault, branch_results=True)
+        assert net.res_line_fault.ikss_c_from_ka[0] > 0.4
+        for table in ("res_bus_fault", "res_line_fault", "res_bus_v_fault", "res_ext_grid_fault"):
+            for column in net[table]:
+                a, b = net[table][column].to_numpy(dtype=float), other[table][column].to_numpy(dtype=float)
+                if column.endswith("_degree"):
+                    size = net[table][column.replace("_degree", "_ka" if "ikss" in column else "_pu").replace("va_", "vm_")]
+                    a, b = (np.where(size < 1e-6, 0.0, np.exp(1j * np.deg2rad(angle))) for angle in (a, b))
+                assert np.allclose(a, b, rtol=1e-7, atol=1e-7, equal_nan=True), (table, column, a, b)
 
 
 @pytest.mark.parametrize("seed", range(12))

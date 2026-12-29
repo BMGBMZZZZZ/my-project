@@ -9,6 +9,7 @@ import pandapower as pp
 import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
+from pi_section import pi_section
 from reading import for_pandapower
 
 import perunit
@@ -183,7 +184,6 @@ SITUATIONS = {
     "a generator behind a three-winding transformer": lambda net: gen(net, three_winding(net), vn_kv=10.5),
     "a tap position at a three-winding transformer": lambda net: (three_winding(net), net.trafo3w.__setitem__("tap_pos", 3)),
     "an impedance": lambda net: pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0),
-    "an impedance with parts to earth": lambda net: pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0, gf_pu=0.01, bf_pu=0.05, gt_pu=0.02, bt_pu=-0.03),
     "an open switch at a line": lambda net: pp.create_switch(net, 3, 1, "l", closed=False),
     "an open switch at a transformer": lambda net: pp.create_switch(net, 4, 1, "t", closed=False),
     "buses joined by a switch": lambda net: (pp.create_bus(net, 20.0), pp.create_switch(net, 4, 7, "b", closed=True)),
@@ -270,6 +270,29 @@ def test_ward_equivalents_are_left_out_like_other_shunts():
     theirs = copy.deepcopy(net)
     sc.calc_sc(theirs, ip=True)
     assert abs(theirs.res_bus_sc.rk_ohm[3] / net.res_bus_sc.rk_ohm[3] - 1) > 0.01
+
+
+@pytest.mark.parametrize("case", ["max", "min"])
+def test_what_an_impedance_has_to_earth_is_left_out(case):
+    # pandapower keeps it, though it leaves out shunts and the charging of lines
+    net = grid()
+    pp.create_impedance(net, 2, 4, 0.02, 0.1, 40.0, gf_pu=0.01, bf_pu=0.05, gt_pu=0.02, bt_pu=-0.03)
+    ours, theirs = currents(net, case=case, ip=True, ith=True)
+    assert 1e-3 < abs(ours.ikss_ka / theirs.ikss_ka - 1).max() < 0.01
+    net.impedance[["gf_pu", "bf_pu", "gt_pu", "bt_pu"]] = 0.0
+    alone = assert_same_currents(net, case=case, ip=True, ith=True).res_bus_sc
+    assert np.allclose(ours, alone, rtol=1e-12)
+
+
+def test_the_reactance_of_a_pi_section_that_stands_for_a_ratio_is_scaled_as_a_whole():
+    # the pi section of a transformer: pandapower's method C scales what is in its
+    # middle and leaves its legs, so that it is no transformer any more at the equivalent frequency
+    net = grid()
+    pi_section(net, 2, 4, 0.02, 0.1, 0.0, 1.05, 0.0, 40.0)
+    assert_same_currents(net)
+    assert_same_currents(net, ip=True, ith=True, topology="radial")
+    ours, theirs = currents(net, ip=True, ith=True)
+    assert 1e-4 < abs(ours.ip_ka / theirs.ip_ka - 1).max() < 0.02
 
 
 def test_the_thermal_current_follows_the_frequency():

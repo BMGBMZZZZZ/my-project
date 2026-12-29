@@ -576,19 +576,15 @@ pub fn compile_short_circuit(
             (t, f, branch.y[2]),
             (t, t, branch.y[3]),
         ]);
-        // series impedance in either direction and what goes to earth
-        let tap = Complex64::from_polar(branch.ratio, branch.shift);
+        // nothing goes to earth in the branches of a fault
+        let tap = branch.tap();
         let series = [-branch.y[1] * tap.conj(), -branch.y[2] * tap];
-        let earth = [
-            branch.y[0] * branch.ratio * branch.ratio - series[0],
-            branch.y[3] - series[1],
-        ];
         let series = series.map(|y| at_equivalent_frequency(y.inv()).inv());
         scaled.extend([
-            (f, f, (series[0] + earth[0]) / (branch.ratio * branch.ratio)),
+            (f, f, series[0] / tap.norm_sqr()),
             (f, t, -series[0] / tap.conj()),
             (t, f, -series[1] / tap),
-            (t, t, series[1] + earth[1]),
+            (t, t, series[1]),
         ]);
     }
     for feed in &feeds {
@@ -899,27 +895,31 @@ impl ShortCircuit {
     /// The method knows the voltage before the fault at the place of the
     /// fault only. The voltages elsewhere are those of the network without
     /// load: the ratios of the transformers on the way, and 1 where all are
-    /// nominal. If the ratios around some loop do not multiply to one, a
+    /// nominal. They are turned where an impedance element stands for a
+    /// transformer with an angle; the vector groups of transformers are left
+    /// out here. If the ratios around some loop do not multiply to one, a
     /// current flows in it without any load, and it depends on what the
     /// method leaves out: the part of the network with the fault holds NaN
     /// then. So does another part whose transformers are off their nominal
     /// ratio, since nothing says what its voltage is.
-    pub(crate) fn voltages_without_load(&self, row: usize) -> Vec<f64> {
+    pub(crate) fn voltages_without_load(&self, row: usize) -> Vec<Complex64> {
+        const ONE: Complex64 = Complex64::new(1.0, 0.0);
+        const UNKNOWN: Complex64 = Complex64::new(f64::NAN, f64::NAN);
         let n = self.problem.n_bus();
-        let mut neighbours: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+        let mut neighbours: Vec<Vec<(usize, Complex64)>> = vec![Vec::new(); n];
         for branch in &self.branches {
-            let ratio = branch.ratio_without_load();
-            neighbours[branch.from].push((branch.to, ratio.recip()));
-            neighbours[branch.to].push((branch.from, ratio));
+            let tap = branch.tap();
+            neighbours[branch.from].push((branch.to, tap.inv()));
+            neighbours[branch.to].push((branch.from, tap));
         }
-        let mut voltages = vec![f64::NAN; n];
+        let mut voltages = vec![UNKNOWN; n];
         let mut seen = vec![false; n];
         for start in std::iter::once(row).chain(0..n) {
             if seen[start] {
                 continue;
             }
             seen[start] = true;
-            voltages[start] = 1.0;
+            voltages[start] = ONE;
             let mut part = vec![start];
             let mut consistent = true;
             let mut next = 0;
@@ -933,15 +933,15 @@ impl ShortCircuit {
                         part.push(there);
                     }
                     // not so if either is NaN
-                    consistent &= (voltages[there] - voltage).abs() <= 1e-6 * voltage;
+                    consistent &= (voltages[there] - voltage).norm() <= 1e-6 * voltage.norm();
                 }
             }
             if start != row {
-                consistent &= part.iter().all(|&at| (voltages[at] - 1.0).abs() < 1e-9);
+                consistent &= part.iter().all(|&at| (voltages[at] - ONE).norm() < 1e-9);
             }
             if !consistent {
                 for at in part {
-                    voltages[at] = f64::NAN;
+                    voltages[at] = UNKNOWN;
                 }
             }
         }

@@ -333,10 +333,14 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
             ohm = [net.bus.vn_kv[at] ** 2 / z.sn_mva for at in (f, t)]
             forth, back = complex(value("rft"), value("xft")), complex(value("rtf"), value("xtf"))
             to_earth = [complex(value(f"g{end}"), value(f"b{end}")) for end in "ft"]
+            own = 1.0 / forth + to_earth[0], 1.0 / back + to_earth[1]
+            # What one end sees of the other. Coils are reciprocal phase by
+            # phase, so two unlike values change places in the negative sequence.
+            other = (1.0 / back, 1.0 / forth) if s == 2 else (1.0 / forth, 1.0 / back)
             # per unit of the rated power at either bus
             uf, ut = v[s][f] / net.bus.vn_kv[f], v[s][t] / net.bus.vn_kv[t]
-            residual[group_of[f], s] += ((uf - ut) / forth + uf * to_earth[0]) * net.bus.vn_kv[f] / ohm[0]
-            residual[group_of[t], s] += ((ut - uf) / back + ut * to_earth[1]) * net.bus.vn_kv[t] / ohm[1]
+            residual[group_of[f], s] += (uf * own[0] - ut * other[0]) * net.bus.vn_kv[f] / ohm[0]
+            residual[group_of[t], s] += (ut * own[1] - uf * other[1]) * net.bus.vn_kv[t] / ohm[1]
 
     # what counts as an impedance
     for at, y in _taken_before(state):

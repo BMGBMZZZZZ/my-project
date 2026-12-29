@@ -355,14 +355,9 @@ impl Compiled {
         }
         for branch in &self.branches {
             let (f, t) = (branch.from, branch.to);
-            let tap = Complex64::from_polar(branch.ratio, branch.shift);
             // The series admittance as seen in each direction: the two
             // differ for an impedance element with `zft != ztf`.
-            let series = [-branch.y[1] * tap.conj(), -branch.y[2] * tap];
-            let (earth_from, earth_to) = (
-                branch.y[0] * branch.ratio * branch.ratio - series[0],
-                branch.y[3] - series[1],
-            );
+            let (series, [earth_from, earth_to]) = branch.series_and_earth();
             let reactances = if series[0] == series[1] {
                 [branch.x; 2]
             } else {
@@ -506,7 +501,10 @@ fn angles_without_flow(
             if around.iter().all(|branch| branch.shift == 0.0) {
                 around.clear();
             }
-            around.retain(|branch| matches!(branch.element.kind, Kind::Trafo | Kind::Trafo3w));
+            around.retain(|branch| {
+                matches!(branch.element.kind, Kind::Trafo | Kind::Trafo3w)
+                    || branch.element.kind == Kind::Impedance && branch.shift != 0.0
+            });
             around.sort_unstable_by_key(|branch| (branch.from, branch.to, branch.element.index));
             let mut elements: Vec<ElementRef> = around.iter().map(|b| b.element).collect();
             elements.dedup();

@@ -3,11 +3,13 @@
 import copy
 import functools
 import itertools
+import math
 import warnings
 
 import numpy as np
 import pandas as pd
 import pytest
+from pi_section import pi_section
 
 import perunit
 
@@ -1694,6 +1696,31 @@ def test_the_fast_decoupled_method_with_a_branch_beside_a_closed_coupler():
             perunit.runpp(ours, algorithm=algorithm, max_iteration=theirs._ppc["iterations"] + 1)
             assert np.allclose(ours.res_bus.vm_pu, expected.res_bus.vm_pu, rtol=0, atol=1e-7)
             assert np.allclose(ours.res_line.p_from_mw, expected.res_line.p_from_mw, rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize("ratio, shift", [(1.05, 0.0), (1.0, 30.0), (0.95, -5.0), (1.0, 150.0), (1.02, 180.0)])
+def test_an_impedance_that_stands_for_a_transformer_is_one_in_every_power_flow(ratio, shift):
+    """Its ratio and its angle are in its admittances only, and a start, a DC power flow and the matrices of a
+    fast-decoupled one need them on their own: half a turn off, Newton's method finds nothing."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    grid, high, low, far = (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 110.0, 20.0, 20.0))
+    pp.create_ext_grid(net, grid, 1.02)
+    pp.create_line_from_parameters(net, grid, high, 10.0, 0.1, 0.4, 10.0, 1.0)
+    pp.create_line_from_parameters(net, low, far, 2.0, 0.2, 0.3, 200.0, 1.0)
+    pp.create_load(net, far, 20.0, 5.0)
+    section = copy.deepcopy(net)
+    r, x = 0.01, math.sqrt(0.12**2 - 0.01**2)
+    pp.create_transformer_from_parameters(net, high, low, 40.0, 110.0 * ratio, 20.0, 1.0, 12.0, 0.0, 0.0, shift_degree=shift)
+    pi_section(section, high, low, r, x, 0.0, ratio, shift, 40.0)
+    for options in ({}, {"init": "flat"}, {"algorithm": "fdxb"}, {"algorithm": "fdbx"}, {"algorithm": "nr_damped"}, None):
+        for n in (net, section):
+            if options is None:
+                perunit.rundcpp(n)
+            else:
+                perunit.runpp(n, **options)
+        for table in ("res_bus", "res_line", "res_ext_grid"):
+            assert np.allclose(net[table], section[table], rtol=1e-6, atol=1e-6, equal_nan=True), (options, table)
+        assert section.res_impedance.p_from_mw[0] == pytest.approx(net.res_trafo.p_hv_mw[0], rel=1e-7)
 
 
 def test_the_fast_decoupled_method_takes_both_directions_of_an_impedance():

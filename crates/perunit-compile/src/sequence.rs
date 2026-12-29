@@ -7,10 +7,11 @@
 //!   [`SequenceNetworks::shift`] says by what angle the positive-sequence
 //!   quantities of a row are turned against it, and those of the negative
 //!   sequence the other way.
-//! * **Negative sequence**: a matrix of its own. Today it holds the same
-//!   numbers as the positive one, since the model has no negative-sequence
-//!   reactance of machines. Converters are open in it: what a real one feeds
-//!   into it is up to its control.
+//! * **Negative sequence**: a matrix of its own. Today it is the transposed
+//!   one of the positive sequence: the model has no negative-sequence
+//!   reactance of machines, and an impedance element that turns the phases
+//!   turns them the other way. Converters are open in it: what a real one
+//!   feeds into it is up to its control.
 //! * **Zero sequence**: lines with their zero-sequence impedance and
 //!   capacitance, transformers by vector group, and what connects the
 //!   network to earth: earthed neutrals of transformers, feeders,
@@ -297,8 +298,18 @@ pub fn compile_sequence_for(
     let turns = phase_turns(net, &base)?;
     let zero = zero_network(net, &base, faults)?;
     let shift = angles_of_vector_groups(positive.problem.n_bus(), &turns)?;
+    let y1 = &positive.problem.ybus;
+    let y2 = if positive.branches.iter().all(|b| b.y[1] == b.y[2]) {
+        y1.clone()
+    } else {
+        let entries = (0..y1.ncols()).flat_map(|col| {
+            let range = y1.col_range(col);
+            range.map(move |k| (col, y1.row_idx()[k], y1.values()[k]))
+        });
+        CscMatrix::from_triplets(y1.ncols(), y1.nrows(), &entries.collect::<Vec<_>>())
+    };
     Ok(SequenceNetworks {
-        y2: positive.problem.ybus.clone(),
+        y2,
         y0: zero.y,
         zero_row: zero.row,
         zero_path: zero.path,
@@ -394,6 +405,7 @@ pub(crate) fn phase_turns(
     for (k, branch) in base.branches.iter().enumerate() {
         let element = branch.element;
         let angle = match element.kind {
+            // the angle of an impedance element is in its admittances
             Kind::Line | Kind::Switch | Kind::Impedance => 0.0,
             Kind::Trafo => {
                 let i = trafos[&element.index];
@@ -839,6 +851,8 @@ fn zero_impedance(net: &Network, i: usize, branch: &Branch) -> Result<Branch, Co
     Ok(Branch {
         y,
         x: z.im,
+        ratio: 1.0,
+        shift: 0.0,
         ..branch.clone()
     })
 }

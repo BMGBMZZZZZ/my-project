@@ -504,11 +504,11 @@ impl SequenceNetworks {
                 .collect()
         });
         let ka = |row: usize| sn / (sqrt3 * self.positive.vn_kv[row]);
-        let through = |branch: &Branch, v: &[Complex64]| {
+        let through = |branch: &Branch, y: &[Complex64; 4], v: &[Complex64]| {
             let (f, t) = (branch.from, branch.to);
             [
-                small(branch.y[0] * v[f] + branch.y[1] * v[t]),
-                small(branch.y[2] * v[f] + branch.y[3] * v[t]),
+                small(y[0] * v[f] + y[1] * v[t]),
+                small(y[2] * v[f] + y[3] * v[t]),
             ]
         };
         let positive: HashMap<ElementRef, usize> = self
@@ -531,10 +531,10 @@ impl SequenceNetworks {
         // from its zero-sequence two-port, or from what it joins to earth.
         let sequences = |k: usize, v: &[Vec<Complex64>; 3]| {
             let branch = &self.positive.branches[k];
-            let i1 = through(branch, &v[1]);
-            let i2 = through(branch, &v[2]);
-            let i0 = match self.zero_of[k] {
-                Some(zero) => through(&self.zero_branches[zero], &v[0]),
+            let i1 = through(branch, &branch.y, &v[1]);
+            let i2 = through(branch, &branch.negative_sequence(), &v[2]);
+            let i0 = match self.zero_of[k].map(|zero| &self.zero_branches[zero]) {
+                Some(zero) => through(zero, &zero.y, &v[0]),
                 None => {
                     let mut i0 = [Complex64::ZERO; 2];
                     for shunt in &self.earth {

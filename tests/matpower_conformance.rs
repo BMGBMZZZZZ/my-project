@@ -88,6 +88,39 @@ fn the_admittance_matrix_is_matpowers() {
 }
 
 #[test]
+fn the_dc_power_flow_is_matpowers() {
+    let (net, _) = read_str(&case()).unwrap();
+    let ours = compile(&net).unwrap().dc_problem().unwrap();
+
+    // MATPOWER's makeBdc and what rundcpf puts on the right-hand side: the
+    // ratio and the shift of a branch are in it, its resistance and charging
+    // are not. Generation less load less the conductance of shunts, per unit.
+    let mut b = [[0.0; 4]; 4];
+    let mut p = [0.0, 0.6, -0.92, -0.4];
+    for branch in BRANCHES.iter().filter(|b| b[7] > 0.0) {
+        let (f, t) = (branch[0] as usize - 1, branch[1] as usize - 1);
+        let ratio = if branch[5] == 0.0 { 1.0 } else { branch[5] };
+        let value = 1.0 / branch[3] / ratio;
+        for (row, col, sign) in [(f, f, 1.0), (t, t, 1.0), (f, t, -1.0), (t, f, -1.0)] {
+            b[row][col] += sign * value;
+        }
+        p[f] += value * branch[6].to_radians();
+        p[t] -= value * branch[6].to_radians();
+    }
+    for row in 0..4 {
+        for col in 0..4 {
+            let value = ours
+                .b
+                .position(row, col)
+                .map_or(0.0, |k| ours.b.values()[k]);
+            assert!((value - b[row][col]).abs() < 1e-12, "B[{row}][{col}]");
+        }
+        // the reference bus takes what is left
+        assert!(row == 0 || (ours.p[row] - p[row]).abs() < 1e-12, "P[{row}]");
+    }
+}
+
+#[test]
 fn a_branch_to_an_isolated_bus_is_out() {
     // MATPOWER's ext2int takes a branch out if either of its buses is of
     // type 4. A line that stays, open at that end, would charge.

@@ -16,6 +16,7 @@ import pandapower as pp
 import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
+from pi_section import pi_section
 
 import perunit
 
@@ -691,19 +692,62 @@ def test_the_charging_of_a_cable_is_left_out_also_if_it_is_an_impedance_element(
         assert results(cable(as_line)).ikss_ka[1] == pytest.approx(by_hand, rel=1e-12)
 
 
-@pytest.mark.parametrize("ratio", [1.05, 0.95])
-def test_the_legs_of_a_pi_section_that_stands_for_a_ratio_stay(ratio):
-    """A transformer of off-nominal ratio as a pi section has legs of opposite sign: they are its ratio, not a charging."""
-    net = transformer(40.0, (110.0 * ratio, 20.0), 12.0, 0.4)
-    z = complex(0.004, math.sqrt(0.12**2 - 0.004**2))
-    series, legs = ratio * z, ((1.0 - ratio) / ratio**2 / z, (ratio - 1.0) / ratio / z)
+LEGS = {
+    "two reactors": (0.0, -0.05, 0.0, -0.03),
+    "one reactor": (0.0, 0.0, 0.0, -0.05),
+    "a cable with a reactor": (0.0, 0.04, 0.0, -0.01),
+    "losses": (0.01, 0.05, 0.02, -0.03),
+}
+
+
+@pytest.mark.parametrize("legs", list(LEGS))
+def test_what_an_impedance_element_has_to_earth_is_left_out(legs):
+    """Reactors and capacitances are no part of a fault, neither as net.shunt nor as legs of an element."""
+    for resistance in (0.02, 0.0):
+        net = station()
+        far = pp.create_bus(net, 10.0)
+        pp.create_impedance(net, 0, far, resistance, 0.1, 20.0)
+        g_from, b_from, g_to, b_to = LEGS[legs]
+        other = copy.deepcopy(net)
+        other.impedance[["gf_pu", "bf_pu", "gt_pu", "bt_pu"]] = g_from, b_from, g_to, b_to
+        if resistance == 0.0 and b_from * b_to < 0.0:
+            continue  # without resistance that is what a transformer looks like, see below
+        for case in ("max", "min"):
+            options = dict(case=case, ip=True, ith=True)
+            assert np.allclose(results(other, **options), results(net, **options), rtol=1e-12, equal_nan=True)
+
+
+@pytest.mark.parametrize(
+    "r, x, charging, ratio, shift",
+    [
+        (0.004, 0.12, 0.0, 1.05, 0.0), (0.004, 0.12, 0.0, 0.95, 0.0), (0.002, 0.05, 0.1, 1.05, 0.0), (0.002, 0.05, 0.5, 0.95, 0.0),
+        (0.02, 0.1, 0.0, 1.0, 30.0), (0.02, 0.1, 0.3, 1.05, -30.0), (0.005, 0.1, 0.0, 1.0, 5.0), (0.0, 0.1, 0.0, 0.9, 0.0),
+        (0.0, 0.1, 0.1, 1.1, 0.0), (0.0, 0.1, 0.0, 1.0, 150.0), (0.01, 0.08, 0.2, 0.98, 180.0),
+    ],
+)  # fmt: skip
+def test_a_pi_section_that_stands_for_a_transformer_is_one(r, x, charging, ratio, shift):
+    """Its ratio stays, its charging goes, its angle is that of a vector group. For the lowest currents, where the
+    transformer has no K_T, everything is that of the transformer: also the peak current by method C, at another
+    frequency, and the currents of the three lines before it in a line-to-line fault."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    grid, high, low = (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 110.0, 20.0))
+    pp.create_ext_grid(net, grid, s_sc_min_mva=1500.0, rx_min=0.1, s_sc_max_mva=2500.0, rx_max=0.1)
+    line(net, grid, high, 0.1, 0.4, 10.0)
+    line(net, low, pp.create_bus(net, 20.0), 0.2, 0.3)
     other = copy.deepcopy(net)
-    other.trafo = other.trafo.drop(index=0)
-    pp.create_impedance(
-        other, 0, 1, series.real, series.imag, 40.0, gf_pu=legs[0].real, bf_pu=legs[0].imag, gt_pu=legs[1].real, bt_pu=legs[1].imag,
-    )
-    # for the lowest currents, where the transformer has no K_T
-    assert np.allclose(results(other, case="min").ikss_ka, results(net, case="min").ikss_ka, rtol=1e-12)
+    z = 100.0 * abs(complex(r, x))
+    pp.create_transformer_from_parameters(net, high, low, 40.0, 110.0 * ratio, 20.0, 100.0 * r, z, 0.0, 0.0, shift_degree=shift)
+    pi_section(other, high, low, r, x, charging, ratio, shift, 40.0)
+    for fault in ("3ph", "2ph"):
+        options = dict(fault=fault, case="min", ip=True, ith=True)
+        assert np.allclose(results(other, **options), results(net, **options), rtol=1e-9, equal_nan=True)
+        for bus in (low, high):
+            lines, expected = (results(n, "res_line_sc", bus=bus, branch_results=True, **options) for n in (other, net))
+            assert expected.ikss_ka[0] > 0.1
+            for column in expected:
+                if column.endswith("_degree"):  # a current that is zero has none
+                    continue
+                assert np.allclose(lines[column], expected[column], rtol=1e-9, atol=1e-9, equal_nan=True), (fault, bus, column)
 
 
 # --- data that a fault does not read ---------------------------------------------
