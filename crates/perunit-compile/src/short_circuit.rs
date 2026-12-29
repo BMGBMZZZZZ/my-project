@@ -123,7 +123,7 @@ pub struct ShortCircuit {
     /// row and its positive-sequence impedance, per unit.
     pub(crate) feeders: Vec<Option<(usize, Complex64)>>,
     /// For every generator that feeds a fault, by table position: its row
-    /// and its correction factor `K_G`.
+    /// and its correction factor `K_G`, 1 for the lowest currents.
     pub(crate) generators: Vec<Option<(usize, f64)>>,
 }
 
@@ -145,10 +145,12 @@ fn with_ratio(magnitude: f64, r_over_x: f64) -> Complex64 {
 
 /// Compiles `net` for three-phase faults by IEC 60909-0:2016.
 ///
-/// Network feeders, synchronous generators, asynchronous machines and
-/// doubly-fed generators feed a fault through their impedances; full-size
-/// converters as sources of current, and for the highest currents only, as
-/// in pandapower. Loads, shunts, the capacitances of lines, the magnetising
+/// Network feeders and synchronous generators feed a fault through their
+/// impedances; asynchronous machines and doubly-fed generators too, but for
+/// the highest currents only; full-size converters as sources of current,
+/// also for the highest currents only. The correction factors `K_G` and
+/// `K_T` are those of the highest currents, and 1 for the lowest (`K_T`
+/// unless asked for). Loads, shunts, the capacitances of lines, the magnetising
 /// branches of transformers and ward equivalents are left out: the standard
 /// neglects them in the positive-sequence system. Every generator supplies
 /// the part of the network it is in.
@@ -323,7 +325,12 @@ pub fn compile_short_circuit(
         }
         let x_ohm = xdss * rated_kv * rated_kv / rated_mva;
         let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
-        let k_g = vn / (rated_kv * (1.0 + regulation)) * fault.c_max(vn) / (1.0 + xdss * sin_phi);
+        // K_G is for the highest currents; for the lowest it is 1.
+        let k_g = if fault.maximum {
+            vn / (rated_kv * (1.0 + regulation)) * fault.c_max(vn) / (1.0 + xdss * sin_phi)
+        } else {
+            1.0
+        };
         // The fictitious resistance for the peak current (6.6.1).
         let fictitious = if is_low_voltage(rated_kv) {
             0.15
@@ -380,6 +387,9 @@ pub fn compile_short_circuit(
             continue;
         };
         match t.generator_type[i].as_deref() {
+            // A wind farm may stand still: like motors, asynchronous
+            // generators count for the highest currents only.
+            Some("async" | "async_doubly_fed") if !fault.maximum => {}
             Some("async") => {
                 let rated_mva = needed(t.sn_mva[i], element, "sn_mva")?;
                 let locked = needed(t.lrc_pu[i], element, "lrc_pu")?;

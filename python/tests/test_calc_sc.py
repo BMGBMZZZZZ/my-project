@@ -8,6 +8,7 @@ import numpy as np
 import pandapower as pp
 import pandapower.shortcircuit as sc
 import pytest
+from reading import for_pandapower
 
 import perunit
 
@@ -37,8 +38,9 @@ def grid():
 
 def assert_same_currents(net, *, tolerance=1e-9, **options):
     """Runs both on copies of ``net`` and compares ``res_bus_sc``: columns
-    and their order, row labels, where NaN stands, values."""
-    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    and their order, row labels, where NaN stands, values. What pandapower
+    gets is ``net`` as perunit reads it."""
+    ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
     sc.calc_sc(theirs, **options)
     perunit.calc_sc(ours, **options)
     a, b = ours.res_bus_sc, theirs.res_bus_sc
@@ -287,7 +289,7 @@ BRANCH_TABLES = ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
 
 def branch_difference(net, options):
     """None if perunit's tables of a fault equal pandapower's, else what differs."""
-    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
     try:
         sc.calc_sc(theirs, **options)
     except Exception as error:  # pandapower's branch results fail on some networks

@@ -471,9 +471,11 @@ def calc_sc(
     ``rdss_ohm``, ``cos_phi``), motors, and static generators by their
     ``generator_type``: asynchronous ones through an impedance, full-size
     converters (the default) as sources of the current ``k`` times their
-    rated current, for the highest currents only. Loads, shunts, line
-    capacitances and ward equivalents are left out, as the standard
-    prescribes for the positive-sequence system.
+    rated current. Motors, asynchronous generators and converters count for
+    the highest currents only, and so do the correction factors ``K_G`` of
+    generators and ``K_T`` of transformers (see ``kt_at_min``). Loads,
+    shunts, line capacitances and ward equivalents are left out, as the
+    standard prescribes for the positive-sequence system.
 
     Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
     the three sequence networks. The zero-sequence network is made of
@@ -525,7 +527,8 @@ def calc_sc(
         ``"2ph-g"``, two lines and earth, which pandapower does not offer.
     case
         ``"max"`` or ``"min"``: the highest or the lowest currents (voltage
-        factor, conductor temperature ``endtemp_degree``, motors).
+        factor, data of the feeders, conductor temperature
+        ``endtemp_degree``, correction factors, and which sources count).
     lv_tol_percent
         6 or 10: the voltage tolerance of low-voltage systems, which decides
         their voltage factor.

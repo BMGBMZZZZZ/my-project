@@ -946,6 +946,17 @@ mod tests {
             .find(|s| s.element.kind == Kind::Earthing)
             .unwrap();
         assert!(shunt.row == 2 && close(shunt.y, z.inv()));
+
+        // for the lowest currents the factor is 1
+        let mut options = ShortCircuitOptions::default();
+        options.fault.maximum = false;
+        let seq = compile_sequence(&net, &options).unwrap();
+        let shunt = seq
+            .earth
+            .iter()
+            .find(|s| s.element.kind == Kind::Earthing)
+            .unwrap();
+        assert!(close(shunt.y, (Complex64::new(45.0, 2.0) / 4.0).inv()));
     }
 
     #[test]

@@ -219,3 +219,68 @@ def test_doubly_fed_generators_at_one_bus_do_not_depend_on_their_order():
             doubly_fed(net, 0, highest_ka, kappa_wd)
         tables.append(results(net, ip=True, ith=True))
     np.testing.assert_allclose(tables[0], tables[1], rtol=1e-12)
+
+
+# --- what the lowest currents leave out -----------------------------------------
+
+
+def generator(net, bus, rn_ohm=None, x0_ohm=3.2, **values):
+    """2.5 MVA, 10.5 kV, x"d = 0.18, R = 0.05 X"d; with ``rn_ohm`` its neutral is earthed through that."""
+    import pandas as pd
+
+    data = dict(vn_kv=10.5, sn_mva=2.5, xdss_pu=0.18, rdss_ohm=0.05 * 0.18 * 10.5**2 / 2.5, cos_phi=0.8)
+    data.update(values)
+    index = pp.create_gen(net, bus, 0.0, 1.0, slack=True, **data)
+    if rn_ohm is not None:
+        net["earthing"] = pd.DataFrame(
+            dict(element_type=["gen"], element=[index], r0_ohm=[0.0], x0_ohm=[x0_ohm], rn_ohm=[rn_ohm])
+        )
+    return index
+
+
+@pytest.mark.parametrize("case", ["max", "min"])
+@pytest.mark.parametrize("rn_ohm", [0.0, 10.0])
+def test_the_correction_factor_of_a_generator_is_for_the_highest_currents(case, rn_ohm):
+    """One generator at a 10 kV bus, its neutral earthed.
+
+    Z_G = (0.05 + j) 7.938 ohm. Lowest: c = 1.0 and no factor, I"k =
+    10 / (sqrt(3) * 7.948) = 0.7264 kA. With K_G = 10/10.5 * 1.1 / (1 + 0.18 * 0.6)
+    = 0.94551, as pandapower has it, it would be 5.8 % more, which is not the
+    safe side of a lowest current. Line to earth: sqrt(3) c Un / |2 Z1 + Z0 + 3 ZN|,
+    with the factor on Z1 and Z0 for the highest currents and never on 3 ZN.
+    """
+    net = pp.create_empty_network(sn_mva=100.0)
+    bus = pp.create_bus(net, 10.0)
+    generator(net, bus, rn_ohm)
+    z = complex(0.05, 1.0) * 0.18 * 10.5**2 / 2.5
+    c, k = (1.1, 10.0 / 10.5 * 1.1 / (1.0 + 0.18 * 0.6)) if case == "max" else (1.0, 1.0)
+    three = c * 10.0 / (SQRT3 * abs(k * z))
+    one = SQRT3 * c * 10.0 / abs(k * (2 * z + 3.2j) + 3 * rn_ohm)
+    if case == "min":
+        assert three == pytest.approx(0.7264, abs=5e-5)
+    assert results(net, case=case).ikss_ka[bus] == pytest.approx(three, rel=1e-12)
+    assert results(net, case=case, fault="1ph").ikss_ka[bus] == pytest.approx(one, rel=1e-12)
+
+
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_asynchronous_generators_feed_the_highest_currents_only(fault):
+    """As motors: a wind farm that may stand still is not counted on for the lowest current.
+
+    Nor are its data asked for there.
+    """
+    units = {
+        "async": dict(generator_type="async", lrc_pu=6.0, rx=0.2),
+        "async_doubly_fed": dict(generator_type="async_doubly_fed", kappa=1.7, max_ik_ka=0.2, rx=0.1),
+    }
+    for kind, data in units.items():
+        for given in (data, {"generator_type": kind}):
+            net = station(35.0, 1000.0, 0.1, x0x_max=1.0, r0x0_max=0.1, x0x_min=1.0, r0x0_min=0.1)
+            lowest = results(net, case="min", fault=fault, ip=True, ith=True)
+            highest = results(net, fault=fault)
+            pp.create_sgen(net, 0, 0.0, sn_mva=2.5, current_source=False, **given)
+            assert results(net, case="min", fault=fault, ip=True, ith=True).equals(lowest), kind
+            if given is data:
+                assert results(net, fault=fault).ikss_ka[0] > 1.002 * highest.ikss_ka[0]
+            else:
+                with pytest.raises(perunit.NetworkError, match=r"sgen\[0\]\.\w+ has no usable value"):
+                    results(net, fault=fault)

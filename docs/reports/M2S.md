@@ -57,9 +57,9 @@ What the element models do for a fault:
 | Line | series impedance only; for the lowest currents the resistance at `endtemp_degree`, 0.004 per kelvin from 20 °C |
 | Two-winding transformer | short-circuit impedance, rated ratio, no magnetising branch, no vector group, no tap position; times `K_T = 0.95 c_max / (1 + 0.6 x_T)` for the highest currents |
 | Three-winding transformer | the same for each pair of windings |
-| Synchronous generator | `K_G (R_G + jX"d)` with `K_G = Un / (U_rG (1 + p_G)) · c_max / (1 + x"d sin φ_rG)`; for the peak current by method C the fictitious resistance 0.05, 0.07 or 0.15 `X"d` |
+| Synchronous generator | `K_G (R_G + jX"d)` with `K_G = Un / (U_rG (1 + p_G)) · c_max / (1 + x"d sin φ_rG)`, for the highest currents only (1 for the lowest); for the peak current by method C the fictitious resistance 0.05, 0.07 or 0.15 `X"d` |
 | Asynchronous motor | `Z_M = U_rM² / (I_LR/I_rM · S_rM)`, for the highest currents only |
-| Asynchronous generator, doubly-fed generator | an impedance, by `generator_type` |
+| Asynchronous generator, doubly-fed generator | an impedance, by `generator_type`, for the highest currents only |
 | Full-size converter | a source of the current `k` times its rated current, for the highest currents only |
 | Impedance, switch with an impedance | as they are |
 | Load, shunt, storage, ward | left out |
@@ -157,6 +157,20 @@ Found by the audit of 2026-12-29 and added to this list:
     28.2 kA, and of two units at one bus the last one decides.
 18. **The limit of method B at low voltage, 1.8, holds at 1 kV too**, as
     the voltage factor does (difference 8).
+19. **`K_G = 1` for the lowest currents.** pandapower applies the factor,
+    with `c_max`, there as well. With the usual data it is below 1, so its
+    lowest currents near a generator are too high, by 5.8 % for a 10.5 kV
+    set of `x"d = 0.18` at a 10 kV bus: not the safe side for protection
+    that has to pick up. PowerFactory leaves the factor out for the
+    minimum (its exports in the study, `docs/study`); a secondary source
+    quotes 6.6.1 of the standard to that effect.
+20. **Asynchronous and doubly-fed generators count for the highest currents
+    only**, as motors and converters do. pandapower keeps their impedance
+    in the lowest currents: twenty doubly-fed units of 2.5 MVA raise the
+    lowest current of a 35 kV busbar by a quarter, asynchronous generators
+    more than double it. For wind power stations a secondary source quotes
+    7.1.2 of the standard to that effect; for asynchronous generators
+    elsewhere it follows from what holds for motors.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a

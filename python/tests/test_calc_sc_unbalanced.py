@@ -10,6 +10,7 @@ import pandapower as pp
 import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
+from reading import for_pandapower
 
 import perunit
 
@@ -240,7 +241,7 @@ def test_converters_are_left_out_of_unbalanced_faults_and_it_is_said():
 def difference(net, options):
     """The largest relative difference between perunit's and pandapower's
     ``res_bus_sc`` over the columns pandapower has, and where it is."""
-    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         sc.calc_sc(theirs, **options)
@@ -335,7 +336,7 @@ def test_an_earthing_transformer_is_a_star_delta_transformer_that_feeds_nothing(
         at = int(rng.choice(net.bus.index[(net.bus.vn_kv == 20.0)]))
         sn, vk0, vkr0 = 2.0, float(rng.uniform(4, 10)), float(rng.uniform(0.2, 1))
         rn, xn = float(rng.uniform(0, 30)), float(rng.uniform(0, 10))
-        theirs = copy.deepcopy(net)
+        theirs = for_pandapower(net, options)
         end = pp.create_bus(theirs, 10.0)
         pp.create_transformer_from_parameters(
             theirs, at, end, sn_mva=sn, vn_hv_kv=20.0, vn_lv_kv=10.0, vk_percent=6.0, vkr_percent=1.0, pfe_kw=0.0,
@@ -383,7 +384,7 @@ def test_pandapowers_branch_currents_are_the_positive_sequence_scaled():
         net, options = random_net(seed)
         options.update(ip=False, ith=False, branch_results=True)
         options["bus"] = int(np.random.default_rng(seed + 5).choice(net.bus.index))
-        ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+        ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             try:
