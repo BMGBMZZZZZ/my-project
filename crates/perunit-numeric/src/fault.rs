@@ -90,3 +90,41 @@ impl SequenceFaultProblem {
         self.positive.n_bus()
     }
 }
+
+/// `R/X` of an impedance of resistances and inductances, from which the
+/// factor of the peak current follows; infinite for a pure resistance.
+///
+/// NaN where either part is negative by more than rounding leaves: behind a
+/// series capacitor that outweighs the inductances, or a negative
+/// resistance of a network equivalent, the current has no decaying
+/// component such as that factor describes.
+pub fn r_over_x(z: Complex64) -> f64 {
+    let rounding = -1e-9 * z.norm();
+    if z.re >= rounding && z.im >= rounding {
+        z.re.max(0.0) / z.im.max(0.0)
+    } else {
+        f64::NAN
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_ratio_of_an_impedance_that_is_none_of_resistances_and_inductances_is_nan() {
+        let ratio = |re, im| r_over_x(Complex64::new(re, im));
+        assert_eq!(
+            (ratio(1.0, 4.0), ratio(0.0, 2.0), ratio(3.0, 0.0)),
+            (0.25, 0.0, f64::INFINITY)
+        );
+        // what is left of nothing after a factorization is nothing
+        assert_eq!(
+            (ratio(-1e-15, 1.0), ratio(1.0, -1e-15)),
+            (0.0, f64::INFINITY)
+        );
+        for (re, im) in [(-0.1, 1.0), (0.1, -1.0), (0.0, 0.0), (f64::NAN, 1.0)] {
+            assert!(ratio(re, im).is_nan(), "{re} {im}");
+        }
+    }
+}

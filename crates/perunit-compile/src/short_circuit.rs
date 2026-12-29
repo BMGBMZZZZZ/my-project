@@ -22,10 +22,16 @@ pub struct Fault {
     pub correct_transformers_at_minimum: bool,
 }
 
+/// Whether the standard counts a nominal voltage as low voltage: up to and
+/// including 1 kV.
+fn is_low_voltage(vn_kv: f64) -> bool {
+    vn_kv <= 1.0
+}
+
 impl Fault {
     /// The voltage factor for the highest currents at a nominal voltage.
     pub fn c_max(&self, vn_kv: f64) -> f64 {
-        if vn_kv <= 1.0 && self.lv_tolerance_percent == 6 {
+        if is_low_voltage(vn_kv) && self.lv_tolerance_percent == 6 {
             1.05
         } else {
             1.1
@@ -34,7 +40,7 @@ impl Fault {
 
     /// The voltage factor for the lowest currents at a nominal voltage.
     pub fn c_min(&self, vn_kv: f64) -> f64 {
-        match (vn_kv <= 1.0, self.lv_tolerance_percent) {
+        match (is_low_voltage(vn_kv), self.lv_tolerance_percent) {
             (false, _) => 1.0,
             (true, 6) => 0.95,
             (true, _) => 0.9,
@@ -67,7 +73,7 @@ impl Fault {
 use std::collections::HashMap;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
-use perunit_numeric::{Complex64, CscMatrix, CurrentSource, FaultProblem};
+use perunit_numeric::{Complex64, CscMatrix, CurrentSource, FaultProblem, r_over_x};
 
 use crate::elements::{self, Branch, active, finite};
 use crate::{CompileError, Provenance, assemble, topology};
@@ -110,9 +116,6 @@ pub struct ShortCircuit {
     pub options: ShortCircuitOptions,
     /// The nominal voltage of every row in kV.
     pub vn_kv: Vec<f64>,
-    /// Rows at which a machine prescribes the factor for the peak current
-    /// of a fault there (a doubly-fed asynchronous generator).
-    pub peak_factor: Vec<Option<f64>>,
     /// For every three-winding transformer, the positions in `branches` of
     /// its parts at the high-, medium- and low-voltage side.
     pub(crate) trafo3w_parts: Vec<Option<[Option<usize>; 3]>>,
@@ -221,7 +224,6 @@ pub fn compile_short_circuit(
     // What feeds a fault.
     let mut feeds: Vec<Feed> = Vec::new();
     let mut current_sources: Vec<CurrentSource> = Vec::new();
-    let mut peak_factor: Vec<Option<f64>> = vec![None; n];
     let mut feeders = vec![None; net.ext_grids.len()];
     let mut generators = vec![None; net.gens.len()];
     let needed = |value: f64, element: ElementRef, column: &'static str| {
@@ -323,7 +325,7 @@ pub fn compile_short_circuit(
         let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
         let k_g = vn / (rated_kv * (1.0 + regulation)) * fault.c_max(vn) / (1.0 + xdss * sin_phi);
         // The fictitious resistance for the peak current (6.6.1).
-        let fictitious = if rated_kv <= 1.0 {
+        let fictitious = if is_low_voltage(rated_kv) {
             0.15
         } else if rated_mva < 100.0 {
             0.07
@@ -390,7 +392,10 @@ pub fn compile_short_circuit(
                     for_peak: None,
                 });
             }
-            // Z_WD = sqrt(2) kappa_WD Un / (sqrt(3) i_WDmax) (equation 28)
+            // Z_WD = sqrt(2) kappa_WD Un / (sqrt(3) i_WDmax) (equation 28).
+            // kappa_WD turns the highest instantaneous current of the unit
+            // into its impedance and has no other use: the peak current of
+            // a fault is that of everything that feeds it.
             Some("async_doubly_fed") => {
                 let kappa = needed(t.kappa[i], element, "kappa")?;
                 if !(1.0..=2.0).contains(&kappa) {
@@ -410,7 +415,6 @@ pub fn compile_short_circuit(
                     z: with_ratio(z_ohm * sn / (vn * vn), r_over_x),
                     for_peak: None,
                 });
-                peak_factor[row] = Some(kappa);
             }
             // A full-size converter: a source of the current k I_r, counted
             // for the highest currents only, as in pandapower.
@@ -526,7 +530,6 @@ pub fn compile_short_circuit(
         branches,
         options: *options,
         vn_kv,
-        peak_factor,
         trafo3w_parts,
         feeders,
         generators,
@@ -541,10 +544,13 @@ fn equivalent_frequency_ratio(_f_hz: f64) -> f64 {
 /// How the factor for the peak current is found (IEC 60909-0, 8.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PeakMethod {
-    /// From `R/X` of the impedance at the fault: exact in a radial network.
+    /// From `R/X` of the impedance at the fault: exact where one path leads
+    /// from one source to the fault. With several sources it is too low
+    /// where they differ in `R/X`.
     Radial,
-    /// Method B for meshed networks: 1.15 times the radial factor, not
-    /// above 1.8 at low voltage and 2.0 elsewhere.
+    /// Method B for meshed networks: 1.15 times the factor above, not above
+    /// 1.8 at low voltage and 2.0 elsewhere. It concerns the peak current;
+    /// the heat of the d.c. component goes by method C.
     MeshedB,
     /// Method C: from `R/X` at the equivalent frequency.
     EquivalentFrequency,
@@ -553,8 +559,8 @@ pub enum PeakMethod {
 /// Which currents are written besides the initial one.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Currents {
-    /// How the factor of the peak current is found, which the thermal
-    /// current needs too.
+    /// How the factor of the peak current is found, from which the thermal
+    /// equivalent current follows too.
     pub method: PeakMethod,
     /// Whether the peak current `ip` is written.
     pub peak: bool,
@@ -630,13 +636,13 @@ impl ShortCircuit {
             let second = fault.from_current_sources_by_magnitude * base_ka;
             let initial = first + second;
             let z = fault.impedance;
-            let factor = self.peak_factor_at(row, &fault, currents.method);
+            let factors = self.factors_at(row, &fault, currents, net.f_hz);
             let mut values = vec![initial, sqrt3 * initial * vn];
             if currents.peak {
-                values.push(2.0_f64.sqrt() * (factor * first + second));
+                values.push(2.0_f64.sqrt() * (factors.peak * first + second));
             }
-            if let Some(duration) = currents.thermal_s {
-                values.push(initial * (thermal_m(factor, net.f_hz, duration) + 1.0).sqrt());
+            if let Some(m) = factors.m {
+                values.push(initial * (m + 1.0).sqrt());
             }
             let base_z = vn * vn / sn;
             values.extend([z.re * base_z, z.im * base_z]);
@@ -646,15 +652,30 @@ impl ShortCircuit {
     }
 }
 
+/// The factor of the peak current from `R/X` (IEC 60909-0, 8.1).
+fn kappa(r_over_x: f64) -> f64 {
+    1.02 + 0.98 * (-3.0 * r_over_x).exp()
+}
+
 /// The factor `m` for the heat of the decaying component of the current
-/// (IEC 60909-0, equation 105), from the peak factor, the frequency and the
-/// duration of the fault. `n` is 1 far from generators.
+/// (IEC 60909-0, clause 12), from the factor of the peak current, the
+/// frequency and the duration of the fault. `n` is 1 far from generators.
+///
+/// The factor of the peak current stands for a time constant,
+/// `T = -1 / (2 f ln(kappa - 1))`, and `m = T/Tk (1 - exp(-2 Tk/T))`. Without
+/// resistance nothing decays: `kappa` is 2 and so is `m`.
 pub(crate) fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
-    if peak_factor > 1.99 {
-        return 0.0;
-    }
-    let x = 2.0 * f_hz * duration_s * (peak_factor - 1.0).ln();
-    ((2.0 * x).exp() - 1.0) / x
+    let x = 4.0 * f_hz * duration_s * (peak_factor - 1.0).ln();
+    if x == 0.0 { 2.0 } else { 2.0 * x.exp_m1() / x }
+}
+
+/// The factors that turn the initial current of a fault into the others.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Factors {
+    /// `kappa`, of the peak current.
+    pub peak: f64,
+    /// `m`, of the thermal equivalent current, if it is asked for.
+    pub m: Option<f64>,
 }
 
 /// The columns of `res_line_sc`.
@@ -740,23 +761,39 @@ pub struct BranchResults {
 }
 
 impl ShortCircuit {
-    /// The factor of the peak current for a fault at `row`.
-    pub(crate) fn peak_factor_at(
+    /// The factors of the peak and of the thermal equivalent current for a
+    /// fault at `row`. NaN where `R/X` of the fault is not one of
+    /// resistances and inductances.
+    pub(crate) fn factors_at(
         &self,
         row: usize,
         fault: &FaultValues,
-        method: PeakMethod,
-    ) -> f64 {
-        let kappa = |r_over_x: f64| 1.02 + 0.98 * (-3.0 * r_over_x).exp();
-        let z = fault.impedance;
-        self.peak_factor[row].unwrap_or_else(|| match method {
-            PeakMethod::Radial => kappa(z.re / z.im),
+        currents: &Currents,
+        f_hz: f64,
+    ) -> Factors {
+        let of_the_impedance = kappa(r_over_x(fault.impedance));
+        let by_method_c = kappa(fault.r_over_x_equivalent_frequency);
+        // The 1.15 of method B is a margin on the peak, for branches whose
+        // ratio R/X differs from that of the whole; the d.c. component does
+        // not last longer for it. Its heat goes by method C.
+        let (peak, of_the_heat) = match currents.method {
+            PeakMethod::Radial => (of_the_impedance, of_the_impedance),
             PeakMethod::MeshedB => {
-                let highest = if self.vn_kv[row] < 1.0 { 1.8 } else { 2.0 };
-                (1.15 * kappa(z.re / z.im)).clamp(1.0, highest)
+                let highest = if is_low_voltage(self.vn_kv[row]) {
+                    1.8
+                } else {
+                    2.0
+                };
+                ((1.15 * of_the_impedance).clamp(1.0, highest), by_method_c)
             }
-            PeakMethod::EquivalentFrequency => kappa(fault.r_over_x_equivalent_frequency),
-        })
+            PeakMethod::EquivalentFrequency => (by_method_c, by_method_c),
+        };
+        Factors {
+            peak,
+            m: currents
+                .thermal_s
+                .map(|duration| thermal_m(of_the_heat, f_hz, duration)),
+        }
     }
 
     /// What flows in the branches during one fault.
@@ -807,10 +844,8 @@ impl ShortCircuit {
         let c = self.problem.voltage_factor[fault.row];
         let nominal = self.branches.iter().all(|branch| branch.ratio == 1.0);
         let voltage = |row: usize| small(c + v1[row]) + v2[row];
-        let factor = self.peak_factor_at(fault.row, &fault.values, currents.method);
-        let m = currents
-            .thermal_s
-            .map(|duration| thermal_m(factor, net.f_hz, duration));
+        let Factors { peak: factor, m } =
+            self.factors_at(fault.row, &fault.values, currents, net.f_hz);
         let position: HashMap<ElementRef, usize> = self
             .branches
             .iter()
@@ -950,10 +985,34 @@ mod tests {
             (corrected.transformer_correction(12.0, 0.5, 0.4) - expected * 1.05 / 1.1).abs()
                 < 1e-15
         );
-        // m of a fault of one second at a peak factor of 1.8 and 50 Hz
-        // (IEC 60909-0, figure 18, reads about 0.05)
-        let m = thermal_m(1.8, 50.0, 1.0);
-        assert!((0.04..0.06).contains(&m), "{m}");
-        assert_eq!(thermal_m(1.995, 50.0, 1.0), 0.0);
+    }
+
+    #[test]
+    fn m_is_the_heat_of_the_decaying_component() {
+        // The square of the d.c. component sqrt(2) exp(-t/T), integrated over
+        // the duration by the trapezoidal rule, T from kappa - 1 = exp(-1/(2 f T)).
+        for (peak_factor, f_hz, duration) in [
+            (1.8, 50.0, 1.0),
+            (1.8, 60.0, 0.1),
+            (1.2, 50.0, 0.05),
+            (1.995, 50.0, 1.0),
+            (1.9999, 50.0, 3.0),
+        ] {
+            let decay = 2.0 * f_hz * f64::ln(peak_factor - 1.0);
+            let steps = 200_000;
+            let step = duration / f64::from(steps);
+            let square = |k: i32| 2.0 * (2.0 * decay * step * f64::from(k)).exp();
+            let inside: f64 = (1..steps).map(square).sum();
+            let heat = (inside + (square(0) + square(steps)) / 2.0) * step / duration;
+            let m = thermal_m(peak_factor, f_hz, duration);
+            assert!((m / heat - 1.0).abs() < 1e-6, "{peak_factor}: {m}, {heat}");
+        }
+        assert!((thermal_m(1.995, 50.0, 1.0) - 1.2629).abs() < 1e-4);
+        // without resistance the d.c. component stays: its heat is twice that of the current
+        assert_eq!(thermal_m(2.0, 50.0, 1.0), 2.0);
+        assert!((thermal_m(2.0 - 1e-15, 50.0, 1.0) - 2.0).abs() < 1e-12);
+        // without reactance there is none
+        assert_eq!(thermal_m(1.0, 50.0, 1.0), 0.0);
+        assert!(thermal_m(f64::NAN, 50.0, 1.0).is_nan());
     }
 }

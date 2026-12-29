@@ -21,7 +21,7 @@ use perunit_numeric::{Complex64, FaultKind};
 
 use crate::elements::Branch;
 use crate::sequence::{SequenceNetworks, ZeroPath};
-use crate::short_circuit::{Currents, FaultValues, thermal_m};
+use crate::short_circuit::{Currents, Factors, FaultValues};
 use crate::{ResultTable, earthing};
 
 /// The values of an unbalanced fault that the result tables are written
@@ -241,16 +241,16 @@ impl SequenceNetworks {
         self.positive.rows_of(buses)
     }
 
-    /// The factor of the peak current and, if asked for, the factor `m` of
-    /// the thermal equivalent current: those of the three-phase fault at
-    /// the row, which IEC 60909-0:2016 allows for unbalanced faults.
+    /// The factors of the peak and of the thermal equivalent current: those
+    /// of the three-phase fault at the row, which IEC 60909-0:2016 allows
+    /// for unbalanced faults.
     fn factors(
         &self,
         net: &Network,
         row: usize,
         fault: &SequenceFaultValues,
         currents: &Currents,
-    ) -> (f64, Option<f64>) {
+    ) -> Factors {
         let three_phase = FaultValues {
             impedance: fault.z[0],
             from_voltage_source: Complex64::ZERO,
@@ -258,13 +258,8 @@ impl SequenceNetworks {
             from_current_sources_by_magnitude: 0.0,
             r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
         };
-        let factor = self
-            .positive
-            .peak_factor_at(row, &three_phase, currents.method);
-        let m = currents
-            .thermal_s
-            .map(|duration| thermal_m(factor, net.f_hz, duration));
-        (factor, m)
+        self.positive
+            .factors_at(row, &three_phase, currents, net.f_hz)
     }
 
     /// `res_bus_sc` of unbalanced faults of one kind at `buses`.
@@ -308,7 +303,7 @@ impl SequenceNetworks {
             let base_z = vn * vn / sn;
             let lines = phases(fault.i).map(|i| i.norm() * base_ka);
             let ikss = initial(kind, lines);
-            let (factor, m) = self.factors(net, row, &fault, currents);
+            let Factors { peak: factor, m } = self.factors(net, row, &fault, currents);
             let mut values = vec![ikss];
             match kind {
                 FaultKind::LineToLine => values.push(ikss * vn / sqrt3),
@@ -465,7 +460,7 @@ impl SequenceNetworks {
             }
             values
         };
-        let (factor, m) = self.factors(net, fault.row, &fault.values, currents);
+        let Factors { peak: factor, m } = self.factors(net, fault.row, &fault.values, currents);
 
         let mut lines =
             ResultTable::with_columns("res_line_sc", &net.lines.index, &line_columns(currents));

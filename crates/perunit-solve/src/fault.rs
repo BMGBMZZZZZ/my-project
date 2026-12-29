@@ -161,9 +161,9 @@ pub struct FaultCurrent {
     /// the impedances are absolute values. Never less than the phasors.
     pub from_current_sources_by_magnitude: f64,
     /// `R/X` at the fault as method C takes it for the peak current: of the
-    /// network at the equivalent frequency, times `fc / f`. NaN where the
-    /// impedance there has no positive reactance, for which the method has
-    /// no factor.
+    /// network at the equivalent frequency, times `fc / f`. NaN where that
+    /// impedance is none of resistances and inductances (see
+    /// [`perunit_numeric::r_over_x`]).
     pub r_over_x_equivalent_frequency: f64,
     /// The column of the impedance matrix for the row of the fault, per
     /// unit, if it was asked for: the voltage a current of 1 p.u. fed in at
@@ -248,7 +248,7 @@ pub fn solve_faults<L: SparseLu>(
             from_voltage_source: current,
             from_current_sources: sources.voltages[row] / impedance,
             from_current_sources_by_magnitude: sources.magnitudes[row] / impedance.norm(),
-            r_over_x_equivalent_frequency: r_over_x(problem, row, other),
+            r_over_x_equivalent_frequency: r_over_x_of_method_c(problem, row, other),
             transfer: keep_transfer.then_some(column),
         });
     }
@@ -265,15 +265,10 @@ fn sources_are_finite(problem: &FaultProblem) -> bool {
 /// `R/X` of method C for a fault at `row`, where the network has the
 /// impedance `z` at the equivalent frequency. The reactance of the fault
 /// itself is one of the reactances the method scales.
-fn r_over_x(problem: &FaultProblem, row: usize, z: Complex64) -> f64 {
+fn r_over_x_of_method_c(problem: &FaultProblem, row: usize, z: Complex64) -> f64 {
     let ratio = problem.frequency_ratio;
     let zf = problem.fault_impedance[row];
-    let z = z + Complex64::new(zf.re, zf.im * ratio);
-    if z.im > 0.0 {
-        z.re / z.im * ratio
-    } else {
-        f64::NAN
-    }
+    perunit_numeric::r_over_x(z + Complex64::new(zf.re, zf.im * ratio)) * ratio
 }
 
 /// What the current sources do to the network on their own, before any
@@ -563,7 +558,7 @@ pub fn solve_unbalanced<L: SparseLu>(
             z: [z1, z2],
             z0,
             i,
-            r_over_x_equivalent_frequency: r_over_x(positive, row, other),
+            r_over_x_equivalent_frequency: r_over_x_of_method_c(positive, row, other),
             transfer,
         });
     }

@@ -139,6 +139,24 @@ Found by the audit of 2026-12-29 and added to this list:
     the frequency of the network. In one path from a source method C has to
     give the ratio `R/X` of that path, and now does with a fault impedance
     too (0.4 kV, 8 MVA, 0.02 ohm at the fault: 1.638 against 1.770).
+15. **`m` follows its formula up to `kappa = 2`**, where it is 2: without
+    resistance the d.c. component does not decay and `Ith = sqrt(3) I"k`.
+    pandapower sets `m = 0` above 1.99, which makes `Ith` up to 42 % too
+    low where `R/X` at the fault is below 0.0034.
+16. **`Ith` by method B has the `kappa` of method C.** The factor 1.15 of
+    method B is a margin on the peak; read as a time constant and limited
+    to 2.0 it would say that the d.c. component never decays. This is a
+    reading, not a quotation: the text of clause 12 was not at hand.
+    Against the integral of the current in the network of IEC TR 60909-4
+    and in random meshed networks it is within a few per cent; with the
+    `kappa` of method B it would be up to 70 % too high.
+17. **The peak factor `kappa_WD` of a doubly-fed generator is in its
+    impedance and nowhere else.** pandapower takes it for the whole
+    current of a fault at the bus of the unit, so that a unit of 2.5 MVA
+    lowers the peak current of a 35 kV, 1000 MVA feeder from 43.5 to
+    28.2 kA, and of two units at one bus the last one decides.
+18. **The limit of method B at low voltage, 1.8, holds at 1 kV too**, as
+    the voltage factor does (difference 8).
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a

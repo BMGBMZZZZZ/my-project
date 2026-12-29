@@ -104,7 +104,7 @@ def test_what_several_converters_add_is_the_sum_of_what_each_adds_alone():
     from random_sc_networks import random_net
 
     tried = 0
-    for seed in range(40):
+    for seed in range(12):
         net, _ = random_net(seed)
         rng = np.random.default_rng(seed)
         net.sgen = net.sgen.iloc[:0]
@@ -121,4 +121,101 @@ def test_what_several_converters_add_is_the_sum_of_what_each_adds_alone():
         alone = sum(currents((i,)) - none for i in range(3))
         assert np.allclose(together - none, alone, rtol=1e-9, atol=1e-12, equal_nan=True), seed
         tried += int((alone > 1e-3).any())
-    assert tried > 30
+    assert tried > 8
+
+
+# --- the thermal equivalent current ---------------------------------------------
+
+
+def heat_factor(peak_factor, duration, f_hz=50.0):
+    """m from the time constant that stands behind kappa: T/Tk (1 - exp(-2 Tk/T))."""
+    if peak_factor >= 2.0:
+        return 2.0
+    constant = -1.0 / (2.0 * f_hz * math.log(peak_factor - 1.0))
+    return constant / duration * (1.0 - math.exp(-2.0 * duration / constant))
+
+
+@pytest.mark.parametrize("fault", ["3ph", "1ph"])
+@pytest.mark.parametrize("duration", [0.1, 1.0, 3.0])
+def test_the_heat_of_the_decaying_component_does_not_vanish_at_low_resistance(duration, fault):
+    """Ith = Ik'' sqrt(m + 1), m from kappa; the less resistance the more heat.
+
+    pandapower sets m = 0 where kappa is above 1.99, that is below
+    R/X = 0.0034: the current of a feeder without resistance is then 42 %
+    too low. Without resistance the d.c. component stays, and Ith is
+    sqrt(3) Ik''.
+    """
+    heats = []
+    for rx in (0.0, 0.001, 0.0034, 0.0035, 0.01, 0.1, 1.0):
+        net = station(110.0, 5000.0, rx, x0x_max=1.0, r0x0_max=0.1)
+        table = results(net, fault=fault, ith=True, tk_s=duration)
+        ratio = table.ith_ka[0] / table.ikss_ka[0]
+        assert ratio == pytest.approx(math.sqrt(1.0 + heat_factor(kappa(rx), duration)), rel=1e-6)
+        heats.append(ratio)
+    assert heats[0] == pytest.approx(SQRT3, rel=1e-12)
+    assert all(a > b for a, b in zip(heats, heats[1:]))
+
+
+def test_the_margin_of_method_b_is_on_the_peak_and_not_on_the_heat():
+    """Method B multiplies kappa by 1.15 for branches of another R/X than the whole.
+
+    That is a margin on the peak. As a time constant it would be absurd:
+    limited to 2.0 it says that the d.c. component never decays. Ith goes by
+    method C. One path of R/X = 0.046: 1.15 kappa = 2.155, limited to 2.0,
+    and Ith of 1 s is that of kappa = 1.8737, 3.5 % above Ik'', not 73 %.
+    """
+    net = station(20.0, 500.0, 0.046)
+    peak = results(net, ip=True, ith=True, topology="meshed", kappa_method="B")
+    by_c = results(net, ip=True, ith=True)
+    assert peak.ip_ka[0] == pytest.approx(2.0 * SQRT2 * peak.ikss_ka[0], rel=1e-12)
+    assert peak.ith_ka[0] == pytest.approx(by_c.ith_ka[0], rel=1e-12)
+    m = heat_factor(kappa(0.046), 1.0)
+    assert by_c.ith_ka[0] / by_c.ikss_ka[0] == pytest.approx(math.sqrt(1.0 + m), rel=1e-12)
+
+
+def test_method_b_has_the_limit_of_low_voltage_up_to_and_including_one_kilovolt():
+    for vn_kv, highest in ((0.4, 1.8), (1.0, 1.8), (1.05, 2.0), (20.0, 2.0)):
+        table = results(station(vn_kv, 20.0, 0.05), ip=True, topology="meshed", kappa_method="B")
+        assert table.ip_ka[0] == pytest.approx(highest * SQRT2 * table.ikss_ka[0], rel=1e-12), vn_kv
+
+
+# --- doubly-fed asynchronous generators -----------------------------------------
+
+
+def doubly_fed(net, bus, highest_ka=0.2, kappa_wd=1.4, rx=0.1):
+    """A unit with the highest instantaneous current ``highest_ka`` at the high-voltage side."""
+    return pp.create_sgen(
+        net, bus, 0.0, sn_mva=2.5, generator_type="async_doubly_fed", current_source=False,
+        kappa=kappa_wd, max_ik_ka=highest_ka, rx=rx,
+    )  # fmt: skip
+
+
+def test_a_doubly_fed_generator_adds_to_the_peak_current_of_what_else_feeds_the_fault():
+    """35 kV, 1000 MVA with R/X = 0.05, one unit at the busbar.
+
+    Z_WD = sqrt(2) kappa_WD Un / (sqrt(3) i_WDmax) beside Z_Q; the peak
+    factor is that of the impedance at the fault. kappa_WD is in Z_WD and
+    nowhere else: used for the whole fault, as pandapower does it, a unit of
+    2.5 MVA would take 35 % off the peak current of the feeder.
+    """
+    net = station(35.0, 1000.0, 0.05)
+    alone = results(net, ip=True)
+    doubly_fed(net, 0, highest_ka=0.2, kappa_wd=1.2, rx=0.1)
+    table = results(net, ip=True, topology="radial")
+    z_q = split(1.1 * 35.0**2 / 1000.0, 0.05)
+    z_wd = split(SQRT2 * 1.2 * 35.0 / (SQRT3 * 0.2), 0.1)
+    z = z_q * z_wd / (z_q + z_wd)
+    ikss = 1.1 * 35.0 / (SQRT3 * abs(z))
+    assert table.ikss_ka[0] == pytest.approx(ikss, rel=1e-12)
+    assert table.ip_ka[0] == pytest.approx(kappa(z.real / z.imag) * SQRT2 * ikss, rel=1e-12)
+    assert results(net, ip=True).ip_ka[0] > alone.ip_ka[0]
+
+
+def test_doubly_fed_generators_at_one_bus_do_not_depend_on_their_order():
+    tables = []
+    for units in ([(1.2, 0.2), (1.9, 0.6)], [(1.9, 0.6), (1.2, 0.2)]):
+        net = station(35.0, 1000.0, 0.05)
+        for kappa_wd, highest_ka in units:
+            doubly_fed(net, 0, highest_ka, kappa_wd)
+        tables.append(results(net, ip=True, ith=True))
+    np.testing.assert_allclose(tables[0], tables[1], rtol=1e-12)

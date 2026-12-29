@@ -119,7 +119,7 @@ def random_net(seed, what=()):
     if r < 0.2:
         options["topology"] = "radial"
     elif r < 0.35:
-        options.update(topology="meshed", kappa_method="B")
+        options.update(topology="meshed", kappa_method="B", ith=False)  # method B is for the peak only
     if rng.random() < 0.3:
         options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
         if "topology" not in options and (options["ip"] or options["ith"]):

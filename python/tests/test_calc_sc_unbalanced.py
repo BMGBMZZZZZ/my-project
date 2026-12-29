@@ -268,11 +268,12 @@ def difference(net, options):
     return worst
 
 
-def test_random_networks_give_pandapowers_currents():
+@pytest.mark.parametrize("seeds", [range(0, 50), range(50, 100), range(100, 150)])
+def test_random_networks_give_pandapowers_currents(seeds):
     from random_sequence_networks import random_net
 
     faults = set()
-    for seed in range(150):
+    for seed in seeds:
         net, options = random_net(seed)
         size, where = difference(net, options)
         assert size < 1e-8, f"seed {seed} {options}: {where} differs by {size:.2e}"

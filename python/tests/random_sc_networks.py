@@ -10,7 +10,8 @@ Left out on purpose, because perunit differs from pandapower there (see
 docs/reports/M2S.md): two machines with an impedance at one bus, ward
 equivalents, impedance elements that differ by direction; converters at
 several buses or with several angles; a reactance of the fault itself where
-method C gives the peak current. ``test_sc_standard.py`` has these.
+method C gives the peak current; the thermal equivalent current by method B.
+``test_sc_standard.py`` has these.
 """
 
 import numpy as np
@@ -79,7 +80,7 @@ def random_net(seed):
                    lv_tol_percent=int(rng.choice([6, 10])))
     r = rng.random()
     if r < 0.2: options["topology"] = "radial"
-    elif r < 0.35: options.update(topology="meshed", kappa_method="B")
+    elif r < 0.35: options.update(topology="meshed", kappa_method="B", ith=False)
     if rng.random() < 0.3:
         options.update(r_fault_ohm=float(rng.uniform(0, 0.5)), x_fault_ohm=float(rng.uniform(0, 0.5)))
         if "topology" not in options and (options["ip"] or options["ith"]): options["x_fault_ohm"] = 0.0
