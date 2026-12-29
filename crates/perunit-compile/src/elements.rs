@@ -1597,7 +1597,8 @@ pub(crate) fn trafo3w(
 }
 
 /// The branch of an extended ward from its bus to its voltage source, and
-/// the voltage the source holds.
+/// the voltage the source holds. A fault leaves the ward out: the branch
+/// ends blind then, and what stands for its values changes no current.
 pub(crate) fn xward_branch(
     rows: &mut Rows<'_>,
     i: usize,
@@ -1609,15 +1610,19 @@ pub(crate) fn xward_branch(
     let Ok([bus, source]) = *placed else {
         return Ok(None); // recorded with its ward part
     };
-    let base_z = vn_bus * vn_bus / rows.net.sn_mva;
-    let z = Complex64::new(
-        finite(t.r_ohm[i], element, "r_ohm")?,
-        finite(t.x_ohm[i], element, "x_ohm")?,
-    ) / base_z;
+    let (z, vm) = if rows.fault.is_some() {
+        (Complex64::I, 1.0)
+    } else {
+        let base_z = vn_bus * vn_bus / rows.net.sn_mva;
+        let z = Complex64::new(
+            finite(t.r_ohm[i], element, "r_ohm")?,
+            finite(t.x_ohm[i], element, "x_ohm")?,
+        ) / base_z;
+        (z, t.vm_pu[i])
+    };
     if z == Complex64::ZERO {
         return Err(CompileError::ZeroImpedance { element });
     }
-    let vm = t.vm_pu[i];
     if !(vm.is_finite() && vm > 0.0) {
         return Err(CompileError::BadValue {
             element,

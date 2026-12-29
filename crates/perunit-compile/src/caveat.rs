@@ -601,10 +601,7 @@ impl ShortCircuit {
         }
         for source in &others {
             let part = self.unsupplied.get(&source.bus);
-            // motors run down: they do not count for the lowest currents
-            if let Some(&k) = part.and_then(|part| position.get(part))
-                && (maximum || source.element.kind != Kind::Motor)
-            {
+            if let Some(&k) = part.and_then(|part| position.get(part)) {
                 parts_of_it[k].1.push(source.element);
             }
         }

@@ -477,6 +477,17 @@ def test_a_part_that_only_converters_supply_is_named():
         assert results(net).ikss_ka.isna().tolist() == [False, True, True, True]
 
 
+def test_a_part_that_only_a_motor_supplies_is_named_for_the_lowest_currents_too():
+    """A motor does not count for them, and what is left there is not zero but unknown."""
+    net = station()
+    alone = pp.create_bus(net, 10.0)
+    pp.create_motor(net, alone, 0.5, 0.9, 95.0, 100.0, lrc_pu=6.0, rx=0.1, vn_kv=10.0, efficiency_n_percent=95.0, cos_phi_n=0.9)
+    for case in ("max", "min"):
+        text = said(net, case=case)
+        assert text.startswith(f"at bus {alone} the results are NaN") and "only motor[0]" in text
+        assert said(net, bus=0, case=case) == ""
+
+
 def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
     """35 kV with 50 ohm at the neutral: the fault leaves the voltage where it was, and a converter
     that sees its voltage does not feed k In. The method counts it all the same."""
@@ -1020,6 +1031,7 @@ def everything():
     pp.create_load(net, c, 1.0, 0.2)
     pp.create_shunt(net, d, -1.0)
     pp.create_ward(net, c, 0.1, 0.1, 0.1, 0.1)
+    pp.create_xward(net, c, 0.1, 0.1, 0.1, 0.1, 0.1, 0.5, 1.0)
     pp.create_motor(net, e, 0.1, 0.85, 95.0, 100.0, lrc_pu=6.0, rx=0.4, vn_kv=0.4, efficiency_n_percent=95.0, cos_phi_n=0.85)
     pp.create_sgen(net, c, 1.0, sn_mva=1.0, k=1.2)
     pp.create_gen(net, d, 5.0, vm_pu=1.0, sn_mva=6.0, vn_kv=10.5, xdss_pu=0.15, rdss_ohm=0.05, cos_phi=0.8)
@@ -1037,6 +1049,7 @@ def everything():
         ("load", ["p_mw", "q_mvar", "scaling", "const_z_p_percent"]),
         ("shunt", ["p_mw", "q_mvar", "vn_kv"]),
         ("ward", ["ps_mw", "qz_mvar"]),
+        ("xward", ["ps_mw", "qz_mvar", "r_ohm", "x_ohm", "vm_pu"]),
         ("motor", ["cos_phi", "efficiency_percent", "loading_percent"]),
         ("sgen", ["p_mw", "q_mvar"]),
         ("gen", ["p_mw", "vm_pu"]),
