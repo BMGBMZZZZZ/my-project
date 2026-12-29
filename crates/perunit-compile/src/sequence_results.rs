@@ -21,7 +21,7 @@ use perunit_numeric::{Complex64, FaultKind};
 
 use crate::elements::Branch;
 use crate::sequence::{SequenceNetworks, ZeroPath};
-use crate::short_circuit::{Currents, Factors, FaultValues};
+use crate::short_circuit::{Currents, Factors, FaultValues, larger};
 use crate::{ResultTable, earthing};
 
 /// The values of an unbalanced fault that the result tables are written
@@ -118,7 +118,7 @@ pub(crate) fn end_values(currents: [Complex64; 3], base_ka: f64) -> ([f64; 12], 
         values[k] = current.norm() * base_ka;
         values[6 + k] = current.arg().to_degrees();
     }
-    let largest = values[..3].iter().copied().fold(0.0, f64::max);
+    let largest = values[..3].iter().copied().fold(0.0, larger);
     (values, largest)
 }
 
@@ -561,7 +561,7 @@ impl SequenceNetworks {
             for (side, row) in rows_of_ends(k) {
                 let [i0, i1, i2] = i[side];
                 let (six, largest) = end(row, i0, i1, i2);
-                values[0] = f64::max(values[0], largest);
+                values[0] = larger(values[0], largest);
                 values.extend(six);
             }
             values
@@ -575,7 +575,7 @@ impl SequenceNetworks {
                     let [i0, i1, i2] = std::array::from_fn(|s| a[side][s] * factor + b[side][s]);
                     2.0_f64.sqrt() * end(row, i0, i1, i2).1
                 })
-                .fold(0.0, |a, b| if a >= b { a } else { b })
+                .fold(0.0, larger)
         };
 
         let mut lines =

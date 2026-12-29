@@ -651,6 +651,68 @@ def test_a_negative_resistance_has_no_peak_current_and_that_is_said():
     assert said(net) == ""
 
 
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_a_peak_that_is_not_defined_is_not_zero_in_the_lines_either(fault):
+    net = station(x0x_max=1.0, r0x0_max=0.2)
+    far = pp.create_bus(net, 10.0)
+    line(net, 0, far, -0.2, 0.4, r0_ohm_per_km=0.3, x0_ohm_per_km=1.2)
+    line(net, 0, pp.create_bus(net, 10.0), 0.1, 0.4, r0_ohm_per_km=0.3, x0_ohm_per_km=1.2)  # carries nothing
+    for method in ({"topology": "radial"}, {"kappa_method": "B", "topology": "meshed"}, {"kappa_method": "C"}):
+        with pytest.warns(UserWarning, match="negative resistance"):
+            lines = results(net, "res_line_sc", bus=far, fault=fault, ip=True, ith=True, branch_results=True, **method)
+        assert lines.ikss_ka[0] > 1.0 and lines.ikss_ka[1] == 0.0
+        assert lines[["ip_ka", "ith_ka"]].isna().all(axis=None), method
+
+
+def test_the_peak_factor_that_is_not_defined_is_the_one_of_the_column():
+    """Two paths in parallel, one with a negative resistance: R of the whole is negative at one of the two
+    frequencies only. The peak current of method B goes by 50 Hz, the thermal equivalent one by 20 Hz."""
+    feeder = 1.1 * 10.0**2 / 500.0
+
+    def parallel(a, b, share):
+        a, b = complex(a.real, a.imag * share), complex(b.real, b.imag * share)
+        return 1j * feeder * share + a * b / (a + b)
+
+    options = dict(kappa_method="B", topology="meshed")
+    for paths, defined in (((0.2 + 0.5j, -0.5 + 0.2j), "ith_ka"), ((1.0 + 0.5j, -0.5 + 1.0j), "ip_ka")):
+        z50, z20 = parallel(*paths, 1.0), parallel(*paths, 0.4)
+        assert (z50.real < 0.0 < z20.real) if defined == "ith_ka" else (z20.real < 0.0 < z50.real)
+        net = station(s_sc_mva=500.0, rx=0.0)
+        far = pp.create_bus(net, 10.0)
+        for z in paths:
+            line(net, 0, far, z.real, z.imag)
+        other = {"ith_ka": "ip_ka", "ip_ka": "ith_ka"}[defined]
+        current = 1.1 * 10.0 / (SQRT3 * abs(z50))
+        if defined == "ip_ka":
+            expected = min(1.15 * kappa(z50.real / z50.imag), 2.0) * math.sqrt(2.0) * current
+        else:
+            expected = current * math.sqrt(1.0 + heat_factor(kappa(z20.real / z20.imag * 0.4), 1.0))
+        with pytest.warns(UserWarning, match=f"not defined: {other} is NaN"):
+            row = results(net, bus=far, ip=True, ith=True, **options).loc[far]
+        assert row[defined] == pytest.approx(expected, rel=1e-12) and np.isnan(row[other])
+        # nothing is said of a column nobody asked for
+        assert said(net, bus=far, **{defined[:-3]: True}, **options) == ""
+        assert f"{other} is NaN" in said(net, bus=far, **{other[:-3]: True}, **options)
+
+
+def test_what_goes_by_method_c_is_refused_at_other_frequencies():
+    net = station()
+    net.f_hz = 16.7
+    far = pp.create_bus(net, 10.0)
+    line(net, 0, far, 0.4, 0.1)
+    line(net, 0, far, 0.1, 0.4)
+    meshed_b = dict(kappa_method="B", topology="meshed")
+    for refused in (dict(ip=True), dict(ith=True), dict(ith=True, **meshed_b), dict(ip=True, ith=True, **meshed_b)):
+        with pytest.raises(ValueError, match="50 and 60 Hz"):
+            results(net, **refused)
+    # the peak current by method B takes R/X at the frequency of the network
+    assert results(net, ip=True, **meshed_b).ip_ka.notna().all()
+    # and nobody is sent to a method that is refused here
+    assert said(net, ip=True, ith=True, topology="radial") == ""
+    net.f_hz = 50.0
+    assert "use method C" in said(net, ip=True, ith=True, topology="radial")
+
+
 def test_a_line_of_negative_length_is_refused():
     net = station()
     line(net, 0, pp.create_bus(net, 10.0), 0.1, 0.1, -1.0)

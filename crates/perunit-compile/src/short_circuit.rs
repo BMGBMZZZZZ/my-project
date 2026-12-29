@@ -747,6 +747,16 @@ impl ShortCircuit {
     }
 }
 
+/// The larger of two values, and NaN if either is: the largest of some
+/// currents is not known if one of them is not. `f64::max` passes over NaN.
+pub(crate) fn larger(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
 /// The factor of the peak current from `R/X` (IEC 60909-0, 8.1).
 fn kappa(r_over_x: f64) -> f64 {
     1.02 + 0.98 * (-3.0 * r_over_x).exp()
@@ -1056,7 +1066,7 @@ impl ShortCircuit {
             values.extend([rest[0][2], rest[0][3], rest[1][2], rest[1][3]]);
             let peak = (0..2)
                 .map(|side| 2.0_f64.sqrt() * (i1[side] * factor + i2[side]).norm() * ka(rows[side]))
-                .fold(0.0, f64::max);
+                .fold(0.0, larger);
             (values, peak)
         };
 
@@ -1068,7 +1078,7 @@ impl ShortCircuit {
                 continue;
             };
             let (ends, peak) = two_ends(&self.branches[k]);
-            let largest = ends[0].max(ends[2]);
+            let largest = larger(ends[0], ends[2]);
             let mut values = vec![largest];
             values.extend(ends);
             if currents.peak {

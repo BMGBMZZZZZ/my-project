@@ -1057,7 +1057,8 @@ def calc_sc(
             'which perunit does not do; say topology="meshed" or "radial", or use kappa_method="C"'
         )
     buses = _faulted("calc_sc", net, bus, branch_results)
-    if net.f_hz not in (50, 60) and (ip or ith) and peak == "c":
+    # method B has the thermal equivalent current go by method C
+    if net.f_hz not in (50, 60) and ((ip or ith) and peak == "c" or ith and peak == "meshed_b"):
         raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net.f_hz,))
     # No table of an earlier call stays, whatever happens now: they are
     # empty, as pandapower leaves them, until this call has written them.
