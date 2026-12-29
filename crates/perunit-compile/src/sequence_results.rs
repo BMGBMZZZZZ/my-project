@@ -485,9 +485,12 @@ impl SequenceNetworks {
                 .map(|&z| small(-z * fault.values.i[s]))
                 .collect()
         });
+        // what current sources feed in a part of the network that nothing
+        // joins to the fault is no matter of the fault
+        let joined = self.positive.joined_to(fault.row);
         let second: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
             let raised = |row: usize| match s {
-                1 => fault.source_voltages[row],
+                1 if joined[row] => fault.source_voltages[row],
                 _ => Complex64::ZERO,
             };
             fault.transfer[s]

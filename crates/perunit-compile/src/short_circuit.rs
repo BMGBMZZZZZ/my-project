@@ -76,6 +76,7 @@ use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, CscMatrix, CurrentSource, FaultProblem, r_over_x};
 
 use crate::elements::{self, Branch, active, finite};
+use crate::topology::UnionFind;
 use crate::{CompileError, Provenance, assemble, topology};
 
 /// What a short-circuit calculation is asked for.
@@ -948,10 +949,24 @@ impl ShortCircuit {
         voltages
     }
 
+    /// Whether the branches join each row to `row`.
+    pub(crate) fn joined_to(&self, row: usize) -> Vec<bool> {
+        let n = self.problem.n_bus();
+        let mut parts = UnionFind::new(n);
+        for branch in &self.branches {
+            parts.union(branch.from, branch.to);
+        }
+        let part = parts.find(row);
+        (0..n).map(|other| parts.find(other) == part).collect()
+    }
+
     /// What flows in the branches during one fault.
     ///
     /// The currents are those the fault draws through the passive network,
-    /// with what the current sources feed in superposed. Before the fault
+    /// with what the current sources feed in superposed. In a part of the
+    /// network that no branch joins to the fault nothing flows: what current
+    /// sources feed there is a matter of that part, before the fault as
+    /// during it. Before the fault
     /// the voltages are those of the network without load, with the voltage
     /// factor at the fault; where the ratios of the transformers do not
     /// allow one, voltages and powers hold NaN. pandapower leaves them out
@@ -991,8 +1006,12 @@ impl ShortCircuit {
         );
         let small = |v: Complex64| if v.norm() < 1e-10 { Complex64::ZERO } else { v };
         let v1: Vec<Complex64> = fault.transfer.iter().map(|&z| small(-z * first)).collect();
+        let joined = self.joined_to(fault.row);
         let v2: Vec<Complex64> = (0..n)
-            .map(|row| small(fault.source_voltages[row] - fault.transfer[row] * second))
+            .map(|row| match joined[row] {
+                true => small(fault.source_voltages[row] - fault.transfer[row] * second),
+                false => Complex64::ZERO,
+            })
             .collect();
         let c = self.problem.voltage_factor[fault.row];
         let before = self.voltages_without_load(fault.row);

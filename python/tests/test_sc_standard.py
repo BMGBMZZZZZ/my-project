@@ -377,6 +377,28 @@ def test_the_branches_carry_what_converters_add_to_an_unbalanced_fault(fault):
         assert lines.ip_ka == pytest.approx(SQRT2 * peak, rel=1e-9)
 
 
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_a_fault_changes_nothing_in_a_network_it_is_not_connected_with(fault):
+    """The converters of another network feed their loads there and not this fault."""
+    net = station(x0x_max=1.0, r0x0_max=0.1)
+    other, far = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, other, s_sc_max_mva=100.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    line(net, other, far, 0.5, 0.4, r0_ohm_per_km=1.0, x0_ohm_per_km=1.0)
+    line(net, 0, pp.create_bus(net, 10.0), 0.5, 0.4, r0_ohm_per_km=1.0, x0_ohm_per_km=1.0)
+    pp.create_sgen(net, far, 0.0, sn_mva=3.0, k=1.0)
+    options = dict(bus=0, fault=fault, ip=True, ith=True, branch_results=True)
+    lines = results(net, "res_line_sc", **options)
+    for column in lines:
+        if "_ka" in column or column.endswith(("_mw", "_mvar")):
+            assert lines[column][0] == 0.0, column
+        elif column.startswith("vm_"):
+            assert lines[column][0] == pytest.approx(1.1, rel=1e-12)
+    if fault != "3ph":
+        voltages = results(net, "res_bus_v_sc", **options).loc[[other, far]]
+        assert voltages.vm_1_pu.tolist() == pytest.approx([1.1, 1.1], rel=1e-12)
+        assert voltages.vm_2_pu.tolist() == [0.0, 0.0]
+
+
 def test_a_line_to_line_fault_is_the_three_phase_one_times_half_the_root_of_three():
     # with Z2 = Z1, whatever feeds the fault: also with converters anywhere
     from random_sc_networks import random_net

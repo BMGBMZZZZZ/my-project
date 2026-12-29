@@ -4,11 +4,13 @@ import copy
 import logging
 import warnings
 
+import networkx as nx
 import numpy as np
 import pandapower as pp
 import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
+from pandapower.topology import create_nxgraph
 from pi_section import pi_section
 from reading import for_pandapower
 
@@ -311,12 +313,21 @@ def test_the_thermal_current_follows_the_frequency():
 BRANCH_TABLES = ("res_line_sc", "res_trafo_sc", "res_trafo3w_sc")
 
 
+def joined_to(net, bus):
+    """The buses that branches and switches join to ``bus``."""
+    graph = create_nxgraph(net, include_out_of_service=False)
+    return nx.node_connected_component(graph, bus) if bus in graph else set()
+
+
 def branch_difference(net, options):
     """None if perunit's tables of a fault equal pandapower's, else what differs.
 
     pandapower writes no voltages and powers as soon as one transformer is
-    off its nominal ratio, perunit does.
+    off its nominal ratio, perunit does. In another part of the network than
+    that of the fault pandapower writes what the converters feed into it;
+    perunit writes that the fault draws nothing there.
     """
+    here = joined_to(net, options["bus"])
     ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
     try:
         sc.calc_sc(theirs, **options)
@@ -332,6 +343,11 @@ def branch_difference(net, options):
             return f"{table}: other columns or rows"
         # pandapower writes 1e10 for the lowest of no current
         b = b.where(~(b.abs() >= 1e9), 0.0)
+        if table != "res_bus_sc":
+            elements = net[table.split("_")[1]]
+            ends = elements[[column for column in elements if column in ("from_bus", "to_bus", "hv_bus", "mv_bus", "lv_bus")]]
+            concerned = ends.isin(here).any(axis=1).to_numpy()
+            a, b = a[concerned], b[concerned]
         for column in b.columns:
             x, y = a[column].to_numpy(dtype=float), b[column].to_numpy(dtype=float)
             if "degree" in column:
