@@ -21,7 +21,8 @@
 //! Bus types are MATPOWER's (`bustypes`): a bus holds its voltage only with
 //! a generator in service, and if no reference bus is left, the first bus
 //! that holds its voltage is one. The voltage setpoint of a generator at a
-//! load bus is not used, and a generator at an isolated bus is out with it.
+//! load bus is not used, and a generator or a branch at an isolated bus is
+//! out with it (`ext2int`).
 //!
 //! Only data that is written out is read: a file that computes a matrix
 //! that is read (`mpc.branch(:, 3) = ...`, `[...] / 10`, a call) is refused.
@@ -91,6 +92,9 @@ pub enum CaseError {
         /// What is wrong with it.
         problem: String,
     },
+    /// The file is a function that returns the matrices one by one, which is
+    /// version 1 of the case format.
+    Version1,
     /// The file changes its matrices with statements after writing them
     /// (unit conversions, say). Only what is written out is read here, so
     /// the network would not be the case.
@@ -120,6 +124,11 @@ impl fmt::Display for CaseError {
             CaseError::Malformed { matrix, problem } => {
                 write!(f, "matrix {matrix} is malformed: {problem}")
             }
+            CaseError::Version1 => write!(
+                f,
+                "a MATPOWER case of format version 1, which this reader does not read: load it in \
+                 MATPOWER and save it (savecase writes version 2)"
+            ),
             CaseError::Computed { statement } => write!(
                 f,
                 "the case file computes its data (`{statement} = ...`); this reader takes matrices as \
@@ -154,34 +163,36 @@ pub fn read_file(path: impl AsRef<Path>) -> Result<(Network, CaseReport), CaseEr
     read_str(&text)
 }
 
-/// A number as MATPOWER writes it.
+/// A number as MATPOWER or a person writes it: the exponent may have
+/// Fortran's `d` for its `e`.
 fn number(token: &str) -> Option<f64> {
     match token.to_ascii_lowercase().as_str() {
         "inf" | "+inf" => Some(f64::INFINITY),
         "-inf" => Some(f64::NEG_INFINITY),
         "nan" => Some(f64::NAN),
-        _ => token.parse().ok(),
+        lower => lower.replace('d', "e").parse().ok(),
     }
 }
 
 /// The text of a case file without comments (to the end of a line after
-/// `%`, and blocks between lines `%{` and `%}`), with lines continued by
-/// `...` joined and every string emptied, so that what is left can be split
-/// at brackets and semicolons.
+/// `%`, and blocks between lines `%{` and `%}`, which may hold others; in
+/// Octave also with `#`), with lines continued by `...` joined and every
+/// string emptied, so that what is left can be split at brackets and
+/// semicolons.
 fn code(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut in_block = false;
+    let mut blocks = 0usize;
     for line in text.lines() {
         match line.trim() {
-            "%{" => {
-                in_block = true;
+            "%{" | "#{" => {
+                blocks += 1;
                 continue;
             }
-            "%}" if in_block => {
-                in_block = false;
+            "%}" | "#}" if blocks > 0 => {
+                blocks -= 1;
                 continue;
             }
-            _ if in_block => continue,
+            _ if blocks > 0 => continue,
             _ => {}
         }
         let chars: Vec<char> = line.chars().collect();
@@ -189,7 +200,7 @@ fn code(text: &str) -> String {
         let mut k = 0;
         while k < chars.len() {
             match chars[k] {
-                '%' => break,
+                '%' | '#' => break,
                 '.' if chars[k..].starts_with(&['.', '.', '.']) => {
                     continued = true;
                     break;
@@ -215,6 +226,20 @@ fn code(text: &str) -> String {
                         }
                         out.push('\'');
                     }
+                }
+                '"' => {
+                    // a quote inside is written twice or after a backslash
+                    k += 1;
+                    while k < chars.len() {
+                        match chars[k] {
+                            '\\' => k += 1,
+                            '"' if chars.get(k + 1) == Some(&'"') => k += 1,
+                            '"' => break,
+                            _ => {}
+                        }
+                        k += 1;
+                    }
+                    out.push_str("\"\"");
                 }
                 c => out.push(c),
             }
@@ -279,6 +304,15 @@ const READ: [&str; 5] = ["baseMVA", "bus", "gen", "branch", "dcline"];
 fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseError> {
     let code = code(text);
     let statements = statements(&code);
+    // `function [baseMVA, bus, gen, branch] = case9`
+    let returns_matrices = |statement: &&str| {
+        statement
+            .strip_prefix("function")
+            .is_some_and(|rest| rest.trim_start().starts_with('[') && rest.contains("baseMVA"))
+    };
+    if statements.iter().any(returns_matrices) {
+        return Err(CaseError::Version1);
+    }
     // `function mpc = case9`: the case is what the function returns
     let variable = statements
         .iter()
@@ -529,7 +563,10 @@ pub fn read_str(text: &str) -> Result<(Network, CaseReport), CaseError> {
         let (to, to_position) = known("branch", row, values[1])?;
         let (r, x, b) = (values[2], values[3], values[4]);
         let (ratio, shift) = (values[8], values[9]);
-        let in_service = values[10] > 0.0;
+        // out with either of its buses, not open at that end
+        let in_service = values[10] > 0.0
+            && net.buses.in_service[from_position]
+            && net.buses.in_service[to_position];
         let kv = net.buses.vn_kv[from_position];
         // a ratio of exactly 1 is no ratio
         let plain =
@@ -721,6 +758,10 @@ mpc.gencost = [ 2 0 0 2 1 0 ];
     #[test]
     fn what_is_not_a_static_case_is_refused() {
         let message = |text: &str| read_str(text).unwrap_err().to_string();
+        assert_eq!(number("1d5"), Some(1e5));
+        for token in ["d5", "1dd5", "0x1d", "1d", "", "d", "one"] {
+            assert_eq!(number(token), None, "{token}");
+        }
         assert_eq!(message("x = 1;"), "not a MATPOWER case: it has no baseMVA");
         assert_eq!(
             message("mpc.baseMVA = 100;\nmpc.bus = [1 3 0 0 0 0 1 1 0 230 1 1.1 0.9];"),
@@ -771,8 +812,24 @@ mpc.gencost = [ 2 0 0 2 1 0 ];
         ));
         // another name for the case
         same(&CASE.replace("mpc", "c"));
+        // blocks of comments within blocks of comments
+        same(&format!(
+            "{CASE}%{{\nmpc.baseMVA = 1;\n  %{{\nmpc.baseMVA = 2;\n%}}\nmpc.baseMVA = 3;\n%}}\n"
+        ));
+        // Octave: comments after #, also as blocks, and text in double quotes
+        same(&CASE.replace("2.5\t230\t1\t1.1\t0.9;", "2.5\t230\t1\t1.1\t0.9; # ] slack"));
+        same(&format!("{CASE}#{{\nmpc.baseMVA = 1;\n#}}\n"));
+        same(&format!(
+            "note = \"a [ and 'b\"\"; # \\\" %\";\n{CASE}mpc.bus_name = {{ \"a]\"; \"b;%\" }};\n"
+        ));
+        // exponents as Fortran writes them
+        same(&CASE.replace("0.01\t0.08", "1D-2\t+8.0d-02"));
 
         let message = |text: &str| read_str(text).unwrap_err().to_string();
+        assert!(
+            message("function [baseMVA, bus, gen, branch] = case9\nbaseMVA = 100;\n")
+                .starts_with("a MATPOWER case of format version 1")
+        );
         for (text, target) in [
             (
                 CASE.replace("];\nmpc.gencost", "] / 10;\nmpc.gencost"),

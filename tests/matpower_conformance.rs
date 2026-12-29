@@ -88,6 +88,35 @@ fn the_admittance_matrix_is_matpowers() {
 }
 
 #[test]
+fn a_branch_to_an_isolated_bus_is_out() {
+    // MATPOWER's ext2int takes a branch out if either of its buses is of
+    // type 4. A line that stays, open at that end, would charge.
+    for (ratio, elsewhere) in [(0.0, "a line"), (0.97, "an impedance")] {
+        for turned in [false, true] {
+            let ends = if turned { "9 3" } else { "3 9" };
+            let with = |kind: u8, status: u8| {
+                let text = case()
+                    .replace(
+                        "];\nmpc.gen",
+                        &format!("9 {kind} 0 0 0 0 1 1 0 230 1 1.1 0.9;\n];\nmpc.gen"),
+                    )
+                    .replace(
+                        "mpc.branch = [\n",
+                        &format!("mpc.branch = [\n{ends} 0.02 0.1 0.4 0 0 0 {ratio} 0 {status};\n"),
+                    );
+                let (net, _) = read_str(&text).unwrap();
+                compile(&net).unwrap()
+            };
+            let (isolated, out) = (with(4, 1), with(1, 0));
+            assert_eq!(isolated.provenance.bus_of_row, [1, 2, 3, 4]);
+            assert_eq!(isolated.problem, out.problem, "{elsewhere}, {ends}");
+            // connected, the branch does charge
+            assert_ne!(isolated.problem.ybus, with(1, 1).problem.ybus);
+        }
+    }
+}
+
+#[test]
 fn the_case_solves_and_the_tables_balance() {
     let (net, _) = read_str(&case()).unwrap();
     let mut compiled = compile(&net).unwrap();
