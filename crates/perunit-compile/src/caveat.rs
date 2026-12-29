@@ -1,15 +1,16 @@
 //! What a calculation does that whoever reads its results has to know.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::Complex64;
 
 use crate::elements::Note;
-use crate::sequence::SequenceNetworks;
+use crate::models::Connection;
+use crate::sequence::{SequenceNetworks, windings};
 use crate::sequence_results::SequenceFaultValues;
-use crate::short_circuit::{Currents, FaultValues, PeakMethod, ShortCircuit};
+use crate::short_circuit::{Currents, Factors, FaultValues, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
 
 /// Something that does not stop a calculation and that its results do not
@@ -90,7 +91,12 @@ pub enum Caveat {
     },
     /// Buses that see a negative resistance or reactance: the factor of the
     /// peak current is not defined.
-    NoPeakFactor(Vec<i64>),
+    NoPeakFactor {
+        /// The buses.
+        buses: Vec<i64>,
+        /// The columns that hold NaN for it.
+        columns: &'static [&'static str],
+    },
     /// Buses without an external grid or a slack generator to set an
     /// operating point.
     WithoutReference(Vec<i64>),
@@ -103,8 +109,9 @@ pub enum Caveat {
     /// Loads that feed in and count as an impedance in a fault.
     LoadsThatFeedIn(Vec<ElementRef>),
     /// Buses where converters count with their full short-circuit current
-    /// in a fault that leaves the positive-sequence voltage where it was or
-    /// above, and by what share at most they raise its current.
+    /// in a fault during which the positive-sequence voltage, with what they
+    /// feed in, is where it was before or above, and by what share at most
+    /// they raise its current.
     ConvertersAtFullVoltage {
         /// The buses.
         buses: Vec<i64>,
@@ -254,11 +261,13 @@ impl fmt::Display for Caveat {
                 buses(at),
                 100.0 * by
             ),
-            Caveat::NoPeakFactor(at) => write!(
+            Caveat::NoPeakFactor { buses: at, columns } => write!(
                 f,
                 "at {} the impedance has a negative resistance or reactance, for which the factor \
-                 of the peak current is not defined: ip_ka and ith_ka are NaN",
-                buses(at)
+                 of the peak current is not defined: {} {} NaN",
+                buses(at),
+                Listed(columns),
+                if columns.len() == 1 { "is" } else { "are" }
             ),
             Caveat::WithoutReference(at) => write!(
                 f,
@@ -292,9 +301,9 @@ impl fmt::Display for Caveat {
             ),
             Caveat::ConvertersAtFullVoltage { buses: at, by } => write!(
                 f,
-                "at {} converters raise the current of the fault by up to {:.0} %, though the \
-                 impedance to earth leaves the positive-sequence voltage there no lower than before \
-                 the fault. The method counts them with k times their rated current, as in a \
+                "at {} converters raise the current of the fault by up to {:.0} %, though with what \
+                 they feed in the positive-sequence voltage there is no lower than before the \
+                 fault. The method counts them with k times their rated current, as in a \
                  three-phase fault; at such a voltage they would not feed that much. The currents \
                  are an upper limit, and a lower one with the converters out of service",
                 buses(at),
@@ -437,22 +446,30 @@ impl ShortCircuit {
         }
 
         // Every part on its own, in the order of the buses asked for.
-        let mut seen = HashSet::new();
-        for part in buses.iter().filter_map(|bus| self.unsupplied.get(bus)) {
-            let here = |bus: i64| self.unsupplied.get(&bus) == Some(part);
+        let mut position: HashMap<usize, usize> = HashMap::new();
+        let mut parts_of_it: Vec<(Vec<i64>, Vec<ElementRef>)> = Vec::new();
+        for &bus in buses {
+            let Some(&part) = self.unsupplied.get(&bus) else {
+                continue;
+            };
+            let k = *position.entry(part).or_insert_with(|| {
+                parts_of_it.push((Vec::new(), Vec::new()));
+                parts_of_it.len() - 1
+            });
+            parts_of_it[k].0.push(bus);
+        }
+        for source in &others {
+            let part = self.unsupplied.get(&source.bus);
             // motors run down: they do not count for the lowest currents
-            let sources: Vec<ElementRef> = others
-                .iter()
-                .filter(|source| {
-                    here(source.bus) && (maximum || source.element.kind != Kind::Motor)
-                })
-                .map(|source| source.element)
-                .collect();
-            if seen.insert(*part) && !sources.is_empty() {
-                out.push(Caveat::WithoutVoltageSource {
-                    buses: buses.iter().copied().filter(|&bus| here(bus)).collect(),
-                    sources,
-                });
+            if let Some(&k) = part.and_then(|part| position.get(part))
+                && (maximum || source.element.kind != Kind::Motor)
+            {
+                parts_of_it[k].1.push(source.element);
+            }
+        }
+        for (buses, sources) in parts_of_it {
+            if !sources.is_empty() {
+                out.push(Caveat::WithoutVoltageSource { buses, sources });
             }
         }
 
@@ -480,29 +497,18 @@ impl ShortCircuit {
     /// The generators that one transformer joins to the network, at its
     /// low-voltage side, and nothing else but transformers for their own
     /// needs; each with that transformer and the row it is at. A busbar with
-    /// another source, or that feeds more than a unit's own needs, is that
-    /// of a station and its transformer one of the network.
+    /// another source or another way to one, or that feeds more than a
+    /// unit's own needs, also through transformers, is that of a station
+    /// and its transformer one of the network.
     fn power_station_units(&self, net: &Network) -> Vec<(usize, (ElementRef, ElementRef))> {
         // the auxiliaries of a unit take a few percent of its rating, at most about this share
         const OWN_NEEDS: f64 = 0.1;
         let n = self.problem.n_bus();
         let mut sources = vec![0_usize; n];
-        for &(row, _) in self.generators.iter().flatten() {
+        let generators = self.generators.iter().flatten().map(|&(row, _)| row);
+        let feeders = self.feeders.iter().flatten().map(|&(row, _)| row);
+        for row in generators.chain(feeders) {
             sources[row] += 1;
-        }
-        for &(row, _) in self.feeders.iter().flatten() {
-            sources[row] += 1;
-        }
-        let mut step_up: Vec<Vec<ElementRef>> = vec![Vec::new(); n];
-        let mut otherwise_joined = vec![false; n];
-        for branch in &self.branches {
-            let auxiliary = matches!(branch.element.kind, Kind::Trafo | Kind::Trafo3w);
-            otherwise_joined[branch.from] |= !auxiliary;
-            if branch.element.kind == Kind::Trafo {
-                step_up[branch.to].push(branch.element);
-            } else {
-                otherwise_joined[branch.to] = true;
-            }
         }
         for source in other_sources(net) {
             if let Some(row) = self.provenance.row_of_bus(source.bus) {
@@ -510,43 +516,91 @@ impl ShortCircuit {
             }
         }
         let mut consumed = vec![0.0; n];
-        let mut consume = |bus: i64, s_mva: f64| {
+        let mut consume = |bus: i64, in_service: bool, s_mva: f64| {
             // a fault does not ask for the powers: one that is missing counts as none
-            if let (Some(row), true) = (self.provenance.row_of_bus(bus), s_mva.is_finite()) {
+            if let (Some(row), true) = (
+                self.provenance.row_of_bus(bus),
+                in_service && s_mva.is_finite(),
+            ) {
                 consumed[row] += s_mva;
             }
         };
         let t = &net.loads;
-        for i in (0..t.len()).filter(|&i| t.in_service[i]) {
-            consume(t.bus[i], t.p_mw[i].hypot(t.q_mvar[i]) * t.scaling[i]);
+        for i in 0..t.len() {
+            let s_mva = t.p_mw[i].hypot(t.q_mvar[i]) * t.scaling[i];
+            consume(t.bus[i], t.in_service[i], s_mva);
+        }
+        let t = &net.wards;
+        for i in 0..t.len() {
+            let (p_mw, q_mvar) = (t.ps_mw[i] + t.pz_mw[i], t.qs_mvar[i] + t.qz_mvar[i]);
+            consume(t.bus[i], t.in_service[i], p_mw.hypot(q_mvar));
         }
         let t = &net.motors;
-        for i in (0..t.len()).filter(|&i| t.in_service[i]) {
+        for i in 0..t.len() {
             let electrical = t.efficiency_n_percent[i] / 100.0 * t.cos_phi_n[i];
-            consume(t.bus[i], t.pn_mech_mw[i] / electrical);
+            consume(t.bus[i], t.in_service[i], t.pn_mech_mw[i] / electrical);
         }
+        let mut at: Vec<Vec<usize>> = vec![Vec::new(); n];
+        for (k, branch) in self.branches.iter().enumerate() {
+            at[branch.from].push(k);
+            at[branch.to].push(k);
+        }
+        // Goes from `start` through every branch but `without` until `enough`
+        // says so of a row; whether it did.
+        let search = |start: usize, without: usize, enough: &mut dyn FnMut(usize) -> bool| {
+            let (mut seen, mut next) = (HashSet::from([start]), vec![start]);
+            while let Some(row) = next.pop() {
+                if enough(row) {
+                    return true;
+                }
+                for &k in at[row].iter().filter(|&&k| k != without) {
+                    let branch = &self.branches[k];
+                    let other = branch.from + branch.to - row;
+                    if seen.insert(other) {
+                        next.push(other);
+                    }
+                }
+            }
+            false
+        };
+        let unit = |(i, generator): (usize, &Option<(usize, f64)>)| {
+            let (row, _) = (*generator)?;
+            // all that is at the busbar are two-winding transformers, and
+            // one of them has its low-voltage side there
+            let mut step_up = None;
+            for &k in &at[row] {
+                let branch = &self.branches[k];
+                match (branch.element.kind, branch.to == row) {
+                    (Kind::Trafo, false) => {}
+                    (Kind::Trafo, true) if step_up.is_none() => step_up = Some(k),
+                    _ => return None,
+                }
+            }
+            let k = step_up?;
+            let network = self.branches[k].from;
+            let mut own_needs = 0.0;
+            let station = search(row, k, &mut |there| {
+                own_needs += consumed[there];
+                there == network
+                    || sources[there] > usize::from(there == row)
+                    || own_needs > OWN_NEEDS * net.gens.sn_mva[i]
+            });
+            let joined = !station && search(network, k, &mut |there| sources[there] > 0);
+            let generator = ElementRef::new(Kind::Gen, net.gens.index[i]);
+            joined.then_some((row, (generator, self.branches[k].element)))
+        };
         self.generators
             .iter()
             .enumerate()
-            .filter_map(|(i, generator)| {
-                let (row, _) = (*generator)?;
-                let [transformer] = step_up[row][..] else {
-                    return None;
-                };
-                let alone = sources[row] == 1
-                    && !otherwise_joined[row]
-                    && consumed[row] <= OWN_NEEDS * net.gens.sn_mva[i];
-                let generator = ElementRef::new(Kind::Gen, net.gens.index[i]);
-                alone.then_some((row, (generator, transformer)))
-            })
+            .filter_map(unit)
             .collect()
     }
 
     /// What whoever reads the peak and the thermal equivalent currents at
     /// `buses` has to know: where the factor of the peak current is not
     /// defined, and where that for radial networks is lower than it should
-    /// be. `at_row` gives the fault at a row. Empty if neither current is
-    /// asked for.
+    /// be. The two currents can go by different factors, and what is said
+    /// concerns those asked for. `at_row` gives the fault at a row.
     pub fn peak_caveats(
         &self,
         buses: &[i64],
@@ -563,18 +617,29 @@ impl ShortCircuit {
             method: PeakMethod::EquivalentFrequency,
             ..*currents
         };
-        let (mut undefined, mut low, mut by) = (Vec::new(), Vec::new(), 0.0);
+        let method_c_applies = matches!(f_hz, 50.0 | 60.0);
+        // the buses by the columns without a value
+        const COLUMNS: [&[&str]; 3] = [&["ip_ka", "ith_ka"], &["ip_ka"], &["ith_ka"]];
+        let mut undefined: [Vec<i64>; 3] = Default::default();
+        let (mut low, mut by) = (Vec::new(), 0.0);
         for &bus in buses {
             let Some(row) = self.provenance.row_of_bus(bus) else {
                 continue;
             };
             let Some(fault) = at_row(row) else { continue };
-            let peak = self.factors_at(row, &fault, currents, f_hz).peak;
+            let Factors { peak, m } = self.factors_at(row, &fault, currents, f_hz);
             let by_method_c = self.factors_at(row, &fault, &method_c, f_hz).peak;
             let below = 1.0 - peak / by_method_c;
-            if peak.is_nan() {
-                undefined.push(bus);
-            } else if currents.method == PeakMethod::Radial && below > NOTICEABLE {
+            match (
+                currents.peak && peak.is_nan(),
+                m.is_some_and(|m| m.is_nan()),
+            ) {
+                (true, true) => undefined[0].push(bus),
+                (true, false) => undefined[1].push(bus),
+                (false, true) => undefined[2].push(bus),
+                (false, false) => {}
+            }
+            if currents.method == PeakMethod::Radial && method_c_applies && below > NOTICEABLE {
                 low.push(bus);
                 by = f64::max(by, below);
             }
@@ -583,8 +648,10 @@ impl ShortCircuit {
         if !low.is_empty() {
             out.push(Caveat::PeakBelowMethodC { buses: low, by });
         }
-        if !undefined.is_empty() {
-            out.push(Caveat::NoPeakFactor(undefined));
+        for (buses, columns) in undefined.into_iter().zip(COLUMNS) {
+            if !buses.is_empty() {
+                out.push(Caveat::NoPeakFactor { buses, columns });
+            }
         }
         out
     }
@@ -612,7 +679,28 @@ impl SequenceNetworks {
             .filter(|&i| [t.rn_ohm[i], t.xn_ohm[i]].iter().any(|z| z.abs() > 0.0))
             .map(|i| ElementRef::new(Kind::Trafo, t.index[i]))
             .collect();
-        let earthed = self.earth.iter().map(|shunt| (shunt.element, shunt.row));
+        // What lies at the neutral of a zigzag winding is not in the path of
+        // what flows at the other side of its transformer.
+        let zigzag: HashSet<i64> = (0..t.len())
+            .filter(|&i| {
+                let connections = t.vector_group[i].as_deref().and_then(windings);
+                connections.is_some_and(|(hv, _)| hv == Connection::ZigzagEarthed)
+            })
+            .map(|i| t.index[i])
+            .collect();
+        let other_side: HashSet<(ElementRef, usize)> = self
+            .positive
+            .branches
+            .iter()
+            .filter(|branch| branch.element.kind == Kind::Trafo)
+            .filter(|branch| zigzag.contains(&branch.element.index))
+            .map(|branch| (branch.element, branch.to))
+            .collect();
+        let earthed = self
+            .earth
+            .iter()
+            .map(|shunt| (shunt.element, shunt.row))
+            .filter(|at| !other_side.contains(at));
         let through = self
             .zero_branches
             .iter()
@@ -634,10 +722,12 @@ impl SequenceNetworks {
     }
 
     /// What whoever reads the currents of faults at `buses` has to know
-    /// about the converters in them: where a fault through a large
-    /// impedance to earth does not bring the positive-sequence voltage below
-    /// what it was, `c Un / sqrt(3)`, and they are counted with their full
-    /// current all the same. `at_row` gives the fault at a row.
+    /// about the converters in them: where the positive-sequence voltage
+    /// during the fault, with what they feed in, is not below what it was,
+    /// `c Un / sqrt(3)`, and they are counted with their full current all the
+    /// same. That is so where a large impedance limits the current of a
+    /// fault to earth, or where converters are strong against the network.
+    /// `at_row` gives the fault at a row.
     pub fn converter_caveats(
         &self,
         buses: &[i64],
@@ -690,7 +780,7 @@ mod tests {
 
     #[test]
     fn a_long_list_is_cut_and_the_rest_is_counted() {
-        let rows = |n: i64| Caveat::NoPeakFactor((0..n).collect()).to_string();
+        let rows = |n: i64| Caveat::NoStateFound((0..n).collect()).to_string();
         assert!(rows(1).starts_with("at bus 0 the"));
         assert!(rows(2).starts_with("at buses 0 and 1 the"));
         assert!(rows(3).starts_with("at buses 0, 1 and 2 the"));

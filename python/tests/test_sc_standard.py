@@ -491,6 +491,7 @@ def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
     assert results(net, fault="1ph").ikss_ka[0] == pytest.approx(3 * abs(current), rel=1e-12)
     text = said(net, fault="1ph")
     assert text.startswith("at bus 0 ") and "by up to 24 %" in text and "|" not in text
+    assert "with what they feed in the positive-sequence voltage there is no lower than before the fault" in text
     # faults that take the voltage down, and currents without converters
     assert said(net, fault="2ph-g") == said(net, fault="2ph") == said(net, fault="3ph") == ""
     assert said(net, fault="1ph", case="min") == ""
@@ -505,6 +506,22 @@ def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
     isolated = copy.deepcopy(net)
     isolated.earthing["closed"] = False
     assert results(isolated, fault="1ph").ikss_ka[0] == 0.0 and said(isolated, fault="1ph") == ""
+
+
+def board(net, bus, p_mw):
+    """A distribution board at 0.4 kV with a load, behind transformers of 5 MVA."""
+    for _ in range(math.ceil(p_mw / 5.0)):
+        low = pp.create_bus(net, 0.4)
+        pp.create_transformer_from_parameters(net, bus, low, 5.0, 10.5, 0.4, 1.0, 6.0, 0.0, 0.0)
+        pp.create_load(net, low, p_mw / math.ceil(p_mw / 5.0))
+
+
+def second_way(net, bus, sn_mva):
+    """Another way from a busbar to a network, through two transformers."""
+    between, other = pp.create_bus(net, 0.4), pp.create_bus(net, 20.0)
+    pp.create_transformer_from_parameters(net, bus, between, sn_mva, 10.5, 0.4, 1.0, 6.0, 0.0, 0.0)
+    pp.create_transformer_from_parameters(net, other, between, sn_mva, 20.0, 0.4, 1.0, 6.0, 0.0, 0.0)
+    pp.create_ext_grid(net, other, s_sc_max_mva=300.0, rx_max=0.1, s_sc_min_mva=300.0, rx_min=0.1)
 
 
 @pytest.mark.parametrize("auxiliaries", [False, True])
@@ -530,10 +547,19 @@ def test_a_generator_with_a_transformer_of_its_own_is_named(auxiliaries):
         lambda net: pp.create_motor(net, low, 12.0, 0.88, efficiency_percent=96.0, lrc_pu=5.0, rx=0.1, vn_kv=10.0, efficiency_n_percent=96.0, cos_phi_n=0.88),
         lambda net: pp.create_sgen(net, low, 0.0, sn_mva=5.0, k=1.2),
         lambda net: line(net, low, pp.create_bus(net, 10.5), 0.1, 0.1),
+        lambda net: pp.create_ward(net, low, 15.0, 5.0, 0.0, 0.0),
+        lambda net: board(net, low, 15.0),
+        lambda net: second_way(net, low, 125.0),
+        # a transformer that is open joins nothing
+        lambda net: pp.create_switch(net, high, 0, "t", closed=False),
     ):
         busbar = copy.deepcopy(net)
         add(busbar)
         assert said(busbar) == ""
+    # its own needs behind the transformer they come through
+    behind = copy.deepcopy(net)
+    board(behind, low, 5.0)
+    assert said(behind) == text
 
 
 def test_the_radial_method_with_several_sources_is_said_to_be_too_low():
@@ -565,6 +591,23 @@ def test_an_impedance_at_the_neutral_of_transformers_in_parallel_is_said_to_be_o
         assert said(net, fault=fault) == ""
     net.trafo["rn_ohm"] = 0.0
     assert said(net, fault="1ph") == ""
+
+
+def test_the_neutral_of_a_zigzag_winding_is_no_matter_of_the_other_side():
+    """The zero-sequence currents of a zigzag winding balance on every limb: what lies at its neutral is in the
+    path of a fault at its own side only."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, low = pp.create_bus(net, 10.0), pp.create_bus(net, 0.4)
+    pp.create_ext_grid(net, high, s_sc_max_mva=300.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_transformer_from_parameters(
+        net, high, low, 1.0, 10.0, 0.4, 1.0, 6.0, 0.0, 0.0, shift_degree=330.0, vector_group="ZNyn11", vk0_percent=6.0,
+        vkr0_percent=1.0, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5, parallel=2, xn_ohm=0.0, rn_ohm=0.05,
+    )
+    direct = copy.deepcopy(net)
+    direct.trafo["rn_ohm"] = 0.0
+    assert results(net, fault="1ph").ikss_ka[low] == results(direct, fault="1ph").ikss_ka[low]
+    assert said(net, fault="1ph", bus=low) == ""
+    assert "one impedance" in said(net, fault="1ph", bus=high)
 
 
 def test_a_line_across_a_step_of_the_nominal_voltage():
