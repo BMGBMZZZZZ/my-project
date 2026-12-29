@@ -61,6 +61,11 @@ Option 1, with rules that keep it from becoming a second schema:
   macro, read by the same reader and listed by `perunit.schema()`. A
   network that carries it still loads and runs in pandapower, which
   ignores it.
+- **Nobody else checks it.** A column that is not one of its own is
+  refused, not ignored, and so is a flag without a value: a misspelt
+  `rn_ohm` makes an earth-fault current eight times as high, an empty
+  `closed` made it a quarter (both found by the audit of 2026-12-29).
+  `perunit.create_earthing` makes a row with the right names and types.
 - **pandapower's tables keep pandapower's values.** No new value in a
   column pandapower interprets (`switch.et`, `vector_group`): a state that
   belongs to a row of such a table is a column of that table.
@@ -80,6 +85,7 @@ The first such table is `earthing`:
 | Column | Meaning |
 |---|---|
 | `element_type`, `element` | `"bus"`: an earthing transformer at that bus. `"gen"`: the neutral of that generator |
+| `vn_kv` | nominal voltage of its bus, to notice a renumbering (see Consequences); not checked if it is not given (added 2026-12-29) |
 | `r0_ohm`, `x0_ohm` | zero-sequence impedance per phase, of the earthing transformer or of the generator itself |
 | `rn_ohm`, `xn_ohm` | impedance between the neutral and earth |
 | `closed` | the disconnector: the switching state, which an interlock may change with the mode of operation |
@@ -103,6 +109,15 @@ phase at its bus, and nothing else
 
 ## Consequences
 
+- **pandapower's toolbox does not carry the table along.** Functions that
+  renumber buses leave `element` with the old number, and `merge_nets`
+  leaves the rows of the second network with buses of the first; the
+  earthing is then at another bus, and the other network has none.
+  `calc_sc` refuses a row whose `vn_kv` is not that of its bus, which
+  catches a move to another voltage and nothing else. The docstring of
+  `perunit.create_earthing` has the lines that map `element` through the
+  lookup these functions return. `select_subnet` drops the table unless
+  told to keep everything else.
 - An unbalanced fault that depends on a row of `earthing` has no
   pandapower result to be compared with. For the study this is the
   line-to-earth fault at 35 kV off grid, which is the one its earth-fault

@@ -257,38 +257,53 @@ fn columns_of<'py, T: Table>(py: Python<'py>) -> PyResult<Bound<'py, PyList>> {
     PyList::new(py, columns)
 }
 
+/// What the columns of a table hold where they are not given; a required
+/// column has no entry.
+fn defaults_of<'py, T: Table>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+    let defaults = PyDict::new(py);
+    for spec in T::COLUMNS {
+        match spec.fill {
+            Fill::Required => {}
+            Fill::Float(value) => defaults.set_item(spec.name, value)?,
+            Fill::Int(value) => defaults.set_item(spec.name, value)?,
+            Fill::Bool(value) => defaults.set_item(spec.name, value)?,
+            Fill::NoText => defaults.set_item(spec.name, py.None())?,
+        }
+    }
+    Ok(defaults)
+}
+
+/// A dictionary with what `$of` makes of every table perunit reads.
+macro_rules! of_every_table {
+    ($py:expr, $of:ident) => {
+        of_every_table!(
+            $py, $of: Bus, Line, Trafo, Load, Sgen, Gen, ExtGrid, Shunt, Switch, Trafo3w,
+            Impedance, Ward, Xward, Storage, Motor, Dcline, Earthing, TrafoCharacteristic,
+            ShuntCharacteristic
+        )
+    };
+    ($py:expr, $of:ident: $($table:ident),*) => {{
+        let tables = PyDict::new($py);
+        $(tables.set_item($table::NAME, $of::<$table>($py)?)?;)*
+        Ok(tables)
+    }};
+}
+
 /// schema()
 ///
 /// The tables and columns perunit reads: `{table: [(column, kind, required)]}`.
 #[pyfunction]
 fn schema(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
-    let schema = PyDict::new(py);
-    schema.set_item(Bus::NAME, columns_of::<Bus>(py)?)?;
-    schema.set_item(Line::NAME, columns_of::<Line>(py)?)?;
-    schema.set_item(Trafo::NAME, columns_of::<Trafo>(py)?)?;
-    schema.set_item(Load::NAME, columns_of::<Load>(py)?)?;
-    schema.set_item(Sgen::NAME, columns_of::<Sgen>(py)?)?;
-    schema.set_item(Gen::NAME, columns_of::<Gen>(py)?)?;
-    schema.set_item(ExtGrid::NAME, columns_of::<ExtGrid>(py)?)?;
-    schema.set_item(Shunt::NAME, columns_of::<Shunt>(py)?)?;
-    schema.set_item(Switch::NAME, columns_of::<Switch>(py)?)?;
-    schema.set_item(Trafo3w::NAME, columns_of::<Trafo3w>(py)?)?;
-    schema.set_item(Impedance::NAME, columns_of::<Impedance>(py)?)?;
-    schema.set_item(Ward::NAME, columns_of::<Ward>(py)?)?;
-    schema.set_item(Xward::NAME, columns_of::<Xward>(py)?)?;
-    schema.set_item(Storage::NAME, columns_of::<Storage>(py)?)?;
-    schema.set_item(Motor::NAME, columns_of::<Motor>(py)?)?;
-    schema.set_item(Dcline::NAME, columns_of::<Dcline>(py)?)?;
-    schema.set_item(Earthing::NAME, columns_of::<Earthing>(py)?)?;
-    schema.set_item(
-        TrafoCharacteristic::NAME,
-        columns_of::<TrafoCharacteristic>(py)?,
-    )?;
-    schema.set_item(
-        ShuntCharacteristic::NAME,
-        columns_of::<ShuntCharacteristic>(py)?,
-    )?;
-    Ok(schema)
+    of_every_table!(py, columns_of)
+}
+
+/// defaults()
+///
+/// What a column that is not given holds: `{table: {column: value}}`,
+/// without the columns that are required.
+#[pyfunction]
+fn defaults(py: Python<'_>) -> PyResult<Bound<'_, PyDict>> {
+    of_every_table!(py, defaults_of)
 }
 
 /// result_schema()
@@ -848,6 +863,7 @@ fn _native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?;
     module.add_function(wrap_pyfunction!(newton_pf, module)?)?;
     module.add_function(wrap_pyfunction!(schema, module)?)?;
+    module.add_function(wrap_pyfunction!(defaults, module)?)?;
     module.add_function(wrap_pyfunction!(result_schema, module)?)?;
     module.add_function(wrap_pyfunction!(run_network, module)?)?;
     module.add_function(wrap_pyfunction!(run_dc, module)?)?;

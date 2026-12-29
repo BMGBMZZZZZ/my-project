@@ -367,6 +367,39 @@ def _blank_results_of_other_tables(net: Any) -> None:
             net[name] = pd.DataFrame(np.nan, index=frame.index.copy(), columns=result.columns)
 
 
+OWN_TABLES = ("earthing",)
+"""Tables pandapower does not have (ADR-0010)."""
+
+_SCHEMA = _native.schema()
+_DEFAULTS = _native.defaults()
+
+
+def schema() -> dict[str, Any]:
+    """The tables and columns perunit reads, pandapower's and its own.
+
+    Returns
+    -------
+    dict of str to pandas.DataFrame
+        For every table one row per column: ``kind`` (``"float"``,
+        ``"int"``, ``"bool"``, ``"text"``), ``required``, and ``default``,
+        what the column holds where the table does not have it (none for a
+        required one). Tables of perunit's own, which pandapower neither
+        reads nor checks: ``earthing``. A column of theirs that is not in
+        this list is refused; one of pandapower's tables is ignored.
+    """
+    import pandas as pd
+
+    tables = {}
+    for name, columns in _SCHEMA.items():
+        index = pd.Index([column for column, _, _ in columns], name="column")
+        table = pd.DataFrame(index=index)
+        table["kind"] = [kind for _, kind, _ in columns]
+        table["required"] = [required for _, _, required in columns]
+        table["default"] = pd.Series([_DEFAULTS[name].get(column) for column in index], index=index, dtype=object)
+        tables[name] = table
+    return tables
+
+
 def _tables(net: Any) -> dict[str, dict[str, Any]]:
     """The tables and columns perunit reads, as arrays of the types it expects.
 
@@ -376,7 +409,7 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
     import pandas as pd
 
     tables: dict[str, dict[str, Any]] = {}
-    for name, columns in _native.schema().items():
+    for name, columns in _SCHEMA.items():
         if name not in net:
             continue
         frame = net[name]
@@ -388,6 +421,12 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             raise NetworkError(f"the row labels of table {name} are not integers")
         if len(frame) and int(frame.index.max()) > np.iinfo(np.int64).max:
             raise NetworkError(f"table {name} has a row label too large for a 64-bit integer")
+        if name in OWN_TABLES:
+            # no other program reads it: nobody else would notice the name
+            known = [column for column, _, _ in columns]
+            unknown = [column for column in frame.columns if column not in known]
+            if unknown:
+                raise NetworkError(f"net.{name} has a column {unknown[0]!r}, which is none of its own: {', '.join(known)}")
         entry: dict[str, Any] = {"index": np.ascontiguousarray(frame.index.to_numpy(dtype=np.int64))}
 
         def shown(value: Any) -> str:
@@ -417,16 +456,21 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             if kind == "bool":
                 missing = values.isna().to_numpy()
                 if missing.any():
-                    # a flag that decides whether an element counts has to be given
-                    if required or column in ("in_service", "current_source"):
+                    # A flag that is on unless it says otherwise decides
+                    # whether an element counts, and has to be given; one
+                    # that switches something on is off.
+                    if _DEFAULTS[name].get(column) is not False:
                         raise bad(column, missing, "has no value")
-                    values = values.astype(object).where(~missing, False)  # a flag that is not given is off
+                    values = values.astype(object).where(~missing, False)
                 if values.dtype == object:
                     flags = values.map(lambda value: isinstance(value, (bool, np.bool_)))
                     if not flags.all():
                         raise bad(column, ~flags.to_numpy(), f"is {shown(values[~flags].iloc[0])}; the column holds True or False")
                 elif not (pd.api.types.is_bool_dtype(values.dtype) or pd.api.types.is_numeric_dtype(values.dtype)):
                     raise NetworkError(f"column {name}.{column} holds {values.dtype}, not True or False")
+                elif not values.isin([0, 1]).all():
+                    neither = ~values.isin([0, 1])
+                    raise bad(column, neither, f"is {shown(values[neither].iloc[0])}; the column holds True or False")
                 entry[column] = np.ascontiguousarray(values.to_numpy(dtype=np.bool_))
                 continue
             # Only numbers are numbers: text that reads as one, dates and
@@ -459,6 +503,8 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
 
 
 _SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc", "res_earthing_sc", "res_bus_v_sc")
+# written by pandapower's calc_sc and not by perunit's
+_SC_TABLES_OF_PANDAPOWER = ("res_switch_sc", "res_ext_grid_sc", "res_gen_sc", "res_sgen_sc")
 
 
 def calc_sc(
@@ -521,17 +567,19 @@ def calc_sc(
     ``vector_group``, ``vk0_percent``, ``vkr0_percent``, ``mag0_percent``,
     ``mag0_rx``, ``si0_hv_partial``, ``rn_ohm``, ``xn_ohm`` of the
     transformers, ``x0x_max``, ``r0x0_max`` (or ``_min``) of the external
-    grids, where an infinite ``x0x`` is an isolated neutral, and the table
-    ``net.earthing``, which pandapower does not have: earthing transformers
-    at buses and what lies between the neutral of a generator and earth
-    (``docs/adr/0010-extension-tables.md``). Data are asked for only where
-    zero-sequence current can flow, and none of them for ``"2ph"``; what is
-    missing is named. A generator without a row in ``net.earthing`` has an
-    isolated neutral. ``shift_degree`` of every transformer is read as
-    well: it decides which lines carry the current behind the transformer,
-    and it is refused where it contradicts ``vector_group`` (the clock
-    number if the group has one; a star against a delta turns by an odd
-    multiple of 30 degrees). Transformers are at their rated ratio, as the
+    grids, where an infinite ``x0x`` is an isolated neutral (JSON files of
+    pandapower do not keep it: set it again after loading one), and the
+    table ``net.earthing``, which pandapower does not have: earthing
+    transformers at buses and what lies between the neutral of a generator
+    and earth (:func:`perunit.create_earthing`). Data are asked for only
+    where the zero-sequence current of a fault can flow, and none of them
+    for ``"2ph"``; what is missing is named. A generator without a row in
+    ``net.earthing`` has an isolated neutral. ``shift_degree`` of every
+    transformer is read as well: it decides which lines carry the current
+    behind the transformer, and it is refused where it contradicts
+    ``vector_group`` (the clock number if the group has one; a star against
+    a delta or a zigzag turns by an odd multiple of 30 degrees, any other
+    pair by an even one). Transformers are at their rated ratio, as the
     standard has it; ``tap_pos`` is not read.
 
     What the model assumes, where a result depends on it: converters feed
@@ -714,6 +762,9 @@ def calc_sc(
     # empty, as pandapower leaves them, until this call has written them.
     for name in _SC_TABLES:
         net[name] = pd.DataFrame()
+    for name in _SC_TABLES_OF_PANDAPOWER:
+        if name in net:
+            net[name] = pd.DataFrame()
     # asymmetric loads are left out like any other load
     _refuse_elements(net, (name for name in _native.NOT_MODELLED if name != "asymmetric_load"))
     arguments = (

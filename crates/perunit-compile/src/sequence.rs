@@ -630,6 +630,13 @@ fn zero_feeder(
         return Ok(None);
     }
     for (value, column) in [(x0x, columns[0]), (r0x0, columns[1])] {
+        if value.is_nan() && column == columns[0] {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "has no value; an infinite one stands for an isolated neutral, and the JSON files of pandapower lose it: set it again after loading one",
+            });
+        }
         if value.is_nan() {
             return Err(CompileError::MissingValue { element, column });
         }
@@ -1353,8 +1360,11 @@ mod tests {
         net.trafos.vk0_percent = vec![f64::NAN];
         assert_eq!(missing(&net), ("trafo[0]".to_owned(), "vk0_percent"));
         let mut net = feeder();
+        net.ext_grids.r0x0_max = vec![f64::NAN];
+        assert_eq!(missing(&net), ("ext_grid[0]".to_owned(), "r0x0_max"));
         net.ext_grids.x0x_max = vec![f64::NAN];
-        assert_eq!(missing(&net), ("ext_grid[0]".to_owned(), "x0x_max"));
+        let message = compile_sequence(&net, &options).unwrap_err().to_string();
+        assert!(message.starts_with("ext_grid[0].x0x_max has no value; an infinite one"));
         // only what a vector group needs: no magnetising branch in Dyn, one in Yyn
         let mut net = feeder();
         net.trafos.vector_group = vec![Some("Yyn".into())];

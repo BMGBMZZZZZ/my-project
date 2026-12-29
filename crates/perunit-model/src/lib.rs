@@ -815,6 +815,10 @@ table! {
         element_type: Text = Fill::NoText,
         /// Row label of the bus or the generator.
         element: Int = Fill::Required,
+        /// Nominal voltage in kV of the bus it is at, to notice that
+        /// `element` names another bus after a renumbering; NaN if that is
+        /// not to be checked.
+        vn_kv: Float = Fill::Float(f64::NAN),
         /// Zero-sequence resistance per phase in ohm, of the earthing
         /// transformer or of the generator itself.
         r0_ohm: Float = Fill::Float(0.0),

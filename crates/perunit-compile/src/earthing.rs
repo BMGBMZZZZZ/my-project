@@ -53,9 +53,9 @@ impl EarthPath {
 ///
 /// # Errors
 ///
-/// A row that names neither `"bus"` nor `"gen"`, or a bus or a generator
-/// that does not exist, whether the row is in effect or not; for a row in
-/// effect, an impedance that is not finite, a negative resistance, no
+/// A row that names neither `"bus"` nor `"gen"`, a bus or a generator that
+/// does not exist, or a `vn_kv` that is not that of its bus, whether the row
+/// is in effect or not; for a row in effect, an impedance that is not finite, a negative resistance, no
 /// impedance at all, or a generator that another row earths already.
 pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
     let t = &net.earthings;
@@ -107,6 +107,14 @@ pub fn earth_paths(net: &Network) -> Result<Vec<EarthPath>, CompileError> {
                 bus,
             });
         };
+        let vn_kv = net.buses.vn_kv[b];
+        if (t.vn_kv[i] - vn_kv).abs() > 1e-6 * vn_kv {
+            return Err(CompileError::BadValue {
+                element,
+                column: "vn_kv",
+                problem: "is not the nominal voltage of its bus: if the buses have been renumbered, element still names the old one",
+            });
+        }
         if !(t.in_service[i] && t.closed[i] && connected && net.buses.in_service[b]) {
             continue;
         }
