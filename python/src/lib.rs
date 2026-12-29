@@ -178,9 +178,19 @@ fn newton_pf<'py>(
     }
 }
 
+/// What a network is read for.
+#[derive(Clone, Copy, PartialEq)]
+enum Purpose {
+    PowerFlow,
+    /// Many columns that a power flow cannot do without are not read for a
+    /// fault: a number that is missing is NaN here, and whatever needs it
+    /// names the element and the column.
+    Fault,
+}
+
 /// One table of the model from a dictionary `{"index": int64 array, column: array, ...}`.
 /// Columns the dictionary does not have take their default.
-fn table_from<T: Table>(tables: &Bound<'_, PyDict>) -> PyResult<T> {
+fn table_from<T: Table>(tables: &Bound<'_, PyDict>, purpose: Purpose) -> PyResult<T> {
     let mut table = T::default();
     let Some(entry) = tables.get_item(T::NAME)? else {
         return Ok(table);
@@ -215,6 +225,12 @@ fn table_from<T: Table>(tables: &Bound<'_, PyDict>) -> PyResult<T> {
                 ),
                 ColumnKind::Text => Column::Text(values.extract::<Vec<Option<String>>>()?),
             },
+            None if purpose == Purpose::Fault
+                && spec.kind == ColumnKind::Float
+                && spec.fill == Fill::Required =>
+            {
+                Column::Float(vec![f64::NAN; index.len()])
+            }
             None => spec.fill.column(index.len()).ok_or_else(|| {
                 NetworkError::new_err(format!("table {} has no column {}", T::NAME, spec.name))
             })?,
@@ -314,30 +330,35 @@ impl From<NewtonError> for RunError {
 }
 
 /// The network behind the tables Python hands over.
-fn network_from(tables: &Bound<'_, PyDict>, f_hz: f64, sn_mva: f64) -> PyResult<Network> {
+fn network_from(
+    tables: &Bound<'_, PyDict>,
+    f_hz: f64,
+    sn_mva: f64,
+    purpose: Purpose,
+) -> PyResult<Network> {
     Ok(Network {
         name: None,
         f_hz,
         sn_mva,
-        buses: table_from(tables)?,
-        lines: table_from(tables)?,
-        trafos: table_from(tables)?,
-        loads: table_from(tables)?,
-        sgens: table_from(tables)?,
-        gens: table_from(tables)?,
-        ext_grids: table_from(tables)?,
-        shunts: table_from(tables)?,
-        switches: table_from(tables)?,
-        trafo3ws: table_from(tables)?,
-        impedances: table_from(tables)?,
-        wards: table_from(tables)?,
-        xwards: table_from(tables)?,
-        storages: table_from(tables)?,
-        motors: table_from(tables)?,
-        dclines: table_from(tables)?,
-        earthings: table_from(tables)?,
-        trafo_characteristics: table_from(tables)?,
-        shunt_characteristics: table_from(tables)?,
+        buses: table_from(tables, purpose)?,
+        lines: table_from(tables, purpose)?,
+        trafos: table_from(tables, purpose)?,
+        loads: table_from(tables, purpose)?,
+        sgens: table_from(tables, purpose)?,
+        gens: table_from(tables, purpose)?,
+        ext_grids: table_from(tables, purpose)?,
+        shunts: table_from(tables, purpose)?,
+        switches: table_from(tables, purpose)?,
+        trafo3ws: table_from(tables, purpose)?,
+        impedances: table_from(tables, purpose)?,
+        wards: table_from(tables, purpose)?,
+        xwards: table_from(tables, purpose)?,
+        storages: table_from(tables, purpose)?,
+        motors: table_from(tables, purpose)?,
+        dclines: table_from(tables, purpose)?,
+        earthings: table_from(tables, purpose)?,
+        trafo_characteristics: table_from(tables, purpose)?,
+        shunt_characteristics: table_from(tables, purpose)?,
     })
 }
 
@@ -380,7 +401,7 @@ fn run_dc<'py>(
     sn_mva: f64,
     signed_i0: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
-    let net = network_from(tables, f_hz, sn_mva)?;
+    let net = network_from(tables, f_hz, sn_mva, Purpose::PowerFlow)?;
     let options = CompileOptions {
         no_load_current: if signed_i0 {
             NoLoadCurrent::Signed
@@ -428,7 +449,7 @@ fn run_short_circuit<'py>(
     };
     use perunit::solve::fault::{FaultError, solve_faults};
 
-    let net = network_from(tables, f_hz, sn_mva)?;
+    let net = network_from(tables, f_hz, sn_mva, Purpose::Fault)?;
     let options = ShortCircuitOptions {
         fault: Fault {
             maximum,
@@ -579,7 +600,7 @@ fn run_unbalanced_short_circuit<'py>(
             )));
         }
     };
-    let net = network_from(tables, f_hz, sn_mva)?;
+    let net = network_from(tables, f_hz, sn_mva, Purpose::Fault)?;
     let options = ShortCircuitOptions {
         fault: Fault {
             maximum,
@@ -688,7 +709,7 @@ fn run_network<'py>(
             )));
         }
     };
-    let net = network_from(tables, f_hz, sn_mva)?;
+    let net = network_from(tables, f_hz, sn_mva, Purpose::PowerFlow)?;
     let compile_options = CompileOptions {
         no_load_current: if signed_i0 {
             NoLoadCurrent::Signed

@@ -55,13 +55,14 @@ What the element models do for a fault:
 |---|---|
 | Network feeder | `Z_Q = c Un² / S"kQ`, split by `R/X`; `c`, `S"kQ` and `R/X` of the case asked for |
 | Line | series impedance only; for the lowest currents the resistance at `endtemp_degree`, 0.004 per kelvin from 20 °C |
-| Two-winding transformer | short-circuit impedance, rated ratio, no magnetising branch, no vector group, no tap position; times `K_T = 0.95 c_max / (1 + 0.6 x_T)` for the highest currents |
-| Three-winding transformer | the same for each pair of windings |
+| Two-winding transformer | rated short-circuit impedance and ratio, no magnetising branch, no vector group, no tap position; times `K_T = 0.95 c_max / (1 + 0.6 x_T)` for the highest currents |
+| Three-winding transformer | the same for each pair of windings, `c_max` that of the lower voltage of the pair |
 | Synchronous generator | `K_G (R_G + jX"d)` with `K_G = Un / (U_rG (1 + p_G)) · c_max / (1 + x"d sin φ_rG)`, for the highest currents only (1 for the lowest); for the peak current by method C the fictitious resistance 0.05, 0.07 or 0.15 `X"d` |
 | Asynchronous motor | `Z_M = U_rM² / (I_LR/I_rM · S_rM)`, for the highest currents only |
 | Asynchronous generator, doubly-fed generator | an impedance, by `generator_type`, for the highest currents only |
 | Full-size converter | a source of the current `k` times its rated current, for the highest currents only |
-| Impedance, switch with an impedance | as they are |
+| Impedance | series impedance only; as it is where its legs have opposite signs (a ratio) |
+| Switch with an impedance | as it is |
 | Load, shunt, storage, ward | left out |
 
 Reproduce:
@@ -99,10 +100,15 @@ cargo xtask python
    faults, so that a row mixes faults; perunit asks for one bus. Where no
    current flows pandapower writes 1e10 for the lowest currents; perunit
    writes 0.
-7. **`K_T` of a two-winding transformer is that of its rated values**, as
-   in pandapower, also where a characteristic gives another short-circuit
-   voltage for the tap position: this one is the same as pandapower and is
-   listed because it was a choice.
+7. **The impedance of a transformer is that of its principal tap**, with
+   two windings and with three, also where a characteristic table gives
+   the short-circuit voltages for every tap position (changed on
+   2026-12-29). pandapower takes the row of the table for `tap_pos`, with
+   the ratio of the principal tap: that is neither the impedance `K_T` is
+   made for nor the state the transformer is in, and the currents move
+   with the tap position of the last power flow, by −11 to +15 % over a
+   range of ±8 taps in two examples. `tap_pos` and the table are not read
+   for a fault at all.
 
 Found by the review and added to this list:
 
@@ -171,6 +177,19 @@ Found by the audit of 2026-12-29 and added to this list:
     more than double it. For wind power stations a secondary source quotes
     7.1.2 of the standard to that effect; for asynchronous generators
     elsewhere it follows from what holds for motors.
+
+21. **`K_T` of a pair of windings of a three-winding transformer has the
+    `c_max` of the lower voltage of the pair**, as for two windings;
+    pandapower has 1.1 for all three pairs. It matters with
+    `lv_tol_percent=6` and a winding up to 1 kV: 41.79 against 40.03 kA for
+    a 10/0.4/0.4 kV transformer, and 41.79 is what both programs give for
+    the same pair as a two-winding transformer.
+22. **The charging of an impedance element is left out**, like that of a
+    line: a 110 kV cable of 40 km behind 500 MVA gives the same current as
+    a line and as an impedance (with the charging it was 6.7 % less). Legs
+    of opposite sign stay, since a pi section that stands for a
+    transformer of off-nominal ratio has them; the MATPOWER reader writes
+    such elements.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a

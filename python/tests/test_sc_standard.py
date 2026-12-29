@@ -13,6 +13,8 @@ import warnings
 
 import numpy as np
 import pandapower as pp
+import pandapower.shortcircuit as sc
+import pandas as pd
 import pytest
 
 import perunit
@@ -540,3 +542,196 @@ def test_a_line_of_negative_length_is_refused():
     for run in (perunit.calc_sc, perunit.runpp, perunit.rundcpp):
         with pytest.raises(perunit.NetworkError, match=r"line\[0\]\.length_km"):
             run(net)
+
+
+# --- the impedances of transformers, lines and impedance elements -----------------
+
+
+def transformer(sn_mva=63.0, vn=(110.0, 21.0), vk=14.0, vkr=0.5, buses=(110.0, 20.0), s_sc_mva=2500.0, **values):
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, low = (pp.create_bus(net, vn_kv) for vn_kv in buses)
+    pp.create_ext_grid(net, high, s_sc_max_mva=s_sc_mva, rx_max=0.1, s_sc_min_mva=0.6 * s_sc_mva, rx_min=0.1)
+    pp.create_transformer_from_parameters(net, high, low, sn_mva, *vn, vkr, vk, 0.0, 0.0, **values)
+    return net
+
+
+def test_a_fault_does_not_depend_on_the_tap_position():
+    """The impedance is that of the principal tap, which K_T is made for, also with a table of impedances per tap.
+
+    63 MVA, 110/21 kV, 14 %: Z_T = 0.14 * 21^2 / 63 = 0.98 ohm, K_T = 0.95 * 1.1 / (1 + 0.6 x_T).
+    pandapower takes the short-circuit voltage of the table's row for tap_pos, but the ratio of the
+    principal tap: neither the standard's impedance nor that of the state the transformer is in.
+    """
+    from reading import for_pandapower
+
+    x_t = math.sqrt(0.14**2 - 0.005**2)
+    k_t = 0.95 * 1.1 / (1.0 + 0.6 * x_t)
+    z_q = split(1.1 * 110.0**2 / 2500.0, 0.1) * (21.0 / 110.0) ** 2
+    by_hand = 1.1 * 20.0 / (SQRT3 * abs(z_q + k_t * (0.005 + 1j * x_t) * 21.0**2 / 63.0))
+    tap = dict(tap_side="hv", tap_neutral=0, tap_min=-8, tap_max=8, tap_step_percent=1.25, tap_changer_type="Tabular")
+    steps = np.arange(-8, 9)
+    plain = {case: results(transformer(), case=case) for case in ("max", "min")}
+    assert plain["max"].ikss_ka[1] == pytest.approx(by_hand, rel=1e-12)
+    for position in (-8, 0, 8, 20):  # no row of the table is needed for the position
+        net = transformer(tap_pos=position, **tap)
+        net.trafo["tap_dependency_table"], net.trafo["id_characteristic_table"] = True, 0
+        net["trafo_characteristic_table"] = pd.DataFrame({
+            "id_characteristic": 0, "step": steps, "voltage_ratio": 1 + 0.0125 * steps, "angle_deg": 0.0,
+            "vk_percent": 14.0 + 0.25 * steps, "vkr_percent": 0.5,
+        })
+        for case in ("max", "min"):
+            pd.testing.assert_frame_equal(results(net, case=case), plain[case])
+            other = for_pandapower(net, {"case": case})
+            sc.calc_sc(other, case=case)
+            assert np.allclose(other.res_bus_sc.ikss_ka, plain[case].ikss_ka, rtol=1e-9)
+
+
+def three_windings(vn, sn_mva, vk, vkr, s_sc_mva, **values):
+    net = pp.create_empty_network(sn_mva=100.0)
+    buses = [pp.create_bus(net, vn_kv) for vn_kv in vn]
+    pp.create_ext_grid(net, buses[0], s_sc_max_mva=s_sc_mva, rx_max=0.1, s_sc_min_mva=0.6 * s_sc_mva, rx_min=0.1)
+    pp.create_transformer3w_from_parameters(net, *buses, *vn, *sn_mva, *vk, *vkr, 0.0, 0.0, **values)
+    return net
+
+
+def test_a_fault_does_not_depend_on_the_tap_position_of_three_windings_either():
+    data = ((110.0, 35.0, 10.0), (50.0, 50.0, 50.0), (10.5, 6.5, 17.5), (0.35, 0.3, 0.4), 2500.0)
+    steps = np.arange(-8, 9)
+    for position in (-8, 8):
+        net = three_windings(*data, tap_side="hv", tap_neutral=0, tap_step_percent=1.25, tap_pos=position, tap_changer_type="Tabular")
+        net.trafo3w["tap_dependency_table"], net.trafo3w["id_characteristic_table"] = True, 0
+        net["trafo_characteristic_table"] = pd.DataFrame({
+            "id_characteristic": 0, "step": steps, "voltage_ratio": 1 + 0.0125 * steps, "angle_deg": 0.0,
+            "vk_hv_percent": 10.5 * (1 + 0.02 * steps), "vkr_hv_percent": 0.35, "vk_mv_percent": 6.5, "vkr_mv_percent": 0.3,
+            "vk_lv_percent": 17.5 * (1 + 0.02 * steps), "vkr_lv_percent": 0.4,
+        })
+        for case in ("max", "min"):
+            pd.testing.assert_frame_equal(results(net, case=case), results(three_windings(*data), case=case))
+
+
+def test_k_t_of_three_windings_takes_the_voltage_factor_of_the_lower_voltage_of_each_pair():
+    """10/0.4/0.4 kV: with a tolerance of 6 % c_max is 1.05 at 0.4 kV, as for a transformer of two windings."""
+    split_winding = three_windings((10.0, 0.4, 0.4), (4.0, 2.0, 2.0), (7.0, 12.0, 7.0), (0.8, 1.0, 0.8), 400.0)
+    two = transformer(2.0, (10.0, 0.4), 7.0, 0.8, (10.0, 0.4), 400.0)
+    for tolerance in (6, 10):
+        a, b = (results(net, lv_tol_percent=tolerance).ikss_ka[1] for net in (split_winding, two))
+        assert a == pytest.approx(b, rel=1e-12)
+    # pandapower has 1.1 for every pair: the same at 10 percent only
+    for tolerance, same in ((10, True), (6, False)):
+        other = copy.deepcopy(split_winding)
+        sc.calc_sc(other, lv_tol_percent=tolerance)
+        ours = results(split_winding, lv_tol_percent=tolerance).ikss_ka
+        assert np.allclose(other.res_bus_sc.ikss_ka, ours, rtol=1e-9) == same
+
+
+def test_the_charging_of_a_cable_is_left_out_also_if_it_is_an_impedance_element():
+    """110 kV, 500 MVA, 40 km of 0.04 + j0.12 ohm/km and 200 nF/km: the same cable as a line and as an impedance."""
+    def cable(as_line):
+        net = station(110.0, 500.0, 0.1)
+        far = pp.create_bus(net, 110.0)
+        if as_line:
+            pp.create_line_from_parameters(net, 0, far, 40.0, 0.04, 0.12, 200.0, 1.0, endtemp_degree=20.0)
+        else:
+            z_base = 110.0**2 / 100.0
+            half = 2 * math.pi * 50.0 * 200e-9 * 40.0 * z_base / 2
+            pp.create_impedance(net, 0, far, 1.6 / z_base, 4.8 / z_base, 100.0, bf_pu=half, bt_pu=half, gf_pu=0.0, gt_pu=0.0)
+        return net
+
+    by_hand = 1.1 * 110.0 / (SQRT3 * abs(split(1.1 * 110.0**2 / 500.0, 0.1) + (1.6 + 4.8j)))
+    for as_line in (True, False):
+        assert results(cable(as_line)).ikss_ka[1] == pytest.approx(by_hand, rel=1e-12)
+
+
+@pytest.mark.parametrize("ratio", [1.05, 0.95])
+def test_the_legs_of_a_pi_section_that_stands_for_a_ratio_stay(ratio):
+    """A transformer of off-nominal ratio as a pi section has legs of opposite sign: they are its ratio, not a charging."""
+    net = transformer(40.0, (110.0 * ratio, 20.0), 12.0, 0.4)
+    z = complex(0.004, math.sqrt(0.12**2 - 0.004**2))
+    series, legs = ratio * z, ((1.0 - ratio) / ratio**2 / z, (ratio - 1.0) / ratio / z)
+    other = copy.deepcopy(net)
+    other.trafo = other.trafo.drop(index=0)
+    pp.create_impedance(
+        other, 0, 1, series.real, series.imag, 40.0, gf_pu=legs[0].real, bf_pu=legs[0].imag, gt_pu=legs[1].real, bt_pu=legs[1].imag,
+    )
+    # for the lowest currents, where the transformer has no K_T
+    assert np.allclose(results(other, case="min").ikss_ka, results(net, case="min").ikss_ka, rtol=1e-12)
+
+
+# --- data that a fault does not read ---------------------------------------------
+
+
+def everything():
+    """A network with a row in every table a fault can meet, and data for faults."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    a, b, c, d, e = (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 20.0, 10.0, 0.4))
+    pp.create_ext_grid(net, a, s_sc_max_mva=2500.0, rx_max=0.1, s_sc_min_mva=1500.0, rx_min=0.1)
+    pp.create_transformer3w_from_parameters(
+        net, a, b, d, 110.0, 20.0, 10.0, 40.0, 40.0, 25.0, 10.0, 11.0, 6.0, 0.3, 0.3, 0.3, 20.0, 0.05, shift_mv_degree=0.0, shift_lv_degree=330.0
+    )
+    pp.create_line_from_parameters(net, b, c, 5.0, 0.2, 0.12, 250.0, 0.4, endtemp_degree=80.0, g_us_per_km=0.1)
+    pp.create_transformer_from_parameters(net, d, e, 1.6, 10.0, 0.4, 1.0, 6.0, 2.0, 0.1, shift_degree=330.0, vector_group="Dyn11")
+    pp.create_impedance(net, b, c, 0.01, 0.1, 10.0)
+    pp.create_load(net, c, 1.0, 0.2)
+    pp.create_shunt(net, d, -1.0)
+    pp.create_ward(net, c, 0.1, 0.1, 0.1, 0.1)
+    pp.create_motor(net, e, 0.1, 0.85, 95.0, 100.0, lrc_pu=6.0, rx=0.4, vn_kv=0.4, efficiency_n_percent=95.0, cos_phi_n=0.85)
+    pp.create_sgen(net, c, 1.0, sn_mva=1.0, k=1.2)
+    pp.create_gen(net, d, 5.0, vm_pu=1.0, sn_mva=6.0, vn_kv=10.5, xdss_pu=0.15, rdss_ohm=0.05, cos_phi=0.8)
+    pp.create_asymmetric_load(net, e, 0.01, 0.02, 0.03)
+    net["user_pf_options"] = {"init": "flat"}
+    return net
+
+
+@pytest.mark.parametrize(
+    "table, columns",
+    [
+        ("line", ["c_nf_per_km", "g_us_per_km", "max_i_ka", "df"]),
+        ("trafo", ["pfe_kw", "i0_percent", "shift_degree", "df", "tap_pos", "tap_step_percent"]),
+        ("trafo3w", ["pfe_kw", "i0_percent", "shift_mv_degree", "shift_lv_degree", "tap_pos"]),
+        ("load", ["p_mw", "q_mvar", "scaling", "const_z_p_percent"]),
+        ("shunt", ["p_mw", "q_mvar", "vn_kv"]),
+        ("ward", ["ps_mw", "qz_mvar"]),
+        ("motor", ["cos_phi", "efficiency_percent", "loading_percent"]),
+        ("sgen", ["p_mw", "q_mvar"]),
+        ("gen", ["p_mw", "vm_pu"]),
+        ("ext_grid", ["vm_pu", "va_degree"]),
+    ],
+)
+def test_what_a_fault_does_not_read_may_be_missing(table, columns):
+    net = everything()
+    complete = {case: results(net, case=case, ip=True) for case in ("max", "min")}
+    for column in columns:
+        assert column in net[table]
+        for incomplete in ("empty", "absent"):
+            other = copy.deepcopy(net)
+            if incomplete == "empty":
+                other[table][column] = np.nan
+            else:
+                del other[table][column]
+            for case, expected in complete.items():
+                pd.testing.assert_frame_equal(results(other, case=case, ip=True), expected)
+
+
+def test_method_b_that_is_not_needed_is_not_refused():
+    net = station()
+    # the search of paths that perunit does not do is for the peak factor only
+    assert results(net, kappa_method="B").equals(results(net))
+    with pytest.raises(NotImplementedError):
+        results(net, kappa_method="B", ip=True)
+
+
+def test_a_network_with_asymmetric_loads_equals_pandapower():
+    import pandapower.networks as nw
+
+    net = nw.ieee_european_lv_asymmetric()
+    net.line["endtemp_degree"] = 80.0
+    assert len(net.asymmetric_load) == 55
+    for case in ("max", "min"):
+        other = copy.deepcopy(net)
+        sc.calc_sc(other, case=case)
+        table = results(net, case=case)
+        assert np.allclose(table.ikss_ka, other.res_bus_sc.ikss_ka, rtol=1e-9)
+    # one that feeds in is still refused: it would be missing from the highest currents
+    pp.create_asymmetric_sgen(net, net.bus.index[-1], 0.001, 0.0, 0.0)
+    with pytest.raises(perunit.NetworkError, match="asymmetric_sgen"):
+        perunit.calc_sc(net)

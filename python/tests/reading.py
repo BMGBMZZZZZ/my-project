@@ -17,6 +17,10 @@ ASYNCHRONOUS = ("async", "async_doubly_fed")
 def for_pandapower(net, options):
     """A copy of ``net`` for ``pandapower.shortcircuit.calc_sc`` with ``options``."""
     net = copy.deepcopy(net)
+    for table in ("trafo", "trafo3w"):
+        # the impedance is that of the principal tap, not that of a table for tap_pos
+        if "tap_dependency_table" in net[table]:
+            net[table]["tap_dependency_table"] = False
     if options.get("case", "max") == "min":
         _without_generator_correction(net, options)
         _without_asynchronous_generators(net)

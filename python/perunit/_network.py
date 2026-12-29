@@ -675,7 +675,7 @@ def calc_sc(
             raise ValueError(f"{name} has to be {'positive' if least is not None else 'zero or positive'}, not {value!r}")
     if topology == "radial":
         peak = "radial"
-    elif kappa_method == "C":
+    elif kappa_method == "C" or not (ip or ith):
         peak = "c"
     elif topology == "meshed":
         peak = "meshed_b"
