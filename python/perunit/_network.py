@@ -2,21 +2,48 @@
 
 from __future__ import annotations
 
+import functools
 import math
 import numbers
 import operator
+import sys
 import warnings
 from collections.abc import Iterable
 from typing import Any
 
 import numpy as np
 
-from . import _native
+from . import _native, _options
 from ._native import NetworkError, SolverError
 
 
 class PowerFlowNotConverged(SolverError):
     """The Newton iteration did not reach the tolerance within the iteration limit."""
+
+
+def _not_solved(error: SolverError) -> SolverError:
+    """``error`` as it is to be raised: if pandapower is loaded, one that is its ``LoadflowNotConverged`` as well.
+
+    By that its loops over controllers and time steps know a step without a
+    solution, after which they go on if told to. perunit does not load
+    pandapower itself.
+    """
+    theirs = getattr(sys.modules.get("pandapower.auxiliary"), "LoadflowNotConverged", None)
+    if not (isinstance(theirs, type) and issubclass(theirs, Exception)) or isinstance(error, theirs):
+        return error
+    return _of_both_kinds(type(error), theirs)(*error.args).with_traceback(error.__traceback__)
+
+
+@functools.lru_cache(maxsize=8)
+def _of_both_kinds(ours: type[SolverError], theirs: type[Exception]) -> type[SolverError]:
+    def reduce(self: SolverError) -> tuple:  # a class made here cannot be found by its name
+        return _as_raised, (ours, self.args)
+
+    return type(ours.__name__, (ours, theirs), {"__doc__": ours.__doc__, "__module__": ours.__module__, "__reduce__": reduce})
+
+
+def _as_raised(ours: type[SolverError], args: tuple) -> SolverError:
+    return _not_solved(ours(*args))
 
 
 def runpp(
@@ -29,6 +56,7 @@ def runpp(
     voltage_dependent_loads: str = "per_load",
     enforce_q_lims: bool = False,
     algorithm: str = "nr",
+    **pandapower_options: Any,
 ) -> None:
     """Run an AC power flow on a pandapower network.
 
@@ -126,6 +154,13 @@ def runpp(
         the tolerance of its limit. Capability curves
         (``net.q_capability_characteristic``) are not modelled and are
         refused.
+    pandapower_options
+        The other options of ``pandapower.runpp``. One whose value says what
+        perunit does anyway is taken (``calculate_voltage_angles=True``,
+        ``trafo_model="t"``, ``numba=...``), so this function can be the
+        ``run`` of ``pandapower.control.run_control`` and of
+        ``pandapower.timeseries.run_timeseries(..., recycle=False)``. Any
+        other value would change the result and is a ``ValueError``.
 
     Raises
     ------
@@ -138,9 +173,12 @@ def runpp(
         The iteration did not converge. A subclass of :class:`SolverError`.
     SolverError
         The solver had to stop: a singular Jacobian, or non-finite values.
+        This one and the one above are pandapower's ``LoadflowNotConverged``
+        too if pandapower is loaded.
     """
     import pandas as pd
 
+    _options.take("runpp", _options.NETWORK, pandapower_options)
     if init == "auto":
         init = "dc"
     if init not in ("dc", "flat", "continuation"):
@@ -202,6 +240,9 @@ def runpp(
                 f"{'fast-decoupled iterations' if algorithm.startswith('fd') else 'Newton steps'}; "
                 f"largest mismatch {out['mismatch_pu']:.3g} p.u."
             )
+    except SolverError as error:
+        _forget_results(net)
+        raise _not_solved(error) from None
     except Exception:
         _forget_results(net)
         raise
@@ -218,7 +259,7 @@ def _warn(caveats: Iterable[str]) -> None:
         warnings.warn(caveat, UserWarning, stacklevel=3)
 
 
-def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
+def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: Any) -> None:
     """Run a DC power flow on a pandapower network.
 
     The linear approximation of the power flow: voltage angles from active
@@ -231,7 +272,8 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
     What is covered and what is refused is as for :func:`runpp`, and so is
     ``negative_i0``: the magnetising branch enters the reactance of a
     transformer, so the reading of a negative ``i0_percent`` changes the
-    angles slightly (1e-4 degrees in case118).
+    angles slightly (1e-4 degrees in case118). pandapower's other options
+    are taken as :func:`runpp` takes them.
 
     Raises
     ------
@@ -241,10 +283,12 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
         The network cannot be turned into a power-flow problem.
     SolverError
         A part of the network has no path of finite reactance to a
-        reference bus.
+        reference bus. pandapower's ``LoadflowNotConverged`` too if
+        pandapower is loaded.
     """
     import pandas as pd
 
+    _options.take("rundcpp", _options.NETWORK, pandapower_options)
     if negative_i0 not in ("pandapower", "capacitive"):
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
     try:
@@ -252,6 +296,9 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
         tables, caveats = _native.run_dc(
             _tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), negative_i0 == "capacitive"
         )
+    except SolverError as error:
+        _forget_results(net)
+        raise _not_solved(error) from None
     except Exception:
         _forget_results(net)
         raise
@@ -524,6 +571,7 @@ def calc_sc(
     x_fault_ohm: float = 0.0,
     branch_results: bool = False,
     kt_at_min: bool = False,
+    **pandapower_options: Any,
 ) -> None:
     """Short-circuit currents by IEC 60909-0:2016.
 
@@ -683,6 +731,10 @@ def calc_sc(
         two others are not, since the fault alone makes them. Where
         zero-sequence current has no way back, the zero-sequence and line
         voltages are NaN.
+    pandapower_options
+        ``check_connectivity`` and ``inverse_y``, which change nothing here,
+        and ``return_all_currents``, ``use_pre_fault_voltage`` if they are
+        ``False``.
 
     Not modelled in unbalanced faults: what converters feed into the
     negative sequence, which is up to their control; the coupling of the
@@ -711,6 +763,7 @@ def calc_sc(
     """
     import pandas as pd
 
+    _options.take("calc_sc", _options.SHORT_CIRCUIT, pandapower_options)
     if fault not in ("3ph", "1ph", "2ph", "2ph-g"):
         raise ValueError(f'fault has to be "3ph", "1ph", "2ph" or "2ph-g", not {fault!r}')
     if case not in ("max", "min"):
