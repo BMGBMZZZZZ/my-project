@@ -383,7 +383,7 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
         state.check((name, label, 2), currents[2], i2, scale[at])
 
     # what is left over at a bus goes into the fault
-    into_fault = [-residual[group_of[bus], s] for s in (0, 1, 2)]
+    into_fault = [-residual.get((group_of[bus], s), 0.0) for s in (0, 1, 2)]
     for (at, s), current in residual.items():
         if at != group_of[bus]:
             state.check(("bus", at, s), current, 0.0, scale[at])

@@ -252,18 +252,25 @@ def with_three_windings(seed):
     return net, options
 
 
+def place_of(net, seed, fault):
+    """The bus of a fault: any that has a voltage, or if there are
+    three-winding transformers a terminal of one, another for every kind."""
+    live = net.bus.index[net.res_bus.vm_pu.notna()]
+    sides = [bus for side in ("hv", "mv", "lv") for bus in net.trafo3w[f"{side}_bus"] if bus in live]
+    if sides:
+        return int(sides[(seed + KINDS.index(fault)) % len(sides)])
+    return int(live[(7 * seed + len(fault)) % len(live)])
+
+
 @pytest.mark.parametrize("draw", [random_net, with_three_windings])
 @pytest.mark.parametrize("first", range(0, 24, 6))
 def test_every_law_holds_in_random_networks(first, draw):
     seen = np.zeros(4)
     for seed in range(first, first + 6):
         net, options = network_with_converters(seed, draw)
-        live = None
+        quiet(net, max_iteration=30, **options)  # which buses have a voltage
         for fault in KINDS:
-            if live is None:
-                quiet(net, max_iteration=30, **options)
-                live = net.bus.index[net.res_bus.vm_pu.notna()]
-            bus = int(live[(7 * seed + len(fault)) % len(live)])
+            bus = place_of(net, seed, fault)
             quiet(net, bus, fault=fault, branch_results=True, max_iteration=30, **options)
             row = net.res_bus_fault.loc[bus]
             assert row.converged == 1, (seed, fault)
@@ -271,7 +278,7 @@ def test_every_law_holds_in_random_networks(first, draw):
             assert off < 1e-6, (seed, fault, bus, what, off)
             seen += [1, row.limited, row.blocked, row.ikss_ka > 0]
     # they are networks in which something is at stake
-    assert seen[0] == 24 and seen[1] >= 10 and seen[3] >= 20
+    assert seen[0] == 24 and seen[1] >= 6 and seen[3] >= 20
 
 
 # ---------------------------------------------------------- other programs

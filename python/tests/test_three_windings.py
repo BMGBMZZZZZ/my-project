@@ -367,6 +367,35 @@ def test_stars_wound_against_each_other_turn_the_zero_sequence():
     assert a == pytest.approx(b, rel=1e-12)
 
 
+def test_a_transformer_with_two_low_voltage_windings_by_hand():
+    # 10/0.4/0.4 kV in Dyn11yn11 as in a data centre, fault to earth at one of the low-voltage buses.
+    # K_T takes the voltage factor of the lower voltage of a pair of windings, here 1.05 for all three.
+    net = pp.create_empty_network(sn_mva=1.0)
+    hv, a, b = (pp.create_bus(net, kv) for kv in (10.0, 0.4, 0.4))
+    pp.create_ext_grid(net, hv, s_sc_max_mva=300.0, rx_max=0.0, x0x_max=1.0, r0x0_max=0.0)
+    pp.create_transformer3w_from_parameters(
+        net, hv, a, b, vn_hv_kv=10.0, vn_mv_kv=0.4, vn_lv_kv=0.4, sn_hv_mva=2.5, sn_mv_mva=1.25, sn_lv_mva=1.25,
+        vk_hv_percent=6.0, vk_mv_percent=11.0, vk_lv_percent=6.0, vkr_hv_percent=0.0, vkr_mv_percent=0.0,
+        vkr_lv_percent=0.0, pfe_kw=0.0, i0_percent=0.0, shift_mv_degree=330.0, shift_lv_degree=330.0, vector_group="Dynyn",
+        vk0_hv_percent=5.5, vk0_mv_percent=10.0, vk0_lv_percent=5.5, vkr0_hv_percent=0.0, vkr0_mv_percent=0.0, vkr0_lv_percent=0.0,
+    )  # fmt: skip
+    # on 1.25 MVA and 0.4 kV: each pair with its own factor, then the star
+    base = 0.4**2 / 1.25
+    k_t = {vk: 0.95 * 1.05 / (1 + 0.6 * vk) for vk in (0.06, 0.11)}
+
+    def star_of(hv_mv, mv_lv, lv_hv):
+        pairs = hv_mv * k_t[0.06], mv_lv * k_t[0.11], lv_hv * k_t[0.06]
+        half = sum(pairs) / 2
+        return half - pairs[1], half - pairs[2], half - pairs[0]
+
+    (h1, a1, _), (h0, a0, _) = star_of(0.06, 0.11, 0.06), star_of(0.055, 0.10, 0.055)
+    x1 = base * (1.1 * 1.25 / 300.0 + h1 + a1)
+    x0 = base * (h0 + a0)  # the delta is closed in itself; the other star carries nothing
+    quiet(net, a, fault="1ph", lv_tol_percent=6)
+    current = 1.05 * ROOT3 * 0.4 / (2 * x1 + x0)
+    assert net.res_bus_sc.ikss_ka[a] == pytest.approx(current, rel=1e-12) and 28 < current < 33
+
+
 def test_a_resistor_at_the_neutral_of_the_medium_voltage_side_by_hand():
     # 110/35/10 kV in YNynd11 with 20 ohm at the 35 kV neutral, fault at 35 kV
     net = substation()
