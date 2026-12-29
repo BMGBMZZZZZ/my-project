@@ -553,7 +553,7 @@ impl<L: SparseLu> NewtonSolver<L> {
 
     /// One full Newton step from the `v_start` of `problem`, whatever the
     /// mismatch there.
-    #[cfg(test)]
+    #[cfg(all(test, any(feature = "faer", feature = "klu")))]
     pub(crate) fn step(&mut self, problem: &PfProblem) -> Result<(), LinearError> {
         self.inner.set_voltages(&problem.v_start);
         self.inner.evaluate(problem);

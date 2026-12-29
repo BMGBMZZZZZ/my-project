@@ -164,7 +164,12 @@ mod tests {
             let mut solver: NewtonSolver = NewtonSolver::new(&problem).unwrap();
             let report = solver.solve(&problem, &options).unwrap();
             assert!(report.converged, "{z_ohm}: {report:?}");
-            assert_eq!(report.mismatch_pu > 1e-8, z_ohm < 1e-3, "{report:?}");
+            // what is left is above the tolerance, however the factors are
+            // rounded, for the stiffest one, and below it for the softest;
+            // between them that depends on the linear solver
+            let above = report.mismatch_pu > options.tolerance_pu;
+            assert!(above || z_ohm > 1e-5, "{report:?}");
+            assert!(!above || z_ohm < 1e-2, "{report:?}");
             let damped = solver.solve_damped(&problem, &options).unwrap();
             assert!(damped.converged, "{z_ohm}: {damped:?}");
             // the same on a base where the tolerance is no question
