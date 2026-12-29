@@ -86,10 +86,13 @@ impl KluLu {
         self.numeric = unsafe { klu_sys::klu_factor(ap, ai, ax, self.symbolic, &mut *self.common) };
         if self.numeric.is_null() || self.common.status != KLU_OK {
             let singular = self.common.status == KLU_SINGULAR;
-            let step = usize::try_from(self.common.singular_col).ok();
+            // KLU gives the column of the matrix, or `n` or -1 for none
+            let column = usize::try_from(self.common.singular_col)
+                .ok()
+                .filter(|&column| column < self.col_ptr.len() - 1);
             self.free_numeric();
             return Err(if singular {
-                LinearError::Singular { step }
+                LinearError::Singular { column }
             } else {
                 LinearError::Backend("klu_factor failed")
             });
@@ -166,7 +169,7 @@ impl SparseLu for KluLu {
             unsafe { klu_sys::klu_analyze(n, col_ptr.as_ptr(), row_idx.as_ptr(), &mut *common) };
         if symbolic.is_null() {
             return Err(match common.status {
-                KLU_SINGULAR => LinearError::Singular { step: None },
+                KLU_SINGULAR => LinearError::Singular { column: None },
                 KLU_OK => LinearError::Backend("klu_analyze returned no result"),
                 _ => LinearError::Backend("klu_analyze failed"),
             });

@@ -35,29 +35,36 @@ pub enum FaultError {
         field: &'static str,
     },
     /// The admittance matrix is singular: a part of the network has no path
-    /// to any source's impedance.
+    /// to any source's impedance. The column of a [`LinearError::Singular`]
+    /// is a row of the problem in that part.
     Singular(LinearError),
+}
+
+impl FaultError {
+    /// The message, with every row called what `name` makes of it.
+    pub fn message(&self, name: impl Fn(usize) -> String) -> String {
+        let unfed = "the network cannot be solved for a fault, no source feeds a part of it";
+        match self {
+            FaultError::Shape => {
+                "the fault problem is not well formed: arrays and matrices differ in size"
+                    .to_owned()
+            }
+            FaultError::NoSuchRow { row } => format!("the fault problem has no row {row}"),
+            FaultError::NonFinite { field } => format!(
+                "the fault problem is not well formed: `{field}` holds a value that is not finite"
+            ),
+            FaultError::Singular(LinearError::Singular { column: Some(row) }) => format!(
+                "{unfed}: nothing determines the voltage at {} during the fault",
+                name(*row)
+            ),
+            FaultError::Singular(source) => format!("{unfed}: {source}"),
+        }
+    }
 }
 
 impl fmt::Display for FaultError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            FaultError::Shape => write!(
-                f,
-                "the fault problem is not well formed: arrays and matrices differ in size"
-            ),
-            FaultError::NoSuchRow { row } => {
-                write!(f, "the fault problem has no row {row}")
-            }
-            FaultError::NonFinite { field } => write!(
-                f,
-                "the fault problem is not well formed: `{field}` holds a value that is not finite"
-            ),
-            FaultError::Singular(source) => write!(
-                f,
-                "the network cannot be solved for a fault, no source feeds a part of it: {source}"
-            ),
-        }
+        f.write_str(&self.message(|row| format!("row {row}")))
     }
 }
 
@@ -106,12 +113,20 @@ impl<L: SparseLu> ComplexLu<L> {
                 col_ptr.push(row_idx.len());
             }
         }
+        // real and imaginary part of one unknown are one column of `matrix`
+        let of_matrix = |source| match source {
+            LinearError::Singular { column } => LinearError::Singular {
+                column: column.map(|column| column % n),
+            },
+            other => other,
+        };
         let mut lu = L::analyze(Pattern {
             n: 2 * n,
             col_ptr: &col_ptr,
             row_idx: &row_idx,
-        })?;
-        lu.factorize(&values)?;
+        })
+        .map_err(of_matrix)?;
+        lu.factorize(&values).map_err(of_matrix)?;
         Ok(Self {
             n,
             lu,
@@ -504,7 +519,19 @@ pub fn solve_unbalanced<L: SparseLu>(
     let mut lu0: Option<ComplexLu<L>> = if m == 0 {
         None
     } else {
-        Some(ComplexLu::new(&problem.y0).map_err(singular)?)
+        // its columns are the rows that have a zero sequence
+        let row_of = |column: usize| {
+            let zero = problem.zero_row.iter();
+            zero.clone().position(|&zero| zero == Some(column))
+        };
+        Some(ComplexLu::new(&problem.y0).map_err(|source| {
+            singular(match source {
+                LinearError::Singular { column } => LinearError::Singular {
+                    column: column.and_then(row_of),
+                },
+                other => other,
+            })
+        })?)
     };
     let mut at_equivalent_frequency: ComplexLu<L> =
         ComplexLu::new(&positive.ybus_equivalent_frequency).map_err(singular)?;
@@ -672,10 +699,18 @@ mod tests {
         let mut bad = problem;
         bad.ybus =
             CscMatrix::from_triplets(2, 2, &[(0, 0, yl), (1, 0, -yl), (0, 1, -yl), (1, 1, yl)]);
+        let error = solve_faults::<DefaultLu>(&bad, &[0], false).unwrap_err();
         assert!(matches!(
-            solve_faults::<DefaultLu>(&bad, &[0], false),
-            Err(FaultError::Singular(_))
+            error,
+            FaultError::Singular(LinearError::Singular {
+                column: Some(0 | 1)
+            })
         ));
+        assert!(
+            error
+                .message(|_| "bus 7".to_owned())
+                .ends_with("nothing determines the voltage at bus 7 during the fault")
+        );
     }
 
     /// The feeder of the other tests in three sequences: the zero sequence

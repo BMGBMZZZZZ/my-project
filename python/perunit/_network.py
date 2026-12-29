@@ -18,7 +18,40 @@ from ._native import NetworkError, SolverError
 
 
 class PowerFlowNotConverged(SolverError):
-    """The Newton iteration did not reach the tolerance within the iteration limit."""
+    """The iteration did not reach the tolerance.
+
+    Attributes
+    ----------
+    iterations : int or None
+        The steps it took, those of all solves together with reactive limits
+        or a continuation.
+    mismatch_pu : float or None
+        The largest power mismatch it left, per unit of ``net.sn_mva``;
+        infinite where it diverged.
+    buses : tuple of int
+        Labels of the buses to look at first: where the mismatch stays
+        largest when every step is controlled, and where it is largest at the
+        start. For one gross error in the data one of them is mostly a bus of
+        the element with the error; the bus with the largest mismatch after
+        the last step is mostly not.
+    level : float or None
+        With ``init="continuation"``, the share of the scheduled injections
+        up to which there is a solution; NaN if there is none without any.
+    """
+
+    def __init__(
+        self,
+        *args: Any,
+        iterations: int | None = None,
+        mismatch_pu: float | None = None,
+        buses: tuple[int, ...] = (),
+        level: float | None = None,
+    ) -> None:
+        super().__init__(*args)
+        self.iterations = iterations
+        self.mismatch_pu = mismatch_pu
+        self.buses = buses
+        self.level = level
 
 
 def _not_solved(error: SolverError) -> SolverError:
@@ -31,13 +64,15 @@ def _not_solved(error: SolverError) -> SolverError:
     theirs = getattr(sys.modules.get("pandapower.auxiliary"), "LoadflowNotConverged", None)
     if not (isinstance(theirs, type) and issubclass(theirs, Exception)) or isinstance(error, theirs):
         return error
-    return _of_both_kinds(type(error), theirs)(*error.args).with_traceback(error.__traceback__)
+    raised = _of_both_kinds(type(error), theirs)(*error.args)
+    raised.__dict__.update(error.__dict__)
+    return raised.with_traceback(error.__traceback__)
 
 
 @functools.lru_cache(maxsize=8)
 def _of_both_kinds(ours: type[SolverError], theirs: type[Exception]) -> type[SolverError]:
     def reduce(self: SolverError) -> tuple:  # a class made here cannot be found by its name
-        return _as_raised, (ours, self.args)
+        return _as_raised, (ours, self.args), self.__dict__
 
     return type(ours.__name__, (ours, theirs), {"__doc__": ours.__doc__, "__module__": ours.__module__, "__reduce__": reduce})
 
@@ -245,22 +280,12 @@ def runpp(
             reactive_limits,
             algorithm,
         )
-        if not out["converged"] and init == "continuation":
-            level = out["level"]
-            raise PowerFlowNotConverged(
-                "the power flow has no solution that a continuation in the load level reaches: "
-                + (
-                    "it is not solved even without any injections"
-                    if level != level
-                    else f"it is solved up to {100 * level:.1f} % of the scheduled injections and not beyond"
-                )
-            )
         if not out["converged"]:
-            raise PowerFlowNotConverged(
-                f"the power flow did not converge within {max_iteration} "
-                f"{'fast-decoupled iterations' if algorithm.startswith('fd') else 'Newton steps'}; "
-                f"largest mismatch {out['mismatch_pu']:.3g} p.u."
-            )
+            # what is worth a word about the data may be why
+            _warn(out["caveats"])
+            if out["failure"] is not None:
+                raise SolverError(out["failure"])
+            raise _not_converged(out, init, algorithm, max_iteration, bool(enforce_q_lims))
     except SolverError as error:
         _forget_results(net)
         raise _not_solved(error) from None
@@ -271,6 +296,55 @@ def runpp(
     _blank_results_of_other_tables(net)
     net["converged"] = True
     _warn(out["caveats"])
+
+
+def _not_converged(
+    out: dict[str, Any], init: str, algorithm: str, max_iteration: int, limited: bool
+) -> PowerFlowNotConverged:
+    """What a run that did not converge tells: how far it came, and where to look."""
+    steps = "fast-decoupled iterations" if algorithm.startswith("fd") else "Newton steps"
+    iterations, mismatch, level = out["iterations"], out["mismatch_pu"], out["level"]
+    left = f"largest mismatch {mismatch:.3g} p.u."
+    if init == "continuation":
+        text = "the power flow has no solution that a continuation in the load level reaches: " + (
+            "it is not solved even without any injections"
+            if math.isnan(level)
+            else f"it is solved up to {100 * level:.1f} % of the scheduled injections and not beyond"
+        )
+    elif math.isinf(mismatch):
+        text = f"the power flow diverged: after {iterations} {steps} the mismatch is not a finite number"
+    elif algorithm == "nr_damped" and iterations < max_iteration:
+        text = f"the power flow did not converge: after {iterations} Newton steps no part of the next one brings the mismatch down; {left}"
+    else:
+        text = f"the power flow did not converge within {max_iteration} {steps}; {left}"
+    stuck, start = out["stuck_at"], out["at_start"]
+    buses: tuple[int, ...] = ()
+    if out["solved_in"] is not None:
+        # in another way than the one asked for, which is what matters then
+        if limited:
+            text += "; without reactive limits it has a solution"
+        else:
+            text += f'; with step control it is solved: algorithm="nr_damped", max_iteration={max(out["solved_in"], 10)}'
+    elif stuck is not None:
+        name, bus, most = stuck
+        buses = (bus,)
+        if out["rounding"]:
+            text += (
+                f"; the {most:.3g} p.u. left at {name} are the rounding of double precision: an impedance there is as "
+                "good as zero. Join what it connects (a switch with z_ohm = 0) or raise tolerance_mva"
+            )
+        else:
+            text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
+            if start is not None and start[0] != name:
+                buses += (start[1],) if start[1] != bus else ()
+                text += f", and at {start[0]}, where it is largest at the start"
+    return PowerFlowNotConverged(
+        text,
+        iterations=iterations,
+        mismatch_pu=mismatch,
+        buses=buses,
+        level=level if init == "continuation" else None,
+    )
 
 
 def _reactive_limits(enforce_q_lims: Any) -> str:

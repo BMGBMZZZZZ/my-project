@@ -56,10 +56,10 @@ impl Pattern<'_> {
 pub enum LinearError {
     /// The matrix is singular, structurally or numerically.
     Singular {
-        /// Elimination step at which no usable pivot was found, if the backend
-        /// reports one. This is a position in the backend's pivot order, not a
-        /// column of the original matrix.
-        step: Option<usize>,
+        /// The column of the matrix for which no usable pivot was found, if
+        /// the backend reports one: the first in its elimination order that
+        /// is a combination of those before it.
+        column: Option<usize>,
     },
     /// The pattern handed to [`SparseLu::analyze`] is not a valid square CSC
     /// pattern, or is too large for the backend's index type.
@@ -88,13 +88,10 @@ pub enum LinearError {
 impl fmt::Display for LinearError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {
-            Self::Singular { step: Some(step) } => {
-                write!(
-                    f,
-                    "the matrix is singular (no pivot at elimination step {step})"
-                )
-            }
-            Self::Singular { step: None } => write!(f, "the matrix is singular"),
+            Self::Singular {
+                column: Some(column),
+            } => write!(f, "the matrix is singular (no pivot for column {column})"),
+            Self::Singular { column: None } => write!(f, "the matrix is singular"),
             Self::InvalidPattern => write!(f, "the sparsity pattern is not valid for this backend"),
             Self::ValueCount { expected, found } => {
                 write!(
@@ -336,6 +333,33 @@ pub(crate) mod testing {
             "{}: numerical singularity went unnoticed: {outcome:?}",
             L::NAME
         );
+
+        // The column without a pivot is one of the matrix, whatever the order
+        // of elimination: column 3 of a chain holds nothing but zeros.
+        let mut dense = vec![vec![0.0; 6]; 6];
+        for k in 0..6 {
+            dense[k][k] = 4.0;
+            if k > 0 {
+                dense[k][k - 1] = -1.0;
+                dense[k - 1][k] = -1.0;
+            }
+        }
+        dense[0][5] = -1.0;
+        let regular = TestMatrix::from_dense(&dense);
+        let mut lu = L::analyze(regular.pattern()).unwrap();
+        lu.factorize(&regular.values).unwrap();
+        for column in 0..6 {
+            let mut values = regular.values.clone();
+            values[regular.col_ptr[column]..regular.col_ptr[column + 1]].fill(0.0);
+            assert_eq!(
+                lu.factorize(&values),
+                Err(LinearError::Singular {
+                    column: Some(column)
+                }),
+                "{}",
+                L::NAME
+            );
+        }
 
         // Malformed patterns are rejected up front.
         let bad = Pattern {

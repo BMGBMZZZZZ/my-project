@@ -47,20 +47,20 @@ impl RoundOff {
     }
 
     /// Whether what is `left` of the mismatch at the voltages `v` is
-    /// rounding, at every bus. `left` is the mismatch at a bus where it is
-    /// above the tolerance, and zero elsewhere.
+    /// rounding, at every bus, and below `largest_pu`. `left` is the
+    /// mismatch at a bus where it is above the tolerance, and zero elsewhere.
     ///
     /// Takes one pass over the admittances once the mismatch is below
-    /// [`LARGEST_MVA`], and none before.
+    /// `largest_pu`, and none before.
     pub(crate) fn explains(
         &mut self,
         problem: &PfProblem,
         v: &[Complex64],
         left: impl Fn(usize) -> f64,
+        largest_pu: f64,
     ) -> bool {
-        let largest = LARGEST_MVA / problem.base_mva;
         // "all below", which a NaN is not
-        if !(0..v.len()).all(|bus| left(bus) < largest) {
+        if !(0..v.len()).all(|bus| left(bus) < largest_pu) {
             return false;
         }
         let ybus = &problem.ybus;
@@ -144,7 +144,7 @@ mod tests {
             let mut flows = vec![Complex64::ZERO; v.len()];
             problem.ybus.mul_vec_into(&v, &mut flows);
             let mut yardstick = RoundOff::new(&problem.ybus);
-            yardstick.explains(problem, &v, |_| 0.0);
+            yardstick.explains(problem, &v, |_| 0.0, f64::INFINITY);
             for bus in 1..v.len() {
                 let left = v[bus] * flows[bus].conj() - problem.s_sched[bus];
                 let left = left.re.abs().max(left.im.abs());

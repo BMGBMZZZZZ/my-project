@@ -11,7 +11,7 @@ use perunit_numeric::{BusType, Complex64, CscMatrix, DecoupledMatrices, PfProble
 
 use crate::linear::{LinearError, Pattern, SparseLu};
 use crate::newton::{NewtonError, NewtonOptions, NewtonReport};
-use crate::round_off::RoundOff;
+use crate::round_off::{LARGEST_MVA, RoundOff};
 
 /// The outcome of a fast-decoupled power flow.
 #[derive(Debug, Clone, PartialEq)]
@@ -34,7 +34,7 @@ impl<L: SparseLu> Part<L> {
     fn new(
         matrix: &CscMatrix<f64>,
         is_unknown: impl Fn(usize) -> bool,
-    ) -> Result<Self, LinearError> {
+    ) -> Result<Self, NewtonError> {
         let n = matrix.nrows();
         let buses: Vec<usize> = (0..n).filter(|&bus| is_unknown(bus)).collect();
         let mut position = vec![usize::MAX; n];
@@ -55,22 +55,41 @@ impl<L: SparseLu> Part<L> {
             }
             col_ptr.push(row_idx.len());
         }
-        let mut lu = L::analyze(Pattern {
+        let pattern = Pattern {
             n: buses.len(),
             col_ptr: &col_ptr,
             row_idx: &row_idx,
-        })?;
-        lu.factorize(&values)?;
-        Ok(Self {
-            buses,
-            lu: Some(lu),
-        })
+        };
+        let factorized = L::analyze(pattern).and_then(|mut lu| {
+            lu.factorize(&values)?;
+            Ok(lu)
+        });
+        match factorized {
+            Ok(lu) => Ok(Self {
+                buses,
+                lu: Some(lu),
+            }),
+            Err(source) => Err(NewtonError::Linear {
+                iteration: 0,
+                bus: match source {
+                    LinearError::Singular { column } => column.map(|column| buses[column]),
+                    _ => None,
+                },
+                source,
+            }),
+        }
     }
 
     /// Solves for the step of this part's unknowns; `rhs` is per unknown.
-    fn solve(&mut self, rhs: &mut [f64]) -> Result<(), LinearError> {
+    fn solve(&mut self, rhs: &mut [f64], iteration: usize) -> Result<(), NewtonError> {
         match self.lu.as_mut() {
-            Some(lu) => lu.solve_in_place(rhs),
+            Some(lu) => lu
+                .solve_in_place(rhs)
+                .map_err(|source| NewtonError::Linear {
+                    iteration,
+                    bus: None,
+                    source,
+                }),
             None => Ok(()),
         }
     }
@@ -136,15 +155,9 @@ pub fn solve_decoupled<L: SparseLu>(
             }
         }
     }
-    let linear = |source| NewtonError::Linear {
-        iteration: 0,
-        source,
-    };
     let types = &problem.bus_types;
-    let mut angles: Part<L> =
-        Part::new(&matrices.b_p, |bus| types[bus] != BusType::Ref).map_err(linear)?;
-    let mut magnitudes: Part<L> =
-        Part::new(&matrices.b_q, |bus| types[bus] == BusType::Pq).map_err(linear)?;
+    let mut angles: Part<L> = Part::new(&matrices.b_p, |bus| types[bus] != BusType::Ref)?;
+    let mut magnitudes: Part<L> = Part::new(&matrices.b_q, |bus| types[bus] == BusType::Pq)?;
 
     let mut vm: Vec<f64> = problem.v_start.iter().map(|v| v.norm()).collect();
     let mut va: Vec<f64> = problem.v_start.iter().map(|v| v.arg()).collect();
@@ -175,7 +188,8 @@ pub fn solve_decoupled<L: SparseLu>(
             let tolerance = options.tolerance_pu * v[bus].norm();
             if left < tolerance { 0.0 } else { left }
         };
-        norm < options.tolerance_pu || round_off.explains(problem, v, left)
+        let largest = LARGEST_MVA / problem.base_mva;
+        norm < options.tolerance_pu || round_off.explains(problem, v, left, largest)
     };
     let mut converged = holds(&v, &miss, norm);
     while !converged && iterations < options.max_iterations {
@@ -184,12 +198,7 @@ pub fn solve_decoupled<L: SparseLu>(
         for (k, &bus) in angles.buses.iter().enumerate() {
             rhs_p[k] = miss[bus].re / vm[bus];
         }
-        angles
-            .solve(&mut rhs_p)
-            .map_err(|source| NewtonError::Linear {
-                iteration: iterations,
-                source,
-            })?;
+        angles.solve(&mut rhs_p, iterations)?;
         for (k, &bus) in angles.buses.iter().enumerate() {
             va[bus] += rhs_p[k];
         }
@@ -208,12 +217,7 @@ pub fn solve_decoupled<L: SparseLu>(
         for (k, &bus) in magnitudes.buses.iter().enumerate() {
             rhs_q[k] = miss[bus].im / vm[bus];
         }
-        magnitudes
-            .solve(&mut rhs_q)
-            .map_err(|source| NewtonError::Linear {
-                iteration: iterations,
-                source,
-            })?;
+        magnitudes.solve(&mut rhs_q, iterations)?;
         for (k, &bus) in magnitudes.buses.iter().enumerate() {
             vm[bus] += rhs_q[k];
         }

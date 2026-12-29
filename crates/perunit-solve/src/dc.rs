@@ -20,32 +20,48 @@ pub enum DcError {
     },
     /// The susceptance matrix of the buses without a given angle is singular:
     /// a part of the network has no path of finite reactance to a reference bus.
-    Singular(LinearError),
+    Singular {
+        /// A bus in that part, if the backend says for which column it found
+        /// no pivot.
+        bus: Option<usize>,
+        /// What the linear solver reported.
+        source: LinearError,
+    },
+}
+
+impl DcError {
+    /// The message, with every bus called what `name` makes of its position.
+    pub fn message(&self, name: impl Fn(usize) -> String) -> String {
+        match self {
+            DcError::Shape => {
+                "the DC problem is not well formed: arrays and matrix differ in size".to_owned()
+            }
+            DcError::NoReference => "the DC problem has no reference bus".to_owned(),
+            DcError::NonFinite { field } => format!(
+                "the DC problem is not well formed: `{field}` holds a value that is not finite"
+            ),
+            DcError::Singular { bus: None, source } => {
+                format!("the DC problem cannot be solved: {source}")
+            }
+            DcError::Singular { bus: Some(bus), .. } => format!(
+                "the DC problem cannot be solved: the reactances leave the angle at {} \
+                 undetermined (they cancel, or lead to no reference bus)",
+                name(*bus)
+            ),
+        }
+    }
 }
 
 impl fmt::Display for DcError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            DcError::Shape => write!(
-                f,
-                "the DC problem is not well formed: arrays and matrix differ in size"
-            ),
-            DcError::NoReference => write!(f, "the DC problem has no reference bus"),
-            DcError::NonFinite { field } => {
-                write!(
-                    f,
-                    "the DC problem is not well formed: `{field}` holds a value that is not finite"
-                )
-            }
-            DcError::Singular(source) => write!(f, "the DC problem cannot be solved: {source}"),
-        }
+        f.write_str(&self.message(|bus| format!("bus {bus}")))
     }
 }
 
 impl std::error::Error for DcError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            DcError::Singular(source) => Some(source),
+            DcError::Singular { source, .. } => Some(source),
             _ => None,
         }
     }
@@ -121,14 +137,23 @@ pub fn solve_dc<L: SparseLu>(problem: &DcProblem) -> Result<Vec<f64>, DcError> {
         }
     }
 
+    let singular = |source: LinearError| DcError::Singular {
+        bus: match source {
+            LinearError::Singular { column } => {
+                column.and_then(|column| unknown.iter().position(|&k| k == column))
+            }
+            _ => None,
+        },
+        source,
+    };
     let mut lu = L::analyze(Pattern {
         n: count,
         col_ptr: &col_ptr,
         row_idx: &row_idx,
     })
-    .map_err(DcError::Singular)?;
-    lu.factorize(&values).map_err(DcError::Singular)?;
-    lu.solve_in_place(&mut rhs).map_err(DcError::Singular)?;
+    .map_err(singular)?;
+    lu.factorize(&values).map_err(singular)?;
+    lu.solve_in_place(&mut rhs).map_err(singular)?;
     for bus in 0..n {
         if unknown[bus] != usize::MAX {
             theta[bus] = rhs[unknown[bus]];
@@ -227,7 +252,7 @@ mod tests {
         );
         assert!(matches!(
             solve_dc::<Lu>(&problem),
-            Err(DcError::Singular(_))
+            Err(DcError::Singular { bus: Some(2), .. })
         ));
 
         // what is not a number is not passed through as a result

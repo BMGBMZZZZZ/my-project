@@ -1,0 +1,192 @@
+"""What a power flow that is not solved tells: how far it came and where to look."""
+
+import copy
+import pickle
+import warnings
+
+import numpy as np
+import pytest
+
+import perunit
+
+pp = pytest.importorskip("pandapower")
+pn = pytest.importorskip("pandapower.networks")
+
+NETWORKS = {
+    "cigre_mv": lambda: pn.create_cigre_network_mv(with_der="pv_wind"),
+    "mv_oberrhein": pn.mv_oberrhein,
+    "case30": pn.case30,
+    "case39": pn.case39,
+    "case57": pn.case57,
+    "case118": pn.case118,
+}
+
+
+def failure(net, **options):
+    with pytest.raises(perunit.PowerFlowNotConverged) as caught:
+        perunit.runpp(net, **options)
+    assert net.converged is False and net.res_bus.vm_pu.isna().all()
+    return caught.value
+
+
+def a_thousand_times(column):
+    def change(table, row):
+        table.loc[row, column] *= 1000.0
+
+    return change
+
+
+def in_kv(table, row):
+    table.loc[row, "vm_pu"] = 20.0
+
+
+def the_wrong_way_round(table, row):
+    table.loc[row, ["hv_bus", "lv_bus"]] = table.loc[row, ["lv_bus", "hv_bus"]].to_numpy()
+
+
+@pytest.mark.parametrize(
+    ("table", "ends", "change", "found_at_least"),
+    [
+        ("load", ("bus",), a_thousand_times("p_mw"), 0.85),
+        ("gen", ("bus",), in_kv, 0.85),
+        ("line", ("from_bus", "to_bus"), a_thousand_times("length_km"), 0.85),
+        ("trafo", ("hv_bus", "lv_bus"), the_wrong_way_round, 0.85),
+    ],
+    ids=("load in kW", "setpoint in kV", "length in m", "transformer reversed"),
+)
+def test_a_gross_error_is_at_one_of_the_buses_named(table, ends, change, found_at_least):
+    found = []
+    rng = np.random.default_rng(1)
+    for make in NETWORKS.values():
+        network = make()
+        elements = network[table]
+        if table == "load":
+            elements = elements[elements.p_mw > 0]
+        rows = elements.index[elements.in_service.to_numpy(dtype=bool)]
+        for row in rng.permutation(rows)[:12]:
+            net = copy.deepcopy(network)
+            change(net[table], row)
+            try:
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    perunit.runpp(net)
+            except perunit.PowerFlowNotConverged as error:
+                if error.buses:  # none where step control solves it
+                    found.append(any(net[table].at[row, end] in error.buses for end in ends))
+    assert len(found) >= 10
+    assert np.mean(found) >= found_at_least, f"{sum(found)} of {len(found)}"
+
+
+def test_the_message_names_the_bus_and_the_exception_has_it():
+    net = pn.create_cigre_network_mv(with_der=False)
+    net.load.loc[5, "p_mw"] *= 1000.0
+    bus = int(net.load.bus[5])
+    error = failure(net)
+    assert error.iterations == 10 and error.mismatch_pu > 1.0 and error.buses[0] == bus and error.level is None
+    assert str(error).startswith("the power flow did not converge within 10 Newton steps; largest mismatch ")
+    assert f"look at bus {bus} first" in str(error)
+    for algorithm in ("nr_damped", "fdxb", "fdbx"):
+        assert failure(net, algorithm=algorithm).buses == error.buses
+    # labels and not positions
+    net.bus.index += 100
+    for table, columns in (("load", ["bus"]), ("ext_grid", ["bus"]), ("line", ["from_bus", "to_bus"]), ("trafo", ["hv_bus", "lv_bus"])):
+        net[table][columns] += 100
+    net.switch["bus"] += 100
+    net.switch.loc[net.switch.et == "b", "element"] += 100
+    assert failure(net).buses == tuple(label + 100 for label in error.buses)
+
+
+def test_steps_are_counted_as_they_were_taken():
+    overloaded = pn.case9()
+    overloaded.load[["p_mw", "q_mvar"]] *= 3.0
+    for allowed in (10, 200):
+        error = failure(overloaded, algorithm="nr_damped", max_iteration=allowed)
+        assert error.iterations < 10
+        assert f"after {error.iterations} Newton steps no part of the next one brings the mismatch down" in str(error)
+    assert "within 2 Newton steps" in str(failure(overloaded, algorithm="nr_damped", max_iteration=2))
+    # a run whose numbers overflow did not converge either
+    for algorithm in ("fdxb", "fdbx"):
+        errors = [failure(overloaded, algorithm=algorithm, max_iteration=allowed) for allowed in (30, 1000)]
+        assert np.isfinite(errors[0].mismatch_pu) and errors[1].mismatch_pu == float("inf")
+        assert errors[1].iterations < 1000 and "diverged" in str(errors[1])
+    level = failure(overloaded, init="continuation").level
+    assert 0.5 < level < 1.0
+    overloaded.load[["p_mw", "q_mvar"]] *= level
+    perunit.runpp(overloaded, init="continuation")
+
+
+def test_what_step_control_solves_is_said():
+    # one step is not enough for anything, which says nothing about the data
+    net = pn.case118()
+    error = failure(net, max_iteration=1)
+    assert 'with step control it is solved: algorithm="nr_damped", max_iteration=10' in str(error) and error.buses == ()
+    perunit.runpp(net, algorithm="nr_damped", max_iteration=10)
+    # with limits that leave no solution, the network without them
+    net = pn.case9()
+    net.load[["p_mw", "q_mvar"]] *= 1.9
+    perunit.runpp(net)
+    net.gen[["min_q_mvar", "max_q_mvar"]] = [-1.0, 1.0]
+    for limits in (True, "pandapower"):
+        error = failure(net, enforce_q_lims=limits)
+        assert "without reactive limits it has a solution" in str(error) and error.buses == ()
+
+
+def test_an_impedance_as_good_as_zero_is_named():
+    net = pp.create_empty_network(sn_mva=1.0)
+    for label in (10, 20, 30, 40):
+        pp.create_bus(net, 380.0, index=label)
+    pp.create_ext_grid(net, 10)
+    line = dict(r_ohm_per_km=0.03, x_ohm_per_km=0.3, c_nf_per_km=12.0, max_i_ka=2.0)
+    pp.create_line_from_parameters(net, 10, 20, 40.0, **line)
+    pp.create_switch(net, 20, 30, "b", z_ohm=1e-9)
+    pp.create_line_from_parameters(net, 30, 40, 30.0, **line)
+    pp.create_load(net, 40, 500.0, 100.0)
+    error = failure(net)
+    assert error.buses[0] in (20, 30)
+    assert "are the rounding of double precision" in str(error) and "z_ohm = 0" in str(error)
+    net.switch["z_ohm"] = 0.0
+    perunit.runpp(net)
+    net.switch["z_ohm"] = 1e-9
+    perunit.runpp(net, tolerance_mva=1.0)
+
+
+def test_what_is_worth_a_word_about_the_data_is_said_before_the_failure():
+    # a transformer connected as if it had no vector group beside one that has
+    net = pp.create_empty_network(sn_mva=1.0)
+    for vn_kv in (110.0, 20.0):
+        pp.create_bus(net, vn_kv)
+    pp.create_ext_grid(net, 0)
+    for _ in range(2):
+        pp.create_transformer(net, 0, 1, "25 MVA 110/20 kV")
+    net.trafo.loc[1, "shift_degree"] = 0.0
+    pp.create_load(net, 1, 200.0, 50.0)
+    with pytest.warns(UserWarning, match="shift"):
+        failure(net)
+
+
+def test_a_part_that_nothing_holds_is_named_by_its_label():
+    # two lines whose reactances cancel: the third bus hangs on nothing
+    net = pp.create_empty_network(sn_mva=1.0)
+    for label in (5, 6, 7):
+        pp.create_bus(net, 20.0, index=label)
+    pp.create_ext_grid(net, 5)
+    for start, end, x in ((5, 6, 0.4), (6, 7, 0.4), (6, 7, -0.4)):
+        pp.create_line_from_parameters(net, start, end, 1.0, r_ohm_per_km=0.0, x_ohm_per_km=x, c_nf_per_km=0.0, max_i_ka=1.0)
+    pp.create_load(net, 7, 1.0, 0.0)
+    for run in (perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.SolverError, match="leave the angle at bus 7 undetermined"):
+            run(net)
+    with pytest.raises(perunit.NetworkError, match="bus 7 is not connected to any other bus"):
+        perunit.runpp(net, init="flat")
+
+
+def test_the_exception_survives_a_process_boundary():
+    net = pn.case9()
+    net.load[["p_mw", "q_mvar"]] *= 3.0
+    error = failure(net)
+    assert isinstance(error, pp.LoadflowNotConverged)
+    copied = pickle.loads(pickle.dumps(error))
+    assert type(copied).__mro__[1:3] == type(error).__mro__[1:3] and str(copied) == str(error)
+    assert vars(copied) == vars(error) and copied.buses
+    plain = pickle.loads(pickle.dumps(perunit.PowerFlowNotConverged("text", iterations=3, buses=(4,))))
+    assert (str(plain), plain.iterations, plain.buses, plain.level) == ("text", 3, (4,), None)

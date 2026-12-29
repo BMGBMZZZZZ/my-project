@@ -22,7 +22,7 @@ use std::fmt;
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem, ProblemError};
 
 use crate::linear::{LinearError, Pattern, SparseLu};
-use crate::round_off::RoundOff;
+use crate::round_off::{LARGEST_MVA, RoundOff};
 
 #[cfg(any(feature = "faer", feature = "klu"))]
 use crate::linear::DefaultLu;
@@ -98,6 +98,9 @@ pub enum NewtonError {
     Linear {
         /// Number of Newton steps completed before the failure.
         iteration: usize,
+        /// The bus whose voltage a singular matrix leaves undetermined, if
+        /// the backend says for which column it found no pivot.
+        bus: Option<usize>,
         /// What the linear solver reported.
         source: LinearError,
     },
@@ -108,35 +111,46 @@ pub enum NewtonError {
     },
 }
 
-impl fmt::Display for NewtonError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+impl NewtonError {
+    /// The message, with every bus called what `name` makes of its position.
+    /// [`Display`](fmt::Display) calls it by the position itself, which means
+    /// nothing to whoever knows the network by the labels of its buses.
+    pub fn message(&self, name: impl Fn(usize) -> String) -> String {
         match self {
-            Self::Problem(err) => write!(f, "invalid power-flow problem: {err}"),
-            Self::IsolatedBus { bus } => write!(
-                f,
-                "bus {bus} is not connected to any other bus and is not a reference bus"
+            Self::Problem(err) => format!("invalid power-flow problem: {err}"),
+            Self::IsolatedBus { bus } => format!(
+                "{} is not connected to any other bus and is not a reference bus",
+                name(*bus)
             ),
-            Self::IslandWithoutReference { bus, buses } => write!(
-                f,
-                "bus {bus} belongs to an island of {buses} buses without a reference bus"
+            Self::IslandWithoutReference { bus, buses } => format!(
+                "{} belongs to an island of {buses} buses without a reference bus",
+                name(*bus)
             ),
-            Self::StructureChanged => write!(
-                f,
-                "the problem's bus types or admittance pattern differ from the ones this solver was built for"
+            Self::StructureChanged => "the problem's bus types or admittance pattern differ from \
+                                       the ones this solver was built for"
+                .to_owned(),
+            Self::Linear {
+                iteration,
+                bus: Some(bus),
+                source: LinearError::Singular { .. },
+            } => format!(
+                "the matrix of the power flow is singular after {iteration} steps: it does not \
+                 determine the voltage at {}",
+                name(*bus)
             ),
-            Self::Linear { iteration, source } => {
-                write!(
-                    f,
-                    "linear solve failed after {iteration} Newton steps: {source}"
-                )
-            }
+            Self::Linear {
+                iteration, source, ..
+            } => format!("linear solve failed after {iteration} Newton steps: {source}"),
             Self::Diverged { iteration } => {
-                write!(
-                    f,
-                    "the power mismatch is not finite after {iteration} iterations"
-                )
+                format!("the power mismatch is not finite after {iteration} iterations")
             }
         }
+    }
+}
+
+impl fmt::Display for NewtonError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message(|bus| format!("bus {bus}")))
     }
 }
 
@@ -382,6 +396,7 @@ impl<L: SparseLu> NewtonSolver<L> {
             };
             Some(L::analyze(pattern).map_err(|source| NewtonError::Linear {
                 iteration: 0,
+                bus: None,
                 source,
             })?)
         };
@@ -458,10 +473,7 @@ impl<L: SparseLu> NewtonSolver<L> {
                 });
             }
             s.newton_step(problem)
-                .map_err(|source| NewtonError::Linear {
-                    iteration: iterations,
-                    source,
-                })?;
+                .map_err(|source| s.linear_error(iterations, source))?;
             iterations += 1;
             mismatch = s.evaluate(problem);
             s.history.push(mismatch);
@@ -508,10 +520,7 @@ impl<L: SparseLu> NewtonSolver<L> {
             let before = s.merit();
             let (va, vm) = (s.va.clone(), s.vm.clone());
             s.newton_step(problem)
-                .map_err(|source| NewtonError::Linear {
-                    iteration: iterations,
-                    source,
-                })?;
+                .map_err(|source| s.linear_error(iterations, source))?;
             iterations += 1;
             mismatch = s.evaluate(problem);
             let mut scale = 1.0;
@@ -600,11 +609,8 @@ impl<L: SparseLu> NewtonSolver<L> {
         s.fill_jacobian(problem);
         s.linearization = Linearization::Filled;
         if let Some(lu) = s.lu.as_mut() {
-            lu.factorize(s.jacobian.values())
-                .map_err(|source| NewtonError::Linear {
-                    iteration: 0,
-                    source,
-                })?;
+            let outcome = lu.factorize(s.jacobian.values());
+            outcome.map_err(|source| s.linear_error(0, source))?;
         }
         s.linearization = Linearization::Factorized;
         Ok(())
@@ -754,7 +760,31 @@ impl<L: SparseLu> Inner<L> {
             let left = p.max(q);
             if left < tolerance { 0.0 } else { left }
         };
-        self.round_off.explains(problem, &self.v, left)
+        let largest = LARGEST_MVA / problem.base_mva;
+        self.round_off.explains(problem, &self.v, left, largest)
+    }
+
+    /// The error for a failure of the linear solver, with the bus the column
+    /// without a pivot belongs to.
+    fn linear_error(&self, iteration: usize, source: LinearError) -> NewtonError {
+        let bus_of = |column: usize| {
+            let at = |index: &[usize], k: usize| index.iter().position(|&unknown| unknown == k);
+            match column.checked_sub(self.n_theta) {
+                None => at(&self.theta_idx, column),
+                Some(magnitude) => at(&self.vm_idx, magnitude),
+            }
+        };
+        let bus = match source {
+            LinearError::Singular {
+                column: Some(column),
+            } => bus_of(column),
+            _ => None,
+        };
+        NewtonError::Linear {
+            iteration,
+            bus,
+            source,
+        }
     }
 
     /// Writes the Jacobian values for the current voltages. Requires
@@ -1320,7 +1350,7 @@ mod tests {
     }
 
     #[test]
-    fn a_singular_jacobian_is_an_error_that_names_the_step() {
+    fn a_singular_jacobian_is_an_error_that_names_the_step_and_the_bus() {
         // At |V| = 0.5 and zero angle the Jacobian of a lossless feeder is
         // diag(b |V|, b (2 |V| - 1)): exactly singular.
         let problem = lossless_feeder(10.0, Complex64::new(0.1, 0.0), Complex64::new(0.5, 0.0));
@@ -1333,10 +1363,16 @@ mod tests {
                 err,
                 NewtonError::Linear {
                     iteration: 0,
+                    bus: Some(1),
                     source: LinearError::Singular { .. }
                 }
             ),
             "{err}"
+        );
+        assert_eq!(
+            err.message(|bus| format!("busbar {}", 10 * bus)),
+            "the matrix of the power flow is singular after 0 steps: it does not determine the \
+             voltage at busbar 10"
         );
         assert!(solver.linear_solver_mut().is_none());
     }

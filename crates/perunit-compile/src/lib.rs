@@ -95,6 +95,25 @@ impl Provenance {
         self.row_of_bus.get(&bus).copied()
     }
 
+    /// What a row is called in a message: `bus 7`, or for a row that is not
+    /// a bus what it is of the element it belongs to.
+    pub(crate) fn name_of_row(&self, row: usize, branches: &[Branch]) -> String {
+        let bus = self.bus_of_row[row];
+        if row < self.bus_of_row.len() - self.internal_rows {
+            return format!("bus {bus}");
+        }
+        let at_row = |branch: &&Branch| branch.from == row || branch.to == row;
+        let mut at_row = branches.iter().filter(at_row).map(|branch| branch.element);
+        match (at_row.next(), at_row.next()) {
+            (Some(element), _) if element.kind == Kind::Xward => {
+                format!("the voltage source of {element}")
+            }
+            (Some(element), Some(_)) => format!("the star point of {element}"),
+            (Some(element), None) => format!("the open end of {element}"),
+            (None, _) => format!("a point at bus {bus}"),
+        }
+    }
+
     /// The rows of the three sides of a three-winding transformer that was
     /// left out: those of its buses, or none if switches part it from them.
     pub(crate) fn rows_beside(&self, trafo3w: ElementRef, buses: [i64; 3]) -> [Option<usize>; 3] {
@@ -266,6 +285,13 @@ impl Compiled {
             .iter()
             .map(|at_row| at_row.map(|(rated, to_earth)| (rated.im, to_earth.im)))
             .collect()
+    }
+
+    /// What a row of the problem is called in a message: `bus 7`, or, for
+    /// one that is not a bus, `the open end of line[3]`, `the star point of
+    /// trafo3w[0]`, `the voltage source of xward[1]`.
+    pub fn name_of_row(&self, row: usize) -> String {
+        self.provenance.name_of_row(row, &self.branches)
     }
 
     /// The two matrices of a fast-decoupled power flow.

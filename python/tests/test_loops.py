@@ -134,7 +134,7 @@ def test_a_failure_of_the_solver_itself_too():
     for x in (0.1, -0.1):  # which cancel: nothing holds the bus
         pp.create_impedance(net, 2, end, rft_pu=0.0, xft_pu=x, sn_mva=10.0)
     for function in (perunit.runpp, perunit.rundcpp):
-        with pytest.raises(LoadflowNotConverged, match="singular") as failure:
+        with pytest.raises(LoadflowNotConverged, match="leave the angle at bus 3 undetermined") as failure:
             function(net)
         assert isinstance(failure.value, perunit.SolverError)
         assert not isinstance(failure.value, perunit.PowerFlowNotConverged)

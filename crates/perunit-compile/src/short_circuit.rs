@@ -606,6 +606,12 @@ pub struct FaultValues {
 }
 
 impl ShortCircuit {
+    /// What a row of the problem is called in a message: `bus 7`, or, for
+    /// one that is not a bus, `the star point of trafo3w[0]`.
+    pub fn name_of_row(&self, row: usize) -> String {
+        self.provenance.name_of_row(row, &self.branches)
+    }
+
     /// The rows to fault for results at `buses`, each once, in ascending
     /// order. Buses without a row (out of service, not supplied) have none.
     pub fn rows_of(&self, buses: &[i64]) -> Vec<usize> {

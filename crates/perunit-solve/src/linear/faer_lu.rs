@@ -165,7 +165,9 @@ impl SparseLu for FaerLu {
             MemStack::new(&mut self.workspace),
         )
         .map_err(|err| match err {
-            LuError::SymbolicSingular { index } => LinearError::Singular { step: Some(index) },
+            LuError::SymbolicSingular { index } => LinearError::Singular {
+                column: Some(self.col_perm[index]),
+            },
             LuError::Generic(_) => LinearError::Backend("out of memory"),
         })?;
 
@@ -176,7 +178,9 @@ impl SparseLu for FaerLu {
         for col in 0..n {
             let pivot = u_values[col_ptr[col + 1] - 1];
             if pivot == 0.0 || !pivot.is_finite() {
-                return Err(LinearError::Singular { step: Some(col) });
+                return Err(LinearError::Singular {
+                    column: Some(self.col_perm[col]),
+                });
             }
         }
         self.factorized = true;

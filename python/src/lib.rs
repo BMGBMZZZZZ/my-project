@@ -9,8 +9,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 use perunit::compile::{
-    Caveat, CompileError, CompileOptions, Decoupling, LoadShares, NoLoadCurrent, RESULT_TABLES,
-    compile_with, dc_results, results,
+    Caveat, CompileError, CompileOptions, Compiled, Decoupling, LoadShares, NoLoadCurrent,
+    RESULT_TABLES, Results, compile_with, dc_results, results,
 };
 use perunit::control::{CountedDemand, HeldRows, solve_with_reactive_limits};
 use perunit::model::{
@@ -22,6 +22,7 @@ use perunit::numeric::{BusType, CscMatrix, PfProblem};
 use perunit::solve::continuation::solve_by_continuation;
 use perunit::solve::dc::{DcError, solve_dc};
 use perunit::solve::decoupled::solve_decoupled;
+use perunit::solve::diagnosis::{Miss, diagnose};
 use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
 
@@ -319,28 +320,42 @@ fn result_schema(py: Python<'_>) -> PyResult<Bound<'_, PyList>> {
     )
 }
 
-/// What can go wrong between the tables and the voltages.
+/// What can go wrong between the tables and the voltages, in words that call
+/// buses by their labels.
 enum RunError {
-    Compile(CompileError),
-    Start(DcError),
-    Newton(NewtonError),
+    /// The network is not one that can be solved.
+    Network(String),
+    /// The solver had to stop.
+    Solver(String),
 }
 
 impl From<CompileError> for RunError {
     fn from(err: CompileError) -> Self {
-        RunError::Compile(err)
+        RunError::Network(err.to_string())
     }
 }
 
-impl From<DcError> for RunError {
-    fn from(err: DcError) -> Self {
-        RunError::Start(err)
+impl From<RunError> for PyErr {
+    fn from(err: RunError) -> Self {
+        match err {
+            RunError::Network(message) => NetworkError::new_err(message),
+            RunError::Solver(message) => SolverError::new_err(message),
+        }
     }
 }
 
-impl From<NewtonError> for RunError {
-    fn from(err: NewtonError) -> Self {
-        RunError::Newton(err)
+fn start_failed(compiled: &Compiled, err: &DcError) -> RunError {
+    let message = err.message(|row| compiled.name_of_row(row));
+    RunError::Solver(format!("the DC start failed: {message}"))
+}
+
+fn newton_failed(compiled: &Compiled, err: &NewtonError) -> RunError {
+    let message = err.message(|row| compiled.name_of_row(row));
+    match err {
+        NewtonError::Problem(_)
+        | NewtonError::IsolatedBus { .. }
+        | NewtonError::IslandWithoutReference { .. } => RunError::Network(message),
+        _ => RunError::Solver(message),
     }
 }
 
@@ -425,17 +440,13 @@ fn run_dc<'py>(
         },
         ..CompileOptions::default()
     };
-    let outcome = py.detach(|| {
+    let (tables, caveats) = py.detach(|| {
         let compiled = compile_with(&net, &options)?;
-        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
+        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)
+            .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
         Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.caveats()))
-    });
-    match outcome {
-        Ok((tables, caveats)) => Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats))),
-        Err(RunError::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
-        Err(RunError::Start(err)) => Err(SolverError::new_err(err.to_string())),
-        Err(RunError::Newton(err)) => Err(SolverError::new_err(err.to_string())),
-    }
+    })?;
+    Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats)))
 }
 
 /// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
@@ -462,7 +473,7 @@ fn run_short_circuit<'py>(
     use perunit::compile::short_circuit::{
         BranchFault, BranchResults, Fault, FaultValues, ShortCircuitOptions, compile_short_circuit,
     };
-    use perunit::solve::fault::{FaultError, solve_faults};
+    use perunit::solve::fault::solve_faults;
 
     let net = network_from(tables, f_hz, sn_mva, Purpose::Fault)?;
     let options = ShortCircuitOptions {
@@ -475,16 +486,12 @@ fn run_short_circuit<'py>(
         x_fault_ohm,
     };
     let currents = fault_currents(method, peak, thermal_s)?;
-    enum Failure {
-        Compile(CompileError),
-        Fault(FaultError),
-    }
-    let outcome = py.detach(|| {
-        let compiled = compile_short_circuit(&net, &options).map_err(Failure::Compile)?;
+    let (tables, caveats) = py.detach(|| {
+        let compiled = compile_short_circuit(&net, &options)?;
         let mut caveats = compiled.caveats(&net, &buses);
         let rows = compiled.rows_of(&buses);
         let study = solve_faults::<DefaultLu>(&compiled.problem, &rows, branch_results)
-            .map_err(Failure::Fault)?;
+            .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
         let at_row = |row: usize| {
             let k = rows.binary_search(&row).ok()?;
             let fault = &study.faults[k];
@@ -516,13 +523,9 @@ fn run_short_circuit<'py>(
             );
             tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
         }
-        Ok((tables, caveats))
-    });
-    match outcome {
-        Ok((tables, caveats)) => Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats))),
-        Err(Failure::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
-        Err(Failure::Fault(err)) => Err(SolverError::new_err(err.to_string())),
-    }
+        Ok::<_, RunError>((tables, caveats))
+    })?;
+    Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))
 }
 
 fn in_words(caveats: &[Caveat]) -> Vec<String> {
@@ -603,7 +606,7 @@ fn run_unbalanced_short_circuit<'py>(
     };
     use perunit::compile::short_circuit::{Fault, ShortCircuitOptions};
     use perunit::numeric::FaultKind;
-    use perunit::solve::fault::{FaultError, solve_unbalanced};
+    use perunit::solve::fault::solve_unbalanced;
 
     let kind = match kind {
         "1ph" => FaultKind::LineToEarth,
@@ -626,20 +629,18 @@ fn run_unbalanced_short_circuit<'py>(
         x_fault_ohm,
     };
     let currents = fault_currents(method, peak, thermal_s)?;
-    enum Failure {
-        Compile(CompileError),
-        Fault(FaultError),
-    }
-    let outcome = py.detach(|| {
+    let (tables, caveats) = py.detach(|| {
         let zero = match kind {
             FaultKind::LineToLine => ZeroSequence::Unused,
             FaultKind::LineToEarth | FaultKind::LineToLineToEarth => ZeroSequence::FaultsAt(&buses),
         };
-        let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
+        let compiled = compile_sequence_for(&net, &options, zero)?;
         let mut caveats = compiled.caveats(&net, &buses);
         let rows = compiled.rows_of(&buses);
         let study = solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
-            .map_err(Failure::Fault)?;
+            .map_err(|err| {
+                RunError::Solver(err.message(|row| compiled.positive.name_of_row(row)))
+            })?;
         let at_row = |row: usize| {
             let k = rows.binary_search(&row).ok()?;
             let fault = study.faults.get(k)?;
@@ -679,13 +680,9 @@ fn run_unbalanced_short_circuit<'py>(
                 branches.voltages,
             ]);
         }
-        Ok((tables, caveats))
-    });
-    match outcome {
-        Ok((tables, caveats)) => Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats))),
-        Err(Failure::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
-        Err(Failure::Fault(err)) => Err(SolverError::new_err(err.to_string())),
-    }
+        Ok::<_, RunError>((tables, caveats))
+    })?;
+    Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))
 }
 
 /// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm)
@@ -756,119 +753,235 @@ fn run_network<'py>(
         max_iterations,
     };
 
-    // Nothing below touches Python objects, so other Python threads may run.
-    let outcome = py.detach(|| {
-        let mut compiled = compile_with(&net, &compile_options)?;
-        if dc_start {
-            // a continuation starts from the network without injections
-            let level = if by_continuation { 0.0 } else { 1.0 };
-            let angles = solve_dc::<DefaultLu>(&compiled.start_problem(level))?;
-            compiled.set_start_angles(&angles);
-        }
-        let mut level = 1.0;
-        let mut caveats = compiled.caveats();
-        let (voltages, report) = match decoupling {
-            None if by_continuation => {
-                let reached = solve_by_continuation::<DefaultLu>(&compiled.problem, &options)?;
-                level = reached.level;
-                if level.is_nan() {
-                    // The network without injections is not always the
-                    // easier one (large shunts, say). Then the direct way,
-                    // with step control, from the usual start.
-                    let angles = solve_dc::<DefaultLu>(&compiled.start_problem(1.0))?;
-                    compiled.set_start_angles(&angles);
-                    let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
-                    let report = solver.solve_damped(&compiled.problem, &options)?;
-                    if report.converged {
-                        level = 1.0;
-                    }
-                    (solver.voltages().to_vec(), report)
-                } else {
-                    let report = NewtonReport {
-                        converged: reached.reached(),
-                        iterations: reached.iterations,
-                        mismatch_pu: reached.mismatch_pu,
-                    };
-                    (reached.voltages, report)
-                }
-            }
-            None if damped => {
-                let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
-                let report = solver.solve_damped(&compiled.problem, &options)?;
-                (solver.voltages().to_vec(), report)
-            }
-            Some(variant) => {
-                let matrices = compiled.decoupled_matrices(variant)?;
-                let solved = solve_decoupled::<DefaultLu>(&compiled.problem, &matrices, &options)?;
-                (solved.voltages, solved.report)
-            }
-            None => match held_rows {
-                None => {
-                    let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
-                    let report = solver.solve(&compiled.problem, &options)?;
-                    (solver.voltages().to_vec(), report)
-                }
-                Some(held_rows) => {
-                    let counted: Vec<Option<CountedDemand>> = compiled
-                        .counted_reactive_demand()
-                        .into_iter()
-                        .map(|at_row| {
-                            at_row.map(|(q_pu, q_per_v2_pu)| CountedDemand { q_pu, q_per_v2_pu })
-                        })
-                        .collect();
-                    let solved = solve_with_reactive_limits::<DefaultLu>(
-                        &compiled.problem,
-                        &compiled.reactive_limits(&net),
-                        &counted,
-                        held_rows,
-                        &options,
-                    )?;
-                    if !solved.against_setpoint.is_empty() {
-                        let bus_of_row = &compiled.provenance.bus_of_row;
-                        let rows = solved.against_setpoint.iter();
-                        caveats.push(Caveat::HeldAgainstSetpoint(
-                            rows.map(|&row| bus_of_row[row]).collect(),
-                        ));
-                    }
-                    let mut report = solved.report;
-                    report.iterations = solved.iterations;
-                    (solved.voltages, report)
-                }
-            },
-        };
-        let tables = report
-            .converged
-            .then(|| results(&net, &compiled, &voltages));
-        if report.converged {
-            caveats.extend(compiled.caveats_of(&voltages));
-        }
-        Ok::<_, RunError>((report, tables, level, caveats))
-    });
-    let (report, tables, level, caveats) = match outcome {
-        Ok(done) => done,
-        Err(RunError::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
-        Err(RunError::Newton(
-            err @ (NewtonError::Problem(_)
-            | NewtonError::IsolatedBus { .. }
-            | NewtonError::IslandWithoutReference { .. }),
-        )) => {
-            return Err(NetworkError::new_err(err.to_string()));
-        }
-        Err(RunError::Start(err)) => {
-            return Err(SolverError::new_err(format!("the DC start failed: {err}")));
-        }
-        Err(RunError::Newton(err)) => return Err(SolverError::new_err(err.to_string())),
+    let how = How {
+        dc_start,
+        by_continuation,
+        damped,
+        decoupling,
+        held_rows,
+        options,
     };
 
+    // Nothing below touches Python objects, so other Python threads may run.
+    let run = py.detach(|| {
+        let mut compiled = compile_with(&net, &compile_options)?;
+        let mut caveats = compiled.caveats();
+        let solved = match solve_network(&net, &mut compiled, &how, &mut caveats) {
+            Ok(solved) => solved,
+            // what is worth a word about the data may be why it failed
+            Err(RunError::Solver(message)) => {
+                return Ok(Run {
+                    failure: Some(message),
+                    caveats,
+                    ..Run::default()
+                });
+            }
+            Err(error) => return Err(error),
+        };
+        let mut run = Run {
+            converged: solved.report.converged,
+            iterations: solved.report.iterations,
+            mismatch_pu: solved.report.mismatch_pu,
+            level: solved.level,
+            ..Run::default()
+        };
+        if run.converged {
+            caveats.extend(compiled.caveats_of(&solved.voltages));
+            run.tables = Some(results(&net, &compiled, &solved.voltages));
+        } else if let Some(found) = diagnose::<DefaultLu>(&compiled.problem, &options) {
+            let named = |miss: Miss| {
+                let bus = compiled.provenance.bus_of_row[miss.bus];
+                (compiled.name_of_row(miss.bus), bus, miss.mismatch_pu)
+            };
+            run.solved_in = found.solved_in;
+            run.rounding = found.rounding;
+            run.stuck_at = found.stuck_at.map(named);
+            run.at_start = found.at_start.map(named);
+        }
+        run.caveats = caveats;
+        Ok::<_, RunError>(run)
+    })?;
+
     let out = PyDict::new(py);
-    out.set_item("converged", report.converged)?;
-    out.set_item("iterations", report.iterations)?;
-    out.set_item("mismatch_pu", report.mismatch_pu)?;
-    out.set_item("level", level)?;
-    out.set_item("caveats", in_words(&caveats))?;
-    let written = tables_to_python(py, tables.as_ref())?;
+    out.set_item("converged", run.converged)?;
+    out.set_item("iterations", run.iterations)?;
+    out.set_item("mismatch_pu", run.mismatch_pu)?;
+    out.set_item("level", run.level)?;
+    out.set_item("failure", run.failure)?;
+    out.set_item("solved_in", run.solved_in)?;
+    out.set_item("rounding", run.rounding)?;
+    out.set_item("stuck_at", run.stuck_at)?;
+    out.set_item("at_start", run.at_start)?;
+    out.set_item("caveats", in_words(&run.caveats))?;
+    let written = tables_to_python(py, run.tables.as_ref())?;
     out.set_item("tables", written)?;
     Ok(out)
+}
+
+/// How a power flow is to be solved.
+struct How {
+    dc_start: bool,
+    by_continuation: bool,
+    damped: bool,
+    decoupling: Option<Decoupling>,
+    held_rows: Option<HeldRows>,
+    options: NewtonOptions,
+}
+
+/// Where an iteration stopped.
+struct Solved {
+    voltages: Vec<Complex64>,
+    report: NewtonReport,
+    /// Share of the scheduled injections that was solved.
+    level: f64,
+}
+
+/// What Python is told about a run.
+#[derive(Default)]
+struct Run {
+    converged: bool,
+    iterations: usize,
+    mismatch_pu: f64,
+    level: f64,
+    tables: Option<Results>,
+    caveats: Vec<Caveat>,
+    /// Why the solver had to stop, if it had to.
+    failure: Option<String>,
+    /// For a run that did not converge, what an iteration with step control
+    /// makes of the network with every voltage held: the steps to a
+    /// solution, or whether rounding is what keeps it from one, and where
+    /// the mismatch is largest: name, label of the bus, mismatch.
+    solved_in: Option<usize>,
+    rounding: bool,
+    stuck_at: Option<(String, i64, f64)>,
+    at_start: Option<(String, i64, f64)>,
+}
+
+fn solve_network(
+    net: &Network,
+    compiled: &mut Compiled,
+    how: &How,
+    caveats: &mut Vec<Caveat>,
+) -> Result<Solved, RunError> {
+    let start = |compiled: &mut Compiled, level: f64| {
+        let angles = solve_dc::<DefaultLu>(&compiled.start_problem(level))
+            .map_err(|err| start_failed(compiled, &err))?;
+        compiled.set_start_angles(&angles);
+        Ok::<_, RunError>(())
+    };
+    if how.dc_start {
+        // a continuation starts from the network without injections
+        start(compiled, if how.by_continuation { 0.0 } else { 1.0 })?;
+    }
+    let outcome = iterate(net, compiled, how, caveats)?;
+    // The network without injections is not always the easier one (large
+    // shunts, say). Then the direct way, with step control, from the usual
+    // start.
+    if how.by_continuation && outcome.level.is_nan() {
+        start(compiled, 1.0)?;
+        let mut direct = damped(compiled, &how.options)?;
+        if !direct.report.converged {
+            direct.level = f64::NAN;
+        }
+        return Ok(direct);
+    }
+    Ok(outcome)
+}
+
+fn damped(compiled: &Compiled, options: &NewtonOptions) -> Result<Solved, RunError> {
+    let run = || {
+        let mut solver: NewtonSolver = NewtonSolver::new(&compiled.problem)?;
+        let report = solver.solve_damped(&compiled.problem, options)?;
+        Ok((solver.voltages().to_vec(), report))
+    };
+    stopped(compiled, run())
+}
+
+/// What an iteration came to. One whose mismatch overflowed did not
+/// converge, like one that ran out of steps.
+fn stopped(
+    compiled: &Compiled,
+    outcome: Result<(Vec<Complex64>, NewtonReport), NewtonError>,
+) -> Result<Solved, RunError> {
+    match outcome {
+        Ok((voltages, report)) => Ok(Solved {
+            voltages,
+            report,
+            level: 1.0,
+        }),
+        Err(NewtonError::Diverged { iteration }) => Ok(Solved {
+            voltages: compiled.problem.v_start.clone(),
+            report: NewtonReport {
+                converged: false,
+                iterations: iteration,
+                mismatch_pu: f64::INFINITY,
+            },
+            level: 1.0,
+        }),
+        Err(err) => Err(newton_failed(compiled, &err)),
+    }
+}
+
+fn iterate(
+    net: &Network,
+    compiled: &Compiled,
+    how: &How,
+    caveats: &mut Vec<Caveat>,
+) -> Result<Solved, RunError> {
+    let (problem, options) = (&compiled.problem, &how.options);
+    if how.by_continuation {
+        let reached = solve_by_continuation::<DefaultLu>(problem, options)
+            .map_err(|err| newton_failed(compiled, &err))?;
+        return Ok(Solved {
+            level: reached.level,
+            report: NewtonReport {
+                converged: reached.reached(),
+                iterations: reached.iterations,
+                mismatch_pu: reached.mismatch_pu,
+            },
+            voltages: reached.voltages,
+        });
+    }
+    if how.damped {
+        return damped(compiled, options);
+    }
+    if let Some(variant) = how.decoupling {
+        let matrices = compiled.decoupled_matrices(variant)?;
+        let outcome = solve_decoupled::<DefaultLu>(problem, &matrices, options);
+        return stopped(
+            compiled,
+            outcome.map(|solved| (solved.voltages, solved.report)),
+        );
+    }
+    let Some(held_rows) = how.held_rows else {
+        let run = || {
+            let mut solver: NewtonSolver = NewtonSolver::new(problem)?;
+            let report = solver.solve(problem, options)?;
+            Ok((solver.voltages().to_vec(), report))
+        };
+        return stopped(compiled, run());
+    };
+    let counted: Vec<Option<CountedDemand>> = compiled
+        .counted_reactive_demand()
+        .into_iter()
+        .map(|at_row| at_row.map(|(q_pu, q_per_v2_pu)| CountedDemand { q_pu, q_per_v2_pu }))
+        .collect();
+    let limits = compiled.reactive_limits(net);
+    let outcome =
+        solve_with_reactive_limits::<DefaultLu>(problem, &limits, &counted, held_rows, options);
+    let outcome = outcome.map(|solved| {
+        if !solved.against_setpoint.is_empty() {
+            let bus_of_row = &compiled.provenance.bus_of_row;
+            let rows = solved.against_setpoint.iter();
+            caveats.push(Caveat::HeldAgainstSetpoint(
+                rows.map(|&row| bus_of_row[row]).collect(),
+            ));
+        }
+        let mut report = solved.report;
+        report.iterations = solved.iterations;
+        (solved.voltages, report)
+    });
+    stopped(compiled, outcome)
 }
 
 #[pymodule]

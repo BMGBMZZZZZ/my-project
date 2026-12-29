@@ -101,7 +101,7 @@ impl SparseLu for FaerColamd {
                 Default::default(),
             )
             .map(|_| ())
-            .map_err(|_| LinearError::Singular { step: None })
+            .map_err(|_| LinearError::Singular { column: None })
     }
 
     fn solve_in_place(&mut self, rhs: &mut [f64]) -> Result<(), LinearError> {
