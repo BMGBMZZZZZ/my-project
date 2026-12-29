@@ -9,6 +9,7 @@ checkout and does not copy.
 
 from __future__ import annotations
 
+import copy
 import importlib.util
 import os
 from pathlib import Path
@@ -24,6 +25,11 @@ class Kernel:
     builder takes most of a second, so a network is built once per set of
     balancing and voltage-holding converters and its tables are rewritten
     for every case after that. A test holds the rewritten network against a freshly built one.
+
+    Models and scenarios are told apart by what they hold, compared with a
+    copy of what they held (0.06 ms for a TR4 model): two of equal content
+    are the same, and one changed in place since is another. The networks
+    of the last :data:`MODELS_KEPT` models are kept.
     """
 
     def __init__(self, builder_path: str | Path, *, cache: bool = True, fast: bool = True, backend: str | None = None) -> None:
@@ -40,8 +46,8 @@ class Kernel:
         self._builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self._builder)
         self.fast = fast  # solve without the round trip through pandas (run_power_flow)
-        self._cache: dict[tuple, Any] | None = {} if cache else None
-        self._last: dict[tuple, tuple] = {}  # what the cached network was last rewritten for
+        # the networks built, by model (a copy of it) and balancing and voltage-holding converters; the model used last comes last
+        self._cache: list[tuple[Mapping[str, Any], dict[tuple, Any]]] | None = [] if cache else None
 
     @classmethod
     def from_cases(cls, cases_root: str | Path, **kwargs: Any) -> "Kernel":
@@ -55,26 +61,45 @@ class Kernel:
         _set_branches(net, out_of_service)
         return net
 
+    def _built(self, model: Mapping[str, Any]) -> dict[tuple, Any]:
+        """The networks kept for this model."""
+        for position in range(len(self._cache) - 1, -1, -1):
+            if self._cache[position][0] == model:
+                entry = self._cache.pop(position)
+                break
+        else:
+            entry = (copy.deepcopy(model), {})
+        self._cache.append(entry)
+        del self._cache[:-MODELS_KEPT]
+        return entry[1]
+
     def realise(self, model: Mapping[str, Any], scenario: Mapping[str, Any], out_of_service: Iterable[str] = ()) -> Any:
+        """The network of a model in a scenario, with these branches out.
+
+        With the cache it is one network for all scenarios with the same
+        balancing and voltage-holding converters: the next call may write
+        another scenario into the network this one returned.
+        """
         if self._cache is None:
             return self.build_network(model, scenario, out_of_service)
         sources = scenario.get("sources", {})
         converters = {c["id"] for c in model["converters"]}
         slack = frozenset(cid for cid, s in sources.items() if cid in converters and s["mode"] == "slack")
         pv = frozenset(cid for cid, s in sources.items() if cid in converters and s["mode"] == "pv")
-        key = (id(model), slack, pv)
-        if key not in self._cache:
+        built = self._built(model)
+        net = built.get((slack, pv))
+        if net is None:
             net = self._builder.build_network(model, _template(model, slack, pv))
             _extend(net, model)
-            self._cache[key] = net
-        net = self._cache[key]
-        net.tr4_metadata["cache_key"] = key
+            built[slack, pv] = net
+        meta = net.tr4_metadata
         core = (scenario.get("switches"), scenario.get("sources"), scenario.get("loads"), scenario.get("motors"), frozenset(out_of_service))
-        if self._last.get(key) == core:
+        if meta.get("written_for") == core:
             _set_capacitors(net, model, scenario)  # a control step: only capacitors and taps differ
         else:
-            _rewrite(net, model, scenario, out_of_service)
-            self._last[key] = core
+            meta["written_for"] = None  # until all of it is
+            _rewrite(net, model, scenario, core[-1])
+            meta["written_for"] = copy.deepcopy(core)
         _apply(net, scenario)
         return net
 
@@ -94,7 +119,7 @@ class Kernel:
             _put(net, "sgen", index, "p_mw", float(setting.get("p_mw", 0.0)))
             _put(net, "sgen", index, "q_mvar", float(setting.get("q_mvar", 0.0)))
         _regulators(net, scenario)
-        self._last.pop(net.tr4_metadata.get("cache_key"), None)
+        net.tr4_metadata["written_for"] = None
 
     # --- entry 2: power flow --------------------------------------------
     def run_power_flow(self, net: Any, *, init: str = "dc", algorithm: str = "nr", max_iteration: int | str = "auto", tolerance_mva: float = 1e-8, enforce_q_lims: bool = False) -> bool:
@@ -168,6 +193,9 @@ class Kernel:
 
         perunit.calc_sc(net, **options)
 
+
+MODELS_KEPT = 8
+"""How many models a kernel keeps the built networks of. A study has a handful of topologies."""
 
 BACKENDS = ("perunit", "pandapower")
 BACKEND_VARIABLE = "PERUNIT_STUDY_BACKEND"

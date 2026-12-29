@@ -306,7 +306,7 @@ def _regulate(network: NetworkModel, topology: Topology, scenario: dict[str, Any
     q: dict[str, float] = {m: 0.0 for m in sn}
     net = None
     for _ in range(int(rule["max_iterations"])):
-        scenario["sources"] = {k: dict(v) for k, v in scenario["sources"].items()}  # a new object: the kernel keeps the last one to tell a change
+        scenario["sources"] = {k: dict(v) for k, v in scenario["sources"].items()}  # its own, not those of the scenario it was made from
         for g in groups:
             for m in g.members:
                 scenario["sources"][m]["q_mvar"] = q[m]
