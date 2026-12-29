@@ -700,10 +700,11 @@ fn run_unbalanced_short_circuit<'py>(
 /// whether what flows elsewhere is written.
 type AskedInPython = (Vec<i64>, String, bool, u8, f64, f64, bool);
 
-/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm, faults)
+/// run_network(tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm, faults=None)
 ///
 /// Low-level entry point; use `perunit.runpp` and `perunit.calc_fault`.
 #[pyfunction]
+#[pyo3(signature = (tables, f_hz, sn_mva, init, tolerance_pu, max_iterations, signed_i0, shares_per_bus, reactive_limits, algorithm, faults=None))]
 #[allow(clippy::too_many_arguments)]
 fn run_network<'py>(
     py: Python<'py>,
