@@ -269,6 +269,28 @@ def test_an_isolated_neutral_leaves_the_capacitive_current():
     assert two.res_bus_sc.ikss_e_ka[2] == 0.0
 
 
+def test_the_loss_of_a_cable_in_the_zero_sequence_counts():
+    """10 km of 150 nF/km and 50 uS/km behind a delta winding: the only way
+    back is the pi section of the cable, Z0 = 1 / (Y/2 + 1 / (Z + 2/Y)) at its
+    end. pandapower leaves the conductance out (difference 11 of the report)."""
+    net = grid("YNd")
+    without = copy.deepcopy(net)
+    net.line["g0_us_per_km"] = 50.0
+    seen = []
+    for each, siemens in ((net, 50e-6), (without, 0.0)):
+        perunit.calc_sc(each, bus=2, fault="1ph")
+        table = each.res_bus_sc.loc[2]
+        z, half = 10.0 * complex(0.4, 1.6), complex(siemens, 2.0 * np.pi * 50.0 * 150e-9) * 10.0 / 2.0
+        z0 = 1.0 / (half + 1.0 / (z + 1.0 / half))
+        assert complex(table.rk0_ohm, table.xk0_ohm) == pytest.approx(z0, rel=1e-9)
+        z1 = complex(table.rk_ohm, table.xk_ohm)
+        assert table.ikss_ka == pytest.approx(np.sqrt(3.0) * 1.1 * 20.0 / abs(2.0 * z1 + z0), rel=1e-9)
+        seen.append(table.ikss_ka)
+    assert seen[0] > 1.4 * seen[1]
+    sc.calc_sc(net, bus=2, fault="1ph")
+    assert net.res_bus_sc.ikss_ka[2] == pytest.approx(seen[1], rel=1e-6)
+
+
 def test_where_no_zero_sequence_current_returns_there_is_none():
     net = grid("Yy")
     net.line["c0_nf_per_km"] = 0.0
@@ -298,6 +320,31 @@ def test_what_is_missing_for_the_zero_sequence_is_named():
     perunit.calc_sc(net)
     with pytest.raises(NotImplementedError, match="one bus"):
         perunit.calc_sc(net, fault="1ph", branch_results=True)
+
+
+def test_a_star_delta_transformer_needs_no_zero_sequence_data_for_a_fault_at_its_delta_side():
+    """40 MVA, 110/20 kV, YNd: nothing of the zero sequence of the 20 kV side
+    passes it, so that ``vk0_percent`` and its like have no say in a
+    line-to-earth fault there. The way back is an earthing transformer with
+    Z0 = 2 + j30 ohm: I"k = sqrt(3) c Un / |2 Z1 + Z0|."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=2000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_transformer_from_parameters(net, *b, 40.0, 110.0, 20.0, 0.4, 12.0, 0.0, 0.0, vector_group="YNd", shift_degree=30.0)
+    perunit.create_earthing(net, b[1], "bus", r0_ohm=2.0, x0_ohm=30.0)
+    assert "vk0_percent" not in net.trafo or net.trafo.vk0_percent.isna().all()
+    x_q = 1.1 * 20.0**2 / 2000.0 / np.hypot(1.0, 0.1)
+    r_t, z_t = 0.004 * 20.0**2 / 40.0, 0.12 * 20.0**2 / 40.0
+    x_t = np.sqrt(z_t**2 - r_t**2)
+    k_t = 0.95 * 1.1 / (1.0 + 0.6 * x_t / (20.0**2 / 40.0))
+    z1 = complex(0.1, 1.0) * x_q + k_t * complex(r_t, x_t)
+    expected = np.sqrt(3.0) * 1.1 * 20.0 / abs(2.0 * z1 + complex(2.0, 30.0))
+    assert expected == pytest.approx(1.160158, abs=1e-6)
+    perunit.calc_sc(net, bus=b[1], fault="1ph")
+    assert net.res_bus_sc.ikss_ka[b[1]] == pytest.approx(expected, rel=1e-12)
+    # at the star side they do: that neutral is earthed
+    with pytest.raises(perunit.NetworkError, match=r"trafo\[0\]\.vk0_percent"):
+        perunit.calc_sc(net, bus=b[0], fault="1ph")
 
 
 def test_a_line_to_line_fault_needs_no_zero_sequence_data():

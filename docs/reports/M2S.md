@@ -95,7 +95,9 @@ cargo xtask python
 4. **The factor `m` of the thermal current uses the network's frequency.**
    pandapower's is that of 50 Hz whatever the network's is.
 5. **An impedance element that differs by direction** has both of its
-   reactances scaled in method C; pandapower scales one.
+   reactances scaled in method C; pandapower scales one (0.02 + j0.1 and
+   0.03 + j0.2 p.u. on 100 MVA behind 1000 MVA: 3.67 kA instead of 3.39
+   in `ip`).
 6. **Branch results are for one fault.** For faults at several buses
    pandapower writes per branch and per column the largest value over all
    faults, so that a row mixes faults; perunit asks for one bus. Where no
@@ -129,7 +131,8 @@ Found by the review and added to this list:
     default of `create_sgen`.
 12. **`current_angle_degree` that is NaN** means the default angle for
     that converter; pandapower then returns NaN for every bus. Difference
-    1 also holds for generators at buses joined by a switch.
+    1 also holds for generators at buses joined by a switch (10 and 5 MVA
+    beside 300 MVA at 10 kV: 22.67 kA instead of 22.87).
 
 Found by the audit of 2026-12-29 and added to this list:
 

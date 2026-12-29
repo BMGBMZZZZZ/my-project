@@ -75,6 +75,38 @@ def test_method_c_scales_the_reactance_of_the_fault_too(fault):
         assert table.ip_ka[0] / (SQRT2 * table.ikss_ka[0]) == pytest.approx(kappa(z.real / z.imag), rel=1e-12)
 
 
+def test_method_c_scales_both_reactances_of_an_impedance_that_differs_by_direction():
+    """A feeder of 1000 MVA at 110 kV and an impedance element behind it, a
+    fault at its far end.
+
+    ``i_from = (v_from - v_to) / z_ft`` and ``i_to = (v_to - v_from) / z_tf``,
+    so the fault sees ``z_tf (1 + z_Q / z_ft)``: with no current into the bus
+    between them, ``v_from / z_Q = (v_to - v_from) / z_ft``. Method C needs
+    that at 0.4 of the frequency, with both reactances scaled. pandapower
+    scales the one from ``from`` to ``to`` (difference 5).
+    """
+    net = station(110.0, 1000.0, 0.1)
+    far = pp.create_bus(net, 110.0)
+    pp.create_impedance(net, 0, far, 0.02, 0.1, 100.0, rtf_pu=0.03, xtf_pu=0.2)
+
+    def seen(ft, tf):
+        """In p.u. of 100 MVA, the frequency being ``ft`` and ``tf`` of the rated one in the two directions."""
+        q = split(1.1 * 100.0 / 1000.0, 0.1)
+        q, z_ft, z_tf = complex(q.real, ft * q.imag), complex(0.02, ft * 0.1), complex(0.03, tf * 0.2)
+        return z_tf * (1.0 + q / z_ft)
+
+    ikss = 1.1 / abs(seen(1.0, 1.0)) * 100.0 / (SQRT3 * 110.0)
+    both, one = (kappa(z.real / z.imag * 0.4) for z in (seen(0.4, 0.4), seen(0.4, 1.0)))
+    assert (ikss, both) == pytest.approx((1.375044, 1.742342), abs=5e-7)
+    table = results(net, ip=True).loc[far]
+    assert table.ikss_ka == pytest.approx(ikss, rel=1e-12)
+    assert table.ip_ka == pytest.approx(both * SQRT2 * ikss, rel=1e-12)
+    theirs = copy.deepcopy(net)
+    sc.calc_sc(theirs, ip=True, kappa_method="C", topology="meshed")
+    assert theirs.res_bus_sc.ikss_ka[far] == pytest.approx(ikss, rel=1e-9)
+    assert theirs.res_bus_sc.ip_ka[far] == pytest.approx(3.670456, abs=1e-6) and one != pytest.approx(both, rel=0.01)
+
+
 # --- several converters ---------------------------------------------------------
 
 
@@ -264,6 +296,37 @@ def test_the_correction_factor_of_a_generator_is_for_the_highest_currents(case, 
         assert three == pytest.approx(0.7264, abs=5e-5)
     assert results(net, case=case).ikss_ka[bus] == pytest.approx(three, rel=1e-12)
     assert results(net, case=case, fault="1ph").ikss_ka[bus] == pytest.approx(one, rel=1e-12)
+
+
+def test_generators_at_buses_joined_by_a_switch_have_a_correction_factor_each():
+    """10 kV, a feeder of 300 MVA, generators of 10 MVA (10.5 kV, x"d 0.15,
+    cos phi 0.8) and 5 MVA (10 kV, 0.2, 0.9) at two busbars whose coupler is
+    closed: the currents of all three add up, each with the factor of its own.
+    pandapower takes one generator's factor for both where they share a row
+    (difference 1, and by its second sentence 12).
+    """
+
+    def switchgear(busbars):
+        net = station(10.0, 300.0, 0.1)
+        second = pp.create_bus(net, 10.0) if busbars == 2 else 0
+        if busbars == 2:
+            pp.create_switch(net, 0, second, "b")
+        for bus, values in ((0, dict(vn_kv=10.5, sn_mva=10.0, xdss_pu=0.15, rdss_ohm=0.1, cos_phi=0.8)),
+                            (second, dict(vn_kv=10.0, sn_mva=5.0, xdss_pu=0.2, rdss_ohm=0.2, cos_phi=0.9))):
+            pp.create_gen(net, bus, 1.0, **values)
+        return net
+
+    admittance = 1.0 / split(1.1 * 10.0**2 / 300.0, 0.1)
+    for vn, sn, x, r, cos_phi in ((10.5, 10.0, 0.15, 0.1, 0.8), (10.0, 5.0, 0.2, 0.2, 0.9)):
+        k_g = 10.0 / vn * 1.1 / (1.0 + x * math.sqrt(1.0 - cos_phi**2))
+        admittance += 1.0 / (k_g * complex(r, x * vn**2 / sn))
+    expected = 1.1 * 10.0 / SQRT3 * abs(admittance)
+    assert expected == pytest.approx(22.872292, abs=1e-6)
+    for busbars in (1, 2):
+        net = switchgear(busbars)
+        assert results(net).ikss_ka.to_numpy() == pytest.approx(expected, rel=1e-12)
+        sc.calc_sc(net)
+        assert net.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(22.672622, abs=1e-6)
 
 
 @pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])

@@ -462,6 +462,17 @@ def test_voltages_and_powers_where_a_ratio_is_not_nominal():
     )  # fmt: skip
     perunit.calc_sc(unlike, bus=2, branch_results=True)
     assert unlike.res_line_sc.ikss_ka.notna().all() and np.isnan(unlike.res_line_sc.vm_from_pu[0])
+    # however little unlike: 0.5 % drive 26 A at 20 kV around two units of 40 MVA
+    little = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(little, vn_kv) for vn_kv in (110.0, 20.0)]
+    pp.create_ext_grid(little, b[0], s_sc_max_mva=2000.0, rx_max=0.1)
+    for vn_hv_kv in (110.0, 110.55):
+        pp.create_transformer_from_parameters(little, *b, 40.0, vn_hv_kv, 20.0, 0.4, 12.0, 0.0, 0.0)
+    around = 1.1 * 20.0 / np.sqrt(3.0) * (1.0 - 1.0 / 1.005) / (2.0 * 0.12 * 20.0**2 / 40.0)
+    assert around == pytest.approx(0.026, abs=5e-4)
+    perunit.calc_sc(little, bus=b[0], branch_results=True)
+    voltages = little.res_trafo_sc.filter(like="vm_")
+    assert voltages.shape == (2, 2) and voltages.isna().all().all() and little.res_trafo_sc.ikss_lv_ka.notna().all()
 
 
 def test_an_impedance_that_stands_for_a_ratio_carries_the_voltages_like_a_transformer():
@@ -646,6 +657,12 @@ def test_no_table_of_an_earlier_call_stays():
     net = grid()
     perunit.calc_sc(net)
     assert net.res_line_sc.empty and net.res_trafo3w_sc.empty
+    # the one that only pandapower fills holds nothing of its last call
+    pp.create_switch(net, 4, pp.create_bus(net, 20.0), "b", z_ohm=0.1)
+    sc.calc_sc(net, bus=4, branch_results=True)
+    assert net.res_switch_sc.ikss_ka.notna().all() and len(net.res_ext_grid_sc) == 1
+    perunit.calc_sc(net, bus=4)
+    assert len(net.res_switch_sc) == len(net.res_ext_grid_sc) == 0 and list(net.res_bus_sc.index) == [4]
 
 
 def test_a_three_winding_transformer_with_a_side_out_of_service():
