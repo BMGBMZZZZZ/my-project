@@ -334,10 +334,10 @@ Defects, fixed, each with a test:
 | `bus=True` | taken as bus 1; now a TypeError |
 
 Not changed: an extended ward without impedance is still refused, though
-ward equivalents take no part; a switch at a three-winding transformer is
-refused as in the power flow. `solve_faults` does not check values that
-are finite and make no sense (a negative voltage factor, a fault impedance
-that cancels the network's).
+ward equivalents take no part. (A switch at a three-winding transformer
+was refused as in the power flow; both model it since 2026-12-29.)
+`solve_faults` does not check values that are finite and make no sense (a
+negative voltage factor, a fault impedance that cancels the network's).
 
 Differences from pandapower that this report did not list: 8 to 12 above.
 All five are places where the reviewer judged perunit's result the right

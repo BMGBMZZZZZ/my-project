@@ -92,6 +92,16 @@ impl Provenance {
     pub fn row_of_bus(&self, bus: i64) -> Option<usize> {
         self.row_of_bus.get(&bus).copied()
     }
+
+    /// The rows of the three sides of a three-winding transformer that was
+    /// left out: those of its buses, or none if switches part it from them.
+    pub(crate) fn rows_beside(&self, trafo3w: ElementRef, buses: [i64; 3]) -> [Option<usize>; 3] {
+        if self.dropped.contains(&(trafo3w, Dropped::Open)) {
+            [None; 3]
+        } else {
+            buses.map(|bus| self.row_of_bus(bus))
+        }
+    }
 }
 
 /// A network, compiled.

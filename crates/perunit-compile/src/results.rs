@@ -732,7 +732,12 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     for i in 0..net.trafo3ws.len() {
         let t = &net.trafo3ws;
         let Some((parts, star)) = compiled.trafo3w_parts[i] else {
-            let sides = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]].map(|bus| voltage_at(row_of(bus)));
+            let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
+            let buses = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
+            let sides = compiled
+                .provenance
+                .rows_beside(element, buses)
+                .map(voltage_at);
             let mut row = vec![0.0; 8];
             row.extend(sides.map(idle));
             for side in sides {

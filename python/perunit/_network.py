@@ -109,9 +109,10 @@ def runpp(
         the network and changes nothing where ``"nr"`` converges. ``"fdxb"`` and ``"fdbx"``: the
         fast-decoupled method in its two variants, which factorizes two
         constant matrices once and takes more, cheaper steps; ``"fdxb"`` is
-        the usual one, ``"fdbx"`` suits networks with much resistance. All
-        three stop at the same mismatch and give the same result within the
-        tolerance.
+        the usual one, ``"fdbx"`` suits networks with much resistance.
+        All give the same result within the tolerance; the fast-decoupled
+        ones hold the mismatch divided by the voltage magnitude against
+        it, as pandapower's do.
     enforce_q_lims
         Whether reactive limits (``min_q_mvar``, ``max_q_mvar``) are kept.
         Generators and the ends of DC lines: a bus whose machines would have

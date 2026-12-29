@@ -247,3 +247,138 @@ def test_an_isolated_neutral_that_a_json_file_loses_is_asked_for():
         earth_fault_ka(loaded, 0)
     loaded.ext_grid["x0x_max"] = np.inf
     assert earth_fault_ka(loaded, 0) == earth_fault_ka(net, 0)
+
+
+# --- characteristic tables ------------------------------------------------------
+
+
+def bank():
+    """A capacitor bank whose table gives -6 Mvar at step 3."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)]
+    pp.create_ext_grid(net, b[0])
+    pp.create_line_from_parameters(net, *b, 10.0, 0.16, 0.12, 0.0, 1.0)
+    pp.create_load(net, b[1], 8.0, 6.0)
+    pp.create_shunt(net, b[1], q_mvar=-2.0, step=3, max_step=3)
+    net["shunt_characteristic_table"] = pd.DataFrame(
+        {"id_characteristic": [0, 0, 0], "step": [1, 2, 3], "q_mvar": [-2.0, -4.0, -6.0], "p_mw": [0.0, 0.0, 0.0]}
+    )
+    net.shunt["step_dependency_table"] = True
+    net.shunt["id_characteristic_table"] = pd.Series([0], dtype="Int64")
+    return net
+
+
+def test_the_table_of_a_shunt_is_read_like_that_of_a_transformer():
+    net = bank()
+    theirs = copy.deepcopy(net)
+    perunit.runpp(net)
+    pp.runpp(theirs)
+    assert net.res_bus.vm_pu[1] == pytest.approx(theirs.res_bus.vm_pu[1], abs=1e-9)
+    assert net.res_shunt.q_mvar[0] == pytest.approx(-6.0 * net.res_bus.vm_pu[1] ** 2, rel=1e-9)
+    # without losses in the table: none given is none
+    net.shunt_characteristic_table = net.shunt_characteristic_table.drop(columns="p_mw")
+    perunit.runpp(net)
+    assert net.res_shunt.p_mw[0] == 0.0
+
+    table = bank().shunt_characteristic_table
+    for broken, problem in (
+        (table.drop(columns="q_mvar"), "without a q_mvar"),
+        (table.rename(columns={"q_mvar": "q_mva"}), "without a q_mvar"),
+        (table.assign(q_mvar=[-2.0, -4.0, np.nan]), "without a q_mvar"),
+        (pd.concat([table, table.tail(1).assign(q_mvar=-2.0)], ignore_index=True), "more than one row"),
+        (table.head(2), "no row"),
+    ):
+        net = bank()
+        net["shunt_characteristic_table"] = broken
+        for calculate in (perunit.runpp, perunit.rundcpp):
+            with pytest.raises(perunit.NetworkError, match=rf"shunt\[0\].*{problem}"):
+                calculate(net)
+        # a fault does not read it, and neither does a shunt without a table
+        net.shunt["step_dependency_table"] = False
+        perunit.runpp(net)
+        assert net.res_shunt.q_mvar[0] == pytest.approx(-6.0 * net.res_bus.vm_pu[1] ** 2, rel=1e-9)
+
+
+@pytest.mark.parametrize("column", ["voltage_ratio", "angle_deg"])
+@pytest.mark.parametrize("windings", [2, 3])
+def test_a_table_of_a_transformer_without_ratio_or_angle_is_refused(column, windings):
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0)]
+    pp.create_ext_grid(net, b[0])
+    if windings == 2:
+        pp.create_transformer(net, b[0], b[1], "25 MVA 110/20 kV", tap_pos=1)
+        table, vk = "trafo", {"vk_percent": [12.0] * 3, "vkr_percent": [0.4] * 3}
+    else:
+        pp.create_transformer3w(net, *b, "63/25/38 MVA 110/20/10 kV", tap_pos=1)
+        table = "trafo3w"
+        vk = {f"{name}_{side}_percent": [value] * 3 for name, value in (("vk", 10.5), ("vkr", 0.3)) for side in ("hv", "mv", "lv")}
+    pp.create_load(net, b[1], 5.0, 1.0)
+    net["trafo_characteristic_table"] = pd.DataFrame(
+        {"id_characteristic": [0, 0, 0], "step": [0, 1, 2], "voltage_ratio": [1.0, 1.05, 1.1], "angle_deg": [0.0, 3.0, 6.0], **vk}
+    )
+    net[table]["tap_dependency_table"] = True
+    net[table]["id_characteristic_table"] = pd.Series([0], dtype="Int64")
+    net[table]["tap_changer_type"] = "Tabular"
+    perunit.runpp(net)
+    net.trafo_characteristic_table = net.trafo_characteristic_table.rename(columns={column: column.upper()})
+    for calculate in (perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.NetworkError, match=rf"{table}\[0\].*without a voltage_ratio or an angle_deg"):
+            calculate(net)
+    # a fault does not read it, nor does a transformer without a table
+    net[table]["tap_dependency_table"] = False
+    perunit.runpp(net)
+
+
+# --- switches and tap positions that mean nothing --------------------------------
+
+
+def test_the_impedance_of_a_closed_bus_switch_has_to_be_given():
+    # pandapower joins the buses or parts them, depending on whether numba is installed
+    net = bank()
+    c = pp.create_bus(net, 20.0)
+    pp.create_switch(net, 1, c, et="b", z_ohm=np.nan)
+    for calculate in (perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.z_ohm"):
+            calculate(net)
+    net = station()
+    pp.create_switch(net, 1, 2, et="b", z_ohm=np.nan)
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.z_ohm"):
+        perunit.calc_sc(net)
+    # one that is open or at a branch has none to give
+    net.switch["closed"] = False
+    pp.create_switch(net, 1, 0, et="l", z_ohm=np.nan)
+    pp.create_switch(net, 1, 0, et="t", z_ohm=np.nan)
+    perunit.calc_sc(net)
+    perunit.runpp(net)
+    assert net.res_bus.vm_pu.notna().all()
+
+
+@pytest.mark.parametrize("side", ["hv", "lv"])
+@pytest.mark.parametrize("kind", ["Ratio", "Symmetrical"])
+@pytest.mark.parametrize("windings", [2, 3])
+def test_a_tap_position_that_turns_the_winding_round_is_refused(windings, kind, side):
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0)]
+    pp.create_ext_grid(net, b[0])
+    if windings == 2:
+        pp.create_transformer(net, b[0], b[1], "25 MVA 110/20 kV")
+        table = net.trafo
+    else:
+        pp.create_transformer3w(net, *b, "63/25/38 MVA 110/20/10 kV")
+        table = net.trafo3w
+    pp.create_load(net, b[1], 5.0, 1.0)
+    table["tap_side"], table["tap_neutral"], table["tap_changer_type"] = side, 0.0, kind
+    table["tap_step_percent"], table["tap_step_degree"] = 12.5, 0.0
+    for position in (-8.0, -9.0):  # 12.5 where 1.25 was meant
+        table["tap_pos"] = position
+        for calculate in (perunit.runpp, perunit.rundcpp):
+            with pytest.raises(perunit.NetworkError, match="tap_pos moves the winding voltage to zero or below"):
+                calculate(net)
+    # what turns the angle has no part along the winding, or half of it
+    for degrees in (90.0, 60.0):
+        table["tap_pos"], table["tap_step_percent"], table["tap_step_degree"] = -2.0, 2.5, degrees
+        theirs = copy.deepcopy(net)
+        perunit.runpp(net, negative_i0="pandapower")
+        pp.runpp(theirs)
+        assert net.res_bus.vm_pu.to_numpy() == pytest.approx(theirs.res_bus.vm_pu.to_numpy(), abs=1e-8, nan_ok=True)
+        assert net.res_bus.va_degree.to_numpy() == pytest.approx(theirs.res_bus.va_degree.to_numpy(), abs=1e-6, nan_ok=True)

@@ -758,10 +758,12 @@ table! {
         id_characteristic: Float = Fill::Required,
         /// The tap position the row describes.
         step: Float = Fill::Required,
-        /// The factor on the rated voltage of the tapped winding.
-        voltage_ratio: Float = Fill::Float(1.0),
-        /// The angle the tap changer adds, in degrees.
-        angle_deg: Float = Fill::Float(0.0),
+        /// The factor on the rated voltage of the tapped winding. A row
+        /// that is used has to have one.
+        voltage_ratio: Float = Fill::Float(f64::NAN),
+        /// The angle the tap changer adds, in degrees. A row that is used
+        /// has to have one.
+        angle_deg: Float = Fill::Float(f64::NAN),
         /// Short-circuit voltage of a two-winding transformer in percent.
         vk_percent: Float = Fill::Float(f64::NAN),
         /// Its resistive part.
@@ -790,8 +792,9 @@ table! {
         id_characteristic: Float = Fill::Required,
         /// The step the row describes.
         step: Float = Fill::Required,
-        /// Reactive power at that step and at `vn_kv`, in Mvar.
-        q_mvar: Float = Fill::Float(0.0),
+        /// Reactive power at that step and at `vn_kv`, in Mvar. A row that
+        /// is used has to have one.
+        q_mvar: Float = Fill::Float(f64::NAN),
         /// Active power at that step and at `vn_kv`, in MW.
         p_mw: Float = Fill::Float(0.0),
     }

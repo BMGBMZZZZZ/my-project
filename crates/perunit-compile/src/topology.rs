@@ -7,7 +7,9 @@
 //!   end open: the branch stays, energised from its other end, and the open
 //!   end gets a row of its own. Open at both ends, it is out.
 //! - A line between a bus in service and one out of service stays in the
-//!   same way; a transformer in that position is out.
+//!   same way; a transformer in that position is out. A three-winding
+//!   transformer loses the side at a bus out of service and keeps the
+//!   others.
 //! - What no branch joins to a reference bus is not supplied and takes no
 //!   part: its buses have no voltage, its elements no power.
 
@@ -52,8 +54,8 @@ pub(crate) struct Topology {
     /// of its two buses.
     pub switches: Vec<Option<(usize, usize)>>,
     /// For every three-winding transformer that takes part: the rows of its
-    /// three buses, for those that are in service, and of its star point.
-    /// Otherwise why it does not.
+    /// three sides, for those whose bus is in service (an open side has one
+    /// of its own), and of its star point. Otherwise why it does not.
     pub trafo3ws: Vec<Result<Star, Dropped>>,
     /// For every extended ward that takes part: the rows of its bus and of
     /// its voltage source.
@@ -140,6 +142,12 @@ pub(crate) fn topology(
     };
     let ends_of_lines = ends_of(&net.lines.index, &net.lines.from_bus, &net.lines.to_bus);
     let ends_of_trafos = ends_of(&net.trafos.index, &net.trafos.hv_bus, &net.trafos.lv_bus);
+    let ends_of_trafo3ws: HashMap<i64, [i64; 3]> = {
+        let t = &net.trafo3ws;
+        (0..t.len())
+            .map(|i| (t.index[i], [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]]))
+            .collect()
+    };
     let switches = &net.switches;
     for i in 0..switches.len() {
         let element = ElementRef::new(Kind::Switch, switches.index[i]);
@@ -149,7 +157,15 @@ pub(crate) fn topology(
             Some("b") => {
                 let other = position(element, "element", switches.element[i])?;
                 // With an impedance the switch is a branch between its
-                // buses; without one it joins them.
+                // buses; without one it joins them. One that is not given
+                // says neither: pandapower joins or parts them, depending
+                // on whether numba is installed.
+                if closed && !switches.z_ohm[i].is_finite() {
+                    return Err(CompileError::MissingValue {
+                        element,
+                        column: "z_ohm",
+                    });
+                }
                 if closed && switches.z_ohm[i] > 0.0 {
                     with_impedance.push((i, at, other));
                 } else if closed && buses.in_service[at] && buses.in_service[other] {
@@ -163,23 +179,32 @@ pub(crate) fn topology(
                     groups.union(at, other);
                 }
             }
-            Some(kind @ ("l" | "t")) => {
+            Some(kind @ ("l" | "t" | "t3")) => {
                 // A switch that refers to no branch, or sits at a bus that
                 // is not an end of its branch, would otherwise do nothing.
-                let (kind, ends) = if kind == "l" {
-                    ("l", ends_of_lines.get(&switches.element[i]))
-                } else {
-                    ("t", ends_of_trafos.get(&switches.element[i]))
+                let index = &switches.element[i];
+                let (kind, ends, problem) = match kind {
+                    "l" => (
+                        "l",
+                        ends_of_lines.get(index).map(|ends| ends.as_slice()),
+                        "is not the index of a line",
+                    ),
+                    "t" => (
+                        "t",
+                        ends_of_trafos.get(index).map(|ends| ends.as_slice()),
+                        "is not the index of a transformer",
+                    ),
+                    _ => (
+                        "t3",
+                        ends_of_trafo3ws.get(index).map(|ends| ends.as_slice()),
+                        "is not the index of a three-winding transformer",
+                    ),
                 };
                 let Some(ends) = ends else {
                     return Err(CompileError::BadValue {
                         element,
                         column: "element",
-                        problem: if kind == "l" {
-                            "is not the index of a line"
-                        } else {
-                            "is not the index of a transformer"
-                        },
+                        problem,
                     });
                 };
                 if !ends.contains(&switches.bus[i]) {
@@ -192,12 +217,6 @@ pub(crate) fn topology(
                 if !closed {
                     open_at.insert((kind, switches.element[i], switches.bus[i]));
                 }
-            }
-            Some("t3") => {
-                return Err(CompileError::Unsupported {
-                    element,
-                    what: "a three-winding transformer (et \"t3\")",
-                });
             }
             _ => {
                 return Err(CompileError::BadValue {
@@ -325,19 +344,41 @@ pub(crate) fn topology(
     // Elements with a node of their own: the star point of a three-winding
     // transformer, the voltage source of an extended ward.
     let mut with_node = |element: ElementRef,
+                         letter: &'static str,
                          buses: &[(&'static str, i64)],
                          in_service: bool|
      -> Result<Result<WithNode, Dropped>, CompileError> {
-        let mut nodes = Vec::with_capacity(buses.len());
+        let mut ends = Vec::with_capacity(buses.len());
         for &(column, bus) in buses {
-            nodes.push(node_of_position[position(element, column, bus)?]);
+            let p = position(element, column, bus)?;
+            ends.push(if open_at.contains(&(letter, element.index, bus)) {
+                End::Open
+            } else {
+                node_of_position[p].map_or(End::Gone, End::Group)
+            });
         }
         if !in_service {
             return Ok(Err(Dropped::OutOfService));
         }
-        // A side at a bus out of service is left out; the others stay.
-        if nodes.iter().all(Option::is_none) {
-            return Ok(Err(Dropped::BusOutOfService));
+        // A side at a bus out of service is left out, an open one ends in a
+        // row of its own; the others stay, if there are any.
+        if !ends.iter().any(|end| matches!(end, End::Group(_))) {
+            return Ok(Err(if ends.contains(&End::Open) {
+                Dropped::Open
+            } else {
+                Dropped::BusOutOfService
+            }));
+        }
+        let mut nodes = Vec::with_capacity(buses.len());
+        for (end, &(_, bus)) in ends.iter().zip(buses) {
+            nodes.push(match *end {
+                End::Group(node) => Some(node),
+                End::Open => {
+                    first_bus_of_node.push(bus);
+                    Some(first_bus_of_node.len() - 1)
+                }
+                End::Gone => None,
+            });
         }
         first_bus_of_node.push(buses[0].1);
         let own = first_bus_of_node.len() - 1;
@@ -351,6 +392,7 @@ pub(crate) fn topology(
         let t = &net.trafo3ws;
         trafo3ws.push(with_node(
             ElementRef::new(Kind::Trafo3w, t.index[i]),
+            "t3",
             &[
                 ("hv_bus", t.hv_bus[i]),
                 ("mv_bus", t.mv_bus[i]),
@@ -363,6 +405,7 @@ pub(crate) fn topology(
     for i in 0..net.xwards.len() {
         xwards.push(with_node(
             ElementRef::new(Kind::Xward, net.xwards.index[i]),
+            "x",
             &[("bus", net.xwards.bus[i])],
             net.xwards.in_service[i],
         )?);

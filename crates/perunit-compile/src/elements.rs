@@ -308,7 +308,7 @@ pub(crate) fn trafo(
     } else {
         tap_changer(
             element,
-            ["tap_side", "tap_changer_type"],
+            ["tap_side", "tap_changer_type", "tap_pos"],
             TapColumns {
                 kind: t.tap_changer_type[i].as_deref(),
                 side: t.tap_side[i].as_deref(),
@@ -330,7 +330,7 @@ pub(crate) fn trafo(
     } else {
         tap_changer(
             element,
-            ["tap2_side", "tap2_changer_type"],
+            ["tap2_side", "tap2_changer_type", "tap2_pos"],
             TapColumns {
                 kind: t.tap2_changer_type[i].as_deref(),
                 side: t.tap2_side[i].as_deref(),
@@ -436,7 +436,7 @@ struct TapColumns<'a> {
 }
 
 /// How a tap changer acts, and its values, from its columns. `names` are
-/// the columns of its side and its kind, for error messages. `tabulated` is
+/// the columns of its side, its kind and its position, for error messages. `tabulated` is
 /// ratio and angle from a characteristic table, which takes the place of
 /// the steps.
 ///
@@ -445,7 +445,7 @@ struct TapColumns<'a> {
 /// `"Ideal"` turns the angle only.
 fn tap_changer(
     element: ElementRef,
-    names: [&'static str; 2],
+    names: [&'static str; 3],
     columns: TapColumns<'_>,
     tabulated: Option<(f64, f64)>,
 ) -> Result<(Option<Tap>, TapParameters<f64>), CompileError> {
@@ -498,7 +498,23 @@ fn tap_changer(
     let kind = match columns.kind {
         // "Tabular" without its table does nothing, as in pandapower
         None | Some("" | "Tabular") => return none,
-        Some("Ratio" | "Symmetrical") => TapKind::Added,
+        Some("Ratio" | "Symmetrical") => {
+            // What is added along the winding must leave some of it. Beyond
+            // that the ratio would be positive again and turned by 180
+            // degrees: 12.5 percent per step where 1.25 was meant.
+            let along = (values.pos - columns.neutral)
+                * values.step_percent
+                * values.step_degree.to_radians().cos()
+                / 100.0;
+            if along <= -1.0 {
+                return Err(CompileError::BadValue {
+                    element,
+                    column: names[2],
+                    problem: "moves the winding voltage to zero or below",
+                });
+            }
+            TapKind::Added
+        }
         Some("Ideal") => {
             if values.step_percent != 0.0 && values.step_degree != 0.0 {
                 return Err(CompileError::BadValue {
@@ -1063,7 +1079,7 @@ pub(crate) fn trafo3w(
     } else {
         tap_changer(
             element,
-            ["tap_side", "tap_changer_type"],
+            ["tap_side", "tap_changer_type", "tap_pos"],
             TapColumns {
                 kind: t.tap_changer_type[i].as_deref(),
                 side: winding.map(|winding| if winding == Winding::Hv { "hv" } else { "lv" }),
@@ -1331,17 +1347,34 @@ pub(crate) fn shunt_parameters(
         });
     }
     let table = &net.shunt_characteristics;
-    let row =
-        (0..table.len()).find(|&row| table.id_characteristic[row] == id && table.step[row] == step);
-    let row = row.ok_or(CompileError::BadValue {
+    let mut matching = (0..table.len())
+        .filter(|&row| table.id_characteristic[row] == id && table.step[row] == step);
+    let bad = |problem| CompileError::BadValue {
         element,
         column: "id_characteristic_table",
-        problem: "and step have no row in shunt_characteristic_table",
-    })?;
-    let or_zero = |value: f64| if value.is_finite() { value } else { 0.0 };
+        problem,
+    };
+    let row = matching
+        .next()
+        .ok_or(bad("and step have no row in shunt_characteristic_table"))?;
+    if matching.next().is_some() {
+        return Err(bad(
+            "and step have more than one row in shunt_characteristic_table",
+        ));
+    }
+    if !table.q_mvar[row].is_finite() {
+        return Err(bad(
+            "and step lead to a row of shunt_characteristic_table without a q_mvar",
+        ));
+    }
     Ok(ShuntParameters {
-        p_mw: or_zero(table.p_mw[row]),
-        q_mvar: or_zero(table.q_mvar[row]),
+        // losses that are not given are none
+        p_mw: if table.p_mw[row].is_finite() {
+            table.p_mw[row]
+        } else {
+            0.0
+        },
+        q_mvar: table.q_mvar[row],
         step: 1.0,
     })
 }

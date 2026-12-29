@@ -396,7 +396,8 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
         let t = &net.trafo3ws;
         let buses = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
         let Some((parts, star)) = compiled.trafo3w_parts[i] else {
-            let rows = buses.map(row_of);
+            let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
+            let rows = compiled.provenance.rows_beside(element, buses);
             let mut row = vec![0.0; 8];
             row.extend(rows.map(idle));
             for side in rows {

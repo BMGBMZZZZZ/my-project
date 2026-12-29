@@ -1110,3 +1110,56 @@ def test_only_numbers_are_numbers_and_only_flags_are_flags():
     with pytest.raises(perunit.NetworkError):
         perunit.runpp(nothing)
     assert nothing == {}
+
+
+def three_winding_station():
+    """110/20/10 kV with loads and a line behind both lower voltages, and a
+    second way to 20 kV."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0, 20.0, 10.0)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=3000.0, rx_max=0.1, s_sc_min_mva=2000.0, rx_min=0.1)
+    pp.create_transformer3w(net, b[0], b[1], b[2], "63/25/38 MVA 110/20/10 kV")
+    pp.create_transformer(net, b[0], b[1], "25 MVA 110/20 kV")
+    net.trafo["shift_degree"] = 0.0
+    for start, end in ((b[1], b[3]), (b[2], b[4])):
+        pp.create_line(net, start, end, 2.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
+        pp.create_load(net, end, 4.0, 1.0)
+    net.line["endtemp_degree"] = 80.0
+    pp.create_gen(net, b[2], 1.0, vm_pu=1.0, sn_mva=5.0, vn_kv=10.5, xdss_pu=0.2, rdss_ohm=0.1, cos_phi=0.8, slack=False)
+    return net
+
+
+@pytest.mark.parametrize("closed", [True, False], ids=["closed", "open"])
+@pytest.mark.parametrize("sides", [("hv",), ("mv",), ("lv",), ("hv", "lv"), ("mv", "lv"), ("hv", "mv", "lv")])
+def test_switches_at_three_winding_transformers_as_in_pandapower(sides, closed):
+    import pandapower.shortcircuit as sc
+
+    net = three_winding_station()
+    for side in sides:
+        pp.create_switch(net, int(net.trafo3w[f"{side}_bus"][0]), 0, et="t3", closed=closed)
+    without = three_winding_station()
+    if closed:
+        perunit.runpp(without)
+        same = copy.deepcopy(net)
+        perunit.runpp(same)
+        pd.testing.assert_frame_equal(same.res_bus, without.res_bus)
+    assert_same_results(net, context=f"t3 at {sides}")
+    assert_same_dc_results(net, context=f"t3 at {sides}")
+    # K_G is not applied to the lowest currents here, and is in pandapower
+    net.gen.drop(net.gen.index, inplace=True)
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    for case in ("max", "min"):
+        perunit.calc_sc(ours, case=case)
+        sc.calc_sc(theirs, case=case)
+        assert ours.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(theirs.res_bus_sc.ikss_ka.to_numpy(), rel=1e-9, nan_ok=True)
+
+
+def test_a_switch_at_a_three_winding_transformer_that_belongs_to_nothing_is_an_error():
+    net = three_winding_station()
+    pp.create_switch(net, 0, 0, et="t3")
+    net.switch.loc[0, "bus"] = 3
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.bus is not a bus of the"):
+        perunit.runpp(net)
+    net.switch.loc[0, ["bus", "element"]] = [0, 7]
+    with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element is not the index of a three-winding transformer"):
+        perunit.runpp(net)
