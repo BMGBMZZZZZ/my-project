@@ -179,10 +179,12 @@ class Kernel:
 
     # --- entry 3: short circuit -----------------------------------------
     def short_circuit(self, net: Any, **options: Any) -> None:
-        """Three-phase short-circuit currents by perunit (``perunit.calc_sc``), IEC 60909-0:2016.
+        """Short-circuit currents by perunit (``perunit.calc_sc``), IEC 60909-0:2016.
 
-        Writes ``net.res_bus_sc``. Converters in the ``sgen`` table are
-        current sources of ``k`` times their rated current.
+        Three-phase faults, or with ``fault="1ph"``, ``"2ph"`` or ``"2ph-g"``
+        unbalanced ones. Writes ``net.res_bus_sc``. Converters in the
+        ``sgen`` table are current sources of ``k`` times their rated
+        current, in the positive sequence of every kind of fault.
         """
         if self.backend == "pandapower":
             import pandapower.shortcircuit

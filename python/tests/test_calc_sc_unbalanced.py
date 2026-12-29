@@ -134,6 +134,25 @@ def test_an_earthing_transformer_carries_the_earth_fault_current():
     assert net.res_trafo_sc.ikss_e_lv_ka[0] == 0.0
 
 
+@pytest.mark.parametrize(("case", "c"), [("max", 1.1), ("min", 1.0)])
+def test_an_isolated_network_upstream_as_a_line_to_an_empty_bus(case, c):
+    """How the report has it: 60 A of earth-fault current at 35 kV, given as
+    the capacitance of one line."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    bus, stub = pp.create_bus(net, 35.0), pp.create_bus(net, 35.0)
+    pp.create_ext_grid(net, bus, s_sc_max_mva=1000.0, rx_max=0.1, s_sc_min_mva=800.0, rx_min=0.1)
+    for column in ("max", "min"):
+        net.ext_grid[f"x0x_{column}"], net.ext_grid[f"r0x0_{column}"] = np.inf, 0.1
+    c0 = 60.0 / (np.sqrt(3) * 2 * np.pi * 50.0 * 35e3) * 1e9
+    pp.create_line_from_parameters(
+        net, bus, stub, 1.0, r_ohm_per_km=0.01, x_ohm_per_km=0.01, c_nf_per_km=0.0, max_i_ka=1.0, r0_ohm_per_km=0.01,
+        x0_ohm_per_km=0.01, c0_nf_per_km=c0, endtemp_degree=20.0,
+    )
+    perunit.calc_sc(net, fault="1ph", case=case)
+    assert net.res_bus_sc.ikss_ka[bus] * 1000.0 == pytest.approx(c * 60.0, rel=5e-3)
+    assert net.res_bus_sc.zero_path[bus] == 1
+
+
 def test_an_isolated_neutral_leaves_the_capacitive_current():
     net = isolated(False)
     perunit.calc_sc(net, fault="1ph")

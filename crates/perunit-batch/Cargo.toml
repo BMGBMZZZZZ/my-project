@@ -1,6 +1,6 @@
 [package]
 name = "perunit-batch"
-description = "Time-series, contingency and scenario studies of perunit (batch layer)."
+description = "Time-series, contingency and scenario studies of perunit (batch layer; placeholder)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -92,3 +92,30 @@ Rules:
   `docs/ARCHITECTURE.md`.
 - MATPOWER remains a secondary reference for cases where pandapower's
   behaviour is in doubt.
+
+## Amendment (2026-12-29)
+
+Status: applied in the code, to be confirmed by the project lead.
+
+The third consequence above asked for a default that matches pandapower
+wherever perunit can differ from it. Two decisions of the project lead went
+the other way (the sign of `i0_percent`, voltage-dependent loads), and the
+audit of 2026-12-29, asked for to complete the engine, found more places
+where pandapower's result is not the physical one or not the standard's. The
+rule that follows from them:
+
+- **The default is what holds physically, or what the standard says as far as
+  it can be quoted.** A result nobody could defend is not kept for the sake of
+  equality.
+- **An option reproduces pandapower where a whole class of networks would
+  otherwise not be comparable**: `negative_i0="pandapower"`,
+  `voltage_dependent_loads="pandapower"`, and since the audit
+  `enforce_q_lims="pandapower"`. The conformance tests and the library sweep
+  use them.
+- **Every other difference is numbered in a report** (M2 for the power flow,
+  M2S and S for short circuits) with the size of its effect, and has a test
+  that shows perunit's value against a hand calculation or a limit, and that
+  pandapower's is another one where the comparison can be made.
+- The comparison with pandapower then runs on networks and quantities that
+  the difference does not touch, or on a network rewritten so that both read
+  the same (`python/tests/reading.py`).

@@ -1,6 +1,6 @@
 [package]
 name = "perunit-control"
-description = "Controllers of perunit: tap changers, reactive limits (controller layer)."
+description = "Controllers of perunit: reactive limits of generators (controller layer)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

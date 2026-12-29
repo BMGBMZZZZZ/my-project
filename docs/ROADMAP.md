@@ -1,20 +1,37 @@
 # Roadmap
 
-**Archived on 2026-12-01.** M0, M1, M2 and M2S are complete, each reviewed
+**Where it stands.** M0, M1, M2 and M2S are complete, each reviewed
 independently, and merged into `main` (reports [M0](reports/M0.md),
-[M1](reports/M1.md), [M2](reports/M2.md), [M2S](reports/M2S.md)). The
-project lead accepted M2S (three-phase short-circuit currents,
-[ADR-0008](adr/0008-short-circuit-before-archiving.md)) and archived the
-project, as decided beforehand. M3 to M5 are not started.
+[M1](reports/M1.md), [M2](reports/M2.md), [M2S](reports/M2S.md)). The project
+lead accepted M2S and archived the project on 2026-12-01, as decided
+beforehand ([ADR-0008](adr/0008-short-circuit-before-archiving.md)). Work has
+gone on since: the study layer from 2026-12-07
+([ADR-0009](adr/0009-study-layer.md), [docs/study](study/README.md)), the
+sequence networks on 2026-12-18 (report [S](reports/S.md)), and an audit of
+the whole engine on 2026-12-29 (below). M3 to M5 are not started.
 
-To pick it up: the tables below say what each milestone was to deliver;
-"Carried over" in the M2 report and "What it does not do" and "Open against
-the standard" in the M2S report say what is known to be missing or
+"Carried over" in the M2 report, "What it does not do" and "Open against the
+standard" in the reports M2S and S say what is known to be missing or
 doubtful; the two prototypes in `experiments/` and
-[ADR-0007](adr/0007-signature-features.md) say what M4 was to build.
+[ADR-0007](adr/0007-signature-features.md) say what M4 is to build.
 
 Acceptance criteria are fixed; how to meet them is not. This file is updated
 at the end of every working session.
+
+## The audit of 2026-12-29
+
+Four reviews of the engine (three-phase short circuits, sequence networks,
+power flow, interfaces and files), each with the means to run it, each
+finding checked by a second reviewer before anything was changed. No wrong
+number was found in a power flow with the default options (2 900 random AC
+and 900 random DC runs). What was wrong or missing, and is corrected:
+
+| Part | Corrected |
+|---|---|
+| Three-phase short circuits | `m`, `K_G` and generators at the lowest currents, the sum over converters, the peak factor at doubly-fed units, the impedance at a tap position, the fault's own reactance: differences 7 and 13 to 23 of [M2S](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose); warnings for what the tables do not show |
+| Unbalanced faults | converters feed them; voltages behind transformers off their nominal ratio; faults that a three-winding transformer does not concern are calculated ([S](reports/S.md)) |
+| Power flow | machines at a reactive limit take their voltage back; start angles; tap changers that do nothing are named; networks of other format versions are refused; a failure says where to look: differences 17 to 25 of [M2](reports/M2.md#behaviour-of-pandapower-found-in-m2) |
+| Interfaces and files | pandapower's options and exceptions, so that its controllers and time series can use `perunit.runpp`; switches at three-winding transformers; row labels, flags and unknown columns; MATPOWER cases with isolated buses; the cache of the study's kernel |
 
 ## Kernel line: sequence networks and unbalanced faults
 
@@ -81,11 +98,12 @@ Where the zero sequence differs from pandapower's, on purpose:
 |---|---|---|---|
 | M0 | Foundation: repository, CI, docs, ADRs, conformance and benchmark framework | one command runs every check | **done** ([report](reports/M0.md)) |
 | M1 | Trustworthy power flow: pandapower JSON import, basic elements, Newton-Raphson | standard cases agree with pandapower | **done** ([report](reports/M1.md)): the six transmission cases agree with pandapower from the network to the result tables, largest difference of any column 3e-9; reviewed independently, findings fixed |
-| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **work done and reviewed, awaiting the project lead** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
-| M2S | Three-phase short-circuit currents, IEC 60909-0:2016 ([ADR-0008](adr/0008-short-circuit-before-archiving.md)) | equal to `pandapower.shortcircuit.calc_sc` on networks built for it and on random networks | **done and accepted** ([report](reports/M2S.md), [plan](#m2s-plan-and-state)); the project is archived |
+| M2 | Real networks: switches, bus merging, multiple islands, FDPF and DC | pandapower's network library passes as a regression suite | **done** ([report](reports/M2.md)): 56 of 57 library networks equal pandapower; the one left is one pandapower does not solve either |
+| M2S | Three-phase short-circuit currents, IEC 60909-0:2016 ([ADR-0008](adr/0008-short-circuit-before-archiving.md)) | equal to `pandapower.shortcircuit.calc_sc` on networks built for it and on random networks | **done and accepted** ([report](reports/M2S.md), [plan](#m2s-plan-and-state)) |
+| S | Unbalanced faults by sequence networks (kernel line, K1 and K2) | equal to pandapower where it has the quantity, by hand where it has none | **done** ([report](reports/S.md), [plan](#kernel-line-sequence-networks-and-unbalanced-faults)) |
 | M3 | Batch engine: time series, N-1, scenarios; factorization reuse, warm start, parallelism | a public, reproducible performance benchmark | |
 | M4 | Signature features: one or two directions taken deep | can be demonstrated, reproduced and compared | |
-| M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, short circuit, OPF as needed | `pip install` and go | |
+| M5 | Release and ecosystem: PyPI, docs site, tutorials; state estimation, OPF as needed | `pip install` and go | |
 
 ### M0: what exists
 
@@ -237,9 +255,9 @@ for the first the default is the physical reading:
   (voltage-dependent loads, reactive limits, three-winding transformers,
   phase-shifting tap changers, characteristic tables, a second tap
   changer): done in M2.
-- A damped Newton step and a continuation in the load level in the solve
-  layer.
-- A MATPOWER reader, checked against MATPOWER's model.
+- ~~A damped Newton step and a continuation in the load level in the solve
+  layer. A MATPOWER reader, checked against MATPOWER's model.~~ Done in M2,
+  packages 9 and 10.
 - ~~An independent review of the M1 code~~ **done 2026-11-30**: three
   reviewers, 14 groups of findings, all reproduced, fixed or listed as left
   on purpose in the M1 report.
@@ -266,7 +284,7 @@ for the first the default is the physical reading:
 - A third-party notices file for the crates linked into the wheel: before the
   first wheel is published (M5).
 - Packaging for crates.io: the facade is the workspace's root package, so what goes into its crate file has to be listed explicitly: M5.
-- No demo recording or benchmark chart in the README yet; both need M1.
+- No demo recording or benchmark chart in the README yet.
 
 ## Exploration line
 
@@ -289,7 +307,7 @@ already exists, can it be shown, can it be built now.
 | 3 | Reuse across topology changes: one sparsity pattern for all switch states | compile | idea | fixed-pattern outage handling is common (RustPower, gridoxide, lightsim2grid); a superset pattern across bus splits and merges was not found |
 | 4 | Differentiable power flow: adjoint sensitivities from the Jacobian's factors, as a PyTorch / JAX operator | solve | **prototype done 2026-11-30**: [write-up](../experiments/differentiable/README.md). Gradients with respect to 29 columns of pandapower's tables by one transposed solve; 1 475 of 1 508 comparisons with a reliable finite difference of `pandapower.runpp` agree to 1e-4; 22 ms for all 17 199 parameters of a 1 354-bus network; three uses checked against pandapower. Limits: nothing discrete, no batch, no GPU. The solve layer has what it needs; the compile layer would need element models written generically over the number type | adjoint sensitivities with LU reuse ship in gridoxide and tellegen; what was not found is gradients with respect to pandapower-level parameters, through full element models, as a framework operator |
 | 5 | Ten thousand scenarios: PTDF / LODF, low-rank AC updates, screening | batch | idea | crowded: lightsim2grid, RustPower and gridoxide publish numbers; any claim needs those baselines |
-| 6 | Controls inside Newton: reactive limits and regulation (taps, inverter Volt-VAR) in the iteration, not around it | controller | **approved for a prototype 2026-11-29**; needs reactive limits and tap changers to exist first (M2) | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
+| 6 | Controls inside Newton: reactive limits and regulation (taps, inverter Volt-VAR) in the iteration, not around it | controller | prototype approved 2026-11-29, **not chosen** for M4 on 2026-12-01 (below); no prototype was built | PowSyBl Open Load Flow is the reference; in the Rust and pandapower space only outer loops and bus-type switching were found |
 
 Open to additions: an agent-facing interface (MCP), GPU batches, three-phase
 unbalanced networks, hybrid AC/DC.

@@ -3,6 +3,10 @@
 Each entry is the agreed place of a later stage (framework 9.2 and 9.4). It
 is declared so that callers and configuration can refer to it, and it
 refuses to run, by name, so that nothing is taken for computed.
+
+Stages K1 and K2 (sequence networks, unbalanced faults) are in the engine
+since 2026-12-18: ``Kernel.short_circuit(net, fault="1ph" | "2ph" | "2ph-g")``.
+The study has not evaluated them.
 """
 
 from __future__ import annotations
@@ -12,8 +16,6 @@ from typing import Any, Protocol
 from .state import State
 
 PLANNED = {
-    "sequence_networks": ("K1", "positive, negative and zero sequence matrices (framework 9.2)"),
-    "asymmetric_short_circuit": ("K2", "line-to-earth and line-to-line faults (framework 7.3)"),
     "converter_current_source": ("K4", "current-limited converters, iteration off grid (framework 7.2)"),
     "time_series": ("later", "time-series power flow: the output state of a step feeds the next (framework 9.3)"),
 }
@@ -49,7 +51,5 @@ def _planned(name: str):
     return entry
 
 
-sequence_networks = _planned("sequence_networks")
-asymmetric_short_circuit = _planned("asymmetric_short_circuit")
 converter_current_source = _planned("converter_current_source")
 time_series = _planned("time_series")

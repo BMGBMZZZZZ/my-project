@@ -217,18 +217,17 @@ No number changes.
 |---|---|
 | Highest currents, and a storage, an extended ward or a static generator that is neither a source of current nor asynchronous is in service | they feed a fault and are left out: a battery of 22 MVA with `k = 1.2` is 1.45 kA at 10.5 kV |
 | Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
-| Highest currents, and one transformer is all that joins a generator to the network | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`: −6.6 % for a fault behind a 100 MVA unit, −4.8 % for a 0.4/10.5 kV diesel set, +3.3 % for a unit with taps |
+| Highest currents, and one transformer is all that joins a generator to the network, with no other source at its bus and no consumption above a tenth of its rating | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`: −6.6 % for a fault behind a 100 MVA unit, −4.8 % for a 0.4/10.5 kV diesel set, +3.3 % for a unit with taps |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source; a generator of 10 MVA behind 5 km of cable beside the grid: −15.7 % in `ip` |
 | The impedance at a bus has a negative resistance or reactance | there is no peak factor; `ip` and `Ith` are NaN, `I"k` stays |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
+| Converters raise the current of a fault to earth by more than 5 % although the fault leaves the positive-sequence voltage where it was (neutral earthed through a resistor or a coil, or isolated) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
 | A line joins two nominal voltages less than 10 % apart; also in a power flow | voltages in per unit pass unchanged, as through a transformer |
 
 ## What it does not do
 
-- **Unbalanced faults** (line-to-earth, line-to-line, with earth). They
-  need zero-sequence data that the model does not hold: lines, the vector
-  groups and earthing of transformers, neutral earthing. Earth-fault
-  protection cannot be set with this.
+- **Unbalanced faults** (line-to-earth, line-to-line, with earth) were not
+  part of M2S. They exist since 2026-12-18: [report S](S.md).
 - **Power station units** (`K_S`, `K_SO`): refused.
 - **The superposition method** with the voltages of a power flow
   (`use_pre_fault_voltage`).
@@ -271,9 +270,11 @@ No number changes.
 | The feeder alone | its own short-circuit power | exact |
 | A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |
 
-Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 114 tests, 60 of the random
-networks for buses and 60 for branches among them; unit tests of the
-solver and of the standard's factors in the crates.
+Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 60 of the
+random networks for buses and 60 for branches among them; since 2026-12-29
+`test_sc_standard.py` for what the standard has and pandapower has not, by
+hand calculation; unit tests of the solver and of the standard's factors in
+the crates.
 
 The check against PowerFactory's values is in the test suite since the
 project lead decided on the port: `python/tests/test_iec60909_4.py`, with
@@ -285,27 +286,47 @@ pandapower's tests on the full network, with power station units and a
 line-to-line fault, which perunit does not model. Of the upstream tests
 only the one without generators can be run here.
 
-What the evidence does not cover: no result was compared with a hand
-calculation from the standard itself or with its worked examples directly;
-the generators' factor `K_G` and the asynchronous machines are checked
-against pandapower only.
+What this evidence did not cover: a hand calculation from the standard
+itself, and the factor `K_G` and asynchronous machines by anything but
+pandapower. Since then `python/tests/test_iec60909_by_hand.py` calculates a
+generator with `K_G` and a motor at one bus by hand, with method C, and
+`test_sc_standard.py` asynchronous and doubly-fed generators, converters and
+the factors of three-winding transformers.
 
 ## Open against the standard
 
-Where perunit does what pandapower does and the reviewer doubts that it is
-what IEC 60909-0:2016 says. Neither the author nor the reviewer had the
-text of the standard at hand; the confidence is the reviewer's. These are
-questions for someone with the standard open, not established defects.
+The review of M2S named seven places where perunit did what pandapower does
+and the standard was doubted to say so. Neither the author nor the reviewer
+had the text of the standard at hand. The audit of 2026-12-29 did not have it
+either; it looked for quotations (official previews, copies, other projects
+that cite clauses) and at PowerFactory's results. What rests on a quotation
+by others is marked **quoted**; someone with the standard open should still
+check it.
 
-| # | What both do | Doubt | Size |
-|---|---|---|---|
-| 1 | `K_T = 1` for the lowest currents (the default; `kt_at_min=True` applies it, see below) | medium: no sentence is known that suspends the factor for the minimum; `K_G` keeps `c_max` there | 2.2 % lower at 20 kV in the test network, 0.8 % higher at 0.4 kV, which is not the safe side for a minimum |
-| 2 | The fictitious resistance of a generator is used in method C only; the radial factor and method B take the real resistance | high that the standard gives it for the peak current whatever the method | small unless the real resistance is far from 0.05 to 0.15 `X"d` |
-| 3 | With a fault impedance, method C does not scale the fault's reactance to the equivalent frequency | the standard knows no fault impedance; the extension is inconsistent | peak factor 1.795 against 1.746 in a case with `R/X = 0.1` throughout |
-| 4 | The currents of converters add as phasors among themselves, and by magnitude to the current of the voltage source | medium: the formula may be meant with absolute values throughout | 6e-5 with default angles; more with given angles |
-| 5 | For the lowest currents motors and converters are left out, asynchronous and doubly-fed generators are kept | low: whether the standard wants a manufacturer's minimum current for converters | the converters' whole contribution |
-| 6 | The peak factor of a doubly-fed generator replaces that of the whole current for a fault at its own bus, and does nothing elsewhere | medium: it belongs to the machine's own contribution | not measured |
-| 7 | `K_T` of a three-winding transformer takes `c_max = 1.1` for all pairs, also with a low-voltage side at 6 % | low | 5 % of that pair's impedance |
+| # | Doubt | State since 2026-12-29 |
+|---|---|---|
+| 1 | `K_T = 1` for the lowest currents (the default; `kt_at_min=True` applies it) | **Default confirmed, quoted**: in the edition of 2016 the correction factors are for the highest currents only (6.3.3, 7.1.2). PowerFactory's lowest currents have no `K_T` either. The option is the reading of the 2001 edition, whose conditions for the lowest currents do not mention the factors. `K_G` was applied there and is not any more (difference 19) |
+| 2 | The fictitious resistance of a generator is used in method C only; the radial factor and method B take the real one | **Open.** The real resistance is mostly the smaller one, so `ip` comes out higher; `calc_sc` warns where the radial factor gives less than method C |
+| 3 | Method C did not scale the fault's own reactance | **Corrected** (difference 14). The standard knows no fault impedance; the extension is consistent now |
+| 4 | Converters were added as phasors among themselves | **Corrected, quoted**: formula (34) has the absolute values of the impedances throughout (difference 13) |
+| 5 | Asynchronous and doubly-fed generators were kept for the lowest currents | **Corrected, quoted** for wind and photovoltaic power station units (7.1.2), by analogy for others (difference 20). No rule was found for storages |
+| 6 | The peak factor of a doubly-fed generator replaced that of the whole current | **Corrected** (difference 17) |
+| 7 | `K_T` of a three-winding transformer took `c_max = 1.1` for all pairs | **Corrected** (difference 21) by what holds for two windings; no quotation settles it for a pair with a low-voltage winding |
+
+Also open: transformers that belong to a wind or photovoltaic power station
+unit are said to take no `K_T` (6.8.1, a quotation by others); the model has
+no column that says so, and every transformer takes the factor. How a storage
+counts in the lowest currents: it is left out, like photovoltaics.
+
+**Editions.** This is IEC 60909-0:2016. Catalogue entries say that edition
+3.0 (IEC 60909-0:2026, published on 2026-07-23) has replaced it; what others
+report of it is that doubly-fed units are treated differently (a factor
+`K_PD`, no `kappa_WD`), that one of the three ways to the peak factor of
+parallel sources is gone, and that power electronic converters have a clause
+of their own. GB/T 15544.1-2023, in force since 2023-10-01, is a modified
+adoption of the 2016 edition: among other things it is said to have other
+voltage factors at extra-high voltage and not to let a converter plant of up
+to 5 % of the bus's current be left out. None of this is in the code.
 
 ## Review
 
@@ -360,5 +381,5 @@ are skipped in the comparison of branches (9 of the 60 seeds).
 2. **The network of IEC TR 60909-4 is ported** from pandapower's tests.
 3. **M2S is accepted**; the project is archived with it.
 
-Left open, for whoever picks this up: rows 2 to 7 of "Open against the
-standard", and row 1's default.
+Left open then: rows 2 to 7 of "Open against the standard", and row 1's
+default. See there for what became of them.

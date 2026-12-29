@@ -1,19 +1,20 @@
 # perunit（标幺）
 
 **用 Rust 编写、可直接读取 pandapower 网络的电力系统稳态计算引擎。**
-先把潮流（power flow）做对；接下来是批量计算、能自我解释的失败诊断，以及梯度。
+潮流（power flow）与 IEC 60909-0 短路电流；接下来是批量计算和梯度。
 
 [English](README.md) | 简体中文
 
-> **状态：已于 2026-12-01 归档，完成里程碑 M0–M2 与 M2S。** 不再计划后续开发；代码在 `main` 上，
-> 可从现状继续（见[现状](#现状)）。pre-alpha，未发布到 crates.io 或 PyPI。
+> **状态：pre-alpha。** 里程碑 M0–M2、三相短路（M2S）与不对称短路（S）已完成（见[现状](#现状)），
+> 批量引擎未开始；未发布到 crates.io 或 PyPI。（项目曾于 2026-12-01 归档，2026-12-07 起继续开发。）
 >
 > `perunit.runpp(net)` 对 pandapower 网络做交流潮流并写回 pandapower 的结果表，覆盖开关、线路、
 > 双绕组与三绕组变压器、阻抗元件、电压相关负荷、静态发电机、储能、电动机、发电机、外部电网、直流线路、
 > 并联元件和 ward 等值；支持无功限值、直流潮流和快速解耦法。`perunit.calc_sc(net)` 按
-> IEC 60909-0:2016 计算三相短路电流。两者都与 pandapower 3.5.6 对拍过：按 pandapower 的读法，
-> 其网络库中试过的 57 个网络有 56 个潮流结果一致（剩下一个两者都不收敛）；短路电流在所有比较过的网络上
-> 一致，其中约 700 个是随机网络。
+> IEC 60909-0:2016 计算三相、单相接地、两相、两相接地短路电流。两者都与 pandapower 3.5.6 对拍过：
+> 按 pandapower 的读法，其网络库中试过的 57 个网络有 56 个潮流结果一致（剩下一个两者都不收敛）；
+> 短路电流在数百个随机网络上一致，报告中列出的差异除外：这些地方 perunit 取物理上成立的做法，
+> 或标准的规定（标准正文未能取得，只以可查到的引文为据）。
 
 <!-- 首屏预留位，等有真实内容再填：
      演示动图（对 pandapower 网络执行 `pu.runpp(net)`：M1 起已可录制），
@@ -37,7 +38,24 @@ pandapower 按母线取平均）。case118 含这样的变压器，所以上面�
 （见 [M2 报告](docs/reports/M2.md)，其中也列出了两者仍然不同的情形）。尚未建模的内容不会被悄悄忽略，
 而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
 svc (1 row)`、`load[3].p_mw has no usable value`、
-`line[5] has no series impedance`。
+`line[5] has no series impedance`。潮流不收敛时，报错会说明该看哪里：
+
+```text
+PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; largest mismatch
+2.04e+04 p.u.; look at bus 8 first, where the mismatch stays largest (530 p.u.) with every step
+controlled, and at bus 1, where it is largest at the start
+```
+
+（母线 8 上的负荷把 MW 填成了 kW。）在库网络里每次植入一处粗大误差，331 个因此不收敛的网络中
+有 321 个，报出的两条母线之一就属于出错的元件
+（[M2 报告](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)）。
+
+短路计算用法相同：
+
+```python
+net = pn.create_cigre_network_mv()
+pu.calc_sc(net, case="max", ip=True, ith=True, tk_s=0.5)   # 填充 net.res_bus_sc
+```
 
 再往下一层是求解内核，层级相当于 pandapower 内部的 `newtonpf`：输入节点导纳矩阵（Ybus）、
 注入功率和节点类型。
@@ -93,11 +111,13 @@ LGPL 依赖。硬件、版本、全部七个算例和复现命令见 [M0 报告]
 
 | | |
 |---|---|
-| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取 |
-| 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
-| 没有做 | 不对称短路（缺零序数据）；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
+| 可用，且与 pandapower 对拍过 | 交流潮流（牛顿法、阻尼、快速解耦、延拓）、无功限值（条件消失后机组恢复控压）、直流潮流；三相短路的 I″k、ip、Ith（母线与支路）；MATPOWER 算例读取（仅 Rust 接口） |
+| 报告 | [M0](docs/reports/M0.md)、[M1](docs/reports/M1.md)、[M2](docs/reports/M2.md)、[M2S](docs/reports/M2S.md)、[S](docs/reports/S.md)：做了什么、怎么验证的、独立评审发现了什么、与 pandapower 的差异及原因 |
+| 可用，与 pandapower 对拍并手算核对，没有第三个程序的数值（[报告](docs/reports/S.md)） | 序网法不对称短路（单相接地、两相、两相接地）：变流器作正序电流源，计入接地变与中性点阻抗、不接地系统的电容电流，给出每条支路的三相电流（[路线图](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)） |
+| 没有做 | 接地故障：三绕组变压器与阻抗元件的零序、平行线路互感；不对称故障：变流器的负序电流；仅由变流器供电的故障；发电机-变压器组；开断电流；三相不平衡潮流；控制器（自动调压、Volt-VAR）；FACTS 与直流母线；状态估计、OPF |
 | 有计划但未开始 | 批量引擎（M3）；可解释诊断与灵敏度（M4，[ADR-0007](docs/adr/0007-signature-features.md)，原型在 `experiments/`）；发布（M5） |
-| 遗留问题 | 短路计算中有七处与 pandapower 做法一致、但是否符合标准存疑（[M2S 报告](docs/reports/M2S.md#open-against-the-standard)） |
+| 遗留问题 | 手头没有 IEC 60909-0 正文；哪些做法只有他人引文、哪些连引文也没有，分别列在[三相](docs/reports/M2S.md#open-against-the-standard)和[不对称短路](docs/reports/S.md#open-against-the-standard)报告中 |
+| 建在它上面的 | [研究层](docs/study/README.md)（`python/perunit_study`）：一个数据中心供电系统的存活矩阵、短路扫描与运行方式排序，并与 PowerFactory 对比 |
 
 它不是工程工具：需要签字负责的计算请用 pandapower、PowerFactory 或 ETAP。它是一个 Rust 写的潮流与短路
 计算内核，结果与 pandapower 逐列对拍过，差异都写了下来。
@@ -114,9 +134,9 @@ C++ 和 Rust 的快速潮流内核都已经有了，"更快"本身不是这个�
   见 [ADR-0002](docs/adr/0002-linear-solver.md)。
 - **由编译器强制的分层。** 求解器只处理数值，连元件类型的名字都引用不到。
   见 [ADR-0001](docs/adr/0001-layered-architecture.md)。
-- **在一两个开源工具薄弱的方向上做深。** 候选方向正在做原型；目前领先的两个是
-  "解释潮流为什么不收敛"的诊断，以及穿透完整 pandapower 元件模型的梯度。
-  见[路线图](docs/ROADMAP.md#exploration-line)。
+- **在一两个开源工具薄弱的方向上做深。** 做过原型后选定两个方向：
+  "解释潮流为什么不收敛"的诊断，以及穿透完整 pandapower 元件模型的梯度
+  （[ADR-0007](docs/adr/0007-signature-features.md)）。除上面展示的报错信息外都还没有开始做。
 
 它现在**不是** pandapower、lightsim2grid、Power Grid Model 或 RustPower 的替代品，
 实际工作请继续使用它们。
@@ -141,12 +161,16 @@ cargo xtask python
 ## 目录结构
 
 ```
+src/           门面 crate `perunit`
 crates/        每层一个 crate：model、io、compile、numeric（层间契约）、solve、batch、control
-python/        Python 包（pyo3 + maturin）
+python/        Python 包（pyo3 + maturin）；其上的研究层 perunit_study
+tests/         从网络到结果的 Rust 测试
 validation/    pandapower 参考结果的生成脚本与数据
 benches/       criterion 基准，以及与其他工具的对比
+examples/      可运行示例
 experiments/   限时原型，每个都有书面结论
-docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
+docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/、study/
+xtask/         `cargo xtask`：CI 运行的全部检查
 ```
 
 架构说明：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（图表可在 GitHub 上直接渲染），
@@ -160,7 +184,8 @@ docs/          ARCHITECTURE.md、ROADMAP.md、adr/、reports/
 | M1 | 可信潮流：读入 pandapower JSON，结果与 pandapower 一致 | 已完成（[报告](docs/reports/M1.md)） |
 | M2 | 真实电网：开关、电气岛、快速解耦法与直流潮流 | 已完成（[报告](docs/reports/M2.md)） |
 | M2S | 三相短路电流，IEC 60909-0:2016 | 已完成（[报告](docs/reports/M2S.md)） |
-| M3 | 批量引擎：时序、N-1、多场景 | 未开始；项目已归档 |
+| S | 序网法不对称短路 | 已完成（[报告](docs/reports/S.md)） |
+| M3 | 批量引擎：时序、N-1、多场景 | 未开始 |
 | M4 | 签名特性：诊断、灵敏度 | 未开始 |
 | M5 | 发布：PyPI、文档站、教程 | 未开始 |
 

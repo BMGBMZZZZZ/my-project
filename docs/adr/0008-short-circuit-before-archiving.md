@@ -92,3 +92,35 @@ Out of scope, refused by name where a network asks for it:
   review), and worked examples where they can be had.
 - When M2S is accepted the project is archived: README and roadmap say
   what works, what does not, and where to pick up.
+
+## Amendment (2026-12-29): the standard before pandapower
+
+The work went on after the archive: unbalanced faults (out of scope above)
+exist since 2026-12-18 ([report S](../reports/S.md)). On 2026-12-29 the
+calculation was audited against what could be quoted of IEC 60909-0, against
+hand calculation and against PowerFactory's exports in the study. The text of
+the standard was still not at hand; the quotations come from previews, copies
+and other projects, and M2S.md says for each point what it rests on.
+
+- **Where pandapower and the standard differ, the standard is followed.**
+  `K_G` is left out of the lowest currents, and so are asynchronous and
+  doubly-fed generators; `m` follows its formula up to `kappa = 2`; what
+  converters add is summed by magnitude; the peak factor of a doubly-fed
+  unit is not that of the whole current; a transformer has the impedance of
+  its principal tap. Differences 7 and 13 to 23 of
+  [M2S.md](../reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose)
+  are from this audit.
+- **`K_T` at the lowest currents stays an option**, off by default. The
+  default agrees with PowerFactory's lowest currents and with the 2016
+  edition as quoted (all correction factors are for the highest currents
+  only); the option is the reading of the 2001 edition, which does not say so.
+- **`calc_sc` says what its tables do not show** as warnings: sources left
+  out, parts without a source of voltage, units that are power station units
+  in all but name.
+- Still out of scope: power station units (`K_S`, `K_SO`), `Ib` and `Ik`, the
+  superposition method, ANSI/IEEE C37.010.
+
+Editions, as found on 2026-12-29 in catalogue entries: IEC 60909-0:2026
+(edition 3.0, 2026-07-23) has replaced the edition of 2016 that this
+calculation is written for; GB/T 15544.1-2023 is a modified and not an
+identical adoption of IEC 60909-0:2016. Neither is implemented.

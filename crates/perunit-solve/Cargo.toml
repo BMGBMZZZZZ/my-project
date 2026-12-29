@@ -1,6 +1,6 @@
 [package]
 name = "perunit-solve"
-description = "Power-flow solvers of perunit: Newton-Raphson on a compiled numeric problem, with pluggable sparse LU."
+description = "Solvers of perunit for compiled numeric problems: power flow (Newton-Raphson, fast-decoupled, DC) and short circuits, with pluggable sparse LU."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

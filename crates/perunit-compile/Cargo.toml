@@ -1,6 +1,6 @@
 [package]
 name = "perunit-compile"
-description = "Turns perunit component tables into flat numeric problems (compile layer)."
+description = "Turns perunit component tables into flat numeric problems and solutions into result tables (compile layer)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -5,9 +5,9 @@ study (docs/study/FRAMEWORK.md). The layer reaches the kernel through the
 three entries of :mod:`perunit_study.kernel` (build a network, solve a power
 flow, compute short-circuit currents) and through nothing else.
 
-Delivered so far: E1 (:mod:`perunit_study.e1`) and E2
-(:mod:`perunit_study.e2`). What later stages add is declared, and refused,
-in :mod:`perunit_study.interfaces`.
+The stages and what each has delivered are listed in ``docs/study/README.md``;
+what is agreed and not there is declared, and refused, in
+:mod:`perunit_study.interfaces`.
 """
 
 from .matrix import Cell, Matrix, Verdict

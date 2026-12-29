@@ -30,9 +30,12 @@
   transformers, angles, voltages, the capacitive earth-fault current. By
   hand calculation and, for two of them, by an equivalent that pandapower
   can calculate.
-- **No value comes from a third program or from the standard's worked
-  examples.** This is the main gap, and it is larger than in M2S, which
-  had PowerFactory's values for one network.
+- **Equal to PowerFactory 24.0.2** on a 35/10 kV network of 24 buses with
+  converters, motors, generators and earthing transformers, for all four
+  kinds of fault, highest and lowest currents (added 2026-12-29; until then
+  no value came from a third program): 14 904 results, see
+  [Against PowerFactory](#against-powerfactory). The standard's own worked
+  examples are still missing.
 - **Seven deliberate differences** from pandapower, measured below.
 - **An independent review** found no wrong current, angle or voltage for
   data that are consistent, by hand calculation of 132 cases of its own
@@ -149,6 +152,18 @@ pandapower.
   for negative-sequence support (VDE-AR-N 4110, 4120) is not in the
   method. In a network fed mainly by converters the negative-sequence
   currents here are those of the feeders and machines alone.
+- **Converters in earth faults through an impedance.** The method counts a
+  converter with `k` times its rated current whatever the voltage does.
+  Where the neutral is earthed through a resistor or a coil, or not at all,
+  a line-to-earth fault leaves the positive-sequence voltage where it was;
+  a real converter then feeds its load current and not `k In`. In the
+  study's off-grid mode T4-M21 the converters raise the earth-fault current
+  at 35 kV from 0.40 to 1.22 kA, for which the voltage of the neutral would
+  have to be 63 kV; PowerFactory has 1.20 kA there, by the same method.
+  `calc_sc` warns where this happens and the converters add more than 5 %.
+  For an earthing resistor or an earth-fault setting take the currents
+  without converters, or the manufacturer's `k` for this kind of fault: the
+  2016 edition is said to ask for one per kind of fault.
 - **The voltages are those of the method.** Before the fault the faulted
   bus has its voltage factor and no load flows. An
   earth-fault factor or a temporary overvoltage read from `res_bus_v_sc`
@@ -186,19 +201,53 @@ drawn with the network.
 | Limits of the solver: equal sequence impedances give the three-phase current; no way back gives no current to earth | by construction | unit tests | exact |
 | A power flow and a three-phase fault with and without all the new data | each other | Rust and Python | identical |
 
-Tests: `python/tests/test_calc_sc_unbalanced.py` (70),
-`tests/sequence_results.rs` (9), `tests/sequence_faults.rs` (3), unit
-tests in `perunit-compile` (`sequence`, `earthing`) and `perunit-solve`
-(`fault`). `cargo xtask check` passes; the Python suite without
-`python/tests/study` has 246 tests and passes. Not run: `python/tests/study`,
-which needs two other repositories, and the extras of
-`cargo xtask check --all` (KLU, reference drift, licences, MSRV).
+Tests: `python/tests/test_calc_sc_unbalanced.py`,
+`python/tests/test_against_powerfactory.py`, `python/tests/test_sc_standard.py`,
+`tests/sequence_results.rs`, `tests/sequence_faults.rs`, unit tests in
+`perunit-compile` (`sequence`, `earthing`, `caveat`) and `perunit-solve`
+(`fault`).
+
+### Against PowerFactory
+
+Added 2026-12-29. The TR4 study built its topology T4 in PowerFactory 24.0.2
+and exported three runs by IEC 60909-0:2016: faults at every bus in five
+operating modes with every outage, 4 968 results each. `python/tests/powerfactory_t4.py`
+builds the network from the same tables the PowerFactory model was built
+from, and puts it into the same states: the breaker positions of all 98
+recorded states are the same.
+
+| Rows of one export | Compared | Largest relative difference |
+|---|---|---|
+| Four modes with a grid, 3 368: all four faults, highest and lowest | `I"k` and `3 I0` as calculated | 7e-7 |
+| the same | `ip` as calculated | 7e-7, but for 12 earth faults (below) |
+| Off grid, one or two generators, 200: three-phase, lowest | `I"k`, `ip` as calculated | 1e-7; at the bus of a generator whose main transformer is in PowerFactory has 1.05 times the current (18 rows) |
+| Off grid, 1 600: all four faults, highest and lowest | `I"k`, `3 I0` as calculated | 0.012, and 0.048 at the bus of a generator |
+| the same | `I"k`, `3 I0` with two settings of PowerFactory taken over | 4e-6 |
+
+- **The two settings.** PowerFactory looks for power station units by itself
+  (`i_autopsu = 1`) and takes the generator and the 35/10 kV main transformer
+  of the station for one. It is none: load, motor and generator are at the
+  same 10 kV bus. For the lowest currents that errs on the unsafe side, 10.30
+  instead of 9.81 kA. And the type of the generator has no negative-sequence
+  resistance (`r2sy = 0`), which the study did not mean.
+- **The 12 earth faults** are at a 35 kV bus of the converter station whose
+  sister bus is lost, lowest currents. PowerFactory adds the peaks of the
+  branches there, those of the lines' charging currents without a factor, and
+  has up to 21 % less than with the factor of the three-phase fault, which it
+  takes itself for the same fault in the run with the 10 kV tie closed.
+- **What this did for perunit**: before 2026-12-29 the highest currents of
+  unbalanced faults were 11 to 22 % too low in the modes with a grid and up
+  to 67 % off grid, because converters were left out, and the lowest
+  three-phase currents off grid 5.8 % too high, because of `K_G`. The test
+  fails on that state.
+- **What it does not check**: zero-sequence impedances of transformers,
+  feeders and generators (every neutral but those of the earthing
+  transformers is isolated in this network), `K_T` other than 1, three-winding
+  transformers, low voltage, fault impedances, currents in branches.
 
 What the evidence does not cover:
 
-- **Nothing from outside pandapower and arithmetic**, as said above. The
-  comparison with pandapower shows that the same model was built twice,
-  not that the model is the standard's. pandapower's test suite holds
+- **The standard's own examples.** pandapower's test suite holds
   PowerFactory's values for the network of IEC TR 60909-4 with unbalanced
   faults; that network has three-winding transformers and power station
   units, which perunit refuses.
@@ -214,41 +263,57 @@ What the evidence does not cover:
 
 ## Open against the standard
 
-Neither the author nor the reviewer had the text of the standard.
+Neither the author nor the reviewer had the text of the standard. The audit
+of 2026-12-29 looked for quotations by others; what it found is added to each
+point. A quotation by others is not the text: someone with the standard open
+should still check them.
 
 1. **`ip` and `Ith` of unbalanced faults with the factors `kappa` and `m`
-   of the three-phase fault.** The author recalls that clause 8 allows the
-   same `kappa`; pandapower does it for `"2ph"` and writes nothing for
-   `"1ph"`.
+   of the three-phase fault.** pandapower does it for `"2ph"` and writes
+   nothing for `"1ph"`. *2026-12-29: confirmed by quotation* (2001 edition,
+   4.3.2 to 4.3.4, and a manufacturer's guide): the factor of the
+   three-phase fault at the same place may be used, and `Ith` takes the
+   current of the unbalanced fault.
 2. **The voltage factor of a line-to-earth fault.** `c` is that of the
    faulted bus, as for three-phase faults. For low-voltage networks the
    lowest line-to-earth current is the one that decides whether a
    protective device disconnects; whether the standard's `c_min` and
-   conductor temperature are all it asks for there was not checked.
+   conductor temperature are all it asks for there was not checked. *Open.*
 3. **`K_T` on the zero-sequence impedance of a transformer and not on
-   its neutral impedance**; `K_G` likewise for generators. As pandapower
-   has it for transformers.
+   its neutral impedance**; `K_G` likewise for generators. *2026-12-29:
+   confirmed by quotation* (2016, 6.3.3 and 7.1.2: the factors apply to the
+   negative- and zero-sequence impedances too, "with exception of the
+   impedances between neutral point and earth").
 4. **The neutral impedance of a transformer with `parallel` above 1** is
    one impedance for all units, where every other value of the row is
    per unit. If each unit has its own resistor the earth-fault current
    here is about half of what flows. As in pandapower; found by the
-   review. Give such transformers as rows of their own.
+   review. *Since 2026-12-29 `calc_sc` warns where it matters.* Give such
+   transformers as rows of their own.
 5. **`m = 0` for the thermal equivalent current where `kappa` exceeds
-   1.99**, taken from pandapower with the three-phase calculation. The
-   reviewer is confident that the standard's formula tends to 2 there,
-   not to 0: with method B and `R/X` below about 0.1 `ith_ka` equals
-   `ikss_ka` and is too low, by 20 % in the reviewer's case at 0.1 s.
-   This is in the three-phase results of M2S as well.
+   1.99** was taken from pandapower. *Corrected on 2026-12-29*
+   ([M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose),
+   difference 15): the formula tends to 2 there.
 6. **The capacitive earth-fault current is not a result of IEC 60909-0.**
-   The reviewer recalls, without certainty, that earth faults in isolated
-   and resonant-earthed networks are outside its scope. The current here
-   has the voltage factor in it: 10 % above `sqrt(3) omega C0 Un` for
-   the highest currents.
+   *2026-12-29: confirmed by quotation of the official preview* (clause 1:
+   a single line-to-earth fault in an isolated or resonant-earthed network
+   "is beyond the scope of ... this standard"). The current here has the
+   voltage factor in it: 10 % above `sqrt(3) omega C0 Un` for the highest
+   currents.
 7. **The lowest currents scale the whole `r0_ohm_per_km`** by the
    conductor temperature, as pandapower does. The part of it that is the
-   return through earth does not heat.
-8. **The seven places of [M2S](M2S.md#open-against-the-standard)** carry
+   return through earth does not heat. *Open:* no rule was found. A current
+   that is too low is the cautious side for protection that has to pick up.
+8. **The open places of [M2S](M2S.md#open-against-the-standard)** carry
    over, since the positive sequence is that network.
+
+What an upstream network contributes capacitively is not in the data of a
+feeder: `x0x_max` and `r0x0_max` describe an inductive source. For one with
+an isolated neutral (`x0x_max = inf`) and a known earth-fault current `Ic`,
+add a line of 1 km with negligible impedance from the feeder's bus to an
+empty one, with `c0_nf_per_km = Ic / (sqrt(3) * omega * Un)`: 60 A at 35 kV
+are 3150 nF. The current is then `c Ic`
+(`test_an_isolated_network_upstream_as_a_line_to_an_empty_bus`).
 
 ## Review
 
@@ -314,14 +379,19 @@ Found, and left:
 
 ## For the project lead
 
-- **A third program.** The cases that would say most, in this order: the
-  35 kV line-to-earth fault of TR4 in off-grid operation behind the 50.5
-  ohm earthing; a line-to-earth fault in a meshed network with the `3 I0`
-  of every branch; a line-to-line-to-earth fault. Needed: the network
-  data and PowerFactory's IEC 60909 results.
-- **The text of the standard** for the points above; also whether GB/T
-  15544.1 is identical to IEC 60909-0:2016 in these clauses, which is
-  assumed and not checked.
+- **A third program.** Done on 2026-12-29 for two of the three cases named
+  here: the 35 kV line-to-earth fault of TR4 off grid behind the 50.5 ohm
+  earthing, and line-to-line-to-earth faults
+  ([Against PowerFactory](#against-powerfactory)). Still wanted: the `3 I0`
+  of every branch in a meshed network, and transformers and feeders with an
+  earthed neutral. A new run of T4 with `i_autopsu = 0` and
+  `r2sy = 0.0075` should give the off-grid values without anything taken
+  over: for the fault at `BUS_LOAD_10_II` after `OUT_LINE_STATION_I` with
+  `GEN_B`, `I"k` 28.7999 kA and `ip` 56.4389 kA highest, `I"k` 9.8104 kA
+  lowest.
+- **The text of the standard** for the points above. GB/T 15544.1-2023 is a
+  modified and not an identical adoption of IEC 60909-0:2016 (catalogue entry;
+  see [M2S](M2S.md#open-against-the-standard), editions).
 - **What comes next in this line**, if anything: three-winding
   transformers in the zero sequence (they also stand between perunit and
   the network of IEC TR 60909-4); the coupling of parallel lines; what

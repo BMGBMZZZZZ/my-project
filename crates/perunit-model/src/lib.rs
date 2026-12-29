@@ -13,9 +13,8 @@
 //! * no dependency on any other perunit crate, and none outside `std`;
 //! * struct-of-arrays tables, one typed vector per column (ADR-0004).
 //!
-//! What is modelled today is what M1 needs: buses, lines, two-winding
-//! transformers, loads, static generators, generators, external grids and
-//! shunts. A table lists every column that perunit reads, and nothing else.
+//! A table lists every column that perunit reads, and nothing else. All but
+//! one have pandapower's names; `earthing` is perunit's own (ADR-0010).
 //!
 //! ```
 //! use perunit_model::{ElementRef, Kind, Network, Table};

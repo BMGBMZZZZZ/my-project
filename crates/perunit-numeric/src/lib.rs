@@ -9,9 +9,11 @@
 //! Indices are positions in the compiled problem, not pandapower bus indices;
 //! the compile layer owns that mapping.
 //!
-//! **Stability:** this is version 1 of the contract (ADR-0005). What it does
-//! not carry yet (voltage-dependent loads, reactive limits, a distributed
-//! slack) enters by amending that record, never through a side channel.
+//! **Stability:** this is version 1 of the contract (ADR-0005) with its
+//! amendments: constant-current injections, the matrices of a fast-decoupled
+//! power flow, a fault and the three sequence networks. What it does not
+//! carry (reactive limits, a distributed slack) enters by amending that
+//! record, never through a side channel.
 
 mod csc;
 mod dc;

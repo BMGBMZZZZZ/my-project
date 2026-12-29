@@ -154,7 +154,7 @@ layer reads it in `perunit_solve::fault::solve_unbalanced`.
   pandapower have it.
 - **Current sources are not read.** What converters feed into an
   unbalanced fault is not modelled; the compile layer hands over a
-  problem without them, and says so.
+  problem without them, and says so. (No longer so since amendment 5.)
 
 ## Amendment 5 (2026-12-29): current sources in every kind of fault
 

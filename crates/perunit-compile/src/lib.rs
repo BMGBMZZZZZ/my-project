@@ -16,9 +16,15 @@
 //! leaves an end of a branch open; what no branch joins to a reference bus
 //! takes no part, as in pandapower. Reactive limits are enforced by the
 //! controller layer. A closed switch with an impedance is a branch. Not
-//! yet: a tap changer at a star point, capability curves, FACTS devices. What is not covered and
-//! would change the result is an error that names the element, never a
-//! silent omission.
+//! yet: a tap changer at a star point, capability curves, FACTS devices.
+//! What is not covered and would change the result is an error that names
+//! the element, never a silent omission.
+//!
+//! For short circuits by IEC 60909-0, [`short_circuit`] turns the same
+//! tables into the network a fault sees, with the voltage and correction
+//! factors of the standard, [`sequence`] adds the negative- and the
+//! zero-sequence network, and [`sequence_results`] writes what flows in the
+//! three lines.
 //!
 //! Contract: depends on `perunit-model` and `perunit-numeric`. It knows
 //! nothing about solvers, and solvers know nothing about components. The

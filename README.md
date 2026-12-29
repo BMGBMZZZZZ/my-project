@@ -1,15 +1,16 @@
 # perunit
 
 **A power-system steady-state engine in Rust that reads pandapower networks.**
-Power flow first; batch studies, failures that explain themselves and
+Power flow and short-circuit currents by IEC 60909-0; batch studies and
 gradients next.
 
 English | [简体中文](README.zh-CN.md)
 
-> **Status: archived on 2026-12-01 after milestones M0 to M2 and M2S.**
-> No further work is planned; the code is on `main` and can be picked up
-> from where it stands ([what is and is not there](#where-it-stands)).
-> Pre-alpha; nothing is published on crates.io or PyPI.
+> **Status: pre-alpha.** Milestones M0 to M2, three-phase short circuits
+> (M2S) and unbalanced faults (S) are done
+> ([what is and is not there](#where-it-stands)); the batch engine is not
+> started. Nothing is published on crates.io or PyPI. (The project was
+> archived on 2026-12-01 and has been worked on again since 2026-12-07.)
 >
 > `perunit.runpp(net)` runs an AC power flow on a pandapower network and
 > writes pandapower's result tables, for networks of switches, lines,
@@ -17,11 +18,13 @@ English | [简体中文](README.zh-CN.md)
 > static generators, storages, motors, generators, external grids, DC lines,
 > shunts and ward equivalents; reactive limits, a DC power flow and the
 > fast-decoupled method are there. `perunit.calc_sc(net)` computes
-> three-phase short-circuit currents by IEC 60909-0:2016. Both were checked
-> against pandapower 3.5.6: in pandapower's readings 56 of the 57 networks
-> of its library that were tried give its power-flow results (the last is
-> one neither solves), and the short-circuit currents equal its on every
-> network compared, some 700 of them random.
+> short-circuit currents by IEC 60909-0:2016 for three-phase, line-to-earth,
+> line-to-line and line-to-line-to-earth faults. Both were checked against
+> pandapower 3.5.6: in pandapower's readings 56 of the 57 networks of its
+> library that were tried give its power-flow results (the last is one
+> neither solves), and the short-circuit currents equal its on hundreds of
+> random networks, apart from the differences that the reports list: there
+> perunit follows the physics, or the standard as far as it could be quoted.
 
 <!-- First-screen slots, to be filled when there is something true to show:
      demo recording (`pu.runpp(net)` on a pandapower network: possible since M1),
@@ -50,7 +53,26 @@ its library, the largest difference being 8e-8
 differ). What `runpp` does not model yet it refuses
 by name instead of leaving out: `NetworkError: the network has elements that
 perunit does not model yet: svc (1 row)`, `load[3].p_mw has no usable
-value`, `line[5] has no series impedance`.
+value`, `line[5] has no series impedance`. And where a power flow is not
+solved, it says where to look:
+
+```text
+PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; largest mismatch
+2.04e+04 p.u.; look at bus 8 first, where the mismatch stays largest (530 p.u.) with every step
+controlled, and at bus 1, where it is largest at the start
+```
+
+(a load at bus 8 entered in kW instead of MW). With one gross error put
+into a library network, one of the two buses named belonged to the element
+with the error in 321 of 331 networks
+([M2 report](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)).
+
+Short circuits in the same way:
+
+```python
+net = pn.create_cigre_network_mv()
+pu.calc_sc(net, case="max", ip=True, ith=True, tk_s=0.5)   # fills net.res_bus_sc
+```
 
 Below that sits the solver kernel, at the level of pandapower's internal
 `newtonpf`: you give it an admittance matrix, injections and bus types.
@@ -110,12 +132,13 @@ dependency. Host, versions, all seven cases and the commands are in the
 
 | | |
 |---|---|
-| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files |
+| Works, compared with pandapower | AC power flow (Newton, damped, fast-decoupled, continuation), reactive limits that let a machine go again, DC power flow; three-phase short-circuit currents `I"k`, `ip`, `Ith` at buses and in branches; a reader for MATPOWER case files (from Rust only) |
 | Reports | [M0](docs/reports/M0.md), [M1](docs/reports/M1.md), [M2](docs/reports/M2.md), [M2S](docs/reports/M2S.md), [S](docs/reports/S.md): what was built, how it was checked, what an independent review found, where it differs from pandapower and why |
-| Works, compared with pandapower and by hand, not with a third program ([report](docs/reports/S.md)) | unbalanced faults by sequence networks (line to earth, two lines, two lines and earth), with earthing transformers and neutral impedances, the capacitive earth-fault current of isolated networks, and the currents of the three lines in every branch ([roadmap](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)) |
-| Not there | in unbalanced faults: the negative-sequence current of converters, three-winding transformers, coupled parallel lines; power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
+| Works, compared with pandapower and by hand, not with a third program ([report](docs/reports/S.md)) | unbalanced faults by sequence networks (line to earth, two lines, two lines and earth), with converters as sources in the positive sequence, earthing transformers and neutral impedances, the capacitive earth-fault current of isolated networks, and the currents of the three lines in every branch ([roadmap](docs/ROADMAP.md#kernel-line-sequence-networks-and-unbalanced-faults)) |
+| Not there | in faults with earth: three-winding transformers and impedance elements, coupled parallel lines; in unbalanced faults: the negative-sequence current of converters; faults fed by converters alone; power station units; the breaking current; unbalanced power flow; controllers (tap changers that regulate, Volt-VAR); FACTS and DC buses; state estimation, OPF |
 | Planned and not started | the batch engine (M3), explainable diagnostics and sensitivities (M4, [ADR-0007](docs/adr/0007-signature-features.md), with prototypes in `experiments/`), a release (M5) |
-| Open questions | seven places in the short-circuit calculation where perunit does what pandapower does and it is doubted that the standard says so ([M2S report](docs/reports/M2S.md#open-against-the-standard)) |
+| Open questions | the text of IEC 60909-0 was not at hand; what rests on quotations by others or on none is listed for [three-phase](docs/reports/M2S.md#open-against-the-standard) and for [unbalanced faults](docs/reports/S.md#open-against-the-standard) |
+| Built on it | the [study layer](docs/study/README.md) (`python/perunit_study`, in Chinese): survival matrices, short-circuit scans and rankings of the operating modes of one data-centre supply, compared with PowerFactory |
 
 It is not an engineering tool: use pandapower, PowerFactory or ETAP for
 work that has to be signed. What it is: a power-flow and short-circuit
@@ -138,10 +161,11 @@ not the reason for this project. What it commits to:
   [ADR-0002](docs/adr/0002-linear-solver.md).
 - **Layers the compiler enforces.** Solvers work on numbers and cannot name a
   component type. See [ADR-0001](docs/adr/0001-layered-architecture.md).
-- **Depth in one or two places where open-source tools are thin.** Candidates
-  are being prototyped; the front-runners are diagnostics that say *why* a
-  power flow failed and gradients through full pandapower models. See the
-  [roadmap](docs/ROADMAP.md#exploration-line).
+- **Depth in one or two places where open-source tools are thin.** Chosen,
+  after prototypes, are diagnostics that say *why* a power flow failed and
+  gradients through full pandapower models
+  ([ADR-0007](docs/adr/0007-signature-features.md)); neither is built yet
+  beyond the messages shown above.
 
 What it is not, today: a replacement for pandapower, lightsim2grid, Power Grid
 Model or RustPower. Use those.
@@ -166,12 +190,16 @@ Rust 1.88 or newer; the repository pins the toolchain it is developed with.
 ## Layout
 
 ```
+src/           the facade crate `perunit`
 crates/        one crate per layer: model, io, compile, numeric (the contract), solve, batch, control
-python/        Python package (pyo3 + maturin)
+python/        Python package (pyo3 + maturin); perunit_study, the study layer on top of it
+tests/         tests from a network to its results, in Rust
 validation/    pandapower reference generator and reference data
 benches/       criterion benches and comparisons with other tools
+examples/      runnable examples
 experiments/   time-boxed prototypes, each with a written conclusion
-docs/          ARCHITECTURE.md, ROADMAP.md, adr/, reports/
+docs/          ARCHITECTURE.md, ROADMAP.md, adr/, reports/, study/
+xtask/         `cargo xtask`: every check that CI runs
 ```
 
 Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (diagrams render on
@@ -187,7 +215,8 @@ login).
 | M1 | Trustworthy power flow: pandapower JSON in, results that match pandapower | done ([report](docs/reports/M1.md)) |
 | M2 | Real networks: switches, islands, fast-decoupled and DC | done ([report](docs/reports/M2.md)) |
 | M2S | Three-phase short-circuit currents, IEC 60909-0:2016 | done ([report](docs/reports/M2S.md)) |
-| M3 | Batch engine: time series, N-1, scenarios | not started; the project is archived |
+| S | Unbalanced faults by sequence networks | done ([report](docs/reports/S.md)) |
+| M3 | Batch engine: time series, N-1, scenarios | not started |
 | M4 | Signature features: diagnostics, sensitivities | not started |
 | M5 | Release: PyPI, docs site, tutorials | not started |
 
