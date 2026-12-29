@@ -175,7 +175,26 @@ Found by the audit of 2026-12-29 and added to this list:
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in
-service.
+service; and since 2026-12-29, in a power flow too, a line of negative
+length and a line between buses whose nominal voltages differ by more than
+10 % (a 2 km line from a 10 kV to a 0.4 kV bus gave 222 kA).
+
+## What it says beside the numbers
+
+Since 2026-12-29 `calc_sc` raises a `UserWarning` for what its tables do
+not show, limited to the parts of the network with the buses asked for
+(`perunit_compile::Caveat`). pandapower is silent in all of these cases.
+No number changes.
+
+| Said when | Why it matters |
+|---|---|
+| Highest currents, and a storage, an extended ward or a static generator that is neither a source of current nor asynchronous is in service | they feed a fault and are left out: a battery of 22 MVA with `k = 1.2` is 1.45 kA at 10.5 kV |
+| Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
+| Highest currents, and one transformer is all that joins a generator to the network | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`: −6.6 % for a fault behind a 100 MVA unit, −4.8 % for a 0.4/10.5 kV diesel set, +3.3 % for a unit with taps |
+| `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source; a generator of 10 MVA behind 5 km of cable beside the grid: −15.7 % in `ip` |
+| The impedance at a bus has a negative resistance or reactance | there is no peak factor; `ip` and `Ith` are NaN, `I"k` stays |
+| `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
+| A line joins two nominal voltages less than 10 % apart; also in a power flow | voltages in per unit pass unchanged, as through a transformer |
 
 ## What it does not do
 

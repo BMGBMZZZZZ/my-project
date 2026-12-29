@@ -38,6 +38,7 @@ use crate::models::{
 };
 use crate::scalar::Cx;
 use crate::short_circuit::{ShortCircuit, ShortCircuitOptions, compile_short_circuit};
+use crate::topology::UnionFind;
 use crate::{CompileError, earthing};
 
 /// How zero-sequence current gets from a row back to the sources.
@@ -397,21 +398,13 @@ pub fn compile_sequence_for(
     }
 
     // Which rows zero-sequence current can return from, part by part.
-    let mut part: Vec<usize> = (0..n).collect();
-    fn find(part: &mut [usize], mut x: usize) -> usize {
-        while part[x] != x {
-            part[x] = part[part[x]];
-            x = part[x];
-        }
-        x
-    }
+    let mut part = UnionFind::new(n);
     for branch in &zero_branches {
-        let (a, b) = (find(&mut part, branch.from), find(&mut part, branch.to));
-        part[a.max(b)] = a.min(b);
+        part.union(branch.from, branch.to);
     }
     let mut path_of_part = vec![ZeroPath::Open; n];
     for branch in &zero_branches {
-        let root = find(&mut part, branch.from);
+        let root = part.find(branch.from);
         if branch.element.kind == Kind::Trafo {
             path_of_part[root] = ZeroPath::Earthed;
         } else if path_of_part[root] == ZeroPath::Open
@@ -422,12 +415,10 @@ pub fn compile_sequence_for(
         }
     }
     for shunt in &earth {
-        let root = find(&mut part, shunt.row);
+        let root = part.find(shunt.row);
         path_of_part[root] = ZeroPath::Earthed;
     }
-    let zero_path: Vec<ZeroPath> = (0..n)
-        .map(|row| path_of_part[find(&mut part, row)])
-        .collect();
+    let zero_path: Vec<ZeroPath> = (0..n).map(|row| path_of_part[part.find(row)]).collect();
     let mut zero_row = vec![None; n];
     let mut m = 0;
     for row in 0..n {

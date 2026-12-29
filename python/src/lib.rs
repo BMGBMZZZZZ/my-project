@@ -9,7 +9,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 use perunit::compile::{
-    CompileError, CompileOptions, Decoupling, LoadShares, NoLoadCurrent, RESULT_TABLES,
+    Caveat, CompileError, CompileOptions, Decoupling, LoadShares, NoLoadCurrent, RESULT_TABLES,
     compile_with, dc_results, results,
 };
 use perunit::control::{CountedDemand, solve_with_reactive_limits};
@@ -341,6 +341,9 @@ fn network_from(tables: &Bound<'_, PyDict>, f_hz: f64, sn_mva: f64) -> PyResult<
     })
 }
 
+/// Result tables, and what whoever reads them has to know.
+type TablesAndCaveats<'py> = (Bound<'py, PyDict>, Vec<String>);
+
 /// Result tables as `{table: {"index": array, "columns": {column: array}}}`.
 fn tables_to_python<'py>(
     py: Python<'py>,
@@ -376,7 +379,7 @@ fn run_dc<'py>(
     f_hz: f64,
     sn_mva: f64,
     signed_i0: bool,
-) -> PyResult<Bound<'py, PyDict>> {
+) -> PyResult<TablesAndCaveats<'py>> {
     let net = network_from(tables, f_hz, sn_mva)?;
     let options = CompileOptions {
         no_load_current: if signed_i0 {
@@ -389,10 +392,10 @@ fn run_dc<'py>(
     let outcome = py.detach(|| {
         let compiled = compile_with(&net, &options)?;
         let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)?;
-        Ok::<_, RunError>(dc_results(&net, &compiled, &angles))
+        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.caveats(&net)))
     });
     match outcome {
-        Ok(tables) => tables_to_python(py, Some(&tables)),
+        Ok((tables, caveats)) => Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats))),
         Err(RunError::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
         Err(RunError::Start(err)) => Err(SolverError::new_err(err.to_string())),
         Err(RunError::Newton(err)) => Err(SolverError::new_err(err.to_string())),
@@ -419,7 +422,7 @@ fn run_short_circuit<'py>(
     peak: bool,
     thermal_s: Option<f64>,
     branch_results: bool,
-) -> PyResult<Bound<'py, PyDict>> {
+) -> PyResult<TablesAndCaveats<'py>> {
     use perunit::compile::short_circuit::{
         BranchFault, BranchResults, Fault, FaultValues, ShortCircuitOptions, compile_short_circuit,
     };
@@ -442,6 +445,7 @@ fn run_short_circuit<'py>(
     }
     let outcome = py.detach(|| {
         let compiled = compile_short_circuit(&net, &options).map_err(Failure::Compile)?;
+        let mut caveats = compiled.caveats(&net, &buses);
         let rows = compiled.rows_of(&buses);
         let study = solve_faults::<DefaultLu>(&compiled.problem, &rows, branch_results)
             .map_err(Failure::Fault)?;
@@ -456,6 +460,7 @@ fn run_short_circuit<'py>(
                 r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
             })
         };
+        caveats.extend(compiled.peak_caveats(&buses, &at_row, &currents, net.f_hz));
         let mut tables = vec![compiled.bus_results(&net, &buses, &at_row, &currents)];
         // the branches for the one fault asked for; NaN if its bus has no voltage
         if branch_results && study.faults.is_empty() {
@@ -475,14 +480,17 @@ fn run_short_circuit<'py>(
             );
             tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
         }
-        Ok(tables)
+        Ok((tables, caveats))
     });
-    let tables = match outcome {
-        Ok(tables) => tables,
-        Err(Failure::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
-        Err(Failure::Fault(err)) => return Err(SolverError::new_err(err.to_string())),
-    };
-    fault_tables_to_python(py, &tables)
+    match outcome {
+        Ok((tables, caveats)) => Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats))),
+        Err(Failure::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
+        Err(Failure::Fault(err)) => Err(SolverError::new_err(err.to_string())),
+    }
+}
+
+fn in_words(caveats: &[Caveat]) -> Vec<String> {
+    caveats.iter().map(ToString::to_string).collect()
 }
 
 /// The tables of a short-circuit calculation as `{name: {"index", "columns"}}`.
@@ -552,7 +560,7 @@ fn run_unbalanced_short_circuit<'py>(
     peak: bool,
     thermal_s: Option<f64>,
     branch_results: bool,
-) -> PyResult<Bound<'py, PyDict>> {
+) -> PyResult<TablesAndCaveats<'py>> {
     use perunit::compile::sequence::compile_sequence_for;
     use perunit::compile::sequence_results::{
         SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
@@ -589,6 +597,7 @@ fn run_unbalanced_short_circuit<'py>(
     let outcome = py.detach(|| {
         let zero = kind != FaultKind::LineToLine;
         let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
+        let mut caveats = compiled.caveats(&net, &buses);
         let rows = compiled.rows_of(&buses);
         let study = solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
             .map_err(Failure::Fault)?;
@@ -604,6 +613,7 @@ fn run_unbalanced_short_circuit<'py>(
                 r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
             })
         };
+        caveats.extend(compiled.peak_caveats(&buses, &at_row, &currents, net.f_hz));
         let mut tables = vec![compiled.bus_results(&net, &buses, kind, &at_row, &currents)];
         if branch_results {
             // the branches for the one fault asked for; NaN if its bus has no voltage
@@ -630,10 +640,10 @@ fn run_unbalanced_short_circuit<'py>(
                 branches.voltages,
             ]);
         }
-        Ok(tables)
+        Ok((tables, caveats))
     });
     match outcome {
-        Ok(tables) => fault_tables_to_python(py, &tables),
+        Ok((tables, caveats)) => Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats))),
         Err(Failure::Compile(err)) => Err(NetworkError::new_err(err.to_string())),
         Err(Failure::Fault(err)) => Err(SolverError::new_err(err.to_string())),
     }
@@ -774,9 +784,9 @@ fn run_network<'py>(
         let tables = report
             .converged
             .then(|| results(&net, &compiled, &voltages));
-        Ok::<_, RunError>((report, tables, level))
+        Ok::<_, RunError>((report, tables, level, compiled.caveats(&net)))
     });
-    let (report, tables, level) = match outcome {
+    let (report, tables, level, caveats) = match outcome {
         Ok(done) => done,
         Err(RunError::Compile(err)) => return Err(NetworkError::new_err(err.to_string())),
         Err(RunError::Newton(
@@ -797,6 +807,7 @@ fn run_network<'py>(
     out.set_item("iterations", report.iterations)?;
     out.set_item("mismatch_pu", report.mismatch_pu)?;
     out.set_item("level", level)?;
+    out.set_item("caveats", in_words(&caveats))?;
     let written = tables_to_python(py, tables.as_ref())?;
     out.set_item("tables", written)?;
     Ok(out)

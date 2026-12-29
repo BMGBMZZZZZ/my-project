@@ -44,7 +44,7 @@ pub(crate) struct Rows<'a> {
     pub net: &'a Network,
     pub position_of_bus: &'a HashMap<i64, usize>,
     pub provenance: &'a mut Provenance,
-    pub unsupplied: &'a std::collections::HashSet<i64>,
+    pub unsupplied: &'a HashMap<i64, usize>,
     pub no_load_current: crate::NoLoadCurrent,
     pub load_shares: crate::LoadShares,
     pub enforce_q_limits: bool,
@@ -87,7 +87,7 @@ impl Rows<'_> {
 
     /// Why a bus has no row.
     fn without_row(&self, bus: i64) -> Dropped {
-        if self.unsupplied.contains(&bus) {
+        if self.unsupplied.contains_key(&bus) {
             Dropped::Unsupplied
         } else {
             Dropped::BusOutOfService
@@ -111,6 +111,21 @@ pub(crate) fn finite(
     }
 }
 
+/// By what share the nominal voltage of one bus of the line at table
+/// position `i` is below that of the other; 0 if a bus is out of service.
+pub(crate) fn step_of_nominal_voltage(
+    net: &Network,
+    position_of_bus: &HashMap<i64, usize>,
+    i: usize,
+) -> f64 {
+    let ends = [net.lines.from_bus[i], net.lines.to_bus[i]].map(|bus| position_of_bus[&bus]);
+    if !ends.iter().all(|&at| net.buses.in_service[at]) {
+        return 0.0;
+    }
+    let [a, b] = ends.map(|at| net.buses.vn_kv[at]);
+    1.0 - a.min(b) / a.max(b)
+}
+
 /// A line as a pi section.
 pub(crate) fn line(
     rows: &mut Rows<'_>,
@@ -130,6 +145,22 @@ pub(crate) fn line(
             element,
             column: "parallel",
             problem: "has to be at least 1",
+        });
+    }
+    if lines.length_km[i] < 0.0 {
+        return Err(CompileError::BadValue {
+            element,
+            column: "length_km",
+            problem: "has to be zero or positive",
+        });
+    }
+    // A line has one voltage. A larger step is a transformer that is
+    // missing or a wrong bus; a smaller one is worth a word (`Caveat`).
+    if step_of_nominal_voltage(rows.net, rows.position_of_bus, i) > 0.1 {
+        return Err(CompileError::BadValue {
+            element,
+            column: "to_bus",
+            problem: "is a bus of another nominal voltage than from_bus, by more than 10 percent",
         });
     }
     let mut parameters = LineParameters {

@@ -26,6 +26,7 @@
 //! angle); [`Compiled::dc_problem`] hands the solve layer what it needs to
 //! compute the start pandapower calls `init="dc"`.
 
+mod caveat;
 mod dc_results;
 pub mod earthing;
 mod elements;
@@ -38,6 +39,7 @@ pub mod sequence_results;
 pub mod short_circuit;
 mod topology;
 
+pub use caveat::Caveat;
 pub use dc_results::dc_results;
 pub use elements::Branch;
 pub use error::CompileError;
@@ -114,7 +116,7 @@ pub struct Compiled {
     /// For every extended ward that takes part: the row of its voltage source.
     pub(crate) xward_sources: Vec<Option<usize>>,
     /// Buses in service that are not supplied.
-    pub(crate) unsupplied: std::collections::HashSet<i64>,
+    pub(crate) unsupplied: HashMap<i64, usize>,
     /// With [`LoadShares::PerBus`], for every row whose loads follow the
     /// voltage: everything of constant power there at rated voltage, and the
     /// admittance its constant-impedance share became, per unit.
@@ -511,7 +513,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         let element = ElementRef::new(Kind::Bus, bus);
         if !net.buses.in_service[position] {
             provenance.dropped.push((element, Dropped::OutOfService));
-        } else if topology.unsupplied.contains(&bus) {
+        } else if topology.unsupplied.contains_key(&bus) {
             provenance.dropped.push((element, Dropped::Unsupplied));
         }
     }

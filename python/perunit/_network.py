@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 import numbers
 import operator
+import warnings
+from collections.abc import Iterable
 from typing import Any
 
 import numpy as np
@@ -47,7 +49,9 @@ def runpp(
     is NaN. Anything else that takes part in pandapower's power flow raises
     :class:`NetworkError` with the name of the table or element: FACTS
     devices, asymmetric elements, a tap changer at a star point, options
-    stored in ``net.user_pf_options``. Columns
+    stored in ``net.user_pf_options``. So does a line between buses whose
+    nominal voltages differ by more than 10 %, which pandapower takes as it
+    is; for less there is a ``UserWarning``. Columns
     that pandapower's power flow does not read (names, geodata, types, cost
     data) are not read here either.
 
@@ -204,6 +208,13 @@ def runpp(
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
     _blank_results_of_other_tables(net)
     net["converged"] = True
+    _warn(out["caveats"])
+
+
+def _warn(caveats: Iterable[str]) -> None:
+    """What a result does not say by itself, to whoever called the function that calls this."""
+    for caveat in caveats:
+        warnings.warn(caveat, UserWarning, stacklevel=3)
 
 
 def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
@@ -237,7 +248,7 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
     try:
         _refuse_what_is_not_modelled(net)
-        tables = _native.run_dc(
+        tables, caveats = _native.run_dc(
             _tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), negative_i0 == "capacitive"
         )
     except Exception:
@@ -247,6 +258,7 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive") -> None:
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
     _blank_results_of_other_tables(net)
     net["converged"] = True
+    _warn(caveats)
 
 
 def _has(net: Any, name: str) -> bool:
@@ -266,13 +278,14 @@ def _base(net: Any, name: str) -> float:
     return float(value)
 
 
-def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None:
+def _refuse_elements(net: Any, names: Iterable[str]) -> None:
+    """Raise if one of these tables has a row in service."""
     import pandas as pd
 
     if not _has(net, "bus"):
         raise NetworkError("this is not a pandapower network: it has no bus table")
     unsupported = []
-    for name in _native.NOT_MODELLED:
+    for name in names:
         table = net[name] if name in net else None
         if isinstance(table, pd.DataFrame) and len(table):
             rows = int(table["in_service"].fillna(True).astype(bool).sum()) if "in_service" in table.columns else len(table)
@@ -280,6 +293,13 @@ def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None
                 unsupported.append(f"{name} ({rows} {'row' if rows == 1 else 'rows'})")
     if unsupported:
         raise NetworkError("the network has elements that perunit does not model yet: " + ", ".join(unsupported))
+
+
+def _refuse_what_is_not_modelled(net: Any, enforce_q_lims: bool = False) -> None:
+    """Raise if the network has what would change a power flow and is not modelled."""
+    import pandas as pd
+
+    _refuse_elements(net, _native.NOT_MODELLED)
     curves = net["q_capability_characteristic"] if "q_capability_characteristic" in net else None
     if enforce_q_lims and isinstance(curves, pd.DataFrame) and len(curves):
         raise NetworkError(
@@ -474,8 +494,24 @@ def calc_sc(
     rated current. Motors, asynchronous generators and converters count for
     the highest currents only, and so do the correction factors ``K_G`` of
     generators and ``K_T`` of transformers (see ``kt_at_min``). Loads,
-    shunts, line capacitances and ward equivalents are left out, as the
-    standard prescribes for the positive-sequence system.
+    shunts, line capacitances and wards are left out, as the standard
+    prescribes for the positive-sequence system.
+
+    A ``UserWarning`` says what the result does not show, as far as it
+    concerns the buses asked for. For the highest currents: storages,
+    extended wards and static generators that are neither a source of
+    current nor asynchronous can feed a fault and are left out (enter a
+    storage as a static generator with ``sn_mva``, ``k`` and
+    ``current_source=True`` to have it counted), and a generator that one
+    transformer joins to the network, a power station unit in all but name,
+    is corrected with ``K_G`` and ``K_T`` instead of ``K_S`` or ``K_SO``.
+    For either case: a part of the network that only converters or motors
+    supply has no source the method can calculate with, and its results are
+    NaN, which is not zero; ``topology="radial"`` gives a peak factor below
+    that of method C; the impedance at a bus has a negative part, for which
+    there is no peak factor; a line joins two nominal voltages; and
+    transformers in parallel (``parallel`` above 1) share one neutral
+    impedance.
 
     Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
     the three sequence networks. The zero-sequence network is made of
@@ -539,7 +575,8 @@ def calc_sc(
         from generators.
     topology, kappa_method
         How the factor of the peak current is found: ``topology="radial"``
-        from R/X at the fault; otherwise method ``"C"`` (the equivalent
+        from R/X at the fault, which holds where one path leads from one
+        source to the fault; otherwise method ``"C"`` (the equivalent
         frequency) or ``"B"`` with ``topology="meshed"``.
     r_fault_ohm, x_fault_ohm
         The impedance of the fault itself, in every faulted line. For
@@ -613,7 +650,8 @@ def calc_sc(
         The network cannot be compiled for a fault; the message names the
         element and the column.
     SolverError
-        A part of the network has no path to anything that feeds a fault.
+        The impedances cannot be calculated: they cancel somewhere, as an
+        inductance and a capacitance in resonance do.
     """
     import pandas as pd
 
@@ -669,7 +707,8 @@ def calc_sc(
     # empty, as pandapower leaves them, until this call has written them.
     for name in _SC_TABLES:
         net[name] = pd.DataFrame()
-    _refuse_what_is_not_modelled(net)
+    # asymmetric loads are left out like any other load
+    _refuse_elements(net, (name for name in _native.NOT_MODELLED if name != "asymmetric_load"))
     arguments = (
         case == "max",
         int(lv_tol_percent),
@@ -683,8 +722,9 @@ def calc_sc(
     )
     base = (_tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), buses)
     if fault == "3ph":
-        out = _native.run_short_circuit(*base, *arguments)
+        tables, caveats = _native.run_short_circuit(*base, *arguments)
     else:
-        out = _native.run_unbalanced_short_circuit(*base, fault, *arguments)
-    for name, table in out.items():
+        tables, caveats = _native.run_unbalanced_short_circuit(*base, fault, *arguments)
+    for name, table in tables.items():
         net[name] = pd.DataFrame(table["columns"], index=pd.Index(table["index"]))
+    _warn(caveats)

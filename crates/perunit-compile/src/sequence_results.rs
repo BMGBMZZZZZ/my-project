@@ -47,6 +47,20 @@ pub struct SequenceFaultValues {
     pub r_over_x_equivalent_frequency: f64,
 }
 
+impl SequenceFaultValues {
+    /// What the peak factor is found from: the impedances of the
+    /// three-phase fault at the same row, without its currents.
+    pub(crate) fn three_phase(&self) -> FaultValues {
+        FaultValues {
+            impedance: self.z[0],
+            from_voltage_source: Complex64::ZERO,
+            from_current_sources: Complex64::ZERO,
+            from_current_sources_by_magnitude: 0.0,
+            r_over_x_equivalent_frequency: self.r_over_x_equivalent_frequency,
+        }
+    }
+}
+
 /// An unbalanced fault at one row, with what is needed for the currents in
 /// the branches.
 #[derive(Debug, Clone, Copy)]
@@ -258,15 +272,8 @@ impl SequenceNetworks {
         fault: &SequenceFaultValues,
         currents: &Currents,
     ) -> Factors {
-        let three_phase = FaultValues {
-            impedance: fault.z[0],
-            from_voltage_source: Complex64::ZERO,
-            from_current_sources: Complex64::ZERO,
-            from_current_sources_by_magnitude: 0.0,
-            r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-        };
         self.positive
-            .factors_at(row, &three_phase, currents, net.f_hz)
+            .factors_at(row, &fault.three_phase(), currents, net.f_hz)
     }
 
     /// `res_bus_sc` of unbalanced faults of one kind at `buses`.

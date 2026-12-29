@@ -125,6 +125,9 @@ pub struct ShortCircuit {
     /// For every generator that feeds a fault, by table position: its row
     /// and its correction factor `K_G`, 1 for the lowest currents.
     pub(crate) generators: Vec<Option<(usize, f64)>>,
+    /// The buses in service that nothing the method knows as a source of
+    /// voltage supplies, each with the number of its part of the network.
+    pub(crate) unsupplied: HashMap<i64, usize>,
 }
 
 /// An impedance to earth that feeds the fault, and the one that takes its
@@ -188,7 +191,7 @@ pub fn compile_short_circuit(
             provenance
                 .dropped
                 .push((element, crate::Dropped::OutOfService));
-        } else if topology.unsupplied.contains(&bus) {
+        } else if topology.unsupplied.contains_key(&bus) {
             provenance
                 .dropped
                 .push((element, crate::Dropped::Unsupplied));
@@ -543,6 +546,7 @@ pub fn compile_short_circuit(
         trafo3w_parts,
         feeders,
         generators,
+        unsupplied: topology.unsupplied,
     })
 }
 

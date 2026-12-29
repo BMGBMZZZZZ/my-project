@@ -9,6 +9,7 @@ differences, and what each follows from.
 
 import copy
 import math
+import warnings
 
 import numpy as np
 import pandapower as pp
@@ -391,3 +392,151 @@ def test_a_line_to_line_fault_is_the_three_phase_one_times_half_the_root_of_thre
             assert np.allclose(two[column], SQRT3 / 2.0 * three[column], rtol=1e-12, equal_nan=True), (seed, column)
             tried += 1
     assert tried > 20
+
+
+# --- what a result does not say by itself ----------------------------------------
+
+
+def said(net, **options):
+    """What calc_sc warns of, in one string; empty if of nothing."""
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        results(net, **options)
+    assert all(warning.category is UserWarning for warning in caught)
+    # it points at the caller, not at perunit
+    assert all(warning.filename == __file__ for warning in caught)
+    return " | ".join(str(warning.message) for warning in caught)
+
+
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_sources_that_the_highest_currents_leave_out_are_named(fault):
+    net = station(x0x_max=1.0, r0x0_max=0.1, x0x_min=1.0, r0x0_min=0.1)
+    assert said(net, fault=fault) == ""
+    pp.create_storage(net, 0, p_mw=5.0, max_e_mwh=10.0, sn_mva=6.0)
+    pp.create_xward(net, 0, 0.0, 0.0, 0.0, 0.0, 0.1, 1.0, 1.0)
+    pp.create_sgen(net, 0, 5.0, sn_mva=6.0, k=1.2, current_source=False)
+    pp.create_sgen(net, 0, 5.0, sn_mva=6.0, k=1.2)
+    text = said(net, fault=fault)
+    assert text.startswith("left out, though able to feed a fault: storage[0], xward[0] and sgen[0]. ")
+    assert "|" not in text and "sn_mva, k and current_source" in text
+    # the lowest currents count none of them, nor does an element out of service
+    assert said(net, fault=fault, case="min") == ""
+    net.storage["in_service"] = net.xward["in_service"] = False
+    net.sgen.loc[0, "in_service"] = False
+    assert said(net, fault=fault) == ""
+
+
+def test_only_what_concerns_the_buses_asked_for_is_said():
+    net = station()
+    other = pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, other, s_sc_max_mva=100.0, rx_max=0.1)
+    pp.create_storage(net, other, p_mw=5.0, max_e_mwh=10.0)
+    assert said(net, bus=0) == ""
+    assert "storage[0]" in said(net, bus=other)
+    assert "storage[0]" in said(net)
+
+
+def test_a_part_that_only_converters_supply_is_named():
+    """NaN is no current that is zero: the method has no source it can calculate with there."""
+    net = station()
+    a, b, c = (pp.create_bus(net, 0.4) for _ in range(3))
+    line(net, a, b, 0.05, 0.08, 0.1)
+    pp.create_sgen(net, a, 0.0, sn_mva=1.25, k=1.1)
+    pp.create_storage(net, b, p_mw=0.0, max_e_mwh=1.0)
+    for case in ("max", "min"):
+        text = said(net, case=case)
+        assert text.startswith("at buses 1 and 2 the results are NaN") and "only storage[0] and sgen[0]" in text
+        assert "|" not in text  # nothing at all is at bus 3, and nothing to say about it
+        assert said(net, bus=[0, c], case=case) == ""
+    with pytest.warns(UserWarning):
+        assert results(net).ikss_ka.isna().tolist() == [False, True, True, True]
+
+
+@pytest.mark.parametrize("auxiliaries", [False, True])
+def test_a_generator_with_a_transformer_of_its_own_is_named(auxiliaries):
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, low = pp.create_bus(net, 110.0), pp.create_bus(net, 10.5)
+    pp.create_ext_grid(net, high, s_sc_max_mva=1000.0, rx_max=0.1, s_sc_min_mva=800.0, rx_min=0.1)
+    pp.create_transformer_from_parameters(net, high, low, 125.0, 115.0, 10.5, 0.3, 12.0, 0.0, 0.0)
+    generator(net, low, sn_mva=100.0, vn_kv=10.5)
+    if auxiliaries:
+        own = pp.create_bus(net, 0.4)
+        pp.create_transformer_from_parameters(net, low, own, 1.6, 10.5, 0.4, 1.0, 6.0, 0.0, 0.0)
+    text = said(net)
+    assert "gen[0]" in text and "trafo[0]" in text and "power station unit" in text
+    assert said(net, case="min") == ""  # the factors are 1 there
+    # at a busbar with other lines it is a generator like any other
+    far = pp.create_bus(net, 10.5)
+    line(net, low, far, 0.1, 0.1)
+    assert said(net) == ""
+
+
+def test_the_radial_method_with_several_sources_is_said_to_be_too_low():
+    """Two sources with different R/X: kappa from R/X at the fault misses the slower d.c. component."""
+    net = station(s_sc_mva=300.0, rx=0.1)
+    far = pp.create_bus(net, 10.0)
+    line(net, 0, far, 0.2, 0.1, 5.0)
+    generator(net, far, sn_mva=10.0, vn_kv=10.5, xdss_pu=0.15)
+    text = said(net, topology="radial", ip=True)
+    assert text.startswith("at buses 0 and 1 ") and "below that of method C" in text
+    # nothing to say without a peak current, for one path from one source, or by method C
+    assert said(net, topology="radial") == ""
+    assert said(net, ip=True, ith=True) == ""
+    net.gen["in_service"] = False
+    assert said(net, topology="radial", ip=True, ith=True) == ""
+
+
+def test_an_impedance_at_the_neutral_of_transformers_in_parallel_is_said_to_be_one():
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, low = pp.create_bus(net, 110.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, high, s_sc_max_mva=1000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_transformer_from_parameters(
+        net, high, low, 40.0, 110.0, 10.0, 0.3, 12.0, 0.0, 0.0, shift_degree=330.0, vector_group="Dyn11", vk0_percent=12.0,
+        vkr0_percent=0.3, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5, parallel=2, xn_ohm=0.0, rn_ohm=10.0,
+    )
+    for fault in ("1ph", "2ph-g"):
+        assert "trafo[0]" in said(net, fault=fault) and "one impedance" in said(net, fault=fault)
+    for fault in ("2ph", "3ph"):
+        assert said(net, fault=fault) == ""
+    net.trafo["rn_ohm"] = 0.0
+    assert said(net, fault="1ph") == ""
+
+
+def test_a_line_across_a_step_of_the_nominal_voltage():
+    net = station()
+    far = pp.create_bus(net, 10.5)
+    line(net, 0, far, 0.1, 0.1)
+    assert "line[0]" in said(net) and "nominal voltage" in said(net)
+    with pytest.warns(UserWarning, match=r"line\[0\].*nominal voltage"):
+        perunit.runpp(net)
+    net.bus.loc[far, "vn_kv"] = 0.4
+    for run in (perunit.calc_sc, perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.NetworkError, match=r"line\[0\]\.to_bus .*nominal voltage"):
+            run(net)
+    # an impedance element is in per unit and may join two levels
+    net.line = net.line.drop(index=0)
+    pp.create_impedance(net, 0, far, 0.01, 0.1, 10.0)
+    assert said(net) == ""
+
+
+def test_a_negative_resistance_has_no_peak_current_and_that_is_said():
+    """A negative resistance is an equivalent of something; the initial current is right, the peak factor is not defined."""
+    net = station()
+    far = pp.create_bus(net, 10.0)
+    line(net, 0, far, -0.2, 0.4)
+    # the resistance at the far bus is that of the feeder less 0.2 ohm
+    z = split(1.1 * 10.0**2 / 200.0, 0.2) + (-0.2 + 0.4j)
+    assert z.real < 0.0
+    with pytest.warns(UserWarning, match="at bus 1 .* negative resistance"):
+        table = results(net, ip=True, ith=True)
+    assert table.ikss_ka[1] == pytest.approx(1.1 * 10.0 / (SQRT3 * abs(z)), rel=1e-12)
+    assert table[["ip_ka", "ith_ka"]].isna().to_numpy().tolist() == [[False, False], [True, True]]
+    assert said(net) == ""
+
+
+def test_a_line_of_negative_length_is_refused():
+    net = station()
+    line(net, 0, pp.create_bus(net, 10.0), 0.1, 0.1, -1.0)
+    for run in (perunit.calc_sc, perunit.runpp, perunit.rundcpp):
+        with pytest.raises(perunit.NetworkError, match=r"line\[0\]\.length_km"):
+            run(net)

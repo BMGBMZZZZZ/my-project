@@ -41,8 +41,9 @@ pub(crate) struct Topology {
     /// points of three-winding transformers, the voltage sources of
     /// extended wards. They are the last rows.
     pub internal_rows: usize,
-    /// Buses in service that are not supplied.
-    pub unsupplied: HashSet<i64>,
+    /// Buses in service that are not supplied, each with the number of its
+    /// part of the network.
+    pub unsupplied: HashMap<i64, usize>,
     /// The ends of every line and of every transformer, by table position.
     pub lines: Vec<Ends>,
     pub trafos: Vec<Ends>,
@@ -81,10 +82,16 @@ enum End {
     Gone,
 }
 
-struct UnionFind(Vec<usize>);
+/// Which of `0..n` belong together.
+pub(crate) struct UnionFind(Vec<usize>);
 
 impl UnionFind {
-    fn find(&mut self, mut x: usize) -> usize {
+    pub(crate) fn new(n: usize) -> Self {
+        Self((0..n).collect())
+    }
+
+    /// The smallest member of the group of `x`.
+    pub(crate) fn find(&mut self, mut x: usize) -> usize {
         while self.0[x] != x {
             self.0[x] = self.0[self.0[x]];
             x = self.0[x];
@@ -92,7 +99,7 @@ impl UnionFind {
         x
     }
 
-    fn union(&mut self, a: usize, b: usize) {
+    pub(crate) fn union(&mut self, a: usize, b: usize) {
         let (a, b) = (self.find(a), self.find(b));
         // the smaller position stays the root, so that a group is named
         // after its first bus in table order
@@ -123,7 +130,7 @@ pub(crate) fn topology(
     };
 
     // Closed bus-bus switches join buses; open switches at branch ends are noted.
-    let mut groups = UnionFind((0..buses.len()).collect());
+    let mut groups = UnionFind::new(buses.len());
     let mut open_at: HashSet<(&'static str, i64, i64)> = HashSet::new(); // (kind, element, bus)
     let mut with_impedance: Vec<(usize, usize, usize)> = Vec::new(); // (switch, position of either bus)
     let ends_of = |index: &[i64], from: &[i64], to: &[i64]| -> HashMap<i64, [i64; 2]> {
@@ -410,6 +417,26 @@ pub(crate) fn topology(
         }
     }
 
+    // The parts that nothing supplies, numbered.
+    let mut part_of_node: Vec<Option<usize>> = vec![None; n_nodes];
+    let mut n_parts = 0;
+    for start in 0..n_nodes {
+        if reached[start] || part_of_node[start].is_some() {
+            continue;
+        }
+        part_of_node[start] = Some(n_parts);
+        queue.push(start);
+        while let Some(node) = queue.pop() {
+            for &next in &neighbours[node] {
+                if part_of_node[next].is_none() {
+                    part_of_node[next] = Some(n_parts);
+                    queue.push(next);
+                }
+            }
+        }
+        n_parts += 1;
+    }
+
     // Rows: the nodes that are supplied, groups first.
     let mut row_of_node = vec![None; n_nodes];
     let mut out = Topology::default();
@@ -429,7 +456,8 @@ pub(crate) fn topology(
                     out.row_of_bus.insert(buses.index[p], row);
                 }
                 None => {
-                    out.unsupplied.insert(buses.index[p]);
+                    let part = part_of_node[node].expect("a node that is not supplied has a part");
+                    out.unsupplied.insert(buses.index[p], part);
                 }
             }
         }

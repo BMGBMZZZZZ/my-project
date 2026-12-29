@@ -1025,6 +1025,6 @@ pub(crate) fn without_voltage(
     switches.et[i].as_deref() == Some("b")
         && switches.closed[i]
         && switches.z_ohm[i] > 0.0
-        && compiled.unsupplied.contains(&switches.bus[i])
-        && compiled.unsupplied.contains(&switches.element[i])
+        && compiled.unsupplied.contains_key(&switches.bus[i])
+        && compiled.unsupplied.contains_key(&switches.element[i])
 }
