@@ -191,6 +191,82 @@ def test_what_is_worth_a_word_about_the_data_is_said_before_the_failure():
         failure(net)
 
 
+def left_between_shifts(second_grid=None, tap_degree=0.0, shift=30.0, three_windings=False):
+    """What is said of two transformers in parallel whose vector groups do not fit, or of one between two grids."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, low = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, high)
+    pp.create_load(net, low, 10.0, 2.0)
+    if three_windings:
+        for degrees in (0.0, shift):
+            third = pp.create_bus(net, 10.0)
+            pp.create_transformer3w_from_parameters(
+                net, high, low, third, 110.0, 20.0, 10.0, 40.0, 20.0, 20.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 0.0, 0.0, shift_mv_degree=degrees
+            )
+    else:
+        tap = dict(tap_side="hv", tap_neutral=0, tap_min=-60, tap_max=60, tap_step_degree=0.5, tap_step_percent=0.0, tap_changer_type="Ideal")
+        pp.create_transformer_from_parameters(
+            net, high, low, 40.0, 110.0, 20.0, 0.4, 12.0, 0.0, 0.0, shift_degree=shift, tap_pos=round(tap_degree / 0.5), **tap
+        )
+        if second_grid is None:
+            pp.create_transformer_from_parameters(net, high, low, 40.0, 110.0, 20.0, 0.4, 12.0, 0.0, 0.0, shift_degree=0.0)
+        else:
+            pp.create_ext_grid(net, low, va_degree=second_grid)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        perunit.runpp(net)
+    said = [str(w.message) for w in caught if "phase shifts" in str(w.message)]
+    return said, net.res_trafo3w.loading_percent.max() if three_windings else net.res_trafo.loading_percent.max()
+
+
+@pytest.mark.parametrize("tap_degree", [0.0, -0.5, -3.0, -10.0, -14.5, 5.0])
+def test_a_tap_changer_does_not_hide_vector_groups_that_do_not_fit(tap_degree):
+    said, loading = left_between_shifts(tap_degree=tap_degree)
+    assert len(said) == 1 and loading > 100.0
+    assert said[0].startswith("trafo[0] and trafo[1]: ") and f"an angle of {30 + tap_degree:.0f} degrees is left" in said[0]
+
+
+@pytest.mark.parametrize("angle", [0.0, -0.6, -2.0, -5.0, 3.0])
+def test_the_angle_of_a_second_grid_does_not_hide_a_vector_group_that_was_forgotten_in_it(angle):
+    said, loading = left_between_shifts(second_grid=angle)
+    assert len(said) == 1 and loading > 100.0 and said[0].startswith("trafo[0]: ")
+
+
+def test_angles_that_are_meant_are_not_said_to_be_left():
+    # a phase shifter of 8 degrees, and one whose angle takes most of 30 degrees off
+    assert left_between_shifts(shift=0.0, tap_degree=8.0)[0] == []
+    assert left_between_shifts(shift=30.0, tap_degree=-29.0)[0] == []
+    # the angle of the second grid has the vector group in it, and a flow
+    for shift, angle in ((30.0, -30.0), (30.0, -33.0), (150.0, -144.0), (0.0, 7.0)):
+        assert left_between_shifts(shift=shift, second_grid=angle)[0] == []
+
+
+def test_a_transformer_of_two_branches_is_named_once():
+    # both of its windings are in the loop, one after the other from here and not from there
+    said, loading = left_between_shifts(three_windings=True)
+    assert len(said) == 1 and said[0].startswith("trafo3w[0] and trafo3w[1]: the phase shifts") and loading > 200.0
+
+
+@pytest.mark.parametrize("name", NETWORKS)
+def test_a_transformer_connected_the_wrong_way_round_is_named(name):
+    """Between 345 and 138 kV in case118 the voltages do not show it: they stay between 0.94 and 1.19 p.u."""
+    net = NETWORKS[name]()
+    sides = ["hv_bus", "lv_bus"]
+    levels = net.bus.vn_kv.loc[net.trafo.hv_bus].to_numpy() / net.bus.vn_kv.loc[net.trafo.lv_bus].to_numpy()
+    for row, step in zip(net.trafo.index, levels, strict=True):
+        turned = net.trafo.loc[row, sides[::-1]].to_numpy()
+        net.trafo.loc[row, sides] = turned
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            try:
+                perunit.runpp(net)
+            except perunit.PowerFlowNotConverged:
+                pass
+        named = [warning for warning in caught if str(warning.message).startswith(f"trafo[{row}]: the rated voltages of the windings fit")]
+        assert len(named) == (step != 1.0), (row, step)
+        net.trafo.loc[row, sides] = turned[::-1]
+
+
 def test_a_part_that_nothing_holds_is_named_by_its_label():
     # two lines whose reactances cancel: the third bus hangs on nothing
     net = pp.create_empty_network(sn_mva=1.0)
@@ -217,3 +293,14 @@ def test_the_exception_survives_a_process_boundary():
     assert vars(copied) == vars(error) and copied.buses
     plain = pickle.loads(pickle.dumps(perunit.PowerFlowNotConverged("text", iterations=3, buses=(4,))))
     assert (str(plain), plain.iterations, plain.buses, plain.level) == ("text", 3, (4,), None)
+
+
+def test_every_error_keeps_its_message_between_processes():
+    net = pn.case30()
+    net.load.loc[0, "p_mw"] = np.nan
+    with pytest.raises(perunit.NetworkError) as caught:
+        perunit.runpp(net)
+    for error in (caught.value, perunit.SolverError("no pivot"), perunit.NetworkError("no bus")):
+        again = pickle.loads(pickle.dumps(error))
+        assert type(again) is type(error) and again.args == error.args
+    assert perunit.NetworkError.__module__ == "perunit._native"

@@ -134,16 +134,6 @@ impl Provenance {
             (None, _) => format!("a point at bus {bus}"),
         }
     }
-
-    /// The rows of the three sides of a three-winding transformer that was
-    /// left out: those of its buses, or none if switches part it from them.
-    pub(crate) fn rows_beside(&self, trafo3w: ElementRef, buses: [i64; 3]) -> [Option<usize>; 3] {
-        if self.dropped.contains(&(trafo3w, Dropped::Open)) {
-            [None; 3]
-        } else {
-            buses.map(|bus| self.row_of_bus(bus))
-        }
-    }
 }
 
 /// A network, compiled.
@@ -167,6 +157,9 @@ pub struct Compiled {
     /// `branches` of its branches to the sides that are in service, and the
     /// row of its star point.
     pub(crate) trafo3w_parts: Vec<Option<([Option<usize>; 3], usize)>>,
+    /// The rows of the buses at its sides, for those that no open switch
+    /// parts from it, whether it takes part or not.
+    pub(crate) beside_trafo3ws: Vec<[Option<usize>; 3]>,
     /// For every extended ward that takes part: the row of its voltage source.
     pub(crate) xward_sources: Vec<Option<usize>>,
     /// Buses in service that are not supplied.
@@ -498,7 +491,10 @@ pub(crate) struct UnequalShifts {
 
 /// By how much the phase shifts around a loop have to miss each other to be
 /// worth a word, in degrees. The angles of vector groups are multiples of
-/// 30; the tap changers of phase shifters stay below that, as a rule.
+/// 30; the tap changers of phase shifters stay below that, as a rule. Vector
+/// groups that miss each other by that much are worth one also where a tap
+/// changer, or the angle of a reference, takes something off: as long as
+/// less would be left without them.
 const UNEQUAL_SHIFTS_DEGREES: f64 = 29.5;
 
 /// The angle of every row as long as no power flows: that of the nearest
@@ -516,36 +512,48 @@ fn angles_without_flow(
     let n = bus_types.len();
     let mut neighbours: Vec<Vec<(usize, usize, f64)>> = vec![Vec::new(); n];
     for (k, branch) in branches.iter().enumerate() {
-        neighbours[branch.from].push((k, branch.to, -branch.shift));
-        neighbours[branch.to].push((k, branch.from, branch.shift));
+        neighbours[branch.from].push((k, branch.to, -1.0));
+        neighbours[branch.to].push((k, branch.from, 1.0));
     }
+    let of_vector_group = |branch: &Branch| branch.shift - branch.tap_shift;
     let mut angles: Vec<f64> = v_start.iter().map(|v| v.arg()).collect();
+    // what the vector groups alone have of it
+    let mut of_groups = vec![0.0; n];
     let mut queue: VecDeque<usize> = (0..n).filter(|&r| bus_types[r] == BusType::Ref).collect();
     let mut reached = vec![false; n];
     queue.iter().for_each(|&row| reached[row] = true);
     // the branch and the row that every row was reached by
     let mut before: Vec<Option<(usize, usize)>> = vec![None; n];
     while let Some(row) = queue.pop_front() {
-        for &(k, next, turned) in &neighbours[row] {
+        for &(k, next, sign) in &neighbours[row] {
             if !reached[next] {
                 reached[next] = true;
-                angles[next] = angles[row] + turned;
+                angles[next] = angles[row] + sign * branches[k].shift;
+                of_groups[next] = of_groups[row] + sign * of_vector_group(&branches[k]);
                 before[next] = Some((k, row));
                 queue.push_back(next);
             }
         }
     }
 
-    let left_by = |branch: &Branch| {
+    // between 0 and 180 degrees
+    let size = |angle: f64| {
+        let degrees = angle.to_degrees().rem_euclid(360.0);
+        degrees.min(360.0 - degrees)
+    };
+    let worth_a_word = |branch: &Branch| {
         let left = angles[branch.from] - branch.shift - angles[branch.to];
-        left.to_degrees().rem_euclid(360.0)
+        let of_groups = of_groups[branch.from] - of_vector_group(branch) - of_groups[branch.to];
+        let without_them = size(left - of_groups);
+        (size(left) > UNEQUAL_SHIFTS_DEGREES
+            || size(of_groups) > UNEQUAL_SHIFTS_DEGREES && size(left) > without_them)
+            .then(|| size(left))
     };
     let unequal = branches
         .iter()
         .enumerate()
         .filter(|(_, branch)| reached[branch.from] && reached[branch.to])
-        .map(|(k, branch)| (k, left_by(branch).min(360.0 - left_by(branch))))
-        .filter(|&(_, degrees)| degrees > UNEQUAL_SHIFTS_DEGREES)
+        .filter_map(|(k, branch)| worth_a_word(branch).map(|degrees| (k, degrees)))
         // one wrong angle shows in every loop it is in
         .take(100)
         .map(|(k, degrees)| {
@@ -570,8 +578,13 @@ fn angles_without_flow(
                     || branch.element.kind == Kind::Impedance && branch.shift != 0.0
             });
             around.sort_unstable_by_key(|branch| (branch.from, branch.to, branch.element.index));
-            let mut elements: Vec<ElementRef> = around.iter().map(|b| b.element).collect();
-            elements.dedup();
+            // a three-winding transformer is two branches of a loop
+            let mut elements: Vec<ElementRef> = Vec::with_capacity(around.len());
+            for branch in around {
+                if !elements.contains(&branch.element) {
+                    elements.push(branch.element);
+                }
+            }
             UnequalShifts { elements, degrees }
         })
         .filter(|unequal| !unequal.elements.is_empty())
@@ -896,6 +909,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         trafo_ends: topology.trafos,
         impedance_ends: topology.impedances,
         trafo3w_parts,
+        beside_trafo3ws: topology.beside_trafo3ws,
         xward_sources,
         unsupplied: topology.unsupplied,
         rated_demand,
@@ -1275,6 +1289,33 @@ mod tests {
         net.ext_grids.rx_max = vec![0.1];
         let fault = compile_short_circuit(&net, &ShortCircuitOptions::default()).unwrap();
         assert_eq!(fault.caveats(&net, &[1]), []);
+    }
+
+    #[test]
+    fn a_transformer_connected_the_wrong_way_round_is_named() {
+        use crate::short_circuit::{ShortCircuitOptions, compile_short_circuit};
+        let mut net = feeder();
+        net.ext_grids.s_sc_max_mva = vec![1000.0];
+        net.ext_grids.rx_max = vec![0.1];
+        let (hv, lv) = (net.trafos.hv_bus[0], net.trafos.lv_bus[0]);
+        let named = |net: &Network| {
+            let of_the_flow = compile(net).unwrap().caveats();
+            let fault = compile_short_circuit(net, &ShortCircuitOptions::default()).unwrap();
+            assert_eq!(fault.caveats(net, &[hv]), of_the_flow);
+            of_the_flow
+        };
+        let exchanged = Caveat::BusesExchanged(vec![ElementRef::new(Kind::Trafo, 0)]);
+        assert_eq!(named(&net), []);
+        // rated voltages that are not the nominal ones are usual
+        let rated = (net.trafos.vn_hv_kv[0], net.trafos.vn_lv_kv[0]);
+        net.trafos.vn_hv_kv = vec![1.1 * rated.0];
+        net.trafos.vn_lv_kv = vec![1.05 * rated.1];
+        assert_eq!(named(&net), []);
+        (net.trafos.hv_bus, net.trafos.lv_bus) = (vec![lv], vec![hv]);
+        assert_eq!(named(&net), [exchanged]);
+        // between two buses of one voltage either way is right
+        net.buses.vn_kv = vec![net.buses.vn_kv[0]; net.buses.vn_kv.len()];
+        assert_eq!(named(&net), []);
     }
 
     #[test]

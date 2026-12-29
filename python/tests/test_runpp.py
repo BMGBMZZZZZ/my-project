@@ -39,6 +39,14 @@ def feeder(shift=True):
     return net
 
 
+def loading_of_three_windings(net):
+    """pandapower's, and where a transformer in service has none because one side is at a bus out of service, that of
+    the other sides (difference 28 of the report of M2)."""
+    t, table = net.trafo3w, net.res_trafo3w
+    of_sides = [table[f"i_{side}_ka"] * t[f"vn_{side}_kv"] * math.sqrt(3.0) / t[f"sn_{side}_mva"] * 100.0 for side in ("hv", "mv", "lv")]
+    return table.loading_percent.fillna(pd.concat(of_sides, axis=1).max(axis=1).where(t.in_service))
+
+
 def assert_same_results(net, *, tolerance=1e-6, context="", **options):
     """Runs both on copies of ``net`` and compares every table perunit writes:
     columns and their order, row labels, dtypes, where NaN stands, values."""
@@ -49,6 +57,8 @@ def assert_same_results(net, *, tolerance=1e-6, context="", **options):
         options["enforce_q_lims"] = "pandapower"
     perunit.runpp(ours, voltage_dependent_loads="pandapower", negative_i0="pandapower", **options)
     assert ours.converged is True
+    if len(net.trafo3w):
+        theirs.res_trafo3w["loading_percent"] = loading_of_three_windings(theirs)
     compared = 0
     for table in TABLES:
         a, b = ours[table], theirs[table]
@@ -587,6 +597,40 @@ def test_a_tap_changer_that_does_not_do_what_it_says_is_named():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         perunit.calc_sc(net, 1)
+
+
+def test_a_characteristic_table_of_a_tap_changer_at_no_side_is_named_for_what_it_does():
+    # its ratio is left out and its short-circuit voltage is not, as in pandapower
+    def net_with(tap_pos, tap_side):
+        net = pp.create_empty_network(sn_mva=10.0)
+        b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0)]
+        pp.create_ext_grid(net, b[0])
+        pp.create_transformer_from_parameters(
+            net, *b, 25.0, 110.0, 20.0, 0.5, 10.0, 0.0, 0.0, tap_side=tap_side, tap_neutral=0, tap_min=-3, tap_max=3, tap_pos=tap_pos,
+            tap_changer_type="Tabular", tap_dependency_table=True, id_characteristic_table=0,
+        )  # fmt: skip
+        steps = range(-3, 5)
+        net["trafo_characteristic_table"] = pd.DataFrame(
+            {"id_characteristic": 0, "step": steps, "voltage_ratio": [1 + 0.02 * step for step in steps], "angle_deg": 0.0,
+             "vk_percent": [10 + 2.0 * step for step in steps], "vkr_percent": 0.5}
+        )  # fmt: skip
+        pp.create_load(net, b[1], 20.0, 10.0)
+        return net
+
+    said = {}
+    for tap_side in ("hv", None):
+        for tap_pos in (0, 3, 4):
+            net = net_with(tap_pos, tap_side)
+            assert_same_results(net)
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                perunit.runpp(net)
+            said[tap_side, tap_pos] = [str(warning.message) for warning in caught]
+    assert said["hv", 0] == said["hv", 3] == said[None, 0] == []
+    assert len(said["hv", 4]) == 1 and "tap_pos is outside of the range" in said["hv", 4][0]
+    for tap_pos in (3, 4):
+        message, = said[None, tap_pos]
+        assert message.startswith("trafo[0]: the characteristic table gives a ratio or an angle, which has no effect without tap_side"), message
 
 
 def test_330_and_minus_30_degrees_are_the_same_vector_group():
@@ -2086,6 +2130,111 @@ def test_switches_at_three_winding_transformers_as_in_pandapower(sides, closed):
         perunit.calc_sc(ours, case=case)
         sc.calc_sc(theirs, case=case)
         assert ours.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(theirs.res_bus_sc.ikss_ka.to_numpy(), rel=1e-9, nan_ok=True)
+
+
+@pytest.mark.parametrize("in_service", [True, False], ids=["in service", "out of service"])
+@pytest.mark.parametrize("sides", [(), ("hv",), ("mv",), ("hv", "mv"), ("mv", "lv"), ("hv", "mv", "lv")], ids=lambda sides: "+".join(sides) or "none")
+@pytest.mark.parametrize("second_way", [True, False], ids=["fed from two sides", "fed from one side"])
+def test_a_three_winding_transformer_shows_no_voltage_beyond_an_open_switch(sides, in_service, second_way):
+    # what is on the other side of the switch is no voltage of the winding
+    net = three_winding_station()
+    net.gen.drop(net.gen.index, inplace=True)
+    net.trafo["in_service"], net.trafo3w["in_service"] = second_way, in_service
+    for side in sides:
+        pp.create_switch(net, int(net.trafo3w[f"{side}_bus"][0]), 0, et="t3", closed=False)
+    perunit.runpp(net)
+    # a side is supplied if the winding is; an open one of a live transformer has its own voltage
+    live = in_service and ("hv" not in sides or second_way and "mv" not in sides)
+    if in_service and not live:
+        assert net.res_trafo3w.filter(regex="^(vm|va|i)_").isna().all(axis=None)
+    assert_same_results(net)
+    assert_same_dc_results(net)
+
+
+def two_windings_at_one_bus(apart=False):
+    """A 110/10/10 kV transformer whose two low-voltage windings feed one busbar; ``apart``: each has a bus of
+    its own, and closed switches join these to the busbar."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    grid, bar = pp.create_bus(net, 110.0), pp.create_bus(net, 10.0)
+    ends = [pp.create_bus(net, 10.0) for _ in range(2)] if apart else [bar, bar]
+    for end in {*ends} - {bar}:
+        pp.create_switch(net, bar, end, et="b")
+    pp.create_ext_grid(net, grid, s_sc_max_mva=3000.0, rx_max=0.1, s_sc_min_mva=2000.0, rx_min=0.1)
+    pp.create_transformer3w_from_parameters(
+        net, grid, *ends, 110.0, 10.0, 10.0, 40.0, 20.0, 20.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 0.0, 0.0
+    )
+    pp.create_load(net, bar, 10.0, 2.0)
+    return net, ends
+
+
+@pytest.mark.parametrize("states", [(False,), (False, True), (True, False)], ids=str)
+def test_a_switch_that_can_be_at_either_of_two_windings_is_refused(states):
+    # the table names the bus, and both windings are there: with one of them open the busbar has 0.987 p.u.
+    # and half the transformer behind it, with both open it is dead
+    net, ends = two_windings_at_one_bus()
+    for closed in states:
+        pp.create_switch(net, ends[0], 0, et="t3", closed=closed)
+    for calculate in (perunit.runpp, perunit.rundcpp, perunit.calc_sc, perunit.calc_fault):
+        with pytest.raises(perunit.NetworkError, match=rf"^switch\[{states.index(False)}\]\.bus .* two windings .* a bus of its own"):
+            calculate(copy.deepcopy(net))
+    # nothing to decide where the transformer or the bus is out
+    for table, row in (("trafo3w", 0), ("bus", ends[0])):
+        out = copy.deepcopy(net)
+        out[table].loc[row, "in_service"] = False
+        perunit.runpp(out)
+        assert out.converged
+    # what the message proposes
+    net, ends = two_windings_at_one_bus(apart=True)
+    pp.create_switch(net, ends[1], 0, et="t3", closed=False)
+    assert_same_results(net)
+    assert_same_dc_results(net)
+    perunit.runpp(net)
+    assert net.res_bus.vm_pu[1] == pytest.approx(0.98709, abs=5e-6) and net.res_trafo3w.p_lv_mw[0] == 0.0
+
+
+def test_switches_at_every_winding_of_a_bus_open_or_close_them_all():
+    for open_ in (False, True):
+        net, ends = two_windings_at_one_bus()
+        same, apart = two_windings_at_one_bus(apart=True)
+        for n, at in ((net, ends), (same, apart)):
+            for bus in at:
+                pp.create_switch(n, bus, 0, et="t3", closed=not open_)
+            pp.create_ext_grid(n, 1, vm_pu=0.99)
+            perunit.runpp(n)
+        pd.testing.assert_frame_equal(net.res_trafo3w, same.res_trafo3w, rtol=0.0, atol=1e-9)
+        pd.testing.assert_frame_equal(net.res_bus, same.res_bus.loc[net.bus.index], rtol=0.0, atol=1e-9)
+        assert (net.res_trafo3w.q_hv_mvar[0] == 0.0) == open_
+
+
+@pytest.mark.parametrize("out", ["hv", "mv", "lv"])
+def test_the_loading_of_a_transformer_with_a_side_out_of_service_is_that_of_the_others(out):
+    # pandapower has NaN there: whoever looks for overloads does not find this one
+    net = pp.create_empty_network(sn_mva=100.0)
+    buses = dict(zip(("hv", "mv", "lv"), (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0))))
+    pp.create_transformer3w_from_parameters(
+        net, *buses.values(), 110.0, 20.0, 10.0, 40.0, 20.0, 15.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 0.0, 0.0
+    )
+    fed, loaded = (side for side in buses if side != out)
+    pp.create_ext_grid(net, buses[fed])
+    pp.create_load(net, buses[loaded], 24.0, 5.0)
+    net.bus.loc[buses[out], "in_service"] = False
+    for run in (perunit.runpp, perunit.rundcpp):
+        run(net)
+        t, table = net.trafo3w.loc[0], net.res_trafo3w.loc[0]
+        ways = {side: 100.0 * math.sqrt(3.0) * t[f"vn_{side}_kv"] * table[f"i_{side}_ka"] / t[f"sn_{side}_mva"] for side in (fed, loaded)}
+        assert np.isnan(table[f"i_{out}_ka"])
+        assert table.loading_percent == pytest.approx(max(ways.values()), rel=1e-12) and table.loading_percent > 100.0
+
+
+def test_a_reactive_limit_beyond_all_bounds_is_one():
+    # 2e9 Mvar, var entered as Mvar say: more than the number that stands for no limit
+    net = feeder()
+    pp.create_gen(net, 0, 1.0, vm_pu=float(net.ext_grid.vm_pu[0]), min_q_mvar=2e9)
+    perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_gen.q_mvar[0] == 2e9 and net.converged
+    net.gen["min_q_mvar"], net.gen["max_q_mvar"] = np.nan, -2e9
+    perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_gen.q_mvar[0] == -2e9
 
 
 def test_a_switch_at_a_three_winding_transformer_that_belongs_to_nothing_is_an_error():

@@ -6,7 +6,7 @@ use std::fmt;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::Complex64;
 
-use crate::elements::Note;
+use crate::elements::{Note, line_or_transformer};
 use crate::models::Connection;
 use crate::sequence::{SequenceNetworks, windings};
 use crate::sequence_results::SequenceFaultValues;
@@ -45,6 +45,9 @@ pub enum Caveat {
     /// Lines and switches whose two buses differ in their nominal voltage, by
     /// less than what is refused.
     StepOfNominalVoltage(Vec<ElementRef>),
+    /// Transformers whose rated voltages fit the nominal voltages of their
+    /// buses better with two of these exchanged.
+    BusesExchanged(Vec<ElementRef>),
     /// Buses whose machines are held at a reactive limit although the
     /// voltage is on the side of the setpoint where the limit would not keep
     /// them from holding it: no solution was found in which they do.
@@ -65,6 +68,17 @@ pub enum Caveat {
         /// The column without a value.
         missing: &'static str,
     },
+    /// Transformers whose characteristic table gives a ratio or an angle that
+    /// has no effect, because the tap changer is at no side; its short-circuit
+    /// voltages count.
+    TableWithoutSide(Vec<ElementRef>),
+    /// For a DC power flow: impedances that differ in their two directions, of
+    /// which it takes one.
+    OneReactance(Vec<ElementRef>),
+    /// Impedances taken for lines that could as well be transformers off
+    /// their nominal ratio, where the difference counts: for a fault and in a
+    /// DC power flow.
+    LineOrTransformer(Vec<ElementRef>),
     /// Transformers whose tap changer is outside of the range their table
     /// gives for it.
     TapOutOfRange {
@@ -229,6 +243,12 @@ impl fmt::Display for Caveat {
                  unchanged, as through a transformer of that ratio; give both buses the same vn_kv",
                 Listed(elements)
             ),
+            Caveat::BusesExchanged(elements) => write!(
+                f,
+                "{}: the rated voltages of the windings fit vn_kv of the buses better with two of \
+                 the buses exchanged. It is calculated as it stands, connected the wrong way round",
+                Listed(elements)
+            ),
             Caveat::HeldAgainstSetpoint(at) => write!(
                 f,
                 "at {} the machines are held at a reactive limit although the voltage is on the \
@@ -248,6 +268,25 @@ impl fmt::Display for Caveat {
                 f,
                 "{}: the tap changer is away from its neutral position and has no effect without \
                  {missing}, as in pandapower. The voltages are those of the neutral position",
+                Listed(elements)
+            ),
+            Caveat::TableWithoutSide(elements) => write!(
+                f,
+                "{}: the characteristic table gives a ratio or an angle, which has no effect \
+                 without tap_side, as in pandapower. Its short-circuit voltages count",
+                Listed(elements)
+            ),
+            Caveat::OneReactance(elements) => write!(
+                f,
+                "{}: xft_pu and xtf_pu differ, and a DC power flow takes xft_pu for both \
+                 directions, as pandapower does",
+                Listed(elements)
+            ),
+            Caveat::LineOrTransformer(elements) => write!(
+                f,
+                "{}: without resistance, a line whose legs (bf_pu, bt_pu) differ and a transformer \
+                 off its nominal ratio have the same values. It is taken for a line, and there is \
+                 no ratio in the results. Enter a transformer as one",
                 Listed(elements)
             ),
             Caveat::TapOutOfRange { elements, column } => {
@@ -361,7 +400,10 @@ fn in_groups(notes: impl Iterator<Item = (ElementRef, Note)>) -> Vec<Caveat> {
         .into_iter()
         .map(|(note, elements)| match note {
             Note::StepOfNominalVoltage => Caveat::StepOfNominalVoltage(elements),
+            Note::BusesExchanged => Caveat::BusesExchanged(elements),
+            Note::LineOrTransformer => Caveat::LineOrTransformer(elements),
             Note::TapWithoutEffect { missing } => Caveat::TapWithoutEffect { elements, missing },
+            Note::TableWithoutSide => Caveat::TableWithoutSide(elements),
             Note::TapOutOfRange { column } => Caveat::TapOutOfRange { elements, column },
         })
         .collect()
@@ -380,10 +422,42 @@ impl crate::Compiled {
             .collect()
     }
 
-    /// What whoever reads the voltages of this solution has to know: buses
-    /// below half their nominal voltage. A line that feeds a load of
-    /// constant power has two solutions, and the one it can be operated at
-    /// has more than half the voltage of the source.
+    /// What whoever reads the results of a DC power flow has to know.
+    pub fn dc_caveats(&self) -> Vec<Caveat> {
+        let mut out = self.caveats();
+        // one that turns the phases stands for a transformer and has the same
+        // reactance both ways
+        let impedances = (self.branches.iter())
+            .filter(|branch| branch.element.kind == Kind::Impedance && branch.shift == 0.0);
+        let differ: Vec<ElementRef> = impedances
+            .filter(|branch| {
+                let [there, back] = [branch.y[1], branch.y[2]].map(|y| y.inv().im);
+                (there - back).abs() > 1e-9 * there.abs().max(back.abs())
+            })
+            .map(|branch| branch.element)
+            .collect();
+        if !differ.is_empty() {
+            out.push(Caveat::OneReactance(differ));
+        }
+        let unclear: Vec<ElementRef> = (self.branches.iter())
+            .filter(|branch| branch.element.kind == Kind::Impedance)
+            .filter(|branch| line_or_transformer(branch.y))
+            .map(|branch| branch.element)
+            .collect();
+        if !unclear.is_empty() {
+            out.push(Caveat::LineOrTransformer(unclear));
+        }
+        out
+    }
+
+    /// What whoever reads the voltages of this solution has to know, which is
+    /// that no network is operated at it: buses below half their nominal
+    /// voltage or above one and a half times of it, or branches with more
+    /// than a quarter of a turn between their ends. A line that feeds a load
+    /// of constant power has two solutions, and the one it can be operated at
+    /// has more than half the voltage of the source; one between two voltages
+    /// that are held has two as well, one on either side of 90 degrees. A
+    /// voltage that is far too high is mostly an error in the data.
     pub fn caveats_of(&self, voltages: &[Complex64]) -> Vec<Caveat> {
         let mut degrees = 0.0f64;
         let past: Vec<ElementRef> = (self.branches.iter())

@@ -279,14 +279,58 @@ def _solve(
     ``faults`` asks for on top of it. Returns what the extension module says,
     of which the caveats and the faults are left to ``function``."""
     _options.take(function, _options.NETWORK, pandapower_options)
-    if init == "auto":
-        init = "dc"
-    if init not in ("dc", "flat", "continuation"):
-        raise ValueError(f'init has to be "dc", "flat", "continuation" or "auto", not {init!r}')
     if negative_i0 not in ("pandapower", "capacitive"):
         raise ValueError(f'negative_i0 has to be "pandapower" or "capacitive", not {negative_i0!r}')
     if voltage_dependent_loads not in ("pandapower", "per_load"):
         raise ValueError(f'voltage_dependent_loads has to be "pandapower" or "per_load", not {voltage_dependent_loads!r}')
+    init, algorithm, tolerance_mva, max_iteration, reactive_limits = _solver_options(
+        init, algorithm, tolerance_mva, max_iteration, enforce_q_lims
+    )
+
+    try:
+        _refuse_what_is_not_modelled(net, bool(enforce_q_lims))
+        out = _native.run_network(
+            _tables(net),
+            _base(net, "f_hz"),
+            _base(net, "sn_mva"),
+            init,
+            tolerance_mva,
+            max_iteration,
+            negative_i0 == "capacitive",
+            voltage_dependent_loads == "pandapower",
+            reactive_limits,
+            algorithm,
+            faults,
+        )
+        if not out["converged"]:
+            # what is worth a word about the data may be why
+            _warn(out["caveats"], above=1)
+            if out["failure"] is not None:
+                raise SolverError(out["failure"])
+            raise _not_converged(out, init, algorithm, max_iteration, bool(enforce_q_lims))
+        _write(net, out["tables"])
+        _blank_results_of_other_tables(net)
+        net["converged"] = True
+    except SolverError as error:
+        _forget_results(net)
+        raise _not_solved(error) from None
+    except BaseException:  # an interrupt too leaves nothing of an earlier run
+        _forget_results(net)
+        raise
+    return out
+
+
+def _solver_options(
+    init: Any, algorithm: Any, tolerance_mva: Any, max_iteration: Any, enforce_q_lims: Any
+) -> tuple[str, str, float, int, str]:
+    """The options of a power flow as the extension module takes them, or an
+    error that names the one it cannot take: ``init``, ``algorithm``, the
+    tolerance, the number of steps and what is to be done with reactive
+    limits."""
+    if init == "auto":
+        init = "dc"
+    if init not in ("dc", "flat", "continuation"):
+        raise ValueError(f'init has to be "dc", "flat", "continuation" or "auto", not {init!r}')
     if isinstance(tolerance_mva, bool) or not isinstance(tolerance_mva, numbers.Real):
         raise TypeError(f"tolerance_mva has to be a number, not {tolerance_mva!r}")
     if not (math.isfinite(tolerance_mva) and tolerance_mva > 0):
@@ -308,38 +352,7 @@ def _solve(
         raise TypeError(f'max_iteration has to be an integer or "auto", not {max_iteration!r}') from None
     if not 1 <= max_iteration <= 1_000_000:
         raise ValueError(f"max_iteration has to be between 1 and 1000000, not {max_iteration}")
-
-    try:
-        _refuse_what_is_not_modelled(net, bool(enforce_q_lims))
-        out = _native.run_network(
-            _tables(net),
-            _base(net, "f_hz"),
-            _base(net, "sn_mva"),
-            init,
-            float(tolerance_mva),
-            max_iteration,
-            negative_i0 == "capacitive",
-            voltage_dependent_loads == "pandapower",
-            reactive_limits,
-            algorithm,
-            faults,
-        )
-        if not out["converged"]:
-            # what is worth a word about the data may be why
-            _warn(out["caveats"], above=1)
-            if out["failure"] is not None:
-                raise SolverError(out["failure"])
-            raise _not_converged(out, init, algorithm, max_iteration, bool(enforce_q_lims))
-    except SolverError as error:
-        _forget_results(net)
-        raise _not_solved(error) from None
-    except Exception:
-        _forget_results(net)
-        raise
-    _write(net, out["tables"])
-    _blank_results_of_other_tables(net)
-    net["converged"] = True
-    return out
+    return init, algorithm, float(tolerance_mva), max_iteration, reactive_limits
 
 
 def _not_converged(
@@ -429,8 +442,10 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
     What is covered and what is refused is as for :func:`runpp`, and so is
     ``negative_i0``: the magnetising branch enters the reactance of a
     transformer, so the reading of a negative ``i0_percent`` changes the
-    angles slightly (1e-4 degrees in case118). pandapower's other options
-    are taken as :func:`runpp` takes them.
+    angles slightly (4e-3 degrees in case118, 0.1 in case300). An impedance
+    element has one reactance here, ``xft_pu``, for both directions, as in
+    pandapower: where ``xtf_pu`` is another there is a ``UserWarning``.
+    pandapower's other options are taken as :func:`runpp` takes them.
 
     Raises
     ------
@@ -451,15 +466,15 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
         tables, caveats = _native.run_dc(
             _tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), negative_i0 == "capacitive"
         )
+        _write(net, tables)
+        _blank_results_of_other_tables(net)
+        net["converged"] = True
     except SolverError as error:
         _forget_results(net)
         raise _not_solved(error) from None
-    except Exception:
+    except BaseException:
         _forget_results(net)
         raise
-    _write(net, tables)
-    _blank_results_of_other_tables(net)
-    net["converged"] = True
     _warn(caveats)
 
 
@@ -684,6 +699,25 @@ def _write(net: Any, tables: dict[str, dict[str, Any]]) -> None:
         net[name] = pd.DataFrame(table["columns"], index=index)
 
 
+_NO_NUMBERS = (str, bytes, bool, np.bool_, complex, np.complexfloating)
+
+
+def _text(value: Any) -> str | None:
+    """A cell of a column of text: none if it is empty, or a word that stands for that."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        import pandas as pd
+
+        if pd.api.types.is_scalar(value) and pd.isna(value):
+            return None
+        value = str(value)
+    if not value.isascii():
+        # what was read in the wrong encoding holds halves of characters
+        value = value.encode("utf-8", "replace").decode("utf-8")
+    return None if value in _native.MISSING_TEXT else value
+
+
 def _tables(net: Any) -> dict[str, dict[str, Any]]:
     """The tables and columns perunit reads, as arrays of the types it expects.
 
@@ -718,7 +752,8 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             return NetworkError(f"{name}[{label}].{column} {problem}")
 
         for column, kind, required in columns:
-            if column not in frame.columns:
+            # what a name holds is no part of a calculation
+            if column not in frame.columns or column == "name":
                 continue
             values = frame[column]
             # The usual case first: a column that already has the right type.
@@ -732,8 +767,7 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
                     entry[column] = np.ascontiguousarray(values.to_numpy(), dtype=np.float64)
                     continue
             if kind == "text":
-                words = (None if pd.isna(value) else str(value) for value in values)
-                entry[column] = [None if word in _native.MISSING_TEXT else word for word in words]
+                entry[column] = [_text(value) for value in values]
                 continue
             if kind == "bool":
                 missing = values.isna().to_numpy()
@@ -755,13 +789,13 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
                     raise bad(column, neither, f"is {shown(values[neither].iloc[0])}; the column holds True or False")
                 entry[column] = np.ascontiguousarray(values.to_numpy(dtype=np.bool_))
                 continue
-            # Only numbers are numbers: text that reads as one, dates and
-            # categories are not converted.
+            # Only numbers are numbers: text that reads as one, flags, dates,
+            # categories and complex numbers are not converted.
             if values.dtype == object:
-                text = values.map(lambda value: isinstance(value, (str, bytes)))
-                if text.any():
-                    raise bad(column, text.to_numpy(), f"is {shown(values[text].iloc[0])}, not a number")
-            elif not pd.api.types.is_numeric_dtype(values.dtype):
+                other = values.map(lambda value: isinstance(value, _NO_NUMBERS))
+                if other.any():
+                    raise bad(column, other.to_numpy(), f"is {shown(values[other].iloc[0])}, not a number")
+            elif not pd.api.types.is_numeric_dtype(values.dtype) or pd.api.types.is_complex_dtype(values.dtype):
                 raise NetworkError(f"column {name}.{column} holds {values.dtype}, not numbers")
             numbers_ = pd.to_numeric(values, errors="coerce")
             lost = (numbers_.isna() & ~values.isna()).to_numpy()
@@ -775,11 +809,16 @@ def _tables(net: Any) -> dict[str, dict[str, Any]]:
             missing = np.isnan(array)
             if missing.any():
                 raise bad(column, missing, "has no value")
-            fraction = (array != np.floor(array)) | (np.abs(array) > 9.0e15)
+            # beyond 2**53 a float stands for more than one integer
+            whole = [isinstance(value, numbers.Integral) for value in values]
+            fraction = (array != np.floor(array)) | (np.abs(array) > np.where(whole, np.inf, 2.0**53))
             if fraction.any():
                 raise bad(column, fraction, f"is {shown(values[fraction].iloc[0])}, not an integer")
-            exact = values if pd.api.types.is_integer_dtype(values.dtype) else array
-            entry[column] = np.ascontiguousarray(np.asarray(exact).astype(np.int64))
+            exact = [int(value) for value in values]
+            beyond = [not -(2**63) <= value < 2**63 for value in exact]
+            if any(beyond):
+                raise bad(column, beyond, f"is {shown(values[beyond].iloc[0])}, too large for a 64-bit integer")
+            entry[column] = np.array(exact, dtype=np.int64)
         tables[name] = entry
     return tables
 
@@ -1081,8 +1120,9 @@ def calc_sc(
         )
     buses = _faulted("calc_sc", net, bus, branch_results)
     # method B has the thermal equivalent current go by method C
-    if net.f_hz not in (50, 60) and ((ip or ith) and peak == "c" or ith and peak == "meshed_b"):
-        raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net.f_hz,))
+    by_method_c = (ip or ith) and peak == "c" or ith and peak == "meshed_b"
+    if by_method_c and _has(net, "f_hz") and net["f_hz"] not in (50, 60):
+        raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net["f_hz"],))
     # No table of an earlier call stays, whatever happens now: they are
     # empty, as pandapower leaves them, until this call has written them.
     for name in _SC_TABLES:

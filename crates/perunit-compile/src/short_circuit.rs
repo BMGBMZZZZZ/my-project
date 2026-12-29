@@ -528,6 +528,13 @@ pub fn compile_short_circuit(
                 }
                 let rated_mva = positive(t.sn_mva[i], element, "sn_mva")?;
                 let k = not_negative(t.k[i], element, "k")?;
+                if t.current_angle_degree[i].is_infinite() {
+                    return Err(CompileError::BadValue {
+                        element,
+                        column: "current_angle_degree",
+                        problem: "has to be a number, or empty for the angle of the impedance it feeds into",
+                    });
+                }
                 rows.provenance.at_row[row].push(element);
                 // beyond 1e100 p.u. the results would not be finite
                 let current = rated_mva / sn * k;

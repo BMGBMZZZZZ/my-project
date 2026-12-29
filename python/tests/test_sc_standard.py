@@ -610,6 +610,20 @@ def test_the_neutral_of_a_zigzag_winding_is_no_matter_of_the_other_side():
     assert "one impedance" in said(net, fault="1ph", bus=high)
 
 
+def test_a_transformer_connected_the_wrong_way_round():
+    net = pp.create_empty_network(sn_mva=1.0)
+    hv, mv, lv = (pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0))
+    pp.create_ext_grid(net, hv, s_sc_max_mva=1000.0, rx_max=0.1)
+    pp.create_transformer(net, hv, mv, "25 MVA 110/20 kV")
+    pp.create_transformer3w(net, hv, mv, lv, "63/25/38 MVA 110/20/10 kV")
+    assert "exchanged" not in said(net)
+    for table, buses in (("trafo", ["hv_bus", "lv_bus"]), ("trafo3w", ["mv_bus", "lv_bus"])):
+        turned = copy.deepcopy(net)
+        turned[table][buses] = turned[table][buses[::-1]].to_numpy()
+        expected = f"{table}[0]: the rated voltages of the windings fit vn_kv of the buses better with two of the buses exchanged"
+        assert expected in said(turned)
+
+
 def test_a_line_across_a_step_of_the_nominal_voltage():
     net = station()
     far = pp.create_bus(net, 10.5)

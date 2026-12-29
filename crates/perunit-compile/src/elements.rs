@@ -41,6 +41,9 @@ pub struct Branch {
     /// turns, so that a vector group written as 330 degrees in one
     /// transformer and as -30 in another is one.
     pub shift: f64,
+    /// What tap changers make of `shift`, in radians; the rest is that of
+    /// the vector group.
+    pub tap_shift: f64,
     /// What tap changers make of the rated voltages of the windings at its
     /// two ends, as factors; 1 for all but the elements of the two
     /// transformer tables.
@@ -87,19 +90,10 @@ impl Branch {
 /// taken for one: with a resistance the quotient is real only if its two
 /// admittances to earth are the same. Without resistance it is always real;
 /// legs of the same kind are then those of a line, legs of which one is
-/// inductive and one capacitive those of a transformer.
+/// inductive and one capacitive those of a transformer
+/// ([`line_or_transformer`]).
 fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
-    // what is less than this is rounding
-    const SAME: f64 = 1e-9;
-    let square = y[3] / y[0];
-    let transformer = square.re.is_finite()
-        && square.re > 0.0
-        && square.im.abs() <= SAME * square.re
-        && (y[1].norm() - y[2].norm()).abs() <= SAME * y[1].norm();
-    if !transformer {
-        return None;
-    }
-    let ratio = square.re.sqrt();
+    let ratio = possible_ratio(y)?;
     // the square root that lies on the side of the last entry
     let root = (y[1] * y[2]).sqrt() * ratio;
     let series = if (root * y[3].conj()).re >= 0.0 {
@@ -118,6 +112,29 @@ fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
         return None;
     }
     Some((ratio, shift))
+}
+
+/// The ratio of the transformer that the two-port `y` could stand for, going
+/// by its magnitudes.
+fn possible_ratio(y: [Complex64; 4]) -> Option<f64> {
+    let square = y[3] / y[0];
+    let possible = square.re.is_finite()
+        && square.re > 0.0
+        && square.im.abs() <= SAME * square.re
+        && (y[1].norm() - y[2].norm()).abs() <= SAME * y[1].norm();
+    possible.then(|| square.re.sqrt())
+}
+
+/// What is less than this in an impedance element is rounding.
+const SAME: f64 = 1e-9;
+
+/// Whether the two-port `y` of an impedance element is taken for that of a
+/// line and could as well be that of a transformer, with a ratio that would
+/// change a result by a thousandth: without resistance both have the same
+/// values. The charging of a transformer in a MATPOWER case can outweigh
+/// what its ratio makes of the legs.
+pub(crate) fn line_or_transformer(y: [Complex64; 4]) -> bool {
+    possible_ratio(y).is_some_and(|ratio| (ratio - 1.0).abs() > 1e-3) && transformer_of(y).is_none()
 }
 
 /// The network and where its buses went.
@@ -162,12 +179,21 @@ pub(crate) enum Note {
     /// A line or a switch between two buses of slightly different nominal
     /// voltage.
     StepOfNominalVoltage,
+    /// A transformer whose rated voltages fit its buses better with two of
+    /// them exchanged.
+    BusesExchanged,
+    /// An impedance element whose legs a fault leaves out, and that could be
+    /// a transformer.
+    LineOrTransformer,
     /// A tap changer that is away from its neutral position and changes
     /// nothing, for want of a value.
     TapWithoutEffect {
         /// The column without a value.
         missing: &'static str,
     },
+    /// A characteristic table that gives a ratio or an angle to a tap changer
+    /// at no side: they change nothing, and its short-circuit voltages do.
+    TableWithoutSide,
     /// A tap position outside of the range given for it.
     TapOutOfRange {
         /// The column of the position.
@@ -309,11 +335,12 @@ pub(crate) fn line(
 ) -> Result<Option<Branch>, CompileError> {
     let lines = &rows.net.lines;
     let element = ElementRef::new(Kind::Line, lines.index[i]);
-    let (vn_from, _) = rows.bus(element, "from_bus", lines.from_bus[i])?;
     let ([Some(from), Some(to)], true) = (ends.rows, ends.kept) else {
         rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
         return Ok(None);
     };
+    let (vn_from, _) = rows.bus(element, "from_bus", lines.from_bus[i])?;
+    rows.bus(element, "to_bus", lines.to_bus[i])?;
     let parallel = lines.parallel[i];
     if parallel < 1 {
         return Err(CompileError::BadValue {
@@ -388,6 +415,7 @@ pub(crate) fn line(
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
+        tap_shift: 0.0,
         windings: [1.0; 2],
     }))
 }
@@ -402,12 +430,12 @@ pub(crate) fn trafo(
 ) -> Result<Option<Branch>, CompileError> {
     let t = &rows.net.trafos;
     let element = ElementRef::new(Kind::Trafo, t.index[i]);
-    let (vn_hv_bus, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
-    let (vn_lv_bus, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
     let ([Some(from), Some(to)], true) = (ends.rows, ends.kept) else {
         rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
         return Ok(None);
     };
+    let (vn_hv_bus, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
+    let (vn_lv_bus, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
     let sn = finite(t.sn_mva[i], element, "sn_mva")?;
     let vn_hv_rated = finite(t.vn_hv_kv[i], element, "vn_hv_kv")?;
     let vn_lv_rated = finite(t.vn_lv_kv[i], element, "vn_lv_kv")?;
@@ -423,6 +451,9 @@ pub(crate) fn trafo(
                 problem: "has to be positive",
             });
         }
+    }
+    if exchanged(&[vn_hv_rated, vn_lv_rated], &[vn_hv_bus, vn_lv_bus]) {
+        rows.notes.push((element, Note::BusesExchanged));
     }
     let parallel = t.parallel[i];
     if parallel < 1 {
@@ -497,18 +528,15 @@ pub(crate) fn trafo(
             None,
         )?
     };
-    let from_table = |own: f64, column: &[f64]| match tabulated {
-        Some(row) if column[row].is_finite() => column[row],
-        _ => own,
-    };
+    let from_table = |own: f64, column: &[f64]| from_row(element, tabulated, own, column);
     let vk = from_table(
         finite(t.vk_percent[i], element, "vk_percent")?,
         &rows.net.trafo_characteristics.vk_percent,
-    );
+    )?;
     let vkr = from_table(
         finite(t.vkr_percent[i], element, "vkr_percent")?,
         &rows.net.trafo_characteristics.vkr_percent,
-    );
+    )?;
     if vkr.abs() > vk.abs() {
         return Err(CompileError::BadValue {
             element,
@@ -578,8 +606,19 @@ pub(crate) fn trafo(
         x: model.z_pi.im,
         ratio: model.ratio,
         shift: model.shift_degree.to_radians(),
+        tap_shift: (model.shift_degree - parameters.shift_degree).to_radians(),
         windings: model.windings,
     }))
+}
+
+/// Whether the rated voltages of a transformer's windings fit the nominal
+/// voltages of its buses better with two of the buses exchanged, by more than
+/// 5 %. Voltages alone do not always show it: 345/138 kV entered the wrong way
+/// round in a meshed network leaves them between 0.94 and 1.05 p.u.
+fn exchanged(rated_kv: &[f64], nominal_kv: &[f64]) -> bool {
+    let misfit = |winding: usize, bus: usize| (rated_kv[winding] / nominal_kv[bus]).ln().abs();
+    let gain = |a, b| misfit(a, a) + misfit(b, b) - misfit(a, b) - misfit(b, a);
+    (1..rated_kv.len()).any(|a| (0..a).any(|b| gain(a, b) > 1.05f64.ln()))
 }
 
 /// The columns of one tap changer.
@@ -597,7 +636,7 @@ struct TapColumns<'a> {
 impl TapColumns<'_> {
     /// The column whose missing value keeps the tap changer from having an
     /// effect, if there is a tap changer and it is away from neutral.
-    fn missing(&self, names: &TapNames, tabulated: bool) -> Option<&'static str> {
+    fn missing(&self, names: &TapNames) -> Option<&'static str> {
         let given = |text: Option<&str>| text.is_some_and(|text| !text.is_empty());
         let steps = |step: f64| step.is_finite() && step != 0.0;
         let described = given(self.kind) || steps(self.step_percent) || steps(self.step_degree);
@@ -606,9 +645,6 @@ impl TapColumns<'_> {
         } else {
             self.neutral
         };
-        if tabulated {
-            return (!given(self.side)).then_some(names.side);
-        }
         if !(described && self.pos.is_finite() && self.pos != neutral) {
             return None;
         }
@@ -647,7 +683,12 @@ fn tap_changer(
     columns: TapColumns<'_>,
     tabulated: Option<(f64, f64)>,
 ) -> Result<(Option<Tap>, TapParameters<f64>), CompileError> {
-    if let Some(missing) = columns.missing(names, tabulated.is_some()) {
+    let without_side = columns.side.is_none_or(str::is_empty);
+    if let Some(values) = tabulated.filter(|_| without_side) {
+        if values != (1.0, 0.0) {
+            notes.push((element, Note::TableWithoutSide));
+        }
+    } else if let Some(missing) = columns.missing(names).filter(|_| tabulated.is_none()) {
         notes.push((element, Note::TapWithoutEffect { missing }));
     } else if columns.out_of_range() {
         notes.push((element, Note::TapOutOfRange { column: names.pos }));
@@ -787,6 +828,26 @@ fn characteristic(
         ));
     }
     Ok(row)
+}
+
+/// A short-circuit voltage: that of the row of the characteristic table, if
+/// there is one and it holds a value, or the transformer's own.
+fn from_row(
+    element: ElementRef,
+    row: Option<usize>,
+    own: f64,
+    column: &[f64],
+) -> Result<f64, CompileError> {
+    match row.map(|row| column[row]) {
+        None => Ok(own),
+        Some(value) if value.is_nan() => Ok(own),
+        Some(value) if value.is_finite() => Ok(value),
+        Some(_) => Err(CompileError::BadValue {
+            element,
+            column: "id_characteristic_table",
+            problem: "and tap_pos lead to a row of trafo_characteristic_table with an infinite short-circuit voltage",
+        }),
+    }
 }
 
 /// A shunt as an admittance to earth: its row and its admittance in per unit.
@@ -1079,18 +1140,23 @@ pub(crate) fn setpoints(
     let mut angle_by: Vec<Option<(ElementRef, f64)>> = vec![None; n];
     // 0.42 kV / 0.4 kV and 1.05 are the same setpoint.
     let differ = |a: f64, b: f64| (a - b).abs() > 1e-9;
+    // and so are 0 and 360 degrees
+    let turned = |a: f64, b: f64| {
+        let left = a - b;
+        (left - 360.0 * (left / 360.0).round()).abs() > 1e-9
+    };
 
     let mut control = |rows: &Rows<'_>,
                        row: usize,
                        element: ElementRef,
-                       vm: f64,
+                       (column, vm): (&'static str, f64),
                        angle: Option<f64>,
                        bus_types: &mut [BusType],
                        v_start: &mut [Complex64]| {
         if !(vm.is_finite() && vm > 0.0) {
             return Err(CompileError::BadValue {
                 element,
-                column: "vm_pu",
+                column,
                 problem: "has to be a positive voltage",
             });
         }
@@ -1128,7 +1194,7 @@ pub(crate) fn setpoints(
         };
         let degrees = finite(grids.va_degree[i], element, "va_degree")?;
         match angle_by[row] {
-            Some((first, first_degrees)) if differ(first_degrees, degrees) => {
+            Some((first, first_degrees)) if turned(first_degrees, degrees) => {
                 return Err(CompileError::ConflictingAngles {
                     bus: rows.provenance.bus_of_row[row],
                     first: (first, first_degrees),
@@ -1143,7 +1209,7 @@ pub(crate) fn setpoints(
             rows,
             row,
             element,
-            grids.vm_pu[i],
+            ("vm_pu", grids.vm_pu[i]),
             Some(angle),
             &mut bus_types,
             &mut v_start,
@@ -1176,7 +1242,7 @@ pub(crate) fn setpoints(
             rows,
             row,
             element,
-            gens.vm_pu[i],
+            ("vm_pu", gens.vm_pu[i]),
             angle,
             &mut bus_types,
             &mut v_start,
@@ -1202,8 +1268,8 @@ pub(crate) fn setpoints(
             [0.0; 2]
         };
         let ends = [
-            ("from_bus", t.from_bus[i], t.vm_from_pu[i]),
-            ("to_bus", t.to_bus[i], t.vm_to_pu[i]),
+            ("from_bus", t.from_bus[i], ("vm_from_pu", t.vm_from_pu[i])),
+            ("to_bus", t.to_bus[i], ("vm_to_pu", t.vm_to_pu[i])),
         ];
         for (side, (column, bus, vm)) in ends.into_iter().enumerate() {
             let (_, row) = rows.bus(element, column, bus)?;
@@ -1229,6 +1295,9 @@ pub(crate) fn impedance(
         rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
         return Ok(None);
     };
+    // the currents of the results are in kA
+    rows.bus(element, "from_bus", t.from_bus[i])?;
+    rows.bus(element, "to_bus", t.to_bus[i])?;
     let sn = finite(t.sn_mva[i], element, "sn_mva")?;
     if sn <= 0.0 {
         return Err(CompileError::BadValue {
@@ -1262,6 +1331,7 @@ pub(crate) fn impedance(
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
+        tap_shift: 0.0,
         windings: [1.0; 2],
     };
     if let Some((ratio, shift)) = transformer_of(branch.y) {
@@ -1269,6 +1339,9 @@ pub(crate) fn impedance(
         branch.x = branch.series_and_earth().0[0].inv().im;
     }
     if rows.fault.is_some() {
+        if line_or_transformer(branch.y) {
+            rows.notes.push((element, Note::LineOrTransformer));
+        }
         // What it has to earth is left out for a fault, as shunts and the
         // charging of lines are.
         let ([from, to], _) = branch.series_and_earth();
@@ -1292,9 +1365,6 @@ pub(crate) fn trafo3w(
 ) -> Result<Option<Trafo3wParts>, CompileError> {
     let t = &rows.net.trafo3ws;
     let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
-    let (vn_hv, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
-    let (vn_mv, _) = rows.bus(element, "mv_bus", t.mv_bus[i])?;
-    let (vn_lv, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
     let (sides, star) = match placed {
         Ok(placed) => *placed,
         Err(why) => {
@@ -1302,6 +1372,9 @@ pub(crate) fn trafo3w(
             return Ok(None);
         }
     };
+    let (vn_hv, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
+    let (vn_mv, _) = rows.bus(element, "mv_bus", t.mv_bus[i])?;
+    let (vn_lv, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
     let positive = |value: f64, column: &'static str| {
         let value = finite(value, element, column)?;
         if value > 0.0 {
@@ -1376,10 +1449,7 @@ pub(crate) fn trafo3w(
         )?
     };
     let tap = winding.zip(tap);
-    let from_table = |own: f64, column: &[f64]| match tabulated {
-        Some(row) if column[row].is_finite() => column[row],
-        _ => own,
-    };
+    let from_table = |own: f64, column: &[f64]| from_row(element, tabulated, own, column);
     let table = &rows.net.trafo_characteristics;
     let loss_side = match t.loss_side[i].as_deref() {
         None | Some("hv") => Winding::Hv,
@@ -1408,29 +1478,29 @@ pub(crate) fn trafo3w(
             from_table(
                 finite(t.vk_hv_percent[i], element, "vk_hv_percent")?,
                 &table.vk_hv_percent,
-            ),
+            )?,
             from_table(
                 finite(t.vk_mv_percent[i], element, "vk_mv_percent")?,
                 &table.vk_mv_percent,
-            ),
+            )?,
             from_table(
                 finite(t.vk_lv_percent[i], element, "vk_lv_percent")?,
                 &table.vk_lv_percent,
-            ),
+            )?,
         ],
         vkr_percent: [
             from_table(
                 finite(t.vkr_hv_percent[i], element, "vkr_hv_percent")?,
                 &table.vkr_hv_percent,
-            ),
+            )?,
             from_table(
                 finite(t.vkr_mv_percent[i], element, "vkr_mv_percent")?,
                 &table.vkr_mv_percent,
-            ),
+            )?,
             from_table(
                 finite(t.vkr_lv_percent[i], element, "vkr_lv_percent")?,
                 &table.vkr_lv_percent,
-            ),
+            )?,
         ],
         pfe_kw: rows.for_power_flow(t.pfe_kw[i], element, "pfe_kw")?,
         i0_percent: rows.for_power_flow(t.i0_percent[i], element, "i0_percent")?,
@@ -1440,6 +1510,9 @@ pub(crate) fn trafo3w(
         ],
         tap: tap_values,
     };
+    if exchanged(&parameters.vn_kv, &[vn_hv, vn_mv, vn_lv]) {
+        rows.notes.push((element, Note::BusesExchanged));
+    }
     if let Some(fault) = rows.fault {
         // A factor K_T for every pair of windings, with the voltage factor
         // of the lower voltage of the pair: high to medium, medium to low,
@@ -1490,6 +1563,7 @@ pub(crate) fn trafo3w(
                 problem: "moves the winding voltage to zero or below",
             });
         }
+        let vector_group = [0.0, parameters.shift_degree[0], parameters.shift_degree[1]][k];
         parts[k] = Some(Branch {
             element,
             from,
@@ -1498,6 +1572,7 @@ pub(crate) fn trafo3w(
             x: model.z_pi.im,
             ratio: model.ratio,
             shift: model.shift_degree.to_radians(),
+            tap_shift: (model.shift_degree - vector_group).to_radians(),
             windings: model.windings,
         });
     }
@@ -1543,6 +1618,7 @@ pub(crate) fn xward_branch(
             x: z.im,
             ratio: 1.0,
             shift: 0.0,
+            tap_shift: 0.0,
             windings: [1.0; 2],
         },
         vm,
@@ -1650,12 +1726,17 @@ pub(crate) fn shunt_parameters(
             "and step lead to a row of shunt_characteristic_table without a q_mvar",
         ));
     }
+    if table.p_mw[row].is_infinite() {
+        return Err(bad(
+            "and step lead to a row of shunt_characteristic_table with an infinite p_mw",
+        ));
+    }
     Ok(ShuntParameters {
         // losses that are not given are none
-        p_mw: if table.p_mw[row].is_finite() {
-            table.p_mw[row]
-        } else {
+        p_mw: if table.p_mw[row].is_nan() {
             0.0
+        } else {
+            table.p_mw[row]
         },
         q_mvar: table.q_mvar[row],
         step: 1.0,
@@ -1675,6 +1756,7 @@ pub(crate) fn switch(
     let t = &rows.net.switches;
     let element = ElementRef::new(Kind::Switch, t.index[i]);
     let (vn, _) = rows.bus(element, "bus", t.bus[i])?;
+    rows.bus(element, "element", t.element[i])?;
     rows.one_nominal_voltage(
         element,
         [t.bus[i], t.element[i]],
@@ -1695,6 +1777,7 @@ pub(crate) fn switch(
         x: z.im,
         ratio: 1.0,
         shift: 0.0,
+        tap_shift: 0.0,
         windings: [1.0; 2],
     })
 }
@@ -1770,5 +1853,25 @@ mod tests {
         assert_eq!(transformer_of([y, -y, -y * 1.1, y * 1.1]), None);
         assert_eq!(transformer_of(legs(y, -y, Complex64::ZERO)), None);
         assert_eq!(transformer_of([Complex64::ZERO; 4]), None);
+    }
+
+    #[test]
+    fn what_can_be_a_line_or_a_transformer_is_told() {
+        // a ratio of 0.98 before 0.05 p.u.: its charging hides it from 0.41 p.u. on
+        let ys = c(0.0, -20.0);
+        let with = |half: f64| pi(ys, c(0.0, half), 0.98, 0.0);
+        assert!(transformer_of(with(0.40)).is_some() && !line_or_transformer(with(0.40)));
+        assert!(transformer_of(with(0.42)).is_none() && line_or_transformer(with(0.42)));
+        // with a resistance it is seen, and a line is one
+        let lossy = c(1.0, -20.0);
+        assert!(!line_or_transformer(pi(lossy, c(0.0, 0.42), 0.98, 0.0)));
+        assert!(!line_or_transformer(legs(lossy, c(0.0, 0.5), c(0.0, 0.1))));
+        // as a ratio the difference of these legs would be 0.03 %
+        assert!(!line_or_transformer(legs(ys, c(0.0, 0.05), c(0.0, 0.04))));
+        // equal legs, no legs, unlike in the two directions
+        assert!(!line_or_transformer(legs(ys, c(0.0, 0.5), c(0.0, 0.5))));
+        assert!(!line_or_transformer(legs(ys, c(0.0, 0.0), c(0.0, 0.0))));
+        assert!(!line_or_transformer([ys, -ys, -ys * 1.1, ys * 1.1]));
+        assert!(!line_or_transformer([Complex64::ZERO; 4]));
     }
 }

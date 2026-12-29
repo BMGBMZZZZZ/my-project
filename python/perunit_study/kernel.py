@@ -13,7 +13,7 @@ import copy
 import importlib.util
 import os
 from pathlib import Path
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Iterator, Mapping
 
 BUILDER_RELATIVE = Path("projects/tr4/solvers/tr4-phase2/build_pandapower.py")
 
@@ -45,6 +45,7 @@ class Kernel:
             raise FileNotFoundError(f"no builder script at {self.builder_path}")
         self._builder = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self._builder)
+        _write_result_tables_as_tables()
         self.fast = fast  # solve without the round trip through pandas (run_power_flow)
         # the networks built, by model (a copy of it) and balancing and voltage-holding converters; the model used last comes last
         self._cache: list[tuple[Mapping[str, Any], dict[tuple, Any]]] | None = [] if cache else None
@@ -130,8 +131,10 @@ class Kernel:
         step by ``_put``, and the result tables are held as the solver
         returned them (:class:`ResultTable`). The solver and its options are
         those of ``perunit.runpp``; only the conversion to and from pandas is
-        left out, which took nearly all of the time. ``PERUNIT_STUDY_CHECK_TABLES=1``
-        holds the kept arrays against a fresh conversion before every solve.
+        left out, which took nearly all of the time. What they refuse is
+        refused, and what they warn of is warned of.
+        ``PERUNIT_STUDY_CHECK_TABLES=1`` holds the kept arrays against a
+        fresh conversion before every solve.
         """
         if self.backend == "pandapower":
             return _pandapower_power_flow(net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva, enforce_q_lims=enforce_q_lims)
@@ -148,8 +151,7 @@ class Kernel:
                 return False
             return bool(net.converged)
         meta = net.tr4_metadata
-        if max_iteration == "auto":
-            max_iteration = 30 if algorithm.startswith("fd") else 10
+        init, algorithm, tolerance_mva, max_iteration, limits = _network._solver_options(init, algorithm, tolerance_mva, max_iteration, enforce_q_lims)
         try:
             tables = meta.get("native_tables")
             if tables is None or enforce_q_lims not in meta["native_checked"]:
@@ -160,8 +162,8 @@ class Kernel:
             if os.environ.get("PERUNIT_STUDY_CHECK_TABLES") == "1":
                 _same_tables(tables, _network._tables(net))
             out = _native.run_network(
-                tables, float(net["f_hz"]), float(net["sn_mva"]), init, float(tolerance_mva), int(max_iteration),
-                False, False, _network._reactive_limits(enforce_q_lims), algorithm,
+                tables, float(net["f_hz"]), float(net["sn_mva"]), init, tolerance_mva, max_iteration,
+                False, False, limits, algorithm,
             )
         except perunit.SolverError:
             _network._forget_results(net)
@@ -169,6 +171,7 @@ class Kernel:
         except Exception:
             _network._forget_results(net)
             raise
+        _network._warn(out["caveats"])
         if not out["converged"]:
             _network._forget_results(net)
             return False
@@ -250,6 +253,7 @@ def _extend(net: Any, model: Mapping[str, Any]) -> None:
     ``k`` of the converters. All values are those of the network file.
     """
     import pandapower as pp
+    import pandas as pd
 
     meta = net.tr4_metadata
     where = meta["equipment_indices"]
@@ -263,6 +267,12 @@ def _extend(net: Any, model: Mapping[str, Any]) -> None:
         net.motor.at[where[item["id"]][1], "efficiency_n_percent"] = float(item["efficiency_percent"])
         net.motor.at[where[item["id"]][1], "cos_phi_n"] = float(item["cos_phi"])
     meta["start_indices"] = starts
+    # how the tap changers stand where a scenario says nothing of them
+    meta["taps_as_built"] = {
+        int(index): {column: nothing if pd.isna(net.trafo.at[index, column]) else net.trafo.at[index, column] for column, nothing in TAP_COLUMNS.items()}
+        for table, index in where.values()
+        if table == "trafo"
+    }
     for item in model["generators"]:
         net.gen.at[where[item["id"]][1], "cos_phi"] = float(item["cos_phi"])
     for item in model["converters"]:
@@ -271,11 +281,19 @@ def _extend(net: Any, model: Mapping[str, Any]) -> None:
             _put(net, "sgen", index, "k", float(item["sc_reference"]["current_multiple_pu"]))
 
 
+TAP_COLUMNS = {
+    "tap_side": None, "tap_changer_type": None, "tap_pos": float("nan"), "tap_neutral": float("nan"),
+    "tap_min": float("nan"), "tap_max": float("nan"), "tap_step_percent": float("nan"),
+}  # fmt: skip
+"""What a scenario sets of a tap changer, and what the column holds where there is none."""
+
+
 class ResultTable:
     """A result table as the solver returned it: columns of numbers and the row labels.
 
-    ``value`` reads one number. Anything else is asked of the DataFrame that
-    ``perunit.runpp`` would have written, which is built at that moment.
+    ``value`` reads one number. Whatever else is read is asked of the
+    DataFrame that ``perunit.runpp`` would have written, which is built at
+    that moment. To calculate with the table or to change it, take ``frame``.
     """
 
     __slots__ = ("columns", "index", "_rows", "_frame")
@@ -308,6 +326,27 @@ class ResultTable:
 
     def __len__(self) -> int:
         return len(self.index)
+
+    # Python looks these up on the class and does not ask __getattr__
+    def __iter__(self) -> Iterator[str]:
+        return iter(self.columns)
+
+    def __contains__(self, key: Any) -> bool:
+        return key in self.columns
+
+    def __array__(self, *how: Any, **more: Any) -> Any:
+        return self.frame.__array__(*how, **more)
+
+
+def _write_result_tables_as_tables() -> None:
+    """Has pandapower write a :class:`ResultTable` to a file as the DataFrame it stands for.
+
+    Its writer turns what it does not know into text, and the results would
+    be lost without a word.
+    """
+    from pandapower.io_utils import to_serializable
+
+    to_serializable.register(ResultTable, lambda table: to_serializable(table.frame))
 
 
 def value(net: Any, table: str, index: int, column: str) -> float:
@@ -375,20 +414,20 @@ def _apply(net: Any, scenario: Mapping[str, Any]) -> None:
     meta = net.tr4_metadata
     where = meta["equipment_indices"]
     changer = scenario.get("tap_changer")
-    if changer is not None:
-        for trafo, position in scenario.get("taps", {}).items():
-            index = where[trafo][1]
-            controlled = trafo in changer["transformers"]
-            if not controlled and position != 0:
-                raise ValueError(f"{trafo} has no tap changer; its position cannot be {position}")
-            if controlled:
-                _put(net, "trafo", index, "tap_side", changer["side"])
-                _put(net, "trafo", index, "tap_neutral", 0)
-                _put(net, "trafo", index, "tap_min", -int(changer["steps_each_side"]))
-                _put(net, "trafo", index, "tap_max", int(changer["steps_each_side"]))
-                _put(net, "trafo", index, "tap_step_percent", float(changer["step_percent"]))
-                _put(net, "trafo", index, "tap_pos", int(position))
-                _put(net, "trafo", index, "tap_changer_type", "Ratio")
+    settings = {}
+    for trafo, position in (scenario.get("taps", {}) if changer is not None else {}).items():
+        if trafo in changer["transformers"]:
+            steps = int(changer["steps_each_side"])
+            settings[where[trafo][1]] = {
+                "tap_side": changer["side"], "tap_changer_type": "Ratio", "tap_pos": int(position), "tap_neutral": 0,
+                "tap_min": -steps, "tap_max": steps, "tap_step_percent": float(changer["step_percent"]),
+            }  # fmt: skip
+        elif position != 0:
+            raise ValueError(f"{trafo} has no tap changer; its position cannot be {position}")
+    # the network may hold those of an earlier scenario
+    for index, as_built in meta["taps_as_built"].items():
+        for column, new in settings.get(index, as_built).items():
+            _put(net, "trafo", index, column, new)
     _regulators(net, scenario)
     limits = scenario.get("q_limits", {})
     for asset, (table, index) in where.items():

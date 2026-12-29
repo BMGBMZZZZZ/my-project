@@ -30,14 +30,14 @@ use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
 
 pyo3::create_exception!(
-    _native,
+    perunit._native,
     SolverError,
     PyRuntimeError,
     "The solver had to stop: singular Jacobian or divergence to non-finite values."
 );
 
 pyo3::create_exception!(
-    _native,
+    perunit._native,
     NetworkError,
     PyValueError,
     "The network cannot be turned into a power-flow problem: a value is missing, an element refers to nothing, or it uses something perunit does not model yet. The message names the element."
@@ -448,7 +448,7 @@ fn run_dc<'py>(
         let compiled = compile_with(&net, &options)?;
         let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)
             .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
-        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.caveats()))
+        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.dc_caveats()))
     })?;
     Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats)))
 }
@@ -751,6 +751,17 @@ fn run_network<'py>(
             )));
         }
     };
+    // said here too: what goes past `runpp` must not lose its limits without a word
+    if held_rows.is_some() && (algorithm != "nr" || by_continuation) {
+        return Err(PyValueError::new_err(
+            "reactive limits are enforced with algorithm=\"nr\" and without a continuation",
+        ));
+    }
+    if by_continuation && decoupling.is_some() {
+        return Err(PyValueError::new_err(
+            "init=\"continuation\" goes with Newton's method only",
+        ));
+    }
     let faults = faults
         .map(
             |(buses, kind, maximum, lv_tolerance_percent, r_fault_ohm, x_fault_ohm, flows)| {

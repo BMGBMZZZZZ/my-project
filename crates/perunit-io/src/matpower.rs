@@ -131,7 +131,7 @@ impl fmt::Display for CaseError {
             ),
             CaseError::Computed { statement } => write!(
                 f,
-                "the case file computes its data (`{statement} = ...`); this reader takes matrices as \
+                "the case file computes its data (`{statement}`); this reader takes matrices as \
                  they are written and does not run statements. Load the case in MATPOWER and save it"
             ),
             CaseError::UnknownBus { matrix, row, bus } => write!(
@@ -250,8 +250,8 @@ fn code(text: &str) -> String {
     out
 }
 
-/// The statements of `code`: split where a semicolon or the end of a line
-/// stands outside every bracket.
+/// The statements of `code`: split where a semicolon, a comma or the end of
+/// a line stands outside every bracket.
 fn statements(code: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let (mut depth, mut start) = (0usize, 0);
@@ -259,7 +259,7 @@ fn statements(code: &str) -> Vec<&str> {
         match c {
             '[' | '{' | '(' => depth += 1,
             ']' | '}' | ')' => depth = depth.saturating_sub(1),
-            ';' | '\n' if depth == 0 => {
+            ';' | ',' | '\n' if depth == 0 => {
                 out.push(code[start..at].trim());
                 start = at + 1;
             }
@@ -291,6 +291,29 @@ fn assignment(statement: &str) -> Option<usize> {
         }
     }
     None
+}
+
+/// The names in a statement: runs of letters, digits and underscores, but
+/// not those behind a dot, which are fields.
+fn words(statement: &str) -> impl Iterator<Item = &str> {
+    let part = |c: char| c.is_alphanumeric() || c == '_';
+    let start = move |&(at, c): &(usize, char)| {
+        part(c) && !statement[..at].ends_with(|before: char| part(before) || before == '.')
+    };
+    statement.char_indices().filter(start).map(move |(at, _)| {
+        let rest = &statement[at..];
+        &rest[..rest.find(|c| !part(c)).unwrap_or(rest.len())]
+    })
+}
+
+/// Whether a word begins a statement that holds others.
+fn is_keyword(word: &str) -> bool {
+    let of_loops = matches!(word, "for" | "parfor" | "while");
+    let of_choices = matches!(
+        word,
+        "if" | "elseif" | "else" | "switch" | "case" | "otherwise"
+    );
+    of_loops || of_choices || matches!(word, "try" | "catch")
 }
 
 /// The fields of the case that this reader reads.
@@ -325,9 +348,10 @@ fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseErro
         .unwrap_or("mpc");
     let is_name =
         |text: &str| !text.is_empty() && text.chars().all(|c| c.is_alphanumeric() || c == '_');
-    // what is assigned to, on one line
+    // the statement on one line, and of an assignment what is assigned to
+    let on_one_line = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
     let computed = |target: &str| CaseError::Computed {
-        statement: target.split_whitespace().collect::<Vec<_>>().join(" "),
+        statement: format!("{} = ...", on_one_line(target)),
     };
     let mut found = HashMap::new();
     let mut ignored = Vec::new();
@@ -335,12 +359,28 @@ fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseErro
         if statement.starts_with("function") {
             continue;
         }
+        // what it says is not known before it is run
+        if words(statement).any(|word| matches!(word, "eval" | "evalc" | "evalin" | "assignin")) {
+            return Err(CaseError::Computed {
+                statement: on_one_line(statement),
+            });
+        }
         let Some(at) = assignment(statement) else {
             continue;
         };
         let (target, value) = (statement[..at].trim(), statement[at + 1..].trim());
-        if target == variable {
-            // `mpc = loadcase(...)`, `mpc = struct(...)`
+        let of_the_case = |text: &str| words(text).any(|word| word == variable);
+        // `[mpc.bus(:, 3), mpc.bus(:, 4)] = deal(...)`, `if (x) mpc.bus = ...`,
+        // `for k = 1:3 mpc.bus(k, 3) = 0`
+        let compound = target.starts_with('[') || words(target).next().is_some_and(is_keyword);
+        let second = assignment(value).is_some_and(|at| of_the_case(&value[..at]));
+        // `mpc = loadcase(...)`, `mpc(1).bus = ...`, `mpc.('bus') = ...`
+        let whole = target.strip_prefix(variable).is_some_and(|rest| {
+            let rest = rest.trim_start();
+            let field = rest.strip_prefix('.').map(str::trim_start);
+            rest.is_empty() || field.unwrap_or(rest).starts_with('(')
+        });
+        if whole || second || compound && of_the_case(target) {
             return Err(computed(target));
         }
         let Some(field) = target
@@ -838,6 +878,24 @@ mpc.gencost = [ 2 0 0 2 1 0 ];
             (format!("{CASE}mpc.gen = [mpc.gen; mpc.gen];\n"), "mpc.gen"),
             (format!("{CASE}mpc.baseMVA = 2 * 50;\n"), "mpc.baseMVA"),
             (format!("{CASE}mpc = scale(mpc);\n"), "mpc"),
+            (
+                format!("{CASE}[mpc.bus(:, 3), mpc.bus(:, 4)] = deal(mpc.bus(:, 3) / 1e3, 0);\n"),
+                "[mpc.bus(:, 3), mpc.bus(:, 4)]",
+            ),
+            (format!("{CASE}mpc.('bus')(2, 3) = 0;\n"), "mpc.('')(2, 3)"),
+            (format!("{CASE}mpc(1).bus(2, 3) = 0;\n"), "mpc(1).bus(2, 3)"),
+            (
+                format!("{CASE}x = 1, mpc.bus(2, 3) = x;\n"),
+                "mpc.bus(2, 3)",
+            ),
+            (
+                format!("{CASE}if (true) mpc.bus(2, 3) = 0; end\n"),
+                "if (true) mpc.bus(2, 3)",
+            ),
+            (
+                format!("{CASE}for k = 1:3 mpc.bus(k, 3) = 0; end\n"),
+                "for k",
+            ),
         ] {
             assert!(
                 message(&text).starts_with(&format!(
@@ -847,6 +905,16 @@ mpc.gencost = [ 2 0 0 2 1 0 ];
                 message(&text)
             );
         }
+        // what a statement does that is itself text cannot be known
+        assert_eq!(
+            message(&format!("{CASE}eval('mpc.bus(2, 3) = 0;');\n")),
+            "the case file computes its data (`eval('')`); this reader takes matrices as they are written and does not \
+             run statements. Load the case in MATPOWER and save it"
+        );
+        // several targets that are not the case, and names that end like it
+        same(&format!(
+            "[PQ, PV] = deal(1, 2);\nmympc.bus = 3;\n{CASE}x(mpc.baseMVA) = 1; if x, y = 2; end\n"
+        ));
         assert_eq!(
             message(&CASE.replace("\t4, 1, 40", "\t4.7, 1, 40")),
             "matrix bus is malformed: row 4 has the bus number 4.7, which is not a whole number"

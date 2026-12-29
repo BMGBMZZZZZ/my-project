@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{BusType, Complex64};
 
+use crate::short_circuit::larger;
 use crate::{Branch, Compiled, lookup};
 
 /// The result tables perunit writes, in pandapower's order: the name of the
@@ -433,7 +434,6 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     // what the network takes there plus what loads consume there. How that
     // is shared between several of them follows pandapower.
     let mut machines: Vec<Vec<Machine>> = vec![Vec::new(); n];
-    let limit = |value: f64, default: f64| if value.is_finite() { value } else { default };
     for i in 0..net.ext_grids.len() {
         if let Some(row) = row_of(net.ext_grids.bus[i]).filter(|_| net.ext_grids.in_service[i]) {
             machines[row].push(Machine {
@@ -456,10 +456,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
                 reference: net.gens.slack[i],
                 p_set: net.gens.p_mw[i] * net.gens.scaling[i],
                 slack_weight: net.gens.slack_weight[i],
-                q_range: (
-                    limit(net.gens.min_q_mvar[i], -Q_LIMIT_DEFAULT),
-                    limit(net.gens.max_q_mvar[i], Q_LIMIT_DEFAULT),
-                ),
+                q_range: q_range(net.gens.min_q_mvar[i], net.gens.max_q_mvar[i]),
                 s: Complex64::ZERO,
             });
         }
@@ -482,7 +479,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
                     reference: false,
                     p_set: powers[side],
                     slack_weight: 0.0,
-                    q_range: (limit(low, -Q_LIMIT_DEFAULT), limit(high, Q_LIMIT_DEFAULT)),
+                    q_range: q_range(low, high),
                     s: Complex64::ZERO,
                 });
             }
@@ -719,12 +716,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     for i in 0..net.trafo3ws.len() {
         let t = &net.trafo3ws;
         let Some((parts, star)) = compiled.trafo3w_parts[i] else {
-            let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
-            let buses = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
-            let sides = compiled
-                .provenance
-                .rows_beside(element, buses)
-                .map(voltage_at);
+            let sides = compiled.beside_trafo3ws[i].map(voltage_at);
             let mut row = vec![0.0; 8];
             row.extend(sides.map(idle));
             for side in sides {
@@ -754,17 +746,12 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         let rated_kv = [t.vn_hv_kv[i], t.vn_mv_kv[i], t.vn_lv_kv[i]];
         let rated_mva = [t.sn_hv_mva[i], t.sn_mv_mva[i], t.sn_lv_mva[i]];
         let ka = [0, 1, 2].map(|k| current[k].norm() * sn / (sqrt3 * vn_of[&buses[k]]));
-        let loading = [0, 1, 2]
+        // of the sides that are there: one at a bus out of service has no
+        // current and says nothing about the others
+        let loading = (0..3)
+            .filter(|&k| parts[k].is_some())
             .map(|k| ka[k] * rated_kv[k] * sqrt3 / rated_mva[k] * 100.0)
-            .into_iter()
-            // NaN if a side has no current, as in pandapower
-            .fold(0.0, |highest: f64, one| {
-                if one.is_nan() || highest.is_nan() {
-                    f64::NAN
-                } else {
-                    highest.max(one)
-                }
-            });
+            .fold(0.0, larger);
         let total = s[0] + s[1] + s[2];
         let mut row = vec![
             s[0].re, s[0].im, s[1].re, s[1].im, s[2].re, s[2].im, total.re, total.im,
@@ -928,6 +915,17 @@ fn within_limits(machines: &mut [Machine]) {
 
 /// The reactive limits pandapower gives a generator without limits, in Mvar.
 const Q_LIMIT_DEFAULT: f64 = 1e9;
+
+/// The reactive range of a machine in Mvar. A limit it does not have is
+/// [`Q_LIMIT_DEFAULT`], or the one it has if that lies beyond.
+fn q_range(low: f64, high: f64) -> (f64, f64) {
+    let given = |value: f64| Some(value).filter(|value| value.is_finite());
+    let or_default = |limit: Option<f64>| limit.map_or(Q_LIMIT_DEFAULT, |q| q.max(Q_LIMIT_DEFAULT));
+    (
+        given(low).unwrap_or_else(|| -or_default(given(high).map(|high| -high))),
+        given(high).unwrap_or_else(|| or_default(given(low))),
+    )
+}
 
 /// An external grid or a generator that takes part, and what it feeds in.
 #[derive(Debug, Clone)]

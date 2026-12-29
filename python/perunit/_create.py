@@ -3,9 +3,33 @@
 from __future__ import annotations
 
 import math
+import numbers
 from typing import Any
 
+import numpy as np
+
 from ._network import _DEFAULTS, _SCHEMA
+
+
+def _number(name: str, value: Any) -> float:
+    """``value`` if it is a number; text, a flag or nothing is none."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Real):
+        raise ValueError(f"{name} has to be a number, not {value!r}")
+    return float(value)
+
+
+def _flag(name: str, value: Any) -> bool:
+    """``value`` if it is one of the two. ``bool("no")`` and ``bool(nan)`` are true."""
+    if not isinstance(value, (bool, np.bool_)):
+        raise ValueError(f"{name} has to be True or False, not {value!r}")
+    return bool(value)
+
+
+def _label(name: str, value: Any) -> int:
+    """``value`` if it is a whole number."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, numbers.Integral):
+        raise ValueError(f"{name} has to be an integer, not {value!r}")
+    return int(value)
 
 
 def _append(net: Any, name: str, row: dict[str, Any], index: int | None) -> int:
@@ -16,7 +40,7 @@ def _append(net: Any, name: str, row: dict[str, Any], index: int | None) -> int:
     table = net[name] if name in net else pd.DataFrame()
     if index is None:
         index = int(table.index.max()) + 1 if len(table) else 0
-    elif index in table.index:
+    elif _label("index", index) in table.index:
         raise ValueError(f"{name} {index} exists")
     types = {"float": float, "int": "int64", "bool": bool, "text": object}
     kinds = {column: types[kind] for column, kind, _ in _SCHEMA[name]}
@@ -73,19 +97,19 @@ def create_earthing(
         at_buses = net.earthing.element_type == "bus"
         net.earthing.loc[at_buses, "element"] = net.earthing.element[at_buses].map(lookup)
 
-    ``merge_nets`` renumbers the buses of the second network, and its rows
-    then name buses of the first::
+    ``merge_nets`` gives what is in the second network new labels where the
+    first has the same ones, and the rows of the second then name what is in
+    the first::
 
         net, lookup = pandapower.toolbox.merge_nets(net1, net2, return_net2_reindex_lookup=True)
-        rows = list(lookup["earthing"].values())
-        net.earthing.loc[rows, "element"] = net.earthing.element[rows].map(lookup["bus"])
+        for row, kind, element in net2.earthing[["element_type", "element"]].itertuples():
+            row = lookup.get("earthing", {}).get(row, row)
+            net.earthing.loc[row, "element"] = lookup.get(kind, {}).get(element, element)
 
-    (rows of ``"gen"`` with ``lookup["gen"]``, of ``"trafo3w"`` with
-    ``lookup["trafo3w"]``). ``vn_kv``, the nominal
-    voltage of the bus, is kept in the row to notice a forgotten one:
-    ``calc_sc`` refuses a row whose bus has another. That does not catch
-    two buses of the same voltage. ``select_subnet`` leaves the table out
-    unless told to keep everything else.
+    ``vn_kv``, the nominal voltage of the bus, is kept in the row to notice
+    a forgotten one: ``calc_sc`` refuses a row whose bus has another. That
+    does not catch two buses of the same voltage. ``select_subnet`` leaves
+    the table out unless told to keep everything else.
 
     Parameters
     ----------
@@ -125,14 +149,19 @@ def create_earthing(
     Raises
     ------
     ValueError
-        No such bus, generator or transformer, a row label that is taken, a
-        value that is not a number, a side where there is none or none where
-        one is needed.
+        No such bus, generator or transformer, a row label that is taken or
+        no integer, a value that is not a number, a flag that is neither
+        ``True`` nor ``False``, a side where there is none or none where one
+        is needed.
     """
     if element_type not in ("bus", "gen", "trafo3w"):
         raise ValueError(f'element_type has to be "bus", "gen" or "trafo3w", not {element_type!r}')
-    if element not in net[element_type].index:
+    if _label("element", element) not in net[element_type].index:
         raise ValueError(f"there is no {element_type} {element}")
+    ohms = {"r0_ohm": r0_ohm, "x0_ohm": x0_ohm, "rn_ohm": rn_ohm, "xn_ohm": xn_ohm}
+    for column, value in ohms.items():
+        if not math.isfinite(_number(column, value)):
+            raise ValueError(f"{column} has to be a number, not {value!r}")
     if element_type == "trafo3w":
         if side not in ("hv", "mv", "lv"):
             raise ValueError(f'side has to be "hv", "mv" or "lv" for a neutral of a three-winding transformer, not {side!r}')
@@ -140,11 +169,9 @@ def create_earthing(
             raise ValueError("the zero-sequence impedances of a three-winding transformer are in net.trafo3w, not in r0_ohm and x0_ohm")
     elif side is not None:
         raise ValueError('side is for a neutral of a three-winding transformer only (element_type="trafo3w")')
-    ohms = {"r0_ohm": r0_ohm, "x0_ohm": x0_ohm, "rn_ohm": rn_ohm, "xn_ohm": xn_ohm}
-    for column, value in ohms.items():
-        if not math.isfinite(value):
-            raise ValueError(f"{column} has to be a number, not {value!r}")
     bus = element if element_type == "bus" else net[element_type].at[element, f"{side}_bus" if side else "bus"]
+    if bus not in net["bus"].index:
+        raise ValueError(f"bus {bus} of {element_type} {element} does not exist")
     row = {
         "name": name,
         "element_type": element_type,
@@ -152,8 +179,8 @@ def create_earthing(
         "side": side,
         "vn_kv": float(net["bus"].at[bus, "vn_kv"]),
         **{column: float(value) for column, value in ohms.items()},
-        "closed": bool(closed),
-        "in_service": bool(in_service),
+        "closed": _flag("closed", closed),
+        "in_service": _flag("in_service", in_service),
     }
     return _append(net, "earthing", row, index)
 
@@ -271,7 +298,7 @@ def create_converter(
     """
     if element_type not in ("sgen", "storage", "gen", "ext_grid"):
         raise ValueError(f'element_type has to be "sgen", "storage", "gen" or "ext_grid", not {element_type!r}')
-    if element not in net[element_type].index:
+    if _label("element", element) not in net[element_type].index:
         raise ValueError(f"there is no {element_type} {element}")
     if "converter" in net and len(net["converter"]) and in_service:
         table = net["converter"]
@@ -298,7 +325,7 @@ def create_converter(
     may_be_left_out = {"sn_mva", "x1_pu", "x2_pu", "k_factor"} - {needed}
     above_zero = {"sn_mva", "k", "x1_pu", "x2_pu"}
     for column, value in values.items():
-        if math.isnan(value) and column in may_be_left_out:
+        if math.isnan(_number(column, value)) and column in may_be_left_out:
             continue
         if not math.isfinite(value) or value < 0 or (value == 0 and column in above_zero):
             wanted = "positive" if column in above_zero else "zero or positive"
@@ -312,6 +339,6 @@ def create_converter(
         "control": control,
         **{column: float(value) for column, value in values.items()},
         "angle_reference": angle_reference,
-        "in_service": bool(in_service),
+        "in_service": _flag("in_service", in_service),
     }
     return _append(net, "converter", row, index)

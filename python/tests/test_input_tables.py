@@ -3,6 +3,8 @@ another kind is named, and nothing takes a value in silence that changes
 the result."""
 
 import copy
+import inspect
+import textwrap
 import warnings
 
 import numpy as np
@@ -114,6 +116,149 @@ def test_a_flag_is_true_or_false_also_as_a_number():
             perunit.runpp(net)
 
 
+@pytest.mark.parametrize("table", ["load", "sgen", "gen", "storage", "motor", "shunt", "ward", "xward", "trafo", "trafo3w", "impedance", "switch", "dcline"])
+def test_a_table_that_is_not_there_is_an_empty_one(table):
+    net = pp.create_empty_network(sn_mva=10.0)
+    b = [pp.create_bus(net, 20.0) for _ in range(2)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=200.0, rx_max=0.1)
+    pp.create_line(net, *b, 5.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
+    if table != "load":
+        pp.create_load(net, b[1], 3.0, 1.0)
+    without = copy.deepcopy(net)
+    del without[table]
+    for calculate in (perunit.runpp, perunit.rundcpp, lambda net: perunit.calc_sc(net, b[1], branch_results=True)):
+        calculate(net)
+        calculate(without)
+        assert without.converged
+        for name in ("res_bus", "res_line", "res_ext_grid", "res_load", "res_bus_sc", "res_line_sc"):
+            if name in net:
+                pd.testing.assert_frame_equal(without[name], net[name])
+
+
+def test_whatever_ends_a_run_leaves_no_result_of_an_earlier_one(monkeypatch):
+    for calculate, table in ((perunit.runpp, "res_bus"), (perunit.rundcpp, "res_bus"), (perunit.calc_sc, "res_bus_sc")):
+        for error in (KeyError, KeyboardInterrupt):
+            net = everything()
+            net.dcline.drop(net.dcline.index, inplace=True)
+            calculate(net)
+            assert not net[table].dropna(how="all").empty
+
+            def fail(*_):
+                raise error("while the results are written")
+
+            with monkeypatch.context() as broken:
+                broken.setattr(perunit._network, "_write", fail)
+                with pytest.raises(error):
+                    calculate(net)
+            assert net[table].dropna(how="all").empty
+            assert table != "res_bus" or not net.converged
+
+
+@pytest.mark.parametrize(
+    ("table", "column", "value"),
+    [
+        ("load", "p_mw", True), ("load", "p_mw", np.bool_(False)), ("load", "bus", True), ("load", "p_mw", 1.0 + 2.0j),
+        ("load", "p_mw", np.complex128(6.0)), ("earthing", "element", True), ("line", "parallel", True),
+    ],
+)  # fmt: skip
+def test_a_flag_or_a_complex_number_is_no_number(table, column, value):
+    net = everything()
+    net[table][column] = pd.Series([value] * len(net[table]), index=net[table].index, dtype=object)
+    for calculate in every_way_to_calculate():
+        with pytest.raises(perunit.NetworkError, match=rf"^{table}\[0\]\.{column} is .*, not a number$"):
+            calculate(copy.deepcopy(net))
+    if isinstance(value, (complex, np.complexfloating)):
+        net[table][column] = net[table][column].astype(complex)
+        with pytest.raises(perunit.NetworkError, match=rf"^column {table}\.{column} holds complex128, not numbers$"):
+            perunit.runpp(net)
+
+
+def test_a_name_does_not_end_a_run():
+    net = everything()
+    expected = copy.deepcopy(net)
+    perunit.runpp(expected)
+    net.load["name"] = pd.Series([["a", "list"]], dtype=object)
+    net.line["name"] = pd.Series([np.array([1, 2])], dtype=object)
+    net.bus["name"] = pd.Series(["Umspannwerk S\udcfcd", 7, None, np.nan], dtype=object)  # Latin-1 read as UTF-8
+    perunit.runpp(net)
+    pd.testing.assert_frame_equal(net.res_bus, expected.res_bus)
+
+
+@pytest.mark.parametrize("value", [["hv"], np.array([1, 2]), 5, "h\udcfcv"], ids=["list", "array", "number", "half a character"])
+def test_what_is_no_word_for_anything_is_named_by_its_cell(value):
+    refused = {
+        ("trafo", "tap_side"), ("trafo", "tap_changer_type"), ("trafo", "tap2_side"), ("sgen", "generator_type"), ("switch", "et"),
+        ("trafo3w", "tap_side"), ("trafo3w", "tap_changer_type"), ("trafo3w", "loss_side"), ("earthing", "element_type"), ("earthing", "side"),
+    }  # fmt: skip
+    refused_in_a_fault_to_earth = {("trafo", "vector_group"), ("trafo3w", "vector_group")}
+    for table, columns in perunit.schema().items():
+        for column in columns.index[columns.kind == "text"].difference(["name"]):
+            net = everything()
+            if not len(net.get(table, ())):
+                continue
+            net.line["r0_ohm_per_km"], net.line["x0_ohm_per_km"], net.line["c0_nf_per_km"] = 1.0, 1.0, 10.0
+            net.impedance["rft0_pu"], net.impedance["xft0_pu"], net.impedance["rtf0_pu"], net.impedance["xtf0_pu"] = 0.1, 0.5, 0.1, 0.5
+            net[table][column] = pd.Series([value] + [None] * (len(net[table]) - 1), index=net[table].index, dtype=object)
+            said = []
+            for calculate in every_way_to_calculate():
+                try:
+                    calculate(copy.deepcopy(net))
+                except perunit.NetworkError as error:
+                    said.append(str(error))
+            named = [message for message in said if message.startswith(f"{table}[0].{column} ")]
+            assert bool(named) == ((table, column) in refused | refused_in_a_fault_to_earth), (table, column, said)
+
+
+def test_a_large_label_is_an_integer_in_every_type_of_column():
+    large = 2**61
+    for dtype in (np.int64, np.uint64, "Int64", object):
+        net = pp.create_empty_network()
+        pp.create_buses(net, 2, 20.0, index=[1, large])
+        pp.create_ext_grid(net, 1)
+        pp.create_line(net, 1, large, 5.0, "NA2XS2Y 1x240 RM/25 12/20 kV")
+        pp.create_load(net, large, 3.0, 1.0)
+        # pandapower's own columns hold 32 bits
+        net.line["to_bus"], net.load["bus"] = pd.Series([large], dtype=np.int64), pd.Series([large], dtype=dtype)
+        perunit.runpp(net)
+        assert net.res_line.p_to_mw[0] == pytest.approx(-3.0, abs=1e-8)
+    # a float of that size stands for several integers
+    net.load["bus"] = net.load.bus.astype(float)
+    with pytest.raises(perunit.NetworkError, match=r"load\[0\]\.bus is .*, not an integer"):
+        perunit.runpp(net)
+    net.load["bus"] = pd.Series([2**63], dtype=np.uint64)
+    with pytest.raises(perunit.NetworkError, match=r"load\[0\]\.bus is 9223372036854775808, "):
+        perunit.runpp(net)
+
+
+@pytest.mark.parametrize("vn_kv", [0.0, -20.0, np.nan, np.inf])
+@pytest.mark.parametrize("branch", ["line", "impedance", "switch"])
+@pytest.mark.parametrize("turned", [False, True])
+def test_the_bus_at_either_end_of_a_branch_needs_a_nominal_voltage(branch, vn_kv, turned):
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, 20.0) for _ in range(3)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=500.0, rx_max=0.1)
+    pp.create_line_from_parameters(net, b[0], b[1], 1.0, 0.1, 0.1, 0.0, 1.0)
+    ends = (b[2], b[1]) if turned else (b[1], b[2])
+    if branch == "line":
+        pp.create_line_from_parameters(net, *ends, 1.0, 0.1, 0.1, 0.0, 1.0)
+    elif branch == "impedance":
+        pp.create_impedance(net, *ends, 0.1, 0.1, 100.0)
+    else:
+        pp.create_switch(net, *ends, et="b", z_ohm=0.1)
+    net.bus.loc[b[2], "vn_kv"] = vn_kv
+    for calculate in (perunit.runpp, perunit.rundcpp, perunit.calc_sc):
+        with pytest.raises(perunit.NetworkError, match=r"^bus\[2\]\.vn_kv has to be a positive voltage$"):
+            calculate(copy.deepcopy(net))
+    # nothing is asked of a bus that takes no part; a line stays, open at that end, and the tables hold its current there
+    net.bus.loc[b[2], "in_service"] = False
+    for calculate in (perunit.runpp, perunit.rundcpp, perunit.calc_sc):
+        if branch == "line":
+            with pytest.raises(perunit.NetworkError, match=r"^bus\[2\]\.vn_kv has to be a positive voltage$"):
+                calculate(copy.deepcopy(net))
+        else:
+            calculate(copy.deepcopy(net))
+
+
 # --- net.earthing, which no other program checks ---------------------------------
 
 
@@ -180,6 +325,17 @@ def test_an_earthing_that_cannot_be_is_refused_where_it_is_created():
         perunit.create_earthing(net, 1, x0_ohm=np.nan)
     with pytest.raises(TypeError):
         perunit.create_earthing(net, 1, x0_ohms=6.0)
+    # what is not a number, not a flag or not a label: bool("no") is True
+    for column, value in (
+        ("x0_ohm", "6"), ("rn_ohm", None), ("x0_ohm", True), ("closed", "no"), ("closed", np.nan), ("in_service", None),
+        ("in_service", 1), ("index", 3.5), ("index", "3"), ("index", True),
+    ):  # fmt: skip
+        with pytest.raises(ValueError, match=f"^{column} has to be"):
+            perunit.create_earthing(net, 1, **({"x0_ohm": 6.0} | {column: value}))
+    pp.create_gen(net, 1, 1.0, sn_mva=5.0, vn_kv=35.0, xdss_pu=0.2, rdss_ohm=0.1, cos_phi=0.8)
+    net.gen["bus"] = 44
+    with pytest.raises(ValueError, match="bus 44 of gen 0 does not exist"):
+        perunit.create_earthing(net, 0, "gen", x0_ohm=6.0)
     pd.testing.assert_frame_equal(net.earthing, before)
 
 
@@ -194,6 +350,35 @@ def test_a_misspelt_column_of_earthing_is_refused(right, wrong):
             calculate(copy.deepcopy(net))
 
 
+@pytest.mark.parametrize("collide", ["both", "buses", "rows", "none"])
+def test_a_merge_as_the_documentation_has_it(collide):
+    """The lines of the docstring, run: ``merge_nets`` returns new labels only for the tables in which some collide."""
+    net1, net2 = station(), station(rn_ohm=20.0)
+    # an earthed generator behind the station, for a row that names no bus
+    for net in (net1, net2):
+        gen = pp.create_gen(net, 2, 1.0, sn_mva=5.0, vn_kv=35.0, xdss_pu=0.2, rdss_ohm=0.1, cos_phi=0.8)
+        perunit.create_earthing(net, gen, "gen", x0_ohm=30.0, rn_ohm=100.0)
+    expected = [[earth_fault_ka(net, bus) for bus in (1, 2, 3)] for net in (net1, net2)]
+    if collide in ("rows", "none"):
+        pp.toolbox.reindex_buses(net2, {bus: bus + 100 for bus in net2.bus.index})
+        net2.earthing.loc[net2.earthing.element_type == "bus", "element"] += 100
+        net2.gen.index += 40
+        net2.earthing.loc[net2.earthing.element_type == "gen", "element"] += 40
+    if collide in ("buses", "none"):
+        net2.earthing.index = [70, 50]
+    text = inspect.getdoc(perunit.create_earthing).split("the first::\n")[1].split("\n\n``vn_kv``")[0]
+    assert "merge_nets" in text and "lookup" in text
+    space = {"net1": net1, "net2": net2, "pandapower": pp}
+    exec(textwrap.dedent(text).replace("merge_nets(net1, net2, ", "merge_nets(net1, net2, validate=False, "), space)
+    merged, lookup = space["net"], space["lookup"]
+    assert ("bus" in lookup, "earthing" in lookup) == (collide in ("both", "buses"), collide in ("both", "rows"))
+    assert len(merged.earthing) == 4
+    of_net2 = [lookup.get("bus", {}).get(bus, bus) for bus in net2.bus.index]
+    assert len(merged.bus) == 2 * len(of_net2)
+    found = [[earth_fault_ka(merged, bus) for bus in buses] for buses in ((1, 2, 3), of_net2[1:4])]
+    assert found == [pytest.approx(row, rel=1e-9) for row in expected]
+
+
 def test_an_earthing_notices_that_its_bus_has_moved():
     # pandapower's toolbox does not know the table: the row keeps the number
     net = station()
@@ -205,13 +390,6 @@ def test_an_earthing_notices_that_its_bus_has_moved():
     at_buses = net.earthing.element_type == "bus"
     net.earthing.loc[at_buses, "element"] = net.earthing.element[at_buses].map(lookup)
     assert earth_fault_ka(net, lookup[3]) == expected
-    # after a merge the rows of the second network name buses of the first
-    merged, lookup = pp.toolbox.merge_nets(station(), station(rn_ohm=20.0), validate=False, return_net2_reindex_lookup=True)
-    assert earth_fault_ka(merged, 3) != expected
-    rows = list(lookup["earthing"].values())
-    merged.earthing.loc[rows, "element"] = merged.earthing.element[rows].map(lookup["bus"])
-    assert earth_fault_ka(merged, 3) == pytest.approx(expected, rel=1e-12)
-    assert earth_fault_ka(merged, lookup["bus"][3]) == pytest.approx(earth_fault_ka(station(rn_ohm=20.0), 3), rel=1e-12)
     # without the column nothing is checked
     net = station()
     net.earthing = net.earthing.drop(columns="vn_kv")
@@ -328,6 +506,36 @@ def test_a_table_of_a_transformer_without_ratio_or_angle_is_refused(column, wind
     # a fault does not read it, nor does a transformer without a table
     net[table]["tap_dependency_table"] = False
     perunit.runpp(net)
+
+
+def test_an_infinite_value_in_a_table_is_not_one_that_is_missing():
+    # an empty cell leaves the transformer its own value; infinity is one that cannot be used
+    def net_with(vk_percent=16.0, p_mw=0.2):
+        net = pp.create_empty_network(sn_mva=1.0)
+        a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 0.4)
+        pp.create_ext_grid(net, a)
+        pp.create_transformer_from_parameters(
+            net, a, b, 0.4, 20.0, 0.4, 1.0, 10.0, 0.0, 0.0, tap_side="hv", tap_neutral=0, tap_pos=3, tap_min=-5, tap_max=5,
+            tap_step_percent=2.5, tap_step_degree=0.0, tap_changer_type="Tabular", tap_dependency_table=True, id_characteristic_table=0,
+        )  # fmt: skip
+        pp.create_load(net, b, 0.3, 0.15)
+        pp.create_shunt(net, b, q_mvar=0.0, vn_kv=0.4, step=1, step_dependency_table=True, id_characteristic_table=0)
+        net["trafo_characteristic_table"] = pd.DataFrame(
+            {"id_characteristic": [0], "step": [3], "voltage_ratio": [1.0], "angle_deg": [0.0], "vk_percent": [vk_percent], "vkr_percent": [1.0]}
+        )
+        net["shunt_characteristic_table"] = pd.DataFrame({"id_characteristic": [0], "step": [1], "q_mvar": [0.0], "p_mw": [p_mw]})
+        return net
+
+    voltage = {}
+    for vk_percent in (16.0, 10.0, np.nan):
+        net = net_with(vk_percent=vk_percent)
+        perunit.runpp(net)
+        voltage[vk_percent] = net.res_bus.vm_pu[1]
+    assert voltage[16.0] < voltage[10.0] - 0.01 and list(voltage.values())[2] == voltage[10.0]
+    with pytest.raises(perunit.NetworkError, match=r"trafo\[0\]\.id_characteristic_table .*infinite short-circuit voltage"):
+        perunit.runpp(net_with(vk_percent=np.inf))
+    with pytest.raises(perunit.NetworkError, match=r"shunt\[0\]\.id_characteristic_table .*infinite p_mw"):
+        perunit.runpp(net_with(p_mw=np.inf))
 
 
 # --- switches and tap positions that mean nothing --------------------------------

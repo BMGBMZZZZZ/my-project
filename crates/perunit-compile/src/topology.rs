@@ -57,6 +57,9 @@ pub(crate) struct Topology {
     /// three sides, for those whose bus is in service (an open side has one
     /// of its own), and of its star point. Otherwise why it does not.
     pub trafo3ws: Vec<Result<Star, Dropped>>,
+    /// For every three-winding transformer the rows of the buses at its
+    /// sides, for those that no open switch parts from it.
+    pub beside_trafo3ws: Vec<[Option<usize>; 3]>,
     /// For every extended ward that takes part: the rows of its bus and of
     /// its voltage source.
     pub xwards: Vec<Result<[usize; 2], Dropped>>,
@@ -134,6 +137,9 @@ pub(crate) fn topology(
     // Closed bus-bus switches join buses; open switches at branch ends are noted.
     let mut groups = UnionFind::new(buses.len());
     let mut open_at: HashSet<(&'static str, i64, i64)> = HashSet::new(); // (kind, element, bus)
+    // for a three-winding transformer and a bus: how many switches there are
+    // and which of them are open
+    let mut at_trafo3ws: HashMap<(i64, i64), (usize, Vec<ElementRef>)> = HashMap::new();
     let mut with_impedance: Vec<(usize, usize, usize)> = Vec::new(); // (switch, position of either bus)
     let ends_of = |index: &[i64], from: &[i64], to: &[i64]| -> HashMap<i64, [i64; 2]> {
         (0..index.len())
@@ -217,12 +223,42 @@ pub(crate) fn topology(
                 if !closed {
                     open_at.insert((kind, switches.element[i], switches.bus[i]));
                 }
+                if kind == "t3" {
+                    let at = (switches.element[i], switches.bus[i]);
+                    let (count, open) = at_trafo3ws.entry(at).or_default();
+                    *count += 1;
+                    open.extend((!closed).then_some(element));
+                }
             }
             _ => {
                 return Err(CompileError::BadValue {
                     element,
                     column: "et",
                     problem: "has to be \"b\", \"l\", \"t\" or \"t3\"",
+                });
+            }
+        }
+    }
+
+    // A switch names its transformer and a bus. Where two windings are at that
+    // bus it does not say which of them it parts, unless all of them are.
+    let t = &net.trafo3ws;
+    for i in (0..t.len()).filter(|&i| t.in_service[i]) {
+        let ends = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
+        for bus in [ends[0], ends[1]] {
+            let windings = ends.iter().filter(|&&end| end == bus).count();
+            // at a bus out of service all of them are without a voltage
+            let live = position_of.get(&bus).is_some_and(|&p| buses.in_service[p]);
+            let at = at_trafo3ws.get(&(t.index[i], bus)).filter(|_| live);
+            let Some((count, open)) = at else {
+                continue;
+            };
+            let all = open.len() == *count && open.len() >= windings;
+            if windings > 1 && !open.is_empty() && !all {
+                return Err(CompileError::BadValue {
+                    element: open[0],
+                    column: "bus",
+                    problem: "is one that two windings of the transformer share, and no column says which of them the switch parts: give each winding a bus of its own and join the two with a switch between buses",
                 });
             }
         }
@@ -543,6 +579,15 @@ pub(crate) fn topology(
     out.trafo3ws = trafo3ws
         .into_iter()
         .map(|placed| rows_of(placed).map(|(rows, star)| ([rows[0], rows[1], rows[2]], star)))
+        .collect();
+    let t = &net.trafo3ws;
+    out.beside_trafo3ws = (0..t.len())
+        .map(|i| {
+            [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]].map(|bus| {
+                let row = out.row_of_bus.get(&bus).copied();
+                row.filter(|_| !open_at.contains(&("t3", t.index[i], bus)))
+            })
+        })
         .collect();
     out.xwards = xwards
         .into_iter()

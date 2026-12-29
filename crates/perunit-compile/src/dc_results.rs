@@ -12,6 +12,7 @@ use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::BusType;
 
 use crate::results::{ResultTable, Results};
+use crate::short_circuit::larger;
 use crate::{Branch, Compiled};
 
 /// Writes the result tables for the angles (radians, one per row) that
@@ -397,8 +398,7 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
         let t = &net.trafo3ws;
         let buses = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
         let Some((parts, star)) = compiled.trafo3w_parts[i] else {
-            let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
-            let rows = compiled.provenance.rows_beside(element, buses);
+            let rows = compiled.beside_trafo3ws[i];
             let mut row = vec![0.0; 8];
             row.extend(rows.map(idle));
             for side in rows {
@@ -426,16 +426,10 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
                 rows[k] = Some(row);
             }
         }
-        let loading = [0, 1, 2]
+        let loading = (0..3)
+            .filter(|&k| parts[k].is_some())
             .map(|k| current[k] * rated_kv[k] * sqrt3 / rated_mva[k] * 100.0)
-            .into_iter()
-            .fold(0.0, |highest: f64, one| {
-                if one.is_nan() || highest.is_nan() {
-                    nan
-                } else {
-                    highest.max(one)
-                }
-            });
+            .fold(0.0, larger);
         let mut row = vec![p[0], 0.0, p[1], 0.0, p[2], 0.0, 0.0, 0.0];
         row.extend(current);
         for side in rows {
