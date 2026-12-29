@@ -10,6 +10,7 @@ the TR4 study.
 """
 
 import copy
+import itertools
 import logging
 import math
 import warnings
@@ -21,7 +22,7 @@ import pandas as pd
 import pytest
 from fault_state import check
 from powerfactory_t4 import K4, island
-from random_sequence_networks import random_net
+from random_sequence_networks import random_net, random_net_with_three_windings
 
 import perunit
 
@@ -178,10 +179,10 @@ def test_voltage_support_by_hand():
 # ------------------------------------------------- the laws of the elements
 
 
-def network_with_converters(seed):
+def network_with_converters(seed, draw=random_net):
     """A random network with load, a synchronous machine and up to four
     converters of both kinds, 40 % of them an island that a converter forms."""
-    net, options = random_net(seed)
+    net, options = draw(seed)
     rng = np.random.default_rng(10_000 + seed)
     mv = [int(b) for b in net.bus.index[net.bus.vn_kv == 20.0]]
     for b in rng.choice(mv, min(3, len(mv)), replace=False):
@@ -228,11 +229,28 @@ def network_with_converters(seed):
     return net, {name: options.get(name, default) for name, default in (("case", "max"), ("r_fault_ohm", 0.0), ("x_fault_ohm", 0.0))}
 
 
+def with_three_windings(seed):
+    """The same beside three-winding transformers of any group, off their
+    neutral taps, and reactors."""
+    groups = ["".join(group) for group in itertools.product(("Y", "YN", "D"), ("y", "yn", "d"), ("y", "yn", "d"))]
+    net, options = random_net_with_three_windings(seed, groups)
+    rng = np.random.default_rng(20_000 + seed)
+    for t in net.trafo3w.index:
+        changer = {
+            "tap_side": str(rng.choice(["hv", "mv", "lv"])), "tap_neutral": 0, "tap_pos": int(rng.integers(-8, 9)),
+            "tap_step_percent": 1.25, "tap_step_degree": np.nan, "tap_at_star_point": False, "tap_changer_type": "Ratio",
+        }  # fmt: skip
+        for column, value in changer.items():
+            net.trafo3w.loc[t, column] = value
+    return net, options
+
+
+@pytest.mark.parametrize("draw", [random_net, with_three_windings])
 @pytest.mark.parametrize("first", range(0, 24, 6))
-def test_every_law_holds_in_random_networks(first):
+def test_every_law_holds_in_random_networks(first, draw):
     seen = np.zeros(4)
     for seed in range(first, first + 6):
-        net, options = network_with_converters(seed)
+        net, options = network_with_converters(seed, draw)
         live = None
         for fault in KINDS:
             if live is None:

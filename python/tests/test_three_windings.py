@@ -1,0 +1,393 @@
+"""Three-winding transformers and series impedances in faults with earth.
+
+Against what knows nothing of the code: the currents PowerFactory gives for
+the network of IEC TR 60909-4; pandapower, for the vector groups it has a
+model for; and for all of them the coils on the core (:mod:`windings`), held
+against the tables together with Kirchhoff's current law at every bus.
+``perunit.calc_fault`` is held against the same coils, with tap changers, in
+``test_calc_fault.py``.
+"""
+
+import copy
+import itertools
+import warnings
+
+import numpy as np
+import pandapower as pp
+import pytest
+from random_sequence_networks import random_net_with_three_windings
+from test_calc_sc_unbalanced import difference
+from windings import Winding, group, line_currents, star
+
+import perunit
+
+A = np.exp(2j * np.pi / 3)
+ROOT3 = np.sqrt(3.0)
+SIDES = ("hv", "mv", "lv")
+
+
+def quiet(net, *args, **options):
+    """calc_sc without its warnings, which other tests are about."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        perunit.calc_sc(net, *args, **options)
+
+
+# ---------------------------------------------------------- other programs
+
+
+def high_voltage_network(groups):
+    """The meshed high-voltage network of IEC TR 60909-4 with its
+    zero-sequence data, without its power station units. Network and expected
+    values from pandapower's test suite: ``iec_60909_4_small`` and
+    ``test_iec60909_example_4`` with its kin in
+    ``pandapower/test/shortcircuit/test_1ph.py`` of the release 2.14.11 on
+    PyPI, Copyright (c) 2016-2024 by University of Kassel and Fraunhofer
+    Institute for Energy Economics and Energy System Technology (IEE), Kassel,
+    used under the BSD 3-Clause License in ``LICENSE-pandapower.txt`` beside
+    this file."""
+    net = pp.create_empty_network(sn_mva=3)
+    b1, b2, b3, b5 = (pp.create_bus(net, kv) for kv in (380.0, 110.0, 110.0, 110.0))
+    b8 = pp.create_bus(net, 30.0)
+    for b, ka, x0x, r0x0 in ((b1, 38, 3.0, 0.15), (b5, 16, 3.3, 0.2)):
+        mva = ka * net.bus.vn_kv[b] * ROOT3
+        pp.create_ext_grid(
+            net, b, s_sc_max_mva=mva, rx_max=0.1, x0x_max=x0x, r0x0_max=r0x0, s_sc_min_mva=mva / 10, rx_min=0.1,
+            x0x_min=x0x, r0x0_min=r0x0,
+        )  # fmt: skip
+    for vector_group in groups:
+        pp.create_transformer3w_from_parameters(
+            net, hv_bus=b1, mv_bus=b2, lv_bus=b8, vn_hv_kv=400.0, vn_mv_kv=120.0, vn_lv_kv=30.0, sn_hv_mva=350.0,
+            sn_mv_mva=350.0, sn_lv_mva=50.0, pfe_kw=0, i0_percent=0, vk_hv_percent=21.0, vkr_hv_percent=0.26,
+            vk_mv_percent=7.0, vkr_mv_percent=0.16, vk_lv_percent=10.0, vkr_lv_percent=0.16, vk0_hv_percent=44.1,
+            vkr0_hv_percent=0.26, vk0_mv_percent=6.2996, vkr0_mv_percent=0.03714, vk0_lv_percent=6.2996,
+            vkr0_lv_percent=0.03714, vector_group=vector_group, shift_mv_degree=0.0, shift_lv_degree=330.0,
+        )  # fmt: skip
+    for a, b, km, r, x, r0, x0 in (
+        (b2, b3, 20, 0.12, 0.39, 0.32, 1.26), (b2, b5, 5, 0.12, 0.39, 0.52, 1.86),
+        (b2, b5, 5, 0.12, 0.39, 0.52, 1.86), (b5, b3, 10, 0.096, 0.388, 0.22, 1.1),
+    ):  # fmt: skip
+        pp.create_line_from_parameters(
+            net, a, b, km, r_ohm_per_km=r, x_ohm_per_km=x, c_nf_per_km=0, max_i_ka=1, r0_ohm_per_km=r0, x0_ohm_per_km=x0,
+            c0_nf_per_km=0, g0_us_per_km=0, endtemp_degree=80,
+        )  # fmt: skip
+    return net
+
+
+@pytest.mark.parametrize(
+    ("groups", "case", "powerfactory"),
+    [
+        (("YNYd",), "max", [24.4009, 8.2481, 6.1728, 10.1851]),
+        (("YYNd", "YNYd"), "max", [24.5772, 14.7247, 8.1060, 15.2749]),
+        (("YNYNd", "YNYNd"), "max", [26.0499, 20.9472, 9.1722, 18.7457]),
+        (("YNYNd", "YNYNd"), "min", [3.9622, 8.3914, 5.0248, 6.9413]),
+    ],
+)
+def test_the_currents_powerfactory_gives(groups, case, powerfactory):
+    net = high_voltage_network(groups)
+    # The values for the lowest currents are those with K_T, as the edition of
+    # 2001 is read; `kt_at_min` is there for them.
+    quiet(net, [0, 1, 2, 3], fault="1ph", case=case, kt_at_min=True)
+    assert net.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(powerfactory, abs=1.1e-4)
+
+
+@pytest.mark.parametrize("seeds", [range(0, 30), range(30, 60)], ids=str)
+def test_random_networks_give_pandapowers_currents(seeds):
+    without_a_side = 0
+    for seed in seeds:
+        net, options = random_net_with_three_windings(seed)
+        size, where = difference(net, options)
+        assert size < 1e-8, f"seed {seed} {list(net.trafo3w.vector_group)} {options}: {where} differs by {size:.2e}"
+        without_a_side += (net.switch.et == "t3").any() or not net.bus.in_service.all()
+    assert without_a_side >= 5
+
+
+# --------------------------------------------------- the coils on the core
+
+KV = (110.0, 35.0, 10.0)
+
+
+def hours_that_fit(rng, letters):
+    """By how many times 30 degrees the medium- and the low-voltage winding
+    lag: even between two of a kind, odd between a star and a delta; between
+    earthed stars 0 or 6, the others are refused where one is at the
+    high-voltage side."""
+    hours = []
+    for letter in letters[1:]:
+        if letters[0] == letter == "yn":
+            hours.append(int(rng.choice([0, 6])))
+        else:
+            first = int((letter == "d") != (letters[0] == "d"))
+            hours.append(int(rng.choice(range(first, 12, 2))))
+    return hours
+
+
+def station(rng, letters):
+    """A three-winding transformer with a feeder at the high-voltage side,
+    at times another, and lines at some of its buses."""
+    net = pp.create_empty_network(sn_mva=float(rng.choice([1.0, 100.0])))
+    buses = [pp.create_bus(net, kv) for kv in KV]
+    for k in sorted({0, *(int(k) for k in rng.choice(3, int(rng.integers(0, 2))))}):
+        pp.create_ext_grid(
+            net, buses[k], s_sc_max_mva=float(rng.uniform(300, 3000)), rx_max=0.1, x0x_max=float(rng.uniform(0.5, 3)),
+            r0x0_max=0.2, s_sc_min_mva=float(rng.uniform(100, 300)), rx_min=0.2, x0x_min=1.0, r0x0_min=0.1,
+        )  # fmt: skip
+    hours = hours_that_fit(rng, letters)
+    if rng.random() < 0.5:
+        vector_group = letters[0].upper() + "".join(f"{letter}{hour}" for letter, hour in zip(letters[1:], hours))
+    else:
+        vector_group = letters[0].upper() + "".join(letters[1:])
+    vk, vk0 = rng.uniform(6, 18, 3), rng.uniform(6, 18, 3)
+    pp.create_transformer3w_from_parameters(
+        net, *buses, vn_hv_kv=float(rng.choice([110.0, 121.0])), vn_mv_kv=float(rng.choice([35.0, 38.5])),
+        vn_lv_kv=float(rng.choice([10.0, 10.5])), sn_hv_mva=float(rng.uniform(20, 90)),
+        sn_mv_mva=float(rng.uniform(20, 90)), sn_lv_mva=float(rng.uniform(20, 90)), vk_hv_percent=vk[0],
+        vk_mv_percent=vk[1], vk_lv_percent=vk[2], vkr_hv_percent=0.3, vkr_mv_percent=0.4, vkr_lv_percent=0.35,
+        pfe_kw=0.0, i0_percent=0.0, shift_mv_degree=30.0 * hours[0], shift_lv_degree=30.0 * hours[1],
+        vector_group=vector_group, vk0_hv_percent=vk0[0], vk0_mv_percent=vk0[1], vk0_lv_percent=vk0[2],
+        vkr0_hv_percent=0.5, vkr0_mv_percent=0.6, vkr0_lv_percent=0.7,
+    )  # fmt: skip
+    for k, bus in enumerate(buses):
+        if rng.random() < 0.7:
+            pp.create_line_from_parameters(
+                net, bus, pp.create_bus(net, KV[k]), float(rng.uniform(1, 9)), r_ohm_per_km=0.12, x_ohm_per_km=0.4,
+                c_nf_per_km=0.0, max_i_ka=1.0, r0_ohm_per_km=0.3, x0_ohm_per_km=1.2,
+                c0_nf_per_km=float(rng.choice([0.0, 200.0])), g0_us_per_km=0.0, endtemp_degree=80.0,
+            )  # fmt: skip
+    return net, hours
+
+
+def phasor(row, name):
+    return row[f"{name}_ka"] * np.exp(1j * np.radians(row[f"{name}_degree"]))
+
+
+def lines_of(zero, positive, negative):
+    """The quantities of the lines a, b, c of those of the sequences."""
+    return np.array([zero + positive + negative, zero + positive * A**2 + negative * A, zero + positive * A + negative * A**2])
+
+
+def furthest(net, letters, hours, bus, fault, case):
+    """How far the tables of one fault are from the law of the coils and from
+    Kirchhoff's current law, as a share of the current of the fault."""
+    quiet(net, bus, fault=fault, case=case, branch_results=True)
+    row, t = net.res_bus_sc.loc[bus], net.trafo3w.iloc[0]
+    kv, v = net.bus.vn_kv, net.res_bus_v_sc
+    if row.ikss_ka == 0.0:
+        return 0.0
+    # NaN: no zero-sequence voltage is defined there, and no winding asks for it
+    volts = {
+        b: [np.nan_to_num(v.at[b, f"vm_{s}_pu"] * np.exp(1j * np.radians(v.at[b, f"va_{s}_degree"]))) * kv[b] / ROOT3 for s in (0, 1, 2)]
+        for b in net.bus.index
+    }
+    off = [0.0]
+    into = {b: np.zeros(3, dtype=complex) for b in net.bus.index}
+
+    pairs = [(t[f"vk_{s}_percent"], t[f"vkr_{s}_percent"]) for s in SIDES]
+    factors = [0.95 * 1.1 / (1 + 0.6 * np.sqrt(vk**2 - vkr**2) / 100) if case == "max" else 1.0 for vk, vkr in pairs]
+    sn = [t[f"sn_{s}_mva"] for s in SIDES]
+    z1 = star(sn, *zip(*pairs), factors)
+    z0 = star(sn, *([t[f"{name}_{s}_percent"] for s in SIDES] for name in ("vk0", "vkr0")), factors)
+    coils = [Winding(letters[k], ([0] + hours)[k], t[f"vn_{s}_kv"], z1[k], z0[k]) for k, s in enumerate(SIDES)]
+    at = [int(t[f"{s}_bus"]) for s in SIDES]
+    result = net.res_trafo3w_sc.iloc[0]
+    for b, side, expected in zip(at, SIDES, line_currents(coils, [lines_of(*volts[b]) for b in at])):
+        current = np.array([phasor(result, f"ikss_{line}_{side}") for line in "abc"])
+        into[b] += current
+        off.append(np.abs(current - expected).max() * kv[b])
+        assert abs(3 * lines_of(*current)[0] / 3 - phasor(result, f"ikss_e_{side}")) < 1e-9 * row.ikss_ka * kv[bus] / kv[b]
+    for label, line in net.line.iterrows():
+        for side in ("from", "to"):
+            into[int(line[f"{side}_bus"])] += [phasor(net.res_line_sc.loc[label], f"ikss_{p}_{side}") for p in "abc"]
+    # before the fault no current flows and the faulted bus has the voltage factor
+    rated = dict(zip(at, ((t[f"vn_{s}_kv"], hour) for s, hour in zip(SIDES, [0] + hours))))
+    same_level = {b: next(a for a in at if kv[a] == kv[b]) for b in net.bus.index}
+    c = 1.1 if case == "max" else 1.0
+    for _, feeder in net.ext_grid.iterrows():
+        b = int(feeder.bus)
+        (to, to_hours), (of, of_hours) = rated[b], rated[same_level[bus]]
+        before = c * kv[bus] / ROOT3 * to / of * np.exp(-1j * np.pi / 6 * (to_hours - of_hours))
+        x = c * kv[b] ** 2 / feeder[f"s_sc_{case}_mva"] / np.sqrt(1 + feeder[f"rx_{case}"] ** 2)
+        x0 = feeder[f"x0x_{case}"] * x
+        z, zero = complex(feeder[f"rx_{case}"] * x, x), complex(feeder[f"r0x0_{case}"] * x0, x0)
+        into[b] -= lines_of(-volts[b][0] / zero, (before - volts[b][1]) / z, -volts[b][2] / z)
+    for b, current in into.items():
+        if b == bus:
+            lines = row[["ikss_a_ka", "ikss_b_ka", "ikss_c_ka"]].to_numpy(dtype=float)
+            off.append(np.abs(np.abs(current) - lines).max() * kv[b])
+            off.append(abs(abs(current.sum()) - row.ikss_e_ka) * kv[b])
+        else:
+            off.append(np.abs(current).max() * kv[b])
+    return max(off) / (row.ikss_ka * kv[bus])
+
+
+@pytest.mark.parametrize("letters", list(itertools.product(("y", "yn", "d"), repeat=3)), ids="".join)
+def test_every_vector_group_against_the_coils_on_the_core(letters):
+    rng = np.random.default_rng(sum(ord(c) * 7**k for k, c in enumerate("".join(letters))))
+    ways = set()
+    for _ in range(2):
+        net, hours = station(rng, letters)
+        for bus, fault in itertools.product(net.bus.index, ("1ph", "2ph", "2ph-g")):
+            case = str(rng.choice(["max", "min"]))
+            off = furthest(net, letters, hours, bus, fault, case)
+            assert off < 1e-7, (net.trafo3w.vector_group[0], hours, fault, bus, case)
+            ways.add(net.res_bus_sc.zero_path[bus] if fault != "2ph" else None)
+    assert 2.0 in ways  # at the feeder at least
+
+
+# ------------------------------------------------------------------ by hand
+
+
+def substation(vector_group="YNynd", **trafo3w):
+    """110/35/10 kV, 63 MVA, behind a feeder of 2000 MVA."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    buses = [pp.create_bus(net, kv) for kv in KV]
+    pp.create_ext_grid(
+        net, buses[0], s_sc_max_mva=2000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1, s_sc_min_mva=1000.0, rx_min=0.1,
+        x0x_min=1.0, r0x0_min=0.1,
+    )  # fmt: skip
+    data = dict(
+        vn_hv_kv=110.0, vn_mv_kv=35.0, vn_lv_kv=10.0, sn_hv_mva=63.0, sn_mv_mva=63.0, sn_lv_mva=63.0, vk_hv_percent=10.5,
+        vk_mv_percent=6.5, vk_lv_percent=17.5, vkr_hv_percent=0.0, vkr_mv_percent=0.0, vkr_lv_percent=0.0, pfe_kw=0.0,
+        i0_percent=0.0, shift_mv_degree=0.0, shift_lv_degree=330.0, vk0_hv_percent=9.0, vk0_mv_percent=6.0,
+        vk0_lv_percent=16.0, vkr0_hv_percent=0.0, vkr0_mv_percent=0.0, vkr0_lv_percent=0.0,
+    )  # fmt: skip
+    data.update(trafo3w)
+    pp.create_transformer3w_from_parameters(net, *buses, vector_group=vector_group, **data)
+    return net
+
+
+def test_the_zero_sequence_impedances_of_a_substation_by_hand():
+    net = substation()
+    quiet(net, fault="1ph", case="min")
+    at = net.res_bus_sc
+    # the star of 9, 6 and 16 %: 9.5, -0.5 and 6.5 % of 110 kV^2 / 63 MVA
+    base = np.array(KV) ** 2 / 63.0
+    hv, mv, lv = 0.095, -0.005, 0.065
+    feeder = complex(0.1, 1.0) / np.sqrt(1.01) * KV[0] ** 2 / 1000.0
+    x0, r0 = feeder.imag, 0.1 * feeder.imag
+    behind = complex(r0, x0) / base[0]
+    assert complex(at.rk0_ohm[1], at.xk0_ohm[1]) == pytest.approx(
+        base[1] * (1j * mv + 1 / (1 / (1j * lv) + 1 / (1j * hv + behind))), rel=1e-12
+    )
+    assert complex(at.rk0_ohm[0], at.xk0_ohm[0]) == pytest.approx(
+        base[0] / (1 / behind + 1 / (1j * (hv + lv))), rel=1e-12
+    )
+    # behind the delta there is no way back
+    assert at.zero_path.tolist() == [2, 2, 0] and at.ikss_ka[2] == 0.0
+    # K_T of every pair of windings, for the highest currents
+    quiet(net, 1, fault="1ph", case="max")
+    k = [0.95 * 1.1 / (1 + 0.6 * x) for x in (0.105, 0.065, 0.175)]
+    hm, ml, hl = 0.09 * k[0], 0.06 * k[1], 0.16 * k[2]
+    hv, mv, lv = (hm + hl - ml) / 2, (hm + ml - hl) / 2, (ml + hl - hm) / 2
+    behind = complex(0.1, 1.0) / np.sqrt(1.01) * 1.1 * KV[0] ** 2 / 2000.0 / base[0]
+    behind = complex(0.1 * behind.imag, behind.imag)
+    expected = base[1] * (1j * mv + 1 / (1 / (1j * lv) + 1 / (1j * hv + behind)))
+    assert complex(net.res_bus_sc.rk0_ohm[1], net.res_bus_sc.xk0_ohm[1]) == pytest.approx(expected, rel=1e-12)
+
+
+@pytest.mark.parametrize("why", ["the bus is out of service", "the switch is open"])
+def test_a_delta_that_supplies_nothing_carries_zero_sequence_current_all_the_same(why):
+    net = substation()
+    quiet(net, [0, 1], fault="1ph")
+    expected = net.res_bus_sc.copy()
+    if why == "the switch is open":
+        pp.create_switch(net, 2, 0, "t3", closed=False)
+    else:
+        net.bus.loc[2, "in_service"] = False
+    quiet(net, [0, 1], fault="1ph")
+    assert np.allclose(net.res_bus_sc.to_numpy(), expected.to_numpy(), rtol=1e-12, atol=0.0)
+    # an earthed star with no other way takes nothing, whatever its data are
+    net.trafo3w["vector_group"] = "Yynd"
+    for column in ("vk0_hv_percent", "vk0_mv_percent", "vk0_lv_percent"):
+        net.trafo3w[column] = np.nan
+    quiet(net, 0, fault="1ph")
+    with pytest.raises(perunit.NetworkError, match=r"trafo3w\[0\].*vk0_hv_percent"):
+        perunit.calc_sc(net, 1, fault="1ph")
+
+
+def test_the_core_of_a_transformer_without_a_delta_is_left_out_with_a_warning():
+    # both neutrals earthed: a way through, and no way to earth in the transformer itself
+    net = substation("YNyny", shift_lv_degree=0.0)
+    with pytest.warns(UserWarning, match=r"trafo3w\[0\].*without a delta winding.*core.*too low"):
+        perunit.calc_sc(net, 1, fault="1ph", case="min")
+    at = net.res_bus_sc.loc[1]
+    x = 1000.0 * np.sqrt(1.01)  # of the feeder, in MVA
+    assert at.xk0_ohm == pytest.approx(KV[1] ** 2 * (0.09 / 63.0 + 1.0 / x), rel=1e-12) and at.zero_path == 2
+    # one earthed neutral, and nothing else that would carry the ampere-turns: no way at all
+    net = substation("YNyy", shift_lv_degree=0.0)
+    with pytest.warns(UserWarning, match="without a delta winding"):
+        perunit.calc_sc(net, [0, 1], fault="1ph")
+    alone = copy.deepcopy(net)
+    alone.trafo3w["in_service"] = False
+    quiet(alone, 0, fault="1ph")
+    assert net.res_bus_sc.ikss_ka[0] == pytest.approx(alone.res_bus_sc.ikss_ka[0], rel=1e-12)
+    assert net.res_bus_sc.ikss_ka[1] == 0.0
+    # nothing to say of a fault that does not reach it, and of one without earth
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_sc(net, 1, fault="1ph")
+        perunit.calc_sc(net, fault="2ph")
+        perunit.calc_sc(substation(), fault="1ph")
+
+
+def test_stars_wound_against_each_other_turn_the_zero_sequence():
+    # YNyn6: the zero-sequence voltage and current of the medium-voltage side the other way round
+    tables = {}
+    for shift in (0.0, 180.0):
+        net = substation(f"YNyn{int(shift / 30)}d11", shift_mv_degree=shift)
+        quiet(net, 0, fault="1ph", case="min", branch_results=True)
+        tables[shift] = net
+        pp.create_line_from_parameters(
+            net, 1, pp.create_bus(net, 35.0), 10.0, r_ohm_per_km=0.1, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0,
+            r0_ohm_per_km=0.3, x0_ohm_per_km=1.2, c0_nf_per_km=300.0, endtemp_degree=80.0,
+        )  # fmt: skip
+        quiet(net, 0, fault="1ph", case="min", branch_results=True)
+    one, other = (tables[shift].res_bus_v_sc.loc[1] for shift in (0.0, 180.0))
+    assert one.vm_0_pu == pytest.approx(other.vm_0_pu, rel=1e-9) and one.vm_0_pu > 0.05
+    assert abs((one.va_0_degree - other.va_0_degree) % 360.0) == pytest.approx(180.0)
+    # the line voltages are those of a system turned by 180 degrees: the same magnitudes
+    for line in "abc":
+        assert one[f"vm_{line}_pu"] == pytest.approx(other[f"vm_{line}_pu"], rel=1e-9)
+    a, b = (tables[shift].res_bus_sc.ikss_ka[0] for shift in (0.0, 180.0))
+    assert a == pytest.approx(b, rel=1e-12)
+
+
+def test_what_cannot_be_calculated_is_refused_by_name():
+    for changes, message in (
+        ({"vector_group": "YNznd"}, "zigzag"),
+        ({"vector_group": None}, "vector_group"),
+        ({"vector_group": "YNd"}, "three windings"),
+        ({"vk0_mv_percent": np.nan}, "vk0_mv_percent"),
+        ({"vkr0_lv_percent": np.nan}, "vkr0_lv_percent"),
+        ({"vk0_hv_percent": 0.0}, "vk0_hv_percent.*positive"),
+        ({"vkr0_hv_percent": 12.0}, "vkr0_hv_percent.*between zero"),
+        # the medium-voltage branch of the star comes out as nothing at all
+        ({"vk0_hv_percent": 10.0, "vk0_mv_percent": 6.0, "vk0_lv_percent": 16.0}, "no series impedance"),
+    ):
+        net = substation()
+        for column, value in changes.items():
+            net.trafo3w[column] = value
+        with pytest.raises(perunit.NetworkError, match=rf"trafo3w\[0\].*{message}"):
+            perunit.calc_sc(net, 1, fault="1ph", case="min")
+        perunit.calc_sc(net, 1, fault="3ph")
+
+
+# ------------------------------------------------------- series impedances
+
+
+def test_a_reactor_in_the_zero_sequence_by_hand():
+    net = pp.create_empty_network(sn_mva=10.0)
+    a, b = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, a, s_sc_min_mva=200.0, rx_min=0.0, x0x_min=1.0, r0x0_min=0.0, s_sc_max_mva=200.0, rx_max=0.0)
+    pp.create_impedance(net, a, b, sn_mva=20.0, rft_pu=0.0, xft_pu=0.06, rft0_pu=0.01, xft0_pu=0.03)
+    quiet(net, b, fault="1ph", case="min", branch_results=True)
+    # 100 / 200 ohm of the feeder, 100 / 20 ohm times the values of the reactor
+    z1, z0 = 0.5j + 0.3j, 0.5j + 0.05 + 0.15j
+    at = net.res_bus_sc.loc[b]
+    assert complex(at.rk0_ohm, at.xk0_ohm) == pytest.approx(z0, rel=1e-12)
+    assert at.ikss_ka == pytest.approx(3 * 10.0 / ROOT3 / abs(2 * z1 + z0), rel=1e-12)
+    # what is missing is named; what is asked for nowhere else is not
+    net.impedance["xft0_pu"] = np.nan
+    with pytest.raises(perunit.NetworkError, match=r"impedance\[0\].*xft0_pu"):
+        perunit.calc_sc(net, b, fault="1ph")
+    quiet(net, b, fault="2ph")

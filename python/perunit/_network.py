@@ -644,7 +644,7 @@ def _labels(name: str, index: Any) -> np.ndarray:
     return np.array([int(label) for label in index], dtype=np.int64)
 
 
-_FLOWS_OF_A_FAULT = ("line", "trafo", "earthing", "ext_grid", "gen", "sgen", "storage", "motor", "converter")
+_FLOWS_OF_A_FAULT = ("line", "trafo", "trafo3w", "earthing", "ext_grid", "gen", "sgen", "storage", "motor", "converter")
 
 _ELEMENT_OF = (
     {result: element for result, element, _ in _native.result_schema()}
@@ -873,7 +873,10 @@ def calc_sc(
     line-to-earth fault has the capacitive earth-fault current),
     ``vector_group``, ``vk0_percent``, ``vkr0_percent``, ``mag0_percent``,
     ``mag0_rx``, ``si0_hv_partial``, ``rn_ohm``, ``xn_ohm`` of the
-    transformers, ``x0x_max``, ``r0x0_max`` (or ``_min``) of the external
+    transformers, ``vector_group``, ``vk0_hv_percent``, ``vkr0_hv_percent``
+    and those of the two other pairs (``_mv_``, ``_lv_``) of three-winding
+    transformers, ``rft0_pu``, ``xft0_pu``, .. of impedances,
+    ``x0x_max``, ``r0x0_max`` (or ``_min``) of the external
     grids, where an infinite ``x0x`` is an isolated neutral (JSON files of
     pandapower do not keep it: set it again after loading one), and the
     table ``net.earthing``, which pandapower does not have: earthing
@@ -895,7 +898,10 @@ def calc_sc(
     its positive-sequence one; the neutral impedance ``rn_ohm``, ``xn_ohm`` of a transformer in
     YNyn is at its high-voltage neutral (pandapower splits it between the
     sides), and with ``parallel`` above 1 it is one impedance for all
-    units, as in pandapower; the zero sequences of parallel lines are not
+    units, as in pandapower; an earthed neutral of a three-winding
+    transformer is earthed directly, and what the core of one without a
+    delta winding lets through is left out (its table has no columns for
+    either); the zero sequences of parallel lines are not
     coupled. The current of a line-to-earth fault where ``zero_path`` is 1
     is the capacitive current with the voltage factor ``c`` of the method
     in it, and without the capacitance of anything that is not a line.
@@ -964,13 +970,14 @@ def calc_sc(
 
         For an unbalanced fault the tables are perunit's own, since one
         current per end, as pandapower writes it, is that of no line behind
-        a delta winding, and ``res_trafo3w_sc`` is not written. Each end (``from``, ``to``; ``hv``, ``lv``) has
+        a delta winding. Each end (``from``, ``to``; ``hv``, ``lv``; ``hv``,
+        ``mv``, ``lv``) has
         ``ikss_a_.._ka``, ``ikss_b_.._ka``, ``ikss_c_.._ka``, the currents
         of its lines with the vector groups applied; ``ikss_e_.._ka``, three
         times the zero-sequence current (the residual current; at an earthed
         star winding the current in the neutral); ``ikss_1_.._ka`` and
         ``ikss_2_.._ka``, the positive- and negative-sequence currents;
-        ``ikss_ka`` is the largest current of a line at either end.
+        ``ikss_ka`` is the largest current of a line at any end.
         Every current has its angle beside it (``.._degree``). A current
         is counted into the branch at its end, and that of an earthing from
         the bus into earth, which is against ``3 I0`` at the fault; the angles are against the
@@ -997,10 +1004,10 @@ def calc_sc(
 
     Not modelled in unbalanced faults: what converters feed into the
     negative sequence, which is up to their control; the coupling of the
-    zero sequences of parallel lines; and in the zero sequence three-winding
-    transformers, impedance elements and an earthed zigzag at the
-    low-voltage side: a fault with earth that reaches one of these is
-    refused, any other fault is calculated.
+    zero sequences of parallel lines; and in the zero sequence an earthed
+    zigzag at the low-voltage side or in a three-winding transformer: a
+    fault with earth that reaches one is refused, any other fault is
+    calculated.
 
     Not modelled, refused: power station units; the
     superposition method (``use_pre_fault_voltage``); method B with
@@ -1184,7 +1191,8 @@ def calc_fault(
     branch_results
         For a fault at one bus: what flows everywhere during it, the load
         current included. ``res_line_fault``, ``res_trafo_fault``,
-        ``res_earthing_fault``, ``res_bus_v_fault`` have the columns of the
+        ``res_trafo3w_fault``, ``res_earthing_fault``, ``res_bus_v_fault``
+        have the columns of the
         tables of an unbalanced fault by :func:`calc_sc`, also for
         ``"3ph"``. ``res_ext_grid_fault``, ``res_gen_fault``,
         ``res_sgen_fault``, ``res_storage_fault``, ``res_motor_fault`` hold

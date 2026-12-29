@@ -37,6 +37,10 @@ pub enum Caveat {
     /// Rows that stand for several transformers in parallel, with one
     /// impedance between neutral and earth.
     SharedNeutralImpedance(Vec<ElementRef>),
+    /// Three-winding transformers with an earthed neutral and without a
+    /// delta winding, in the zero sequence of a fault with earth: what their
+    /// core lets through is left out.
+    CoreLeftOut(Vec<ElementRef>),
     /// Lines and switches whose two buses differ in their nominal voltage, by
     /// less than what is refused.
     StepOfNominalVoltage(Vec<ElementRef>),
@@ -185,6 +189,15 @@ impl fmt::Display for Caveat {
                 "{}: the row stands for several transformers in parallel, and rn_ohm, xn_ohm are \
                  taken as one impedance for all of their neutrals. If each has its own, give each \
                  a row of its own",
+                Listed(elements)
+            ),
+            Caveat::CoreLeftOut(elements) => write!(
+                f,
+                "{}: a three-winding transformer with an earthed neutral and without a delta \
+                 winding. Zero-sequence current also returns through its core and tank; its table \
+                 has no columns for that impedance, which is left out: the currents to earth are \
+                 too low by it. A stabilising winding that is not brought out is a delta: name it \
+                 in vector_group",
                 Listed(elements)
             ),
             Caveat::StepOfNominalVoltage(elements) => write!(
@@ -613,6 +626,9 @@ impl SequenceNetworks {
         elements.dedup();
         if !elements.is_empty() {
             out.push(Caveat::SharedNeutralImpedance(elements));
+        }
+        if !self.without_core.is_empty() {
+            out.push(Caveat::CoreLeftOut(self.without_core.clone()));
         }
         out
     }

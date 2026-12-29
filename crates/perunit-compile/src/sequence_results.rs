@@ -84,6 +84,8 @@ pub struct SequenceBranchResults {
     pub lines: ResultTable,
     /// `res_trafo_sc`.
     pub trafos: ResultTable,
+    /// `res_trafo3w_sc`.
+    pub trafo3ws: ResultTable,
     /// `res_earthing_sc`: the current in every row of `net.earthing`.
     pub earthings: ResultTable,
     /// `res_bus_v_sc`: the voltages at every bus during the fault.
@@ -118,6 +120,24 @@ pub(crate) fn end_values(currents: [Complex64; 3], base_ka: f64) -> ([f64; 12], 
     }
     let largest = values[..3].iter().copied().fold(0.0, f64::max);
     (values, largest)
+}
+
+/// The columns of a three-winding transformer ([`end_columns`]) from those
+/// of its branches, which `two_ends` gives by position: the high-voltage
+/// winding is a branch to the star point, the others are branches from it.
+/// A side at a bus out of service holds NaN.
+pub(crate) fn three_ends(
+    parts: &[Option<usize>; 3],
+    two_ends: &dyn Fn(usize) -> Vec<f64>,
+) -> Vec<f64> {
+    let mut values = vec![0.0];
+    for (side, part) in parts.iter().enumerate() {
+        let at = if side == 0 { 1 } else { 13 };
+        let end = part.map_or(vec![f64::NAN; 12], |k| two_ends(k)[at..at + 12].to_vec());
+        values[0] = end[..3].iter().copied().fold(values[0], f64::max);
+        values.extend(end);
+    }
+    values
 }
 
 /// The initial short-circuit current of a fault from the currents of its
@@ -162,73 +182,52 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
     columns
 }
 
-/// The columns of the two ends `sides` of a branch: magnitudes, then
-/// angles, of the three lines, of `3 I0` and of the positive and the
-/// negative sequence.
-pub(crate) fn end_columns(sides: [&str; 2]) -> Vec<&'static str> {
-    const FROM_TO: [&str; 24] = [
-        "ikss_a_from_ka",
-        "ikss_b_from_ka",
-        "ikss_c_from_ka",
-        "ikss_e_from_ka",
-        "ikss_1_from_ka",
-        "ikss_2_from_ka",
-        "ikss_a_from_degree",
-        "ikss_b_from_degree",
-        "ikss_c_from_degree",
-        "ikss_e_from_degree",
-        "ikss_1_from_degree",
-        "ikss_2_from_degree",
-        "ikss_a_to_ka",
-        "ikss_b_to_ka",
-        "ikss_c_to_ka",
-        "ikss_e_to_ka",
-        "ikss_1_to_ka",
-        "ikss_2_to_ka",
-        "ikss_a_to_degree",
-        "ikss_b_to_degree",
-        "ikss_c_to_degree",
-        "ikss_e_to_degree",
-        "ikss_1_to_degree",
-        "ikss_2_to_degree",
-    ];
-    const HV_LV: [&str; 24] = [
-        "ikss_a_hv_ka",
-        "ikss_b_hv_ka",
-        "ikss_c_hv_ka",
-        "ikss_e_hv_ka",
-        "ikss_1_hv_ka",
-        "ikss_2_hv_ka",
-        "ikss_a_hv_degree",
-        "ikss_b_hv_degree",
-        "ikss_c_hv_degree",
-        "ikss_e_hv_degree",
-        "ikss_1_hv_degree",
-        "ikss_2_hv_degree",
-        "ikss_a_lv_ka",
-        "ikss_b_lv_ka",
-        "ikss_c_lv_ka",
-        "ikss_e_lv_ka",
-        "ikss_1_lv_ka",
-        "ikss_2_lv_ka",
-        "ikss_a_lv_degree",
-        "ikss_b_lv_degree",
-        "ikss_c_lv_degree",
-        "ikss_e_lv_degree",
-        "ikss_1_lv_degree",
-        "ikss_2_lv_degree",
-    ];
+/// The twelve columns of one end of a branch: magnitudes, then angles, of
+/// the three lines, of `3 I0` and of the positive and the negative sequence.
+macro_rules! end {
+    ($side:literal) => {
+        [
+            concat!("ikss_a_", $side, "_ka"),
+            concat!("ikss_b_", $side, "_ka"),
+            concat!("ikss_c_", $side, "_ka"),
+            concat!("ikss_e_", $side, "_ka"),
+            concat!("ikss_1_", $side, "_ka"),
+            concat!("ikss_2_", $side, "_ka"),
+            concat!("ikss_a_", $side, "_degree"),
+            concat!("ikss_b_", $side, "_degree"),
+            concat!("ikss_c_", $side, "_degree"),
+            concat!("ikss_e_", $side, "_degree"),
+            concat!("ikss_1_", $side, "_degree"),
+            concat!("ikss_2_", $side, "_degree"),
+        ]
+    };
+}
+
+/// The ends of a branch, as its columns name them.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Sides {
+    /// `from`, `to`
+    Line,
+    /// `hv`, `lv`
+    Trafo,
+    /// `hv`, `mv`, `lv`
+    Trafo3w,
+}
+
+/// The columns of a branch: the largest current of a line at any end, and
+/// twelve for every end ([`end_values`]).
+pub(crate) fn end_columns(sides: Sides) -> Vec<&'static str> {
     let mut columns = vec!["ikss_ka"];
-    columns.extend(if sides == ["hv", "lv"] {
-        HV_LV
-    } else {
-        FROM_TO
-    });
+    match sides {
+        Sides::Line => columns.extend([end!("from"), end!("to")].concat()),
+        Sides::Trafo => columns.extend([end!("hv"), end!("lv")].concat()),
+        Sides::Trafo3w => columns.extend([end!("hv"), end!("mv"), end!("lv")].concat()),
+    }
     columns
 }
 
 fn line_columns(currents: &Currents) -> Vec<&'static str> {
-    let mut columns = end_columns(["from", "to"]);
+    let mut columns = end_columns(Sides::Line);
     if currents.peak {
         columns.push("ip_ka");
     }
@@ -267,7 +266,12 @@ impl SequenceBranchResults {
             trafos: ResultTable::with_columns(
                 "res_trafo_sc",
                 &net.trafos.index,
-                &end_columns(["hv", "lv"]),
+                &end_columns(Sides::Trafo),
+            ),
+            trafo3ws: ResultTable::with_columns(
+                "res_trafo3w_sc",
+                &net.trafo3ws.index,
+                &end_columns(Sides::Trafo3w),
             ),
             earthings: ResultTable::with_columns(
                 "res_earthing_sc",
@@ -384,8 +388,9 @@ impl SequenceNetworks {
     /// What flows in the lines, the transformers and the rows of
     /// `net.earthing` during one unbalanced fault.
     ///
-    /// `res_line_sc` and `res_trafo_sc` hold for each end (`from`, `to`;
-    /// `hv`, `lv`) the currents of the three lines `ikss_a_..`, `ikss_b_..`,
+    /// `res_line_sc`, `res_trafo_sc` and `res_trafo3w_sc` hold for each end
+    /// (`from`, `to`; `hv`, `lv`; `hv`, `mv`, `lv`) the currents of the
+    /// three lines `ikss_a_..`, `ikss_b_..`,
     /// `ikss_c_..`, three times the zero-sequence current `ikss_e_..` (what
     /// a residual connection of current transformers measures; at an
     /// earthed star winding the current in the neutral), and the positive-
@@ -479,15 +484,13 @@ impl SequenceNetworks {
                 small(branch.y[2] * v[f] + branch.y[3] * v[t]),
             ]
         };
-        let position = |branches: &[Branch]| -> HashMap<ElementRef, usize> {
-            branches
-                .iter()
-                .enumerate()
-                .map(|(k, branch)| (branch.element, k))
-                .collect()
-        };
-        let positive = position(&self.positive.branches);
-        let zero = position(&self.zero_branches);
+        let positive: HashMap<ElementRef, usize> = self
+            .positive
+            .branches
+            .iter()
+            .enumerate()
+            .map(|(k, branch)| (branch.element, k))
+            .collect();
         let degrees = |z: Complex64| z.arg().to_degrees();
         let turn_at =
             |row: usize| Complex64::from_polar(1.0, self.shift[row] - self.shift[fault.row]);
@@ -496,14 +499,15 @@ impl SequenceNetworks {
             let turn = turn_at(row);
             end_values([i0, i1 * turn, i2 * turn.conj()], ka(row))
         };
-        // The sequence currents at both ends of a branch for the changes
-        // `v` of the voltages: those of the zero sequence from its
-        // zero-sequence two-port, or from what it joins to earth.
-        let sequences = |branch: &Branch, v: &[Vec<Complex64>; 3]| {
+        // The sequence currents at both ends of the branch at position `k`
+        // for the changes `v` of the voltages: those of the zero sequence
+        // from its zero-sequence two-port, or from what it joins to earth.
+        let sequences = |k: usize, v: &[Vec<Complex64>; 3]| {
+            let branch = &self.positive.branches[k];
             let i1 = through(branch, &v[1]);
             let i2 = through(branch, &v[2]);
-            let i0 = match zero.get(&branch.element) {
-                Some(&k) => through(&self.zero_branches[k], &v[0]),
+            let i0 = match self.zero_of[k] {
+                Some(zero) => through(&self.zero_branches[zero], &v[0]),
                 None => {
                     let mut i0 = [Complex64::ZERO; 2];
                     for shunt in &self.earth {
@@ -517,11 +521,14 @@ impl SequenceNetworks {
             };
             [0, 1].map(|side| [i0[side], i1[side], i2[side]])
         };
-        let rows_of_ends = |branch: &Branch| [branch.from, branch.to].into_iter().enumerate();
-        let two_ends = |branch: &Branch| {
-            let i = sequences(branch, &v);
+        let rows_of_ends = |k: usize| {
+            let branch = &self.positive.branches[k];
+            [branch.from, branch.to].into_iter().enumerate()
+        };
+        let two_ends = |k: usize| {
+            let i = sequences(k, &v);
             let mut values = vec![0.0];
-            for (side, row) in rows_of_ends(branch) {
+            for (side, row) in rows_of_ends(k) {
                 let [i0, i1, i2] = i[side];
                 let (six, largest) = end(row, i0, i1, i2);
                 values[0] = f64::max(values[0], largest);
@@ -531,9 +538,9 @@ impl SequenceNetworks {
         };
         let Factors { peak: factor, m } = self.factors(net, fault.row, &fault.values, currents);
         // the largest peak current of a line at either end
-        let peak = |branch: &Branch| {
-            let (a, b) = (sequences(branch, &first), sequences(branch, &second));
-            rows_of_ends(branch)
+        let peak = |k: usize| {
+            let (a, b) = (sequences(k, &first), sequences(k, &second));
+            rows_of_ends(k)
                 .map(|(side, row)| {
                     let [i0, i1, i2] = std::array::from_fn(|s| a[side][s] * factor + b[side][s]);
                     2.0_f64.sqrt() * end(row, i0, i1, i2).1
@@ -548,10 +555,10 @@ impl SequenceNetworks {
             let Some(&k) = positive.get(&element) else {
                 continue;
             };
-            let mut values = two_ends(&self.positive.branches[k]);
+            let mut values = two_ends(k);
             let largest = values[0];
             if currents.peak {
-                values.push(peak(&self.positive.branches[k]));
+                values.push(peak(k));
             }
             if let Some(m) = m {
                 values.push(largest * (m + 1.0).sqrt());
@@ -562,14 +569,24 @@ impl SequenceNetworks {
         let mut trafos = ResultTable::with_columns(
             "res_trafo_sc",
             &net.trafos.index,
-            &end_columns(["hv", "lv"]),
+            &end_columns(Sides::Trafo),
         );
         for i in 0..net.trafos.len() {
             let element = ElementRef::new(Kind::Trafo, net.trafos.index[i]);
             let Some(&k) = positive.get(&element) else {
                 continue;
             };
-            trafos.set(i, &two_ends(&self.positive.branches[k]));
+            trafos.set(i, &two_ends(k));
+        }
+
+        let mut trafo3ws = ResultTable::with_columns(
+            "res_trafo3w_sc",
+            &net.trafo3ws.index,
+            &end_columns(Sides::Trafo3w),
+        );
+        for (i, parts) in self.positive.trafo3w_parts.iter().enumerate() {
+            let Some(parts) = parts else { continue };
+            trafo3ws.set(i, &three_ends(parts, &two_ends));
         }
 
         let mut earthings =
@@ -633,6 +650,7 @@ impl SequenceNetworks {
         SequenceBranchResults {
             lines,
             trafos,
+            trafo3ws,
             earthings,
             voltages,
         }

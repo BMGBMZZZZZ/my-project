@@ -85,7 +85,7 @@ def test_a_delta_star_transformer_spreads_the_fault_over_the_lines_before_it():
     # the neutral of the star carries what goes into earth at the fault
     # and what the capacitance of the line takes
     assert trafo.ikss_e_lv_ka == pytest.approx(line.ikss_e_from_ka, rel=1e-12)
-    assert net.res_trafo3w_sc.empty
+    assert net.res_trafo3w_sc.empty and "ikss_e_mv_ka" in net.res_trafo3w_sc
     assert list(net.res_earthing_sc.columns) == ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"]
     # the voltages: none in the faulted line at the fault, more towards the source
     v = net.res_bus_v_sc
@@ -517,8 +517,9 @@ def test_what_an_earth_fault_does_not_reach_does_not_stand_in_its_way(fault):
     perunit.calc_sc(alone, [c, d], fault=fault)
     pd.testing.assert_frame_equal(net.res_bus_sc, alone.res_bus_sc)
     assert (net.res_bus_sc.ikss_ka > 3.0).all()
+    # a fault that reaches them asks for their data
     for bus in (0, 3, 5):
-        with pytest.raises(perunit.NetworkError, match=r"(trafo3w|impedance)\[0\].*fault with earth"):
+        with pytest.raises(perunit.NetworkError, match=r"(trafo3w\[0\]\.vk0_hv_percent|impedance\[0\]\.rft0_pu) "):
             perunit.calc_sc(net, bus, fault=fault)
 
     # an earthed zigzag at a low-voltage side is not modelled either: it is

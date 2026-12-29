@@ -8,6 +8,7 @@ passes solves the equations of the fault, however it was found.
 """
 
 import numpy as np
+from windings import Winding, group, line_currents, star
 
 A = np.exp(2j * np.pi / 3)
 ROOT3 = np.sqrt(3.0)
@@ -49,11 +50,11 @@ class State:
     def branch_ends(self):
         """(table, label, bus or None for an open end, sequence, current into the branch)."""
         net = self.net
-        for name, sides in (("line", ("from", "to")), ("trafo", ("hv", "lv"))):
+        for name, letter, sides in (
+            ("line", "l", ("from", "to")), ("trafo", "t", ("hv", "lv")), ("trafo3w", "t3", ("hv", "mv", "lv")),
+        ):  # fmt: skip
             table, result = net[name], net[f"res_{name}_fault"]
-            open_at = {
-                (int(s.element), int(s.bus)) for s in net.switch.itertuples() if s.et == ("l" if name == "line" else "t") and not s.closed
-            }
+            open_at = {(int(s.element), int(s.bus)) for s in net.switch.itertuples() if s.et == letter and not s.closed}
             for label in table.index:
                 for side in sides:
                     bus = int(table.at[label, f"{side}_bus"])
@@ -100,6 +101,58 @@ def _taken_before(state):
             if table.at[label, "in_service"] and np.isfinite(v):
                 s = complex(result.at[label, "p_mw"], result.at[label, "q_mvar"])
                 yield bus, s.conjugate() / (3.0 * abs(v) ** 2)
+
+
+def _no_load(sn_mva, i0_percent, pfe_kw):
+    """The magnetising admittance in MVA at the rated voltage."""
+    p = pfe_kw / 1e3
+    return p - 1j * np.sqrt(max((i0_percent * sn_mva / 100.0) ** 2 - p**2, 0.0))
+
+
+def _coils_of_two(trafo):
+    """The windings of a two-winding transformer and what magnetises its core
+    (positive, zero sequence); ``None`` if one is a zigzag."""
+    letters = group(trafo.vector_group)
+    if letters[0][0] == "z" or letters[1][0] == "z":
+        return None
+    ratio, shift = _ratio(trafo)
+    if abs(shift / 30.0 - round(shift / 30.0)) > 1e-9:
+        return None
+    n = trafo.parallel
+    per_mva = lambda vk, vkr: complex(vkr, np.sqrt(vk**2 - vkr**2)) / 100.0 / trafo.sn_mva / n  # noqa: E731
+    z1, z0 = per_mva(trafo.vk_percent, trafo.vkr_percent), per_mva(trafo.vk0_percent, trafo.vkr0_percent)
+    y0, shares = 0.0, (0.5, 0.5)
+    if "d" not in letters and "yn" in letters:
+        # the core is a way for zero-sequence current, or the only one
+        zm = trafo.mag0_percent / 100.0 * trafo.vk0_percent / 100.0 / trafo.sn_mva / n
+        xm = zm / np.sqrt(1.0 + trafo.mag0_rx**2)
+        y0 = 1.0 / complex(xm * trafo.mag0_rx, xm)
+        s = trafo.si0_hv_partial
+        shares = (s, 1.0 - s) if letters == ["yn", "yn"] else (1.0, 0.0) if letters[0] == "yn" else (0.0, 1.0)
+    neutral = complex(trafo.rn_ohm, trafo.xn_ohm)
+    at_high = letters[0] == "yn"
+    hours = int(round(shift / 30.0)) % 12
+    high = Winding(letters[0], 0, trafo.vn_hv_kv * ratio[0], z1 / 2, z0 * shares[0], neutral if at_high else 0.0)
+    low = Winding(letters[1], hours, trafo.vn_lv_kv * ratio[1], z1 / 2, z0 * shares[1], 0.0 if at_high else neutral)
+    return [high, low], _no_load(trafo.sn_mva * n, trafo.i0_percent, trafo.pfe_kw * n), y0
+
+
+def _coils_of_three(trafo, connected):
+    """The windings of a three-winding transformer; ``connected`` says which
+    of its terminals are."""
+    sides = ("hv", "mv", "lv")
+    sn = [trafo[f"sn_{s}_mva"] for s in sides]
+    z1 = star(sn, *([trafo[f"{name}_{s}_percent"] for s in sides] for name in ("vk", "vkr")))
+    z0 = star(sn, *([trafo[f"{name}_{s}_percent"] for s in sides] for name in ("vk0", "vkr0")))
+    hours = [0] + [int(round(trafo[f"shift_{s}_degree"] / 30.0)) % 12 for s in sides[1:]]
+    turns = [1.0, 1.0, 1.0]
+    if trafo.get("tap_side") in sides and np.isfinite(trafo.tap_pos):
+        assert not trafo.tap_at_star_point and not np.nan_to_num(trafo.tap_step_degree)
+        turns[sides.index(trafo.tap_side)] += (trafo.tap_pos - trafo.tap_neutral) * trafo.tap_step_percent / 100.0
+    return [
+        Winding(letter, hours[k], trafo[f"vn_{s}_kv"] * turns[k], z1[k], z0[k], connected=connected[k])
+        for k, (letter, s) in enumerate(zip(group(trafo.vector_group), sides))
+    ]
 
 
 def _source_impedance(net, name, label, case):
@@ -183,7 +236,7 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
     state = State(net, bus, fault, case, r_fault_ohm, x_fault_ohm)
     v = state.v
     omega = 2.0 * np.pi * net.f_hz
-    group = groups(net)
+    group_of = groups(net)
     sequences = (1,) if fault == "3ph" else (0, 1, 2)
     known = {b for b in net.bus.index if np.isfinite(state.before[b])}
     # what a current is compared with: the largest anywhere, by its power
@@ -191,7 +244,7 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
     for name, label, at, currents in state.sources():
         through.append(np.nan_to_num(np.abs(currents)).max() * net.bus.vn_kv[at])
     scale = dict(zip(net.bus.index, max(through) / net.bus.vn_kv))
-    residual = {(group[b], s): 0.0 for b in known for s in (0, 1, 2)}
+    residual = {(group_of[b], s): 0.0 for b in known for s in (0, 1, 2)}
 
     # branches: into them
     ends = {}
@@ -199,7 +252,7 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
         ends[name, label, side] = (at, currents)
         if at in known:
             for s in (0, 1, 2):  # NaN: takes no part, which the laws below find out if it does
-                residual[group[at], s] += np.nan_to_num(currents[s])
+                residual[group_of[at], s] += np.nan_to_num(currents[s])
     for label, line in net.line.iterrows():
         (f, i_f), (t, i_t) = ends["line", label, "from"], ends["line", label, "to"]
         if not line.in_service or (f not in known and t not in known) or (f is None and t is None):
@@ -241,17 +294,52 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
             into_hv, into_lv = (inner - middle) / (z / 2), (v[s][l] - middle) / (z / 2)
             state.check(("trafo", label, "hv", s), i_h[s], into_hv * turn / n, scale[h])
             state.check(("trafo", label, "lv", s), i_l[s], into_lv, scale[l])
+        if fault == "3ph":
+            continue
+        # the same of its coils, and the zero sequence with it
+        coils = _coils_of_two(trafo)
+        if coils is not None:
+            windings, y1, y0 = coils
+            volts = [lines_of(*(v[s][at] for s in (0, 1, 2))) for at in (h, l)]
+            for side, at, currents, expected in zip(("hv", "lv"), (h, l), (i_h, i_l), line_currents(windings, volts, y1, y0)):
+                for line, value, other in zip("abc", lines_of(*currents), expected):
+                    state.check(("trafo", label, side, line), value, other, scale[at])
+    for label, trafo in net.trafo3w.iterrows():
+        sides = [ends["trafo3w", label, side] for side in ("hv", "mv", "lv")]
+        connected = [at in known for at, _ in sides]
+        if not trafo.in_service or not any(connected):
+            continue
+        volts = [lines_of(*(v[s][at] if s in sequences else 0.0 for s in (0, 1, 2))) if live else None for (at, _), live in zip(sides, connected)]
+        expected = line_currents(_coils_of_three(trafo, connected), volts)
+        for side, (at, currents), live, others in zip(("hv", "mv", "lv"), sides, connected, expected):
+            if live:
+                for line, value, other in zip("abc", lines_of(*currents), others):
+                    state.check(("trafo3w", label, side, line), value, other, scale[at])
+    for label, z in net.impedance.iterrows():
+        f, t = int(z.from_bus), int(z.to_bus)
+        if not z.in_service or f not in known or t not in known:
+            continue
+        for s in sequences:
+            suffix = "0" if s == 0 else ""
+            value = lambda name: z[f"{name}{suffix}_pu"]  # noqa: E731
+            ohm = [net.bus.vn_kv[at] ** 2 / z.sn_mva for at in (f, t)]
+            forth, back = complex(value("rft"), value("xft")), complex(value("rtf"), value("xtf"))
+            to_earth = [complex(value(f"g{end}"), value(f"b{end}")) for end in "ft"]
+            # per unit of the rated power at either bus
+            uf, ut = v[s][f] / net.bus.vn_kv[f], v[s][t] / net.bus.vn_kv[t]
+            residual[group_of[f], s] += ((uf - ut) / forth + uf * to_earth[0]) * net.bus.vn_kv[f] / ohm[0]
+            residual[group_of[t], s] += ((ut - uf) / back + ut * to_earth[1]) * net.bus.vn_kv[t] / ohm[1]
 
     # what counts as an impedance
     for at, y in _taken_before(state):
         for s in (1, 2):
-            residual[group[at], s] += y * v[s][at]
+            residual[group_of[at], s] += y * v[s][at]
     if "earthing" in net and len(net.earthing):
         for label, row in net.earthing.iterrows():
             r = net.res_earthing_fault.loc[label]
             if np.isfinite(r.ikss_e_ka) and row.element_type == "bus":
                 into_earth = phasor(r.ikss_e_ka, r.ikss_e_degree) / 3.0
-                residual[group[row.element], 0] += into_earth
+                residual[group_of[row.element], 0] += into_earth
                 z = complex(row.r0_ohm, row.x0_ohm) + 3.0 * complex(row.rn_ohm, row.xn_ohm)
                 state.check(("earthing", label), into_earth, v[0][row.element] / z, scale[row.element])
 
@@ -265,7 +353,7 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
             assert not np.any(np.nan_to_num(currents)), f"{name} {label} feeds a current"
             continue
         for s in (0, 1, 2):
-            residual[group[at], s] -= currents[s]
+            residual[group_of[at], s] -= currents[s]
         flow = net[f"res_{name}"].loc[label]
         power = complex(flow.p_mw, flow.q_mvar) * (-1.0 if name in ("storage", "motor") else 1.0)
         i0 = (power / (3.0 * state.before[at])).conjugate()
@@ -287,9 +375,9 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
         state.check((name, label, 2), currents[2], i2, scale[at])
 
     # what is left over at a bus goes into the fault
-    into_fault = [-residual[group[bus], s] for s in (0, 1, 2)]
+    into_fault = [-residual[group_of[bus], s] for s in (0, 1, 2)]
     for (at, s), current in residual.items():
-        if at != group[bus]:
+        if at != group_of[bus]:
             state.check(("bus", at, s), current, 0.0, scale[at])
     lines = lines_of(*into_fault)
     row = net.res_bus_fault.loc[bus]

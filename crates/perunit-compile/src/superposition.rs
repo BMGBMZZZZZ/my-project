@@ -49,7 +49,8 @@ use perunit_numeric::{
 use crate::elements::Branch;
 use crate::sequence::{Base, EarthShunt, ZeroPath, ZeroSequence, phase_turns, zero_network};
 use crate::sequence_results::{
-    EARTHING_COLUMNS, VOLTAGE_COLUMNS, end_columns, end_values, initial, phases, without_zero,
+    EARTHING_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values, initial, phases, three_ends,
+    without_zero,
 };
 use crate::short_circuit::{
     Fault, StaticGenerator, asynchronous, feeder, motor, not_negative, positive, static_generator,
@@ -111,7 +112,11 @@ pub struct Superposition<'a> {
     limited: Vec<Limited>,
     zero_path: Vec<ZeroPath>,
     zero_branches: Vec<Branch>,
+    /// For every branch its position in `zero_branches`, if it is there.
+    zero_of: Vec<Option<usize>>,
     earth: Vec<EarthShunt>,
+    /// Three-winding transformers whose core is left out.
+    without_core: Vec<ElementRef>,
     /// Loads that feed in.
     feeding_loads: Vec<ElementRef>,
     /// Whether the negative-sequence current of a row returns through
@@ -759,7 +764,9 @@ pub fn compile_superposition<'a>(
         limited,
         zero_path: zero.path,
         zero_branches: zero.branches,
+        zero_of: zero.of,
         earth: zero.earth,
+        without_core: zero.without_core,
         feeding_loads,
         through_loads,
     })
@@ -890,7 +897,8 @@ impl Superposition<'_> {
     /// before it included; `None` for a bus without a voltage: every table
     /// holds NaN.
     ///
-    /// `res_line_fault`, `res_trafo_fault`, `res_earthing_fault` and
+    /// `res_line_fault`, `res_trafo_fault`, `res_trafo3w_fault`,
+    /// `res_earthing_fault` and
     /// `res_bus_v_fault` have the columns of the tables of an unbalanced
     /// short circuit by IEC 60909
     /// ([`SequenceNetworks::branch_results`](crate::sequence::SequenceNetworks::branch_results)),
@@ -916,12 +924,17 @@ impl Superposition<'_> {
         let mut lines = ResultTable::with_columns(
             "res_line_fault",
             &net.lines.index,
-            &end_columns(["from", "to"]),
+            &end_columns(Sides::Line),
         );
         let mut trafos = ResultTable::with_columns(
             "res_trafo_fault",
             &net.trafos.index,
-            &end_columns(["hv", "lv"]),
+            &end_columns(Sides::Trafo),
+        );
+        let mut trafo3ws = ResultTable::with_columns(
+            "res_trafo3w_fault",
+            &net.trafo3ws.index,
+            &end_columns(Sides::Trafo3w),
         );
         let mut earthings = ResultTable::with_columns(
             "res_earthing_fault",
@@ -951,7 +964,7 @@ impl Superposition<'_> {
         })
         .collect();
         if let Some(fault) = fault.filter(|fault| fault.converged) {
-            self.branches(fault, &mut lines, &mut trafos);
+            self.branches(fault, &mut lines, &mut trafos, &mut trafo3ws);
             self.earthings(fault, &mut earthings);
             self.voltages(fault, &mut voltages);
             for (kind, table) in &mut sources {
@@ -959,35 +972,31 @@ impl Superposition<'_> {
             }
             self.converters(fault, &mut converters);
         }
-        let mut out = vec![lines, trafos, earthings, voltages];
+        let mut out = vec![lines, trafos, trafo3ws, earthings, voltages];
         out.extend(sources.into_iter().map(|(_, table)| table));
         out.push(converters);
         out
     }
 
-    fn branches(&self, fault: &LimitedFault, lines: &mut ResultTable, trafos: &mut ResultTable) {
+    fn branches(
+        &self,
+        fault: &LimitedFault,
+        lines: &mut ResultTable,
+        trafos: &mut ResultTable,
+        trafo3ws: &mut ResultTable,
+    ) {
         let [v0, v1, v2] = &fault.v;
-        let zero: HashMap<ElementRef, &Branch> = self
-            .zero_branches
-            .iter()
-            .map(|branch| (branch.element, branch))
-            .collect();
-        let line_of = positions(&self.net.lines.index);
-        let trafo_of = positions(&self.net.trafos.index);
-        for branch in &self.compiled.branches {
-            let (table, i) = match branch.element.kind {
-                Kind::Line => (&mut *lines, line_of[&branch.element.index]),
-                Kind::Trafo => (&mut *trafos, trafo_of[&branch.element.index]),
-                _ => continue,
-            };
+        // the columns of the branch at position `k`
+        let two_ends = |k: usize| {
+            let branch = &self.compiled.branches[k];
             let through = |y: &[Complex64; 4], v: &[Complex64]| {
                 let (f, t) = (v[branch.from], v[branch.to]);
                 [y[0] * f + y[1] * t, y[2] * f + y[3] * t]
             };
             let i1 = through(&branch.y, v1);
             let i2 = through(&negative(branch), v2);
-            let i0 = match zero.get(&branch.element) {
-                Some(zero) => through(&zero.y, v0),
+            let i0 = match self.zero_of[k] {
+                Some(zero) => through(&self.zero_branches[zero].y, v0),
                 None => {
                     let mut i0 = [Complex64::ZERO; 2];
                     for shunt in &self.earth {
@@ -1004,7 +1013,21 @@ impl Superposition<'_> {
                 values[0] = f64::max(values[0], largest);
                 values.extend(end);
             }
-            table.set(i, &values);
+            values
+        };
+        let line_of = positions(&self.net.lines.index);
+        let trafo_of = positions(&self.net.trafos.index);
+        for (k, branch) in self.compiled.branches.iter().enumerate() {
+            match branch.element.kind {
+                Kind::Line => lines.set(line_of[&branch.element.index], &two_ends(k)),
+                Kind::Trafo => trafos.set(trafo_of[&branch.element.index], &two_ends(k)),
+                _ => {}
+            }
+        }
+        for (i, parts) in self.compiled.trafo3w_parts.iter().enumerate() {
+            if let Some((parts, _)) = parts {
+                trafo3ws.set(i, &three_ends(parts, &two_ends));
+            }
         }
     }
 
@@ -1156,8 +1179,13 @@ impl Superposition<'_> {
                 Caveat::NegativeSequenceThroughLoads,
             );
         }
-        if !self.feeding_loads.is_empty() {
-            out.push(Caveat::LoadsThatFeedIn(self.feeding_loads.clone()));
+        for (elements, caveat) in [
+            (&self.feeding_loads, Caveat::LoadsThatFeedIn as fn(_) -> _),
+            (&self.without_core, Caveat::CoreLeftOut),
+        ] {
+            if !elements.is_empty() {
+                out.push(caveat(elements.clone()));
+            }
         }
         out
     }

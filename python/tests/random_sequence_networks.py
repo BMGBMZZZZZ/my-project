@@ -127,3 +127,65 @@ def random_net(seed, what=()):
     if rng.random() < 0.2:
         options["bus"] = [int(b) for b in rng.choice(net.bus.index, 3, replace=False)]
     return net, options
+
+
+# the groups of three windings that pandapower has a zero-sequence model for
+GROUPS_OF_THREE = (
+    "YNyd", "YNdy", "Yynd", "Ydyn", "YNynd", "YNdyn", "YNdd", "YNyy", "Dynyn", "Yyy", "Ddd", "Dyd", "Yyd",
+)  # fmt: skip
+
+
+def random_net_with_three_windings(seed, groups=GROUPS_OF_THREE):
+    """A network as :func:`random_net` draws it, with one or two
+    three-winding transformers at 110 kV beside it, each with a line at 35 kV
+    and a reactor at 10 kV, for line-to-earth faults.
+
+    Everything has a capacitance to earth. Where a part has none pandapower
+    joins it to the rest with an impedance of 1e20 per unit, and what is left
+    of the zero sequence then is rounding, at times in the whole network.
+    """
+    rng = np.random.default_rng(seed)
+    net, options = random_net(int(rng.integers(1 << 30)))
+    options["fault"] = "1ph"
+    options.pop("bus", None)
+    hv = net.bus.index[net.bus.vn_kv == 110.0]
+    for _ in range(int(rng.integers(1, 3))):
+        group = str(rng.choice(groups))
+        star = [letter == "y" for letter in group.lower().replace("n", "")]
+        shift = [0.0 if s == star[0] else float(rng.choice([30.0, 330.0])) for s in star]
+        mv, lv = pp.create_bus(net, 35.0), pp.create_bus(net, 10.0)
+        vk = rng.uniform(6, 18, 3)
+        vk0 = vk * rng.uniform(0.8, 1, 3)
+        at = pp.create_transformer3w_from_parameters(
+            net, hv_bus=int(rng.choice(hv)), mv_bus=mv, lv_bus=lv,
+            vn_hv_kv=float(rng.choice([110.0, 115.0, 121.0])), vn_mv_kv=float(rng.choice([35.0, 38.5])),
+            vn_lv_kv=float(rng.choice([10.0, 10.5, 11.0])),
+            sn_hv_mva=float(rng.uniform(20, 90)), sn_mv_mva=float(rng.uniform(20, 90)),
+            sn_lv_mva=float(rng.uniform(10, 60)), vk_hv_percent=vk[0], vk_mv_percent=vk[1], vk_lv_percent=vk[2],
+            vkr_hv_percent=0.3, vkr_mv_percent=0.4, vkr_lv_percent=0.35, pfe_kw=0.0, i0_percent=0.0,
+            vk0_hv_percent=vk0[0], vk0_mv_percent=vk0[1], vk0_lv_percent=vk0[2],
+            vkr0_hv_percent=0.3, vkr0_mv_percent=0.3, vkr0_lv_percent=0.4,
+            vector_group=group, shift_mv_degree=shift[1], shift_lv_degree=shift[2],
+        )  # fmt: skip
+        end = pp.create_bus(net, 35.0)
+        pp.create_line_from_parameters(
+            net, mv, end, float(rng.uniform(1, 9)), r_ohm_per_km=0.12, x_ohm_per_km=0.4, c_nf_per_km=0.0, max_i_ka=1.0,
+            r0_ohm_per_km=0.3, x0_ohm_per_km=1.2, c0_nf_per_km=float(rng.uniform(5, 200)), g0_us_per_km=0.0,
+            endtemp_degree=80.0,
+        )  # fmt: skip
+        behind = pp.create_bus(net, 10.0)
+        pp.create_impedance(
+            net, lv, behind, sn_mva=20.0, rft_pu=0.001, xft_pu=float(rng.uniform(0.02, 0.1)), rtf_pu=0.0015,
+            xtf_pu=0.05, rft0_pu=0.002, xft0_pu=float(rng.uniform(0.02, 0.1)), rtf0_pu=0.003,
+            xtf0_pu=float(rng.uniform(0.02, 0.1)), gf_pu=0.0, bf_pu=0.0, gt_pu=0.0, bt_pu=0.0,
+            gf0_pu=float(rng.uniform(0, 1e-4)), bf0_pu=float(rng.uniform(1e-3, 1e-2)),
+            gt0_pu=float(rng.uniform(0, 1e-4)), bt0_pu=float(rng.uniform(1e-3, 1e-2)),
+        )  # fmt: skip
+        r = rng.random()
+        if r < 0.3:  # a side that takes no part; a delta there is closed in itself all the same
+            net.bus.loc[behind, "in_service"] = False
+            if r < 0.15:
+                net.bus.loc[lv, "in_service"] = False
+            else:
+                pp.create_switch(net, lv, at, "t3", closed=False)
+    return net, options

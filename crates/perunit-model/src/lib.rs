@@ -563,9 +563,24 @@ table! {
         /// Phase shift of the low-voltage side in degrees.
         shift_lv_degree: Float = Fill::Float(0.0),
         /// Vector group, high voltage first and with or without clock
-        /// numbers, such as `"YNynd"`; read for unbalanced faults only, to
-        /// check the phase shifts.
+        /// numbers, such as `"YNynd"`; an `n` for a neutral that is
+        /// earthed. Read for unbalanced faults only.
         vector_group: Text = Fill::NoText,
+        /// Zero sequence: short-circuit voltage between high and medium
+        /// voltage in percent, of the smaller rated power of the two.
+        vk0_hv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: short-circuit voltage between medium and low
+        /// voltage in percent.
+        vk0_mv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: short-circuit voltage between high and low voltage
+        /// in percent.
+        vk0_lv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of `vk0_hv_percent`.
+        vkr0_hv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of `vk0_mv_percent`.
+        vkr0_mv_percent: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistive part of `vk0_lv_percent`.
+        vkr0_lv_percent: Float = Fill::Float(f64::NAN),
         /// Side of the tap changer: `"hv"`, `"mv"` or `"lv"`; none without one.
         tap_side: Text = Fill::NoText,
         /// Tap position at which the ratio is the rated one; NaN without a tap changer.
@@ -622,6 +637,23 @@ table! {
         gt_pu: Float = Fill::Float(0.0),
         /// Susceptance to earth at the to-side, per unit of `sn_mva`.
         bt_pu: Float = Fill::Float(0.0),
+        /// Zero sequence: resistance from the from-side to the to-side, per
+        /// unit of `sn_mva`.
+        rft0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: reactance from the from-side to the to-side.
+        xft0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: resistance from the to-side to the from-side.
+        rtf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: reactance from the to-side to the from-side.
+        xtf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: conductance to earth at the from-side; NaN for none.
+        gf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: susceptance to earth at the from-side; NaN for none.
+        bf0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: conductance to earth at the to-side; NaN for none.
+        gt0_pu: Float = Fill::Float(f64::NAN),
+        /// Zero sequence: susceptance to earth at the to-side; NaN for none.
+        bt0_pu: Float = Fill::Float(f64::NAN),
         /// Rated apparent power the per-unit values refer to, in MVA.
         sn_mva: Float = Fill::Required,
         /// Whether the impedance is in service.
