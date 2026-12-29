@@ -553,6 +553,10 @@ table! {
         shift_mv_degree: Float = Fill::Float(0.0),
         /// Phase shift of the low-voltage side in degrees.
         shift_lv_degree: Float = Fill::Float(0.0),
+        /// Vector group, high voltage first and with or without clock
+        /// numbers, such as `"YNynd"`; read for unbalanced faults only, to
+        /// check the phase shifts.
+        vector_group: Text = Fill::NoText,
         /// Side of the tap changer: `"hv"`, `"mv"` or `"lv"`; none without one.
         tap_side: Text = Fill::NoText,
         /// Tap position at which the ratio is the rated one; NaN without a tap changer.

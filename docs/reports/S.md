@@ -92,7 +92,7 @@ the test suite pins 30 of them.
 | An earthed zigzag at a high-voltage side is referred with the ratio of that side; pandapower uses the other side's | it is connected there | 27 with the side rated 5 % off nominal | 0.09 (`rk0_ohm`) |
 | A feeder with an isolated neutral (`x0x = inf`) is calculated | pandapower fails with NaN in its matrix | all with `"1ph"` | — |
 | The branch tables hold the currents of the three lines, `3 I0`, `I1`, `I2`. pandapower writes one current per end: the positive-sequence current times 3 (`"1ph"`) or sqrt(3) (`"2ph"`) | that is the current of no line once the zero sequence spreads differently from the positive one or a delta winding lies between: for a line-to-earth fault behind Dyn it gives sqrt(3) times the current of the two lines that carry any | all | — |
-| A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd or even multiples of 30 degrees by the connections, 0 or 180 degrees between two earthed stars. pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
+| A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd multiples of 30 degrees between a star and a delta or a zigzag and even ones between any other pair, 0 or 180 degrees between two earthed stars (zigzags and the two shifts of a three-winding transformer added 2026-12-29). pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
 | `ip_ka`, `ith_ka` of a line-to-earth fault are written; pandapower leaves them NaN at the bus | see [Open against the standard](#open-against-the-standard) | all with `"1ph"` | — |
 | Converters feed the positive sequence of an unbalanced fault and are open in the two others (added 2026-12-29; before, they were left out with a warning). They raise the voltage that drives the fault, `c Un / sqrt(3)`, by `sum |Z1_kj| I_j`, and every current grows in proportion. pandapower adds `sum |Z1_kj| I_j / |Z1_kk|`, what they add to a three-phase fault, to every kind of fault | superposition; with it a line-to-line fault is `sqrt(3)/2` of the three-phase one with converters as without, with pandapower's sum it is not | all with converters | a 10 kV feeder of 100 MVA with converters of 20 MVA behind 1 km of cable: 0.032 (`"2ph"`), 0.012 (`"1ph"`) |
 
@@ -104,14 +104,20 @@ pandapower.
 
 - **The negative- and zero-sequence current of converters.** They are open
   there. See the next section.
-- **Three-winding transformers and impedance elements**: refused by name
-  as soon as the fault is unbalanced, also for a line-to-line fault,
-  which reads no other zero-sequence data and would not need theirs.
+- **Three-winding transformers and impedance elements in the zero
+  sequence**: refused by name for a fault with earth whose zero-sequence
+  current could reach them. A line-to-line fault is calculated, and so is
+  a fault with earth that a delta winding or a missing connection keeps
+  apart from them (both since 2026-12-29; before, one such element
+  anywhere refused every unbalanced fault). The same holds for
+  zero-sequence data that are missing: they are asked for where a fault
+  reaches them. `res_trafo3w_sc` is not written for unbalanced faults.
 - **Autotransformers** (`YNa0`): not a vector group here.
 - **An impedance between the joint of a line-to-line-to-earth fault and
   earth.** The fault impedance is in each faulted line; for a
   line-to-line fault the lines are joined through twice the value.
-- **An earthed zigzag at a low-voltage side**: refused.
+- **An earthed zigzag at a low-voltage side**: refused where a fault with
+  earth reaches it.
 - **The mutual coupling of the zero sequences of parallel lines.** On a
   double-circuit line the zero-sequence impedance of each circuit and the
   split of `3 I0` between them are wrong by what the coupling is; a

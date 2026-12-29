@@ -34,7 +34,7 @@ Opened 2026-12-18 (framework 9.2, stages K1 and K2), on the branch
 
 Not in this line: three-winding transformers and impedance elements in the
 zero sequence, an earthed zigzag at a low-voltage side (all three refused
-by name), the mutual coupling of parallel lines, what converters feed into
+by name where a fault with earth reaches them), the mutual coupling of parallel lines, what converters feed into
 the negative sequence, faults fed by converters alone (stage K4). Since
 2026-12-29 converters are sources in the positive sequence of every fault.
 

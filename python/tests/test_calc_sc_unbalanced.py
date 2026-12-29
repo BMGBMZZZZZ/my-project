@@ -421,3 +421,98 @@ def test_where_perunit_differs_from_pandapower_on_purpose():
         sc.calc_sc(copy.deepcopy(net), **options)
     perunit.calc_sc(net, **options)
     assert net.res_bus_sc.ikss_ka.notna().any()
+
+
+def substation(shift_lv_degree=330.0, vector_group="YNynd"):
+    """110/35/10 kV with three windings behind 5 km of 110 kV line, a feeder
+    of 2 km at 10 kV and a reactor behind it."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 110.0, 35.0, 10.0, 10.0, 10.0)]
+    pp.create_ext_grid(
+        net, b[0], s_sc_max_mva=3000.0, rx_max=0.1, s_sc_min_mva=2000.0, rx_min=0.1,
+        x0x_max=1.0, r0x0_max=0.1, x0x_min=1.0, r0x0_min=0.1,
+    )  # fmt: skip
+    pp.create_transformer3w_from_parameters(
+        net, b[1], b[2], b[3], vn_hv_kv=110.0, vn_mv_kv=35.0, vn_lv_kv=10.0, sn_hv_mva=63.0, sn_mv_mva=63.0,
+        sn_lv_mva=31.5, vk_hv_percent=10.5, vk_mv_percent=6.5, vk_lv_percent=17.5, vkr_hv_percent=0.3,
+        vkr_mv_percent=0.3, vkr_lv_percent=0.3, pfe_kw=0.0, i0_percent=0.0, shift_mv_degree=0.0,
+        shift_lv_degree=shift_lv_degree, vector_group=vector_group,
+    )  # fmt: skip
+    for start, end, length in ((b[0], b[1], 5.0), (b[3], b[4], 2.0)):
+        pp.create_line_from_parameters(
+            net, start, end, length, r_ohm_per_km=0.16, x_ohm_per_km=0.11, c_nf_per_km=300.0, max_i_ka=1.0,
+            r0_ohm_per_km=0.5, x0_ohm_per_km=0.35, c0_nf_per_km=280.0, endtemp_degree=80.0,
+        )  # fmt: skip
+    pp.create_impedance(net, b[4], b[5], rft_pu=0.001, xft_pu=0.06, sn_mva=20.0)
+    return net
+
+
+@pytest.mark.parametrize("case", ["max", "min"])
+def test_three_windings_and_a_reactor_do_not_stand_in_the_way_of_a_line_to_line_fault(case):
+    net = substation()
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.calc_sc(ours, fault="3ph", case=case)
+    three_phase = ours.res_bus_sc.ikss_ka.to_numpy()
+    perunit.calc_sc(ours, fault="2ph", case=case)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        sc.calc_sc(theirs, fault="2ph", case=case)
+    assert ours.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(np.sqrt(3.0) / 2 * three_phase, rel=1e-12)
+    assert ours.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(theirs.res_bus_sc.ikss_ka.to_numpy(), rel=1e-9)
+
+
+def test_three_windings_turn_the_currents_of_a_line_to_line_fault():
+    # a delta behind a star: 1 : 1 : 2 in the lines before it; a star behind a star: 1 : 1 : 0
+    net = substation()
+    perunit.calc_sc(net, 5, fault="2ph", branch_results=True)
+    unit = net.res_bus_sc.ikss_ka[5] * 10.0 / 110.0 / np.sqrt(3.0)
+    lines = net.res_line_sc.loc[0, ["ikss_a_from_ka", "ikss_b_from_ka", "ikss_c_from_ka"]].to_numpy(dtype=float)
+    assert np.sort(lines) == pytest.approx([unit, unit, 2 * unit], rel=1e-9)
+    perunit.calc_sc(net, 2, fault="2ph", branch_results=True)
+    unit = net.res_bus_sc.ikss_ka[2] * 35.0 / 110.0
+    lines = net.res_line_sc.loc[0, ["ikss_a_from_ka", "ikss_b_from_ka", "ikss_c_from_ka"]].to_numpy(dtype=float)
+    assert lines == pytest.approx([0.0, unit, unit], rel=1e-9, abs=1e-9)
+    for refused, column in (
+        (substation(shift_lv_degree=0.0), "shift_lv_degree"),  # what pandapower fills in
+        (substation(shift_lv_degree=30.0, vector_group="YN0yn0d11"), "shift_lv_degree"),
+        (substation(vector_group="YNdyn"), "shift_mv_degree"),
+    ):
+        with pytest.raises(perunit.NetworkError, match=rf"trafo3w\[0\]\.{column}"):
+            perunit.calc_sc(refused, 5, fault="2ph")
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+def test_what_an_earth_fault_does_not_reach_does_not_stand_in_its_way(fault):
+    # an island beside the substation: neither three windings nor the reactor are in it
+    net = substation()
+    c, d = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, c, s_sc_max_mva=100.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_line_from_parameters(
+        net, c, d, 2.0, r_ohm_per_km=0.16, x_ohm_per_km=0.11, c_nf_per_km=300.0, max_i_ka=1.0,
+        r0_ohm_per_km=0.5, x0_ohm_per_km=0.35, c0_nf_per_km=280.0,
+    )  # fmt: skip
+    alone = copy.deepcopy(net)
+    alone.trafo3w["in_service"] = alone.impedance["in_service"] = False
+    perunit.calc_sc(net, [c, d], fault=fault)
+    perunit.calc_sc(alone, [c, d], fault=fault)
+    pd.testing.assert_frame_equal(net.res_bus_sc, alone.res_bus_sc)
+    assert (net.res_bus_sc.ikss_ka > 3.0).all()
+    for bus in (0, 3, 5):
+        with pytest.raises(perunit.NetworkError, match=r"(trafo3w|impedance)\[0\].*fault with earth"):
+            perunit.calc_sc(net, bus, fault=fault)
+
+    # an earthed zigzag at a low-voltage side is not modelled either: it is
+    # reached at its own side, but not through its star at 20 kV
+    net = grid("Dyn")
+    low = pp.create_bus(net, 0.4)
+    alone = copy.deepcopy(net)
+    pp.create_transformer_from_parameters(
+        net, 2, low, sn_mva=0.4, vn_hv_kv=20.0, vn_lv_kv=0.4, vk_percent=4.0, vkr_percent=1.0, pfe_kw=0.0,
+        i0_percent=0.0, shift_degree=330.0, vector_group="Yzn11", vk0_percent=4.0, vkr0_percent=1.0,
+        mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5,
+    )  # fmt: skip
+    perunit.calc_sc(net, [0, 1, 2], fault=fault)
+    perunit.calc_sc(alone, [0, 1, 2], fault=fault)
+    pd.testing.assert_frame_equal(net.res_bus_sc, alone.res_bus_sc)
+    with pytest.raises(perunit.NetworkError, match=r"trafo\[1\].*zigzag"):
+        perunit.calc_sc(net, low, fault=fault)

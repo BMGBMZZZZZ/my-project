@@ -582,7 +582,7 @@ fn run_unbalanced_short_circuit<'py>(
     thermal_s: Option<f64>,
     branch_results: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
-    use perunit::compile::sequence::compile_sequence_for;
+    use perunit::compile::sequence::{ZeroSequence, compile_sequence_for};
     use perunit::compile::sequence_results::{
         SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
     };
@@ -616,7 +616,10 @@ fn run_unbalanced_short_circuit<'py>(
         Fault(FaultError),
     }
     let outcome = py.detach(|| {
-        let zero = kind != FaultKind::LineToLine;
+        let zero = match kind {
+            FaultKind::LineToLine => ZeroSequence::Unused,
+            FaultKind::LineToEarth | FaultKind::LineToLineToEarth => ZeroSequence::FaultsAt(&buses),
+        };
         let compiled = compile_sequence_for(&net, &options, zero).map_err(Failure::Compile)?;
         let mut caveats = compiled.caveats(&net, &buses);
         let rows = compiled.rows_of(&buses);

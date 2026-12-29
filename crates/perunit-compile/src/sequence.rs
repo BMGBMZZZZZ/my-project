@@ -24,10 +24,13 @@
 //! drives the capacitive earth-fault current.
 //!
 //! Open in the zero sequence, by assumption: loads, shunts, motors, static
-//! generators, ward equivalents. Refused by name: three-winding
-//! transformers, impedance elements, a zigzag at the low-voltage side.
+//! generators, ward equivalents. Not modelled in it: three-winding
+//! transformers, impedance elements, a zigzag at the low-voltage side. These
+//! and data that are missing are refused by name where the zero sequence of
+//! a fault reaches them, and only there: a delta winding keeps the earth
+//! faults behind it apart from everything before it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use perunit_model::{ElementRef, Kind, Network};
 use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem};
@@ -105,51 +108,90 @@ impl SequenceNetworks {
     }
 }
 
+/// One winding of a transformer as a vector group names it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Winding {
+    /// `y`, `d` or `z`.
+    letter: char,
+    /// Whether an `n` says that its neutral is earthed.
+    neutral: bool,
+    /// The clock number behind it, if there is one.
+    clock: Option<u32>,
+}
+
+impl Winding {
+    fn connection(self) -> Connection {
+        match (self.letter, self.neutral) {
+            ('d', _) => Connection::Delta,
+            ('y', true) => Connection::StarEarthed,
+            ('z', true) => Connection::ZigzagEarthed,
+            _ => Connection::Isolated,
+        }
+    }
+}
+
+/// The windings a vector group names, high voltage first, letters in either
+/// case. A number behind the first winding is accepted only as the clock
+/// number 0 of one with an `n`: `Y0` is an earthed star in the older Chinese
+/// and German notation, and must not be read as an isolated one.
+fn read_group(vector_group: &str) -> Option<Vec<Winding>> {
+    let group = vector_group.trim().to_ascii_lowercase();
+    let mut characters = group.chars().peekable();
+    let mut windings: Vec<Winding> = Vec::new();
+    while let Some(letter) = characters.next() {
+        if !matches!(letter, 'y' | 'd' | 'z') {
+            return None;
+        }
+        let neutral = letter != 'd' && characters.next_if_eq(&'n').is_some();
+        let mut clock: Option<u32> = None;
+        while let Some(digit) = characters.peek().and_then(|c| c.to_digit(10)) {
+            characters.next();
+            clock = Some(clock.unwrap_or(0).saturating_mul(10).saturating_add(digit));
+        }
+        if windings.is_empty() && clock.is_some_and(|clock| clock != 0 || !neutral) {
+            return None;
+        }
+        windings.push(Winding {
+            letter,
+            neutral,
+            clock,
+        });
+    }
+    Some(windings)
+}
+
+/// The two windings of a vector group such as `Dyn11`.
+fn two_windings(vector_group: &str) -> Option<[Winding; 2]> {
+    let windings: [Winding; 2] = read_group(vector_group)?.try_into().ok()?;
+    windings[0].clock.is_none().then_some(windings)
+}
+
 /// The connection of the two windings from a vector group such as `"Dyn"`,
 /// `"YNd5"` or `"ZNyn"`: letters for the high-voltage side, then for the
 /// low-voltage side, in either case, an `n` for a neutral that is earthed;
 /// a clock number at the end is not read.
 pub fn windings(vector_group: &str) -> Option<(Connection, Connection)> {
-    let group = vector_group
-        .trim()
-        .trim_end_matches(|c: char| c.is_ascii_digit())
-        .to_ascii_lowercase();
-    const SIDES: [(&str, Connection); 5] = [
-        ("zn", Connection::ZigzagEarthed),
-        ("yn", Connection::StarEarthed),
-        ("z", Connection::Isolated),
-        ("y", Connection::Isolated),
-        ("d", Connection::Delta),
-    ];
-    SIDES.iter().find_map(|&(hv, high)| {
-        let rest = group.strip_prefix(hv)?;
-        let &(_, low) = SIDES.iter().find(|(lv, _)| *lv == rest)?;
-        Some((high, low))
-    })
+    let [hv, lv] = two_windings(vector_group)?;
+    Some((hv.connection(), lv.connection()))
 }
 
-/// The clock number at the end of a vector group, if it has one.
-fn clock(vector_group: &str) -> Option<u32> {
-    let group = vector_group.trim();
-    let letters = group.trim_end_matches(|c: char| c.is_ascii_digit());
-    group[letters.len()..].parse().ok()
-}
-
-/// Checks `shift_degree` of a transformer against its vector group: against
-/// the clock number if the group has one, and against the connections,
-/// since a star against a delta turns by an odd multiple of 30 degrees and
-/// two alike by an even one. Two earthed stars pass zero-sequence current,
-/// which only 0 and 180 degrees describe.
+/// Checks a phase shift of a transformer against its vector group: against
+/// the clock number if the group has one, and against the connections. A
+/// star has the voltage to neutral of a limb where a delta has that between
+/// two lines, and the two halves of a zigzag, on two limbs, make it stand
+/// like a delta: exactly one star among the two windings turns by an odd
+/// multiple of 30 degrees, any other pair by an even one. Two earthed stars
+/// pass zero-sequence current, which only 0 and 180 degrees describe.
 fn check_shift(
     element: ElementRef,
-    group: &str,
-    (hv, lv): (Connection, Connection),
+    column: &'static str,
+    [hv, other]: [Winding; 2],
     shift_degree: f64,
 ) -> Result<(), CompileError> {
     let bad = |problem: &'static str| {
         Err(CompileError::BadValue {
             element,
-            column: "shift_degree",
+            column,
             problem,
         })
     };
@@ -158,22 +200,17 @@ fn check_shift(
         return bad("has to be a multiple of 30 degrees for an unbalanced fault");
     }
     let hours = (hours.round() as i64).rem_euclid(12) as u32;
-    if clock(group).is_some_and(|clock| clock % 12 != hours) {
+    if other.clock.is_some_and(|clock| clock % 12 != hours) {
         return bad("contradicts the clock number of vector_group");
     }
-    use Connection::{Delta, Isolated, StarEarthed, ZigzagEarthed};
-    let star = |c: Connection| matches!(c, StarEarthed | Isolated);
-    // a zigzag turns as its partner decides: only the clock number is checked
-    let any_zigzag = hv == ZigzagEarthed || group.to_ascii_lowercase().contains('z');
-    if !any_zigzag {
-        let odd = (star(hv) && lv == Delta) || (hv == Delta && star(lv));
-        if odd != (hours % 2 == 1) {
-            return bad(
-                "does not fit vector_group: a star against a delta turns by an odd multiple of 30 degrees, two alike by an even one",
-            );
-        }
+    let odd = (hv.letter == 'y') != (other.letter == 'y');
+    if odd != (hours % 2 == 1) {
+        return bad(
+            "does not fit vector_group: a star against a delta or a zigzag turns by an odd multiple of 30 degrees, any other pair by an even one",
+        );
     }
-    if hv == StarEarthed && lv == StarEarthed && !hours.is_multiple_of(6) {
+    let earthed_star = |winding: Winding| winding.connection() == Connection::StarEarthed;
+    if earthed_star(hv) && earthed_star(other) && !hours.is_multiple_of(6) {
         return bad("has to be 0 or 180 degrees between two earthed stars");
     }
     Ok(())
@@ -192,22 +229,33 @@ pub fn compile_sequence(
     net: &Network,
     options: &ShortCircuitOptions,
 ) -> Result<SequenceNetworks, CompileError> {
-    compile_sequence_for(net, options, true)
+    compile_sequence_for(net, options, ZeroSequence::FaultsAt(&net.buses.index))
 }
 
-/// As [`compile_sequence`], for faults that drive no zero-sequence current
-/// if `zero` is false: the zero-sequence network is then left empty and
-/// none of its data are read. A line-to-line fault needs no more.
+/// What the zero-sequence network is compiled for.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum ZeroSequence<'a> {
+    /// Line-to-line faults, which drive no zero-sequence current: the
+    /// network is left empty and none of its data are read.
+    Unused,
+    /// Faults with earth at these buses. What is missing or not modelled in
+    /// a part of the zero sequence without any of them is left out: no
+    /// zero-sequence current flows there.
+    FaultsAt(&'a [i64]),
+}
+
+/// As [`compile_sequence`], for certain faults only.
 ///
 /// # Errors
 ///
-/// Those of [`compile_sequence`], without those about zero-sequence data
-/// if `zero` is false.
+/// Those of [`compile_sequence`], but those about zero-sequence data only
+/// where these faults drive a zero-sequence current.
 pub fn compile_sequence_for(
     net: &Network,
     options: &ShortCircuitOptions,
-    zero: bool,
+    faults: ZeroSequence<'_>,
 ) -> Result<SequenceNetworks, CompileError> {
+    let zero = faults != ZeroSequence::Unused;
     let positive = compile_short_circuit(net, options)?;
     let fault = options.fault;
     let n = positive.problem.n_bus();
@@ -221,75 +269,80 @@ pub fn compile_sequence_for(
     let mut earth: Vec<EarthShunt> = Vec::new();
     // what turns the positive sequence between the ends of a branch
     let mut turns: Vec<(usize, usize, f64, ElementRef)> = Vec::new();
-    let usable = |y: Complex64| y.re.is_finite() && y.im.is_finite();
-
-    for branch in &positive.branches {
-        let element = branch.element;
-        match element.kind {
-            Kind::Line | Kind::Switch if !zero => {
-                turns.push((branch.from, branch.to, 0.0, element));
+    // what is missing or not modelled, and the rows it is at
+    let mut unknown: Vec<([usize; 2], CompileError)> = Vec::new();
+    let mut shift_of_part: HashMap<usize, f64> = HashMap::new();
+    for (i, parts) in positive.trafo3w_parts.iter().enumerate() {
+        let Some([_, medium, low]) = *parts else {
+            continue;
+        };
+        let t = &net.trafo3ws;
+        let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
+        let group: Option<[Winding; 3]> = t.vector_group[i]
+            .as_deref()
+            .and_then(read_group)
+            .and_then(|windings| windings.try_into().ok());
+        for (part, shift, column, side) in [
+            (medium, t.shift_mv_degree[i], "shift_mv_degree", 1),
+            (low, t.shift_lv_degree[i], "shift_lv_degree", 2),
+        ] {
+            let Some(part) = part else {
+                continue;
+            };
+            let shift = finite(shift, element, column)?;
+            if let Some(windings) = group {
+                check_shift(element, column, [windings[0], windings[side]], shift)?;
             }
+            shift_of_part.insert(part, shift.to_radians());
+        }
+    }
+
+    for (k, branch) in positive.branches.iter().enumerate() {
+        let element = branch.element;
+        let ends = [branch.from, branch.to];
+        match element.kind {
             Kind::Line => {
-                let i = lines[&element.index];
-                let t = &net.lines;
-                let mut parameters = LineParameters {
-                    length_km: t.length_km[i],
-                    r_ohm_per_km: finite(t.r0_ohm_per_km[i], element, "r0_ohm_per_km")?,
-                    x_ohm_per_km: finite(t.x0_ohm_per_km[i], element, "x0_ohm_per_km")?,
-                    c_nf_per_km: finite(t.c0_nf_per_km[i], element, "c0_nf_per_km")?,
-                    g_us_per_km: finite(t.g0_us_per_km[i], element, "g0_us_per_km")?,
-                };
-                for (value, column) in [
-                    (parameters.r_ohm_per_km, "r0_ohm_per_km"),
-                    (parameters.c_nf_per_km, "c0_nf_per_km"),
-                    (parameters.g_us_per_km, "g0_us_per_km"),
-                ] {
-                    if value < 0.0 {
-                        return Err(CompileError::BadValue {
-                            element,
-                            column,
-                            problem: "has to be zero or positive",
-                        });
-                    }
-                }
-                if !fault.maximum {
-                    // as for the positive sequence, where it was checked
-                    parameters.r_ohm_per_km *= 1.0 + 0.004 * (t.endtemp_degree[i] - 20.0);
-                }
-                let setting = LineSetting {
-                    vn_from_kv: positive.vn_kv[branch.from],
-                    parallel: t.parallel[i] as f64,
-                    sn_mva: sn,
-                    f_hz: net.f_hz,
-                };
-                let (y, z) = models::line(&parameters, &setting);
-                let y = y.map(Cx::value);
-                if z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
-                    return Err(CompileError::ZeroImpedance { element });
-                }
                 turns.push((branch.from, branch.to, 0.0, element));
-                zero_branches.push(Branch {
-                    y,
-                    x: z.im,
-                    ..branch.clone()
-                });
+                if !zero {
+                    continue;
+                }
+                match zero_line(net, lines[&element.index], &positive, branch) {
+                    Ok(branch) => zero_branches.push(branch),
+                    Err(err) => unknown.push((ends, err)),
+                }
             }
             Kind::Trafo => {
                 let i = trafos[&element.index];
                 let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
                 turns.push((branch.from, branch.to, shift.to_radians(), element));
-                if let Some(group) = net.trafos.vector_group[i].as_deref()
-                    && let Some(sides) = windings(group)
-                {
-                    check_shift(element, group, sides, shift)?;
+                if let Some(sides) = net.trafos.vector_group[i].as_deref().and_then(two_windings) {
+                    check_shift(element, "shift_degree", sides, shift)?;
                 }
                 if !zero {
                     continue;
                 }
-                let y = zero_trafo(net, i, element, &positive, branch)?;
-                if !y.iter().all(|&y| usable(y)) {
-                    return Err(CompileError::ZeroImpedance { element });
-                }
+                let y = match zero_trafo(net, i, element, &positive, branch) {
+                    Ok(y) if y.iter().all(|&y| usable(y)) => y,
+                    Ok(_) => {
+                        unknown.push((ends, CompileError::ZeroImpedance { element }));
+                        continue;
+                    }
+                    Err(err) => {
+                        // a side without an earthed neutral carries no
+                        // zero-sequence current, whatever the data say
+                        let sides = net.trafos.vector_group[i].as_deref().and_then(windings);
+                        let earthed = |side: Connection| {
+                            matches!(side, Connection::StarEarthed | Connection::ZigzagEarthed)
+                        };
+                        let at = match sides {
+                            Some((hv, lv)) if earthed(hv) && !earthed(lv) => [branch.from; 2],
+                            Some((hv, lv)) if earthed(lv) && !earthed(hv) => [branch.to; 2],
+                            _ => ends,
+                        };
+                        unknown.push((at, err));
+                        continue;
+                    }
+                };
                 if y[1] != Complex64::ZERO {
                     zero_branches.push(Branch {
                         y,
@@ -307,60 +360,49 @@ pub fn compile_sequence_for(
             // an impedance of its own, the same in every sequence
             Kind::Switch => {
                 turns.push((branch.from, branch.to, 0.0, element));
-                zero_branches.push(branch.clone());
+                if zero {
+                    zero_branches.push(branch.clone());
+                }
             }
             Kind::Trafo3w => {
-                return Err(CompileError::Unsupported {
-                    element,
-                    what: "a three-winding transformer in the zero-sequence network",
-                });
+                let shift = shift_of_part.get(&k).copied().unwrap_or(0.0);
+                turns.push((branch.from, branch.to, shift, element));
+                unknown.push((
+                    ends,
+                    CompileError::Unsupported {
+                        element,
+                        what: "a three-winding transformer in the zero-sequence network of a fault with earth",
+                    },
+                ));
             }
             Kind::Impedance => {
-                return Err(CompileError::Unsupported {
-                    element,
-                    what: "an impedance element in the zero-sequence network",
-                });
+                turns.push((branch.from, branch.to, 0.0, element));
+                unknown.push((
+                    ends,
+                    CompileError::Unsupported {
+                        element,
+                        what: "an impedance element in the zero-sequence network of a fault with earth",
+                    },
+                ));
             }
             // the branch of an extended ward ends at a source of its own
             _ => {}
         }
     }
 
-    // Feeders: X0 = x0x X1, R0 = r0x0 X0; an infinite x0x is a feeder whose
-    // neutral is isolated.
     for (i, feeder) in positive.feeders.iter().enumerate() {
-        if !zero {
-            break;
-        }
-        let Some((row, z1)) = *feeder else { continue };
-        let t = &net.ext_grids;
-        let element = ElementRef::new(Kind::ExtGrid, t.index[i]);
-        let (x0x, r0x0, columns) = if fault.maximum {
-            (t.x0x_max[i], t.r0x0_max[i], ["x0x_max", "r0x0_max"])
-        } else {
-            (t.x0x_min[i], t.r0x0_min[i], ["x0x_min", "r0x0_min"])
-        };
-        if x0x == f64::INFINITY {
+        let (true, Some((row, z1))) = (zero, *feeder) else {
             continue;
+        };
+        match zero_feeder(net, i, z1, fault.maximum) {
+            Ok(Some(y)) => earth.push(EarthShunt {
+                element: ElementRef::new(Kind::ExtGrid, net.ext_grids.index[i]),
+                row,
+                y,
+            }),
+            Ok(None) => {}
+            Err(err) => unknown.push(([row; 2], err)),
         }
-        for (value, column) in [(x0x, columns[0]), (r0x0, columns[1])] {
-            if value.is_nan() {
-                return Err(CompileError::MissingValue { element, column });
-            }
-            if !(value.is_finite() && value >= 0.0) {
-                return Err(CompileError::BadValue {
-                    element,
-                    column,
-                    problem: "has to be zero or positive; an infinite x0x stands for an isolated neutral",
-                });
-            }
-        }
-        let x0 = x0x * z1.im;
-        let y = Complex64::new(r0x0 * x0, x0).inv();
-        if !usable(y) {
-            return Err(CompileError::ZeroImpedance { element });
-        }
-        earth.push(EarthShunt { element, row, y });
     }
 
     // Earthing transformers and the neutrals of generators. The correction
@@ -401,6 +443,18 @@ pub fn compile_sequence_for(
     let mut part = UnionFind::new(n);
     for branch in &zero_branches {
         part.union(branch.from, branch.to);
+    }
+    if let ZeroSequence::FaultsAt(buses) = faults {
+        let reached: HashSet<usize> = positive
+            .rows_of(buses)
+            .into_iter()
+            .map(|row| part.find(row))
+            .collect();
+        for (rows, err) in unknown {
+            if rows.iter().any(|&row| reached.contains(&part.find(row))) {
+                return Err(err);
+            }
+        }
     }
     let mut path_of_part = vec![ZeroPath::Open; n];
     for branch in &zero_branches {
@@ -498,6 +552,102 @@ pub fn compile_sequence_for(
         earth,
         positive,
     })
+}
+
+fn usable(y: Complex64) -> bool {
+    y.re.is_finite() && y.im.is_finite()
+}
+
+/// The line at table position `i` in the zero sequence; `branch` is the
+/// same in the positive one.
+fn zero_line(
+    net: &Network,
+    i: usize,
+    positive: &ShortCircuit,
+    branch: &Branch,
+) -> Result<Branch, CompileError> {
+    let t = &net.lines;
+    let element = branch.element;
+    let mut parameters = LineParameters {
+        length_km: t.length_km[i],
+        r_ohm_per_km: finite(t.r0_ohm_per_km[i], element, "r0_ohm_per_km")?,
+        x_ohm_per_km: finite(t.x0_ohm_per_km[i], element, "x0_ohm_per_km")?,
+        c_nf_per_km: finite(t.c0_nf_per_km[i], element, "c0_nf_per_km")?,
+        g_us_per_km: finite(t.g0_us_per_km[i], element, "g0_us_per_km")?,
+    };
+    for (value, column) in [
+        (parameters.r_ohm_per_km, "r0_ohm_per_km"),
+        (parameters.c_nf_per_km, "c0_nf_per_km"),
+        (parameters.g_us_per_km, "g0_us_per_km"),
+    ] {
+        if value < 0.0 {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "has to be zero or positive",
+            });
+        }
+    }
+    if !positive.options.fault.maximum {
+        // as for the positive sequence, where it was checked
+        parameters.r_ohm_per_km *= 1.0 + 0.004 * (t.endtemp_degree[i] - 20.0);
+    }
+    let setting = LineSetting {
+        vn_from_kv: positive.vn_kv[branch.from],
+        parallel: t.parallel[i] as f64,
+        sn_mva: net.sn_mva,
+        f_hz: net.f_hz,
+    };
+    let (y, z) = models::line(&parameters, &setting);
+    let y = y.map(Cx::value);
+    if z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
+        return Err(CompileError::ZeroImpedance { element });
+    }
+    Ok(Branch {
+        y,
+        x: z.im,
+        ..branch.clone()
+    })
+}
+
+/// The zero-sequence admittance of the feeder at table position `i` from
+/// its positive-sequence impedance: `X0 = x0x X1`, `R0 = r0x0 X0`. An
+/// infinite `x0x` is a feeder whose neutral is isolated: `None`.
+fn zero_feeder(
+    net: &Network,
+    i: usize,
+    z1: Complex64,
+    maximum: bool,
+) -> Result<Option<Complex64>, CompileError> {
+    let t = &net.ext_grids;
+    let element = ElementRef::new(Kind::ExtGrid, t.index[i]);
+    let (x0x, r0x0, columns) = if maximum {
+        (t.x0x_max[i], t.r0x0_max[i], ["x0x_max", "r0x0_max"])
+    } else {
+        (t.x0x_min[i], t.r0x0_min[i], ["x0x_min", "r0x0_min"])
+    };
+    if x0x == f64::INFINITY {
+        return Ok(None);
+    }
+    for (value, column) in [(x0x, columns[0]), (r0x0, columns[1])] {
+        if value.is_nan() {
+            return Err(CompileError::MissingValue { element, column });
+        }
+        if !(value.is_finite() && value >= 0.0) {
+            return Err(CompileError::BadValue {
+                element,
+                column,
+                problem: "has to be zero or positive; an infinite x0x stands for an isolated neutral",
+            });
+        }
+    }
+    let x0 = x0x * z1.im;
+    let y = Complex64::new(r0x0 * x0, x0).inv();
+    if usable(y) {
+        Ok(Some(y))
+    } else {
+        Err(CompileError::ZeroImpedance { element })
+    }
 }
 
 /// The zero-sequence two-port of the transformer at table position `i`.
@@ -1111,7 +1261,7 @@ mod tests {
             // also for a line-to-line fault, whose currents behind the
             // transformer depend on the angle as much
             matches!(
-                compile_sequence_for(&net, &options, false),
+                compile_sequence_for(&net, &options, ZeroSequence::Unused),
                 Err(CompileError::BadValue {
                     column: "shift_degree",
                     ..
@@ -1127,6 +1277,48 @@ mod tests {
         assert!(refused("Dyn", 15.0));
         // two earthed stars pass zero-sequence current: 0 or 180 degrees
         assert!(!refused("YNyn", 180.0) && refused("YNyn", 60.0) && !refused("Yyn", 60.0));
+        // a zigzag stands like a delta
+        for group in ["Dyn", "YNd", "Yd", "ZNyn", "Zy", "Yz", "YNz", "Dy"] {
+            assert!(!refused(group, 330.0) && refused(group, 0.0), "{group}");
+            assert!(refused(&format!("{group}0"), 0.0), "{group}0");
+        }
+        for group in ["ZNd", "Zd", "Dz", "Dd", "Yy", "Zz"] {
+            assert!(!refused(group, 0.0) && refused(group, 330.0), "{group}");
+            assert!(refused(&format!("{group}11"), 330.0), "{group}11");
+        }
+    }
+
+    #[test]
+    fn vector_groups_are_read_winding_by_winding() {
+        let letters = |group: &str| {
+            read_group(group).map(|windings| {
+                windings
+                    .iter()
+                    .map(|w| (w.letter, w.neutral, w.clock))
+                    .collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(
+            letters(" YNyn0d11 "),
+            Some(vec![
+                ('y', true, None),
+                ('y', true, Some(0)),
+                ('d', false, Some(11))
+            ])
+        );
+        // as pandapower's standard types write it
+        assert_eq!(letters("YN0yn0yn0"), Some(vec![('y', true, Some(0)); 3]));
+        // an earthed star in the older notation, not an isolated one
+        assert_eq!(letters("Y0d11"), None);
+        assert_eq!(letters("Y0/d-11"), None);
+        assert_eq!(letters("YNa0"), None);
+        assert_eq!(letters("dn"), None);
+        assert_eq!(windings("YN0d11"), None);
+        assert_eq!(windings("YNynd"), None);
+        assert_eq!(
+            windings("dYN5"),
+            Some((Connection::Delta, Connection::StarEarthed))
+        );
     }
 
     #[test]
@@ -1138,7 +1330,7 @@ mod tests {
         net.trafos.vector_group = vec![None];
         net.ext_grids.x0x_max = vec![f64::NAN];
         assert!(compile_sequence(&net, &options).is_err());
-        let seq = compile_sequence_for(&net, &options, false).unwrap();
+        let seq = compile_sequence_for(&net, &options, ZeroSequence::Unused).unwrap();
         assert_eq!(seq.y0.nrows(), 0);
         assert!(seq.zero_row.iter().all(Option::is_none));
         assert_eq!(seq.shift, compiled(&feeder()).shift);
@@ -1176,6 +1368,7 @@ mod tests {
 
         let mut net = feeder();
         net.trafos.vector_group = vec![Some("Dzn".into())];
+        net.trafos.shift_degree = vec![0.0];
         assert!(matches!(
             compile_sequence(&net, &options),
             Err(CompileError::Unsupported { .. })
@@ -1214,13 +1407,58 @@ mod tests {
             vkr_lv_percent: vec![0.3],
             pfe_kw: vec![0.0],
             i0_percent: vec![0.0],
+            // as the Dyn5 transformer in parallel
+            shift_mv_degree: vec![150.0],
+            shift_lv_degree: vec![0.0],
             ..Trafo3w::default()
         });
-        match compile_sequence(&net, &options) {
-            Err(CompileError::Unsupported { element, .. }) => {
-                assert_eq!(element.to_string(), "trafo3w[0]")
-            }
-            other => panic!("{other:?}"),
+        let named = |net: &Network, faults: ZeroSequence<'_>| match compile_sequence_for(
+            net, &options, faults,
+        ) {
+            Ok(_) => None,
+            Err(CompileError::Unsupported { element, .. }) => Some(element.to_string()),
+            Err(CompileError::BadValue { column, .. }) => Some(column.to_owned()),
+            Err(other) => panic!("{other}"),
+        };
+        let trafo3w = Some("trafo3w[0]".to_owned());
+        for bus in 0..4 {
+            assert_eq!(named(&net, ZeroSequence::FaultsAt(&[bus])), trafo3w);
         }
+        // a line-to-line fault needs the phase shifts, and they have to fit
+        assert_eq!(named(&net, ZeroSequence::Unused), None);
+        net.trafo3ws.vector_group = vec![Some("YNdyn".into())];
+        assert_eq!(named(&net, ZeroSequence::Unused), None);
+        net.trafo3ws.vector_group = vec![Some("YNdd".into())];
+        assert_eq!(
+            named(&net, ZeroSequence::Unused),
+            Some("shift_lv_degree".to_owned())
+        );
+        net.trafo3ws.vector_group = vec![Some("YNynd".into())];
+        assert_eq!(
+            named(&net, ZeroSequence::Unused),
+            Some("shift_mv_degree".to_owned())
+        );
+    }
+
+    #[test]
+    fn a_fault_asks_only_for_what_its_zero_sequence_reaches() {
+        // the feeder's Dyn transformer parts 110 kV from 20 kV
+        let options = ShortCircuitOptions::default();
+        let compile = |net: &Network, bus: i64| {
+            compile_sequence_for(net, &options, ZeroSequence::FaultsAt(&[bus]))
+        };
+        let mut net = feeder();
+        net.lines.c0_nf_per_km = vec![f64::NAN];
+        assert!(compile(&net, 0).is_ok() && compile(&net, 1).is_err() && compile(&net, 2).is_err());
+        let mut net = feeder();
+        net.trafos.vk0_percent = vec![f64::NAN];
+        assert!(compile(&net, 0).is_ok() && compile(&net, 2).is_err());
+        let mut net = feeder();
+        net.ext_grids.x0x_max = vec![f64::NAN];
+        assert!(compile(&net, 0).is_err() && compile(&net, 2).is_ok());
+        // without a vector group nothing says that it parts them
+        let mut net = feeder();
+        net.trafos.vector_group = vec![None];
+        assert!(compile(&net, 0).is_err() && compile(&net, 2).is_err());
     }
 }
