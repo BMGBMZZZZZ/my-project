@@ -30,9 +30,9 @@ and 900 random DC runs). What was wrong or missing, and is corrected:
 
 | Part | Corrected |
 |---|---|
-| Three-phase short circuits | `m`, `K_G` and generators at the lowest currents, the sum over converters, the peak factor at doubly-fed units, the impedance at a tap position, the fault's own reactance: differences 7 and 13 to 23 of [M2S](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose); warnings for what the tables do not show |
+| Three-phase short circuits | `m`, `K_G` and generators at the lowest currents, the sum over converters, the peak factor at doubly-fed units, the impedance at a tap position, the fault's own reactance: differences 7 and 13 to 25 of [M2S](reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose); warnings for what the tables do not show |
 | Unbalanced faults | converters feed them; voltages behind transformers off their nominal ratio; faults that a three-winding transformer does not concern are calculated ([S](reports/S.md)) |
-| Power flow | machines at a reactive limit take their voltage back; start angles; tap changers that do nothing are named; networks of other format versions are refused; a failure says where to look: differences 17 to 25 of [M2](reports/M2.md#behaviour-of-pandapower-found-in-m2) |
+| Power flow | machines at a reactive limit take their voltage back; start angles; tap changers that do nothing are named; networks of other format versions are refused; a failure says where to look: differences 17 to 26 of [M2](reports/M2.md#behaviour-of-pandapower-found-in-m2) |
 | Interfaces and files | pandapower's options and exceptions, so that its controllers and time series can use `perunit.runpp`; switches at three-winding transformers; row labels, flags and unknown columns; MATPOWER cases with isolated buses; the cache of the study's kernel |
 
 ## Kernel line: sequence networks and unbalanced faults
@@ -99,8 +99,8 @@ Where the zero sequence differs from pandapower's, on purpose:
 - **`ip_ka` and `ith_ka` of a line-to-earth fault** are written, with the
   factors of the three-phase fault; pandapower leaves them NaN at the
   bus. That the standard allows the factor of the three-phase fault for
-  unbalanced faults is from memory of clause 8, not yet checked against
-  the text.
+  unbalanced faults is confirmed by a quotation, not by the text
+  ([S](reports/S.md#open-against-the-standard), 1).
 - **`fault="2ph-g"`** is not in pandapower.
 - **A `shift_degree` that contradicts `vector_group`** is refused for an
   unbalanced fault; pandapower reads neither for it. The currents of the

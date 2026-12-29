@@ -82,7 +82,11 @@ How the zero sequence is modelled:
   with the winding, without `K_T`; a row that is not in effect isolates the
   neutral; without a row it is earthed directly.
 - **Impedance elements**: their own zero-sequence values; without values for
-  the direction `to`-`from` those of the other.
+  the direction `to`-`from` those of the other. One that stands for a
+  transformer keeps ratio and angle in the positive and the negative
+  sequence, turned the other way in the latter
+  ([M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose),
+  difference 22).
 - **Feeders**: `X0 = x0x X1`, `R0 = r0x0 X0`; an infinite `x0x` is a
   feeder with an isolated neutral.
 - **Generators**: isolated unless a row of `earthing` names them; then
@@ -98,8 +102,10 @@ How the zero sequence is modelled:
   sequence is turned the other way.
 - **The fault impedance** is in every faulted line, so in each sequence
   network, as pandapower has it.
-- **Negative sequence equals positive sequence**: the model has no
-  negative-sequence reactance of machines.
+- **The negative sequence has the impedances of the positive one**: the
+  model has no negative-sequence reactance of machines. Of an element whose
+  two directions differ the two change places, as they do in every network of
+  impedances and transformers.
 
 ## Where perunit differs from pandapower, on purpose
 
@@ -180,7 +186,7 @@ pandapower.
   for negative-sequence support (VDE-AR-N 4110, 4120) is not in the
   method. In a network fed mainly by converters the negative-sequence
   currents here are those of the feeders and machines alone.
-- **Converters in earth faults through an impedance.** The method counts a
+- **Converters in faults that leave the voltage up.** The method counts a
   converter with `k` times its rated current whatever the voltage does.
   Where the neutral is earthed through a resistor or a coil, or not at all,
   a line-to-earth fault leaves the positive-sequence voltage where it was;
@@ -189,6 +195,9 @@ pandapower.
   at 35 kV from 0.40 to 1.22 kA, for which the voltage of the neutral would
   have to be 63 kV; PowerFactory has 1.20 kA there, by the same method.
   `calc_sc` warns where this happens and the converters add more than 5 %.
+  It can happen without any impedance to earth: where converters are strong
+  against the network, a line-to-line fault with their full current leaves
+  the positive-sequence voltage above what it was.
   For an earthing resistor or an earth-fault setting take the currents
   without converters, or the manufacturer's `k` for this kind of fault: the
   2016 edition is said to ask for one per kind of fault.
@@ -196,8 +205,9 @@ pandapower.
   bus has its voltage factor and no load flows. An
   earth-fault factor or a temporary overvoltage read from `res_bus_v_sc`
   carries the factor `c`.
-- **The currents in branches are those the fault draws.** Load and the
-  charging current before the fault are not in them.
+- **The currents in branches are those the fault draws**, with `k In` of the
+  converters in the same part of the network on their way to it and to the
+  feeders. Load and the charging current before the fault are not in them.
 - **Small earth-fault currents** (isolated and resonant-earthed networks)
   are the difference between what the method neglects and what it keeps:
   the capacitance of everything that is not a line in the model (busbars,

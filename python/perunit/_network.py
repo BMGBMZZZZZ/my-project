@@ -846,7 +846,9 @@ def calc_sc(
     the highest currents only, and so do the correction factors ``K_G`` of
     generators and ``K_T`` of transformers (see ``kt_at_min``). Loads,
     shunts, line capacitances and wards are left out, as the standard
-    prescribes for the positive-sequence system.
+    prescribes for the positive-sequence system, and what impedances have
+    to earth with them; one that stands for a transformer (the pi section
+    of one off its nominal ratio, or that turns the phases) stays one.
 
     A ``UserWarning`` says what the result does not show, as far as it
     concerns the buses asked for. For the highest currents: storages,
@@ -860,11 +862,12 @@ def calc_sc(
     supply has no source the method can calculate with, and its results are
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
     that of method C; the impedance at a bus has a negative part, for which
-    there is no peak factor; a line joins two nominal voltages;
-    transformers in parallel (``parallel`` above 1) share one neutral
-    impedance; and converters are counted with their full current in a fault
-    to earth that leaves the voltage where it was, because the neutral is
-    earthed through a resistor or a coil, or not at all.
+    there is no peak factor and what needs one is NaN; a line joins two
+    nominal voltages; transformers in parallel (``parallel`` above 1) share
+    one neutral impedance; and converters are counted with their full current
+    in an unbalanced fault that leaves the positive-sequence voltage where it
+    was, as a fault to earth does if the neutral is earthed through a
+    resistor or a coil, or not at all.
 
     Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
     the three sequence networks. The zero-sequence network is made of
@@ -880,8 +883,9 @@ def calc_sc(
     grids, where an infinite ``x0x`` is an isolated neutral (JSON files of
     pandapower do not keep it: set it again after loading one), and the
     table ``net.earthing``, which pandapower does not have: earthing
-    transformers at buses and what lies between the neutral of a generator
-    and earth (:func:`perunit.create_earthing`). Data are asked for only
+    transformers at buses and what lies between earth and the neutral of a
+    generator or of a winding of a three-winding transformer
+    (:func:`perunit.create_earthing`). Data are asked for only
     where the zero-sequence current of a fault can flow, and none of them
     for ``"2ph"``; what is missing is named. A generator without a row in
     ``net.earthing`` has an isolated neutral. ``shift_degree`` of every
@@ -899,10 +903,10 @@ def calc_sc(
     YNyn is at its high-voltage neutral (pandapower splits it between the
     sides), and with ``parallel`` above 1 it is one impedance for all
     units, as in pandapower; an earthed neutral of a three-winding
-    transformer is earthed directly, and what the core of one without a
-    delta winding lets through is left out (its table has no columns for
-    either); the zero sequences of parallel lines are not
-    coupled. The current of a line-to-earth fault where ``zero_path`` is 1
+    transformer is earthed directly unless ``net.earthing`` has a row for
+    it, and what the core of one without a delta winding lets through is
+    left out (no column describes it); the zero sequences of parallel lines
+    are not coupled. The current of a line-to-earth fault where ``zero_path`` is 1
     is the capacitive current with the voltage factor ``c`` of the method
     in it, and without the capacitance of anything that is not a line.
 
@@ -957,7 +961,8 @@ def calc_sc(
     branch_results
         For a fault at one bus (``bus`` has to name it): what flows in every
         line and transformer during that fault, in ``res_line_sc``,
-        ``res_trafo_sc`` and ``res_trafo3w_sc``. The voltages, and the
+        ``res_trafo_sc`` and ``res_trafo3w_sc``; nothing where no branch
+        joins a part of the network to the fault. The voltages, and the
         powers with them, are those of the method: before the fault no
         load flows, the faulted bus has its voltage factor ``c``, and the
         others have what the ratios of the transformers on the way make of
@@ -1009,9 +1014,9 @@ def calc_sc(
     fault with earth that reaches one is refused, any other fault is
     calculated.
 
-    Not modelled, refused: power station units; the
-    superposition method (``use_pre_fault_voltage``); method B with
-    ``topology="auto"``, which needs a search of paths.
+    Not modelled, refused: power station units; the superposition method
+    (``use_pre_fault_voltage``), which is what :func:`perunit.calc_fault`
+    does; method B with ``topology="auto"``, which needs a search of paths.
 
     Differences from pandapower are listed in ``docs/reports/M2S.md``, for
     unbalanced faults in ``docs/reports/S.md``.

@@ -19,18 +19,19 @@
   random networks for the currents at the buses; 400 random networks for
   the branches, of which pandapower itself failed on 62 and the other 338
   were equal. Differences are below 1e-8 relative, most below 1e-13.
-- **Twelve deliberate differences** from pandapower, listed below, most of
-  them pinned by tests.
-- **Seven places where perunit and pandapower agree and the reviewer
-  doubts that both follow the standard**, listed under
-  [Open against the standard](#open-against-the-standard). The first of
-  them changes the lowest currents by up to 2 %. None was checked against
-  the text of the standard, which was not at hand.
+- **Deliberate differences** from pandapower, listed below, most of them
+  pinned by tests.
+- **Places where perunit did what pandapower does and the reviewer doubted
+  that the standard says so**: what became of each is under
+  [Open against the standard](#open-against-the-standard). None was checked
+  against the text of the standard, which was not at hand.
 - **One check that does not go through pandapower's code**: the meshed
   network of IEC TR 60909-4 without its generators, against values from
   PowerFactory. Agreement to the four decimals given.
-- **Not done**: unbalanced faults, power station units, the superposition
-  method, the breaking current. See [What it does not do](#what-it-does-not-do).
+- **Not done**: power station units, the breaking current, what each source
+  feeds. See [What it does not do](#what-it-does-not-do). Unbalanced faults
+  ([S](S.md)) and faults from the state a power flow found ([K4](K4.md)) came
+  later.
 - An independent review was run on the code and found no wrong current
   at a bus; what it did find is under [Review](#review).
 
@@ -61,7 +62,7 @@ What the element models do for a fault:
 | Asynchronous motor | `Z_M = U_rM² / (I_LR/I_rM · S_rM)`, for the highest currents only |
 | Asynchronous generator, doubly-fed generator | an impedance, by `generator_type`, for the highest currents only |
 | Full-size converter | a source of the current `k` times its rated current, for the highest currents only |
-| Impedance | series impedance only; as it is where its legs have opposite signs (a ratio) |
+| Impedance | its series impedances; its ratio and its angle too where it stands for a transformer (difference 22) |
 | Switch with an impedance | as it is |
 | Load, shunt, storage, ward | left out |
 
@@ -184,12 +185,22 @@ Found by the audit of 2026-12-29 and added to this list:
     `lv_tol_percent=6` and a winding up to 1 kV: 41.79 against 40.03 kA for
     a 10/0.4/0.4 kV transformer, and 41.79 is what both programs give for
     the same pair as a two-winding transformer.
-22. **The charging of an impedance element is left out**, like that of a
-    line: a 110 kV cable of 40 km behind 500 MVA gives the same current as
-    a line and as an impedance (with the charging it was 6.7 % less). Legs
-    of opposite sign stay, since a pi section that stands for a
-    transformer of off-nominal ratio has them; the MATPOWER reader writes
-    such elements.
+22. **What an impedance element has to earth is left out**, like the
+    charging of a line: a 110 kV cable of 40 km behind 500 MVA gives the
+    same current as a line and as an impedance (with the charging it was
+    6.7 % less). The legs of a pi section that stands for a transformer are
+    not to earth but its ratio, and that stays, as does its angle; the
+    MATPOWER reader writes such elements. They are told apart by the
+    admittances: for a ratio `t` at the from-side `Ytt / Yff` is `t²`, real
+    and positive, and the transfer admittances of the two directions have
+    one magnitude (until 2026-12-29 by the signs of the legs: a cable with a
+    reactor at one end kept its charging, up to 8.8 % in `I"k`). **One case
+    stays ambiguous**: without resistance and angle any two legs fulfil this.
+    Two inductive or two capacitive ones are then taken for a line's, an
+    inductive and a capacitive one for a ratio. Method C scales the
+    reactance of such a transformer as a whole; pandapower scales the middle
+    of the pi section and leaves its legs (0.3 % in `ip` at a ratio of 0.95
+    in the test network).
 
 23. **Voltages and powers in `branch_results` are written also where a
     transformer is off its nominal ratio**; pandapower leaves them NaN in
@@ -198,6 +209,17 @@ Found by the audit of 2026-12-29 and added to this list:
     the others what the ratios on the way make of it, without load. They
     are NaN where these ratios do not multiply to one around a loop, and
     in another part of the network whose ratios are not nominal.
+
+Found by the review of these changes, on the same day:
+
+24. **A fault draws nothing in a part of the network that no branch joins to
+    it.** With `branch_results` pandapower writes `k In` of the converters
+    there, 0.17 kA behind one of 5 MVA at 20 kV in a network that knows
+    nothing of the fault.
+25. **`K_T` has the `c_max` of the lower of the two nominal voltages**,
+    whichever side of the transformer is entered as `lv_bus`; pandapower
+    takes that of `lv_bus`. It matters with `lv_tol_percent=6` for a
+    transformer that steps up from 1 kV or less.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
@@ -217,11 +239,11 @@ No number changes.
 |---|---|
 | Highest currents, and a storage, an extended ward or a static generator that is neither a source of current nor asynchronous is in service | they feed a fault and are left out: a battery of 22 MVA with `k = 1.2` is 1.45 kA at 10.5 kV |
 | Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
-| Highest currents, and one transformer is all that joins a generator to the network, with no other source at its bus and no consumption above a tenth of its rating | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`: −6.6 % for a fault behind a 100 MVA unit, −4.8 % for a 0.4/10.5 kV diesel set, +3.3 % for a unit with taps |
+| Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`: −6.6 % for a fault behind a 100 MVA unit, −4.8 % for a 0.4/10.5 kV diesel set, +3.3 % for a unit with taps |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source; a generator of 10 MVA behind 5 km of cable beside the grid: −15.7 % in `ip` |
-| The impedance at a bus has a negative resistance or reactance | there is no peak factor; `ip` and `Ith` are NaN, `I"k` stays |
+| The impedance at a bus has a negative resistance or reactance | there is no peak factor; what is asked for of `ip` and `Ith` is NaN where it needs one, and named; `I"k` stays |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
-| Converters raise the current of a fault to earth by more than 5 % although the fault leaves the positive-sequence voltage where it was (neutral earthed through a resistor or a coil, or isolated) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
+| Converters raise the current of an unbalanced fault by more than 5 % although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
 | A line joins two nominal voltages less than 10 % apart; also in a power flow | voltages in per unit pass unchanged, as through a transformer |
 
 ## What it does not do
@@ -230,11 +252,14 @@ No number changes.
   part of M2S. They exist since 2026-12-18: [report S](S.md).
 - **Power station units** (`K_S`, `K_SO`): refused.
 - **The superposition method** with the voltages of a power flow
-  (`use_pre_fault_voltage`).
+  (`use_pre_fault_voltage`) is not an option of `calc_sc`; since 2026-12-29
+  `perunit.calc_fault` is that method ([K4](K4.md)).
 - **The breaking current `Ib` and the steady-state current `Ik`**, which
   pandapower does not compute either. `ip` and `Ith` are those of a fault
   far from generators: near a generator the decay of its contribution is
-  not modelled, and `Ith` is then too high rather than too low.
+  not modelled, and `Ith` is then too high rather than too low. Nor is there
+  a word about how long the d.c. component keeps the current from passing
+  through zero, which is what a breaker beside a generator has to stand.
 - **Method B with `topology="auto"`**, which needs a search of all paths
   from a bus to the sources.
 - **`res_ext_grid_sc`, `res_gen_sc`, `res_sgen_sc`, `res_switch_sc`**: what
