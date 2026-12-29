@@ -11,7 +11,9 @@
 //!   solution by raising the load, [`dc`] is the DC power flow.
 //! * [`round_off`] says what double precision leaves of a mismatch, and
 //!   [`diagnosis`] where to look when a power flow is not solved.
-//! * [`fault`] solves short circuits, three-phase and unbalanced.
+//! * [`fault`] solves short circuits, three-phase and unbalanced;
+//!   [`limited`] faults from an operating point, with sources whose current
+//!   is limited.
 //! * [`linear`] is the sparse LU abstraction the solvers are written against,
 //!   with a pure-Rust backend (`linear::FaerLu`, feature `faer`, on by
 //!   default) and an optional KLU backend (`linear::KluLu`, feature `klu`).
@@ -61,6 +63,8 @@ pub mod dc;
 pub mod decoupled;
 pub mod diagnosis;
 pub mod fault;
+pub mod limited;
 pub mod linear;
 pub mod newton;
 pub mod round_off;
+mod slope;

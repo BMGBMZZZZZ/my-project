@@ -77,6 +77,18 @@ impl std::error::Error for FaultError {
     }
 }
 
+/// The error of a singular matrix that holds some rows of a problem only,
+/// `rows` saying which row of the problem is which of the matrix: with the
+/// row of the problem.
+pub(crate) fn singular_in_part(source: LinearError, rows: &[Option<usize>]) -> FaultError {
+    FaultError::Singular(match source {
+        LinearError::Singular { column } => LinearError::Singular {
+            column: column.and_then(|column| rows.iter().position(|&row| row == Some(column))),
+        },
+        other => other,
+    })
+}
+
 /// A complex matrix factorized as the real matrix `[[G, -B], [B, G]]`.
 #[derive(Debug)]
 pub struct ComplexLu<L> {
@@ -403,7 +415,7 @@ impl UnbalancedFault {
     pub fn initial_current(&self) -> f64 {
         let [a, b, c] = self.phase_currents().map(|i| i.norm());
         match self.kind {
-            FaultKind::LineToEarth => a,
+            FaultKind::ThreePhase | FaultKind::LineToEarth => a,
             FaultKind::LineToLine | FaultKind::LineToLineToEarth => b.max(c),
         }
     }
@@ -433,6 +445,7 @@ pub struct UnbalancedStudy {
 /// With `E = c` the voltage factor at the row and every impedance
 /// including that of the fault:
 ///
+/// * three-phase: `I1 = E / Z1`, as in [`solve_faults`];
 /// * line to earth: `I1 = I2 = I0 = E / (Z1 + Z2 + Z0)`;
 /// * line to line: `I1 = -I2 = E / (Z1 + Z2)`;
 /// * line to line to earth: `I1 = E / (Z1 + Z2 Z0 / (Z2 + Z0))`,
@@ -519,19 +532,10 @@ pub fn solve_unbalanced<L: SparseLu>(
     let mut lu0: Option<ComplexLu<L>> = if m == 0 {
         None
     } else {
-        // its columns are the rows that have a zero sequence
-        let row_of = |column: usize| {
-            let zero = problem.zero_row.iter();
-            zero.clone().position(|&zero| zero == Some(column))
-        };
-        Some(ComplexLu::new(&problem.y0).map_err(|source| {
-            singular(match source {
-                LinearError::Singular { column } => LinearError::Singular {
-                    column: column.and_then(row_of),
-                },
-                other => other,
-            })
-        })?)
+        Some(
+            ComplexLu::new(&problem.y0)
+                .map_err(|source| singular_in_part(source, &problem.zero_row))?,
+        )
     };
     let mut at_equivalent_frequency: ComplexLu<L> =
         ComplexLu::new(&positive.ybus_equivalent_frequency).map_err(singular)?;
@@ -554,6 +558,7 @@ pub fn solve_unbalanced<L: SparseLu>(
         };
         let none = Complex64::ZERO;
         let i = match (kind, z0) {
+            (FaultKind::ThreePhase, _) => [none, e / z1, none],
             (FaultKind::LineToEarth, Some(z0)) => [e / (z1 + z2 + z0); 3],
             (FaultKind::LineToEarth, None) => [none; 3],
             (FaultKind::LineToLine, _) | (FaultKind::LineToLineToEarth, None) => {

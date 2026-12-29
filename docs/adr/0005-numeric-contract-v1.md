@@ -178,3 +178,36 @@ it is given:
   Method C scales its reactance by `frequency_ratio` like every other. Where
   the impedance at the fault has no positive reactance the method has no
   factor, and `R/X` is NaN.
+
+## Amendment 6 (2026-12-29): `LimitedFaultProblem`
+
+Faults from an operating point whose sources carry a limited current
+([ADR-0011](0011-faults-from-an-operating-point.md)) are neither a
+`FaultProblem` nor a `SequenceFaultProblem`: what drives them is the voltage
+before the fault at every row, and their sources are functions, not numbers.
+The contract gains `LimitedFaultProblem`, and with it what solving one gives
+back, `LimitedFault`, because the compile layer writes tables from it and
+must not depend on the solve layer (ADR-0001).
+
+- **Admittances only.** `y1`, and `negative` and `zero` as `SequenceMatrix`:
+  a matrix of the rows from which the current of that sequence has a way
+  back, and for every row of the problem its row in it. Amendment 4 has this
+  for the zero sequence; in an island without machines it is needed for the
+  negative one too. No equivalent source, no voltage factor: superposition
+  needs the state before the fault, `before`, and nothing else.
+- **The limited sources are not in the matrices**, not even with the
+  impedance they have below their limit. The solver adds it, since it is part
+  of the same law as the limit. A law is an enumeration of two
+  (`VoltageBehindImpedance`, `VoltageSupport`), not a trait: the solver needs
+  the derivatives, and a problem stays data that can be compared and written
+  down.
+- **A held voltage needs a reactance.** `y1` of `VoltageBehindImpedance` is
+  finite. A voltage held at the row itself could not be given up when the
+  limit is reached.
+- **Vector groups** may be in the matrices or beside them in `shift`, as the
+  caller has them. The limit is one of line currents, which depend on the
+  angle between the sequences, so the solver has to know it.
+- **No solution is a result**, not an error: `LimitedFault::converged`. The
+  laws can be such that there is none.
+- `FaultError::Singular` names a row of the problem also where the matrix
+  that is singular holds some of the rows only.

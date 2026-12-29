@@ -54,6 +54,8 @@ impl FaultProblem {
 /// Which conductors a fault joins.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FaultKind {
+    /// All three lines.
+    ThreePhase,
     /// One line to earth; the faulted phase is the first.
     LineToEarth,
     /// Two lines; the faulted phases are the second and the third.

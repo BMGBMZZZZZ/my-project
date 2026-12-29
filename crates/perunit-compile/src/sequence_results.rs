@@ -92,7 +92,7 @@ pub struct SequenceBranchResults {
 
 /// Phase quantities from the zero, positive and negative sequence
 /// components of the first phase.
-fn phases([zero, positive, negative]: [Complex64; 3]) -> [Complex64; 3] {
+pub(crate) fn phases([zero, positive, negative]: [Complex64; 3]) -> [Complex64; 3] {
     let a = Complex64::from_polar(1.0, 2.0 * std::f64::consts::FRAC_PI_3);
     let a2 = a.conj();
     [
@@ -102,19 +102,42 @@ fn phases([zero, positive, negative]: [Complex64; 3]) -> [Complex64; 3] {
     ]
 }
 
+/// The twelve values of one end of a branch, or of an element at one bus,
+/// from its zero-, positive- and negative-sequence currents: magnitudes in
+/// kA, then angles in degrees, of the three lines, of three times the
+/// zero-sequence current and of the two other sequences; and the largest of
+/// the lines.
+pub(crate) fn end_values(currents: [Complex64; 3], base_ka: f64) -> ([f64; 12], f64) {
+    let small = |i: Complex64| if i.norm() < 1e-10 { Complex64::ZERO } else { i };
+    let [i0, i1, i2] = currents.map(small);
+    let [a, b, c] = phases([i0, i1, i2]).map(small);
+    let mut values = [0.0; 12];
+    for (k, current) in [a, b, c, i0 * 3.0, i1, i2].into_iter().enumerate() {
+        values[k] = current.norm() * base_ka;
+        values[6 + k] = current.arg().to_degrees();
+    }
+    let largest = values[..3].iter().copied().fold(0.0, f64::max);
+    (values, largest)
+}
+
 /// The initial short-circuit current of a fault from the currents of its
 /// three lines: that of the faulted line, of two faulted lines the larger.
-fn initial(kind: FaultKind, [a, b, c]: [f64; 3]) -> f64 {
+pub(crate) fn initial(kind: FaultKind, [a, b, c]: [f64; 3]) -> f64 {
     match kind {
-        FaultKind::LineToEarth => a,
+        FaultKind::ThreePhase | FaultKind::LineToEarth => a,
         FaultKind::LineToLine | FaultKind::LineToLineToEarth => b.max(c),
     }
+}
+
+/// Whether a fault of this kind has nothing to do with the zero sequence.
+pub(crate) fn without_zero(kind: FaultKind) -> bool {
+    matches!(kind, FaultKind::ThreePhase | FaultKind::LineToLine)
 }
 
 fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
     let mut columns = vec!["ikss_ka"];
     match kind {
-        FaultKind::LineToLine => columns.push("skss_mw"),
+        FaultKind::ThreePhase | FaultKind::LineToLine => columns.push("skss_mw"),
         FaultKind::LineToEarth | FaultKind::LineToLineToEarth => {
             columns.extend(["rk0_ohm", "xk0_ohm"]);
         }
@@ -133,7 +156,7 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
         "ikss_c_ka",
         "ikss_e_ka",
     ]);
-    if kind != FaultKind::LineToLine {
+    if !without_zero(kind) {
         columns.push("zero_path");
     }
     columns
@@ -142,7 +165,7 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
 /// The columns of the two ends `sides` of a branch: magnitudes, then
 /// angles, of the three lines, of `3 I0` and of the positive and the
 /// negative sequence.
-fn end_columns(sides: [&str; 2]) -> Vec<&'static str> {
+pub(crate) fn end_columns(sides: [&str; 2]) -> Vec<&'static str> {
     const FROM_TO: [&str; 24] = [
         "ikss_a_from_ka",
         "ikss_b_from_ka",
@@ -215,9 +238,9 @@ fn line_columns(currents: &Currents) -> Vec<&'static str> {
     columns
 }
 
-const EARTHING_COLUMNS: [&str; 3] = ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"];
+pub(crate) const EARTHING_COLUMNS: [&str; 3] = ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"];
 
-const VOLTAGE_COLUMNS: [&str; 12] = [
+pub(crate) const VOLTAGE_COLUMNS: [&str; 12] = [
     "vm_a_pu",
     "va_a_degree",
     "vm_b_pu",
@@ -329,6 +352,7 @@ impl SequenceNetworks {
             let Factors { peak: factor, m } = self.factors(net, row, &fault, currents);
             let mut values = vec![ikss];
             match kind {
+                FaultKind::ThreePhase => values.push(ikss * vn * sqrt3),
                 FaultKind::LineToLine => values.push(ikss * vn / sqrt3),
                 FaultKind::LineToEarth | FaultKind::LineToLineToEarth => match fault.z0 {
                     Some(z0) => values.extend([z0.re * base_z, z0.im * base_z]),
@@ -345,7 +369,7 @@ impl SequenceNetworks {
             values.extend([z.re * base_z, z.im * base_z]);
             values.extend(lines);
             values.push(3.0 * fault.i[0].norm() * base_ka * (1.0 + added));
-            if kind != FaultKind::LineToLine {
+            if !without_zero(kind) {
                 values.push(match self.zero_path[row] {
                     ZeroPath::Open => 0.0,
                     ZeroPath::Capacitive => 1.0,
@@ -464,25 +488,13 @@ impl SequenceNetworks {
         };
         let positive = position(&self.positive.branches);
         let zero = position(&self.zero_branches);
-        // The twelve values of one end from its sequence currents in the
-        // frame of the matrices: kA, then degrees, of the three lines, of
-        // 3 I0 and of the two other sequences; and the largest of its lines.
         let degrees = |z: Complex64| z.arg().to_degrees();
         let turn_at =
             |row: usize| Complex64::from_polar(1.0, self.shift[row] - self.shift[fault.row]);
+        // the currents are in the frame of the matrices
         let end = |row: usize, i0: Complex64, i1: Complex64, i2: Complex64| {
             let turn = turn_at(row);
-            let (i1, i2) = (small(i1 * turn), small(i2 * turn.conj()));
-            let base = ka(row);
-            let [a, b, c] = phases([i0, i1, i2]).map(small);
-            let all = [a, b, c, i0 * 3.0, i1, i2];
-            let mut values = [0.0; 12];
-            for (k, current) in all.into_iter().enumerate() {
-                values[k] = current.norm() * base;
-                values[6 + k] = degrees(current);
-            }
-            let largest = values[..3].iter().copied().fold(0.0, f64::max);
-            (values, largest)
+            end_values([i0, i1 * turn, i2 * turn.conj()], ka(row))
         };
         // The sequence currents at both ends of a branch for the changes
         // `v` of the voltages: those of the zero sequence from its
@@ -604,9 +616,8 @@ impl SequenceNetworks {
             let v2 = small(v[2][row] * turn.conj());
             let polar = |z: Complex64| [z.norm(), degrees(z)];
             let mut values = [f64::NAN; 12];
-            // a line-to-line fault displaces no neutral, wherever it floats
-            let without_zero = fault.values.kind == FaultKind::LineToLine;
-            if without_zero || self.zero_path[row] != ZeroPath::Open {
+            // a fault without earth displaces no neutral, wherever it floats
+            if without_zero(fault.values.kind) || self.zero_path[row] != ZeroPath::Open {
                 let v0 = v[0][row];
                 let lines = phases([v0, v1, v2]).map(small);
                 for (p, line) in lines.into_iter().enumerate() {

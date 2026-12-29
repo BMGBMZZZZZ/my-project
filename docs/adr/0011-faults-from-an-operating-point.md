@@ -1,0 +1,145 @@
+# ADR-0011: Faults from an operating point, and the table `converter`
+
+- Status: Accepted in the code, to be confirmed by the project lead
+- Date: 2026-12-29
+- Deciders: project lead
+
+## Context
+
+`calc_sc` follows IEC 60909-0:2016. One equivalent voltage source at the
+fault drives it, loads are neglected, and a converter is a source of a
+current that does not depend on the voltage, added by magnitude to the
+highest currents. That rates switchgear. It does not answer three questions
+that a microgrid or a data centre with its own storage asks:
+
+1. **What flows in an island that converters alone supply?** There is no
+   impedance to put behind the equivalent source. Until now perunit gave
+   the sum of the limits, and the study counts such a network as safe by it
+   (framework 7.2).
+2. **What is the lowest current a protection has to see?** The edition of
+   2016 counts no converter there. In an island that is no current at all.
+3. **What do converters add to an earth fault, and what voltage is left?**
+   A current source that keeps its current at 0.98 of the nominal voltage
+   raises the earth-fault current behind a neutral resistor three times
+   over ([S report](../reports/S.md)), which no converter does.
+
+The question: how is a fault calculated whose sources carry a limited
+current, and where does what a converter does live in the model?
+
+What the standards say was looked up in extracts and in the words of
+others; none of the texts was at hand. IEC 60909-0:2016 and the edition of
+2026 take converters as current sources whose value the manufacturer gives,
+and make no difference between those that form a grid and those that follow
+one. GB/T 44659.3-2024 calculates storage stations by an iteration with the
+node voltages, with a positive-sequence current that follows the dip and an
+impedance for the negative sequence, and leaves storage out of the lowest
+currents. Nothing was found in either about an island without machines.
+
+## Options
+
+1. **Converters as constant currents in the network of IEC 60909**, without
+   loads. No new model. In an island whose converters are all at their limit
+   the result is `sum(k In)` at every bus, whatever the network looks like:
+   the bound again, and no voltage that would mean anything.
+2. **The iteration of framework 7.2**: a voltage source until its current is
+   above the limit, then a current source of `k In`. The same network, so the
+   same answer; a current source needs an angle, and "purely reactive
+   against its own terminals" has no solution in an island, where nothing
+   else fixes the angle; and to swap the model of a source from one round to
+   the next need not come to an end.
+3. **Superposition on a power flow, with the limits as equations**: the
+   network as it runs, loads included; every converter a function of the
+   voltage at its terminals that is continuous at the limit; solved by
+   Newton's method. The cost: a power flow comes first, what each converter
+   does has to be given, and the result is no method of a standard.
+4. **A simulation in the time domain.** What decides in the end how a
+   control behaves. Another program.
+
+## Decision
+
+Option 3, as a function beside `calc_sc` and not as an option of it:
+`perunit.calc_fault`. What is linear in the network answers with currents in
+proportion to the change of the voltages ([what every element
+does](../../crates/perunit-compile/src/superposition.rs)); no voltage factor
+drives the fault and no correction factor is applied, since both stand for
+an operating point that is not known.
+
+What a converter does is a table of perunit's own under the rules of
+[ADR-0010](0010-extension-tables.md), `net.converter`, one row for every
+storage, static generator, generator or external grid that is a converter:
+
+| Column | Meaning |
+|---|---|
+| `element_type`, `element` | which element it is |
+| `control` | `"grid_forming"` or `"grid_following"` |
+| `sn_mva` | rated power, if the element has none or another |
+| `k` | largest current of a line, as a multiple of the rated one |
+| `r1_pu`, `x1_pu` | grid-forming: the impedance it holds the voltage from before the fault behind |
+| `k_factor`, `vm_support_pu` | grid-following: reactive current it adds per unit of voltage below that voltage |
+| `angle_reference` | grid-following: whether active and reactive refer to the voltage before the fault or during it |
+| `x2_pu` | the reactance shown to the negative sequence; none given, no such current |
+| `vm_block_pu` | the voltage below which it stops |
+| `in_service` | whether the row counts |
+
+Three choices in it are ones of engineering, not of arithmetic:
+
+- **There is no default for what decides the result.** `k`, `x1_pu` and
+  `k_factor` have to be given. A converter without a row is an error, not a
+  source with typical data.
+- **At the limit a grid-forming converter keeps the angle of its current**
+  and makes it smaller, the positive and the negative sequence by one factor,
+  so that the largest line current is `k In`: as if its reactance had grown.
+  Controls that give one axis or one sequence priority, or that freeze an
+  angle, do something else.
+- **A grid-following converter gives reactive current priority**, and active
+  current what is left of the limit.
+
+A result without a solution is not made up: with `angle_reference =
+"terminal"` there may be none, and the fault is then reported as not solved.
+
+## Evidence
+
+`python/tests/test_calc_fault.py` (`cargo xtask python` runs it with all the
+others) and `cargo test --test superposition`:
+
+| Against | What | Apart |
+|---|---|---|
+| hand calculation | a converter at and below its limit, line to line, line to earth, voltage support, a blocked one | 1e-7 |
+| the laws themselves: `fault_state.py` checks Kirchhoff's law, every branch, every source and the fault from the tables alone | 96 faults in random networks here; 435 before the merge | 1.1e-7 |
+| `calc_sc(case="min")`, whose operating point is a network without load at the nominal voltage | all kinds of fault; 30 144 values before the merge | 1.4e-14 |
+| pandapower's superposition method (`use_pre_fault_voltage=True`), no converters | three-phase, with loads, motors, taps; 532 faults before the merge | 1.4e-9 |
+| the prototype of the study, written for one network (`run_k4.py`) | 512 faults in eight sections of an island on converters | 2e-7 |
+| PowerFactory's complete method, same island | 8 currents, motors as load | 0.12 to 0.20 % |
+| the same, motors that feed back | 8 currents; the models of the motor differ | 0.7 to 0.9 % |
+
+The limits the framework asks for hold: with a very large `k` the converter
+is a voltage behind its impedance (`without_limits_the_network_is_that_of_machines`
+in `perunit-solve`), and one far from the fault does not reach its limit.
+
+## Consequences
+
+- An island on storage has calculated currents. They can be **above**
+  `sum(k In)`: motors feed the fault too. In section S006 PowerFactory's
+  currents are 15 to 33 % above that sum, so the bound of framework 7.2 is
+  none where motors run.
+- **The result is that of one operating point.** The highest and the lowest
+  current of a plant are the extremes over its operating points, which the
+  caller has to go through. `case` only chooses data and whether motors feed.
+- **It rests on what the manufacturer gives.** At the limit `k` is the
+  result. `x1_pu` between 0.05 and 0.20 moves the three-phase currents of the
+  study's island by less than 2 %, those of two lines at 10 kV by up to 16 %
+  (the study ties the negative-sequence impedance to it). The value for `k`
+  is that of the time of interest: many units carry their short-time current
+  for a fraction of a second only.
+- **Unbalanced faults in an island need something that carries
+  negative-sequence current.** If no converter does (`x2_pu` not given),
+  loads carry it, and voltages and currents depend on the load of that
+  moment. perunit warns.
+- What it does not have: the time before the controls have settled, a peak,
+  the current-dependent action of phase-locked loops, transformers that
+  saturate, single-phase converters; extended wards and DC lines are refused.
+- The effort of one fault grows with the cube of the number of converters in
+  its part of the network: 1.4 ms with 50 of them in a network of 1354 buses,
+  far more with thousands.
+- `calc_sc` does not read the table and gives the same results with it
+  (ADR-0010).
