@@ -65,6 +65,14 @@ impl Branch {
         Complex64::from_polar(self.ratio, self.shift)
     }
 
+    /// The currents that flow into it at its two ends at these voltages, per
+    /// unit.
+    pub(crate) fn currents(&self, voltages: &[Complex64]) -> [Complex64; 2] {
+        let (from, to) = (voltages[self.from], voltages[self.to]);
+        let [ff, ft, tf, tt] = self.y;
+        [ff * from + ft * to, tf * from + tt * to]
+    }
+
     /// It in the negative sequence. What consists of impedances that are the
     /// same in both sequences and of transformers has the transposed two-port
     /// there: an ideal transformer turns the other way, and joining such parts

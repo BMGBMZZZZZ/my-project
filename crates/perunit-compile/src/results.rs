@@ -616,10 +616,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         .collect();
     let flow = |branch: &Branch| {
         let (vf, vt) = (v[branch.from], v[branch.to]);
-        let (i_from, i_to) = (
-            branch.y[0] * vf + branch.y[1] * vt,
-            branch.y[2] * vf + branch.y[3] * vt,
-        );
+        let [i_from, i_to] = branch.currents(v);
         (
             vf,
             vt,

@@ -221,8 +221,11 @@ def runpp(
         reactive power with the voltage not above the setpoint, or at the
         lowest with the voltage not below. If there are several solutions
         with that, one with voltages at which a network is operated is taken
-        if it is found. Where there is none, or none that was found, a
-        ``UserWarning`` names the buses. ``"pandapower"``: as in
+        if it is found, and one in which more reactive power gives more
+        voltage: at the end of a line with much resistance it does so only up
+        to ``X U^2 / R^2``, 92 kvar behind 0.457 + j0.12 ohm at 0.4 kV. Where
+        there is none, or none that was found, a ``UserWarning`` names the
+        buses. ``"pandapower"``: as in
         pandapower a machine stays at the limit it once reached. All that
         exceed a limit are held at once, so with two or more machines that
         regulate different voltages next to each other the result can have

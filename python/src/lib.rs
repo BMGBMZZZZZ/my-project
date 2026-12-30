@@ -13,7 +13,9 @@ use perunit::compile::{
     Caveat, CompileError, CompileOptions, Compiled, Decoupling, LoadShares, NoLoadCurrent,
     RESULT_TABLES, ResultTable, Results, compile_with, dc_results, results,
 };
-use perunit::control::{CountedDemand, HeldRows, ReactiveLimits, solve_with_reactive_limits};
+use perunit::control::{
+    Appraisal, CountedDemand, HeldRows, ReactiveLimits, solve_with_reactive_limits,
+};
 use perunit::model::{
     Bus, Column, ColumnKind, Converter, Dcline, Earthing, ExtGrid, Fill, Gen, Impedance, Line,
     Load, Motor, Network, Sgen, Shunt, ShuntCharacteristic, Storage, Switch, Table, Trafo, Trafo3w,
@@ -1145,10 +1147,13 @@ fn iterate(
         magnitudes: Some(&compiled.magnitude_problem()),
     };
     let mut at_limits = Vec::new();
-    // what the caveats of a result would name is what no network is operated at
-    let is_normal = |voltages: &[Complex64]| compiled.caveats_of(voltages).is_empty();
+    let appraise = |voltages: &[Complex64]| Appraisal {
+        // what the caveats of a result name is what no network is operated at
+        is_normal: compiled.caveats_of(voltages).is_empty(),
+        losses_pu: compiled.losses(voltages),
+    };
     let outcome =
-        solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options, &is_normal);
+        solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options, &appraise);
     let outcome = outcome.map(|solved| {
         at_limits = solved.limited.iter().map(|limited| limited.row).collect();
         if !solved.against_setpoint.is_empty() {

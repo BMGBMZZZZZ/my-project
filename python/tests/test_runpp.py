@@ -1443,6 +1443,64 @@ def test_machines_at_the_end_of_a_long_cable_give_their_most(sections, at_their_
     assert left_alone_by_its_controllers(net)
 
 
+@pytest.mark.parametrize(
+    "transformer, sections, at_a_limit, q_mvar",
+    [
+        # with both machines at their most there is a state that meets the conditions too, at 0.73 p.u. and with 186 kW of losses
+        # instead of 11: the second one is below its setpoint there because of all the reactive power it feeds in
+        (
+            (0.63, 10.0, 0.4, 1.1, 6.0),
+            [
+                (0.482, 0.64, 0.08, 0.0969, 0.0388, None),
+                (0.442, 0.125, 0.08, 0.0032, 0.0013, None),
+                (0.344, 0.2, 0.08, 0.0, 0.0, (0.0783, 1.05, -0.1338, 0.1338)),
+                (0.2, 0.125, 0.08, 0.0, 0.0, (0.0, 1.02, -0.1021, 0.1021)),
+            ],
+            {0: 0.1338},
+            -0.0679,
+        ),
+        # at its most the second machine is above its setpoint, and if it holds that with the first one at its least there are two
+        # solutions, one with 0.3 Mvar and one with more than it can feed in
+        (
+            (40.0, 110.0, 20.0, 0.4, 13.0),
+            [
+                (2.787, 0.32, 0.11, 2.1849, 0.5462, (10.7152, 1.0, 0.0, 9.5219)),
+                (8.209, 0.64, 0.11, 0.0, 0.0, None),
+                (18.109, 0.64, 0.11, 0.0, 0.0, (0.0, 1.02, 0.0, 7.8523)),
+            ],
+            {0: 0.0},
+            0.2992,
+        ),
+    ],
+)
+def test_reactive_power_that_lowers_the_voltage_is_not_fed_in(transformer, sections, at_a_limit, q_mvar):
+    """In cables with much more resistance than reactance a machine at the end can lower its voltage with the reactive power it
+    feeds in. For every section: km, ohm and ohm per km, load in MW and Mvar, and a machine: MW, setpoint, and its limits."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    mva, hv_kv, lv_kv, vkr, vk = transformer
+    grid, bus = (pp.create_bus(net, vn_kv) for vn_kv in (hv_kv, lv_kv))
+    pp.create_ext_grid(net, grid)
+    pp.create_transformer_from_parameters(net, grid, bus, mva, hv_kv, lv_kv, vkr, vk, 0.0, 0.0)
+    for km, r, x, p_mw, load_mvar, machine in sections:
+        before, bus = bus, pp.create_bus(net, lv_kv)
+        pp.create_line_from_parameters(net, before, bus, km, r, x, 0.0, 1.0)
+        pp.create_load(net, bus, p_mw, load_mvar)
+        if machine is not None:
+            mw, setpoint, lowest, highest = machine
+            pp.create_gen(net, bus, mw, setpoint, min_q_mvar=lowest, max_q_mvar=highest)
+    by_hand = copy.deepcopy(net)
+    for gen, mvar in at_a_limit.items():
+        pp.create_sgen(by_hand, net.gen.bus[gen], net.gen.p_mw[gen], mvar)
+    by_hand.gen = by_hand.gen.drop(list(at_a_limit))
+    pp.runpp(by_hand)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_bus.vm_pu.tolist() == pytest.approx(by_hand.res_bus.vm_pu.tolist(), abs=1e-7)
+    assert net.res_gen.q_mvar.tolist() == pytest.approx([at_a_limit[0], q_mvar], abs=5e-5)
+    assert left_alone_by_its_controllers(net)
+
+
 @pytest.mark.parametrize("name", ["case24_ieee_rts", "GBnetwork"])
 def test_machines_that_have_to_be_let_go_again_in_the_library(name):
     net = getattr(pn, name)()

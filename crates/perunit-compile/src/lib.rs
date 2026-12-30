@@ -370,6 +370,18 @@ impl Compiled {
             .collect()
     }
 
+    /// The real power that all lines, transformers and series impedances take
+    /// at these voltages, per unit. Of two solutions of a power flow the one
+    /// a network is operated at is the one with less.
+    pub fn losses(&self, voltages: &[Complex64]) -> f64 {
+        let taken = |branch: &Branch| {
+            let [from, to] = branch.currents(voltages);
+            let at = |row: usize, current: Complex64| (voltages[row] * current.conj()).re;
+            at(branch.from, from) + at(branch.to, to)
+        };
+        self.branches.iter().map(taken).sum()
+    }
+
     /// Tells at which rows the machines are held at a reactive limit, for
     /// [`results`]: the reactive power written for them is what they feed in,
     /// which is the limit. In pandapower's reading of voltage-dependent loads
@@ -2092,6 +2104,27 @@ mod tests {
         assert!((after[1].norm() - divided).abs() < 1e-15);
         assert!((after[1].arg() - before[1].arg()).abs() < 1e-15);
         assert!((before[1].norm() - 1.0).abs() < 1e-15);
+    }
+
+    #[test]
+    fn losses_are_what_the_branches_take_and_nothing_else() {
+        // the transformer has no resistance, the line 0.25 + 1.0i p.u.; what
+        // a shunt or a load takes is no loss
+        let mut net = feeder();
+        net.shunts = filled(Shunt {
+            index: vec![0],
+            bus: vec![2],
+            q_mvar: vec![1.0],
+            p_mw: vec![0.5],
+            ..Shunt::default()
+        });
+        let v = [(1.02, 10.0), (1.0, 7.0), (0.9, 4.0f64)]
+            .map(|(vm, degrees)| Complex64::from_polar(vm, degrees.to_radians()));
+        let current = (v[1] - v[2]) / Complex64::new(0.25, 1.0);
+        let losses = compile(&net).unwrap().losses(&v);
+        let by_hand = 0.25 * current.norm_sqr();
+        assert!((losses - by_hand).abs() < 1e-12, "{losses} {by_hand}");
+        assert!(by_hand > 1e-3);
     }
 
     #[test]
