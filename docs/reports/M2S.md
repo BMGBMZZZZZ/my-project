@@ -559,12 +559,35 @@ peak or a heat that no loop has, because the d.c. component is above the alterna
 current for long, is its own factor, and `kappa` and `m` are above 2. Neither
 `topology` nor `kappa_method` has a say in it; they are about the fault.
 
-Behind a negative resistance or reactance, which the equivalent of a network can
-have, a d.c. component need not decay. Then `ip_ka`, `ith_ka` and `idc_ka` are NaN
-for every source but one at the bus of a bolted fault, which has a loop of its own,
-and a warning says so. Until 2026-12-30 `ip_ka` and `ith_ka` went by the factors of the
-fault there without a word: 1.68 instead of 1.42 for a feeder of `R/X` = 0.3 at the
-fault, beside another one behind -0.01 + j0.08 per unit.
+**A negative resistance or reactance**, which the equivalent of a network can have,
+need not matter: what lies in a loop with it can make up for it, as in the star that
+stands for a three-winding transformer. Where it does not, a part of the d.c.
+component grows without end. All parts decay if the resistances and the inductances
+over the loops of the network, that of the fault among them, are positive definite
+matrices, and that is what perunit looks at, from the signs of the pivots of the
+admittance matrix at real numbers in place of `j w` (growth by less than 3 % in a
+second passes for none). Where they are not, a fault or a source that would see the
+same to 1e-4 if the negative values were positive is taken to have nothing of what
+grows. For all others `ip_ka`, `ith_ka` and `idc_ka` are NaN but for a source at the
+bus of a bolted fault, which has a loop of its own; `ip_ka` and `ith_ka` of the fault
+itself stay, by the factors of the standard, which do not know of any of this. A
+warning says all of it and names the elements.
+
+In 2,600 random networks of 2 to 10 buses with such elements, whose exact transient is
+known, 6,419 of 9,947 faults and sources have values. In none of these does a growing
+part have more than 2.6e-4 of the current, and `idc_ka` is within 2.4e-3 of the first
+peak of what the other parts leave. Of the 3,528 without, 582 have no growing part
+either: they see an element whose negative value is made up for, in a network where
+something grows elsewhere. In case9241pegase, where 91 lines and transformers have a
+negative resistance or reactance, 6,692 buses of 9,241 have an `idc_ka`, off by at most
+2.4e-4 of the first peak from that with positive values.
+
+Until 2026-12-30 only a necessary condition was looked at, the angle of what a fault
+sees at a few complex frequencies. In 2,000 networks of this kind it noticed 387 of 875
+faults of which a part grows, and 1,218 of 1,811 sources had an `ip_ka` there: 4.4 and
+2.2 kA for two feeders behind -0.08 + j0.08 per unit, whose d.c. component grows by
+113 per second. Before that `ip_ka` and `ith_ka` went by the factors of the fault
+without a word.
 
 Against the exact transient, a fault at every bus of 24 random stations, bolted
 or through an impedance, each station with four kinds of data (as drawn, with a
@@ -726,7 +749,7 @@ No number changes.
 | Highest currents, and a unit has an external grid or another transformer to a higher voltage at its busbar, also while its generator is out of service | the factors are those of a generator with no other way to the network. Two transformers of 40 MVA, 115/10.5 kV, that feed one busbar of the network have 34.25 instead of 34.64 kA there when a generator that is out of service names one of them, for want of `K_T` |
 | Highest currents, and a transformer is taken for that of a unit, being marked with `power_station_unit` or named by a generator that is not in operation, beside a generator in service that does not name it | the transformer has no `K_T`, and the generator `K_G` |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source. With a grid of 300 MVA at 10 kV and a generator of 10 MVA behind 5 km of cable `ip` is 4 % too low at the bus of the grid and 22 % at that of the generator |
-| A fault sees a network with a negative resistance or reactance | the decay of the d.c. component is not defined; what is asked for of `ip`, `Ith` and `idc` is NaN where it needs it, and named, for the sources too; `I"k` and `Ib` stay |
+| A negative resistance or reactance, for which what lies in a loop with it does not make up, is near a fault | a part of the d.c. component grows ([The current of a single source](#the-current-of-a-single-source)). `idc` is NaN, and so are `ip` and `Ith` of the sources that it reaches; those of the fault are by the factors of the standard, which do not know of it, or NaN where the `R/X` they go by is negative. `I"k` and `Ib` stay |
 | The d.c. component is above the peak of the symmetrical current when the breaker opens, of a fault or of what one source feeds in | the current has no zero to be interrupted at ([Breaking current](#breaking-current)). Sources at the faulted bus are looked at always, others with `branch_results`, and none whose d.c. component is below a hundredth of its first peak |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
 | Converters raise the current of an unbalanced fault by more than 5 %, or with `branch_results` the voltages during one that draws none, although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |

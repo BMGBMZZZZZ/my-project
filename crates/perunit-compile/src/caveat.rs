@@ -8,6 +8,7 @@ use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 
 use crate::breaking::Opening;
 use crate::elements::{Branch, Note, line_or_transformer};
+use crate::loops::Loops;
 use crate::sequence::{SequenceNetworks, angles_of_vector_groups};
 use crate::shares::{Seen, Shares};
 use crate::short_circuit::{Currents, Factors, Feed, PeakMethod, ShortCircuit};
@@ -154,16 +155,17 @@ pub enum Caveat {
         /// The largest difference, as a share of the factor of method C.
         by: f64,
     },
-    /// Buses that see a network with a negative resistance or reactance, in
-    /// which the decay of a d.c. component is not defined.
-    NoPeakFactor {
+    /// Buses at which a fault has a d.c. component that can grow, because of a
+    /// negative resistance or reactance in the network.
+    GrowingDcComponent {
         /// The buses.
         buses: Vec<i64>,
-        /// The columns that hold NaN for it.
+        /// The elements that have it.
+        elements: Vec<ElementRef>,
+        /// The columns that go by the decay of that component.
         columns: &'static [&'static str],
-        /// Whether they are those of the sources, and not of the fault. A
-        /// source that has a way of its own to the fault has its values.
-        of_sources: bool,
+        /// Who is without a value in them.
+        without: WithoutValue,
     },
     /// Buses where the d.c. component is above the peak of the symmetrical
     /// current when a breaker opens, this many seconds after the fault.
@@ -268,6 +270,20 @@ impl fmt::Display for StatesOfFault {
         }
         f.write_str(")")
     }
+}
+
+/// Who is without a value that goes by the decay of the d.c. component of a
+/// fault where that can grow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WithoutValue {
+    /// The fault: its columns hold NaN.
+    Fault,
+    /// Every source that has no way of its own to the fault: its columns hold
+    /// NaN.
+    Sources,
+    /// Nobody. The fault has the values of the standard's factors, which go by
+    /// `R/X` at its place alone.
+    Nobody,
 }
 
 /// Why a network without a feeder and a generator is not calculated where
@@ -552,22 +568,39 @@ impl fmt::Display for Caveat {
                 buses(at),
                 100.0 * by
             ),
-            Caveat::NoPeakFactor {
+            Caveat::GrowingDcComponent {
                 buses: at,
+                elements,
                 columns,
-                of_sources,
-            } => write!(
-                f,
-                "at {} a fault sees a network with a negative resistance or reactance, for which \
-                 the decay of the d.c. component is not defined: {}{} {} NaN",
-                buses(at),
-                Listed(columns),
-                match of_sources {
-                    true => " of every source that has no way of its own to the fault",
-                    false => "",
-                },
-                if columns.len() == 1 { "is" } else { "are" }
-            ),
+                without,
+            } => {
+                write!(f, "a d.c. component of a fault at {} can grow: ", buses(at))?;
+                match elements.len() {
+                    // an impedance element that is not the same either way
+                    0 => f.write_str("the network has")?,
+                    1 => write!(f, "{} has", Listed(elements))?,
+                    _ => write!(f, "{} have", Listed(elements))?,
+                }
+                let it = if elements.len() > 1 { "them" } else { "it" };
+                let are = if columns.len() == 1 { "is" } else { "are" };
+                write!(
+                    f,
+                    " a negative resistance or reactance, and what lies in a loop with {it} does \
+                     not make up for that. {} ",
+                    Listed(columns),
+                )?;
+                match without {
+                    WithoutValue::Fault => write!(f, "{are} NaN"),
+                    WithoutValue::Sources => write!(
+                        f,
+                        "of the sources in whose currents it has a part {are} NaN"
+                    ),
+                    WithoutValue::Nobody => write!(
+                        f,
+                        "of the fault {are} by the factors of the standard, which do not know of that"
+                    ),
+                }
+            }
             Caveat::NoCurrentZero { buses: at, delay_s } => write!(
                 f,
                 "at {} the d.c. component is above the peak of the symmetrical current {delay_s} s \
@@ -773,17 +806,19 @@ impl Caveat {
                     true
                 }
                 (
-                    Caveat::NoPeakFactor {
+                    Caveat::GrowingDcComponent {
                         buses,
+                        elements,
                         columns,
-                        of_sources,
+                        without,
                     },
-                    Caveat::NoPeakFactor {
+                    Caveat::GrowingDcComponent {
                         buses: more,
+                        elements: of_these,
                         columns: here,
-                        of_sources: too,
+                        without: too,
                     },
-                ) if (&*columns, &*of_sources) == (here, too) => {
+                ) if (&*elements, &*columns, &*without) == (of_these, here, too) => {
                     buses.extend(more);
                     buses.sort_unstable();
                     true
@@ -1397,7 +1432,8 @@ impl ShortCircuit {
         let (mut undefined, mut without_zero) = (Vec::new(), Vec::new());
         for ((&bus, ib), idc) in table.index.iter().zip(ib).zip(idc) {
             if idc.is_nan() && !ib.is_nan() {
-                undefined.push(bus);
+                let growth = self.growth.opening.as_ref();
+                undefined.push(self.growing(growth, bus, &["idc_ka"], WithoutValue::Fault));
             } else if *idc > 2.0_f64.sqrt() * ib {
                 without_zero.push(bus);
             }
@@ -1411,23 +1447,25 @@ impl ShortCircuit {
             .collect();
         let mut sources = Vec::new();
         for seen in faults {
+            let Some(&bus) = bus_of_row.get(&seen.row) else {
+                continue;
+            };
             let shown = |feed: &&Feed| self.options.flows || feed.row == seen.row;
+            let mut lack = false;
             for feed in self.feeds.iter().filter(shown) {
                 let left = opening.left_of(feed, seen);
                 let symmetrical = if balanced { left.symmetrical } else { 1.0 };
+                lack |= left.dc.is_nan();
                 if left.dc > symmetrical && left.dc > MATTERS {
-                    sources.extend(bus_of_row.get(&seen.row).map(|&bus| (feed.element, bus)));
+                    sources.push((feed.element, bus));
                 }
             }
+            let growth = self.growth.opening.as_ref();
+            if lack && growth.is_some_and(|loops| loops.decay(seen.row)) {
+                undefined.push(self.growing(growth, bus, &["idc_ka"], WithoutValue::Sources));
+            }
         }
-        let mut out = Vec::new();
-        if !undefined.is_empty() {
-            out.push(Caveat::NoPeakFactor {
-                buses: undefined,
-                columns: &["idc_ka"],
-                of_sources: false,
-            });
-        }
+        let mut out = Caveat::joined(undefined);
         if !without_zero.is_empty() {
             out.push(Caveat::NoCurrentZero {
                 buses: without_zero,
@@ -1480,15 +1518,18 @@ impl ShortCircuit {
             let Factors { peak, m } = self.factors_at(seen, currents, f_hz);
             let by_method_c = self.factors_at(seen, &method_c, f_hz).peak;
             let below = 1.0 - peak / by_method_c;
-            let of_the_fault = columns(currents.peak && peak.is_nan(), m.is_some_and(f64::is_nan));
+            let growth = self.growth.for_peak.as_ref();
+            let grows = growth.is_some_and(|loops| !loops.decay(row));
+            let nan = (peak.is_nan(), m.is_some_and(f64::is_nan));
             let lack = self.options.flows && Shares::of(self, seen, f_hz).lack_factors();
-            let of_sources = columns(currents.peak && lack, m.is_some() && lack);
-            for (columns, of_sources) in [(of_the_fault, false), (of_sources, true)] {
-                undefined.extend(columns.map(|columns| Caveat::NoPeakFactor {
-                    buses: vec![bus],
-                    columns,
-                    of_sources,
-                }));
+            for (peak, heat, without) in [
+                (nan.0, nan.1, WithoutValue::Fault),
+                (grows && !nan.0, grows && !nan.1, WithoutValue::Nobody),
+                (lack, lack, WithoutValue::Sources),
+            ] {
+                let columns = columns(currents.peak && peak, m.is_some() && heat);
+                undefined
+                    .extend(columns.map(|columns| self.growing(growth, bus, columns, without)));
             }
             if currents.method == PeakMethod::Radial && method_c_applies && below > NOTICEABLE {
                 low.push(bus);
@@ -1501,6 +1542,27 @@ impl ShortCircuit {
         }
         out.extend(Caveat::joined(undefined));
         out
+    }
+
+    /// That the d.c. component of a fault at `bus` can grow, for the columns
+    /// that go by it.
+    fn growing(
+        &self,
+        loops: Option<&Loops>,
+        bus: i64,
+        columns: &'static [&'static str],
+        without: WithoutValue,
+    ) -> Caveat {
+        let row = self.provenance.row_of_bus(bus);
+        let elements = loops
+            .zip(row)
+            .map(|(loops, row)| loops.negative_around(row));
+        Caveat::GrowingDcComponent {
+            buses: vec![bus],
+            elements: elements.unwrap_or_default(),
+            columns,
+            without,
+        }
     }
 }
 
@@ -1650,10 +1712,12 @@ mod tests {
             buses: buses.to_vec(),
             by,
         };
-        let undefined = |buses: &[i64], columns: &'static [&'static str]| Caveat::NoPeakFactor {
+        let impedance = ElementRef::new(Kind::Impedance, 0);
+        let undefined = |buses: &[i64], columns| Caveat::GrowingDcComponent {
             buses: buses.to_vec(),
+            elements: vec![impedance],
             columns,
-            of_sources: false,
+            without: WithoutValue::Fault,
         };
         let left_out = || Caveat::SourcesLeftOut(vec![ElementRef::new(Kind::Storage, 0)]);
         let joined = Caveat::joined(vec![

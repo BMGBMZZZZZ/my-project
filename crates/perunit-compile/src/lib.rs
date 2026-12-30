@@ -42,6 +42,7 @@ pub mod earthing;
 mod elements;
 mod error;
 mod lookup;
+mod loops;
 pub mod models;
 mod one_loop;
 mod results;
@@ -55,7 +56,7 @@ mod topology;
 mod units;
 mod without_load;
 
-pub use caveat::{Caveat, Places, StatesOfFault};
+pub use caveat::{Caveat, Places, StatesOfFault, WithoutValue};
 pub use dc_results::dc_results;
 pub use elements::Branch;
 pub use error::CompileError;

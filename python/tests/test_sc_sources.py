@@ -7,12 +7,13 @@ feed in is what leaves it through its branches, its connections to earth and the
 
 import copy
 import math
+import warnings
 
 import numpy as np
 import pandapower as pp
 import pandas as pd
 import pytest
-from decaying_faults import factors, heat, kappa, mu, q, transient
+from decaying_faults import dc_left, factors, has_only_decays, heat, kappa, mu, q, transient
 from pi_section import pi_section
 from random_sc_networks import random_net
 from random_sequence_networks import random_net as random_sequence_net
@@ -267,7 +268,7 @@ def test_a_negative_resistance_elsewhere_leaves_the_source_at_the_fault_its_own_
     with pytest.warns(UserWarning) as said:
         perunit.calc_sc(net, **options)
     said = " ".join(str(w.message) for w in said)
-    assert "ip_ka and ith_ka of every source that has no way of its own to the fault are NaN" in said, said
+    assert "ip_ka and ith_ka of the sources in whose currents it has a part are NaN" in said, said
     assert "negative resistance or reactance" in said and "idc_ka is NaN" in said, said
     assert net.res_bus_sc.rk_ohm[here] > 0.0 and net.res_bus_sc.ip_ka[here] > 0.0
     own, other = net.res_ext_grid_sc.loc[0], net.res_ext_grid_sc.loc[1]
@@ -277,9 +278,108 @@ def test_a_negative_resistance_elsewhere_leaves_the_source_at_the_fault_its_own_
     assert own.idc_ka == pytest.approx(SQRT2 * own.ikss_ka * math.exp(-0.3 * 2.0 * math.pi * 50.0 * 0.1), abs=1e-6)
     assert other.ikss_ka > 0.0 and other[["ip_ka", "ith_ka", "idc_ka"]].isna().all()
     # through an impedance of the fault both have a way in common
-    with pytest.warns(UserWarning, match="of every source"):
+    with pytest.warns(UserWarning, match="of the sources in whose currents"):
         perunit.calc_sc(net, r_fault_ohm=0.1, **options)
     assert net.res_ext_grid_sc[["ip_ka", "ith_ka", "idc_ka"]].isna().all(axis=None)
+
+
+def with_negative_branches(seed, stations=0):
+    """A random network at 110 kV for the lowest currents, in which impedance elements have a negative resistance or a
+    negative reactance and the star of a three-winding transformer often has, and at one of its buses a line to a row of
+    ``stations`` with feeders of their own. Returns the bus where it ends, the number of buses with that of a star, and the
+    ways between them in ohm at 110 kV, the feeders first."""
+    rng = np.random.default_rng(seed)
+    net = pp.create_empty_network(sn_mva=float(rng.choice([1.0, 100.0])))
+    n = int(rng.integers(2, 6))
+    pp.create_buses(net, n, 110.0)
+    feeders, others = [], []
+
+    def feeder(bus, mva, rx):
+        pp.create_ext_grid(net, bus, s_sc_min_mva=mva, rx_min=rx)
+        feeders.append((bus, None, split(110.0**2 / mva, rx), 1.0))  # c is 1 for the lowest currents
+
+    def line(a, b, km, r, x):
+        pp.create_line_from_parameters(net, a, b, km, r, x, 0.0, 1.0, endtemp_degree=20.0)
+        others.append((a, b, km * complex(r, x), 1.0))
+
+    for bus in rng.permutation(n)[: rng.integers(1, 4)]:
+        feeder(int(bus), rng.uniform(300.0, 5000.0), rng.uniform(0.05, 0.5))
+    pairs = [(int(rng.integers(bus)), bus) for bus in range(1, n)] + [tuple(map(int, rng.permutation(n)[:2])) for _ in range(2)]
+    for a, b in pairs:
+        if rng.random() < 0.6:
+            line(a, b, rng.uniform(5.0, 60.0), rng.uniform(0.05, 0.3), rng.uniform(0.3, 0.42))
+        else:
+            r, x = rng.uniform(-0.03, 0.05), rng.uniform(0.02, 0.1) * rng.choice([1.0, 1.0, 1.0, -1.0])
+            pp.create_impedance(net, a, b, r, x, 100.0)
+            others.append((a, b, complex(r, x) * 121.0, 1.0))
+    legs = []
+    if rng.random() < 0.5:
+        hv, mv, lv = int(rng.integers(n)), pp.create_bus(net, 20.0), pp.create_bus(net, 10.0)
+        vk = dict(vk_hv_percent=rng.uniform(9.0, 13.0), vk_mv_percent=rng.uniform(5.0, 8.0), vk_lv_percent=rng.uniform(16.0, 20.0))
+        pp.create_transformer3w_from_parameters(
+            net, hv, mv, lv, 110.0, 20.0, 10.0, 40.0, 40.0, 40.0, **vk,
+            vkr_hv_percent=0.4, vkr_mv_percent=0.3, vkr_lv_percent=0.5, pfe_kw=0.0, i0_percent=0.0)  # fmt: skip
+        pair = [complex(vkr, math.sqrt(v**2 - vkr**2)) / 100.0 * 110.0**2 / 40.0 for v, vkr in zip(vk.values(), (0.4, 0.3, 0.5))]
+        # hv-mv, mv-lv and hv-lv: a leg is in two of them
+        legs = [(bus, (sum(pair) - 2.0 * pair[(k + 1) % 3]) / 2.0) for k, bus in enumerate((hv, mv, lv))]
+        feeder(mv, rng.uniform(30.0, 300.0), rng.uniform(0.05, 0.5))
+    bus = int(rng.integers(n))
+    for _ in range(stations):
+        there = pp.create_bus(net, 110.0)
+        line(bus, there, rng.uniform(5.0, 60.0), 0.05, 0.4)
+        feeder(there, rng.uniform(1000.0, 10000.0), rng.uniform(0.05, 0.3))
+        bus = there
+    star = len(net.bus)
+    return net, bus, star + 1, feeders + others + [(a, star, z, 1.0) for a, z in legs]
+
+
+@pytest.mark.parametrize("stations", [0, 3])
+def test_no_source_has_a_peak_where_its_dc_component_can_grow(stations):
+    """A branch may have a negative resistance or reactance if what lies in every loop with it makes up for that. If not, a
+    part of the d.c. component grows, and whatever has more than next to nothing of it, a source or the fault, is without the
+    peak, the heat and what is left. All that is given is that of the exact transient."""
+    options = dict(case="min", ip=True, ith=True, tk_s=0.5, ib=True, tmin_s=0.06, branch_results=True)
+    counted = dict.fromkeys(["nothing grows", "it grows elsewhere", "it grows"], 0)
+    for seed in range(120):
+        net, bus, n, ways = with_negative_branches(seed, stations)
+        ohm = float(np.random.default_rng(seed).choice([0.0, 0.0, 5.0]))
+        ways.append((bus, None, complex(ohm), 1.0))
+        with warnings.catch_warnings(record=True) as said:
+            warnings.simplefilter("always")
+            perunit.calc_sc(net, bus=bus, r_fault_ohm=ohm, **options)
+        said = [str(w.message) for w in said if "negative resistance or reactance" in str(w.message)]
+        fault, sources = net.res_bus_sc.loc[bus], net.res_ext_grid_sc
+        lam, parts = transient(n, ways)
+        grows = lam.real < -1e-4  # by more than three per cent in a second
+        missing = [("idc_ka is NaN", math.isnan(fault.idc_ka))]
+        for k, row in [(-1, fault), *zip(range(len(sources)), sources.itertuples())]:
+            of_its_own = k >= 0 and net.ext_grid.bus[k] == bus and ohm == 0.0
+            given = [not math.isnan(value) for value in ([row.idc_ka] if k < 0 else [row.ip_ka, row.ith_ka, row.idc_ka])]
+            assert len(set(given)) == 1, seed
+            if k >= 0:
+                missing.append(("of the sources in whose currents it has a part", not given[0]))
+            if row.ikss_ka < 0.001 * fault.ikss_ka:
+                continue
+            growing = np.abs(parts[k][grows]).sum() / abs(parts[k].sum())
+            if not given[0]:
+                assert not has_only_decays(n, ways) and not of_its_own, seed
+                counted["it grows"] += growing > 0.01
+                continue
+            assert growing < 3e-4, (seed, k, growing)
+            counted["it grows elsewhere" if growing > 0.0 or not has_only_decays(n, ways) else "nothing grows"] += 1
+            off = 2e-3 if growing > 0.0 else 1e-6
+            decaying = parts[k][~grows]
+            left = SQRT2 * dc_left(lam[~grows], decaying, 6.0 * math.pi) * row.ikss_ka
+            assert row.idc_ka == pytest.approx(left, abs=off * row.ikss_ka), (seed, k)
+            if k >= 0 and not np.iscomplexobj(lam):
+                factor, m = factors(lam[~grows], decaying, 50.0, 0.5)
+                off = 1e-3 * np.abs(decaying).sum() / abs(decaying.sum())
+                assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=off), (seed, k)
+                assert row.ith_ka == pytest.approx(math.sqrt(1.0 + m) * row.ikss_ka, rel=off), (seed, k)
+        for words, some in ((words, any(is_so for of, is_so in missing if of == words)) for words, _ in missing):
+            assert any(words in one for one in said) == some, (seed, words, said)
+        assert bool(said) == any(is_so for _, is_so in missing), (seed, said)
+    assert counted["nothing grows"] > 40 and counted["it grows"] > 40 and (counted["it grows elsewhere"] > 40) == (stations > 0), counted
 
 
 @pytest.mark.parametrize("degree", [0.0, 30.0, -20.0])

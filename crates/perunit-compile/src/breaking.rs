@@ -201,6 +201,7 @@ impl<'a> Opening<'a> {
             angle,
             decay: Decay::of(
                 &network.problem,
+                network.growth.opening.as_ref(),
                 angle,
                 network.places.opening?,
                 network.places.both,
@@ -347,7 +348,7 @@ impl<'a> Opening<'a> {
     /// peak. NaN where it is not defined.
     fn dc(&self, seen: Seen<'_>) -> f64 {
         match self.network.places.method_c {
-            Some(place) if self.decay.is_defined(seen) => {
+            Some(place) if self.decay.is_defined(seen.row) => {
                 let ratio = self.network.problem.other_frequencies[place].ratio.re;
                 (-self.angle * r_over_x(seen.at[place].impedance) * ratio).exp()
             }

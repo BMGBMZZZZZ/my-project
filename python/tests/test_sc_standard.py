@@ -813,11 +813,12 @@ def test_the_peak_factor_that_is_not_defined_is_the_one_of_the_column():
             expected = min(1.15 * kappa(z50.real / z50.imag), 2.0) * math.sqrt(2.0) * current
         else:
             expected = current * math.sqrt(1.0 + heat_factor(kappa(z20.real / z20.imag * 0.4), 1.0))
-        with pytest.warns(UserWarning, match=f"not defined: {other} is NaN"):
+        with pytest.warns(UserWarning, match=f"can grow: .* {other} is NaN"):
             row = results(net, bus=far, ip=True, ith=True, **options).loc[far]
         assert row[defined] == pytest.approx(expected, rel=1e-12) and np.isnan(row[other])
-        # nothing is said of a column nobody asked for
-        assert said(net, bus=far, **{defined[:-3]: True}, **options) == ""
+        # nothing is said of a column nobody asked for, and of one that has a value that it is not the whole of it
+        alone = said(net, bus=far, **{defined[:-3]: True}, **options)
+        assert f"{defined} of the fault is by the factors of the standard" in alone and other not in alone
         assert f"{other} is NaN" in said(net, bus=far, **{other[:-3]: True}, **options)
 
 

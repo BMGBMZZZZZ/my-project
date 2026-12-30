@@ -9,8 +9,9 @@
 //! resistances and inductances that the impedances at the frequency of the
 //! network stand for.
 
-use perunit_numeric::{Complex64, FaultProblem, LARGEST_ROUNDING, at_frequency, r_over_x};
+use perunit_numeric::{Complex64, FaultProblem, at_frequency};
 
+use crate::loops::Loops;
 use crate::shares::Seen;
 
 /// The rational function `sum c / (x - z)` of eight poles `z` that comes
@@ -78,19 +79,11 @@ fn remains(now: Complex64, angle: f64, then: impl Fn(usize) -> [Complex64; 2]) -
     -both.sum::<Complex64>()
 }
 
-/// Whether a network of resistances and inductances can have the impedance
-/// `z` at the complex frequency of `pole`: its angle is between nothing and
-/// that of the frequency, as at the frequency of the network it is between
-/// nothing and a right one. Without any resistance, or any inductance, it is
-/// at an edge, on either side of which rounding may put it.
-pub(crate) fn has_a_decay(z: Complex64, pole: Complex64) -> bool {
-    let rounding = LARGEST_ROUNDING * z.norm();
-    z.im >= -rounding && (z * pole.conj()).im <= rounding * pole.norm()
-}
-
 /// The d.c. components of faults when the network has turned by some angle.
 pub(crate) struct Decay<'a> {
     problem: &'a FaultProblem,
+    /// Where they may not decay.
+    loops: Option<&'a Loops>,
     angle: f64,
     /// Where the frequencies for this angle ([`decay_frequencies`]) begin
     /// among the others of the problem.
@@ -100,27 +93,31 @@ pub(crate) struct Decay<'a> {
 }
 
 impl<'a> Decay<'a> {
-    pub(crate) fn of(problem: &'a FaultProblem, angle: f64, first: usize, both: bool) -> Self {
+    pub(crate) fn of(
+        problem: &'a FaultProblem,
+        loops: Option<&'a Loops>,
+        angle: f64,
+        first: usize,
+        both: bool,
+    ) -> Self {
         Self {
             problem,
+            loops,
             angle,
             first,
             both,
         }
     }
 
-    /// Whether a fault has a d.c. component that decays: whether what it sees
-    /// can be a network of resistances and inductances.
-    pub(crate) fn is_defined(&self, seen: Seen<'_>) -> bool {
-        let mut at = seen.at[self.first..].iter().zip(POLES);
-        !r_over_x(seen.z).is_nan()
-            && at.all(|(there, (pole, _))| has_a_decay(there.impedance, pole))
+    /// Whether a fault at `row` has a d.c. component that decays.
+    pub(crate) fn is_defined(&self, row: usize) -> bool {
+        self.loops.is_none_or(|loops| loops.decay(row))
     }
 
     /// What is left of the d.c. component of a fault, as a share of its first
     /// peak. NaN where it is not [defined](Self::is_defined).
     pub(crate) fn of_the_fault(&self, seen: Seen<'_>) -> f64 {
-        if !self.is_defined(seen) {
+        if !self.is_defined(seen.row) {
             return f64::NAN;
         }
         let now = seen.z.inv();
@@ -146,11 +143,12 @@ impl<'a> Decay<'a> {
         own: Complex64,
         now: Complex64,
     ) -> f64 {
-        if !self.is_defined(seen) && !with_a_way_of_its_own(self.problem, seen, row, own) {
-            return f64::NAN;
-        }
         if now == Complex64::ZERO {
             return 0.0;
+        }
+        let decays = |loops: &Loops| loops.decay_of_a_source(seen.row, row);
+        if !self.loops.is_none_or(decays) && !with_a_way_of_its_own(self.problem, seen, row) {
+            return f64::NAN;
         }
         // Without the conjugate frequencies nothing in the network turns the
         // phases, and what a source has there is the conjugate.
@@ -167,16 +165,11 @@ impl<'a> Decay<'a> {
     }
 }
 
-/// Whether nothing of the network is on the way of the source at `row`, with
-/// the impedance `own`, to the fault: what it feeds in decays by its own
-/// resistance and inductance then, whatever the rest of the network is.
-pub(crate) fn with_a_way_of_its_own(
-    problem: &FaultProblem,
-    seen: Seen<'_>,
-    row: usize,
-    own: Complex64,
-) -> bool {
-    row == seen.row && problem.fault_impedance[row] == Complex64::ZERO && !r_over_x(own).is_nan()
+/// Whether nothing of the network is on the way of a source at `row` to the
+/// fault: what it feeds in decays by its own resistance and inductance then,
+/// whatever the rest of the network is.
+pub(crate) fn with_a_way_of_its_own(problem: &FaultProblem, seen: Seen<'_>, row: usize) -> bool {
+    row == seen.row && problem.fault_impedance[row] == Complex64::ZERO
 }
 
 /// What the source at `row` with the impedance `own` at the frequency of the
@@ -242,23 +235,6 @@ mod tests {
             let expected: Complex64 = loops.map(decay).iter().sum();
             let first = admittance(Complex64::ONE).norm();
             assert!((left - expected).norm() < 1e-7 * first, "{periods}");
-            // the impedance that they are together says the same of itself
-            let z = |ratio: Complex64| admittance(ratio).inv();
-            let poles = POLES.iter().zip(above);
-            assert!({ poles }.all(|(&(pole, _), &ratio)| has_a_decay(z(ratio), pole)));
-        }
-        // a pure inductance and a pure resistance are at the edge
-        let (pole, _) = POLES[0];
-        let [x, r] = [Complex64::new(0.0, 0.3), Complex64::new(0.3, 0.0)];
-        let ratio = decay_frequencies(5.0, false)[0];
-        assert!(
-            [x, r]
-                .iter()
-                .all(|&z| has_a_decay(at_frequency(z, ratio), pole))
-        );
-        // a negative resistance or a capacitance is beyond
-        for z in [Complex64::new(-0.01, 0.3), Complex64::new(0.01, -0.3)] {
-            assert!(!has_a_decay(at_frequency(z, ratio), pole));
         }
     }
 }

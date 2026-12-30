@@ -1170,7 +1170,8 @@ def calc_sc(
         be measured. NaN for a source that the calculation leaves out:
         out of service, or a motor, an asynchronous generator or a converter
         for the lowest currents; and in ``ip_ka``, ``ith_ka`` and ``idc_ka``
-        for one behind a negative resistance or reactance, with a warning.
+        for one whose d.c. component a negative resistance or reactance in
+        the network makes grow, with a warning.
         pandapower writes three of these tables without a column, and none
         for motors.
 

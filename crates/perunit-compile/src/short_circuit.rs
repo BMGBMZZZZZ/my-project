@@ -88,6 +88,7 @@ use crate::breaking::{Breaking, Left, Machine, Opening, Ways, dc_frequency_ratio
 use crate::caveat::no_source;
 use crate::decay::decay_frequencies;
 use crate::elements::{self, Branch, active, finite};
+use crate::loops::Loops;
 use crate::one_loop::OneLoop;
 use crate::sequence::leave_out_vector_groups;
 use crate::shares::{Course, Seen, Shares};
@@ -219,6 +220,35 @@ pub(crate) struct Places {
     pub both: bool,
 }
 
+/// The [loops](Loops) of a network where some branch has a negative resistance
+/// or reactance, and a d.c. component could grow.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Growth {
+    /// With the resistances of the generators for the peak, if the peak or
+    /// the heat of a current is asked for.
+    pub(crate) for_peak: Option<Loops>,
+    /// With those of their armatures, if it is asked for what is left when a
+    /// breaker opens.
+    pub(crate) opening: Option<Loops>,
+}
+
+impl Growth {
+    fn of(
+        branches: &[Branch],
+        feeds: &[Feed],
+        fault_impedance: &[Complex64],
+        currents: &Currents,
+    ) -> Self {
+        let loops = |asked: bool, of: fn(&Feed) -> Complex64| {
+            asked.then(|| Loops::of(branches, feeds, of, fault_impedance))
+        };
+        Self {
+            for_peak: loops(currents.need_peak_factor(), Feed::z_for_peak).flatten(),
+            opening: loops(currents.breaking.is_some(), |feed| feed.z).flatten(),
+        }
+    }
+}
+
 /// A network compiled for three-phase faults.
 ///
 /// For the highest currents a power station unit has other impedances for a
@@ -233,6 +263,8 @@ pub struct ShortCircuit {
     pub problem: FaultProblem,
     /// Which of its other frequencies is for what.
     pub(crate) places: Places,
+    /// Where the d.c. components of its faults may not decay.
+    pub(crate) growth: Growth,
     /// Where the rows of the problem come from and what was left out.
     pub provenance: Provenance,
     /// The branches, as they stand in the admittance matrix.
@@ -875,12 +907,14 @@ pub fn compile_short_circuit(
             voltage_factor[row] *= unit.rated_kv / vn_kv[row];
         }
     }
+    let fault_impedance: Vec<_> = (vn_kv.iter()).map(|&vn| fault_z * sn / (vn * vn)).collect();
+    let growth = Growth::of(&branches, &feeds, &fault_impedance, &options.currents);
     let problem = FaultProblem {
         base_mva: sn,
         ybus,
         other_frequencies,
         voltage_factor,
-        fault_impedance: vn_kv.iter().map(|&vn| fault_z * sn / (vn * vn)).collect(),
+        fault_impedance,
         current_sources,
         observed,
         observed_at_other_frequencies,
@@ -888,6 +922,7 @@ pub fn compile_short_circuit(
     Ok(ShortCircuit {
         problem,
         places,
+        growth,
         provenance,
         branches,
         left_out,
@@ -1078,6 +1113,8 @@ impl ShortCircuit {
             &self.options,
             net.f_hz,
         );
+        let through = &out.problem.fault_impedance;
+        out.growth = Growth::of(&out.branches, &out.feeds, through, &self.options.currents);
         out
     }
 

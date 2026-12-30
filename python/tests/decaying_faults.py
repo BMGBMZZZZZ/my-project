@@ -60,6 +60,27 @@ def heat(factor, f_hz, tk_s):
     return math.expm1(2.0 * decay) / decay if decay else 2.0
 
 
+def over_the_loops(n, ways):
+    """A set of loops of a network and the matrices of the resistances and the reactances over them, for the ``ways`` of
+    :func:`transient`."""
+    into = np.zeros((n, len(ways)), complex)
+    for k, (a, b, _, ratio) in enumerate(ways):
+        if a is not None:
+            into[a, k] -= 1.0 / np.conj(ratio)
+        if b is not None:
+            into[b, k] += 1.0
+    loops = scipy.linalg.null_space(into)
+    r, x = (loops.conj().T @ np.diag([part(z) for _, _, z, _ in ways]) @ loops for part in (np.real, np.imag))
+    return loops, r, x
+
+
+def has_only_decays(n, ways):
+    """Whether every d.c. component of a network decays, whatever single branches have: whether both matrices over its loops
+    are positive definite."""
+    _, r, x = over_the_loops(n, ways)
+    return np.linalg.eigvalsh(r)[0] > 0.0 and np.linalg.eigvalsh(x)[0] > 0.0
+
+
 def transient(n, ways):
     """The exact transient of a network of resistances and inductances after a voltage is put into the last of ``ways``. Each is
     ``(from, to, z, ratio)`` between two of ``n`` buses, one of them ``None`` for a way to earth, with an ideal transformer at
@@ -69,18 +90,16 @@ def transient(n, ways):
     With the currents of a set of loops as unknowns the network is ``(R + s L) i = u v``; its generalized eigenvalues ``lam``
     are the reciprocals of its time constants, in parts of ``w``. The voltage ``exp(j (w t + phi))`` drives ``sum of part
     (exp(j w t) - exp(-w lam t))`` in every way: an alternating current, and what is there to decay because no current begins
-    at once. Returns ``lam`` and the parts, a row for every way.
+    at once. Returns ``lam`` and the parts, a row for every way. What has a negative ``lam`` grows; that takes a negative
+    resistance or reactance, and with the latter ``lam`` can be complex.
     """
-    into = np.zeros((n, len(ways)), complex)
-    for k, (a, b, _, ratio) in enumerate(ways):
-        if a is not None:
-            into[a, k] -= 1.0 / np.conj(ratio)
-        if b is not None:
-            into[b, k] += 1.0
-    loops = scipy.linalg.null_space(into)
-    r, x = (loops.conj().T @ np.diag([part(z) for _, _, z, _ in ways]) @ loops for part in (np.real, np.imag))
-    lam, w = scipy.linalg.eigh(r, x)
-    return lam, (loops @ w) * (w.conj().T @ loops[-1].conj()) / (lam + 1j)
+    loops, r, x = over_the_loops(n, ways)
+    if np.linalg.eigvalsh(x)[0] > 0.0:
+        lam, w = scipy.linalg.eigh(r, x)
+        return lam, (loops @ w) * (w.conj().T @ loops[-1].conj()) / (lam + 1j)
+    lam, left, right = scipy.linalg.eig(r, x, left=True, right=True)
+    norm = np.einsum("ij,ik,kj->j", left.conj(), x, right)
+    return lam, (loops @ right) * (left.conj().T @ loops[-1].conj()) / norm / (lam + 1j)
 
 
 def dc_left(lam, part, turned):
