@@ -219,6 +219,20 @@ def left_between_shifts(second_grid=None, tap_degree=0.0, shift=30.0, three_wind
     return said, net.res_trafo3w.loading_percent.max() if three_windings else net.res_trafo.loading_percent.max()
 
 
+def test_a_transformer_with_two_windings_beyond_the_limit_is_named_once():
+    """Its star point has a voltage of its own. Held at 20 kV in opposition,
+    by the least of the three reactances, it is in opposition to the other two."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    for vn_kv, degrees in ((110.0, 0.0), (20.0, 180.0), (10.0, 0.0)):
+        pp.create_ext_grid(net, pp.create_bus(net, vn_kv), va_degree=degrees)
+    pp.create_transformer3w_from_parameters(net, 0, 1, 2, 110.0, 20.0, 10.0, 40.0, 40.0, 40.0, 12.0, 12.0, 20.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    with pytest.warns(UserWarning, match="more than 90 degrees apart, up to 180 degrees") as caught:
+        perunit.runpp(net)
+    # the reactances are 10, 2 and 10 %, the star point is at (10 - 50 + 10) / 70
+    assert net.res_trafo3w.vm_internal_pu[0] == pytest.approx(3 / 7)
+    assert [str(w.message).split(":")[0] for w in caught if "90 degrees" in str(w.message)] == ["trafo3w[0]"]
+
+
 @pytest.mark.parametrize("tap_degree", [0.0, -0.5, -3.0, -10.0, -14.5, 5.0])
 def test_a_tap_changer_does_not_hide_vector_groups_that_do_not_fit(tap_degree):
     said, loading = left_between_shifts(tap_degree=tap_degree)

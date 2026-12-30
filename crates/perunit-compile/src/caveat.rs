@@ -741,7 +741,7 @@ impl crate::Compiled {
     /// voltage that is far too high is mostly an error in the data.
     pub fn caveats_of(&self, voltages: &[Complex64]) -> Vec<Caveat> {
         let mut degrees = 0.0f64;
-        let past: Vec<ElementRef> = (self.branches.iter())
+        let mut past: Vec<ElementRef> = (self.branches.iter())
             .filter(|branch| {
                 let turned = Complex64::from_polar(1.0, -branch.shift);
                 let across = voltages[branch.from] * voltages[branch.to].conj() * turned;
@@ -752,6 +752,8 @@ impl crate::Compiled {
             })
             .map(|branch| branch.element)
             .collect();
+        // the branches of a three-winding transformer lie side by side
+        past.dedup();
         let past = (!past.is_empty()).then_some(Caveat::PastTheirLimit {
             elements: past,
             degrees,
