@@ -935,7 +935,8 @@ impl Reduced<'_> {
     /// voltage during the fault and have too little of it without any of
     /// them. The network does not take the current of one at any angle; it
     /// slips through all of them, at some with less voltage than without it,
-    /// and stops. What it leaves is a state, and the only one.
+    /// and stops. What it leaves is a state, and the only one. (That there is
+    /// no angle is what the search says, which can miss one.)
     fn out_of_step(&mut self, options: &LimitedOptions, iterations: &mut usize) -> Vec<usize> {
         let m = self.sources.len();
         let mut slipping: Vec<usize> = (0..m)
@@ -1042,6 +1043,9 @@ impl Reduced<'_> {
             iterations: 0,
         };
         self.search(&mut search);
+        if search.states.is_empty() {
+            self.search_anywhere(&mut search);
+        }
         *iterations += search.iterations;
         let Search {
             states,
@@ -1092,14 +1096,16 @@ impl Reduced<'_> {
     /// all of 120,000 faults. Elsewhere the reference was what 40 random
     /// beginnings lead to, by Newton iterations at once and after settling.
     /// Of the faults that needed a search another state or none was the
-    /// result in 5 of 26,600 in islands on short cables with capacitors, with
-    /// two to four sources that hold a voltage; in 18 of 43,700 with sources
-    /// that follow it among them; in 14 of 42,200 in islands on long lines
-    /// with capacitances; and in 4 of 53,900 beside a grid. For one source
+    /// result in 4 of 26,600 in islands on short cables with capacitors, with
+    /// two to four sources that hold a voltage; in 17 of 43,700 with sources
+    /// that follow it among them; in 10 of 42,200 in islands on long lines
+    /// with capacitances; and in 1 of 53,900 beside a grid. For one source
     /// that follows on lines too long to be of use, up to two per unit, it
     /// was none of 30,000 with the angle of the voltage before the fault, and
-    /// 78 of 30,000 with that of the voltage during it. Of the faults that
+    /// 64 of 30,000 with that of the voltage during it. Of the faults that
     /// have a second state which could be held as well, 95 % were given it.
+    /// Where sources that follow are left alone by those that held a voltage
+    /// it was 53 of 30,000, and 37 % were given a second state.
     fn search(&self, search: &mut Search<'_>) {
         if self.sources.iter().all(|source| source.blocked) {
             // Where nothing else holds the voltages every one solves the
@@ -1158,6 +1164,31 @@ impl Reduced<'_> {
                     search.begin_at(self.beginning(Complex64::from_polar(size, turn), negative));
                 }
             }
+        }
+    }
+
+    /// Looks for a state from voltages of any size and angle, other ones at
+    /// every source, for a fault in which [`search`](Self::search) has found
+    /// none. The numbers are random and always the same ones.
+    fn search_anywhere(&self, search: &mut Search<'_>) {
+        let mut state = 1u64;
+        let mut random = || {
+            state = (state.wrapping_mul(6_364_136_223_846_793_005))
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let mut any = |largest: f64| {
+            let size = largest * random();
+            Complex64::from_polar(size, std::f64::consts::TAU * random())
+        };
+        // among many sources every attempt takes long
+        let attempts = (400 / self.sources.len()).clamp(4, 40);
+        for _ in 0..attempts {
+            let v: Vec<_> = (self.sources.iter())
+                .map(|_| [any(1.2), any(0.7)])
+                .collect();
+            search.begin_at(v.clone());
+            search.begin_settled(v, Settling::Together);
         }
     }
 
@@ -2097,6 +2128,11 @@ mod tests {
             let largest = lines(state.i[0], state.i[1]);
             assert!(largest <= source.limit + 1e-8);
             assert!((largest - state.largest).abs() < 1e-8);
+            if state.blocked {
+                assert!(largest == 0.0);
+                continue;
+            }
+            assert!(state.v[0].norm() >= source.blocks_below);
             match source.law {
                 SourceLaw::VoltageBehindImpedance { y1, y2 } => {
                     let held = problem.before[source.row] + source.before / y1;
@@ -2994,6 +3030,35 @@ mod tests {
             let nearest = held.iter().copied().reduce(f64::min).unwrap();
             assert!((found - nearest).abs() < 1e-6, "{family} {seed}: {held:?}");
             assert_eq!(fault.others.len() + 1, held.len(), "{family} {seed}");
+        }
+    }
+
+    /// Sources that follow the voltage, left alone by those that held one.
+    /// The beginnings for networks in which something holds the voltages lead
+    /// nowhere in these faults, though there is a state.
+    #[test]
+    fn where_the_chosen_beginnings_lead_nowhere_random_ones_do() {
+        for (family, seed, kind, row) in [
+            (2, 6706631750670683464, 0, 0),
+            (2, 16629933498518391097, 1, 0),
+            (4, 15554355177188137078, 2, 1),
+            (4, 16030303502210395457, 1, 1),
+        ] {
+            let mut problem = FAMILIES[family](&mut Numbers(seed));
+            for (k, source) in problem.sources.iter_mut().enumerate() {
+                match &mut source.law {
+                    SourceLaw::VoltageBehindImpedance { .. } => source.blocks_below = 100.0,
+                    SourceLaw::VoltageSupport { angle, .. } if k % 2 == 1 => {
+                        *angle = AngleReference::During;
+                    }
+                    SourceLaw::VoltageSupport { .. } => {}
+                }
+            }
+            let mut solver = LimitedFaultSolver::<DefaultLu>::new(&problem).unwrap();
+            let options = LimitedOptions::default();
+            let fault = solver.solve(KINDS[kind], row, &options).unwrap();
+            assert!(fault.converged, "{family} {seed}");
+            check(&problem, &fault);
         }
     }
 

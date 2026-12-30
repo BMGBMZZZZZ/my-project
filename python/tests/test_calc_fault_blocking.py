@@ -85,7 +85,7 @@ def test_a_converter_without_an_angle_stops_if_its_voltage_without_it_is_too_low
 
     said = told(net, 1, r_fault_ohm=r_ohm)
     row = net.res_bus_fault.loc[1]
-    assert len(said) == 1 and "synchronism" in said[0], said
+    assert len(said) == 1 and ("out of step" if stops else "loses synchronism") in said[0], said
     if stops:
         assert row.converged == 1 and row.blocked == 1 and "sgen[0] in a fault at bus 1" in said[0]
         assert row.ikss_ka == pytest.approx(20.0 / ROOT3 / abs(8.0j + r_ohm), rel=1e-6)
@@ -122,7 +122,7 @@ def test_what_others_that_run_can_add_counts_for_what_is_certain(block_b, certai
         assert said == []
         assert row.ikss_ka == pytest.approx(20.0 / ROOT3 / abs(8.0j + 0.1), rel=1e-6)
     else:
-        assert len(said) == 1 and "sgen[0] in a fault at bus 1: there is no angle" in said[0], said
+        assert len(said) == 1 and "sgen[0] in a fault at bus 1: no angle was found" in said[0], said
         # the small one feeds in all it can at right angles to the voltage before the fault
         i = -0.165j * np.exp(1j * np.radians(net.res_bus.va_degree[2]))
         assert net.res_converter_fault.vm_1_pu[1] == pytest.approx(abs(share + z * i), rel=1e-6)

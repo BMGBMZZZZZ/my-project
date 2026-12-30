@@ -168,12 +168,16 @@ nearest to that before the fault in the five in which it kept synchronism;
 one of 20 Hz did so in two, ended in a lower one in one, and lost
 synchronism in five, though a state exists in all of them. Decided:
 
-- If no converter reaches its limit the network stays linear, and that is the
-  state: nothing drives it to another.
+- If the linear network is a state, that is taken: nothing drives it to
+  another. It is one if no grid-forming converter reaches its limit in it and
+  no grid-following one has to change the current it had before the fault.
 - Otherwise the one is taken whose voltages at the converters are nearest to
   those before the fault, of those in which a control could stay and in which
   no grid-forming converter has more than one and a half times its nominal
-  voltage, if there is such a one.
+  voltage, if there is such a one. The magnitudes are compared, by the sum of
+  the squares of their differences in per unit. The angles are not: a control
+  follows them, and by phasors a state at a much lower voltage can be the
+  nearer one.
 - The currents of the others are named in a warning, not in a table: they
   are no result to rely on, since the search does not find every one
   ([K4](../reports/K4.md) has the counts). Where a converter is below its
@@ -184,12 +188,17 @@ synchronism in five, though a state exists in all of them. Decided:
   grid-forming converters was given another state than the nearest; now 1 of
   5 000. Two paths that lead to one state each were tried in its place, the
   limits of the currents lowered little by little and the fault let grow:
-  they do not find those that were missed.
+  they do not find those that were missed. Where no state is found, up to
+  forty random beginnings follow: without them 109 of 4 536 faults with a
+  state were said to have none in islands in which grid-following converters
+  are left alone.
 
 The price is time. A three-phase fault in the network of 1354 buses takes
 4 ms with 52 converters and 14 ms with 100, where the first state found took
 0.6 and 2.6; with 100 of them, 48 of which form a grid, 18 ms instead of 2.4,
-and a line-to-line fault 70 ms where these carry negative-sequence current.
+and a line-to-line fault 70 ms where these carry negative-sequence current. A
+fault for which no state is found takes longest, 0.1 to 0.2 s with 100
+converters.
 
 The same review found gaps in what happens below `vm_block_pu`. Decided:
 

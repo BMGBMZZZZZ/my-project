@@ -519,11 +519,11 @@ impl fmt::Display for Caveat {
                 f,
                 "during a fault at {} more than one state of the network agrees with what \
                  net.converter says of the converters. The results are those of the one whose \
-                 voltages at the converters are nearest to those before the fault, with the first \
-                 of these currents. Which one the network ends in, if in any, depends on the \
-                 dynamics of the controls, which are not calculated: for the sensitivity of a \
-                 protection the smallest current counts. The states are searched for, so that one \
-                 that is not named here can exist all the same",
+                 voltages at the converters are nearest in magnitude to those before the fault, \
+                 with the first of these currents. Which one the network ends in, if in any, \
+                 depends on the dynamics of the controls, which are not calculated: for the \
+                 sensitivity of a protection the smallest current counts. The states are searched \
+                 for, so that one that is not named here can exist all the same",
                 Listed(faults)
             ),
             Caveat::StoppedTogether(faults) => write!(
@@ -539,11 +539,10 @@ impl fmt::Display for Caveat {
                 let converters: Vec<AtBus<'_>> = converters.iter().map(AtBus).collect();
                 write!(
                     f,
-                    "{}: there is no angle at which the network takes the current that the \
-                     converter wants to feed in (angle_reference = \"terminal\"). It loses \
-                     synchronism, and since its voltage without it is below vm_block_pu it counts \
-                     as stopped. Until it has stopped its current turns against that of the \
-                     network",
+                    "{}: no angle was found at which the network takes the current that the \
+                     converter wants to feed in (angle_reference = \"terminal\"). It counts as out \
+                     of step, and since its voltage without it is below vm_block_pu as stopped. \
+                     Until it has stopped its current turns against that of the network",
                     Listed(&converters)
                 )
             }

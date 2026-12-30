@@ -163,9 +163,11 @@ pub struct LimitedFault {
     /// The same in other states that the network can be in during the
     /// fault, as far as they were found. The one that everything else here
     /// belongs to is the one whose voltages at the sources are nearest to
-    /// those before the fault. If no source reaches a limit it is that of the
-    /// linear network, and no others are looked for. What stops in another
-    /// state has stopped in these currents.
+    /// those before the fault, by the sum of the squares of the differences
+    /// of their magnitudes. If in the linear network no source that holds a
+    /// voltage is at its limit and every other one feeds in what it did
+    /// before the fault, it is that network, and no others are looked for.
+    /// What stops in another state has stopped in these currents.
     pub others: Vec<[Complex64; 3]>,
     /// The same where of sources that stop at the same instant one stops
     /// later than the rest, and then has no reason to any more: its voltage
