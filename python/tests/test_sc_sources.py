@@ -293,3 +293,51 @@ def test_the_order_of_the_rows_does_not_matter():
     perunit.calc_sc(other, bus=1, branch_results=True)
     assert np.allclose(other.res_sgen_sc.loc[net.sgen.index], net.res_sgen_sc, rtol=1e-12, atol=0)
     assert other.res_gen_sc.ikss_ka[17] == pytest.approx(net.res_gen_sc.ikss_ka[0], rel=1e-12)
+
+
+@pytest.mark.parametrize("strength", [1e4, 1e8, 1e12, 1e15])
+@pytest.mark.parametrize("fault", ["3ph", "2ph", "1ph", "2ph-g"])
+def test_the_share_of_a_feeder_does_not_depend_on_how_strong_it_is(fault, strength):
+    """An infinite busbar is often written as a feeder of very many MVA. The voltage behind it moves by less than any
+    number worth writing, and it feeds the whole of the fault all the same."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    near, far, low, other = (pp.create_bus(net, vn) for vn in (20.0, 20.0, 0.4, 20.0))
+    pp.create_ext_grid(net, near, s_sc_max_mva=strength, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    zero = {"r0_ohm_per_km": 1.0, "x0_ohm_per_km": 1.4, "c0_nf_per_km": 0.0}
+    pp.create_line_from_parameters(net, near, far, 10.0, 0.2, 0.35, 0.0, 0.4, **zero)
+    pp.create_line_from_parameters(net, near, other, 10.0, 0.2, 0.35, 0.0, 0.4, **zero)
+    pp.create_transformer_from_parameters(
+        net, near, low, 0.4, 20.0, 0.4, 1.1, 4.0, 0.0, 0.0, 150.0, vector_group="Dyn", vk0_percent=4.0,
+        vkr0_percent=1.1, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.9,
+    )  # fmt: skip
+    for bus, ratio, table, end in ((far, 1.0, "res_line_sc", "from"), (low, 0.4 / 20.0, "res_trafo_sc", "hv")):
+        perunit.calc_sc(net, bus=bus, fault=fault, ip=True, ith=True, branch_results=True)
+        source, branch, at_the_fault = net.res_ext_grid_sc.loc[0], net[table].loc[0], net.res_bus_sc.loc[bus]
+        assert at_the_fault.ikss_ka > 1.0
+        for sequence in [()] if fault == "3ph" else ["1", "2", "e"]:
+            through = phasor(branch, *sequence, end)
+            assert phasor(source, *sequence) == pytest.approx(through, rel=1e-9, abs=1e-9), sequence
+        if fault == "3ph":
+            assert source.ikss_ka == pytest.approx(ratio * at_the_fault.ikss_ka, rel=1e-9)
+            assert source.ip_ka == pytest.approx(ratio * at_the_fault.ip_ka, rel=1e-9)
+            assert source.ith_ka == pytest.approx(ratio * at_the_fault.ith_ka, rel=1e-9)
+        elif bus == far:
+            assert source.ikss_ka == pytest.approx(at_the_fault.ikss_ka, rel=1e-9)
+        # nothing flows where the fault draws nothing
+        assert net.res_line_sc.ikss_ka[1] == pytest.approx(0.0, abs=1e-9)
+
+
+@pytest.mark.parametrize("strength", [1e4, 1e8, 1e12])
+@pytest.mark.parametrize("fault", ["3ph", "2ph", "1ph", "2ph-g"])
+def test_a_strong_feeder_in_a_fault_from_an_operating_point(fault, strength):
+    net = pp.create_empty_network(sn_mva=1.0)
+    near, far = pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, near, s_sc_max_mva=strength, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_line_from_parameters(
+        net, near, far, 10.0, 0.2, 0.35, 0.0, 0.4, r0_ohm_per_km=1.0, x0_ohm_per_km=1.4, c0_nf_per_km=0.0
+    )
+    perunit.calc_fault(net, far, fault=fault, branch_results=True)
+    source, line = net.res_ext_grid_fault.loc[0], net.res_line_fault.loc[0]
+    assert line.ikss_ka > 1.0
+    for sequence in "12e":
+        assert phasor(source, sequence) == pytest.approx(phasor(line, sequence, "from"), rel=1e-4, abs=1e-6), sequence

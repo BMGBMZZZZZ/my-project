@@ -1385,18 +1385,21 @@ impl ShortCircuit {
         // What the equivalent voltage source drives, and what the current
         // sources add: the peak factor applies to the first only.
         let (first, second) = (fault.from_voltage_source, fault.from_current_sources);
+        // What rounding leaves of a zero is cut where it is written, not in
+        // the voltages that the currents come from: that of a very strong
+        // feeder moves by less.
         let small = |v: Complex64| if v.norm() < 1e-10 { Complex64::ZERO } else { v };
-        let v1: Vec<Complex64> = fault.transfer.iter().map(|&z| small(-z * first)).collect();
+        let v1: Vec<Complex64> = fault.transfer.iter().map(|&z| -z * first).collect();
         let joined = self.joined_to(fault.row);
         let v2: Vec<Complex64> = (0..n)
             .map(|row| match joined[row] {
-                true => small(study.sources.voltages[row] - fault.transfer[row] * second),
+                true => study.sources.voltages[row] - fault.transfer[row] * second,
                 false => Complex64::ZERO,
             })
             .collect();
         let c = self.problem.voltage_factor[fault.row];
         let before = self.voltages_without_load(fault.row);
-        let voltage = |row: usize| small(c * before[row] + v1[row]) + v2[row];
+        let voltage = |row: usize| small(small(c * before[row] + v1[row]) + v2[row]);
         let Factors { peak: factor, m } = self.factors_at(
             fault.row,
             fault.impedance,

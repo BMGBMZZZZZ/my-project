@@ -494,14 +494,13 @@ impl SequenceNetworks {
         // What changes the voltages, zero, positive, negative: the fault as
         // the equivalent voltage source drives it; and the current sources,
         // with what they add to it. The peak factor applies to the first.
+        // What rounding leaves of a zero is cut where it is written, not in
+        // the voltages that the currents come from: that of a very strong
+        // feeder moves by less.
         let c = self.positive.problem.voltage_factor[fault.row];
         let added = study.sources.voltages[fault.row] / c;
-        let first: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
-            fault.transfer[s]
-                .iter()
-                .map(|&z| small(-z * fault.i[s]))
-                .collect()
-        });
+        let first: [Vec<Complex64>; 3] =
+            std::array::from_fn(|s| fault.transfer[s].iter().map(|&z| -z * fault.i[s]).collect());
         // what current sources feed in a part of the network that nothing
         // joins to the fault is no matter of the fault
         let joined = self.positive.joined_to(fault.row);
@@ -513,7 +512,7 @@ impl SequenceNetworks {
             fault.transfer[s]
                 .iter()
                 .enumerate()
-                .map(|(row, &z)| small(raised(row) - z * fault.i[s] * added))
+                .map(|(row, &z)| raised(row) - z * fault.i[s] * added)
                 .collect()
         });
         let v: [Vec<Complex64>; 3] = std::array::from_fn(|s| {
@@ -695,7 +694,7 @@ impl SequenceNetworks {
                 && self.zero_part[row] == self.zero_part[fault.row]
                 && self.zero_path[row] == ZeroPath::Open;
             if !displaced {
-                let v0 = v[0][row];
+                let v0 = small(v[0][row]);
                 let lines = phases([v0, v1, v2]).map(small);
                 for (p, line) in lines.into_iter().enumerate() {
                     values[2 * p..2 * p + 2].copy_from_slice(&polar(line));
