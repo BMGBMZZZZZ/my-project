@@ -69,7 +69,7 @@
 | Compile | `perunit_compile::sequence::compile_sequence`: three admittance matrices; for every row whether zero-sequence current returns through an earthed neutral, through capacitances only, or not at all; the angle of the vector groups per row. `perunit_compile::sequence_results`: the result tables |
 | Contract | `SequenceFaultProblem`, `FaultKind` (ADR-0005, amendment 4) |
 | Solve | `perunit_solve::fault::solve_unbalanced`: the sequence currents of the three kinds of fault, the impedances seen, the columns of the three impedance matrices |
-| Python | `perunit.calc_sc(fault=...)`; tables `res_bus_sc`, `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, `res_earthing_sc`, `res_bus_v_sc` |
+| Python | `perunit.calc_sc(fault=...)`; tables `res_bus_sc`, `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, `res_earthing_sc`, `res_bus_v_sc`; since 2026-12-30 `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc`, `res_sgen_sc` |
 
 How the zero sequence is modelled:
 
@@ -108,6 +108,11 @@ How the zero sequence is modelled:
 - **Results of `earthing`**: `res_earthing_sc` is 0 for a line-to-line fault,
   which sends nothing into earth, and NaN for a row that is not in effect
   (out of service, its disconnector open, its bus without voltage).
+- **Results of the sources** (since 2026-12-30): the currents of the three
+  lines, `3 I0`, `I1`, `I2`, counted into the network. A feeder and a
+  generator earthed by a row of `earthing` have a part of `3 I0`, which is
+  the current in the neutral; motors and asynchronous generators none;
+  converters feed the positive sequence only.
 - **Open**: loads, shunts, motors, static generators, ward equivalents.
 - **A part of the network that nothing joins to earth has no rows** in the
   zero-sequence matrix. Its impedance is infinite; nothing is made regular
@@ -147,8 +152,8 @@ The differences of the positive sequence are those of
 [M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose).
 
 Not a difference in a result, but in what is offered: `fault="2ph-g"`,
-`res_earthing_sc`, `res_bus_v_sc` and the `earthing` table are not in
-pandapower.
+`res_earthing_sc`, `res_bus_v_sc`, the `earthing` table and the currents of
+the sources are not in pandapower.
 
 ## What it does not do
 

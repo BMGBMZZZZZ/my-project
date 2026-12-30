@@ -32,10 +32,10 @@
 - **One check that does not go through pandapower's code**: the meshed
   network of IEC TR 60909-4 without its generators, against values from
   PowerFactory. Agreement to the four decimals given.
-- **Not done**: power station units, the breaking current, what each source
-  feeds. See [What it does not do](#what-it-does-not-do). Unbalanced faults
-  ([S](S.md)) and faults from the state a power flow found ([K4](K4.md)) came
-  later.
+- **Not done**: power station units, the breaking current. See
+  [What it does not do](#what-it-does-not-do). Unbalanced faults
+  ([S](S.md)), faults from the state a power flow found ([K4](K4.md)) and
+  what each source feeds (difference 27) came later.
 - An independent review was run on the code and found no wrong current
   at a bus; what it did find is under [Review](#review).
 
@@ -45,14 +45,15 @@
 |---|---|---|
 | Model | Columns for short circuit on external grids, generators, static generators, motors, lines, transformers | `perunit-model` |
 | Compile | `compile_short_circuit`: the network as admittances for a fault. Lines and transformers go through the same generic models as for the power flow, with the parameters the standard prescribes. Sources become impedances to earth or sources of current. A second matrix holds the network at the equivalent frequency of method C | `perunit-compile/src/short_circuit.rs` |
-| Numeric contract | `FaultProblem`: two admittance matrices, the voltage factor and the fault impedance of every row, current sources | `perunit-numeric/src/fault.rs` |
+| Numeric contract | `FaultProblem`: the admittance matrix, those at equivalent frequencies, the voltage factor and the fault impedance of every row, current sources; `FaultStudy`: what solving it gives | `perunit-numeric/src/fault.rs` |
 | Solve | `solve_faults`: one factorization, one solve per fault; complex systems as real ones of twice the size, so every LU backend serves | `perunit-solve/src/fault.rs` |
-| Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc` | `perunit-compile/src/short_circuit.rs` |
+| Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, and since 2026-12-30 `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc`, `res_sgen_sc` | `perunit-compile/src/short_circuit.rs` |
 | Python | `perunit.calc_sc` | `python/perunit/_network.py` |
 
 The layers hold: the solve layer sees matrices and rows and nothing of
 feeders or transformers; the compile layer does not depend on the solve
-layer (whoever calls both carries the numbers across).
+layer (what solving gives is part of the numeric contract,
+[ADR-0005, amendment 7](../adr/0005-numeric-contract-v1.md)).
 
 What the element models do for a fault:
 
@@ -249,6 +250,20 @@ Found by the review of these changes, on the same day:
     tables of a three-phase fault voltages and currents behind such an
     element are not turned by its angle, as they are not behind a transformer.
 
+Since 2026-12-30:
+
+27. **What every source feeds in is written** with `branch_results`:
+    `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc` and `res_sgen_sc` hold
+    `ikss_ka` and `ikss_degree` of every row, and `ip_ka`, `ith_ka` if asked
+    for, by the factors of the fault as in the branches. pandapower creates
+    the tables of external grids, generators and static generators without a
+    column, and none for motors. The currents are phasors at the bus of the
+    source: with those of the branches they add to nothing at every bus, and
+    at the faulted one to `I"k`. Where converters feed the fault their sum
+    stays below the `I"k` of `res_bus_sc`, which counts the share of every
+    converter by its magnitude (difference 13). A source that the
+    calculation leaves out holds NaN, not zero.
+
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in
@@ -296,8 +311,8 @@ No number changes.
   through zero, which is what a breaker beside a generator has to stand.
 - **Method B with `topology="auto"`**, which needs a search of all paths
   from a bus to the sources.
-- **`res_ext_grid_sc`, `res_gen_sc`, `res_sgen_sc`, `res_switch_sc`**: what
-  each source feeds is not written.
+- **`res_switch_sc`**: the current through a closed switch between buses is
+  not written.
 
 ## Limits of the method, whatever the implementation
 
@@ -330,11 +345,13 @@ No number changes.
 | Network of IEC TR 60909-4 without generators, `I"k` and `ip` by method C at five buses | values from PowerFactory, as given in pandapower's test file | largest difference 9e-5 kA in 40 kA |
 | The feeder alone | its own short-circuit power | exact |
 | A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |
+| Currents of the sources (2026-12-30) | hand calculation of five kinds of sources at two buses; Kirchhoff's law at the buses of 118 random networks for three-phase faults (without those of three-winding transformers, whose currents have no angles in that table), and for every line and sequence at the buses of 109 for unbalanced ones | 1e-11 relative; 1.3e-13 kA |
 
 Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 60 of the
 random networks for buses and 60 for branches among them; since 2026-12-29
 `test_sc_standard.py` for what the standard has and pandapower has not, by
-hand calculation; unit tests of the solver and of the standard's factors in
+hand calculation, and since 2026-12-30 `test_sc_sources.py` for what the
+sources feed in; unit tests of the solver and of the standard's factors in
 the crates.
 
 The check against PowerFactory's values is in the test suite since the

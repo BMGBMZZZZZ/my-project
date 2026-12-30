@@ -680,9 +680,11 @@ def _labels(name: str, index: Any) -> np.ndarray:
 
 _FLOWS_OF_A_FAULT = ("line", "trafo", "trafo3w", "earthing", "ext_grid", "gen", "sgen", "storage", "motor", "converter")
 
+_SOURCES_OF_A_FAULT = ("ext_grid", "gen", "motor", "sgen")
+
 _ELEMENT_OF = (
     {result: element for result, element, _ in _native.result_schema()}
-    | {f"res_{element}_sc": element for element in ("line", "trafo", "trafo3w")}
+    | {f"res_{element}_sc": element for element in ("line", "trafo", "trafo3w", *_SOURCES_OF_A_FAULT)}
     | {f"res_{element}_fault": element for element in _FLOWS_OF_A_FAULT}
 )
 
@@ -864,9 +866,17 @@ def _what_fault(fault: Any, case: Any, lv_tol_percent: Any, ohms: dict[str, Any]
             raise ValueError(f"{name} has to be zero or positive, not {value!r}")
 
 
-_SC_TABLES = ("res_bus_sc", "res_line_sc", "res_trafo_sc", "res_trafo3w_sc", "res_earthing_sc", "res_bus_v_sc")
+_SC_TABLES = (
+    "res_bus_sc",
+    "res_line_sc",
+    "res_trafo_sc",
+    "res_trafo3w_sc",
+    *(f"res_{element}_sc" for element in _SOURCES_OF_A_FAULT),
+    "res_earthing_sc",
+    "res_bus_v_sc",
+)
 # written by pandapower's calc_sc and not by perunit's
-_SC_TABLES_OF_PANDAPOWER = ("res_switch_sc", "res_ext_grid_sc", "res_gen_sc", "res_sgen_sc")
+_SC_TABLES_OF_PANDAPOWER = ("res_switch_sc",)
 
 
 def calc_sc(
@@ -1036,6 +1046,21 @@ def calc_sc(
         ``ith``), which mixes faults in one row; perunit does not: run it per
         fault.
 
+        What every source feeds in during that fault, in
+        ``res_ext_grid_sc``, ``res_gen_sc``, ``res_motor_sc`` and
+        ``res_sgen_sc``: ``ikss_ka`` and ``ikss_degree`` at the bus of the
+        source, in the network of its own voltage, with ``ip_ka`` and
+        ``ith_ka`` if asked for, by the factors of the fault as for a line.
+        The angles are against the voltage at the fault before it; the
+        current of a source counts into the network. As phasors the currents
+        of all sources and branches at a bus add to nothing, and at the
+        faulted one to the current of the fault, but for what converters add
+        there: ``res_bus_sc`` has their shares added by magnitude, as the
+        standard writes it. NaN for a source that the calculation leaves out:
+        out of service, or a motor, an asynchronous generator or a converter
+        for the lowest currents. pandapower writes three of these tables
+        without a column, and none for motors.
+
         For an unbalanced fault the tables are perunit's own, since one
         current per end, as pandapower writes it, is that of no line behind
         a delta winding. Each end (``from``, ``to``; ``hv``, ``lv``; ``hv``,
@@ -1055,6 +1080,10 @@ def calc_sc(
         current through it into earth, ``ikss_e_ka``, ``ikss_e_degree``,
         and the voltage across what lies between neutral and earth,
         ``vm_n_kv``: 0 for ``"2ph"``, NaN for a row that is not in effect.
+        The tables of the sources have the same columns without a side,
+        ``ikss_a_ka``, .. ``ikss_2_degree``, with ``ikss_ka`` the largest
+        current of a line; ``ikss_e_ka`` of a generator flows through its
+        neutral.
         ``res_bus_v_sc`` has for every bus the voltages to
         earth of the three lines, ``vm_a_pu``, ``va_a_degree``, .., the
         zero-sequence voltage ``vm_0_pu`` (the displacement of the neutral;

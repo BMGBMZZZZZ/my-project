@@ -79,7 +79,9 @@ impl Fault {
 use std::collections::HashMap;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
-use perunit_numeric::{Complex64, CscMatrix, CurrentSource, FaultProblem, r_over_x};
+use perunit_numeric::{
+    Complex64, CscMatrix, CurrentSource, EquivalentFrequency, FaultProblem, FaultStudy, r_over_x,
+};
 
 use crate::elements::{self, Branch, active, finite};
 use crate::sequence::leave_out_vector_groups;
@@ -95,6 +97,11 @@ pub struct ShortCircuitOptions {
     pub r_fault_ohm: f64,
     /// Reactance of the fault itself in ohm.
     pub x_fault_ohm: f64,
+    /// Which currents are written besides the initial one.
+    pub currents: Currents,
+    /// Whether what flows in the network during a fault is written. It is
+    /// for one fault at a time.
+    pub flows: bool,
 }
 
 impl Default for ShortCircuitOptions {
@@ -107,7 +114,55 @@ impl Default for ShortCircuitOptions {
             },
             r_fault_ohm: 0.0,
             x_fault_ohm: 0.0,
+            currents: Currents::default(),
+            flows: false,
         }
+    }
+}
+
+/// How the factor for the peak current is found (IEC 60909-0, 8.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PeakMethod {
+    /// From `R/X` of the impedance at the fault: exact where one path leads
+    /// from one source to the fault. With several sources it is too low
+    /// where they differ in `R/X`.
+    Radial,
+    /// Method B for meshed networks: 1.15 times the factor above, not above
+    /// 1.8 at low voltage and 2.0 elsewhere. It concerns the peak current;
+    /// the heat of the d.c. component goes by method C.
+    MeshedB,
+    /// Method C: from `R/X` at the equivalent frequency.
+    EquivalentFrequency,
+}
+
+/// Which currents are written besides the initial one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Currents {
+    /// How the factor of the peak current is found, from which the thermal
+    /// equivalent current follows too.
+    pub method: PeakMethod,
+    /// Whether the peak current `ip` is written.
+    pub peak: bool,
+    /// The thermal equivalent current `Ith` for a fault of this duration in
+    /// seconds.
+    pub thermal_s: Option<f64>,
+}
+
+impl Default for Currents {
+    /// None, and method C for those that are asked for.
+    fn default() -> Self {
+        Self {
+            method: PeakMethod::EquivalentFrequency,
+            peak: false,
+            thermal_s: None,
+        }
+    }
+}
+
+impl Currents {
+    /// Whether the factor of the peak current is needed for any of them.
+    pub(crate) fn need_peak_factor(&self) -> bool {
+        self.peak || self.thermal_s.is_some()
     }
 }
 
@@ -131,6 +186,11 @@ pub struct ShortCircuit {
     /// For every three-winding transformer, the positions in `branches` of
     /// its parts at the high-, medium- and low-voltage side.
     pub(crate) trafo3w_parts: Vec<Option<[Option<usize>; 3]>>,
+    /// The sources that feed a fault through their impedance.
+    pub(crate) feeds: Vec<Feed>,
+    /// The converters, in the order of the problem's current sources: kind
+    /// and position in its table.
+    pub(crate) converters: Vec<(Kind, usize)>,
     /// For every external grid that feeds a fault, by table position: its
     /// row and its positive-sequence impedance, per unit.
     pub(crate) feeders: Vec<Option<(usize, Complex64)>>,
@@ -144,14 +204,18 @@ pub struct ShortCircuit {
     pub(crate) unsupplied: HashMap<i64, usize>,
 }
 
-/// An impedance to earth that feeds the fault, and the one that takes its
-/// place for the peak current where the standard gives a fictitious
-/// resistance.
-struct Feed {
-    element: ElementRef,
-    row: usize,
-    z: Complex64,
-    for_peak: Option<Complex64>,
+/// A source that feeds a fault through its impedance.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Feed {
+    pub(crate) element: ElementRef,
+    /// Its position in its table.
+    pub(crate) position: usize,
+    pub(crate) row: usize,
+    /// Its impedance to earth, corrected, per unit.
+    pub(crate) z: Complex64,
+    /// What takes its place for the peak current where the standard gives a
+    /// fictitious resistance.
+    pub(crate) for_peak: Option<Complex64>,
 }
 
 /// `|z|` split by `R/X`.
@@ -404,6 +468,7 @@ pub fn compile_short_circuit(
     // What feeds a fault.
     let mut feeds: Vec<Feed> = Vec::new();
     let mut current_sources: Vec<CurrentSource> = Vec::new();
+    let mut converters: Vec<(Kind, usize)> = Vec::new();
     let mut feeders = vec![None; net.ext_grids.len()];
     let mut generators = vec![None; net.gens.len()];
     // Network feeders.
@@ -419,6 +484,7 @@ pub fn compile_short_circuit(
         feeders[i] = Some((row, z));
         feeds.push(Feed {
             element,
+            position: i,
             row,
             z,
             for_peak: None,
@@ -482,6 +548,7 @@ pub fn compile_short_circuit(
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
             element,
+            position: i,
             row,
             z: machine.z_ohm * per_unit,
             for_peak: Some(Complex64::new(fictitious, x_ohm) * per_unit),
@@ -503,6 +570,7 @@ pub fn compile_short_circuit(
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
             element,
+            position: i,
             row,
             z,
             for_peak: None,
@@ -526,6 +594,7 @@ pub fn compile_short_circuit(
                 rows.provenance.at_row[row].push(element);
                 feeds.push(Feed {
                     element,
+                    position: i,
                     row,
                     z,
                     for_peak: None,
@@ -556,6 +625,7 @@ pub fn compile_short_circuit(
                         problem: "gives a current that is not usable",
                     });
                 }
+                converters.push((Kind::Sgen, i));
                 current_sources.push(CurrentSource {
                     row,
                     magnitude: rated_mva / sn * k,
@@ -577,63 +647,39 @@ pub fn compile_short_circuit(
         }
     }
 
-    // The two matrices: the network as it is, and at the equivalent
-    // frequency of method C, where every reactance is scaled.
-    let scale = equivalent_frequency_ratio(net.f_hz);
-    let at_equivalent_frequency = |z: Complex64| Complex64::new(z.re, z.im * scale);
-    let mut triplets = Vec::with_capacity(4 * branches.len() + n);
-    let mut scaled = Vec::with_capacity(4 * branches.len() + n);
-    for row in 0..n {
-        // a diagonal entry for every row
-        triplets.push((row, row, Complex64::ZERO));
-        scaled.push((row, row, Complex64::ZERO));
-    }
-    for branch in &branches {
-        let (f, t) = (branch.from, branch.to);
-        triplets.extend([
-            (f, f, branch.y[0]),
-            (f, t, branch.y[1]),
-            (t, f, branch.y[2]),
-            (t, t, branch.y[3]),
-        ]);
-        // nothing goes to earth in the branches of a fault
-        let tap = branch.tap();
-        let series = [-branch.y[1] * tap.conj(), -branch.y[2] * tap];
-        let series = series.map(|y| at_equivalent_frequency(y.inv()).inv());
-        scaled.extend([
-            (f, f, series[0] / tap.norm_sqr()),
-            (f, t, -series[0] / tap.conj()),
-            (t, f, -series[1] / tap),
-            (t, t, series[1]),
-        ]);
-    }
     for feed in &feeds {
         // values so large or so small that the impedance is none
         let usable = |z: Complex64| z.re.is_finite() && z.im.is_finite() && z != Complex64::ZERO;
-        let scaled_z = at_equivalent_frequency(feed.for_peak.unwrap_or(feed.z));
-        if !(usable(feed.z) && usable(feed.z.inv()) && usable(scaled_z) && usable(scaled_z.inv())) {
+        let both = [feed.z, feed.for_peak.unwrap_or(feed.z)];
+        if !both.iter().all(|&z| usable(z) && usable(z.inv())) {
             return Err(CompileError::BadValue {
                 element: feed.element,
                 column: "bus",
                 problem: "has a source whose short-circuit data give no usable impedance: check its rated values",
             });
         }
-        triplets.push((feed.row, feed.row, feed.z.inv()));
-        scaled.push((
-            feed.row,
-            feed.row,
-            at_equivalent_frequency(feed.for_peak.unwrap_or(feed.z)).inv(),
-        ));
+    }
+    // The network as it is, and at the equivalent frequency of method C.
+    let mut equivalent_frequencies = Vec::new();
+    if options.currents.need_peak_factor() {
+        equivalent_frequencies.push(EquivalentFrequency {
+            ratio: PEAK_FREQUENCY_RATIO,
+            ybus: matrix_at(&branches, &feeds, n, PEAK_FREQUENCY_RATIO),
+        });
     }
     let fault_z = Complex64::new(options.r_fault_ohm, options.x_fault_ohm);
     let problem = FaultProblem {
         base_mva: sn,
-        ybus: CscMatrix::from_triplets(n, n, &triplets),
-        ybus_equivalent_frequency: CscMatrix::from_triplets(n, n, &scaled),
-        frequency_ratio: scale,
+        ybus: matrix(&branches, &feeds, n),
+        equivalent_frequencies,
         voltage_factor: vn_kv.iter().map(|&vn| fault.c(vn)).collect(),
         fault_impedance: vn_kv.iter().map(|&vn| fault_z * sn / (vn * vn)).collect(),
         current_sources,
+        observed: if options.flows {
+            (0..n).collect()
+        } else {
+            Vec::new()
+        },
     };
     Ok(ShortCircuit {
         problem,
@@ -643,6 +689,8 @@ pub fn compile_short_circuit(
         options: *options,
         vn_kv,
         trafo3w_parts,
+        feeds,
+        converters,
         feeders,
         generators,
         notes,
@@ -650,54 +698,52 @@ pub fn compile_short_circuit(
     })
 }
 
-/// `fc / f` of method C: 20 Hz at 50 Hz, 24 Hz at 60 Hz (IEC 60909-0, 8.1.2).
-fn equivalent_frequency_ratio(_f_hz: f64) -> f64 {
-    0.4
+/// `fc / f` of method C for the peak current: 20 Hz at 50 Hz, 24 Hz at 60 Hz
+/// (IEC 60909-0, 8.1.2).
+const PEAK_FREQUENCY_RATIO: f64 = 0.4;
+
+/// The admittance matrix of `n` rows.
+fn matrix(branches: &[Branch], feeds: &[Feed], n: usize) -> CscMatrix<Complex64> {
+    let mut triplets = Vec::with_capacity(4 * branches.len() + feeds.len() + n);
+    // a diagonal entry for every row
+    triplets.extend((0..n).map(|row| (row, row, Complex64::ZERO)));
+    for branch in branches {
+        let (f, t) = (branch.from, branch.to);
+        triplets.extend([
+            (f, f, branch.y[0]),
+            (f, t, branch.y[1]),
+            (t, f, branch.y[2]),
+            (t, t, branch.y[3]),
+        ]);
+    }
+    triplets.extend(feeds.iter().map(|feed| (feed.row, feed.row, feed.z.inv())));
+    CscMatrix::from_triplets(n, n, &triplets)
 }
 
-/// How the factor for the peak current is found (IEC 60909-0, 8.1).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum PeakMethod {
-    /// From `R/X` of the impedance at the fault: exact where one path leads
-    /// from one source to the fault. With several sources it is too low
-    /// where they differ in `R/X`.
-    Radial,
-    /// Method B for meshed networks: 1.15 times the factor above, not above
-    /// 1.8 at low voltage and 2.0 elsewhere. It concerns the peak current;
-    /// the heat of the d.c. component goes by method C.
-    MeshedB,
-    /// Method C: from `R/X` at the equivalent frequency.
-    EquivalentFrequency,
-}
-
-/// Which currents are written besides the initial one.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Currents {
-    /// How the factor of the peak current is found, from which the thermal
-    /// equivalent current follows too.
-    pub method: PeakMethod,
-    /// Whether the peak current `ip` is written.
-    pub peak: bool,
-    /// The thermal equivalent current `Ith` for a fault of this duration in
-    /// seconds.
-    pub thermal_s: Option<f64>,
-}
-
-/// The values of a fault that the result tables are written from: what the
-/// solve layer found, copied by whoever calls both, since this crate does
-/// not depend on that one.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct FaultValues {
-    /// Impedance at the fault, the fault's own included, per unit.
-    pub impedance: Complex64,
-    /// Current driven by the equivalent voltage source, per unit.
-    pub from_voltage_source: Complex64,
-    /// Current added by the current sources, per unit, as phasors.
-    pub from_current_sources: Complex64,
-    /// The same with the share of every source counted by its magnitude.
-    pub from_current_sources_by_magnitude: f64,
-    /// `R/X` by method C.
-    pub r_over_x_equivalent_frequency: f64,
+/// The same at an equivalent frequency, `ratio` times that of the network:
+/// every reactance is scaled.
+fn matrix_at(branches: &[Branch], feeds: &[Feed], n: usize, ratio: f64) -> CscMatrix<Complex64> {
+    let scaled = |z: Complex64| Complex64::new(z.re, z.im * ratio).inv();
+    let mut triplets = Vec::with_capacity(4 * branches.len() + feeds.len() + n);
+    triplets.extend((0..n).map(|row| (row, row, Complex64::ZERO)));
+    for branch in branches {
+        let (f, t) = (branch.from, branch.to);
+        // nothing goes to earth in the branches of a fault
+        let tap = branch.tap();
+        let series = [-branch.y[1] * tap.conj(), -branch.y[2] * tap];
+        let series = series.map(|y| scaled(y.inv()));
+        triplets.extend([
+            (f, f, series[0] / tap.norm_sqr()),
+            (f, t, -series[0] / tap.conj()),
+            (t, f, -series[1] / tap),
+            (t, t, series[1]),
+        ]);
+    }
+    triplets.extend(feeds.iter().map(|feed| {
+        let z = feed.for_peak.unwrap_or(feed.z);
+        (feed.row, feed.row, scaled(z))
+    }));
+    CscMatrix::from_triplets(n, n, &triplets)
 }
 
 impl ShortCircuit {
@@ -715,8 +761,8 @@ impl ShortCircuit {
 
     /// `res_bus_sc`, pandapower's table of fault currents, for `buses`:
     /// `ikss_ka`, `skss_mw`, `ip_ka` and `ith_ka` if asked for, `rk_ohm`,
-    /// `xk_ohm`. `at_row` gives the fault at a row; a bus whose row it does
-    /// not know, or that has none, holds NaN.
+    /// `xk_ohm`. A bus that has no row, or whose row is not among the faults
+    /// of `study`, holds NaN.
     ///
     /// What current sources add is added by magnitude, source by source, as
     /// IEC 60909-0 writes the sum with the absolute values of the
@@ -725,9 +771,14 @@ impl ShortCircuit {
         &self,
         net: &Network,
         buses: &[i64],
-        at_row: &dyn Fn(usize) -> Option<FaultValues>,
-        currents: &Currents,
+        study: &FaultStudy,
     ) -> crate::ResultTable {
+        let currents = &self.options.currents;
+        let at_row: HashMap<_, _> = study
+            .faults
+            .iter()
+            .map(|fault| (fault.row, fault))
+            .collect();
         let mut columns = vec!["ikss_ka", "skss_mw"];
         if currents.peak {
             columns.push("ip_ka");
@@ -743,14 +794,16 @@ impl ShortCircuit {
             let Some(row) = self.provenance.row_of_bus(bus) else {
                 continue;
             };
-            let Some(fault) = at_row(row) else { continue };
+            let Some(fault) = at_row.get(&row) else {
+                continue;
+            };
             let vn = self.vn_kv[row];
             let base_ka = sn / (sqrt3 * vn);
             let first = fault.from_voltage_source.norm() * base_ka;
             let second = fault.from_current_sources_by_magnitude * base_ka;
             let initial = first + second;
             let z = fault.impedance;
-            let factors = self.factors_at(row, &fault, currents, net.f_hz);
+            let factors = self.factors_at(row, z, &fault.r_over_x, currents, net.f_hz);
             let mut values = vec![initial, sqrt3 * initial * vn];
             if currents.peak {
                 values.push(2.0_f64.sqrt() * (factors.peak * first + second));
@@ -845,35 +898,63 @@ const TRAFO_COLUMNS: [&str; 12] = [
 
 const TRAFO3W_COLUMNS: [&str; 3] = ["ikss_hv_ka", "ikss_mv_ka", "ikss_lv_ka"];
 
-impl BranchResults {
-    /// The tables of a fault at a bus that has no voltage: nothing flows
-    /// that could be written, every row is NaN.
-    pub fn without_fault(net: &Network, currents: &Currents) -> Self {
-        let table = |name, index: &[i64], columns: &[&'static str]| {
-            crate::ResultTable::with_columns(name, index, columns)
-        };
+/// The columns of what a source feeds in.
+fn source_columns(currents: &Currents) -> Vec<&'static str> {
+    let mut columns = vec!["ikss_ka", "ikss_degree"];
+    if currents.peak {
+        columns.push("ip_ka");
+    }
+    if currents.thermal_s.is_some() {
+        columns.push("ith_ka");
+    }
+    columns
+}
+
+/// What every source feeds in during one fault.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SourceResults {
+    /// `res_ext_grid_sc`: the external grids.
+    pub ext_grids: crate::ResultTable,
+    /// `res_gen_sc`: the synchronous generators.
+    pub gens: crate::ResultTable,
+    /// `res_motor_sc`: the asynchronous motors.
+    pub motors: crate::ResultTable,
+    /// `res_sgen_sc`: converters, asynchronous and doubly-fed generators.
+    pub sgens: crate::ResultTable,
+}
+
+impl SourceResults {
+    /// The tables with these columns, every row NaN.
+    pub(crate) fn with_columns(net: &Network, columns: &[&'static str]) -> Self {
+        let table = |name, index: &[i64]| crate::ResultTable::with_columns(name, index, columns);
         Self {
-            lines: table("res_line_sc", &net.lines.index, &line_columns(currents)),
-            trafos: table("res_trafo_sc", &net.trafos.index, &TRAFO_COLUMNS),
-            trafo3ws: table("res_trafo3w_sc", &net.trafo3ws.index, &TRAFO3W_COLUMNS),
+            ext_grids: table("res_ext_grid_sc", &net.ext_grids.index),
+            gens: table("res_gen_sc", &net.gens.index),
+            motors: table("res_motor_sc", &net.motors.index),
+            sgens: table("res_sgen_sc", &net.sgens.index),
         }
+    }
+
+    /// Writes the row of the source at `position` of the table of its kind.
+    pub(crate) fn set(&mut self, kind: Kind, position: usize, values: &[f64]) {
+        let table = match kind {
+            Kind::ExtGrid => &mut self.ext_grids,
+            Kind::Gen => &mut self.gens,
+            Kind::Motor => &mut self.motors,
+            Kind::Sgen => &mut self.sgens,
+            other => unreachable!("{other:?} feeds no fault"),
+        };
+        table.set(position, values);
+    }
+
+    /// The tables.
+    pub fn into_tables(self) -> [crate::ResultTable; 4] {
+        [self.ext_grids, self.gens, self.motors, self.sgens]
     }
 }
 
-/// A fault at one row, with what is needed for the currents in the branches.
-#[derive(Debug, Clone, Copy)]
-pub struct BranchFault<'a> {
-    /// The row of the fault.
-    pub row: usize,
-    /// The currents at the fault.
-    pub values: FaultValues,
-    /// The column of the impedance matrix for the row, per unit.
-    pub transfer: &'a [Complex64],
-    /// The voltages the current sources alone raise at every row, per unit.
-    pub source_voltages: &'a [Complex64],
-}
-
-/// `res_line_sc`, `res_trafo_sc` and `res_trafo3w_sc` for one fault.
+/// What flows during one fault: `res_line_sc`, `res_trafo_sc` and
+/// `res_trafo3w_sc`, and what the sources feed in.
 #[derive(Debug, Clone, PartialEq)]
 pub struct BranchResults {
     /// Currents, powers and voltages at both ends of every line.
@@ -882,21 +963,26 @@ pub struct BranchResults {
     pub trafos: crate::ResultTable,
     /// The currents at the three sides of every three-winding transformer.
     pub trafo3ws: crate::ResultTable,
+    /// The currents of the sources.
+    pub sources: SourceResults,
 }
 
 impl ShortCircuit {
     /// The factors of the peak and of the thermal equivalent current for a
-    /// fault at `row`. NaN where `R/X` of the fault is not one of
-    /// resistances and inductances.
+    /// fault at `row` with the impedance `z`, from the ratios `R/X` at the
+    /// equivalent frequencies of the problem. NaN where `R/X` of the fault is
+    /// not one of resistances and inductances, or where none of the
+    /// `currents` needs a factor.
     pub(crate) fn factors_at(
         &self,
         row: usize,
-        fault: &FaultValues,
+        z: Complex64,
+        ratios: &[f64],
         currents: &Currents,
         f_hz: f64,
     ) -> Factors {
-        let of_the_impedance = kappa(r_over_x(fault.impedance));
-        let by_method_c = kappa(fault.r_over_x_equivalent_frequency);
+        let of_the_impedance = kappa(r_over_x(z));
+        let by_method_c = ratios.first().map_or(f64::NAN, |&ratio| kappa(ratio));
         // The 1.15 of method B is a margin on the peak, for branches whose
         // ratio R/X differs from that of the whole; the d.c. component does
         // not last longer for it. Its heat goes by method C.
@@ -989,7 +1075,9 @@ impl ShortCircuit {
         (0..n).map(|other| parts.find(other) == part).collect()
     }
 
-    /// What flows in the branches during one fault.
+    /// What flows in the branches and out of the sources during the fault of
+    /// `study`, the first if there are several; with none, for a fault at a
+    /// bus that has no voltage, every row holds NaN.
     ///
     /// The currents are those the fault draws through the passive network,
     /// with what the current sources feed in superposed. In a part of the
@@ -1004,49 +1092,60 @@ impl ShortCircuit {
     /// A branch that is not part of the network that was solved (out of
     /// service, open at both ends, in a part without supply) holds NaN.
     ///
+    /// The current of a source is counted into the network, a converter's
+    /// with the angle it was given or took. A source that the calculation
+    /// leaves out holds NaN: one out of service or without supply, and
+    /// motors, asynchronous generators and converters for the lowest
+    /// currents.
+    ///
     /// # Panics
     ///
-    /// Panics if `transfer` or `source_voltages` of the fault do not have
-    /// one entry per row of the problem.
-    pub fn branch_results(
-        &self,
-        net: &Network,
-        fault: &BranchFault<'_>,
-        currents: &Currents,
-    ) -> BranchResults {
-        assert_eq!(
-            fault.transfer.len(),
-            self.problem.n_bus(),
-            "one entry per row"
-        );
-        assert_eq!(
-            fault.source_voltages.len(),
-            self.problem.n_bus(),
-            "one entry per row"
-        );
+    /// Panics if the network was not compiled for it, with
+    /// [`flows`](ShortCircuitOptions::flows).
+    pub fn branch_results(&self, net: &Network, study: &FaultStudy) -> BranchResults {
+        let currents = &self.options.currents;
+        let line_columns = line_columns(currents);
+        let table = |name, index: &[i64], columns: &[&'static str]| {
+            crate::ResultTable::with_columns(name, index, columns)
+        };
+        let mut lines = table("res_line_sc", &net.lines.index, &line_columns);
+        let mut trafos = table("res_trafo_sc", &net.trafos.index, &TRAFO_COLUMNS);
+        let mut trafo3ws = table("res_trafo3w_sc", &net.trafo3ws.index, &TRAFO3W_COLUMNS);
+        let mut sources = SourceResults::with_columns(net, &source_columns(currents));
+        let Some(fault) = study.faults.first() else {
+            return BranchResults {
+                lines,
+                trafos,
+                trafo3ws,
+                sources,
+            };
+        };
+        let n = self.problem.n_bus();
+        assert_eq!(fault.transfer.len(), n, "every row is to be observed");
         let sn = net.sn_mva;
         let sqrt3 = 3.0_f64.sqrt();
-        let n = self.problem.n_bus();
         // What the equivalent voltage source drives, and what the current
         // sources add: the peak factor applies to the first only.
-        let (first, second) = (
-            fault.values.from_voltage_source,
-            fault.values.from_current_sources,
-        );
+        let (first, second) = (fault.from_voltage_source, fault.from_current_sources);
         let small = |v: Complex64| if v.norm() < 1e-10 { Complex64::ZERO } else { v };
         let v1: Vec<Complex64> = fault.transfer.iter().map(|&z| small(-z * first)).collect();
         let joined = self.joined_to(fault.row);
         let v2: Vec<Complex64> = (0..n)
             .map(|row| match joined[row] {
-                true => small(fault.source_voltages[row] - fault.transfer[row] * second),
+                true => small(study.sources.voltages[row] - fault.transfer[row] * second),
                 false => Complex64::ZERO,
             })
             .collect();
         let c = self.problem.voltage_factor[fault.row];
         let before = self.voltages_without_load(fault.row);
         let voltage = |row: usize| small(c * before[row] + v1[row]) + v2[row];
-        let Factors { peak: factor, m } =
-            self.factors_at(fault.row, &fault.values, currents, net.f_hz);
+        let Factors { peak: factor, m } = self.factors_at(
+            fault.row,
+            fault.impedance,
+            &fault.r_over_x,
+            currents,
+            net.f_hz,
+        );
         let position: HashMap<ElementRef, usize> = self
             .branches
             .iter()
@@ -1067,7 +1166,6 @@ impl ShortCircuit {
         let ka = |row: usize| sn / (sqrt3 * self.vn_kv[row]);
         let degrees = |z: Complex64| z.arg().to_degrees();
 
-        let line_columns = line_columns(currents);
         // currents, then powers and voltages, of the two ends
         let two_ends = |branch: &Branch| {
             let (i1, i2, rows) = ends(branch);
@@ -1088,8 +1186,6 @@ impl ShortCircuit {
             (values, peak)
         };
 
-        let mut lines =
-            crate::ResultTable::with_columns("res_line_sc", &net.lines.index, &line_columns);
         for i in 0..net.lines.len() {
             let element = ElementRef::new(Kind::Line, net.lines.index[i]);
             let Some(&k) = position.get(&element) else {
@@ -1108,8 +1204,6 @@ impl ShortCircuit {
             lines.set(i, &values);
         }
 
-        let mut trafos =
-            crate::ResultTable::with_columns("res_trafo_sc", &net.trafos.index, &TRAFO_COLUMNS);
         for i in 0..net.trafos.len() {
             let element = ElementRef::new(Kind::Trafo, net.trafos.index[i]);
             let Some(&k) = position.get(&element) else {
@@ -1118,11 +1212,6 @@ impl ShortCircuit {
             trafos.set(i, &two_ends(&self.branches[k]).0);
         }
 
-        let mut trafo3ws = crate::ResultTable::with_columns(
-            "res_trafo3w_sc",
-            &net.trafo3ws.index,
-            &TRAFO3W_COLUMNS,
-        );
         for i in 0..net.trafo3ws.len() {
             let Some(parts) = self.trafo3w_parts[i] else {
                 continue;
@@ -1139,10 +1228,40 @@ impl ShortCircuit {
             }
             trafo3ws.set(i, &values);
         }
+
+        // what a source feeds in, of each part, in per unit, and its row
+        let through_impedance = self.feeds.iter().map(|feed| {
+            let current = |v: &[Complex64]| small(-v[feed.row] / feed.z);
+            let parts = [current(&v1), current(&v2)];
+            ((feed.element.kind, feed.position), feed.row, parts)
+        });
+        let given = self.converters.iter().zip(&self.problem.current_sources);
+        let given = given.zip(&study.sources.currents);
+        let given = given.map(|((&place, source), &current)| {
+            let feeds_in = if joined[source.row] {
+                current
+            } else {
+                Complex64::ZERO
+            };
+            (place, source.row, [Complex64::ZERO, feeds_in])
+        });
+        for ((kind, position), row, [i1, i2]) in through_impedance.chain(given) {
+            let current = i1 + i2;
+            let initial = current.norm() * ka(row);
+            let mut values = vec![initial, degrees(current)];
+            if currents.peak {
+                values.push(2.0_f64.sqrt() * (i1 * factor + i2).norm() * ka(row));
+            }
+            if let Some(m) = m {
+                values.push(initial * (m + 1.0).sqrt());
+            }
+            sources.set(kind, position, &values);
+        }
         BranchResults {
             lines,
             trafos,
             trafo3ws,
+            sources,
         }
     }
 }

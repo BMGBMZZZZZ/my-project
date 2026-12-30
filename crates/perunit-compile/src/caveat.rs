@@ -4,13 +4,12 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
-use perunit_numeric::Complex64;
+use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 
 use crate::elements::{Note, line_or_transformer};
 use crate::models::Connection;
 use crate::sequence::{SequenceNetworks, angles_of_vector_groups, windings};
-use crate::sequence_results::SequenceFaultValues;
-use crate::short_circuit::{Currents, Factors, FaultValues, PeakMethod, ShortCircuit};
+use crate::short_circuit::{Currents, Factors, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
 
 /// Something that does not stop a calculation and that its results do not
@@ -741,17 +740,24 @@ impl ShortCircuit {
     /// `buses` has to know: where the factor of the peak current is not
     /// defined, and where that for radial networks is lower than it should
     /// be. The two currents can go by different factors, and what is said
-    /// concerns those asked for. `at_row` gives the fault at a row.
-    pub fn peak_caveats(
+    /// concerns those asked for.
+    pub fn peak_caveats(&self, buses: &[i64], study: &FaultStudy, f_hz: f64) -> Vec<Caveat> {
+        let faults = study.faults.iter();
+        let ratios = faults.map(|fault| (fault.row, (fault.impedance, &fault.r_over_x[..])));
+        self.caveats_of_factors(buses, &ratios.collect(), f_hz)
+    }
+
+    /// The same from the impedance and the ratios `R/X` of the faults by row.
+    fn caveats_of_factors(
         &self,
         buses: &[i64],
-        at_row: &dyn Fn(usize) -> Option<FaultValues>,
-        currents: &Currents,
+        at_row: &HashMap<usize, (Complex64, &[f64])>,
         f_hz: f64,
     ) -> Vec<Caveat> {
         // what differs by less than this is not worth a word
         const NOTICEABLE: f64 = 0.01;
-        if !(currents.peak || currents.thermal_s.is_some()) {
+        let currents = &self.options.currents;
+        if !currents.need_peak_factor() {
             return Vec::new();
         }
         let method_c = Currents {
@@ -767,9 +773,11 @@ impl ShortCircuit {
             let Some(row) = self.provenance.row_of_bus(bus) else {
                 continue;
             };
-            let Some(fault) = at_row(row) else { continue };
-            let Factors { peak, m } = self.factors_at(row, &fault, currents, f_hz);
-            let by_method_c = self.factors_at(row, &fault, &method_c, f_hz).peak;
+            let Some(&(z, ratios)) = at_row.get(&row) else {
+                continue;
+            };
+            let Factors { peak, m } = self.factors_at(row, z, ratios, currents, f_hz);
+            let by_method_c = self.factors_at(row, z, ratios, &method_c, f_hz).peak;
             let below = 1.0 - peak / by_method_c;
             match (
                 currents.peak && peak.is_nan(),
@@ -868,23 +876,25 @@ impl SequenceNetworks {
     /// `c Un / sqrt(3)`, and they are counted with their full current all the
     /// same. That is so where a large impedance limits the current of a
     /// fault to earth, or where converters are strong against the network.
-    /// `at_row` gives the fault at a row.
-    pub fn converter_caveats(
-        &self,
-        buses: &[i64],
-        at_row: &dyn Fn(usize) -> Option<SequenceFaultValues>,
-    ) -> Vec<Caveat> {
+    pub fn converter_caveats(&self, buses: &[i64], study: &UnbalancedStudy) -> Vec<Caveat> {
         // a few percent are within what the method is good for
         const NOTICEABLE: f64 = 0.05;
         let problem = &self.positive.problem;
+        let at_row: HashMap<_, _> = study
+            .faults
+            .iter()
+            .map(|fault| (fault.row, fault))
+            .collect();
         let (mut at, mut by) = (Vec::new(), 0.0);
         for &bus in buses {
             let Some(row) = self.positive.provenance.row_of_bus(bus) else {
                 continue;
             };
-            let Some(fault) = at_row(row) else { continue };
+            let Some(fault) = at_row.get(&row) else {
+                continue;
+            };
             let before = problem.voltage_factor[row];
-            let share = fault.source_voltage / before;
+            let share = study.sources.magnitudes[row] / before;
             let network = fault.z[0] - problem.fault_impedance[row];
             let during = (Complex64::new(before, 0.0) - network * fault.i[1]) * (1.0 + share);
             let flows = fault.i[1] != Complex64::ZERO;
@@ -901,16 +911,11 @@ impl SequenceNetworks {
 
     /// As [`ShortCircuit::peak_caveats`]: the factors of unbalanced faults
     /// are those of the three-phase fault at the same row.
-    pub fn peak_caveats(
-        &self,
-        buses: &[i64],
-        at_row: &dyn Fn(usize) -> Option<SequenceFaultValues>,
-        currents: &Currents,
-        f_hz: f64,
-    ) -> Vec<Caveat> {
-        let three_phase = |row: usize| at_row(row).map(|fault| fault.three_phase());
+    pub fn peak_caveats(&self, buses: &[i64], study: &UnbalancedStudy, f_hz: f64) -> Vec<Caveat> {
+        let faults = study.faults.iter();
+        let ratios = faults.map(|fault| (fault.row, (fault.z[0], &fault.r_over_x[..])));
         self.positive
-            .peak_caveats(buses, &three_phase, currents, f_hz)
+            .caveats_of_factors(buses, &ratios.collect(), f_hz)
     }
 }
 

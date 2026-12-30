@@ -14,7 +14,8 @@
 use std::fmt;
 
 use perunit_numeric::{
-    Complex64, CscMatrix, CurrentSource, FaultKind, FaultProblem, SequenceFaultProblem,
+    Complex64, CscMatrix, FaultCurrent, FaultKind, FaultProblem, FaultStudy, SequenceFaultProblem,
+    SourceVoltages, UnbalancedFault, UnbalancedStudy,
 };
 
 use crate::linear::{LinearError, Pattern, SparseLu};
@@ -163,46 +164,153 @@ impl<L: SparseLu> ComplexLu<L> {
     /// The column `col` of the inverse.
     pub fn inverse_column(&mut self, col: usize) -> Result<Vec<Complex64>, LinearError> {
         let mut out = vec![Complex64::ZERO; self.n];
-        out[col] = Complex64::ONE;
-        self.solve_in_place(&mut out)?;
+        self.inverse_column_into(col, &mut out)?;
         Ok(out)
+    }
+
+    /// Writes the column `col` of the inverse into `out`.
+    pub fn inverse_column_into(
+        &mut self,
+        col: usize,
+        out: &mut [Complex64],
+    ) -> Result<(), LinearError> {
+        out.fill(Complex64::ZERO);
+        out[col] = Complex64::ONE;
+        self.solve_in_place(out)
     }
 }
 
-/// A fault at one row.
-#[derive(Debug, Clone, PartialEq)]
-pub struct FaultCurrent {
-    /// The row of the fault.
-    pub row: usize,
-    /// The impedance the driving voltage sees: that of the network at the
-    /// row plus that of the fault itself, per unit.
-    pub impedance: Complex64,
-    /// The initial symmetrical short-circuit current that the equivalent
-    /// voltage source drives, per unit.
-    pub from_voltage_source: Complex64,
-    /// What the current sources add to the current at the fault, per unit,
-    /// as phasors: with the angles they were given or took.
-    pub from_current_sources: Complex64,
-    /// What they add if the share of every source counts by its magnitude,
-    /// per unit: `sum |Z_kj| I_j / |Z_kk|`, the sum of IEC 60909-0, in which
-    /// the impedances are absolute values. Never less than the phasors.
-    pub from_current_sources_by_magnitude: f64,
-    /// `R/X` at the fault as method C takes it for the peak current: of the
-    /// network at the equivalent frequency, times `fc / f`. NaN where that
-    /// impedance is none of resistances and inductances (see
-    /// [`perunit_numeric::r_over_x`]).
-    pub r_over_x_equivalent_frequency: f64,
-    /// The column of the impedance matrix for the row of the fault, per
-    /// unit, if it was asked for: the voltage a current of 1 p.u. fed in at
-    /// the fault raises at every row. A current `I` drawn by the fault
-    /// changes the voltages by this times `-I`.
-    pub transfer: Option<Vec<Complex64>>,
+/// The networks of a [`FaultProblem`], factorized.
+struct Networks<'a, L> {
+    problem: &'a FaultProblem,
+    lu: ComplexLu<L>,
+    /// One for each of the equivalent frequencies.
+    equivalent: Vec<ComplexLu<L>>,
+    /// Of an impedance matrix, while one entry of it is looked up.
+    column: Vec<Complex64>,
+}
+
+fn is_finite(z: &Complex64) -> bool {
+    z.re.is_finite() && z.im.is_finite()
+}
+
+impl<'a, L: SparseLu> Networks<'a, L> {
+    /// Checks `problem` and the `rows` to be faulted, and factorizes the
+    /// matrices.
+    fn new(problem: &'a FaultProblem, rows: &[usize]) -> Result<Self, FaultError> {
+        let n = problem.n_bus();
+        let square = |m: &CscMatrix<Complex64>| m.nrows() == n && m.ncols() == n;
+        let equivalent = &problem.equivalent_frequencies;
+        if !square(&problem.ybus)
+            || !equivalent.iter().all(|other| square(&other.ybus))
+            || problem.fault_impedance.len() != n
+        {
+            return Err(FaultError::Shape);
+        }
+        for (field, ok) in [
+            ("ybus", problem.ybus.values().iter().all(is_finite)),
+            (
+                "equivalent_frequencies",
+                equivalent.iter().all(|other| {
+                    other.ratio.is_finite() && other.ybus.values().iter().all(is_finite)
+                }),
+            ),
+            (
+                "voltage_factor",
+                problem.voltage_factor.iter().all(|c| c.is_finite()),
+            ),
+            (
+                "fault_impedance",
+                problem.fault_impedance.iter().all(is_finite),
+            ),
+            (
+                "current_sources",
+                problem.current_sources.iter().all(|source| {
+                    source.magnitude.is_finite() && source.angle.is_none_or(f64::is_finite)
+                }),
+            ),
+        ] {
+            if !ok {
+                return Err(FaultError::NonFinite { field });
+            }
+        }
+        if let Some(&row) = rows
+            .iter()
+            .chain(problem.current_sources.iter().map(|source| &source.row))
+            .chain(&problem.observed)
+            .find(|&&row| row >= n)
+        {
+            return Err(FaultError::NoSuchRow { row });
+        }
+        Ok(Self {
+            problem,
+            lu: ComplexLu::new(&problem.ybus).map_err(FaultError::Singular)?,
+            equivalent: equivalent
+                .iter()
+                .map(|other| ComplexLu::new(&other.ybus))
+                .collect::<Result<_, _>>()
+                .map_err(FaultError::Singular)?,
+            column: vec![Complex64::ZERO; n],
+        })
+    }
+
+    /// `R/X` by method C for a fault at `row`, at every equivalent
+    /// frequency. The reactance of the fault itself is one of the reactances
+    /// the method scales.
+    fn r_over_x(&mut self, row: usize) -> Result<Vec<f64>, FaultError> {
+        let zf = self.problem.fault_impedance[row];
+        let frequencies = self.problem.equivalent_frequencies.iter();
+        frequencies
+            .zip(&mut self.equivalent)
+            .map(|(frequency, lu)| {
+                lu.inverse_column_into(row, &mut self.column)
+                    .map_err(FaultError::Singular)?;
+                let ratio = frequency.ratio;
+                let z = self.column[row] + Complex64::new(zf.re, zf.im * ratio);
+                Ok(perunit_numeric::r_over_x(z) * ratio)
+            })
+            .collect()
+    }
+
+    /// What the current sources do on their own: one solve for every row
+    /// that has some.
+    fn what_sources_raise(&mut self) -> Result<SourceVoltages, FaultError> {
+        let sources = &self.problem.current_sources;
+        let n = self.problem.n_bus();
+        let mut raised = SourceVoltages {
+            currents: vec![Complex64::ZERO; sources.len()],
+            voltages: vec![Complex64::ZERO; n],
+            magnitudes: vec![0.0; n],
+        };
+        let mut in_order: Vec<usize> = (0..sources.len()).collect();
+        in_order.sort_by_key(|&k| sources[k].row);
+        for at_row in in_order.chunk_by(|&a, &b| sources[a].row == sources[b].row) {
+            let row = sources[at_row[0]].row;
+            let column = self.lu.inverse_column(row).map_err(FaultError::Singular)?;
+            let by_network = -column[row].arg();
+            let mut current = Complex64::ZERO;
+            let mut magnitude = 0.0;
+            for &k in at_row {
+                let angle = sources[k].angle.unwrap_or(by_network);
+                raised.currents[k] = Complex64::from_polar(sources[k].magnitude, angle);
+                current += raised.currents[k];
+                magnitude += sources[k].magnitude.abs();
+            }
+            for (k, z) in column.iter().enumerate() {
+                raised.voltages[k] += z * current;
+                raised.magnitudes[k] += z.norm() * magnitude;
+            }
+        }
+        Ok(raised)
+    }
+}
+
+/// The entries of `column` at the rows `observed`.
+fn entries(column: &[Complex64], observed: &[usize]) -> Vec<Complex64> {
+    observed.iter().map(|&row| column[row]).collect()
 }
 
 /// The fault currents of `problem`, each row of `rows` faulted on its own.
-/// With `keep_transfer` every fault keeps its column of the impedance
-/// matrix, which the currents in the branches are found from: one entry per
-/// row of the problem for every fault.
 ///
 /// # Errors
 ///
@@ -211,236 +319,31 @@ pub struct FaultCurrent {
 pub fn solve_faults<L: SparseLu>(
     problem: &FaultProblem,
     rows: &[usize],
-    keep_transfer: bool,
 ) -> Result<FaultStudy, FaultError> {
-    let n = problem.n_bus();
-    let square = |m: &CscMatrix<Complex64>| m.nrows() == n && m.ncols() == n;
-    if !square(&problem.ybus)
-        || !square(&problem.ybus_equivalent_frequency)
-        || problem.fault_impedance.len() != n
-    {
-        return Err(FaultError::Shape);
-    }
-    let finite = |z: &Complex64| z.re.is_finite() && z.im.is_finite();
-    for (field, ok) in [
-        ("ybus", problem.ybus.values().iter().all(finite)),
-        (
-            "ybus_equivalent_frequency",
-            problem
-                .ybus_equivalent_frequency
-                .values()
-                .iter()
-                .all(finite),
-        ),
-        (
-            "voltage_factor",
-            problem.voltage_factor.iter().all(|c| c.is_finite()),
-        ),
-        (
-            "fault_impedance",
-            problem.fault_impedance.iter().all(finite),
-        ),
-        ("current_sources", sources_are_finite(problem)),
-        ("frequency_ratio", problem.frequency_ratio.is_finite()),
-    ] {
-        if !ok {
-            return Err(FaultError::NonFinite { field });
-        }
-    }
-    if let Some(&row) = rows
-        .iter()
-        .chain(problem.current_sources.iter().map(|source| &source.row))
-        .find(|&&row| row >= n)
-    {
-        return Err(FaultError::NoSuchRow { row });
-    }
-
-    let mut lu: ComplexLu<L> = ComplexLu::new(&problem.ybus).map_err(FaultError::Singular)?;
-    let mut at_equivalent_frequency: ComplexLu<L> =
-        ComplexLu::new(&problem.ybus_equivalent_frequency).map_err(FaultError::Singular)?;
-
-    let sources = what_sources_raise(&mut lu, &problem.current_sources)?;
-
+    let mut networks: Networks<'_, L> = Networks::new(problem, rows)?;
+    let sources = networks.what_sources_raise()?;
     let mut faults = Vec::with_capacity(rows.len());
     for &row in rows {
-        let column = lu.inverse_column(row).map_err(FaultError::Singular)?;
-        let impedance = column[row] + problem.fault_impedance[row];
-        let current = Complex64::new(problem.voltage_factor[row], 0.0) / impedance;
-        let other = at_equivalent_frequency
+        let column = networks
+            .lu
             .inverse_column(row)
-            .map_err(FaultError::Singular)?[row];
+            .map_err(FaultError::Singular)?;
+        let impedance = column[row] + problem.fault_impedance[row];
         faults.push(FaultCurrent {
             row,
             impedance,
-            from_voltage_source: current,
+            from_voltage_source: Complex64::new(problem.voltage_factor[row], 0.0) / impedance,
             from_current_sources: sources.voltages[row] / impedance,
             from_current_sources_by_magnitude: sources.magnitudes[row] / impedance.norm(),
-            r_over_x_equivalent_frequency: r_over_x_of_method_c(problem, row, other),
-            transfer: keep_transfer.then_some(column),
+            r_over_x: networks.r_over_x(row)?,
+            transfer: entries(&column, &problem.observed),
         });
     }
     Ok(FaultStudy { faults, sources })
 }
 
-fn sources_are_finite(problem: &FaultProblem) -> bool {
-    problem
-        .current_sources
-        .iter()
-        .all(|source| source.magnitude.is_finite() && source.angle.is_none_or(f64::is_finite))
-}
-
-/// `R/X` of method C for a fault at `row`, where the network has the
-/// impedance `z` at the equivalent frequency. The reactance of the fault
-/// itself is one of the reactances the method scales.
-fn r_over_x_of_method_c(problem: &FaultProblem, row: usize, z: Complex64) -> f64 {
-    let ratio = problem.frequency_ratio;
-    let zf = problem.fault_impedance[row];
-    perunit_numeric::r_over_x(z + Complex64::new(zf.re, zf.im * ratio)) * ratio
-}
-
-/// What the current sources do to the network on their own, before any
-/// fault, per unit, one entry per row.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SourceVoltages {
-    /// The current they feed in, with the angles they were given or took.
-    pub currents: Vec<Complex64>,
-    /// The voltage those currents raise.
-    pub voltages: Vec<Complex64>,
-    /// The sum of the magnitudes of what each source raises by itself,
-    /// `sum |Z_kj| I_j`: at least the magnitude of the voltage above.
-    pub magnitudes: Vec<f64>,
-}
-
-/// One solve for every row that has a current source.
-fn what_sources_raise<L: SparseLu>(
-    lu: &mut ComplexLu<L>,
-    sources: &[CurrentSource],
-) -> Result<SourceVoltages, FaultError> {
-    let n = lu.n;
-    let mut raised = SourceVoltages {
-        currents: vec![Complex64::ZERO; n],
-        voltages: vec![Complex64::ZERO; n],
-        magnitudes: vec![0.0; n],
-    };
-    let mut in_order: Vec<&CurrentSource> = sources.iter().collect();
-    in_order.sort_by_key(|source| source.row);
-    for at_row in in_order.chunk_by(|a, b| a.row == b.row) {
-        let row = at_row[0].row;
-        let column = lu.inverse_column(row).map_err(FaultError::Singular)?;
-        let by_network = -column[row].arg();
-        let mut current = Complex64::ZERO;
-        let mut magnitude = 0.0;
-        for source in at_row {
-            current += Complex64::from_polar(source.magnitude, source.angle.unwrap_or(by_network));
-            magnitude += source.magnitude.abs();
-        }
-        raised.currents[row] = current;
-        for (k, z) in column.iter().enumerate() {
-            raised.voltages[k] += z * current;
-            raised.magnitudes[k] += z.norm() * magnitude;
-        }
-    }
-    Ok(raised)
-}
-
-/// The faults of a problem, and what its current sources do to the network.
-#[derive(Debug, Clone, PartialEq)]
-pub struct FaultStudy {
-    /// One entry per row asked for, in that order.
-    pub faults: Vec<FaultCurrent>,
-    /// What its current sources do to the network.
-    pub sources: SourceVoltages,
-}
-
-/// One unbalanced fault, in symmetrical components of the first phase.
-///
-/// Every sequence network is seen through the impedance of the fault
-/// itself as well: `Z1 + Zf`, `Z2 + Zf`, `Z0 + Zf`. That is a fault
-/// impedance in each faulted line, and what the three-phase calculation
-/// does with it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct UnbalancedFault {
-    /// The row of the fault.
-    pub row: usize,
-    /// What it joins.
-    pub kind: FaultKind,
-    /// The positive- and the negative-sequence impedance at the row, each
-    /// with that of the fault, per unit.
-    pub z: [Complex64; 2],
-    /// The zero-sequence impedance at the row with that of the fault, per
-    /// unit; `None` if zero-sequence current has no way back from the row.
-    pub z0: Option<Complex64>,
-    /// The currents into the fault in the zero, the positive and the
-    /// negative sequence that the equivalent voltage source drives, per
-    /// unit. What the current sources add is in proportion: see
-    /// [`UnbalancedStudy`].
-    pub i: [Complex64; 3],
-    /// `R/X` at the fault as method C takes it for the peak current: that
-    /// of the three-phase fault at the same row.
-    pub r_over_x_equivalent_frequency: f64,
-    /// If asked for: for the zero, the positive and the negative sequence
-    /// the column of the impedance matrix for the row of the fault, one
-    /// entry per row of the problem, per unit. The sequence current `I`
-    /// into the fault changes the sequence voltages by this times `-I`.
-    /// Where zero-sequence current has no way back the entry is zero.
-    pub transfer: Option<[Vec<Complex64>; 3]>,
-}
-
-/// Phase quantities from their zero, positive and negative sequence
-/// components of the first phase.
-pub fn phases([zero, positive, negative]: [Complex64; 3]) -> [Complex64; 3] {
-    let a = Complex64::from_polar(1.0, 2.0 * std::f64::consts::FRAC_PI_3);
-    let a2 = a.conj();
-    [
-        zero + positive + negative,
-        zero + a2 * positive + a * negative,
-        zero + a * positive + a2 * negative,
-    ]
-}
-
-impl UnbalancedFault {
-    /// The currents into the fault in the three phases that the equivalent
-    /// voltage source drives, per unit of the base current.
-    pub fn phase_currents(&self) -> [Complex64; 3] {
-        phases(self.i)
-    }
-
-    /// The current into earth, per unit: three times the zero-sequence one.
-    pub fn earth_current(&self) -> Complex64 {
-        self.i[0] * 3.0
-    }
-
-    /// The initial symmetrical short-circuit current of the fault, per
-    /// unit: that of the faulted line, and for two faulted lines the larger.
-    pub fn initial_current(&self) -> f64 {
-        let [a, b, c] = self.phase_currents().map(|i| i.norm());
-        match self.kind {
-            FaultKind::ThreePhase | FaultKind::LineToEarth => a,
-            FaultKind::LineToLine | FaultKind::LineToLineToEarth => b.max(c),
-        }
-    }
-}
-
-/// The unbalanced faults of a problem, and what its current sources do to
-/// the positive-sequence network.
-///
-/// A current source feeds the positive sequence and is open in the two
-/// others. The voltage it raises at the row of a fault adds to the one that
-/// drives the fault, `c`, and every sequence current of the fault grows in
-/// proportion: by `1 + voltages[row] / c` as phasors, and by
-/// `1 + magnitudes[row] / c` where the shares of the sources count by their
-/// magnitude, as IEC 60909-0 adds them.
-#[derive(Debug, Clone, PartialEq)]
-pub struct UnbalancedStudy {
-    /// One entry per row asked for, in that order.
-    pub faults: Vec<UnbalancedFault>,
-    /// What the current sources do to the positive-sequence network.
-    pub sources: SourceVoltages,
-}
-
 /// The unbalanced faults of `problem` of one kind, each row of `rows`
-/// faulted on its own. With `keep_transfer` every fault keeps its columns
-/// of the three impedance matrices.
+/// faulted on its own.
 ///
 /// With `E = c` the voltage factor at the row and every impedance
 /// including that of the fault:
@@ -463,7 +366,6 @@ pub fn solve_unbalanced<L: SparseLu>(
     problem: &SequenceFaultProblem,
     kind: FaultKind,
     rows: &[usize],
-    keep_transfer: bool,
 ) -> Result<UnbalancedStudy, FaultError> {
     let n = problem.n_bus();
     let m = problem.y0.nrows();
@@ -471,13 +373,7 @@ pub fn solve_unbalanced<L: SparseLu>(
     let square = |matrix: &CscMatrix<Complex64>, size: usize| {
         matrix.nrows() == size && matrix.ncols() == size
     };
-    if !square(&positive.ybus, n)
-        || !square(&positive.ybus_equivalent_frequency, n)
-        || !square(&problem.y2, n)
-        || !square(&problem.y0, m)
-        || positive.fault_impedance.len() != n
-        || problem.zero_row.len() != n
-    {
+    if !square(&problem.y2, n) || !square(&problem.y0, m) || problem.zero_row.len() != n {
         return Err(FaultError::Shape);
     }
     // every row of the zero-sequence matrix belongs to one row of the problem
@@ -490,44 +386,13 @@ pub fn solve_unbalanced<L: SparseLu>(
     if taken.contains(&false) {
         return Err(FaultError::Shape);
     }
-    let finite = |z: &Complex64| z.re.is_finite() && z.im.is_finite();
-    for (field, ok) in [
-        ("ybus", positive.ybus.values().iter().all(finite)),
-        (
-            "ybus_equivalent_frequency",
-            positive
-                .ybus_equivalent_frequency
-                .values()
-                .iter()
-                .all(finite),
-        ),
-        ("y2", problem.y2.values().iter().all(finite)),
-        ("y0", problem.y0.values().iter().all(finite)),
-        (
-            "voltage_factor",
-            positive.voltage_factor.iter().all(|c| c.is_finite()),
-        ),
-        (
-            "fault_impedance",
-            positive.fault_impedance.iter().all(finite),
-        ),
-        ("current_sources", sources_are_finite(positive)),
-        ("frequency_ratio", positive.frequency_ratio.is_finite()),
-    ] {
-        if !ok {
+    for (field, matrix) in [("y2", &problem.y2), ("y0", &problem.y0)] {
+        if !matrix.values().iter().all(is_finite) {
             return Err(FaultError::NonFinite { field });
         }
     }
-    if let Some(&row) = rows
-        .iter()
-        .chain(positive.current_sources.iter().map(|source| &source.row))
-        .find(|&&row| row >= n)
-    {
-        return Err(FaultError::NoSuchRow { row });
-    }
-
+    let mut networks: Networks<'_, L> = Networks::new(positive, rows)?;
     let singular = FaultError::Singular;
-    let mut lu1: ComplexLu<L> = ComplexLu::new(&positive.ybus).map_err(singular)?;
     let mut lu2: ComplexLu<L> = ComplexLu::new(&problem.y2).map_err(singular)?;
     let mut lu0: Option<ComplexLu<L>> = if m == 0 {
         None
@@ -537,15 +402,13 @@ pub fn solve_unbalanced<L: SparseLu>(
                 .map_err(|source| singular_in_part(source, &problem.zero_row))?,
         )
     };
-    let mut at_equivalent_frequency: ComplexLu<L> =
-        ComplexLu::new(&positive.ybus_equivalent_frequency).map_err(singular)?;
-    let sources = what_sources_raise(&mut lu1, &positive.current_sources)?;
+    let sources = networks.what_sources_raise()?;
 
     let mut faults = Vec::with_capacity(rows.len());
     for &row in rows {
         let zf = positive.fault_impedance[row];
         let e = Complex64::new(positive.voltage_factor[row], 0.0);
-        let column1 = lu1.inverse_column(row).map_err(singular)?;
+        let column1 = networks.lu.inverse_column(row).map_err(singular)?;
         let column2 = lu2.inverse_column(row).map_err(singular)?;
         let column0 = match (problem.zero_row[row], lu0.as_mut()) {
             (Some(zero), Some(lu)) => Some(lu.inverse_column(zero).map_err(singular)?),
@@ -570,28 +433,26 @@ pub fn solve_unbalanced<L: SparseLu>(
                 [-i1 * z2 / (z2 + z0), i1, -i1 * z0 / (z2 + z0)]
             }
         };
-        let other = at_equivalent_frequency
-            .inverse_column(row)
-            .map_err(singular)?[row];
-        let transfer = keep_transfer.then(|| {
-            let mut zero = vec![none; n];
-            if let Some(column) = &column0 {
-                for (full, reduced) in problem.zero_row.iter().enumerate() {
-                    if let Some(reduced) = *reduced {
-                        zero[full] = column[reduced];
-                    }
-                }
-            }
-            [zero, column1, column2]
-        });
+        let observed = &positive.observed;
+        let zero = observed
+            .iter()
+            .map(|&row| match (&column0, problem.zero_row[row]) {
+                (Some(column), Some(zero)) => column[zero],
+                _ => none,
+            })
+            .collect();
         faults.push(UnbalancedFault {
             row,
             kind,
             z: [z1, z2],
             z0,
             i,
-            r_over_x_equivalent_frequency: r_over_x_of_method_c(positive, row, other),
-            transfer,
+            r_over_x: networks.r_over_x(row)?,
+            transfer: [
+                zero,
+                entries(&column1, observed),
+                entries(&column2, observed),
+            ],
         });
     }
     Ok(UnbalancedStudy { faults, sources })
@@ -601,6 +462,7 @@ pub fn solve_unbalanced<L: SparseLu>(
 mod tests {
     use super::*;
     use crate::linear::DefaultLu;
+    use perunit_numeric::{CurrentSource, EquivalentFrequency, phases};
 
     /// A feeder of impedance `zq` at row 0 and a line `zl` to row 1.
     fn feeder(zq: Complex64, zl: Complex64, scale: f64) -> FaultProblem {
@@ -616,11 +478,14 @@ mod tests {
         FaultProblem {
             base_mva: 100.0,
             ybus: matrix(zq, zl),
-            ybus_equivalent_frequency: matrix(at(zq), at(zl)),
-            frequency_ratio: scale,
+            equivalent_frequencies: vec![EquivalentFrequency {
+                ratio: scale,
+                ybus: matrix(at(zq), at(zl)),
+            }],
             voltage_factor: vec![1.1, 1.1],
             fault_impedance: vec![Complex64::ZERO; 2],
             current_sources: Vec::new(),
+            observed: vec![0, 1],
         }
     }
 
@@ -628,7 +493,7 @@ mod tests {
     fn a_fault_sees_the_impedances_in_series() {
         let (zq, zl) = (Complex64::new(0.002, 0.02), Complex64::new(0.05, 0.04));
         let problem = feeder(zq, zl, 0.4);
-        let study = solve_faults::<DefaultLu>(&problem, &[0, 1], true).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1]).unwrap();
         let [near, far] = &study.faults[..] else {
             panic!()
         };
@@ -637,13 +502,11 @@ mod tests {
         assert!((far.from_voltage_source - 1.1 / (zq + zl)).norm() < 1e-12);
         // R/X is that of the network itself where all of it scales alike
         let z = zq + zl;
-        assert!((far.r_over_x_equivalent_frequency - z.re / z.im).abs() < 1e-12);
+        assert!((far.r_over_x[0] - z.re / z.im).abs() < 1e-12);
         // during the fault the voltage at the fault is zero, and nearer the
         // feeder what the line's impedance holds
         let v: Vec<Complex64> = far
             .transfer
-            .as_ref()
-            .unwrap()
             .iter()
             .map(|z| 1.1 - z * far.from_voltage_source)
             .collect();
@@ -653,7 +516,7 @@ mod tests {
         // an impedance of the fault itself is in series too
         let mut problem = problem;
         problem.fault_impedance[1] = Complex64::new(0.01, 0.0);
-        let study = solve_faults::<DefaultLu>(&problem, &[1], false).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
         assert!((study.faults[0].impedance - (zq + zl + 0.01)).norm() < 1e-15);
     }
 
@@ -666,15 +529,47 @@ mod tests {
             magnitude: 0.3,
             angle: None,
         }];
-        let study = solve_faults::<DefaultLu>(&problem, &[0, 1], false).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1]).unwrap();
         // at its own row all of it; at the feeder what the divider leaves
         assert!((study.faults[1].from_current_sources.norm() - 0.3).abs() < 1e-12);
         assert!((study.faults[0].from_current_sources.norm() - 0.3).abs() < 1e-12);
         // its angle is the negative of the impedance's at its row
-        assert!((study.sources.currents[1].arg() + (zq + zl).arg()).abs() < 1e-12);
+        assert!((study.sources.currents[0].arg() + (zq + zl).arg()).abs() < 1e-12);
         problem.current_sources[0].angle = Some(-0.5);
-        let study = solve_faults::<DefaultLu>(&problem, &[1], false).unwrap();
-        assert!((study.sources.currents[1].arg() + 0.5).abs() < 1e-12);
+        let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
+        assert!((study.sources.currents[0].arg() + 0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn what_is_not_asked_for_is_not_there() {
+        let mut problem = sequences(ZQ * 3.0, ZL * 4.0, [true, true]);
+        problem.positive.observed = vec![1];
+        // of a chain the ratio is the same at every frequency
+        let lower = feeder(ZQ, ZL, 0.1).equivalent_frequencies.remove(0);
+        problem.positive.equivalent_frequencies.push(lower);
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
+        let two = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1]).unwrap();
+        let (three, two) = (&three.faults[0], &two.faults[0]);
+        let z = ZQ + ZL;
+        assert_eq!(three.transfer.len(), 1);
+        assert!((three.transfer[0] - z).norm() < 1e-14);
+        assert!((two.transfer[1][0] - z).norm() < 1e-14);
+        assert_eq!(three.r_over_x.len(), 2);
+        for ratio in &three.r_over_x {
+            assert!((ratio - z.re / z.im).abs() < 1e-12, "{ratio}");
+        }
+        assert_eq!(two.r_over_x, three.r_over_x);
+
+        problem.positive.observed.clear();
+        problem.positive.equivalent_frequencies.clear();
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
+        assert!(three.faults[0].transfer.is_empty() && three.faults[0].r_over_x.is_empty());
+        // a row that is to be observed has to exist
+        problem.positive.observed.push(2);
+        assert_eq!(
+            solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap_err(),
+            FaultError::NoSuchRow { row: 2 }
+        );
     }
 
     #[test]
@@ -682,13 +577,13 @@ mod tests {
         let (zq, zl) = (Complex64::new(0.002, 0.02), Complex64::new(0.05, 0.04));
         let problem = feeder(zq, zl, 0.4);
         assert_eq!(
-            solve_faults::<DefaultLu>(&problem, &[2], false).unwrap_err(),
+            solve_faults::<DefaultLu>(&problem, &[2]).unwrap_err(),
             FaultError::NoSuchRow { row: 2 }
         );
         let mut bad = problem.clone();
         bad.voltage_factor[0] = f64::NAN;
         assert_eq!(
-            solve_faults::<DefaultLu>(&bad, &[0], false).unwrap_err(),
+            solve_faults::<DefaultLu>(&bad, &[0]).unwrap_err(),
             FaultError::NonFinite {
                 field: "voltage_factor"
             }
@@ -696,7 +591,7 @@ mod tests {
         let mut bad = problem.clone();
         bad.fault_impedance.pop();
         assert_eq!(
-            solve_faults::<DefaultLu>(&bad, &[0], false).unwrap_err(),
+            solve_faults::<DefaultLu>(&bad, &[0]).unwrap_err(),
             FaultError::Shape
         );
         // nothing feeds the network
@@ -704,7 +599,7 @@ mod tests {
         let mut bad = problem;
         bad.ybus =
             CscMatrix::from_triplets(2, 2, &[(0, 0, yl), (1, 0, -yl), (0, 1, -yl), (1, 1, yl)]);
-        let error = solve_faults::<DefaultLu>(&bad, &[0], false).unwrap_err();
+        let error = solve_faults::<DefaultLu>(&bad, &[0]).unwrap_err();
         assert!(matches!(
             error,
             FaultError::Singular(LinearError::Singular {
@@ -753,8 +648,8 @@ mod tests {
     #[test]
     fn with_equal_sequence_impedances_a_line_to_earth_fault_is_a_three_phase_fault() {
         let problem = sequences(ZQ, ZL, [true, true]);
-        let three = solve_faults::<DefaultLu>(&problem.positive, &[0, 1], false).unwrap();
-        let one = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0, 1], false)
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[0, 1]).unwrap();
+        let one = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0, 1])
             .unwrap()
             .faults;
         for (one, three) in one.iter().zip(&three.faults) {
@@ -763,18 +658,15 @@ mod tests {
             assert!(b.norm() < 1e-12 && c.norm() < 1e-12);
             assert!((one.earth_current() - a).norm() < 1e-12);
             assert!((one.initial_current() - three.from_voltage_source.norm()).abs() < 1e-12);
-            assert_eq!(
-                one.r_over_x_equivalent_frequency,
-                three.r_over_x_equivalent_frequency
-            );
+            assert_eq!(one.r_over_x[0], three.r_over_x[0]);
         }
     }
 
     #[test]
     fn a_line_to_line_fault_is_the_three_phase_fault_times_half_the_root_of_three() {
         let problem = sequences(ZQ * 3.0, ZL * 4.0, [true, true]);
-        let three = solve_faults::<DefaultLu>(&problem.positive, &[1], false).unwrap();
-        let two = &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1], false)
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
+        let two = &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1])
             .unwrap()
             .faults[0];
         let [a, b, c] = two.phase_currents();
@@ -789,10 +681,9 @@ mod tests {
     fn a_line_to_line_to_earth_fault_by_hand() {
         let (z0q, z0l) = (ZQ * 3.0, ZL * 4.0);
         let problem = sequences(z0q, z0l, [true, true]);
-        let fault =
-            &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLineToEarth, &[1], true)
-                .unwrap()
-                .faults[0];
+        let fault = &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLineToEarth, &[1])
+            .unwrap()
+            .faults[0];
         let (z1, z0) = (ZQ + ZL, z0q + z0l);
         assert!((fault.z[0] - z1).norm() < 1e-14 && (fault.z[1] - z1).norm() < 1e-14);
         assert!((fault.z0.unwrap() - z0).norm() < 1e-14);
@@ -806,7 +697,7 @@ mod tests {
         let earth = 3.0_f64.sqrt() * 1.1 / (z1 + z0 * 2.0).norm() * 3.0_f64.sqrt();
         assert!((fault.earth_current().norm() - earth).abs() < 1e-12);
         // at the fault the voltages of the two faulted phases are zero
-        let [zero, positive, negative] = fault.transfer.as_ref().unwrap();
+        let [zero, positive, negative] = &fault.transfer;
         let v = phases([
             -zero[1] * fault.i[0],
             1.1 - positive[1] * fault.i[1],
@@ -825,28 +716,24 @@ mod tests {
             FaultKind::LineToLine,
         ];
         let [one, two_earth, two] = kinds.map(|kind| {
-            solve_unbalanced::<DefaultLu>(&problem, kind, &[1], true)
+            solve_unbalanced::<DefaultLu>(&problem, kind, &[1])
                 .unwrap()
                 .faults
         });
         assert_eq!(one[0].z0, None);
         assert_eq!(one[0].i, [Complex64::ZERO; 3]);
         assert_eq!(two_earth[0].i, two[0].i);
-        assert!(
-            one[0].transfer.as_ref().unwrap()[0]
-                .iter()
-                .all(|z| z.norm() == 0.0)
-        );
+        assert!(one[0].transfer[0].iter().all(|z| z.norm() == 0.0));
         // at row 0 it is there
-        let near = &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0], true)
+        let near = &solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0])
             .unwrap()
             .faults[0];
         assert!((near.z0.unwrap() - ZQ * 3.0).norm() < 1e-14);
         assert!((near.i[0] - 1.1 / (ZQ * 5.0)).norm() < 1e-10);
-        assert_eq!(near.transfer.as_ref().unwrap()[0][1], Complex64::ZERO);
+        assert_eq!(near.transfer[0][1], Complex64::ZERO);
         // and with no zero sequence at all
         let problem = sequences(ZQ, ZL, [false, false]);
-        let none = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0, 1], false)
+        let none = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[0, 1])
             .unwrap()
             .faults;
         assert!(none.iter().all(|fault| fault.initial_current() == 0.0));
@@ -859,7 +746,7 @@ mod tests {
         problem.positive.fault_impedance[1] = zf;
         let (z1, z0) = (ZQ + ZL, ZQ * 3.0 + ZL * 4.0);
         let solve = |kind| {
-            solve_unbalanced::<DefaultLu>(&problem, kind, &[1], false)
+            solve_unbalanced::<DefaultLu>(&problem, kind, &[1])
                 .unwrap()
                 .faults[0]
                 .initial_current()
@@ -878,19 +765,15 @@ mod tests {
         let zf = Complex64::new(0.01, 0.03);
         problem.positive.fault_impedance[1] = zf;
         let z = ZQ + ZL + zf;
-        let three = solve_faults::<DefaultLu>(&problem.positive, &[1], false).unwrap();
-        let one =
-            solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[1], false).unwrap();
-        for found in [
-            three.faults[0].r_over_x_equivalent_frequency,
-            one.faults[0].r_over_x_equivalent_frequency,
-        ] {
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
+        let one = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[1]).unwrap();
+        for found in [three.faults[0].r_over_x[0], one.faults[0].r_over_x[0]] {
             assert!((found - z.re / z.im).abs() < 1e-12, "{found}");
         }
         // a series capacitor larger than all reactance: the method has no factor
         problem.positive.fault_impedance[1] = Complex64::new(0.01, -1.0);
-        let three = solve_faults::<DefaultLu>(&problem.positive, &[1], false).unwrap();
-        assert!(three.faults[0].r_over_x_equivalent_frequency.is_nan());
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
+        assert!(three.faults[0].r_over_x[0].is_nan());
         assert!(three.faults[0].from_voltage_source.norm() > 0.0);
     }
 
@@ -922,7 +805,7 @@ mod tests {
         let mut problem = feeder(ZQ, ZL, 0.4);
         let (voltages, magnitudes) = with_current_sources(&mut problem);
         problem.fault_impedance[1] = Complex64::new(0.01, 0.02);
-        let study = solve_faults::<DefaultLu>(&problem, &[0, 1], false).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1]).unwrap();
         for (row, fault) in study.faults.iter().enumerate() {
             let z = fault.impedance;
             assert!((study.sources.voltages[row] - voltages[row]).norm() < 1e-14);
@@ -931,9 +814,14 @@ mod tests {
             assert!((fault.from_current_sources_by_magnitude - by_magnitude).abs() < 1e-12);
             assert!(fault.from_current_sources.norm() < 0.97 * by_magnitude);
         }
+        // every source by itself, in the order of the problem
+        let expected = [(0.2, -ZQ.arg()), (0.3, -(ZQ + ZL).arg()), (0.1, 0.0)];
+        for (current, (magnitude, angle)) in study.sources.currents.iter().zip(expected) {
+            assert!((current - Complex64::from_polar(magnitude, angle)).norm() < 1e-14);
+        }
         // alone a source adds the same either way
         problem.current_sources.truncate(1);
-        let study = solve_faults::<DefaultLu>(&problem, &[0, 1], false).unwrap();
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1]).unwrap();
         for fault in &study.faults {
             let difference =
                 fault.from_current_sources.norm() - fault.from_current_sources_by_magnitude;
@@ -944,12 +832,10 @@ mod tests {
     #[test]
     fn current_sources_raise_the_voltage_that_drives_an_unbalanced_fault() {
         let mut problem = sequences(ZQ * 3.0, ZL * 4.0, [true, true]);
-        let without =
-            solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1], false).unwrap();
+        let without = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1]).unwrap();
         assert!(without.sources.magnitudes.iter().all(|&v| v == 0.0));
         let (voltages, magnitudes) = with_current_sources(&mut problem.positive);
-        let study =
-            solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1], false).unwrap();
+        let study = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1]).unwrap();
         assert!((study.sources.voltages[1] - voltages[1]).norm() < 1e-14);
         assert!((study.sources.magnitudes[1] - magnitudes[1]).abs() < 1e-14);
         // the currents of the voltage source are what they were
@@ -957,8 +843,7 @@ mod tests {
         // a source at a row the problem does not have
         problem.positive.current_sources[0].row = 2;
         assert_eq!(
-            solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1], false)
-                .unwrap_err(),
+            solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1]).unwrap_err(),
             FaultError::NoSuchRow { row: 2 }
         );
     }
@@ -967,7 +852,7 @@ mod tests {
     fn a_sequence_problem_that_is_not_well_formed_is_an_error() {
         let good = sequences(ZQ, ZL, [true, false]);
         let solve = |problem: &SequenceFaultProblem| {
-            solve_unbalanced::<DefaultLu>(problem, FaultKind::LineToEarth, &[0], false)
+            solve_unbalanced::<DefaultLu>(problem, FaultKind::LineToEarth, &[0])
         };
         let mut bad = good.clone();
         bad.zero_row = vec![Some(0), Some(0)];
@@ -985,7 +870,7 @@ mod tests {
             FaultError::NonFinite { field: "y0" }
         );
         assert_eq!(
-            solve_unbalanced::<DefaultLu>(&good, FaultKind::LineToLine, &[5], false).unwrap_err(),
+            solve_unbalanced::<DefaultLu>(&good, FaultKind::LineToLine, &[5]).unwrap_err(),
             FaultError::NoSuchRow { row: 5 }
         );
     }

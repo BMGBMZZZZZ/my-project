@@ -934,9 +934,9 @@ fn column_of<L: SparseLu>(
 #[cfg(all(test, any(feature = "faer", feature = "klu")))]
 mod tests {
     use super::*;
-    use crate::fault::{phases, solve_faults};
+    use crate::fault::solve_faults;
     use crate::linear::{DefaultLu, LinearError};
-    use perunit_numeric::FaultProblem;
+    use perunit_numeric::{FaultProblem, phases};
 
     const KINDS: [FaultKind; 4] = [
         FaultKind::ThreePhase,
@@ -1375,15 +1375,15 @@ mod tests {
         let ybus = CscMatrix::from_triplets(8, 8, &triplets);
         let machines = FaultProblem {
             base_mva: 100.0,
-            ybus_equivalent_frequency: ybus.clone(),
             ybus,
-            frequency_ratio: 1.0,
+            equivalent_frequencies: Vec::new(),
             voltage_factor: vec![1.1; 8],
             fault_impedance: problem.fault_impedance.clone(),
             current_sources: Vec::new(),
+            observed: Vec::new(),
         };
         let rows: Vec<usize> = (0..8).collect();
-        let reference = solve_faults::<DefaultLu>(&machines, &rows, false).unwrap();
+        let reference = solve_faults::<DefaultLu>(&machines, &rows).unwrap();
         for fault in &reference.faults {
             let found = solved(&problem, FaultKind::ThreePhase, fault.row);
             assert!((found.i[1] - fault.from_voltage_source).norm() < 1e-10);

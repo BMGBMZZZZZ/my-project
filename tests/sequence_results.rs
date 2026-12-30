@@ -8,10 +8,8 @@
 use std::f64::consts::PI;
 
 use perunit::compile::ResultTable;
-use perunit::compile::sequence::{SequenceNetworks, compile_sequence};
-use perunit::compile::sequence_results::{
-    SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
-};
+use perunit::compile::sequence::compile_sequence;
+use perunit::compile::sequence_results::SequenceBranchResults;
 use perunit::compile::short_circuit::{Currents, PeakMethod, ShortCircuitOptions};
 use perunit::model::{Bus, Earthing, ExtGrid, Line, Network, Table, Trafo};
 use perunit::numeric::{Complex64, FaultKind};
@@ -38,33 +36,30 @@ const CURRENTS: Currents = Currents {
     thermal_s: Some(1.0),
 };
 
+/// What the tables of `net` ask for: the currents above, and what flows.
+fn options() -> ShortCircuitOptions {
+    ShortCircuitOptions {
+        currents: CURRENTS,
+        flows: true,
+        ..ShortCircuitOptions::default()
+    }
+}
+
 /// The tables of a fault of `kind` at `bus`.
 fn tables(net: &Network, kind: FaultKind, bus: i64) -> (ResultTable, SequenceBranchResults) {
-    let seq: SequenceNetworks = compile_sequence(net, &ShortCircuitOptions::default()).unwrap();
-    let rows = seq.rows_of(&[bus]);
-    let study = solve_unbalanced::<DefaultLu>(&seq.problem(), kind, &rows, true).unwrap();
-    let fault = &study.faults[0];
-    let values = SequenceFaultValues {
-        kind,
-        z: fault.z,
-        z0: fault.z0,
-        i: fault.i,
-        source_voltage: study.sources.magnitudes[fault.row],
-        r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-    };
-    let buses = seq.bus_results(net, &[bus], kind, &|_| Some(values), &CURRENTS);
-    let [zero, positive, negative] = fault.transfer.as_ref().unwrap();
-    let branches = seq.branch_results(
-        net,
-        &SequenceBranchFault {
-            row: fault.row,
-            values,
-            transfer: [zero, positive, negative],
-            source_voltages: &study.sources.voltages,
-        },
-        &CURRENTS,
-    );
-    (buses, branches)
+    tables_for(net, &options(), kind, bus)
+}
+
+fn tables_for(
+    net: &Network,
+    options: &ShortCircuitOptions,
+    kind: FaultKind,
+    bus: i64,
+) -> (ResultTable, SequenceBranchResults) {
+    let seq = compile_sequence(net, options).unwrap();
+    let study = solve_unbalanced::<DefaultLu>(&seq.problem(), kind, &seq.rows_of(&[bus])).unwrap();
+    let buses = seq.bus_results(net, &[bus], kind, &study);
+    (buses, seq.branch_results(net, &study))
 }
 
 fn value(table: &ResultTable, column: &str) -> f64 {
@@ -414,39 +409,9 @@ fn a_fault_impedance_carries_the_voltage_of_the_faulted_line() {
     let net = delta_star();
     let options = ShortCircuitOptions {
         r_fault_ohm: 3.0,
-        ..ShortCircuitOptions::default()
+        ..options()
     };
-    let seq = compile_sequence(&net, &options).unwrap();
-    let rows = seq.rows_of(&[2]);
-    let study =
-        solve_unbalanced::<DefaultLu>(&seq.problem(), FaultKind::LineToEarth, &rows, true).unwrap();
-    let fault = &study.faults[0];
-    let values = SequenceFaultValues {
-        kind: FaultKind::LineToEarth,
-        z: fault.z,
-        z0: fault.z0,
-        i: fault.i,
-        source_voltage: study.sources.magnitudes[fault.row],
-        r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-    };
-    let [zero, positive, negative] = fault.transfer.as_ref().unwrap();
-    let branches = seq.branch_results(
-        &net,
-        &SequenceBranchFault {
-            row: fault.row,
-            values,
-            transfer: [zero, positive, negative],
-            source_voltages: &study.sources.voltages,
-        },
-        &CURRENTS,
-    );
-    let bus = seq.bus_results(
-        &net,
-        &[2],
-        FaultKind::LineToEarth,
-        &|_| Some(values),
-        &CURRENTS,
-    );
+    let (bus, branches) = tables_for(&net, &options, FaultKind::LineToEarth, 2);
     // U = R I, in kV to earth
     let volts = at(&branches.voltages, "vm_a_pu", 2) * 20.0 / 3.0_f64.sqrt();
     close(volts, 3.0 * value(&bus, "ikss_ka"));

@@ -43,7 +43,7 @@ use std::collections::HashMap;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{
     AngleReference, Complex64, CscMatrix, FaultKind, LimitedFault, LimitedFaultProblem,
-    LimitedSource, SequenceMatrix, SourceLaw, SourceState,
+    LimitedSource, SequenceMatrix, SourceLaw, SourceState, phases,
 };
 
 use crate::elements::Branch;
@@ -51,8 +51,8 @@ use crate::sequence::{
     Base, EarthShunt, ZeroPath, ZeroSequence, check_vector_groups, zero_network,
 };
 use crate::sequence_results::{
-    EARTHING_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values, initial, neutral_currents,
-    phases, three_ends, without_zero,
+    EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values,
+    neutral_currents, three_ends, without_zero,
 };
 use crate::short_circuit::{
     Fault, StaticGenerator, asynchronous, feeder, motor, not_negative, positive, static_generator,
@@ -774,23 +774,6 @@ fn powers(table: &ResultTable) -> impl Fn(usize) -> Complex64 + '_ {
     move |i| Complex64::new(p[i], q[i])
 }
 
-/// What an element at one bus feeds in.
-const SOURCE_COLUMNS: [&str; 13] = [
-    "ikss_ka",
-    "ikss_a_ka",
-    "ikss_b_ka",
-    "ikss_c_ka",
-    "ikss_e_ka",
-    "ikss_1_ka",
-    "ikss_2_ka",
-    "ikss_a_degree",
-    "ikss_b_degree",
-    "ikss_c_degree",
-    "ikss_e_degree",
-    "ikss_1_degree",
-    "ikss_2_degree",
-];
-
 /// What a converter does besides feeding in a current.
 const CONVERTER_COLUMNS: [&str; 10] = [
     "i_pu",
@@ -858,7 +841,7 @@ impl Superposition<'_> {
             let mut values = if fault.converged {
                 let lines = phases(fault.i).map(|i| i.norm() * base);
                 let earth = 3.0 * fault.i[0].norm() * base;
-                vec![initial(kind, lines), lines[0], lines[1], lines[2], earth]
+                vec![kind.largest(lines), lines[0], lines[1], lines[2], earth]
             } else {
                 vec![f64::NAN; 5]
             };

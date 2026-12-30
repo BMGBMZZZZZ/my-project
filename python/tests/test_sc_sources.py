@@ -1,0 +1,295 @@
+"""What every source feeds into the network during a fault: ``res_ext_grid_sc``, ``res_gen_sc``, ``res_motor_sc`` and
+``res_sgen_sc`` of :func:`perunit.calc_sc`.
+
+pandapower does not write them, so they are checked by hand and by Kirchhoff's current law: what the sources at a bus
+feed in is what leaves it through its branches, its connections to earth and the fault.
+"""
+
+import copy
+import math
+
+import numpy as np
+import pandapower as pp
+import pandas as pd
+import pytest
+from random_sc_networks import random_net
+from random_sequence_networks import random_net as random_sequence_net
+from random_sequence_networks import random_net_with_three_windings
+
+import perunit
+
+SQRT2, SQRT3 = math.sqrt(2.0), math.sqrt(3.0)
+SOURCES = ("ext_grid", "gen", "motor", "sgen")
+
+
+def split(z, rx):
+    """The magnitude ``z`` with the ratio ``rx`` of resistance to reactance."""
+    x = z / math.hypot(1.0, rx)
+    return complex(rx * x, x)
+
+
+def phasor(row, *names):
+    """The current of a row with its angle: ``phasor(row, "a", "hv")`` is ``ikss_a_hv_ka`` at ``ikss_a_hv_degree``."""
+    name = "_".join(("ikss", *names))
+    return row[f"{name}_ka"] * np.exp(1j * np.deg2rad(row[f"{name}_degree"]))
+
+
+def station():
+    """10 kV: a feeder, a generator, a motor and an asynchronous generator at bus 0, a cable to bus 1 with a converter
+    there; and the impedances of the sources in ohm, the correction factor of the generator included."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    near, far = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, near, s_sc_max_mva=300.0, rx_max=0.1, s_sc_min_mva=200.0, rx_min=0.2)
+    pp.create_gen(net, near, 5.0, vn_kv=10.5, sn_mva=12.0, xdss_pu=0.16, rdss_ohm=0.06, cos_phi=0.8)
+    pp.create_motor(net, near, 2.0, 0.88, vn_kv=10.0, efficiency_n_percent=96.0, cos_phi_n=0.88, lrc_pu=5.5, rx=0.12)
+    pp.create_sgen(net, near, 1.0, sn_mva=1.6, generator_type="async", lrc_pu=5.0, rx=0.2, current_source=False)
+    pp.create_line_from_parameters(net, near, far, 1.0, 0.32, 0.12, 0.0, 0.4, endtemp_degree=80.0)
+    pp.create_sgen(net, far, 1.0, sn_mva=3.0, k=1.2)
+    k_g = 10.0 / 10.5 * 1.1 / (1.0 + 0.16 * 0.6)
+    ohm = {
+        ("ext_grid", 0): split(1.1 * 10.0**2 / 300.0, 0.1),
+        ("gen", 0): k_g * complex(0.06, 0.16 * 10.5**2 / 12.0),
+        ("motor", 0): split(10.0**2 / (5.5 * 2.0 / (0.96 * 0.88)), 0.12),
+        ("sgen", 0): split(10.0**2 / (5.0 * 1.6), 0.2),
+    }
+    return net, ohm
+
+
+def test_what_every_source_feeds_in_by_hand():
+    net, ohm = station()
+    e = 1.1 * 10.0 / SQRT3
+    # at bus 0 every impedance has the whole voltage, and the converter behind the cable feeds the fault all of its current
+    perunit.calc_sc(net, bus=0, branch_results=True)
+    for (element, index), z in ohm.items():
+        row = net[f"res_{element}_sc"].loc[index]
+        assert phasor(row) == pytest.approx(e / z, rel=1e-12), element
+    converter = 1.2 * 3.0 / (SQRT3 * 10.0)
+    assert net.res_sgen_sc.ikss_ka[1] == pytest.approx(converter, rel=1e-12)
+    # without an angle of its own it has that of the impedance it feeds into
+    z = 1.0 / sum(1.0 / z for z in ohm.values()) + complex(0.32, 0.12)
+    assert net.res_sgen_sc.ikss_degree[1] == pytest.approx(-np.degrees(np.angle(z)), rel=1e-12)
+
+    # behind the cable the sources share the current of the fault as their admittances, less what the converter sends back
+    perunit.calc_sc(net, bus=1, branch_results=True)
+    v = e * (1.0 - (z - complex(0.32, 0.12)) / z)  # what is left at bus 0
+    for (element, index), z_source in ohm.items():
+        row = net[f"res_{element}_sc"].loc[index]
+        assert phasor(row) == pytest.approx((e - v) / z_source, rel=1e-12), element
+    assert phasor(net.res_sgen_sc.loc[1]) == pytest.approx(converter * np.exp(-1j * np.angle(z)), rel=1e-12)
+
+
+def test_the_peak_and_the_thermal_current_of_a_source():
+    # as in the lines: the factor of the fault on what the voltage source drives, none on what converters feed in
+    net, _ = station()
+    perunit.calc_sc(net, bus=1, ip=True, ith=True, tk_s=0.4, branch_results=True)
+    bus = net.res_bus_sc.loc[1]
+    first = 1.1 * 10.0 / SQRT3 / abs(complex(bus.rk_ohm, bus.xk_ohm))
+    converter = 1.2 * 3.0 / (SQRT3 * 10.0)
+    factor, heat = (bus.ip_ka / SQRT2 - converter) / first, bus.ith_ka / bus.ikss_ka
+    assert 1.02 < factor < 1.9 and 1.0 < heat < 1.2
+    for element in ("ext_grid", "gen", "motor"):
+        row = net[f"res_{element}_sc"].loc[0]
+        assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=1e-12)
+        assert row.ith_ka == pytest.approx(heat * row.ikss_ka, rel=1e-12)
+    row = net.res_sgen_sc.loc[1]
+    assert row.ip_ka == pytest.approx(SQRT2 * converter, rel=1e-12)
+
+
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_what_does_not_feed_a_fault_is_nan(fault):
+    net, _ = station()
+    net.ext_grid["x0x_max"], net.ext_grid["r0x0_max"] = 1.0, 0.1
+    net.ext_grid["x0x_min"], net.ext_grid["r0x0_min"] = 1.0, 0.1
+    net.line["r0_ohm_per_km"], net.line["x0_ohm_per_km"], net.line["c0_nf_per_km"] = 1.0, 0.4, 0.0
+    pp.create_sgen(net, 0, 1.0, sn_mva=1.0, k=1.0, current_source=False)  # neither an impedance nor a source of current
+    out = pp.create_motor(net, 0, 1.0, 0.9, vn_kv=10.0, efficiency_n_percent=96.0, cos_phi_n=0.88, lrc_pu=5.0, rx=0.1, in_service=False)
+    other = pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, other, s_sc_max_mva=100.0, rx_max=0.1, s_sc_min_mva=80.0, rx_min=0.1, x0x_max=1.0, r0x0_max=0.1, x0x_min=1.0, r0x0_min=0.1)
+    pp.create_sgen(net, other, 1.0, sn_mva=1.0, k=1.0)
+    perunit.calc_sc(net, bus=1, fault=fault, branch_results=True)
+    assert net.res_sgen_sc.loc[2].isna().all() and net.res_motor_sc.loc[out].isna().all()
+    # a source in a network that nothing joins to the fault feeds nothing into it
+    assert net.res_ext_grid_sc.ikss_ka[1] == 0.0 and net.res_sgen_sc.ikss_ka[3] == 0.0
+    # machines and converters do not count for the lowest currents
+    perunit.calc_sc(net, bus=1, fault=fault, case="min", branch_results=True)
+    assert net.res_motor_sc.isna().all(axis=None) and net.res_sgen_sc.isna().all(axis=None)
+    assert net.res_gen_sc.ikss_ka[0] > 0.0
+    # a fault at a bus without voltage: no row has a value
+    net.bus.loc[1, "in_service"] = False
+    net.sgen.loc[1, "in_service"] = net.line.loc[0, "in_service"] = False
+    perunit.calc_sc(net, bus=1, fault=fault, branch_results=True)
+    assert net.res_ext_grid_sc.isna().all(axis=None) and len(net.res_ext_grid_sc.columns) > 0
+
+
+def test_the_tables_belong_to_the_last_calculation():
+    net, _ = station()
+    perunit.calc_sc(net, bus=0, branch_results=True)
+    assert set(net.res_gen_sc.columns) == {"ikss_ka", "ikss_degree"}
+    assert list(net.res_sgen_sc.index) == list(net.sgen.index)
+    perunit.calc_sc(net)
+    assert all(net[f"res_{element}_sc"].empty for element in SOURCES)
+
+
+# --- Kirchhoff's current law ----------------------------------------------------
+
+
+def nodes(net):
+    """For every bus the first of those that closed bus-bus switches join it to, whatever their impedance."""
+    node = {bus: bus for bus in net.bus.index}
+
+    def find(bus):
+        while node[bus] != bus:
+            bus = node[bus]
+        return bus
+
+    for switch in net.switch.itertuples():
+        if switch.et == "b" and switch.closed and net.bus.in_service[[switch.bus, switch.element]].all():
+            node[find(switch.bus)] = find(switch.element)
+    return {bus: find(bus) for bus in net.bus.index}
+
+
+def sums(net, names):
+    """For every node and each of ``names`` what the sources feed in less what flows into the branches and through the
+    rows of ``net.earthing`` at buses into earth, as phasors in kA. Without the nodes of three-winding transformers
+    for a three-phase fault, whose currents have no angles."""
+    node = pd.Series(nodes(net))
+    index = pd.Index(node.unique())
+    total = {name: np.zeros(len(index), dtype=complex) for name in names}
+    without_angles = []
+
+    def add(buses, currents, sign):
+        for name in names:
+            np.add.at(total[name], index.get_indexer(node[buses]), sign * currents(name))
+
+    def known(table):
+        return table[table.notna().any(axis=1)]
+
+    for element in SOURCES:
+        table = known(net[f"res_{element}_sc"])
+        add(net[element].bus[table.index], lambda name, table=table: phasor(table, *name).to_numpy(), 1.0)
+    for element, sides in (("line", ("from", "to")), ("trafo", ("hv", "lv")), ("trafo3w", ("hv", "mv", "lv"))):
+        table = net[f"res_{element}_sc"]
+        for side in sides if len(table) else ():
+            if not any(column.endswith(f"_{side}_degree") for column in table):
+                without_angles.extend(node[net[element][f"{side}_bus"]])
+                continue
+            end = known(table.filter(regex=f"_{side}_(ka|degree)$"))
+            buses = net[element][f"{side}_bus"][end.index]
+            add(buses, lambda name, end=end, side=side: phasor(end, *name, side).to_numpy(), -1.0)
+    if "earthing" in net and "e" in names:
+        at_buses = known(net.res_earthing_sc[net.earthing.element_type == "bus"])
+        into_earth = phasor(at_buses, "e").to_numpy()
+        share = {"e": 1.0, "1": 0.0, "2": 0.0}  # of what goes to earth each line has a third
+        add(net.earthing.element[at_buses.index], lambda name: share.get(name, 1.0 / 3.0) * into_earth, -1.0)
+    return pd.DataFrame(total, index=index).drop(index=without_angles)
+
+
+def assert_kirchhoff(net, bus, fault):
+    """At every node the currents add up to nothing, at the fault to the current of the fault."""
+    names = [""] if fault == "3ph" else ["a", "b", "c", "e", "1", "2"]
+    total, faulted = sums(net, names), nodes(net)[bus]
+    rest = total.drop(index=faulted, errors="ignore").abs()
+    assert (rest < 1e-10 * max(1.0, net.res_bus_sc.ikss_ka[bus])).all(axis=None), rest
+    if faulted not in total.index:
+        return
+    at_fault = total.loc[faulted]
+    found = {name: abs(at_fault[name]) for name in names[:4]}
+    expected = {name: net.res_bus_sc[f"ikss_{name}_ka" if name else "ikss_ka"][bus] for name in names[:4]}
+    machines = net.sgen["generator_type"].isin(["async", "async_doubly_fed"]) if "generator_type" in net.sgen else False
+    converters = net.res_sgen_sc.ikss_ka.notna() & ~machines if len(net.sgen) else np.array([False])
+    for name in names[:4]:
+        if converters.any():  # their shares are added by magnitude at the fault, here they are phasors
+            assert found[name] <= expected[name] * (1.0 + 1e-9) + 1e-9
+        else:
+            assert found[name] == pytest.approx(expected[name], rel=1e-9, abs=1e-9), name
+
+
+def test_the_currents_of_random_networks_add_up_at_every_bus():
+    checked = 0
+    for seed in range(120):
+        net, options = random_net(seed)
+        options.pop("bus", None)
+        rng = np.random.default_rng(seed)
+        bus = int(rng.choice(net.bus.index))
+        perunit.calc_sc(net, bus=bus, branch_results=True, **options)
+        if np.isnan(net.res_bus_sc.ikss_ka[bus]):
+            continue
+        assert_kirchhoff(net, bus, "3ph")
+        checked += 1
+    assert checked > 110
+
+
+@pytest.mark.parametrize("networks", [random_sequence_net, random_net_with_three_windings])
+def test_the_currents_of_unbalanced_faults_add_up_in_every_line(networks):
+    checked = 0
+    for seed in range(60):
+        net, options = networks(seed)
+        rng = np.random.default_rng(seed)
+        options.pop("bus", None)
+        options["fault"] = str(rng.choice(["1ph", "2ph", "2ph-g"]))
+        net.impedance = net.impedance.iloc[:0]  # no table has their currents
+        # an earthing transformer at one bus and a generator with a resistor at its neutral at another
+        medium = net.bus.index[net.bus.vn_kv == 20.0]
+        at, of_gen = (int(b) for b in rng.choice(medium, 2, replace=False))
+        perunit.create_earthing(net, at, r0_ohm=1.0, x0_ohm=9.0, rn_ohm=30.0)
+        gen = pp.create_gen(net, of_gen, 1.0, vn_kv=20.0, sn_mva=8.0, xdss_pu=0.15, rdss_ohm=0.3, cos_phi=0.8)
+        perunit.create_earthing(net, gen, "gen", r0_ohm=0.5, x0_ohm=2.0, rn_ohm=12.0)
+        if rng.random() < 0.5:
+            pp.create_sgen(net, int(rng.choice(medium)), 0.5, sn_mva=2.0, k=1.1)
+        bus = int(rng.choice(net.bus.index))
+        perunit.calc_sc(net, bus=bus, branch_results=True, **options)
+        if np.isnan(net.res_bus_sc.ikss_ka[bus]):
+            continue
+        assert_kirchhoff(net, bus, options["fault"])
+        # the neutral of the generator carries what its three lines have in common
+        neutral = net.res_earthing_sc.loc[1]
+        if not np.isnan(net.res_gen_sc.ikss_ka[gen]) and options["fault"] != "2ph":
+            assert net.res_gen_sc.ikss_e_ka[gen] == pytest.approx(neutral.ikss_e_ka, rel=1e-12, abs=1e-12)
+        checked += 1
+    assert checked > 50
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g"])
+def test_an_unbalanced_fault_by_hand(fault):
+    """The sources behind a cable, each with its share of every sequence."""
+    net, ohm = station()
+    net.ext_grid["x0x_max"], net.ext_grid["r0x0_max"] = 3.0, 0.2
+    net.line["r0_ohm_per_km"], net.line["x0_ohm_per_km"], net.line["c0_nf_per_km"] = 1.1, 0.5, 0.0
+    net.sgen = net.sgen.drop(index=1)
+    perunit.create_earthing(net, 0, "gen", r0_ohm=0.1, x0_ohm=0.8, rn_ohm=5.0)
+    perunit.calc_sc(net, bus=1, fault=fault, branch_results=True)
+    near = 1.0 / sum(1.0 / z for z in ohm.values())
+    z1 = near + complex(0.32, 0.12)
+    k_g = 10.0 / 10.5 * 1.1 / (1.0 + 0.16 * 0.6)
+    x0 = 3.0 * ohm["ext_grid", 0].imag
+    zero = {"ext_grid": complex(0.2 * x0, x0), "gen": k_g * complex(0.1, 0.8) + 15.0}
+    near0 = 1.0 / sum(1.0 / z for z in zero.values())
+    z0, e = near0 + complex(1.1, 0.5), 1.1 * 10.0 / SQRT3
+    if fault == "1ph":
+        i0 = i1 = i2 = e / (2 * z1 + z0)
+    elif fault == "2ph":
+        i0, i1, i2 = 0j, e / (2 * z1), -e / (2 * z1)
+    else:
+        i1 = e / (z1 + z1 * z0 / (z1 + z0))
+        i2, i0 = -i1 * z0 / (z1 + z0), -i1 * z1 / (z1 + z0)
+    for (element, index), z in ohm.items():
+        row = net[f"res_{element}_sc"].loc[index]
+        assert phasor(row, "1") == pytest.approx(i1 * near / z, rel=1e-11), element
+        assert phasor(row, "2") == pytest.approx(i2 * near / z, rel=1e-11), element
+        share = i0 * near0 / zero[element] if element in zero else 0j
+        assert phasor(row, "e") == pytest.approx(3.0 * share, rel=1e-11, abs=1e-12), element
+        a = np.exp(2j * np.pi / 3)
+        lines = [share + a ** (2 * k) * i1 * near / z + a**k * i2 * near / z for k in range(3)]
+        for name, current in zip("abc", lines, strict=True):
+            assert phasor(row, name) == pytest.approx(current, rel=1e-11, abs=1e-11), (element, name)
+        assert row.ikss_ka == pytest.approx(max(map(abs, lines)), rel=1e-11)
+
+
+def test_the_order_of_the_rows_does_not_matter():
+    net, _ = station()
+    perunit.calc_sc(net, bus=1, branch_results=True)
+    other = copy.deepcopy(net)
+    other.sgen, other.gen.index = other.sgen.iloc[::-1], [17]
+    perunit.calc_sc(other, bus=1, branch_results=True)
+    assert np.allclose(other.res_sgen_sc.loc[net.sgen.index], net.res_sgen_sc, rtol=1e-12, atol=0)
+    assert other.res_gen_sc.ikss_ka[17] == pytest.approx(net.res_gen_sc.ikss_ka[0], rel=1e-12)

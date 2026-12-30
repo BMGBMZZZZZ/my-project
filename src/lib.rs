@@ -43,7 +43,7 @@
 //!             "_object": "{\"columns\":[\"from_bus\",\"to_bus\",\"length_km\",\"r_ohm_per_km\",\"x_ohm_per_km\",\"c_nf_per_km\"],\"index\":[0],\"data\":[[0,1,2.0,0.125,0.11,300.0]]}"}}}"#;
 //! let (net, _) = perunit::io::pandapower::read_str(file)?;
 //! let compiled = compile_short_circuit(&net, &ShortCircuitOptions::default())?;
-//! let study = solve_faults::<DefaultLu>(&compiled.problem, &[0, 1], false)?;
+//! let study = solve_faults::<DefaultLu>(&compiled.problem, &[0, 1])?;
 //!
 //! // By hand: I"k = c Un / (sqrt(3) |Zk|), with Zq = c Un^2 / S"k = 1.1 ohm at
 //! // R/X = 0.1 for the feeder and 0.25 + 0.22j ohm for the cable.

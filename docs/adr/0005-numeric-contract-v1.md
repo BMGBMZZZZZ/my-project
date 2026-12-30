@@ -211,3 +211,28 @@ must not depend on the solve layer (ADR-0001).
   laws can be such that there is none.
 - `FaultError::Singular` names a row of the problem also where the matrix
   that is singular holds some of the rows only.
+
+## Amendment 7 (2026-12-30): what is observed, and what comes back
+
+What every source feeds into a fault is wanted now: as a result for one
+fault, and for a breaking current with a fault at every bus. The contract
+changes for it, and drops what had only been carried around:
+
+- **`observed`** names the rows at which it is wanted what a fault does to
+  the voltage. Before, an argument of the solver kept whole columns of the
+  impedance matrix or none. The currents of the sources need the rows of the
+  sources only, and with a fault at every bus of a large network whole
+  columns would not fit into memory.
+- **The equivalent frequencies are a list** of a ratio and a matrix each
+  (`EquivalentFrequency`), and the solver gives one `R/X` for each. There was
+  exactly one, for the peak current. Where no factor is asked for there is
+  none now, and a calculation of `I"k` alone factorizes one matrix, not two.
+- **What solving gives back is part of the contract**: `FaultStudy`,
+  `UnbalancedStudy` and what they are made of, like `LimitedFault` since
+  amendment 6. The compile layer writes the tables from it and must not
+  depend on the solve layer ([ADR-0001](0001-layered-architecture.md)). Until
+  now whoever called both copied the values from the structures of one layer
+  to equal ones of the other.
+- **Every current source has its current back**, in the order of
+  `current_sources`, with the angle it was given or took: no longer their sum
+  per row.

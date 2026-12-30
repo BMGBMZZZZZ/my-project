@@ -474,9 +474,7 @@ fn run_short_circuit<'py>(
     thermal_s: Option<f64>,
     branch_results: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
-    use perunit::compile::short_circuit::{
-        BranchFault, BranchResults, Fault, FaultValues, ShortCircuitOptions, compile_short_circuit,
-    };
+    use perunit::compile::short_circuit::{Fault, ShortCircuitOptions, compile_short_circuit};
     use perunit::solve::fault::solve_faults;
 
     let net = network_from(tables, f_hz, sn_mva, Purpose::Fault)?;
@@ -488,44 +486,20 @@ fn run_short_circuit<'py>(
         },
         r_fault_ohm,
         x_fault_ohm,
+        currents: fault_currents(method, peak, thermal_s)?,
+        flows: branch_results,
     };
-    let currents = fault_currents(method, peak, thermal_s)?;
     let (tables, caveats) = py.detach(|| {
         let compiled = compile_short_circuit(&net, &options)?;
         let mut caveats = compiled.caveats(&net, &buses);
-        let rows = compiled.rows_of(&buses);
-        let study = solve_faults::<DefaultLu>(&compiled.problem, &rows, branch_results)
+        let study = solve_faults::<DefaultLu>(&compiled.problem, &compiled.rows_of(&buses))
             .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
-        let at_row = |row: usize| {
-            let k = rows.binary_search(&row).ok()?;
-            let fault = &study.faults[k];
-            Some(FaultValues {
-                impedance: fault.impedance,
-                from_voltage_source: fault.from_voltage_source,
-                from_current_sources: fault.from_current_sources,
-                from_current_sources_by_magnitude: fault.from_current_sources_by_magnitude,
-                r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-            })
-        };
-        caveats.extend(compiled.peak_caveats(&buses, &at_row, &currents, net.f_hz));
-        let mut tables = vec![compiled.bus_results(&net, &buses, &at_row, &currents)];
-        // the branches for the one fault asked for; NaN if its bus has no voltage
-        if branch_results && study.faults.is_empty() {
-            let branches = BranchResults::without_fault(&net, &currents);
-            tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
-        }
-        if let (true, [fault]) = (branch_results, &study.faults[..]) {
-            let branches = compiled.branch_results(
-                &net,
-                &BranchFault {
-                    row: fault.row,
-                    values: at_row(fault.row).expect("the row that was solved"),
-                    transfer: fault.transfer.as_deref().expect("asked for"),
-                    source_voltages: &study.sources.voltages,
-                },
-                &currents,
-            );
-            tables.extend([branches.lines, branches.trafos, branches.trafo3ws]);
+        caveats.extend(compiled.peak_caveats(&buses, &study, net.f_hz));
+        let mut tables = vec![compiled.bus_results(&net, &buses, &study)];
+        if branch_results {
+            let flows = compiled.branch_results(&net, &study);
+            tables.extend([flows.lines, flows.trafos, flows.trafo3ws]);
+            tables.extend(flows.sources.into_tables());
         }
         Ok::<_, RunError>((tables, caveats))
     })?;
@@ -618,9 +592,6 @@ fn run_unbalanced_short_circuit<'py>(
     branch_results: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
     use perunit::compile::sequence::{ZeroSequence, compile_sequence_for};
-    use perunit::compile::sequence_results::{
-        SequenceBranchFault, SequenceBranchResults, SequenceFaultValues,
-    };
     use perunit::compile::short_circuit::{Fault, ShortCircuitOptions};
     use perunit::solve::fault::solve_unbalanced;
 
@@ -634,8 +605,9 @@ fn run_unbalanced_short_circuit<'py>(
         },
         r_fault_ohm,
         x_fault_ohm,
+        currents: fault_currents(method, peak, thermal_s)?,
+        flows: branch_results,
     };
-    let currents = fault_currents(method, peak, thermal_s)?;
     let (tables, caveats) = py.detach(|| {
         let zero = match kind {
             FaultKind::ThreePhase | FaultKind::LineToLine => ZeroSequence::Unused,
@@ -644,50 +616,18 @@ fn run_unbalanced_short_circuit<'py>(
         let compiled = compile_sequence_for(&net, &options, zero)?;
         let mut caveats = compiled.caveats(&net, &buses);
         let rows = compiled.rows_of(&buses);
-        let study = solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows, branch_results)
-            .map_err(|err| {
+        let study =
+            solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows).map_err(|err| {
                 RunError::Solver(err.message(|row| compiled.positive.name_of_row(row)))
             })?;
-        let at_row = |row: usize| {
-            let k = rows.binary_search(&row).ok()?;
-            let fault = study.faults.get(k)?;
-            Some(SequenceFaultValues {
-                kind,
-                z: fault.z,
-                z0: fault.z0,
-                i: fault.i,
-                source_voltage: study.sources.magnitudes[row],
-                r_over_x_equivalent_frequency: fault.r_over_x_equivalent_frequency,
-            })
-        };
-        caveats.extend(compiled.converter_caveats(&buses, &at_row));
-        caveats.extend(compiled.peak_caveats(&buses, &at_row, &currents, net.f_hz));
-        let mut tables = vec![compiled.bus_results(&net, &buses, kind, &at_row, &currents)];
+        caveats.extend(compiled.converter_caveats(&buses, &study));
+        caveats.extend(compiled.peak_caveats(&buses, &study, net.f_hz));
+        let mut tables = vec![compiled.bus_results(&net, &buses, kind, &study)];
         if branch_results {
-            // the branches for the one fault asked for; NaN if its bus has no voltage
-            let branches = match &study.faults[..] {
-                [fault] => {
-                    let [zero, positive, negative] = fault.transfer.as_ref().expect("asked for");
-                    compiled.branch_results(
-                        &net,
-                        &SequenceBranchFault {
-                            row: fault.row,
-                            values: at_row(fault.row).expect("the row that was solved"),
-                            transfer: [zero, positive, negative],
-                            source_voltages: &study.sources.voltages,
-                        },
-                        &currents,
-                    )
-                }
-                _ => SequenceBranchResults::without_fault(&net, &currents),
-            };
-            tables.extend([
-                branches.lines,
-                branches.trafos,
-                branches.trafo3ws,
-                branches.earthings,
-                branches.voltages,
-            ]);
+            let flows = compiled.branch_results(&net, &study);
+            tables.extend([flows.lines, flows.trafos, flows.trafo3ws]);
+            tables.extend(flows.sources.into_tables());
+            tables.extend([flows.earthings, flows.voltages]);
         }
         Ok::<_, RunError>((tables, caveats))
     })?;

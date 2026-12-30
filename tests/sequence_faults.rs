@@ -11,8 +11,8 @@ use std::f64::consts::PI;
 use perunit::compile::sequence::{ZeroPath, compile_sequence};
 use perunit::compile::short_circuit::ShortCircuitOptions;
 use perunit::model::{Bus, Earthing, ExtGrid, Line, Network, Table, Trafo};
-use perunit::numeric::{Complex64, FaultKind, SequenceFaultProblem};
-use perunit::solve::fault::{UnbalancedFault, solve_faults, solve_unbalanced};
+use perunit::numeric::{Complex64, FaultKind, SequenceFaultProblem, UnbalancedFault};
+use perunit::solve::fault::{solve_faults, solve_unbalanced};
 use perunit::solve::linear::DefaultLu;
 
 fn filled<T: Table>(mut table: T) -> T {
@@ -111,7 +111,7 @@ fn z1() -> Complex64 {
 
 /// The fault of one kind at one row.
 fn fault_at(problem: &SequenceFaultProblem, kind: FaultKind, row: usize) -> UnbalancedFault {
-    solve_unbalanced::<DefaultLu>(problem, kind, &[row], true)
+    solve_unbalanced::<DefaultLu>(problem, kind, &[row])
         .unwrap()
         .faults
         .remove(0)
@@ -182,7 +182,7 @@ fn with_the_disconnector_open_the_fault_drives_the_capacitive_current() {
     // a second line to earth makes it a line-to-line fault but for those 26 A
     let two = fault_at(&problem, FaultKind::LineToLine, 2);
     let two_earth = fault_at(&problem, FaultKind::LineToLineToEarth, 2);
-    let three = &solve_faults::<DefaultLu>(&problem.positive, &[2], false)
+    let three = &solve_faults::<DefaultLu>(&problem.positive, &[2])
         .unwrap()
         .faults[0];
     let line_to_line = three.from_voltage_source.norm() * 3.0_f64.sqrt() / 2.0;

@@ -26,7 +26,10 @@ mod problem;
 pub use csc::{CscError, CscMatrix};
 pub use dc::DcProblem;
 pub use decoupled::DecoupledMatrices;
-pub use fault::{CurrentSource, FaultKind, FaultProblem, SequenceFaultProblem, r_over_x};
+pub use fault::{
+    CurrentSource, EquivalentFrequency, FaultCurrent, FaultKind, FaultProblem, FaultStudy,
+    SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy, phases, r_over_x,
+};
 pub use limited::{
     AngleReference, LimitedFault, LimitedFaultProblem, LimitedSource, SequenceMatrix, SourceLaw,
     SourceState,
