@@ -130,9 +130,6 @@ pub struct Superposition<'a> {
     shared_neutral: Vec<ElementRef>,
     /// Loads that feed in.
     feeding_loads: Vec<ElementRef>,
-    /// Whether the negative-sequence current of a row returns through
-    /// loads and capacitances only.
-    through_loads: Vec<bool>,
 }
 
 /// The rows of `net.converters` that are in service, by the element they
@@ -664,25 +661,12 @@ pub fn compile_superposition<'a>(
         parts.union(branch.from, branch.to);
     }
     let part: Vec<usize> = (0..n).map(|row| parts.find(row)).collect();
-    let mut through_loads = vec![false; n];
     let negative_sequence = if unbalanced {
-        let mut strong: Vec<(usize, Complex64)> =
+        let mut to_earth: Vec<(usize, Complex64)> =
             machines.iter().map(|m| (m.row, m.y[1])).collect();
-        strong.extend(sources.iter().filter_map(|source| {
-            let (SourceLaw::VoltageBehindImpedance { y2, .. }
-            | SourceLaw::VoltageSupport { y2, .. }) = source.law;
-            (y2 != Complex64::ZERO).then_some((source.row, y2))
-        }));
-        let all: Vec<_> = strong.iter().chain(&loads).copied().collect();
-        let back = with_a_way_back(n, &compiled.branches, &all);
-        // which parts have a source with an impedance of its own
-        let mut firm = vec![false; n];
-        for &(row, _) in &strong {
-            firm[part[row]] = true;
-        }
-        for (row, weak) in through_loads.iter_mut().enumerate() {
-            *weak = !firm[part[row]];
-        }
+        to_earth.extend(sources.iter().map(|s| (s.row, in_the_negative_sequence(s))));
+        to_earth.extend(&loads);
+        let back = with_a_way_back(n, &compiled.branches, &to_earth);
         let mut m = 0;
         let row: Vec<Option<usize>> = back
             .into_iter()
@@ -774,8 +758,15 @@ pub fn compile_superposition<'a>(
         without_core: zero.without_core,
         shared_neutral: zero.shared_neutral,
         feeding_loads,
-        through_loads,
     })
+}
+
+/// The admittance that a source shows to the negative sequence, zero for
+/// none.
+fn in_the_negative_sequence(source: &LimitedSource) -> Complex64 {
+    match source.law {
+        SourceLaw::VoltageBehindImpedance { y2, .. } | SourceLaw::VoltageSupport { y2, .. } => y2,
+    }
 }
 
 /// The powers in a table of the power flow by position, in MVA.
@@ -1214,12 +1205,19 @@ impl Superposition<'_> {
             }),
             Caveat::NoStateFound,
         );
+        let left_with = |wrong: &dyn Fn(usize, Option<&LimitedFault>) -> bool| {
+            which(&|bus| row_of(bus).is_some_and(|row| wrong(row, at_row(row))))
+        };
         if self.options.kind != FaultKind::ThreePhase {
             add(
-                which(&|bus| row_of(bus).is_some_and(|row| self.through_loads[row])),
+                left_with(&|row, fault| self.through_loads(row, fault)),
                 Caveat::NegativeSequenceThroughLoads,
             );
         }
+        add(
+            left_with(&|row, fault| fault.is_some_and(|fault| self.only_followers(row, fault))),
+            Caveat::NothingHoldsTheVoltage,
+        );
         let solved = buses.iter().filter_map(|&bus| {
             let fault = row_of(bus).and_then(at_row)?;
             fault.converged.then_some((bus, fault))
@@ -1237,30 +1235,81 @@ impl Superposition<'_> {
 }
 
 impl Superposition<'_> {
+    /// Whether there is a machine or an external grid in the part of the
+    /// network that a row is in.
+    fn has_a_machine(&self, row: usize) -> bool {
+        let part = self.part[row];
+        self.machines.iter().any(|m| self.part[m.row] == part)
+    }
+
+    /// The sources of limited current that run in the part of the network
+    /// that a row is in, during a fault if there is one.
+    fn running<'f>(
+        &'f self,
+        row: usize,
+        fault: Option<&'f LimitedFault>,
+    ) -> impl Iterator<Item = &'f LimitedSource> {
+        let fault = fault.filter(|fault| fault.converged);
+        let runs = move |k: usize| fault.is_none_or(|fault| !fault.sources[k].blocked);
+        let sources = self.problem.sources.iter().enumerate();
+        sources
+            .filter(move |&(k, source)| self.part[source.row] == self.part[row] && runs(k))
+            .map(|(_, source)| source)
+    }
+
+    /// Whether nothing but loads and capacitances returns the
+    /// negative-sequence current of a fault at `row`.
+    fn through_loads(&self, row: usize, fault: Option<&LimitedFault>) -> bool {
+        let mut running = self.running(row, fault);
+        !self.has_a_machine(row)
+            && !running.any(|source| in_the_negative_sequence(source) != Complex64::ZERO)
+    }
+
+    /// Whether sources that follow the voltage feed in where nothing holds
+    /// one any more.
+    fn only_followers(&self, row: usize, fault: &LimitedFault) -> bool {
+        let holds =
+            |source: &LimitedSource| matches!(source.law, SourceLaw::VoltageBehindImpedance { .. });
+        fault.converged
+            && !self.has_a_machine(row)
+            && !self.running(row, Some(fault)).any(holds)
+            && (self.running(row, Some(fault))).any(|source| source.limit > 0.0)
+    }
+
     /// What the converters make of some faults, each with its bus.
     fn of_the_converters<'f>(
         &self,
         faults: impl Iterator<Item = (i64, &'f LimitedFault)>,
     ) -> Vec<Caveat> {
-        let mut states = Vec::new();
+        let (mut states, mut together) = (Vec::new(), Vec::new());
         let (mut above, mut highest_pu) = (Vec::new(), 0.0_f64);
-        let mut without = Vec::new();
+        let (mut without, mut slipped) = (Vec::new(), Vec::new());
         for (bus, fault) in faults {
-            if !fault.others.is_empty() {
-                let current = |i| {
-                    let lines = phases(i).map(|i| i.norm() * self.base_ka(fault.row));
-                    self.options.kind.largest(lines)
-                };
-                let mut others_ka: Vec<f64> = fault.others.iter().map(|&i| current(i)).collect();
+            let current = |i| {
+                let lines = phases(i).map(|i| i.norm() * self.base_ka(fault.row));
+                self.options.kind.largest(lines)
+            };
+            let ikss_ka = current(fault.i);
+            for (out, others) in [
+                (&mut states, &fault.others),
+                (&mut together, &fault.if_one_stays),
+            ] {
+                let mut others_ka: Vec<f64> = others.iter().map(|&i| current(i)).collect();
                 others_ka.sort_by(f64::total_cmp);
-                states.push(StatesOfFault {
-                    bus,
-                    ikss_ka: current(fault.i),
-                    others_ka,
-                });
+                others_ka.dedup_by(|a, b| (*a - *b).abs() < 1e-6 * *b);
+                if !others_ka.is_empty() {
+                    out.push(StatesOfFault {
+                        bus,
+                        ikss_ka,
+                        others_ka,
+                    });
+                }
             }
             let sources = self.problem.sources.iter().zip(&fault.sources);
             for ((source, state), of) in sources.zip(&self.limited) {
+                if state.out_of_step {
+                    slipped.push((of.element, bus));
+                }
                 if of.converter.is_none() || state.blocked {
                     continue;
                 }
@@ -1282,12 +1331,18 @@ impl Superposition<'_> {
             }
         }
         let states = (!states.is_empty()).then_some(Caveat::SeveralStates(states));
+        let together = (!together.is_empty()).then_some(Caveat::StoppedTogether(together));
+        let slipped = (!slipped.is_empty()).then_some(Caveat::OutOfStep(slipped));
         let above = (!above.is_empty()).then_some(Caveat::OvervoltageAtConverters {
             converters: above,
             highest_pu,
         });
         let without = (!without.is_empty()).then_some(Caveat::NoVoltageToFollow(without));
-        states.into_iter().chain(above).chain(without).collect()
+        (states.into_iter().chain(together))
+            .chain(slipped)
+            .chain(above)
+            .chain(without)
+            .collect()
     }
 }
 

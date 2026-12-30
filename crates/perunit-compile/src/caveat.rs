@@ -165,6 +165,16 @@ pub enum Caveat {
     /// Faults during which the network can be in more than one state, as far
     /// as they were found.
     SeveralStates(Vec<StatesOfFault>),
+    /// Faults in which several converters stop at the same instant because
+    /// their voltage is too low, though one that stopped later than the rest
+    /// would run on.
+    StoppedTogether(Vec<StatesOfFault>),
+    /// Converters that have stopped because no state was found in which they
+    /// follow the angle of their voltage, each with the bus of the fault.
+    OutOfStep(Vec<(ElementRef, i64)>),
+    /// Buses where, during the fault, converters feed in that follow the
+    /// voltage while nothing is left that holds one.
+    NothingHoldsTheVoltage(Vec<i64>),
     /// Converters in operation at more than one and a half times their
     /// nominal voltage during a fault, each with the bus of the fault, and
     /// the highest such voltage.
@@ -211,8 +221,9 @@ impl fmt::Display for StatesOfFault {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         // four digits, however small the current is
         let digits = |ka: f64| {
+            let ka = if ka < 1e-9 { 0.0 } else { ka };
             let before = if ka > 0.0 { ka.log10().floor() } else { 3.0 };
-            format!("{ka:.*}", (3.0 - before).clamp(0.0, 12.0) as usize)
+            format!("{ka:.*}", (3.0 - before).max(0.0) as usize)
         };
         write!(f, "bus {} ({} kA", self.bus, digits(self.ikss_ka))?;
         for &other in &self.others_ka {
@@ -506,6 +517,36 @@ impl fmt::Display for Caveat {
                  that is not named here can exist all the same",
                 Listed(faults)
             ),
+            Caveat::StoppedTogether(faults) => write!(
+                f,
+                "during a fault at {} several converters are below their vm_block_pu in the same \
+                 state and stop at the same instant. If one of them stops later than the others, \
+                 its voltage recovers without them and it feeds on: the results have the first of \
+                 these currents, and the others are those with one of them left. Which stops first \
+                 is a matter of delays that net.converter does not have",
+                Listed(faults)
+            ),
+            Caveat::OutOfStep(converters) => {
+                let converters: Vec<AtBus<'_>> = converters.iter().map(AtBus).collect();
+                write!(
+                    f,
+                    "{}: there is no angle at which the network takes the current that the \
+                     converter wants to feed in (angle_reference = \"terminal\"). It loses \
+                     synchronism, and since its voltage without it is below vm_block_pu it counts \
+                     as stopped. Until it has stopped its current turns against that of the \
+                     network",
+                    Listed(&converters)
+                )
+            }
+            Caveat::NothingHoldsTheVoltage(at) => write!(
+                f,
+                "during a fault at {} every source that holds a voltage has stopped (vm_block_pu), \
+                 and converters that follow the voltage feed in alone. No such converter can keep \
+                 an island: their currents are those that net.converter asks for until their \
+                 protection finds out. Take them out of service, or give them a vm_block_pu as \
+                 well, for the current that is left",
+                buses(at)
+            ),
             Caveat::OvervoltageAtConverters {
                 converters,
                 highest_pu,
@@ -537,9 +578,9 @@ impl fmt::Display for Caveat {
             }
             Caveat::NegativeSequenceThroughLoads(at) => write!(
                 f,
-                "at {} no machine, no external grid and no converter with x2_pu carries the \
-                 negative-sequence current of the fault, only loads and capacitances: the \
-                 currents and voltages of the lines depend on what these are at that moment",
+                "at {} no machine, no external grid and no converter that runs and has x2_pu \
+                 carries the negative-sequence current of the fault, only loads and capacitances: \
+                 the currents and voltages of the lines depend on what these are at that moment",
                 buses(at)
             ),
             Caveat::LoadsThatFeedIn(elements) => write!(
@@ -1287,11 +1328,11 @@ mod tests {
         let states = StatesOfFault {
             bus: 7,
             ikss_ka: 12.3456,
-            others_ka: vec![0.0, 0.000_031_234, 0.9876, 12_345.6],
+            others_ka: vec![0.0, 3e-17, 0.000_031_234, 0.9876, 12_345.6],
         };
         assert_eq!(
             states.to_string(),
-            "bus 7 (12.35 kA or 0 or 0.00003123 or 0.9876 or 12346)"
+            "bus 7 (12.35 kA or 0 or 0 or 0.00003123 or 0.9876 or 12346)"
         );
     }
 

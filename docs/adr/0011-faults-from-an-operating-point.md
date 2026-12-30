@@ -75,7 +75,7 @@ storage, static generator, generator or external grid that is a converter:
 | `sn_mva` | rated power, if the element has none or another |
 | `k` | largest current of a line, as a multiple of the rated one |
 | `r1_pu`, `x1_pu` | grid-forming: the impedance it holds the voltage from before the fault behind |
-| `k_factor`, `vm_support_pu` | grid-following: reactive current it adds per unit of voltage below that voltage |
+| `k_factor`, `vm_support_pu` | grid-following: reactive current it adds per unit of voltage below that voltage, or without a value below the one before the fault |
 | `angle_reference` | grid-following: whether active and reactive refer to the voltage before the fault or during it |
 | `x2_pu` | the reactance shown to the negative sequence; none given, no such current |
 | `vm_block_pu` | the voltage below which it stops |
@@ -126,8 +126,8 @@ in `perunit-solve`), and one far from the fault does not reach its limit.
   current of a plant are the extremes over its operating points, which the
   caller has to go through. `case` only chooses data and whether motors feed.
 - **It rests on what the manufacturer gives.** At the limit `k` is the
-  result. `x1_pu` between 0.05 and 0.20 moves the three-phase currents of the
-  study's island by less than 2 %, those of two lines at 10 kV by up to 16 %
+  result. From 0.05 to 0.20 `x1_pu` moves the three-phase currents of the
+  study's island by up to 2.5 %, those of two lines at 10 kV by up to 16 %
   (the study ties the negative-sequence impedance to it). The value for `k`
   is that of the time of interest: many units carry their short-time current
   for a fraction of a second only.
@@ -179,3 +179,19 @@ synchronism in five, though a state exists in all of them. Decided:
 
 The price is time: the search takes two to three times as long as one
 solution for a hundred converters.
+
+The same review found gaps in what happens below `vm_block_pu`. Decided:
+
+- All converters that are below their threshold in one state stop at the same
+  instant, as those with equal delays do. Where one that stops later would
+  have run on, a warning gives the current with it. Trying every order was
+  not considered worth its effort: the orders of ten converters are millions,
+  and which one a plant takes is not known.
+- A converter that follows the angle of its own voltage and has no state
+  stops if its voltage without it is below its threshold. The alternative was
+  NaN. Of 6 000 random three-phase faults of at most 1 ohm between a stiff
+  grid and a converter with a threshold of 0.3, 3 082 are of this kind where
+  the lines are long, and 43 where they are not. But the state in which the
+  converter has stopped agrees with `net.converter`, and it is the only one.
+- An island in which nothing runs any more has no voltage, also where no
+  load is left to say so.

@@ -1371,7 +1371,7 @@ def calc_fault(
     three lines ``ikss_a_ka``, ``ikss_b_ka``, ``ikss_c_ka`` and the one into
     earth ``ikss_e_ka``; for faults with earth ``zero_path`` as
     :func:`calc_sc` writes it; ``limited`` and ``blocked``, how many
-    converters are held at the limit of their current and how many have
+    converters ask for more current than their limit allows and how many have
     stopped because the voltage is below their ``vm_block_pu``; and
     ``converged``, 1 or 0. Where no solution was found the currents are NaN
     and a ``UserWarning`` names the buses: with a converter whose angle

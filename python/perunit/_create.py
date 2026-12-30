@@ -267,7 +267,8 @@ def create_converter(
     vm_support_pu
         For a grid-following converter the voltage below which it adds
         reactive current. One that was at a lower voltage before the fault
-        starts from there.
+        starts from there, and so does every one whose row in the table has
+        no value here.
     angle_reference
         For a grid-following converter what active and reactive refer to:
         ``"prefault"``, the voltage before the fault, or ``"terminal"``, that
@@ -279,7 +280,10 @@ def create_converter(
         (:func:`perunit.calc_fault` warns). Give ``vm_block_pu`` as well.
     vm_block_pu
         The positive-sequence voltage at its bus below which it stops
-        feeding in; 0 for never.
+        feeding in; 0 for never. All converters that are below it stop at the
+        same instant, and none starts again during the fault. One that
+        follows the angle of its own voltage and finds none stops as well if
+        its voltage without it is below this one.
     in_service
         Whether the row counts. An element whose row does not is one
         without.

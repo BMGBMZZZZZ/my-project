@@ -75,7 +75,12 @@ pub struct LimitedSource {
     /// The largest current of a line that it can carry, per unit.
     pub limit: f64,
     /// The positive-sequence voltage at its row, per unit, below which it
-    /// feeds in nothing any more; zero for never.
+    /// feeds in nothing any more; zero for never. All that are below it in
+    /// the same state stop at the same instant, and none that has stopped
+    /// starts again during the fault. One that follows the angle of the
+    /// voltage during the fault stops as well if there is no state in which
+    /// it runs and its voltage without it is below this one
+    /// ([`SourceState::out_of_step`]).
     pub blocks_below: f64,
     /// What it does within these limits.
     pub law: SourceLaw,
@@ -136,6 +141,11 @@ pub struct SourceState {
     pub limited: bool,
     /// Whether it has stopped feeding in because its voltage is too low.
     pub blocked: bool,
+    /// Whether it has stopped, its voltage without it being too low, since
+    /// no state was found in which it runs: the network does not take its
+    /// current at any angle of the voltage, and a source that looks for one
+    /// passes through all of them.
+    pub out_of_step: bool,
 }
 
 /// A fault at one row.
@@ -154,6 +164,11 @@ pub struct LimitedFault {
     /// those before the fault. If no source reaches a limit it is that of the
     /// linear network, and no others are looked for.
     pub others: Vec<[Complex64; 3]>,
+    /// The same where of sources that stop at the same instant one stops
+    /// later than the rest, and then has no reason to any more: its voltage
+    /// has recovered without them. One entry for every source of which that
+    /// is so, as far as it was found.
+    pub if_one_stays: Vec<[Complex64; 3]>,
     /// The voltages during the fault at every row, in the zero, the
     /// positive and the negative sequence, per unit. Where the current of a
     /// sequence has no way back its voltage is not determined, and the

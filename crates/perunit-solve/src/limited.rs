@@ -103,6 +103,8 @@ struct Placed<'a> {
     /// Whether it carries no negative-sequence current in this fault.
     balanced: bool,
     blocked: bool,
+    /// Whether it has stopped for want of a state in which it runs.
+    out_of_step: bool,
 }
 
 /// Currents of a source and how they change with its voltages: rows are
@@ -129,6 +131,13 @@ impl Placed<'_> {
     /// Whether it runs and holds a voltage behind an impedance.
     fn holds(&self) -> bool {
         !self.blocked && matches!(self.source.law, SourceLaw::VoltageBehindImpedance { .. })
+    }
+
+    /// Whether it runs and follows the angle of the voltage during the fault.
+    fn follows_the_angle(&self) -> bool {
+        let during = AngleReference::During;
+        !self.blocked
+            && matches!(self.source.law, SourceLaw::VoltageSupport { angle, .. } if angle == during)
     }
 
     /// The currents of the lines of a positive- and a negative-sequence one,
@@ -370,6 +379,59 @@ fn solve_dense(a: &mut [f64], b: &mut [f64]) -> Option<f64> {
     b.iter().all(|x| x.is_finite()).then_some(sign)
 }
 
+/// Solves `a x = b` for a dense matrix `n x n` with entries of the order of
+/// one and any number of right-hand sides, all in rows and in place. `None`
+/// if it is singular.
+fn solve_for_many(a: &mut [Complex64], b: &mut [Complex64], n: usize) -> Option<()> {
+    let sides = b.len() / n;
+    for k in 0..n {
+        let (pivot, size) = (k..n)
+            .map(|row| (row, a[row * n + k].norm()))
+            .fold((k, -1.0), |best, at| if at.1 > best.1 { at } else { best });
+        if size.is_nan() || size < 1e-10 {
+            return None;
+        }
+        if pivot != k {
+            for col in 0..n {
+                a.swap(k * n + col, pivot * n + col);
+            }
+            for side in 0..sides {
+                b.swap(k * sides + side, pivot * sides + side);
+            }
+        }
+        let (above, below) = a.split_at_mut((k + 1) * n);
+        let (known, rest) = b.split_at_mut((k + 1) * sides);
+        let (pivot_row, pivot_sides) = (&above[k * n..], &known[k * sides..]);
+        let rows = below.chunks_exact_mut(n).zip(rest.chunks_exact_mut(sides));
+        for (row, own) in rows {
+            let factor = row[k] / pivot_row[k];
+            if factor != Complex64::ZERO {
+                for (value, above) in row[k + 1..].iter_mut().zip(&pivot_row[k + 1..]) {
+                    *value -= factor * above;
+                }
+                for (value, above) in own.iter_mut().zip(pivot_sides) {
+                    *value -= factor * above;
+                }
+            }
+        }
+    }
+    for k in (0..n).rev() {
+        let (above, below) = b.split_at_mut((k + 1) * sides);
+        let own = &mut above[k * sides..];
+        for (col, known) in (k + 1..n).zip(below.chunks_exact(sides)) {
+            let factor = a[k * n + col];
+            for (value, known) in own.iter_mut().zip(known) {
+                *value -= factor * known;
+            }
+        }
+        let pivot = a[k * n + k];
+        for value in own {
+            *value /= pivot;
+        }
+    }
+    Some(())
+}
+
 /// The part of the network every row is in, as the smallest row of it.
 fn parts(y: &CscMatrix<Complex64>) -> Vec<usize> {
     let n = y.ncols();
@@ -433,6 +495,15 @@ struct Found {
     converged: bool,
     /// The others that controls could hold as well.
     others: Vec<State>,
+}
+
+/// The network from the rows of the sources without any of them.
+struct Bare {
+    /// The positive-sequence voltage at each, in magnitude.
+    open: Vec<f64>,
+    /// By how much a current at another one of at most one in the largest
+    /// line changes it at most, with those that feed in columns.
+    per_current: Vec<f64>,
 }
 
 /// How voltages settle, see [`Reduced::settle`].
@@ -694,9 +765,6 @@ impl Reduced<'_> {
 
     /// Whether it is certain that there is one state only.
     fn has_one_state(&self) -> bool {
-        if self.sources.iter().all(|source| source.blocked) {
-            return true;
-        }
         if self.coupled {
             return false;
         }
@@ -737,6 +805,150 @@ impl Reduced<'_> {
             }
         }
         true
+    }
+
+    /// The network from the rows of the sources without any of them; `None`
+    /// if nothing else holds its voltages.
+    fn bare(&self) -> Option<Bare> {
+        // voltages = linear + transfer (i - i0 + y v), for i0 the currents of
+        // the linear network at no voltage
+        let m = self.sources.len();
+        let n = self.per_source() / 2 * m;
+        let sides = 1 + n;
+        let mut a = Vec::with_capacity(n * n);
+        let mut b = Vec::with_capacity(n * sides);
+        for to in self.sequences() {
+            for k in 0..m {
+                let mut open = self.linear[k][to];
+                let from = b.len() + 1;
+                b.push(Complex64::ZERO);
+                for sequence in self.sequences() {
+                    for (j, source) in self.sources.iter().enumerate() {
+                        let w = self.transfer[to][sequence][k * m + j];
+                        let own = f64::from(u8::from(to == sequence && k == j));
+                        a.push(own - w * admittances(&source.source.law)[sequence]);
+                        b.push(w);
+                        if sequence == 0 {
+                            open +=
+                                w * source.on_top([Complex64::ZERO; 2], [Complex64::ZERO; 2])[0];
+                        }
+                    }
+                }
+                b[from - 1] = open;
+            }
+        }
+        solve_for_many(&mut a, &mut b, n)?;
+        let rows = b.chunks_exact(sides).take(m);
+        Some(Bare {
+            open: rows.clone().map(|row| row[0].norm()).collect(),
+            per_current: rows
+                .flat_map(|row| {
+                    // the squares of the two sequences add up to at most that
+                    // of the largest line
+                    let of = |j: usize| row[1 + j..].iter().step_by(m).map(|z| z.norm_sqr());
+                    (0..m).map(move |j| of(j).sum::<f64>().sqrt())
+                })
+                .collect(),
+        })
+    }
+
+    /// The solution, with the sources stopped whose voltage is too low: all
+    /// of those that are at the same instant, and again. One that has stopped
+    /// stays so, hence this ends. `together` is told which stop with others.
+    fn solve_and_stop(
+        &mut self,
+        options: &LimitedOptions,
+        iterations: &mut usize,
+        mut together: impl FnMut(&Self, &[usize]),
+    ) -> Found {
+        loop {
+            let found = self.solve(options, iterations);
+            let runs = |k: &usize| !self.sources[*k].blocked;
+            let low: Vec<usize> = if found.converged {
+                let too_low = |k: &usize| {
+                    let source = self.sources[*k].source;
+                    found.state.v[*k][0].norm() < source.blocks_below
+                };
+                (0..self.sources.len())
+                    .filter(runs)
+                    .filter(too_low)
+                    .collect()
+            } else {
+                self.certain_to_stop()
+            };
+            let certain = !found.converged && !low.is_empty();
+            let without_a_state = !found.converged && !certain;
+            let low = if without_a_state {
+                self.out_of_step(options, iterations)
+            } else {
+                low
+            };
+            if low.is_empty() {
+                return found;
+            }
+            if !certain && low.len() > 1 {
+                together(self, &low);
+            }
+            for k in low {
+                self.sources[k].blocked = true;
+                self.sources[k].out_of_step = without_a_state;
+            }
+        }
+    }
+
+    /// Where no state was found, the sources that follow the angle of the
+    /// voltage during the fault and have too little of it without any of
+    /// them. The network does not take the current of one at any angle; it
+    /// slips through all of them, at some with less voltage than without it,
+    /// and stops. What it leaves is a state, and the only one.
+    fn out_of_step(&mut self, options: &LimitedOptions, iterations: &mut usize) -> Vec<usize> {
+        let m = self.sources.len();
+        let mut slipping: Vec<usize> = (0..m)
+            .filter(|&k| {
+                let source = &self.sources[k];
+                source.follows_the_angle() && source.source.blocks_below > 0.0
+            })
+            .collect();
+        if slipping.is_empty() {
+            return slipping;
+        }
+        for &k in &slipping {
+            self.sources[k].blocked = true;
+        }
+        let without = self.solve(options, iterations);
+        for &k in &slipping {
+            self.sources[k].blocked = false;
+        }
+        slipping.retain(|&k| {
+            let voltage = without.state.v[k][0].norm();
+            without.converged && voltage < self.sources[k].source.blocks_below
+        });
+        slipping
+    }
+
+    /// The sources whose voltage would be too low whatever currents all that
+    /// run feed in, within their limits. Whether there is a state with them
+    /// does not matter then.
+    fn certain_to_stop(&self) -> Vec<usize> {
+        let m = self.sources.len();
+        let mut runs: Vec<bool> = self.sources.iter().map(|s| !s.blocked).collect();
+        let mut out = Vec::new();
+        if !(0..m).any(|k| runs[k] && self.sources[k].source.blocks_below > 0.0) {
+            return out;
+        }
+        let Some(bare) = self.bare() else {
+            return out;
+        };
+        while let Some(k) = (0..m).filter(|&k| runs[k]).find(|&k| {
+            let others = (0..m).filter(|&j| runs[j]);
+            let added = others.map(|j| bare.per_current[k * m + j] * self.sources[j].source.limit);
+            let highest = bare.open[k] + added.sum::<f64>();
+            highest * (1.0 + 1e-6) < self.sources[k].source.blocks_below
+        }) {
+            runs[k] = false;
+            out.push(k);
+        }
+        out
     }
 
     /// Whether a source that holds a voltage has one that none holds. In a
@@ -823,6 +1035,12 @@ impl Reduced<'_> {
     /// state or none, in islands on cables with little load 51 of 60,000,
     /// and a second one was found in 83 % of the faults that have it.
     fn search(&self, search: &mut Search<'_>) {
+        if self.sources.iter().all(|source| source.blocked) {
+            // Where nothing else holds the voltages every one solves the
+            // equations, and zero is what is left.
+            search.begin_at(vec![[Complex64::ZERO; 2]; self.sources.len()]);
+            return;
+        }
         if self.stays_linear() || self.has_one_state() {
             search.begin_at(self.linear.clone());
             if !search.states.is_empty() {
@@ -1081,24 +1299,17 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
         }
         let seen = self.seen(kind, row)?;
         let mut reduced = self.reduced(&seen);
-
-        // Solve; then stop the sources whose voltage is too low, and again.
-        // One that has stopped stays so, hence this ends.
         let mut iterations = 0;
-        let found = loop {
-            let found = reduced.solve(options, &mut iterations);
-            let mut stopped = false;
-            if found.converged {
-                for (source, v) in reduced.sources.iter_mut().zip(&found.state.v) {
-                    if !source.blocked && v[0].norm() < source.source.blocks_below {
-                        source.blocked = true;
-                        stopped = true;
-                    }
-                }
-            }
-            if !stopped {
-                break found;
-            }
+        let mut together = Vec::new();
+        let found = reduced.solve_and_stop(options, &mut iterations, |reduced, stopping| {
+            let had_stopped = reduced.sources.iter().map(|source| source.blocked);
+            together.push((had_stopped.collect::<Vec<_>>(), stopping.to_vec()));
+        });
+        let if_one_stays = if found.converged && !together.is_empty() {
+            let v = &found.state.v;
+            self.if_one_stays(&seen, &mut reduced, v, &together, options, &mut iterations)
+        } else {
+            Vec::new()
         };
         let State { v, mismatch } = found.state;
         let others = found.others.iter();
@@ -1137,6 +1348,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
                 largest: source.before.norm(),
                 limited: false,
                 blocked: false,
+                out_of_step: false,
             })
             .collect();
         for ((&s, placed), &v) in seen.sources.iter().zip(&reduced.sources).zip(&v) {
@@ -1150,6 +1362,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
                 largest: response.largest,
                 limited: response.limited,
                 blocked: placed.blocked,
+                out_of_step: placed.out_of_step,
             };
         }
         Ok(LimitedFault {
@@ -1157,12 +1370,58 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             kind,
             i,
             others: others.collect(),
+            if_one_stays,
             v: voltages,
             sources: states,
             converged: found.converged,
             iterations,
             mismatch,
         })
+    }
+
+    /// The currents into the fault for every source that would run on if it
+    /// stopped later than those that stop together with it. `together` holds
+    /// these, each time with who had stopped before, and `v` the voltages in
+    /// the end.
+    fn if_one_stays(
+        &self,
+        seen: &Seen,
+        reduced: &mut Reduced<'_>,
+        v: &[[Complex64; 2]],
+        together: &[(Vec<bool>, Vec<usize>)],
+        options: &LimitedOptions,
+        iterations: &mut usize,
+    ) -> Vec<[Complex64; 3]> {
+        // Those that their own current can bring to their threshold from the
+        // voltage without it, the one it brings furthest first. In a large
+        // network this is next to none.
+        let bare = reduced.bare();
+        let m = reduced.sources.len();
+        let mut candidates = Vec::new();
+        for (had_stopped, stopping) in together {
+            for &k in stopping {
+                let source = reduced.sources[k].source;
+                let own = bare.as_ref().map(|bare| bare.per_current[k * m + k]);
+                let most = v[k][0].norm() + own.unwrap_or(f64::INFINITY) * source.limit;
+                if most >= source.blocks_below {
+                    candidates.push((most / source.blocks_below, k, had_stopped, stopping));
+                }
+            }
+        }
+        candidates.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let in_the_end = reduced.sources.clone();
+        let mut out = Vec::new();
+        for (_, k, had_stopped, stopping) in candidates.into_iter().take(8) {
+            for (j, source) in reduced.sources.iter_mut().enumerate() {
+                source.blocked = had_stopped[j] || (j != k && stopping.contains(&j));
+            }
+            let found = reduced.solve_and_stop(options, iterations, |_, _| {});
+            if found.converged && !reduced.sources[k].blocked {
+                out.push(self.currents(seen, &reduced.on_top(&found.state.v)));
+            }
+        }
+        reduced.sources = in_the_end;
+        out
     }
 
     /// The linear network from the row of a fault.
@@ -1221,6 +1480,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
                 balanced: seen.kind == FaultKind::ThreePhase
                     || self.from_source_negative[s].is_none(),
                 blocked: false,
+                out_of_step: false,
             }
         };
         let m = seen.sources.len();
@@ -1813,6 +2073,7 @@ mod tests {
                 turn: Complex64::from_polar(1.0, numbers.between(-3.0, 3.0)),
                 balanced: false,
                 blocked: false,
+                out_of_step: false,
             };
             let mut v = [0.0; 4].map(|_| numbers.between(-0.8, 0.8));
             let at = |v: &[f64; 4]| placed.respond::<4>([c(v[0], v[1]), c(v[2], v[3])]);
@@ -1866,6 +2127,68 @@ mod tests {
         let fault = solved(&problem, FaultKind::ThreePhase, 1);
         assert!(fault.converged && fault.sources.iter().all(|s| s.blocked));
         assert!(fault.i[1].norm() < 1e-9);
+    }
+
+    #[test]
+    fn an_island_whose_source_has_stopped_is_dead() {
+        // nothing else holds its voltage: any would solve the equations
+        let mut problem = island(1.5, Some(0.2));
+        problem.sources[0].blocks_below = 0.9;
+        for kind in KINDS {
+            for row in 0..2 {
+                let fault = solved(&problem, kind, row);
+                assert!(fault.converged && fault.sources[0].blocked, "{kind:?}");
+                let all = fault.i.iter().chain(fault.v.iter().flatten());
+                assert!(all.map(|x| x.norm()).fold(0.0, f64::max) < 1e-12);
+            }
+        }
+    }
+
+    #[test]
+    fn no_voltage_is_above_what_the_currents_of_the_sources_can_make() {
+        let mut numbers = Numbers(5);
+        let mut nearest = 0.0_f64;
+        for round in 0..12 {
+            let mut problem = network(&mut numbers, round % 2 == 0, round % 3 == 0);
+            for (kind, row) in KINDS
+                .iter()
+                .flat_map(|&kind| (0..8).map(move |k| (kind, k)))
+            {
+                let mut solver = LimitedFaultSolver::<DefaultLu>::new(&problem).unwrap();
+                let seen = solver.seen(kind, row).unwrap();
+                let bare = solver.reduced(&seen).bare().unwrap();
+                let options = LimitedOptions::default();
+                let fault = solver.solve(kind, row, &options).unwrap();
+                let states: Vec<_> = seen.sources.iter().map(|&s| fault.sources[s]).collect();
+                for (k, state) in states.iter().enumerate() {
+                    let made = bare.per_current.chunks_exact(states.len()).nth(k).unwrap();
+                    let made = made.iter().zip(&states).map(|(z, by)| z * by.largest);
+                    let most = bare.open[k] + made.sum::<f64>();
+                    assert!(state.v[0].norm() <= most * (1.0 + 1e-9), "{state:?} {most}");
+                    nearest = nearest.max(state.v[0].norm() / most);
+                }
+            }
+            // without any of them it is what the rest makes
+            for source in &mut problem.sources {
+                source.blocks_below = 10.0;
+            }
+            let mut solver = LimitedFaultSolver::<DefaultLu>::new(&problem).unwrap();
+            for (kind, row) in KINDS
+                .iter()
+                .flat_map(|&kind| (0..8).map(move |k| (kind, k)))
+            {
+                let seen = solver.seen(kind, row).unwrap();
+                let bare = solver.reduced(&seen).bare().unwrap();
+                let fault = solver.solve(kind, row, &LimitedOptions::default()).unwrap();
+                assert!(fault.converged && fault.if_one_stays.is_empty());
+                for (&s, open) in seen.sources.iter().zip(&bare.open) {
+                    assert!(fault.sources[s].blocked);
+                    assert!((fault.sources[s].v[0].norm() - open).abs() < 1e-9);
+                }
+            }
+        }
+        // and the limit is not far away
+        assert!(nearest > 0.9, "{nearest}");
     }
 
     #[test]
