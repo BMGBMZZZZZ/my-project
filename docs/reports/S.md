@@ -226,7 +226,12 @@ the sources are not in pandapower.
   behind a delta winding, or in a network of its own, no neutral is displaced.
 - **Arc suppression coils by tuning.** A coil can be given as `xn_ohm` of
   an earthing; the residual current then depends on a difference of two
-  large numbers and on losses and harmonics that the data do not hold.
+  large numbers and on losses and harmonics that the data do not hold. One
+  without resistance that is tuned exactly leaves no current at the fault and
+  carries the voltage of the neutral (until 2026-12-30 about every second
+  such network was refused, by what rounding made of its matrix). Where the
+  impedances a fault sees cancel and nothing limits its current, the error
+  names the bus.
 - **Faults elsewhere than at a bus, simultaneous faults, open conductors.**
 - **The decay of generators**: the breaking current of an unbalanced fault is
   its initial one, by the standard ([M2S](M2S.md#breaking-current)).

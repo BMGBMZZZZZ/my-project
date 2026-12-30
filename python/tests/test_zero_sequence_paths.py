@@ -561,3 +561,127 @@ def test_the_core_that_is_left_out_can_take_from_the_current():
             amperes.append(1e3 * net.res_bus_sc.ikss_e_ka[b[0]])
         ways[x0x, x_core] = amperes[1] > amperes[0]
     assert ways == {(1.0, 3000.0): True, (math.inf, 3000.0): False, (math.inf, 180.0): True}
+
+
+# ------------------------------------------------- impedances that cancel
+
+
+def at_one_bus(z0_ohm, r=0.0, zq=1.0, kv=10.0):
+    """A feeder of ``zq (r + 1j)`` ohm that carries no zero-sequence current, and
+    what ``net.earthing`` has there: ``z0_ohm``."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    bus = pp.create_bus(net, kv)
+    feeder(net, bus, 1.1 * kv**2 / (zq * math.hypot(1.0, r)), rx=r)
+    perunit.create_earthing(net, bus, r0_ohm=z0_ohm.real, x0_ohm=z0_ohm.imag)
+    return net, bus
+
+
+def lines_by_hand(kind, e, z1, z2, z0):
+    """``ikss_a_ka``, ``ikss_b_ka``, ``ikss_c_ka`` and ``ikss_e_ka`` from the three sequences,
+    over the one denominator that stays finite where ``z2 + z0`` is nothing."""
+    if kind == "1ph":
+        i0 = i1 = i2 = e / (z1 + z2 + z0)
+    else:
+        both = z1 * z2 + z0 * (z1 + z2)
+        i0, i1, i2 = -e * z2 / both, e * (z2 + z0) / both, -e * z0 / both
+    a = np.exp(2j * np.pi / 3)
+    return [abs(i0 + i1 + i2), abs(i0 + a**2 * i1 + a * i2), abs(i0 + a * i1 + a**2 * i2), 3 * abs(i0)]
+
+
+@pytest.mark.parametrize("state, c", [(solved, 1.1), (fault_state, 1.0)])
+@pytest.mark.parametrize("r", [0.0, 0.1])
+@pytest.mark.parametrize("x0", [-0.9, -1.0, -1.1])
+def test_negative_and_zero_sequence_may_cancel_in_a_fault_of_two_lines_to_earth(x0, r, state, c):
+    """``Z2 + Z0 = 0``: the current has no way through the two in parallel,
+    and what the fault carries is finite all the same."""
+    net, bus = at_one_bus(complex(-r, x0), r)
+    if r:
+        net.earthing["r0_ohm"] = 0.0  # no resistance is negative; then nothing cancels wholly
+    z0 = complex(0.0, x0)
+    z = complex(r, 1.0)
+    row = state(net, bus, "2ph-g")
+    by_hand = lines_by_hand("2ph-g", c * 10.0 / ROOT3, z, z, z0)
+    found = [row[f"ikss_{line}_ka"] for line in "abce"]
+    np.testing.assert_allclose(found, by_hand, rtol=1e-9, atol=1e-9)
+
+
+@pytest.mark.parametrize("solve, table", [(perunit.calc_sc, "res_bus_sc"), (perunit.calc_fault, "res_bus_fault")])
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g", "3ph", "2ph"])
+def test_a_fault_that_nothing_limits_is_an_error_with_its_bus(fault, solve, table):
+    """Reactances that cancel: not 4e16 kA or NaN, whichever way the last digit
+    was rounded."""
+
+    def resonant(detuned):
+        if fault in ("1ph", "2ph-g"):  # Z1 = Z2 = j1 ohm
+            net, bus = at_one_bus(complex(0.0, {"1ph": -2.0, "2ph-g": -0.5}[fault] * detuned))
+            return net, bus, 0.0
+        net, bus = at_one_bus(1j)  # and behind it a capacitor in series: -j1 ohm at its end
+        end = pp.create_bus(net, 10.0)
+        pp.create_impedance(net, bus, end, rft_pu=0.0, xft_pu=-2.0 * detuned, sn_mva=100.0)
+        return net, end, 1.0
+
+    for detuned in (1.0, 1.0 + 1e-14, 1.0 - 3e-13):
+        net, bus, x_fault = resonant(detuned)
+        with pytest.raises(perunit.SolverError, match=rf"nothing limits.*bus {bus}\b.*cancel"):
+            solve(net, bus, fault=fault, x_fault_ohm=x_fault)
+    # beside it the current is what the rest of the impedance lets through
+    net, bus, x_fault = resonant(1.0 + 1e-4)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        solve(net, bus, fault=fault, x_fault_ohm=x_fault)
+    assert 1e4 < net[table].ikss_ka[bus] < 2e5
+
+
+def with_a_tuned_coil(km, tuned=1.0, r0_ohm_per_km=0.0):
+    """A cable without losses at a 20 kV busbar and a coil there that
+    compensates exactly what it charges, and a 10 kV grid of its own; with the
+    reactance of the coil."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, kv) for kv in (20.0, 20.0, 10.0)]
+    feeder(net, b[0], 300.0, rx=0.1)
+    feeder(net, b[2], 200.0, rx=0.1, x0x=1.0, r0x0=0.1)
+    pp.create_line_from_parameters(
+        net, b[0], b[1], km, 0.1, 0.1, 250.0, 1.0, r0_ohm_per_km=r0_ohm_per_km, x0_ohm_per_km=0.4,
+        c0_nf_per_km=250.0, endtemp_degree=20.0,
+    )  # fmt: skip
+    half = 2j * math.pi * 50 * 250e-9 * km / 2
+    xn = tuned / (3 * (half + 1 / (0.4j * km + 1 / half)).imag)  # a pi section, open at its far end
+    perunit.create_earthing(net, b[0], xn_ohm=xn)
+    return net, b, xn
+
+
+@pytest.mark.parametrize("state, c, earthed", [(solved, 1.1, "res_earthing_sc"), (fault_state, 1.0, "res_earthing_fault")])
+def test_a_coil_tuned_exactly_leaves_no_current_for_the_fault(state, c, earthed):
+    """Without any resistance nothing is left for the fault, whatever rounding
+    makes of the matrix; the coil carries the voltage of the neutral."""
+    lengths = np.round(np.linspace(0.7, 29.0, 60), 4)
+    calculated = 0
+    for km in lengths:
+        net, b, xn = with_a_tuned_coil(km)
+        neutral = c * 20.0 / ROOT3
+        for bus, fault in ((b[0], "1ph"), (b[0], "2ph-g"), (b[1], "1ph"), (b[2], "1ph")):
+            row = state(net, bus, fault)
+            coil = net[earthed].ikss_e_ka.iloc[0]
+            if bus == b[2]:  # nothing of it is in the other grid
+                assert row.ikss_ka == pytest.approx(c / 1.1 * 200.0 / ROOT3 / 10.0, rel=1e-9)
+                assert coil == 0.0
+                continue
+            assert row.ikss_e_ka < 1e-9 * neutral / xn + 1e-12
+            if fault == "1ph" and bus == b[0]:
+                assert coil == pytest.approx(neutral / xn, rel=1e-9)
+            calculated += 1
+    assert calculated == 3 * len(lengths)
+
+
+def test_what_cancels_in_the_network_is_not_said_to_lack_a_source():
+    """Two impedances in parallel whose admittances cancel: nothing determines
+    the voltage behind them, although the feeder is connected."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, 20.0) for _ in range(2)]
+    feeder(net, b[0], 300.0, rx=0.1)
+    for x in (0.1, -0.1):
+        pp.create_impedance(net, *b, rft_pu=0.0, xft_pu=x, sn_mva=100.0)
+    with pytest.raises(perunit.SolverError) as raised:
+        perunit.calc_sc(net, b[1])
+    assert f"nothing determines the voltage at bus {b[1]} during it" in str(raised.value)
+    assert "no source feeds that part of the network, or its impedances cancel" in str(raised.value)

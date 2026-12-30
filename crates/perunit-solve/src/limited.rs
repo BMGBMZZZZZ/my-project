@@ -28,7 +28,7 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState,
 };
 
-use crate::fault::{ComplexLu, FaultError, singular_in_part};
+use crate::fault::{ComplexLu, FaultError, inverse_sum, singular_in_part, zero_sequence_lu};
 use crate::linear::SparseLu;
 use crate::slope::{Phasor, Real};
 
@@ -249,35 +249,49 @@ impl Placed<'_> {
 /// How the voltages at the fault, as they would be without it, give the
 /// currents into it: rows are the zero, the positive and the negative
 /// sequence, columns the voltages of the positive and the negative one.
-/// The impedances include that of the fault in each faulted line; an
-/// admittance of zero stands for a sequence without a way back.
-fn into_fault(kind: FaultKind, z1: Complex64, y2: Complex64, y0: Complex64) -> [[Complex64; 2]; 3] {
+/// `z0`, `z1` and `z2` are the impedances of the networks at the fault, two
+/// of them `None` where the sequence has no way back, and `zf` is that of the
+/// fault in each faulted line. `None` where they cancel and nothing limits a
+/// current.
+fn into_fault(
+    kind: FaultKind,
+    z1: Complex64,
+    z2: Option<Complex64>,
+    z0: Option<Complex64>,
+    zf: Complex64,
+) -> Option<[[Complex64; 2]; 3]> {
+    use FaultKind::{LineToEarth, LineToLine, LineToLineToEarth, ThreePhase};
     let none = Complex64::ZERO;
-    let y1 = z1.inv();
-    match kind {
-        FaultKind::ThreePhase => [[none; 2], [y1, none], [none, y2]],
-        FaultKind::LineToEarth => {
-            if y2 == none || y0 == none {
-                return [[none; 2]; 3];
-            }
-            let g = (z1 + y2.inv() + y0.inv()).inv();
-            [[g; 2]; 3]
+    let in_series = |other: Complex64| inverse_sum([z1, other, 2.0 * zf]);
+    match (kind, z0, z2) {
+        (ThreePhase, _, z2) => {
+            let y1 = inverse_sum([z1, zf])?;
+            // shorted as well, though nothing drives a current through it
+            let y2 = z2.and_then(|z2| inverse_sum([z2, zf])).unwrap_or(none);
+            Some([[none; 2], [y1, none], [none, y2]])
         }
-        FaultKind::LineToLine => {
-            if y2 == none {
-                return [[none; 2]; 3];
-            }
-            let g = (z1 + y2.inv()).inv();
-            [[none; 2], [g, -g], [-g, g]]
+        (LineToEarth, Some(z0), Some(z2)) => {
+            let y = inverse_sum([z1, z2, z0, 3.0 * zf])?;
+            Some([[y; 2]; 3])
         }
-        FaultKind::LineToLineToEarth => {
-            let sum = y1 + y2 + y0;
-            [
-                [-y0 * y1 / sum, -y0 * y2 / sum],
-                [y1 * (y2 + y0) / sum, -y1 * y2 / sum],
-                [-y2 * y1 / sum, y2 * (y1 + y0) / sum],
-            ]
+        (LineToLine, _, Some(z2)) | (LineToLineToEarth, None, Some(z2)) => {
+            let y = in_series(z2)?;
+            Some([[none; 2], [y, -y], [-y, y]])
         }
+        (LineToLineToEarth, Some(z0), None) => {
+            let y = in_series(z0)?;
+            Some([[-y, none], [y, none], [none; 2]])
+        }
+        (LineToLineToEarth, Some(z0), Some(z2)) => {
+            let [z0, z1, z2] = [z0 + zf, z1 + zf, z2 + zf];
+            let y = inverse_sum([z1 * z2, z1 * z0, z2 * z0])?;
+            Some([
+                [-z2 * y, -z1 * y],
+                [(z0 + z2) * y, -z0 * y],
+                [-z0 * y, (z0 + z1) * y],
+            ])
+        }
+        (LineToEarth | LineToLine | LineToLineToEarth, ..) => Some([[none; 2]; 3]),
     }
 }
 
@@ -698,18 +712,23 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             }
             CscMatrix::from_triplets(y.nrows(), y.ncols(), &triplets)
         };
-        let factorized = |y: &CscMatrix<Complex64>, rows: &[Option<usize>]| {
-            if y.nrows() == 0 {
-                return Ok(None);
-            }
-            ComplexLu::<L>::new(y)
-                .map(Some)
-                .map_err(|source| singular_in_part(source, rows))
-        };
+        let rows0 = &problem.zero.row;
         let mut positive =
             ComplexLu::<L>::new(&with_sources(&problem.y1, 0)).map_err(FaultError::Singular)?;
-        let mut negative = factorized(&with_sources(&problem.negative.y, 1), row2)?;
-        let zero = factorized(&problem.zero.y, &problem.zero.row)?;
+        let mut negative = match problem.negative.y.nrows() {
+            0 => None,
+            _ => Some(
+                ComplexLu::<L>::new(&with_sources(&problem.negative.y, 1))
+                    .map_err(|source| singular_in_part(source, row2))?,
+            ),
+        };
+        let zero = match problem.zero.y.nrows() {
+            0 => None,
+            _ => Some(
+                zero_sequence_lu(&problem.zero.y)
+                    .map_err(|source| singular_in_part(source, rows0))?,
+            ),
+        };
         let mut from_source = Vec::with_capacity(problem.sources.len());
         let mut from_source_negative = Vec::with_capacity(problem.sources.len());
         for source in &problem.sources {
@@ -765,9 +784,9 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             (Some(lu), Some(_)) => Some(column_of(lu, &problem.zero, row)?),
             _ => None,
         };
-        let admittance =
-            |column: &Option<Vec<Complex64>>| column.as_ref().map_or(none, |z| (z[row] + zf).inv());
-        let g = into_fault(kind, z1[row] + zf, admittance(&z2), admittance(&z0));
+        let own = |column: &Option<Vec<Complex64>>| column.as_ref().map(|z| z[row]);
+        let g = into_fault(kind, z1[row], own(&z2), own(&z0), zf)
+            .ok_or(FaultError::Unlimited { row })?;
         let zeros = vec![none; n];
         let z2 = z2.unwrap_or_else(|| zeros.clone());
 

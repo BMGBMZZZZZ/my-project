@@ -1193,8 +1193,10 @@ def calc_sc(
         The network cannot be compiled for a fault; the message names the
         element and the column.
     SolverError
-        The impedances cannot be calculated: they cancel somewhere, as an
-        inductance and a capacitance in resonance do.
+        The impedances cancel, as an inductance and a capacitance in
+        resonance do: those a fault sees, so that nothing limits its current,
+        or some in the network, so that nothing determines a voltage. The
+        message names the bus.
     """
     import pandas as pd
 

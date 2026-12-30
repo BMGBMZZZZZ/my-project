@@ -36,15 +36,20 @@ pub enum FaultError {
         field: &'static str,
     },
     /// The admittance matrix is singular: a part of the network has no path
-    /// to any source's impedance. The column of a [`LinearError::Singular`]
-    /// is a row of the problem in that part.
+    /// to any source's impedance, or its admittances cancel. The column of a
+    /// [`LinearError::Singular`] is a row of the problem in that part.
     Singular(LinearError),
+    /// The impedances a fault sees cancel, as an inductance and a
+    /// capacitance in resonance do.
+    Unlimited {
+        /// The row of the fault.
+        row: usize,
+    },
 }
 
 impl FaultError {
     /// The message, with every row called what `name` makes of it.
     pub fn message(&self, name: impl Fn(usize) -> String) -> String {
-        let unfed = "the network cannot be solved for a fault, no source feeds a part of it";
         match self {
             FaultError::Shape => {
                 "the fault problem is not well formed: arrays and matrices differ in size"
@@ -55,10 +60,18 @@ impl FaultError {
                 "the fault problem is not well formed: `{field}` holds a value that is not finite"
             ),
             FaultError::Singular(LinearError::Singular { column: Some(row) }) => format!(
-                "{unfed}: nothing determines the voltage at {} during the fault",
+                "the network cannot be solved for a fault, nothing determines the voltage at {} \
+                 during it: no source feeds that part of the network, or its impedances cancel",
                 name(*row)
             ),
-            FaultError::Singular(source) => format!("{unfed}: {source}"),
+            FaultError::Singular(source) => {
+                format!("the network cannot be solved for a fault: {source}")
+            }
+            FaultError::Unlimited { row } => format!(
+                "nothing limits the current of a fault at {}: the impedances it sees cancel, as an \
+                 inductance and a capacitance in resonance do",
+                name(*row)
+            ),
         }
     }
 }
@@ -88,6 +101,44 @@ pub(crate) fn singular_in_part(source: LinearError, rows: &[Option<usize>]) -> F
         },
         other => other,
     })
+}
+
+/// The inverse of the sum of what limits a current; `None` where the terms
+/// cancel. What is left of them then is rounding, or less than any data are
+/// good for.
+pub(crate) fn inverse_sum<const N: usize>(terms: [Complex64; N]) -> Option<Complex64> {
+    /// The share of the terms' size up to which their sum is nothing.
+    const NOTHING: f64 = 1e-9;
+    let sum: Complex64 = terms.iter().sum();
+    let size: f64 = terms.iter().map(|term| term.norm()).sum();
+    (sum.norm() > NOTHING * size).then(|| sum.inv())
+}
+
+/// The matrix of the zero sequence factorized. Every part of it has a way to
+/// earth, and yet it can be singular: a coil without resistance that is tuned
+/// exactly to the capacitances it compensates carries what they charge by
+/// itself. What a fault drives through such a network is nothing, and the
+/// voltages are finite; both come out if a loss is added that is no more than
+/// rounding.
+pub(crate) fn zero_sequence_lu<L: SparseLu>(
+    y0: &CscMatrix<Complex64>,
+) -> Result<ComplexLu<L>, LinearError> {
+    /// The loss, as a share of what is on the diagonal.
+    const LOSS: f64 = 1e-14;
+    match ComplexLu::new(y0) {
+        Err(LinearError::Singular { .. }) => {
+            let mut triplets = Vec::with_capacity(y0.nnz() + y0.ncols());
+            for col in 0..y0.ncols() {
+                for at in y0.col_range(col) {
+                    let (row, y) = (y0.row_idx()[at], y0.values()[at]);
+                    let loss = if row == col { LOSS * y.norm() } else { 0.0 };
+                    triplets.push((row, col, y + loss));
+                }
+            }
+            ComplexLu::new(&CscMatrix::from_triplets(y0.nrows(), y0.ncols(), &triplets))
+        }
+        other => other,
+    }
 }
 
 /// A complex matrix factorized as the real matrix `[[G, -B], [B, G]]`.
@@ -314,8 +365,8 @@ fn entries(column: &[Complex64], observed: &[usize]) -> Vec<Complex64> {
 ///
 /// # Errors
 ///
-/// A problem that is not well formed, a row that does not exist, or a
-/// singular matrix.
+/// A problem that is not well formed, a row that does not exist, a singular
+/// matrix, or a fault whose current nothing limits.
 pub fn solve_faults<L: SparseLu>(
     problem: &FaultProblem,
     rows: &[usize],
@@ -328,7 +379,11 @@ pub fn solve_faults<L: SparseLu>(
             .lu
             .inverse_column(row)
             .map_err(FaultError::Singular)?;
-        let impedance = column[row] + problem.fault_impedance[row];
+        let zf = problem.fault_impedance[row];
+        let impedance = column[row] + zf;
+        if inverse_sum([column[row], zf]).is_none() {
+            return Err(FaultError::Unlimited { row });
+        }
         faults.push(FaultCurrent {
             row,
             impedance,
@@ -351,8 +406,9 @@ pub fn solve_faults<L: SparseLu>(
 /// * three-phase: `I1 = E / Z1`, as in [`solve_faults`];
 /// * line to earth: `I1 = I2 = I0 = E / (Z1 + Z2 + Z0)`;
 /// * line to line: `I1 = -I2 = E / (Z1 + Z2)`;
-/// * line to line to earth: `I1 = E / (Z1 + Z2 Z0 / (Z2 + Z0))`,
-///   `I2 = -I1 Z0 / (Z2 + Z0)`, `I0 = -I1 Z2 / (Z2 + Z0)`.
+/// * line to line to earth: `I1 = E (Z2 + Z0) / D`, `I2 = -E Z0 / D`,
+///   `I0 = -E Z2 / D` with `D = Z1 Z2 + Z1 Z0 + Z2 Z0`, which is finite
+///   where `Z2` and `Z0` cancel.
 ///
 /// Where zero-sequence current has no way back, a line-to-earth fault
 /// carries no current and a line-to-line-to-earth fault is a line-to-line
@@ -360,8 +416,8 @@ pub fn solve_faults<L: SparseLu>(
 ///
 /// # Errors
 ///
-/// A problem that is not well formed, a row that does not exist, or a
-/// singular matrix.
+/// A problem that is not well formed, a row that does not exist, a singular
+/// matrix, or a fault whose current nothing limits.
 pub fn solve_unbalanced<L: SparseLu>(
     problem: &SequenceFaultProblem,
     kind: FaultKind,
@@ -398,7 +454,7 @@ pub fn solve_unbalanced<L: SparseLu>(
         None
     } else {
         Some(
-            ComplexLu::new(&problem.y0)
+            zero_sequence_lu(&problem.y0)
                 .map_err(|source| singular_in_part(source, &problem.zero_row))?,
         )
     };
@@ -414,25 +470,26 @@ pub fn solve_unbalanced<L: SparseLu>(
             (Some(zero), Some(lu)) => Some(lu.inverse_column(zero).map_err(singular)?),
             _ => None,
         };
-        let (z1, z2) = (column1[row] + zf, column2[row] + zf);
-        let z0 = match (&column0, problem.zero_row[row]) {
-            (Some(column), Some(zero)) => Some(column[zero] + zf),
+        let (own1, own2) = (column1[row], column2[row]);
+        let own0 = match (&column0, problem.zero_row[row]) {
+            (Some(column), Some(zero)) => Some(column[zero]),
             _ => None,
         };
+        let (z1, z2, z0) = (own1 + zf, own2 + zf, own0.map(|own0| own0 + zf));
         let none = Complex64::ZERO;
-        let i = match (kind, z0) {
-            (FaultKind::ThreePhase, _) => [none, e / z1, none],
-            (FaultKind::LineToEarth, Some(z0)) => [e / (z1 + z2 + z0); 3],
-            (FaultKind::LineToEarth, None) => [none; 3],
-            (FaultKind::LineToLine, _) | (FaultKind::LineToLineToEarth, None) => {
-                let i1 = e / (z1 + z2);
-                [none, i1, -i1]
+        let i = match (kind, own0, z0) {
+            (FaultKind::ThreePhase, ..) => inverse_sum([own1, zf]).map(|y| [none, e * y, none]),
+            (FaultKind::LineToEarth, Some(own0), _) => {
+                inverse_sum([own1, own2, own0, 3.0 * zf]).map(|y| [e * y; 3])
             }
-            (FaultKind::LineToLineToEarth, Some(z0)) => {
-                let i1 = e / (z1 + z2 * z0 / (z2 + z0));
-                [-i1 * z2 / (z2 + z0), i1, -i1 * z0 / (z2 + z0)]
+            (FaultKind::LineToEarth, ..) => Some([none; 3]),
+            (FaultKind::LineToLineToEarth, _, Some(z0)) => inverse_sum([z1 * z2, z1 * z0, z2 * z0])
+                .map(|y| [-e * z2 * y, e * (z2 + z0) * y, -e * z0 * y]),
+            (FaultKind::LineToLine | FaultKind::LineToLineToEarth, ..) => {
+                inverse_sum([own1, own2, 2.0 * zf]).map(|y| [none, e * y, -e * y])
             }
         };
+        let i = i.ok_or(FaultError::Unlimited { row })?;
         let observed = &positive.observed;
         let zero = observed
             .iter()
@@ -609,7 +666,7 @@ mod tests {
         assert!(
             error
                 .message(|_| "bus 7".to_owned())
-                .ends_with("nothing determines the voltage at bus 7 during the fault")
+                .contains("nothing determines the voltage at bus 7 during it")
         );
     }
 
