@@ -453,7 +453,7 @@ fn run_dc<'py>(
     Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats)))
 }
 
-/// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
+/// run_short_circuit(tables, f_hz, sn_mva, buses, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, breaking, branch_results)
 ///
 /// Low-level entry point; use `perunit.calc_sc`.
 #[pyfunction]
@@ -472,6 +472,7 @@ fn run_short_circuit<'py>(
     method: &str,
     peak: bool,
     thermal_s: Option<f64>,
+    breaking: Option<(f64, String)>,
     branch_results: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
     use perunit::compile::short_circuit::{Fault, ShortCircuitOptions, compile_short_circuit};
@@ -486,7 +487,7 @@ fn run_short_circuit<'py>(
         },
         r_fault_ohm,
         x_fault_ohm,
-        currents: fault_currents(method, peak, thermal_s)?,
+        currents: fault_currents(method, peak, thermal_s, breaking)?,
         flows: branch_results,
     };
     let (tables, caveats) = py.detach(|| {
@@ -496,6 +497,7 @@ fn run_short_circuit<'py>(
             .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
         caveats.extend(compiled.peak_caveats(&buses, &study, net.f_hz));
         let mut tables = vec![compiled.bus_results(&net, &buses, &study)];
+        caveats.extend(compiled.breaking_caveats(&tables[0]));
         if branch_results {
             let flows = compiled.branch_results(&net, &study);
             tables.extend([flows.lines, flows.trafos, flows.trafo3ws]);
@@ -546,13 +548,31 @@ fn kind_of_fault(name: &str) -> PyResult<FaultKind> {
     }
 }
 
-/// How the peak and the thermal equivalent current are found.
+/// How the currents besides the initial one are found. `breaking` is the
+/// delay of the circuit breaker in seconds and how the sources reach a
+/// fault: `"auto"`, `"radial"` or `"meshed"`.
 fn fault_currents(
     method: &str,
     peak: bool,
     thermal_s: Option<f64>,
+    breaking: Option<(f64, String)>,
 ) -> PyResult<perunit::compile::short_circuit::Currents> {
+    use perunit::compile::breaking::{Breaking, Ways};
     use perunit::compile::short_circuit::{Currents, PeakMethod};
+    let breaking = match breaking {
+        None => None,
+        Some((delay_s, ways)) => Some(Breaking {
+            delay_s,
+            ways: match ways.as_str() {
+                "auto" => Ways::OfTheNetwork,
+                "radial" => Ways::Own,
+                "meshed" => Ways::Common,
+                other => {
+                    return Err(PyValueError::new_err(format!("unknown topology {other:?}")));
+                }
+            },
+        }),
+    };
     Ok(Currents {
         method: match method {
             "radial" => PeakMethod::Radial,
@@ -566,10 +586,11 @@ fn fault_currents(
         },
         peak,
         thermal_s,
+        breaking,
     })
 }
 
-/// run_unbalanced_short_circuit(tables, f_hz, sn_mva, buses, kind, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, branch_results)
+/// run_unbalanced_short_circuit(tables, f_hz, sn_mva, buses, kind, maximum, lv_tol_percent, kt_at_minimum, r_fault_ohm, x_fault_ohm, method, peak, thermal_s, breaking, branch_results)
 ///
 /// Low-level entry point; use `perunit.calc_sc`.
 #[pyfunction]
@@ -589,6 +610,7 @@ fn run_unbalanced_short_circuit<'py>(
     method: &str,
     peak: bool,
     thermal_s: Option<f64>,
+    breaking: Option<(f64, String)>,
     branch_results: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
     use perunit::compile::sequence::{ZeroSequence, compile_sequence_for};
@@ -605,7 +627,7 @@ fn run_unbalanced_short_circuit<'py>(
         },
         r_fault_ohm,
         x_fault_ohm,
-        currents: fault_currents(method, peak, thermal_s)?,
+        currents: fault_currents(method, peak, thermal_s, breaking)?,
         flows: branch_results,
     };
     let (tables, caveats) = py.detach(|| {
@@ -623,6 +645,7 @@ fn run_unbalanced_short_circuit<'py>(
         caveats.extend(compiled.converter_caveats(&buses, &study));
         caveats.extend(compiled.peak_caveats(&buses, &study, net.f_hz));
         let mut tables = vec![compiled.bus_results(&net, &buses, kind, &study)];
+        caveats.extend(compiled.positive.breaking_caveats(&tables[0]));
         if branch_results {
             let flows = compiled.branch_results(&net, &study);
             tables.extend([flows.lines, flows.trafos, flows.trafo3ws]);

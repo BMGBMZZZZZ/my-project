@@ -112,6 +112,76 @@ impl UnionFind {
     }
 }
 
+/// For every row the most sources that one part of the network holds without
+/// that row: what the branches still join when it is taken out. The sources
+/// at the row itself, of which `sources` has the number, are in no part.
+///
+/// One pass: a depth-first search finds the parts that a row alone joins to
+/// the rest (Hopcroft and Tarjan, Communications of the ACM 16, 1973,
+/// 372-378).
+pub(crate) fn sources_behind(
+    sources: &[usize],
+    branches: impl Iterator<Item = (usize, usize)>,
+) -> Vec<usize> {
+    const NOT_YET: usize = usize::MAX;
+    let n = sources.len();
+    let mut neighbours = vec![Vec::new(); n];
+    for (a, b) in branches {
+        neighbours[a].push(b);
+        neighbours[b].push(a);
+    }
+    // when the search came to a row, and the earliest row that it or one
+    // reached from it has a branch to
+    let (mut came, mut earliest) = (vec![NOT_YET; n], vec![0; n]);
+    // the sources at a row and at those reached from it, and of these the
+    // ones in parts that the row alone joins to the rest
+    let (mut below, mut parted) = (sources.to_vec(), vec![0; n]);
+    let mut most = vec![0; n];
+    let mut clock = 0;
+    for start in 0..n {
+        if came[start] != NOT_YET {
+            continue;
+        }
+        // the rows of this part of the network, and the way to the present
+        // one, each with the next of its neighbours to look at
+        let (mut part, mut way) = (Vec::new(), Vec::new());
+        let mut arrive = |row: usize, came: &mut [usize], earliest: &mut [usize]| {
+            (came[row], earliest[row]) = (clock, clock);
+            clock += 1;
+            part.push(row);
+        };
+        arrive(start, &mut came, &mut earliest);
+        way.push((start, 0));
+        while let Some((row, next)) = way.last_mut() {
+            let row = *row;
+            if let Some(&other) = neighbours[row].get(*next) {
+                *next += 1;
+                if came[other] == NOT_YET {
+                    arrive(other, &mut came, &mut earliest);
+                    way.push((other, 0));
+                } else {
+                    earliest[row] = earliest[row].min(came[other]);
+                }
+                continue;
+            }
+            way.pop();
+            if let Some(&(above, _)) = way.last() {
+                earliest[above] = earliest[above].min(earliest[row]);
+                below[above] += below[row];
+                if earliest[row] >= came[above] {
+                    parted[above] += below[row];
+                    most[above] = most[above].max(below[row]);
+                }
+            }
+        }
+        for row in part {
+            let rest = below[start] - sources[row] - parted[row];
+            most[row] = most[row].max(rest);
+        }
+    }
+    most
+}
+
 pub(crate) fn topology(
     net: &Network,
     every_generator_supplies: bool,
@@ -597,4 +667,92 @@ pub(crate) fn topology(
         })
         .collect();
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The same by its definition: the network without the row, piece by piece.
+    fn row_by_row(sources: &[usize], branches: &[(usize, usize)]) -> Vec<usize> {
+        let n = sources.len();
+        let without = |out: usize| {
+            let mut parts = UnionFind::new(n);
+            for &(a, b) in branches {
+                if a != out && b != out {
+                    parts.union(a, b);
+                }
+            }
+            let mut held = vec![0; n];
+            for row in (0..n).filter(|&row| row != out) {
+                held[parts.find(row)] += sources[row];
+            }
+            held.into_iter().max().unwrap_or(0)
+        };
+        // only the part of the network that the row is in counts
+        let mut whole = UnionFind::new(n);
+        for &(a, b) in branches {
+            whole.union(a, b);
+        }
+        let part: Vec<usize> = (0..n).map(|row| whole.find(row)).collect();
+        (0..n)
+            .map(|out| {
+                let of_others: Vec<usize> = (0..n)
+                    .map(|row| {
+                        if part[row] == part[out] {
+                            sources[row]
+                        } else {
+                            0
+                        }
+                    })
+                    .collect();
+                if of_others == sources {
+                    without(out)
+                } else {
+                    row_by_row(&of_others, branches)[out]
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn what_a_network_holds_without_one_of_its_rows() {
+        // a chain 0-1-2 with a loop 2-3-4 behind it, and a part of its own
+        let branches = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 2), (5, 6)];
+        let sources = [1, 2, 0, 1, 1, 4, 1];
+        // without row 1 the part {2, 3, 4} holds two; without row 2 the parts
+        // are {0, 1} with three and {3, 4} with two
+        assert_eq!(
+            sources_behind(&sources, branches.into_iter()),
+            [4, 2, 3, 4, 4, 1, 4]
+        );
+        assert_eq!(sources_behind(&[3], std::iter::empty()), [0]);
+        // a branch between a row and itself, and two in parallel, part nothing
+        assert_eq!(
+            sources_behind(&[1, 1, 1], [(0, 0), (0, 1), (1, 0), (1, 2)].into_iter()),
+            [2, 1, 2]
+        );
+    }
+
+    #[test]
+    fn one_pass_finds_what_taking_out_every_row_finds() {
+        let mut state = 11u64;
+        let mut below = |n: usize| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            ((state >> 33) as usize) % n
+        };
+        let mut parts = 0;
+        for _ in 0..300 {
+            let n = 1 + below(14);
+            let sources: Vec<usize> = (0..n).map(|_| below(3)).collect();
+            let branches: Vec<(usize, usize)> =
+                (0..below(2 * n)).map(|_| (below(n), below(n))).collect();
+            let found = sources_behind(&sources, branches.iter().copied());
+            assert_eq!(found, row_by_row(&sources, &branches), "{branches:?}");
+            parts += usize::from(found.iter().min() != found.iter().max());
+        }
+        assert!(parts > 100, "{parts}");
+    }
 }

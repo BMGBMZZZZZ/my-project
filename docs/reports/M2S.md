@@ -32,10 +32,11 @@
 - **One check that does not go through pandapower's code**: the meshed
   network of IEC TR 60909-4 without its generators, against values from
   PowerFactory. Agreement to the four decimals given.
-- **Not done**: power station units, the breaking current. See
+- **Not done**: power station units, the steady-state current. See
   [What it does not do](#what-it-does-not-do). Unbalanced faults
-  ([S](S.md)), faults from the state a power flow found ([K4](K4.md)) and
-  what each source feeds (difference 27) came later.
+  ([S](S.md)), faults from the state a power flow found ([K4](K4.md)), what
+  each source feeds (difference 27) and the [breaking current](#breaking-current)
+  came later.
 - An independent review was run on the code and found no wrong current
   at a bus; what it did find is under [Review](#review).
 
@@ -47,6 +48,7 @@
 | Compile | `compile_short_circuit`: the network as admittances for a fault. Lines and transformers go through the same generic models as for the power flow, with the parameters the standard prescribes. Sources become impedances to earth or sources of current. A second matrix holds the network at the equivalent frequency of method C | `perunit-compile/src/short_circuit.rs` |
 | Numeric contract | `FaultProblem`: the admittance matrix, those at equivalent frequencies, the voltage factor and the fault impedance of every row, current sources; `FaultStudy`: what solving it gives | `perunit-numeric/src/fault.rs` |
 | Solve | `solve_faults`: one factorization, one solve per fault; complex systems as real ones of twice the size, so every LU backend serves | `perunit-solve/src/fault.rs` |
+| Breaking current (2026-12-30) | the factors `mu` and `q`, how the sources reach a fault, what is left when a breaker opens | `perunit-compile/src/breaking.rs` |
 | Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, and since 2026-12-30 `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc`, `res_sgen_sc` | `perunit-compile/src/short_circuit.rs` |
 | Python | `perunit.calc_sc` | `python/perunit/_network.py` |
 
@@ -162,7 +164,7 @@ Found by the audit of 2026-12-29 and added to this list:
 16. **`Ith` by method B has the `kappa` of method C.** The factor 1.15 of
     method B is a margin on the peak; read as a time constant and limited
     to 2.0 it would say that the d.c. component never decays. This is a
-    reading, not a quotation: the text of clause 12 was not at hand.
+    reading, not a quotation: the text of clause 14 was not at hand.
     Against the integral of the current in the network of IEC TR 60909-4
     and in random meshed networks it is within a few per cent; with the
     `kappa` of method B it would be up to 70 % too high.
@@ -263,6 +265,10 @@ Since 2026-12-30:
     stays below the `I"k` of `res_bus_sc`, which counts the share of every
     converter by its magnitude (difference 13). A source that the
     calculation leaves out holds NaN, not zero.
+28. **The breaking current** `ib_ka` and its d.c. component `idc_ka`, with
+    `ib=True` and `tmin_s`: [below](#breaking-current). pandapower has
+    neither, nor the column `pole_pairs` of `net.motor`, which is perunit's
+    own.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
@@ -273,6 +279,115 @@ length, a line between buses whose nominal voltages differ by more than
 switch of a three-winding transformer at a bus that several of its windings
 share, unless all of them are open ([M2](M2.md#behaviour-of-pandapower-found-in-m2),
 difference 29).
+
+## Breaking current
+
+`calc_sc(ib=True, tmin_s=...)` writes what is left of a fault when the
+contacts of a circuit breaker part, `tmin_s` seconds after it began (the
+minimum time delay: the shortest time of the relay plus the opening time of
+the breaker). `ib_ka` is the symmetrical breaking current of clause 9,
+`idc_ka` the d.c. component at the same moment, clause 10, for a fault that
+begins at the worst one. Their ratio `idc / (sqrt(2) ib)` is what the rated
+d.c. component of a breaker is compared with.
+
+**What decays.** Only what machines feed in, and only if it is more than twice
+their rated current in the beginning. With `x` for that ratio:
+
+| `tmin_s` | `mu`, synchronous machines | `q`, asynchronous machines, times their `mu` |
+|---|---|---|
+| 0.02 | `0.84 + 0.26 exp(-0.26 x)` | `1.03 + 0.12 ln m` |
+| 0.05 | `0.71 + 0.51 exp(-0.30 x)` | `0.79 + 0.12 ln m` |
+| 0.10 | `0.62 + 0.72 exp(-0.32 x)` | `0.57 + 0.12 ln m` |
+| 0.25 and more | `0.56 + 0.94 exp(-0.38 x)` | `0.26 + 0.10 ln m` |
+
+`m` is the rated active power in MW per pair of poles. Neither factor is above
+1, and `q` is not below 0, where the logarithm takes it for a small motor (50 kW
+with one pair of poles after 0.25 s). Between two delays they are linear. A
+delay below 0.02 s is refused, since the standard has no factors for it.
+Network feeders, converters and doubly-fed generators keep their current. A
+motor without a number of pairs of poles has one, and so has an asynchronous
+static generator, with its apparent power for the active one: both make the
+current decay more slowly.
+
+**Where these numbers come from**, since the text was not at hand:
+
+- `mu`: from memory. The four curves stand in a comment in the source of
+  pandapower 2.14.11 (`shortcircuit/currents.py`) too, and the one for 0.10 s
+  reproduces the values that pandapower's tests give for the network of
+  IEC TR 60909-4 (worked outside of perunit, which refuses the power station
+  units in it). That nothing decays up to `x = 2` is quoted from
+  GB/T 15544-1995, that values between the curves may be interpolated from a
+  secondary source.
+- `q` for 0.02 s and 0.05 s: quoted from GB/T 15544.1-2013, which is
+  IEC 60909-0:2001. For 0.10 s it reproduces the same values. **For 0.25 s it
+  is from memory only**, and no search found it. It counts from 0.10 s on,
+  for motors that feed the fault with more than twice their rated current.
+- The factors are said to hold for turbine and salient-pole generators and
+  for synchronous condensers, with rotating exciters or with static ones, the
+  latter for a delay below 0.25 s. **perunit does not know the excitation.**
+  For others, such as the compound excitation of small sets, take `ikss_ka`.
+
+**How it adds up.** The standard has two ways, and the numbers differ:
+
+- Every source has a way of its own to the fault (`topology="radial"`):
+  `Ib = sum mu_i q_i |I"k,i|`, the currents as the fault has them, on its
+  voltage level.
+- The sources have common ways (`"meshed"`): `Ib = I"k - sum dU"_j /
+  (c Un / sqrt(3)) (1 - mu_j q_j) I"k,j` over the machines, as phasors, with
+  the voltage `dU"_j = j X"_j I"k,j` across the reactance of the machine
+  (that in its impedance, with `K_G`). Where one gives less the others give
+  more.
+
+`topology="auto"`, the default, decides for every fault: common ways if some
+part of the network without the faulted bus holds more than one source, or if
+several sources feed a fault that has an impedance itself. This is a rule of
+perunit's, not a quotation. It is what the values for the network of
+IEC TR 60909-4 and the smaller ones in pandapower's tests follow, some of
+which come from the first sum and some from the second. Neither is on the safe
+side of the other: in 400 random stations the second lies between 16 % below
+the first and 20 % above, since it adds phasors and the first magnitudes. Where
+unlike transformers in parallel leave no single ratio between a source and the
+fault, the second is taken whatever is asked for.
+
+**The d.c. component** follows the same rule. By their own ways the sources'
+components decay each by `R/X` of its way and are added; by common ones the
+whole decays by `R/X` of method C, at the equivalent frequency for the time:
+
+| `f t` | below 1 | below 2.5 | below 5 | 5 and more |
+|---|---|---|---|---|
+| `fc / f` | 0.27 | 0.15 | 0.092 | 0.055 |
+
+(quoted; at an edge the lower frequency, and 0.055 beyond 12.5, where the table
+ends). The resistance of a generator is that of its armature here, not the
+fictitious one that stands for the decay of the peak. The standard gives method
+C for meshed networks and has no word on the first case; it is taken because
+the exact transient is there almost the sum. Against that transient, the
+network as resistances and inductances and the fault at the worst moment, at
+eight times from 0.02 s to 0.5 s:
+
+| Faults of 200 random stations | Difference, as a share of the first peak `sqrt(2) I"k` |
+|---|---|
+| by own ways, 98 faults | -0.9 to +0.2 % |
+| the same faults by method C | -2.5 to +23 % |
+| by common ways, 1149 faults | -2.8 to +28 % |
+
+**The limit of method C is the low side at long delays**, and it goes by the
+resistance of the generators: 0.25 s after the fault it is up to 2 % too low with
+`X"d / R` from 15 to 40, 7 % from 40 to 80, and 12 % from 80 to 150, which is
+where large machines are. For a breaker at such a machine that opens late the
+method is not enough.
+
+**No current zero.** Beside a large generator the d.c. component can stay above
+the peak of the symmetrical current for some periods, and a breaker has
+nothing to interrupt the current at. `calc_sc` names the buses. How long it
+lasts, and what an arc makes of it, is a matter for a transient calculation and
+for the standard for generator circuit-breakers, IEC/IEEE 62271-37-013.
+
+**Unbalanced faults**: the standard neglects the decay (quoted by others from
+9.2), so that `ib_ka` is `ikss_ka`. The d.c. component is that of the largest
+current of a line, and decays as that of the three-phase fault, as the peak
+factor is that of the three-phase fault; with an earth path of much resistance
+it is over sooner.
 
 ## What it says beside the numbers
 
@@ -287,7 +402,8 @@ No number changes.
 | Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
 | Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`. What the unit feeds is then, for usual data of a 100 MVA unit at 110 kV, 17 % lower to 14 % higher than with `K_S` and 11 % lower to 7 % higher than with `K_SO`; for a diesel set behind 0.4/10.5 kV 1 to 8 % lower (the factors as others quote them) |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source. With a grid of 300 MVA at 10 kV and a generator of 10 MVA behind 5 km of cable `ip` is 4 % too low at the bus of the grid and 22 % at that of the generator |
-| The impedance at a bus has a negative resistance or reactance | there is no peak factor; what is asked for of `ip` and `Ith` is NaN where it needs one, and named; `I"k` stays |
+| The impedance at a bus has a negative resistance or reactance | the decay of the d.c. component is not defined; what is asked for of `ip`, `Ith` and `idc` is NaN where it needs it, and named; `I"k` and `Ib` stay |
+| The d.c. component is above the peak of the symmetrical current when the breaker opens | the current has no zero to be interrupted at ([Breaking current](#breaking-current)) |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
 | Converters raise the current of an unbalanced fault by more than 5 % although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
 | Transformers in a loop whose vector groups do not add up, three-phase faults | the fault leaves them out and is calculated as if they did; in operation they drive a current around the loop. An unbalanced fault is refused |
@@ -303,12 +419,12 @@ No number changes.
 - **The superposition method** with the voltages of a power flow
   (`use_pre_fault_voltage`) is not an option of `calc_sc`; since 2026-12-29
   `perunit.calc_fault` is that method ([K4](K4.md)).
-- **The breaking current `Ib` and the steady-state current `Ik`**, which
-  pandapower does not compute either. `ip` and `Ith` are those of a fault
-  far from generators: near a generator the decay of its contribution is
-  not modelled, and `Ith` is then too high rather than too low. Nor is there
-  a word about how long the d.c. component keeps the current from passing
-  through zero, which is what a breaker beside a generator has to stand.
+- **The steady-state current `Ik`**, which pandapower does not compute
+  either. Its factors `lambda` for generators are curves over the saturated
+  synchronous reactance and the excitation, which the model does not hold.
+- **`Ith` near a generator.** `ip` and `Ith` are those of a fault far from
+  generators (`n = 1`): the decay of a generator's contribution is not in
+  `Ith`, which is then too high rather than too low.
 - **Method B with `topology="auto"`**, which needs a search of all paths
   from a bus to the sources.
 - **`res_switch_sc`**: the current through a closed switch between buses is
@@ -345,14 +461,15 @@ No number changes.
 | Network of IEC TR 60909-4 without generators, `I"k` and `ip` by method C at five buses | values from PowerFactory, as given in pandapower's test file | largest difference 9e-5 kA in 40 kA |
 | The feeder alone | its own short-circuit power | exact |
 | A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |
+| Breaking current and d.c. component (2026-12-30) | dense matrices by hand: generators and motors at every delay; 3,555 faults of 600 random stations, each with both ways of adding up and with the rule that chooses, some with a fault impedance, at 50 and 60 Hz | 1.2e-14 relative |
 | Currents of the sources (2026-12-30) | hand calculation of five kinds of sources at two buses; Kirchhoff's law at the buses of 118 random networks for three-phase faults (without those of three-winding transformers, whose currents have no angles in that table), and for every line and sequence at the buses of 109 for unbalanced ones | 1e-11 relative; 1.3e-13 kA |
 
 Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 60 of the
 random networks for buses and 60 for branches among them; since 2026-12-29
 `test_sc_standard.py` for what the standard has and pandapower has not, by
 hand calculation, and since 2026-12-30 `test_sc_sources.py` for what the
-sources feed in; unit tests of the solver and of the standard's factors in
-the crates.
+sources feed in and `test_sc_breaking.py` for the breaking current; unit tests
+of the solver and of the standard's factors in the crates.
 
 The check against PowerFactory's values is in the test suite since the
 project lead decided on the port: `python/tests/test_iec60909_4.py`, with

@@ -199,8 +199,9 @@ the sources are not in pandapower.
   an earthing; the residual current then depends on a difference of two
   large numbers and on losses and harmonics that the data do not hold.
 - **Faults elsewhere than at a bus, simultaneous faults, open conductors.**
-- **Power station units, the breaking current, near-to-generator decay**:
-  as in M2S.
+- **Power station units**: as in M2S. The breaking current of an unbalanced
+  fault is its initial one, by the standard
+  ([M2S](M2S.md#breaking-current)).
 
 ## Limits of the method, whatever the implementation
 

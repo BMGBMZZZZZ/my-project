@@ -124,3 +124,21 @@ Editions, as found on 2026-12-29 in catalogue entries: IEC 60909-0:2026
 (edition 3.0, 2026-07-23) has replaced the edition of 2016 that this
 calculation is written for; GB/T 15544.1-2023 is a modified and not an
 identical adoption of IEC 60909-0:2016. Neither is implemented.
+
+## Amendment (2026-12-30): the breaking current
+
+`Ib` was out of scope since there was nothing to compare it with. Whoever
+chooses a circuit breaker beside a generator or a bus of large motors needs it,
+with the d.c. component at the moment the contacts part, and there are other
+means to check it: dense matrices by hand, the exact transient of a network of
+resistances and inductances for the d.c. component, and the values for the
+network of IEC TR 60909-4 in the tests of pandapower.
+
+- `calc_sc(ib=True, tmin_s=...)` writes `ib_ka` and `idc_ka`. The delay has no
+  default: it is that of a relay and a breaker, and the result depends on it.
+- The standard adds up what is left of the sources in two ways, and the results
+  differ by up to a fifth in either direction. Which one is taken is decided for
+  every fault by how the sources reach it, and can be set.
+- The factors rest on what others quote, one of them on memory alone:
+  [M2S.md](../reports/M2S.md#breaking-current) says which.
+- Still out of scope: the steady-state current `Ik`, ANSI/IEEE C37.010.

@@ -34,6 +34,7 @@ const CURRENTS: Currents = Currents {
     method: PeakMethod::EquivalentFrequency,
     peak: true,
     thermal_s: Some(1.0),
+    breaking: None,
 };
 
 /// What the tables of `net` ask for: the currents above, and what flows.

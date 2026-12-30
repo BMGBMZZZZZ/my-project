@@ -129,6 +129,14 @@ pub enum Caveat {
         /// The columns that hold NaN for it.
         columns: &'static [&'static str],
     },
+    /// Buses where the d.c. component is above the peak of the symmetrical
+    /// current when a breaker opens, this many seconds after the fault.
+    NoCurrentZero {
+        /// The buses.
+        buses: Vec<i64>,
+        /// The delay in seconds.
+        delay_s: f64,
+    },
     /// Buses without an external grid or a slack generator to set an
     /// operating point.
     WithoutReference(Vec<i64>),
@@ -347,11 +355,18 @@ impl fmt::Display for Caveat {
             ),
             Caveat::NoPeakFactor { buses: at, columns } => write!(
                 f,
-                "at {} the impedance has a negative resistance or reactance, for which the factor \
-                 of the peak current is not defined: {} {} NaN",
+                "at {} the impedance has a negative resistance or reactance, for which the decay \
+                 of the d.c. component is not defined: {} {} NaN",
                 buses(at),
                 Listed(columns),
                 if columns.len() == 1 { "is" } else { "are" }
+            ),
+            Caveat::NoCurrentZero { buses: at, delay_s } => write!(
+                f,
+                "at {} the d.c. component is above the peak of the symmetrical current {delay_s} s \
+                 after the fault: the current has no zero for a circuit breaker to interrupt it at \
+                 until that component has decayed further",
+                buses(at)
             ),
             Caveat::WithoutReference(at) => write!(
                 f,
@@ -745,6 +760,42 @@ impl ShortCircuit {
         let faults = study.faults.iter();
         let ratios = faults.map(|fault| (fault.row, (fault.impedance, &fault.r_over_x[..])));
         self.caveats_of_factors(buses, &ratios.collect(), f_hz)
+    }
+
+    /// What whoever reads the breaking currents in `table`, `res_bus_sc`, has
+    /// to know: where the d.c. component is not defined, and where it is so
+    /// large that the current has no zero. Nothing if they are not in it.
+    pub fn breaking_caveats(&self, table: &crate::ResultTable) -> Vec<Caveat> {
+        let column = |name| table.column(name);
+        let (Some(breaking), Some(ib), Some(idc)) = (
+            self.options.currents.breaking,
+            column("ib_ka"),
+            column("idc_ka"),
+        ) else {
+            return Vec::new();
+        };
+        let (mut undefined, mut without_zero) = (Vec::new(), Vec::new());
+        for ((&bus, ib), idc) in table.index.iter().zip(ib).zip(idc) {
+            if idc.is_nan() && !ib.is_nan() {
+                undefined.push(bus);
+            } else if *idc > 2.0_f64.sqrt() * ib {
+                without_zero.push(bus);
+            }
+        }
+        let mut out = Vec::new();
+        if !undefined.is_empty() {
+            out.push(Caveat::NoPeakFactor {
+                buses: undefined,
+                columns: &["idc_ka"],
+            });
+        }
+        if !without_zero.is_empty() {
+            out.push(Caveat::NoCurrentZero {
+                buses: without_zero,
+                delay_s: breaking.delay_s,
+            });
+        }
+        out
     }
 
     /// The same from the impedance and the ratios `R/X` of the faults by row.

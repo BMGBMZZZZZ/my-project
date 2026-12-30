@@ -63,6 +63,15 @@ sequence, and converters are sources in the positive sequence of every fault;
 what they feed into the negative sequence, and faults fed by converters alone,
 are in stage K4.
 
+## Kernel line: what a circuit breaker has to interrupt
+
+On 2026-12-30, in `calc_sc` ([ADR-0008](adr/0008-short-circuit-before-archiving.md),
+second amendment): what every source feeds into a fault
+([M2S](reports/M2S.md), difference 27), the symmetrical breaking current and
+the d.c. component when the contacts part
+([Breaking current](reports/M2S.md#breaking-current)). Open: the factors
+against the text of the standard, `q` for 0.25 s first.
+
 ## Kernel line: faults from an operating point (K4)
 
 Framework 7.2 and 9.2, stage K4: `perunit.calc_fault`, with converters whose

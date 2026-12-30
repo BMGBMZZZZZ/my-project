@@ -19,6 +19,7 @@ use std::collections::HashMap;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, FaultKind, UnbalancedFault, UnbalancedStudy, phases};
 
+use crate::breaking::Opening;
 use crate::elements::Branch;
 use crate::sequence::{SequenceNetworks, ZeroPath};
 use crate::short_circuit::{Currents, Factors, SourceResults, larger};
@@ -117,11 +118,9 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
             columns.extend(["rk0_ohm", "xk0_ohm"]);
         }
     }
-    if currents.peak {
-        columns.push("ip_ka");
-    }
-    if currents.thermal_s.is_some() {
-        columns.push("ith_ka");
+    columns.extend(currents.columns());
+    if currents.breaking.is_some() {
+        columns.push("idc_ka");
     }
     columns.extend([
         "rk_ohm",
@@ -199,17 +198,6 @@ pub(crate) const SOURCE_COLUMNS: [&str; 13] = [
     "ikss_2_degree",
 ];
 
-/// `columns`, and those of the other currents that are asked for.
-fn with_the_others(mut columns: Vec<&'static str>, currents: &Currents) -> Vec<&'static str> {
-    if currents.peak {
-        columns.push("ip_ka");
-    }
-    if currents.thermal_s.is_some() {
-        columns.push("ith_ka");
-    }
-    columns
-}
-
 pub(crate) const EARTHING_COLUMNS: [&str; 3] = ["ikss_e_ka", "ikss_e_degree", "vm_n_kv"];
 
 pub(crate) const VOLTAGE_COLUMNS: [&str; 12] = [
@@ -255,7 +243,10 @@ impl SequenceNetworks {
     /// back), or for a line-to-line fault `skss_mw`; `ip_ka` and `ith_ka`
     /// if asked for, with the factors of the three-phase fault.
     ///
-    /// perunit's own: `ikss_a_ka`, `ikss_b_ka`, `ikss_c_ka`, the currents
+    /// perunit's own: `ib_ka` and `idc_ka` if asked for, the symmetrical
+    /// breaking current, which is the initial one (the standard neglects the
+    /// decay of the flux of the machines in an unbalanced fault), and the d.c.
+    /// component, which decays as that of the three-phase fault; `ikss_a_ka`, `ikss_b_ka`, `ikss_c_ka`, the currents
     /// of the three lines into the fault; `ikss_e_ka`, the current into
     /// earth, three times the zero-sequence current; `zero_path`: 0 if
     /// zero-sequence current has no way back from the bus, 1 if it returns
@@ -287,6 +278,7 @@ impl SequenceNetworks {
             .map(|fault| (fault.row, fault))
             .collect();
         let columns = bus_columns(kind, currents);
+        let opening = Opening::of(&self.positive, net.f_hz);
         let mut table = ResultTable::with_columns("res_bus_sc", buses, &columns);
         let sn = net.sn_mva;
         let sqrt3 = 3.0_f64.sqrt();
@@ -321,6 +313,11 @@ impl SequenceNetworks {
                 values.push(ikss * (m + 1.0).sqrt());
             }
             let z = fault.z[0];
+            if let Some(opening) = &opening {
+                let three_phase = self.positive.problem.voltage_factor[row] / z;
+                let left = opening.left(row, three_phase, &fault.transfer[1], &fault.r_over_x);
+                values.extend([ikss, 2.0_f64.sqrt() * left.dc * kind.largest(first)]);
+            }
             values.extend([z.re * base_z, z.im * base_z]);
             values.extend(lines);
             values.push(3.0 * fault.i[0].norm() * base_ka * (1.0 + added));
@@ -395,11 +392,11 @@ impl SequenceNetworks {
     /// [`flows`](crate::short_circuit::ShortCircuitOptions::flows).
     pub fn branch_results(&self, net: &Network, study: &UnbalancedStudy) -> SequenceBranchResults {
         let currents = &self.positive.options.currents;
-        let mut lines = ResultTable::with_columns(
-            "res_line_sc",
-            &net.lines.index,
-            &with_the_others(end_columns(Sides::Line), currents),
-        );
+        let mut line_columns = end_columns(Sides::Line);
+        line_columns.extend(currents.columns().filter(|&name| name != "ib_ka"));
+        let mut source_columns = SOURCE_COLUMNS.to_vec();
+        source_columns.extend(currents.columns());
+        let mut lines = ResultTable::with_columns("res_line_sc", &net.lines.index, &line_columns);
         let mut trafos = ResultTable::with_columns(
             "res_trafo_sc",
             &net.trafos.index,
@@ -414,8 +411,7 @@ impl SequenceNetworks {
             ResultTable::with_columns("res_earthing_sc", &net.earthings.index, &EARTHING_COLUMNS);
         let mut voltages =
             ResultTable::with_columns("res_bus_v_sc", &net.buses.index, &VOLTAGE_COLUMNS);
-        let mut sources =
-            SourceResults::with_columns(net, &with_the_others(SOURCE_COLUMNS.to_vec(), currents));
+        let mut sources = SourceResults::with_columns(net, &source_columns);
         let Some(fault) = study.faults.first() else {
             return SequenceBranchResults {
                 lines,
@@ -685,6 +681,9 @@ impl SequenceNetworks {
             }
             if let Some(m) = m {
                 values.push(largest * (m + 1.0).sqrt());
+            }
+            if currents.breaking.is_some() {
+                values.push(largest);
             }
             sources.set(kind, position, &values);
         }

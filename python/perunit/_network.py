@@ -890,6 +890,8 @@ def calc_sc(
     ip: bool = False,
     ith: bool = False,
     tk_s: float = 1.0,
+    ib: bool = False,
+    tmin_s: float | None = None,
     kappa_method: str = "C",
     r_fault_ohm: float = 0.0,
     x_fault_ohm: float = 0.0,
@@ -903,7 +905,9 @@ def calc_sc(
     fault at every bus (or at ``bus``, one label or several), each on its
     own. Writes ``net.res_bus_sc`` as ``pandapower.shortcircuit.calc_sc``
     does: ``ikss_ka``, ``skss_mw``, ``ip_ka`` and ``ith_ka`` if asked for,
-    ``rk_ohm``, ``xk_ohm``.
+    ``rk_ohm``, ``xk_ohm``; and, which pandapower does not have, ``ib_ka``
+    and ``idc_ka`` if asked for, the breaking current and its d.c.
+    component.
 
     What feeds a fault: external grids (``s_sc_max_mva``, ``rx_max`` or
     their ``_min``), generators (``vn_kv``, ``sn_mva``, ``xdss_pu``,
@@ -931,14 +935,34 @@ def calc_sc(
     supply has no source the method can calculate with, and its results are
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
     that of method C; the impedance at a bus has a negative part, for which
-    there is no peak factor and what needs one is NaN; a line joins two
-    nominal voltages; the buses of a transformer look exchanged; the vector
-    groups of transformers in a loop do not add up; an impedance element can
-    be a line or a transformer; transformers in parallel (``parallel`` above 1)
-    share one neutral impedance; and converters are counted with their full current
-    in an unbalanced fault that leaves the positive-sequence voltage where it
-    was, as a fault to earth does if the neutral is earthed through a
-    resistor or a coil, or not at all.
+    there is no peak factor and what needs one is NaN; the d.c. component is
+    so large when a breaker opens that the current has no zero; a line joins
+    two nominal voltages; the buses of a transformer look exchanged; the
+    vector groups of transformers in a loop do not add up; an impedance
+    element can be a line or a transformer; transformers in parallel
+    (``parallel`` above 1) share one neutral impedance; and converters are
+    counted with their full current in an unbalanced fault that leaves the
+    positive-sequence voltage where it was, as a fault to earth does if the
+    neutral is earthed through a resistor or a coil, or not at all.
+
+    The breaking current ``ib_ka`` is what is left of the symmetrical
+    current ``tmin_s`` seconds after the fault began (clause 9). The current
+    of a generator near the fault decays, by the factor ``mu``, which goes
+    by its initial current in terms of the rated one, and that of an
+    asynchronous machine by ``mu q``, where ``q`` goes by its rated active
+    power per pair of poles. A machine that feeds in twice its rated current
+    or less keeps it, and so do network feeders, converters and doubly-fed
+    generators. How that adds up at the fault goes by ``topology``. The d.c.
+    component ``idc_ka`` is the instantaneous value at the same moment, for
+    a fault that begins at the worst one (clause 10); converters have none.
+    ``idc_ka / (sqrt(2) * ib_ka)`` is the share of it that the rating of a
+    circuit breaker is about. For an unbalanced fault the standard neglects
+    the decay: ``ib_ka`` is ``ikss_ka``, and the d.c. component decays as
+    that of the three-phase fault. The factors hold for machines with
+    rotating exciters, and with static ones for a delay below 0.25 s; where
+    the excitation is another or not known, take ``ikss_ka``. The text of
+    the standard was not at hand: ``docs/reports/M2S.md`` ("Breaking
+    current") says where the factors come from.
 
     Unbalanced faults (``fault`` other than ``"3ph"``) are calculated from
     the three sequence networks. The zero-sequence network is made of
@@ -985,7 +1009,8 @@ def calc_sc(
     current of the faulted line, of two faulted lines the larger),
     ``rk_ohm``, ``xk_ohm`` and ``rk0_ohm``, ``xk0_ohm`` (for ``"2ph"``:
     ``skss_mw``), ``ip_ka`` and ``ith_ka`` if asked for; and of perunit's
-    own ``ikss_a_ka``, ``ikss_b_ka``, ``ikss_c_ka``, the currents of the
+    own ``ib_ka`` and ``idc_ka`` if asked for, ``ikss_a_ka``,
+    ``ikss_b_ka``, ``ikss_c_ka``, the currents of the
     three lines into the fault, ``ikss_e_ka``, the current into earth
     (three times the zero-sequence current), and ``zero_path``: 0 where
     zero-sequence current has no way back from the bus, 1 where it returns
@@ -1009,11 +1034,36 @@ def calc_sc(
         Whether the peak current and the thermal equivalent current for a
         fault of ``tk_s`` seconds are written. Both are those of a fault far
         from generators.
+    ib, tmin_s
+        Whether the breaking current and its d.c. component are written, for
+        a circuit breaker whose contacts part ``tmin_s`` seconds after the
+        fault began: the minimum time delay, the shortest time of the relay
+        plus the opening time of the breaker. It has no default, and it is
+        0.02 s or more, from where on the standard has factors; between
+        0.02, 0.05, 0.1 and 0.25 s they are linear, and from 0.25 s on the
+        last ones hold. The number of pairs of poles of a motor is read from
+        ``net.motor.pole_pairs``, a column of perunit's own; where it is
+        missing or NaN it is one, with which the current decays the slowest.
+        So it is for asynchronous static generators, with ``sn_mva`` for
+        their active power.
     topology, kappa_method
         How the factor of the peak current is found: ``topology="radial"``
         from R/X at the fault, which holds where one path leads from one
         source to the fault; otherwise method ``"C"`` (the equivalent
         frequency) or ``"B"`` with ``topology="meshed"``.
+
+        And how the breaking current adds up. ``"radial"``: every source has
+        a way of its own to the fault, and what is left of its current there
+        is added by magnitude, ``ib = sum mu q ikss``; its d.c. component
+        decays by R/X of its way. ``"meshed"``: the sources have common ones,
+        and where a machine gives less, the others give more: the standard's
+        formula for meshed networks, with the voltages across the reactances
+        of the machines; the d.c. component goes by method C at the frequency
+        that belongs to ``tmin_s``. ``"auto"`` takes for every fault what the
+        network has: the second if some part of the network without the
+        faulted bus holds more than one source, or if several feed a fault
+        with an impedance of its own. Neither is the larger one throughout:
+        the first adds magnitudes, the second phasors.
     r_fault_ohm, x_fault_ohm
         The impedance of the fault itself, in every faulted line. For
         ``"2ph"`` the two lines are joined through twice the value: an arc
@@ -1050,7 +1100,9 @@ def calc_sc(
         ``res_ext_grid_sc``, ``res_gen_sc``, ``res_motor_sc`` and
         ``res_sgen_sc``: ``ikss_ka`` and ``ikss_degree`` at the bus of the
         source, in the network of its own voltage, with ``ip_ka`` and
-        ``ith_ka`` if asked for, by the factors of the fault as for a line.
+        ``ith_ka`` if asked for, by the factors of the fault as for a line,
+        and ``ib_ka``, what is left of its current when the breaker opens
+        (for lines and transformers the standard has none).
         The angles are against the voltage at the fault before it; the
         current of a source counts into the network. As phasors the currents
         of all sources and branches at a bus add to nothing, and at the
@@ -1137,7 +1189,7 @@ def calc_sc(
         case,
         lv_tol_percent,
         {"r_fault_ohm": r_fault_ohm, "x_fault_ohm": x_fault_ohm},
-        {"ip": ip, "ith": ith, "branch_results": branch_results, "kt_at_min": kt_at_min},
+        {"ip": ip, "ith": ith, "ib": ib, "branch_results": branch_results, "kt_at_min": kt_at_min},
     )
     if topology not in ("auto", "radial", "meshed"):
         raise ValueError(f'topology has to be "auto", "radial" or "meshed", not {topology!r}')
@@ -1147,6 +1199,20 @@ def calc_sc(
         raise TypeError(f"tk_s has to be a number, not {tk_s!r}")
     if tk_s <= 0:
         raise ValueError(f"tk_s has to be positive, not {tk_s!r}")
+    if ib and tmin_s is None:
+        raise ValueError(
+            "ib=True needs tmin_s, the minimum time delay in seconds: the shortest time of the relay plus the "
+            "opening time of the circuit breaker"
+        )
+    if tmin_s is not None:
+        if not ib:
+            raise ValueError("tmin_s is the delay of the breaking current, which is written with ib=True")
+        if isinstance(tmin_s, bool) or not isinstance(tmin_s, numbers.Real) or not math.isfinite(tmin_s):
+            raise TypeError(f"tmin_s has to be a number, not {tmin_s!r}")
+        if tmin_s < 0.02:
+            raise ValueError(
+                f"tmin_s has to be 0.02 s or more, from where on the standard has factors for the decay, not {tmin_s!r}"
+            )
     if topology == "radial":
         peak = "radial"
     elif kappa_method == "C" or not (ip or ith):
@@ -1161,8 +1227,9 @@ def calc_sc(
     buses = _faulted("calc_sc", net, bus, branch_results)
     # method B has the thermal equivalent current go by method C
     by_method_c = (ip or ith) and peak == "c" or ith and peak == "meshed_b"
-    if by_method_c and _has(net, "f_hz") and net["f_hz"] not in (50, 60):
-        raise ValueError("method C is defined for 50 and 60 Hz; the network has %r Hz" % (net["f_hz"],))
+    if (by_method_c or ib) and _has(net, "f_hz") and net["f_hz"] not in (50, 60):
+        what = "method C is defined" if by_method_c else "the factors of the breaking current are"
+        raise ValueError("%s for 50 and 60 Hz; the network has %r Hz" % (what, net["f_hz"]))
     # No table of an earlier call stays, whatever happens now: they are
     # empty, as pandapower leaves them, until this call has written them.
     for name in _SC_TABLES:
@@ -1182,6 +1249,7 @@ def calc_sc(
         peak,
         bool(ip),
         float(tk_s) if ith else None,
+        (float(tmin_s), topology) if ib else None,
         bool(branch_results),
     )
     base = (_tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), buses)

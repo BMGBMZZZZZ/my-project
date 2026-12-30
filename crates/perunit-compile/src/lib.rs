@@ -34,6 +34,7 @@
 //! [`Compiled::start_problem`] hands the solve layer what it needs to compute
 //! the start pandapower calls `init="dc"`.
 
+pub mod breaking;
 mod caveat;
 mod dc_results;
 pub mod earthing;

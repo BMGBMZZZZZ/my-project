@@ -756,6 +756,10 @@ table! {
         cos_phi_n: Float = Fill::Float(f64::NAN),
         /// Short circuit: R/X of the motor.
         rx: Float = Fill::Float(f64::NAN),
+        /// Breaking current: the number of its pairs of poles; NaN for one,
+        /// with which its current decays the slowest. pandapower has no such
+        /// column.
+        pole_pairs: Float = Fill::Float(f64::NAN),
         /// Factor applied to the power.
         scaling: Float = Fill::Float(1.0),
         /// Whether the motor is in service.
