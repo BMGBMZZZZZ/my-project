@@ -50,7 +50,7 @@ use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
 use crate::sequence::{
-    Base, EarthShunt, ZeroPath, ZeroSequence, check_vector_groups, zero_network,
+    Base, EarthShunt, UnbalancedFaults, ZeroPath, affected, check_vector_groups, zero_network,
 };
 use crate::sequence_results::{
     EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, earthed_stars, end_columns,
@@ -732,17 +732,13 @@ pub fn compile_superposition<'a>(
         by_the_standard: None,
     };
     if unbalanced {
-        check_vector_groups(net, &base)?;
+        check_vector_groups(net, &base, &affected(&part, provenance, buses))?;
     }
-    let zero = zero_network(
-        net,
-        &base,
-        if without_zero(options.kind) {
-            ZeroSequence::Unused
-        } else {
-            ZeroSequence::FaultsAt(buses)
-        },
-    )?;
+    let faults = UnbalancedFaults {
+        buses,
+        with_earth: !without_zero(options.kind),
+    };
+    let zero = zero_network(net, &base, faults)?;
 
     let fault_z = Complex64::new(options.r_fault_ohm, options.x_fault_ohm);
     let problem = LimitedFaultProblem {

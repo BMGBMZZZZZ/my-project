@@ -549,9 +549,13 @@ impl SequenceNetworks {
             };
             Complex64::from_polar(1.0, self.shift[row] - from)
         };
-        // the currents are in the frame of the matrices
+        // the currents are in the frame of the matrices; none flows where
+        // nothing joins the fault to, and the angle there may not be known
         let end = |row: usize, i0: Complex64, i1: Complex64, i2: Complex64| {
-            let turn = turn_at(row);
+            let turn = match joined[row] {
+                true => turn_at(row),
+                false => Complex64::ONE,
+            };
             end_values([i0, i1 * turn, i2 * turn.conj()], ka(row))
         };
         let stars = earthed_stars(&self.earth);
@@ -679,7 +683,10 @@ impl SequenceNetworks {
             };
             let turn = turn_at(row);
             let v1 = small((c * before[row] + v[1][row]) * turn);
-            let v2 = small(v[2][row] * turn.conj());
+            let v2 = match joined[row] {
+                true => small(v[2][row] * turn.conj()),
+                false => Complex64::ZERO,
+            };
             let polar = |z: Complex64| [z.norm(), degrees(z)];
             let mut values = [f64::NAN; 12];
             // a fault without earth displaces no neutral, wherever it floats,

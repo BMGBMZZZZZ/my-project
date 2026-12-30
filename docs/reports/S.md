@@ -78,7 +78,12 @@ How the zero sequence is modelled:
   is the capacitive earth-fault current, with no special case.
 - **Two-winding transformers** by vector group: YNd and Dyn as a shunt at
   the earthed side; YNy and Yyn as a shunt through the magnetising
-  impedance; YNyn as a T; ZN at the high-voltage side as a shunt. A
+  impedance; YNyn as a T; ZN at the high-voltage side as a shunt. Two
+  earthed stars may stand at any even hour: four and eight are none with the
+  lines of one side renamed in a circle, which the zero sequence does not
+  notice; two, six and ten are those with the coils of one side reversed,
+  which turns it by 180 degrees (since 2026-12-30; before, any but none and
+  six was refused). A
   neutral impedance counts three times. `K_T` applies as in the positive
   sequence. An earthed star stays when the bus at the other winding is out
   of service, though the transformer is then in no other sequence: its delta
@@ -155,7 +160,7 @@ the test suite pins 30 of them.
 | 3 | An earthed zigzag at a high-voltage side is referred with the ratio of that side; pandapower uses the other side's | it is connected there | 27 with the side rated 5 % off nominal | 0.09 (`Z0` as a complex number; `rk0_ohm` alone 0.17) |
 | 4 | A feeder with an isolated neutral (`x0x = inf`) is calculated | pandapower fails with NaN in its matrix | all with `"1ph"` | — |
 | 5 | The branch tables hold the currents of the three lines, `3 I0`, `I1`, `I2`. pandapower writes one current per end: the positive-sequence current times 3 (`"1ph"`) or sqrt(3) (`"2ph"`) | that is the current of no line once the zero sequence spreads differently from the positive one or a delta winding lies between: for a line-to-earth fault behind Dyn it gives sqrt(3) times the current of the two lines that carry any | all | — |
-| 6 | A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd multiples of 30 degrees between a star and a delta or a zigzag and even ones between any other pair, 0 or 180 degrees between two earthed stars (zigzags and the two shifts of a three-winding transformer added 2026-12-29). pandapower reads neither for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
+| 6 | A `shift_degree` that contradicts `vector_group` is refused for an unbalanced fault: the clock number if the group has one, odd multiples of 30 degrees between a star and a delta or a zigzag and even ones between any other pair (zigzags and the two shifts of a three-winding transformer added 2026-12-29). So is a loop of transformers whose shifts do not add up. Both only where the fault is: in a part of the network that nothing joins to it no current depends on them (since 2026-12-30; before, one such transformer anywhere stopped every unbalanced fault). pandapower reads neither column for this | the currents of the lines behind the transformer follow it, and pandapower's default of 0 with a group such as Dyn5 gives currents of `2/3 : 1/3 : 1/3` where `1/sqrt(3) : 1/sqrt(3) : 0` flow (found by the review) | — | — |
 | 7 | `ip_ka`, `ith_ka` of a line-to-earth fault are written; pandapower leaves them NaN at the bus | see [Open against the standard](#open-against-the-standard) | all with `"1ph"` | — |
 | 8 | A winding of a three-winding transformer that the zero sequence cannot pass is no branch (added 2026-12-29). pandapower gives it an impedance of 1e20 p.u. | where the part of the network behind it has no capacitance to earth its voltages are left to rounding, which then reaches the rest. Taking the capacitances away there, which cannot change a current at 110 kV by more than 1e-4 of it (seen by making them ten thousand times smaller), changed what pandapower gives at 110 kV by 1 to 160 % | 27 of 150 random ones with `"1ph"`; in 18 more its matrix is singular | 1.6 (`ikss_ka`) |
 | 9 | Every vector group of three windings of Y, YN and D is calculated (added 2026-12-29); pandapower has 17 of the 27 and raises for the others, `YNynyn`, `Ddyn` and `Dynd` among them. It does not read which way two earthed stars are wound | a group is made of its windings; the turn matters where a second path joins the two sides, and for the angle of the currents behind | — | — |

@@ -38,7 +38,7 @@
 //! behind it apart from everything before it.
 
 use std::collections::{HashMap, HashSet};
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 use perunit_model::{ElementRef, Kind, Network};
 use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem};
@@ -226,8 +226,7 @@ pub fn windings(vector_group: &str) -> Option<(Connection, Connection)> {
 /// star has the voltage to neutral of a limb where a delta has that between
 /// two lines, and the two halves of a zigzag, on two limbs, make it stand
 /// like a delta: exactly one star among the two windings turns by an odd
-/// multiple of 30 degrees, any other pair by an even one. Two earthed stars
-/// pass zero-sequence current, which only 0 and 180 degrees describe.
+/// multiple of 30 degrees, any other pair by an even one.
 fn check_shift(
     element: ElementRef,
     column: &'static str,
@@ -255,11 +254,16 @@ fn check_shift(
             "does not fit vector_group: a star against a delta or a zigzag turns by an odd multiple of 30 degrees, any other pair by an even one",
         );
     }
-    let earthed_star = |winding: Winding| winding.connection() == Connection::StarEarthed;
-    if earthed_star(hv) && earthed_star(other) && !hours.is_multiple_of(6) {
-        return bad("has to be 0 or 180 degrees between two earthed stars");
-    }
     Ok(())
+}
+
+/// Whether two stars are wound against each other if the voltages of one lag
+/// those of the other by `shift_degree`, an even multiple of 30 degrees. Four
+/// and eight hours are none with the lines of one star renamed in a circle,
+/// which three equal currents do not notice; two, six and ten are those with
+/// its coils the other way round.
+fn inverted(shift_degree: f64) -> bool {
+    ((shift_degree / 60.0).round() as i64).rem_euclid(2) == 1
 }
 
 /// Compiles `net` into its three sequence networks.
@@ -275,39 +279,45 @@ pub fn compile_sequence(
     net: &Network,
     options: &ShortCircuitOptions,
 ) -> Result<SequenceNetworks, CompileError> {
-    compile_sequence_for(net, options, ZeroSequence::FaultsAt(&net.buses.index))
+    let everywhere = UnbalancedFaults {
+        buses: &net.buses.index,
+        with_earth: true,
+    };
+    compile_sequence_for(net, options, everywhere)
 }
 
-/// What the zero-sequence network is compiled for.
+/// The faults that sequence networks are compiled for. What is missing, not
+/// modelled or contradicts itself matters where their currents flow: vector
+/// groups in the parts of the network with one of them, data of the zero
+/// sequence where their zero-sequence current gets to.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum ZeroSequence<'a> {
-    /// Line-to-line faults, which drive no zero-sequence current: the
-    /// network is left empty and none of its data are read.
-    Unused,
-    /// Faults with earth at these buses. What is missing or not modelled in
-    /// a part of the zero sequence without any of them is left out: no
-    /// zero-sequence current flows there.
-    FaultsAt(&'a [i64]),
+pub struct UnbalancedFaults<'a> {
+    /// The faulted buses.
+    pub buses: &'a [i64],
+    /// Whether they touch earth. A line-to-line fault drives no zero-sequence
+    /// current: that network is then left empty, and none of its data are
+    /// read.
+    pub with_earth: bool,
 }
 
 /// As [`compile_sequence`], for certain faults only.
 ///
 /// # Errors
 ///
-/// Those of [`compile_sequence`], but those about zero-sequence data only
-/// where these faults drive a zero-sequence current.
+/// Those of [`compile_sequence`], but those about vector groups and about the
+/// zero sequence only where these faults drive a current.
 pub fn compile_sequence_for(
     net: &Network,
     options: &ShortCircuitOptions,
-    faults: ZeroSequence<'_>,
+    faults: UnbalancedFaults<'_>,
 ) -> Result<SequenceNetworks, CompileError> {
     around(net, compile_short_circuit(net, options)?, faults)
 }
 
 impl SequenceNetworks {
-    /// The networks for faults at those of `buses` that are inside of a power
-    /// station unit: see [`ShortCircuit::inside_units`]. `faults` is what this
-    /// one was compiled for.
+    /// The networks for those of the `faults` this one was compiled for that
+    /// are inside of a power station unit: see
+    /// [`ShortCircuit::inside_units`].
     ///
     /// # Errors
     ///
@@ -315,10 +325,9 @@ impl SequenceNetworks {
     pub fn inside_units(
         &self,
         net: &Network,
-        buses: &[i64],
-        faults: ZeroSequence<'_>,
+        faults: UnbalancedFaults<'_>,
     ) -> Result<Vec<Self>, CompileError> {
-        let networks = self.positive.inside_units(net, buses).into_iter();
+        let networks = self.positive.inside_units(net, faults.buses).into_iter();
         networks.map(|inside| around(net, inside, faults)).collect()
     }
 }
@@ -327,7 +336,7 @@ impl SequenceNetworks {
 fn around(
     net: &Network,
     positive: ShortCircuit,
-    faults: ZeroSequence<'_>,
+    faults: UnbalancedFaults<'_>,
 ) -> Result<SequenceNetworks, CompileError> {
     let fault = positive.options.fault;
     let base = Base {
@@ -342,10 +351,33 @@ fn around(
         maximum: fault.maximum,
         by_the_standard: Some(fault),
     };
-    check_vector_groups(net, &base)?;
+    let n = positive.vn_kv.len();
+    let mut parts = UnionFind::new(n);
+    for branch in &positive.branches {
+        parts.union(branch.from, branch.to);
+    }
+    let part: Vec<usize> = (0..n).map(|row| parts.find(row)).collect();
+    let affected = affected(&part, base.provenance, faults.buses);
+    check_vector_groups(net, &base, &affected)?;
     let zero = zero_network(net, &base, faults)?;
-    let shift = angles_of_vector_groups(&positive, |_| true)
-        .map_err(|elements| CompileError::UnequalPhaseShifts { elements })?;
+    let AnglesOfVectorGroups {
+        mut shift,
+        contradictions,
+    } = angles_of_vector_groups(&positive);
+    let here = (contradictions.into_iter()).find(|&(row, _)| affected[row]);
+    if let Some((_, elements)) = here {
+        return Err(CompileError::UnequalPhaseShifts { elements });
+    }
+    // beside the faults a phase shift may be missing
+    let mut unknown = vec![false; n];
+    for turn in turns(net, &base).filter(|turn| !turn.shift_degree.is_finite()) {
+        unknown[part[positive.branches[turn.branch].from]] = true;
+    }
+    for (angle, &part) in shift.iter_mut().zip(&part) {
+        if unknown[part] {
+            *angle = f64::NAN;
+        }
+    }
     let y1 = &positive.problem.ybus;
     let y2 = if positive.branches.iter().all(|b| b.y[1] == b.y[2]) {
         y1.clone()
@@ -419,46 +451,85 @@ pub(crate) struct ZeroNetwork {
     pub(crate) without_core: Vec<ElementRef>,
 }
 
-/// Checks the phase shifts of the transformers that take part against their
-/// vector groups.
-///
-/// # Errors
-///
-/// A phase shift that is missing or contradicts the vector group.
-pub(crate) fn check_vector_groups(net: &Network, base: &Base<'_>) -> Result<(), CompileError> {
-    for (i, parts) in base.trafo3w_parts.iter().enumerate() {
-        let Some([_, medium, low]) = *parts else {
-            continue;
-        };
+/// For every row whether one of `buses` is in the same part of the network;
+/// `part` has the row that stands for the part of every row.
+pub(crate) fn affected(part: &[usize], provenance: &Provenance, buses: &[i64]) -> Vec<bool> {
+    let mut with_a_fault = vec![false; part.len()];
+    for row in buses.iter().filter_map(|&bus| provenance.row_of_bus(bus)) {
+        with_a_fault[part[row]] = true;
+    }
+    part.iter().map(|&part| with_a_fault[part]).collect()
+}
+
+/// What a transformer turns between two of its windings.
+struct Turn {
+    /// The branch with this angle, by position.
+    branch: usize,
+    element: ElementRef,
+    /// The column that says so, and its value.
+    column: &'static str,
+    shift_degree: f64,
+    /// The two windings, if the vector group can be read.
+    windings: Option<[Winding; 2]>,
+}
+
+/// The phase shifts of the transformers that take part.
+fn turns<'a>(net: &'a Network, base: &'a Base<'_>) -> impl Iterator<Item = Turn> + 'a {
+    let of_three = base.trafo3w_parts.iter().enumerate();
+    let of_three = of_three.flat_map(|(i, parts)| {
         let t = &net.trafo3ws;
-        let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
         let group: Option<[Winding; 3]> = t.vector_group[i]
             .as_deref()
             .and_then(read_group)
             .and_then(|windings| windings.try_into().ok());
-        for (part, shift, column, side) in [
-            (medium, t.shift_mv_degree[i], "shift_mv_degree", 1),
-            (low, t.shift_lv_degree[i], "shift_lv_degree", 2),
-        ] {
-            if part.is_none() {
-                continue;
-            }
-            let shift = finite(shift, element, column)?;
-            if let Some(windings) = group {
-                check_shift(element, column, [windings[0], windings[side]], shift)?;
-            }
-        }
-    }
+        let [_, medium, low] = parts.unwrap_or_default();
+        let sides = [
+            (medium, "shift_mv_degree", t.shift_mv_degree[i], 1),
+            (low, "shift_lv_degree", t.shift_lv_degree[i], 2),
+        ];
+        sides
+            .into_iter()
+            .filter_map(move |(part, column, shift_degree, side)| {
+                Some(Turn {
+                    branch: part?,
+                    element: ElementRef::new(Kind::Trafo3w, t.index[i]),
+                    column,
+                    shift_degree,
+                    windings: group.map(|windings| [windings[0], windings[side]]),
+                })
+            })
+    });
     let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
-    for branch in base.branches {
-        let element = branch.element;
-        if element.kind != Kind::Trafo {
-            continue;
+    let of_two = base.branches.iter().enumerate();
+    let of_two = of_two.filter(|(_, branch)| branch.element.kind == Kind::Trafo);
+    of_three.chain(of_two.map(move |(k, branch)| {
+        let i = trafos[&branch.element.index];
+        Turn {
+            branch: k,
+            element: branch.element,
+            column: "shift_degree",
+            shift_degree: net.trafos.shift_degree[i],
+            windings: net.trafos.vector_group[i].as_deref().and_then(two_windings),
         }
-        let i = trafos[&element.index];
-        let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
-        if let Some(sides) = net.trafos.vector_group[i].as_deref().and_then(two_windings) {
-            check_shift(element, "shift_degree", sides, shift)?;
+    }))
+}
+
+/// Checks the phase shifts of the transformers against their vector groups
+/// where a fault is in the same part of the network: at the rows that are
+/// `affected`.
+///
+/// # Errors
+///
+/// A phase shift that is missing or contradicts the vector group.
+pub(crate) fn check_vector_groups(
+    net: &Network,
+    base: &Base<'_>,
+    affected: &[bool],
+) -> Result<(), CompileError> {
+    for turn in turns(net, base).filter(|turn| affected[base.branches[turn.branch].from]) {
+        let shift = finite(turn.shift_degree, turn.element, turn.column)?;
+        if let Some(windings) = turn.windings {
+            check_shift(turn.element, turn.column, windings, shift)?;
         }
     }
     Ok(())
@@ -585,10 +656,10 @@ pub(crate) fn leave_out_vector_groups(
 pub(crate) fn zero_network(
     net: &Network,
     base: &Base<'_>,
-    faults: ZeroSequence<'_>,
+    faults: UnbalancedFaults<'_>,
 ) -> Result<ZeroNetwork, CompileError> {
     let n = base.vn_kv.len();
-    let ZeroSequence::FaultsAt(buses) = faults else {
+    if !faults.with_earth {
         return Ok(ZeroNetwork {
             y: CscMatrix::from_triplets(0, 0, &[]),
             row: vec![None; n],
@@ -599,7 +670,7 @@ pub(crate) fn zero_network(
             earth: Vec::new(),
             without_core: Vec::new(),
         });
-    };
+    }
     let sn = net.sn_mva;
     let position =
         |index: &[i64]| -> HashMap<i64, usize> { index.iter().copied().zip(0..).collect() };
@@ -626,7 +697,6 @@ pub(crate) fn zero_network(
             },
             Kind::Trafo => {
                 let i = trafos[&element.index];
-                let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
                 let ends = [branch.from, branch.to];
                 let vn_kv = ends.map(|row| base.vn_kv[row]);
                 let y = match zero_trafo(net, i, base, vn_kv, branch.windings) {
@@ -637,9 +707,10 @@ pub(crate) fn zero_network(
                     }
                 };
                 if y[1] != Complex64::ZERO {
+                    let inverted = inverted(net.trafos.shift_degree[i]);
                     zero_of[k] = Some(Branch {
                         y,
-                        shift: shift.to_radians(),
+                        shift: if inverted { PI } else { 0.0 },
                         ..branch.clone()
                     });
                 } else {
@@ -853,7 +924,7 @@ pub(crate) fn zero_network(
     }
     let reached: HashSet<usize> = base
         .provenance
-        .rows_of(buses)
+        .rows_of(faults.buses)
         .into_iter()
         .map(|row| part.find(row))
         .collect();
@@ -974,18 +1045,19 @@ fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
     (path, tap)
 }
 
-/// The angle of every row by the vector groups, from the bus with the highest
-/// nominal voltage in the part of the network it is in, and of several the one
-/// with the lowest label: whatever order the tables have their rows in. Rows
-/// that do not `concern` whoever asks have none.
-///
-/// # Errors
-///
-/// The transformers of a loop whose vector groups do not add up.
-pub(crate) fn angles_of_vector_groups(
-    network: &ShortCircuit,
-    mut concern: impl FnMut(usize) -> bool,
-) -> Result<Vec<f64>, Vec<ElementRef>> {
+/// What the vector groups make of the angles in a network.
+pub(crate) struct AnglesOfVectorGroups {
+    /// The angle of every row in radians, against the bus with the highest
+    /// nominal voltage in the part of the network it is in, and of several the
+    /// one with the lowest label: whatever order the tables have their rows
+    /// in. NaN in a part in which the vector groups do not add up.
+    pub(crate) shift: Vec<f64>,
+    /// One of the rows of every such part, and the transformers of a loop in
+    /// it in which they do not.
+    pub(crate) contradictions: Vec<(usize, Vec<ElementRef>)>,
+}
+
+pub(crate) fn angles_of_vector_groups(network: &ShortCircuit) -> AnglesOfVectorGroups {
     let n = network.vn_kv.len();
     let mut starts: Vec<usize> = (0..n).collect();
     starts.sort_unstable_by(|&a, &b| {
@@ -995,11 +1067,10 @@ pub(crate) fn angles_of_vector_groups(
     });
     let mut next: Vec<Vec<(usize, f64, usize)>> = vec![Vec::new(); n];
     for (k, (branch, angle)) in network.branches.iter().zip(&network.left_out).enumerate() {
-        if concern(branch.from) {
-            next[branch.from].push((branch.to, -angle, k));
-            next[branch.to].push((branch.from, *angle, k));
-        }
+        next[branch.from].push((branch.to, -angle, k));
+        next[branch.to].push((branch.from, *angle, k));
     }
+    let mut contradictions = Vec::new();
     let mut shift: Vec<Option<f64>> = vec![None; n];
     // the turn and the row that every row was reached by
     let mut before: Vec<Option<(usize, usize)>> = vec![None; n];
@@ -1009,6 +1080,8 @@ pub(crate) fn angles_of_vector_groups(
         }
         shift[start] = Some(0.0);
         let mut stack = vec![start];
+        let mut part = vec![start];
+        let mut contradiction = None;
         while let Some(row) = stack.pop() {
             let here = shift[row].expect("a row on the stack has its angle");
             for &(other, angle, k) in &next[row] {
@@ -1018,8 +1091,11 @@ pub(crate) fn angles_of_vector_groups(
                         shift[other] = Some(there);
                         before[other] = Some((k, row));
                         stack.push(other);
+                        part.push(other);
                     }
-                    Some(known) if without_turns(known - there).abs() > 1e-9 => {
+                    Some(known)
+                        if contradiction.is_none() && without_turns(known - there).abs() > 1e-9 =>
+                    {
                         // the ways of both rows back, less what they share
                         let mut around = HashSet::from([k]);
                         for mut row in [row, other] {
@@ -1041,18 +1117,24 @@ pub(crate) fn angles_of_vector_groups(
                             (element.kind.table_name(), element.index)
                         });
                         elements.dedup();
-                        return Err(elements);
+                        contradiction = Some(elements);
                     }
                     Some(_) => {}
                 }
             }
         }
+        if let Some(elements) = contradiction {
+            for row in part {
+                shift[row] = Some(f64::NAN);
+            }
+            contradictions.push((start, elements));
+        }
     }
-
-    Ok(shift
-        .into_iter()
-        .map(|angle| angle.unwrap_or(0.0))
-        .collect())
+    let shift = shift.into_iter();
+    AnglesOfVectorGroups {
+        shift: shift.map(|angle| angle.expect("of every row")).collect(),
+        contradictions,
+    }
 }
 
 fn usable(y: Complex64) -> bool {
@@ -1496,7 +1578,7 @@ fn zero_trafo(
         sn_mva: net.sn_mva,
         hv,
         lv,
-        shift_degree: t.shift_degree[i],
+        inverted: inverted(t.shift_degree[i]),
     };
     let y = models::zero_trafo(&parameters, &setting).map(Cx::value);
     if y.iter().all(|&y| usable(y)) {
@@ -1510,6 +1592,20 @@ fn zero_trafo(
 mod tests {
     use super::*;
     use perunit_model::{Bus, Earthing, ExtGrid, Gen, Impedance, Line, Table, Trafo, Trafo3w};
+
+    fn to_earth(buses: &[i64]) -> UnbalancedFaults<'_> {
+        UnbalancedFaults {
+            buses,
+            with_earth: true,
+        }
+    }
+
+    fn between_lines(buses: &[i64]) -> UnbalancedFaults<'_> {
+        UnbalancedFaults {
+            buses,
+            with_earth: false,
+        }
+    }
     use std::f64::consts::PI;
 
     fn filled<T: Table>(mut table: T) -> T {
@@ -1841,7 +1937,7 @@ mod tests {
             sn_mva: 100.0,
             hv: Connection::StarEarthed,
             lv: Connection::StarEarthed,
-            shift_degree: 0.0,
+            inverted: false,
         };
         let y = models::zero_trafo(&parameters, &setting).map(Cx::value);
         // The three impedances on the base of the low-voltage bus.
@@ -1859,6 +1955,13 @@ mod tests {
         // reciprocal, and the transfer admittance of the T behind the ratio
         assert!(close(y[1], y[2]));
         assert!(close(y[1], -zm / (z1 * z2 + z1 * zm + z2 * zm) / 1.05));
+        // wound against each other: only the voltage on the other side turns
+        let setting = ZeroTrafoSetting {
+            inverted: true,
+            ..setting
+        };
+        let turned = models::zero_trafo(&parameters, &setting).map(Cx::value);
+        assert_eq!(turned, [y[0], -y[1], -y[2], y[3]]);
 
         // in the network: one branch between the two sides, both earthed
         let mut net = feeder();
@@ -1899,7 +2002,7 @@ mod tests {
                 sn_mva: 100.0,
                 hv,
                 lv,
-                shift_degree: 0.0,
+                inverted: false,
             };
             models::zero_trafo(&parameters, &setting).map(Cx::value)
         };
@@ -1981,7 +2084,7 @@ mod tests {
             // also for a line-to-line fault, whose currents behind the
             // transformer depend on the angle as much
             matches!(
-                compile_sequence_for(&net, &options, ZeroSequence::Unused),
+                compile_sequence_for(&net, &options, between_lines(&[2])),
                 Err(CompileError::BadValue {
                     column: "shift_degree",
                     ..
@@ -1995,8 +2098,8 @@ mod tests {
         assert!(!refused("Dyn", 30.0) && refused("Dyn", 0.0) && refused("Yd", 60.0));
         assert!(!refused("Dd", 0.0) && !refused("Yy", 180.0) && refused("Yy", 150.0));
         assert!(refused("Dyn", 15.0));
-        // two earthed stars pass zero-sequence current: 0 or 180 degrees
-        assert!(!refused("YNyn", 180.0) && refused("YNyn", 60.0) && !refused("Yyn", 60.0));
+        // also two earthed stars, at any even hour
+        assert!(!refused("YNyn", 180.0) && !refused("YNyn", 60.0) && refused("YNyn", 30.0));
         // a zigzag stands like a delta
         for group in ["Dyn", "YNd", "Yd", "ZNyn", "Zy", "Yz", "YNz", "Dy"] {
             assert!(!refused(group, 330.0) && refused(group, 0.0), "{group}");
@@ -2050,7 +2153,7 @@ mod tests {
         net.trafos.vector_group = vec![None];
         net.ext_grids.x0x_max = vec![f64::NAN];
         assert!(compile_sequence(&net, &options).is_err());
-        let seq = compile_sequence_for(&net, &options, ZeroSequence::Unused).unwrap();
+        let seq = compile_sequence_for(&net, &options, between_lines(&[2])).unwrap();
         assert_eq!(seq.y0.nrows(), 0);
         assert!(seq.zero_row.iter().all(Option::is_none));
         assert_eq!(seq.shift, compiled(&feeder()).shift);
@@ -2107,7 +2210,7 @@ mod tests {
 
         let mut net = with_three_windings();
         net.trafo3ws.vector_group = vec![None];
-        let named = |net: &Network, faults: ZeroSequence<'_>| match compile_sequence_for(
+        let named = |net: &Network, faults: UnbalancedFaults<'_>| match compile_sequence_for(
             net, &options, faults,
         ) {
             Ok(_) => None,
@@ -2119,31 +2222,28 @@ mod tests {
         };
         for bus in 0..4 {
             assert_eq!(
-                named(&net, ZeroSequence::FaultsAt(&[bus])),
+                named(&net, to_earth(&[bus])),
                 Some("vector_group".to_owned())
             );
         }
         // a line-to-line fault needs the phase shifts, and they have to fit
-        assert_eq!(named(&net, ZeroSequence::Unused), None);
+        assert_eq!(named(&net, between_lines(&[2])), None);
         net.trafo3ws.vector_group = vec![Some("YNdyn".into())];
-        assert_eq!(named(&net, ZeroSequence::Unused), None);
+        assert_eq!(named(&net, between_lines(&[2])), None);
         net.trafo3ws.vector_group = vec![Some("YNdd".into())];
         assert_eq!(
-            named(&net, ZeroSequence::Unused),
+            named(&net, between_lines(&[2])),
             Some("shift_lv_degree".to_owned())
         );
         net.trafo3ws.vector_group = vec![Some("YNynd".into())];
         assert_eq!(
-            named(&net, ZeroSequence::Unused),
+            named(&net, between_lines(&[2])),
             Some("shift_mv_degree".to_owned())
         );
         // of an earthed zigzag there is no model
         net.trafo3ws.vector_group = vec![Some("YNdzn".into())];
         net.trafo3ws.shift_lv_degree = vec![30.0];
-        assert_eq!(
-            named(&net, ZeroSequence::FaultsAt(&[3])),
-            Some("trafo3w[0]".to_owned())
-        );
+        assert_eq!(named(&net, to_earth(&[3])), Some("trafo3w[0]".to_owned()));
     }
 
     /// [`feeder`] with a three-winding transformer in YNdyn beside its
@@ -2217,12 +2317,8 @@ mod tests {
         // with its bus out of service it is still closed in itself
         let mut net = with_three_windings();
         net.buses.in_service[1] = false;
-        let without = compile_sequence_for(
-            &net,
-            &ShortCircuitOptions::default(),
-            ZeroSequence::FaultsAt(&[3]),
-        )
-        .unwrap();
+        let without =
+            compile_sequence_for(&net, &ShortCircuitOptions::default(), to_earth(&[3])).unwrap();
         let of = |seq: &SequenceNetworks| {
             let shunt = seq.earth.iter().find(|shunt| shunt.element == element);
             shunt.unwrap().y
@@ -2264,11 +2360,7 @@ mod tests {
         assert!(y_of(&net, 2).is_some());
         // the delta at 20 kV has no neutral
         net.earthings.side[0] = Some("mv".into());
-        let refused = compile_sequence_for(
-            &net,
-            &ShortCircuitOptions::default(),
-            ZeroSequence::FaultsAt(&[0]),
-        );
+        let refused = compile_sequence_for(&net, &ShortCircuitOptions::default(), to_earth(&[0]));
         assert!(matches!(
             refused,
             Err(CompileError::BadValue { element, column: "side", .. })
@@ -2343,9 +2435,8 @@ mod tests {
     fn a_fault_asks_only_for_what_its_zero_sequence_reaches() {
         // the feeder's Dyn transformer parts 110 kV from 20 kV
         let options = ShortCircuitOptions::default();
-        let compile = |net: &Network, bus: i64| {
-            compile_sequence_for(net, &options, ZeroSequence::FaultsAt(&[bus]))
-        };
+        let compile =
+            |net: &Network, bus: i64| compile_sequence_for(net, &options, to_earth(&[bus]));
         let mut net = feeder();
         net.lines.c0_nf_per_km = vec![f64::NAN];
         assert!(compile(&net, 0).is_ok() && compile(&net, 1).is_err() && compile(&net, 2).is_err());

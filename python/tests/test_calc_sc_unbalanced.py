@@ -5,6 +5,8 @@ import copy
 import logging
 import warnings
 
+import math
+
 import numpy as np
 import pandapower as pp
 import pandapower.shortcircuit as sc
@@ -373,6 +375,96 @@ def test_a_phase_shift_that_contradicts_the_vector_group_is_refused():
                 perunit.calc_sc(net, fault=fault)
         perunit.calc_sc(net)  # a three-phase fault has the same current in every line
     perunit.calc_sc(grid("Dyn5", 150.0), fault="1ph")
+
+
+def two_earthed_stars(hours):
+    """5000 MVA at 110 kV and a transformer of 25 MVA with both neutrals earthed."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, kv) for kv in (110.0, 20.0)]
+    pp.create_ext_grid(net, b[0], s_sc_max_mva=5000.0, rx_max=0.1, x0x_max=2.0, r0x0_max=0.1)
+    pp.create_transformer_from_parameters(
+        net, *b, 25.0, 110.0, 20.0, 0.5, 12.0, 0.0, 0.0, vector_group=f"YNyn{hours}", shift_degree=30.0 * hours,
+        vk0_percent=10.0, vkr0_percent=0.4, mag0_percent=100.0, mag0_rx=0.1, si0_hv_partial=0.5,
+    )  # fmt: skip
+    return net, b[1]
+
+
+def test_two_earthed_stars_may_stand_at_any_even_hour():
+    """Four and eight hours are none with the lines of one side renamed in a
+    circle; two, six and ten are those with the coils of one side the other way
+    round. No impedance changes by it, but the line before the transformer
+    whose limb the faulted one is on, and which way its current goes."""
+    lines = {0: ("a", 1), 2: ("c", -1), 4: ("b", 1), 6: ("a", -1), 8: ("c", 1), 10: ("b", -1)}
+    # by coils on three limbs, without symmetrical components: the currents
+    # of a line-to-earth fault at 20 kV before the transformer
+    alone, other, neutral = 1.1449, 0.1631, 0.8190
+    for hours, (line, sign) in lines.items():
+        net, bus = two_earthed_stars(hours)
+        perunit.calc_sc(net, bus, fault="1ph", branch_results=True)
+        assert net.res_bus_sc.ikss_ka[bus] == pytest.approx(7.1932, abs=1e-4)
+        row = net.res_trafo_sc.loc[0]
+        for each in "abc":
+            assert row[f"ikss_{each}_hv_ka"] == pytest.approx(alone if each == line else other, abs=1e-4), hours
+        assert row.ikss_e_hv_ka == pytest.approx(neutral, abs=1e-4)
+    for fault in ("1ph", "2ph", "2ph-g"):
+        rows = {}
+        for hours in lines:
+            net, bus = two_earthed_stars(hours)
+            perunit.calc_sc(net, bus, fault=fault, branch_results=True)
+            row = net.res_trafo_sc.loc[0]
+            of = lambda each: row[f"ikss_{each}_hv_ka"] * np.exp(1j * np.radians(row[f"ikss_{each}_hv_degree"]))  # noqa: B023
+            rows[hours] = [of(each) for each in "abce"]
+            assert row.filter(like="_lv_").to_numpy() == pytest.approx(net.res_trafo_sc.loc[0].filter(like="_lv_").to_numpy())
+        for hours, (line, sign) in lines.items():
+            by = "abc".index(line)
+            expected = [sign * rows[0][(k - by) % 3] for k in range(3)] + [sign * rows[0][3]]
+            assert rows[hours] == pytest.approx(expected, abs=1e-9), (fault, hours)
+
+
+@pytest.mark.parametrize("what", ["vector groups that do not add up", "no phase shift", "a contradiction"])
+def test_the_vector_groups_of_a_network_beside_the_fault_do_not_stand_in_its_way(what):
+    def station(net, *hours):
+        b = [pp.create_bus(net, kv) for kv in (110.0, 20.0)]
+        pp.create_ext_grid(net, b[0], s_sc_max_mva=5000.0, rx_max=0.1, x0x_max=2.0, r0x0_max=0.1)
+        for h in hours:
+            pp.create_transformer_from_parameters(
+                net, *b, 25.0, 110.0, 20.0, 0.5, 12.0, 0.0, 0.0, vector_group=f"Dyn{h}", shift_degree=30.0 * h,
+                vk0_percent=10.0, vkr0_percent=0.4, mag0_percent=100.0, mag0_rx=0.1, si0_hv_partial=0.5,
+            )  # fmt: skip
+        return b
+
+    alone, beside = pp.create_empty_network(sn_mva=100.0), pp.create_empty_network(sn_mva=100.0)
+    b = station(alone, 5)
+    assert station(beside, 5) == b
+    others = station(beside, 5, 11 if what == "vector groups that do not add up" else 5)
+    if what == "no phase shift":
+        beside.trafo.loc[2, "shift_degree"] = np.nan
+    if what == "a contradiction":
+        beside.trafo.loc[2, "vector_group"] = "Dyn11"
+    # by hand, at 20 kV: the feeder and the transformer with K_T, whose delta takes the zero sequence
+    x_t = math.sqrt(0.12**2 - 0.005**2)
+    k_t = 0.95 * 1.1 / (1.0 + 0.6 * x_t) * 20.0**2 / 25.0
+    x_feeder = 1.1 * 20.0**2 / 5000.0 / math.hypot(1.0, 0.1)
+    z1 = complex(0.1 * x_feeder, x_feeder) + k_t * complex(0.005, x_t)
+    z0 = k_t * complex(0.004, math.sqrt(0.1**2 - 0.004**2))
+    a = np.exp(2j * np.pi / 3)
+    two_lines = 1.1 * 20.0 * abs(z0 - a * z1) / abs(z1 * (z1 + 2 * z0)), 1.1 * 20.0 * abs(z0 - a.conjugate() * z1) / abs(z1 * (z1 + 2 * z0))
+    by_hand = {"1ph": math.sqrt(3) * 1.1 * 20.0 / abs(2 * z1 + z0), "2ph": 1.1 * 20.0 / abs(2 * z1), "2ph-g": max(two_lines)}
+    for fault, ikss_ka in by_hand.items():
+        for net in (alone, beside):
+            perunit.calc_sc(net, b[1], fault=fault, branch_results=True)
+            assert net.res_bus_sc.ikss_ka[b[1]] == pytest.approx(ikss_ka, rel=1e-9)
+        assert beside.res_trafo_sc.loc[0].to_numpy() == pytest.approx(alone.res_trafo_sc.loc[0].to_numpy(), abs=1e-9)
+        assert (beside.res_trafo_sc.loc[[1, 2]] == 0.0).all(axis=None)
+        there = beside.res_bus_v_sc.loc[others]
+        assert (there[["vm_0_pu", "vm_2_pu"]] == 0.0).all(axis=None)
+        # what the lines have before the fault is not known where their angles are not
+        known = what == "a contradiction"
+        assert there[["vm_a_pu", "vm_1_pu"]].notna().all(axis=None) == known
+        with pytest.raises(perunit.NetworkError, match="trafo|phase shift"):
+            perunit.calc_sc(beside, others[1], fault=fault)
+        with pytest.raises(perunit.NetworkError, match="trafo|phase shift"):
+            perunit.calc_sc(beside, fault=fault)
 
 
 def test_converters_count_for_the_highest_currents_only():

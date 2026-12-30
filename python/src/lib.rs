@@ -630,7 +630,7 @@ fn run_unbalanced_short_circuit<'py>(
     breaking: Option<(f64, String)>,
     branch_results: bool,
 ) -> PyResult<TablesAndCaveats<'py>> {
-    use perunit::compile::sequence::{ZeroSequence, compile_sequence_for};
+    use perunit::compile::sequence::{UnbalancedFaults, compile_sequence_for};
     use perunit::compile::short_circuit::{Fault, ShortCircuitOptions};
     use perunit::solve::fault::solve_unbalanced;
 
@@ -648,13 +648,13 @@ fn run_unbalanced_short_circuit<'py>(
         flows: branch_results,
     };
     let (tables, caveats) = py.detach(|| {
-        let zero = match kind {
-            FaultKind::ThreePhase | FaultKind::LineToLine => ZeroSequence::Unused,
-            FaultKind::LineToEarth | FaultKind::LineToLineToEarth => ZeroSequence::FaultsAt(&buses),
+        let faults = UnbalancedFaults {
+            buses: &buses,
+            with_earth: matches!(kind, FaultKind::LineToEarth | FaultKind::LineToLineToEarth),
         };
-        let compiled = compile_sequence_for(&net, &options, zero)?;
+        let compiled = compile_sequence_for(&net, &options, faults)?;
         let mut caveats = compiled.caveats(&net, &buses);
-        let inside_units = compiled.inside_units(&net, &buses, zero)?;
+        let inside_units = compiled.inside_units(&net, faults)?;
         let mut tables = Vec::new();
         for network in std::iter::once(&compiled).chain(&inside_units) {
             let rows = network.rows_of(&buses);

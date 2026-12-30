@@ -165,6 +165,27 @@ def test_a_network_the_fault_does_not_reach_keeps_its_voltages(fault):
     assert net.res_bus_v_fault.loc[a, ["vm_a_pu", "vm_0_pu", "vm_2_pu"]].to_list() == pytest.approx([1.0, 0.0, 0.0])
 
 
+@pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g"])
+def test_a_phase_shift_that_contradicts_its_vector_group_is_refused_where_the_fault_is(fault):
+    net = pp.create_empty_network(sn_mva=100.0)
+    for _ in range(2):  # two stations that nothing joins
+        high, low = (pp.create_bus(net, kv) for kv in (110.0, 20.0))
+        pp.create_ext_grid(net, high, s_sc_max_mva=5000.0, rx_max=0.1, x0x_max=2.0, r0x0_max=0.1)
+        pp.create_transformer_from_parameters(
+            net, high, low, 25.0, 110.0, 20.0, 0.5, 12.0, 0.0, 0.0, vector_group="Dyn5", shift_degree=150.0,
+            vk0_percent=10.0, vkr0_percent=0.4,
+        )  # fmt: skip
+        pp.create_load(net, low, 5.0, 1.0)
+    quiet(net, 1, fault=fault, branch_results=True)
+    right = {name: net[name].copy() for name in ("res_bus_fault", "res_trafo_fault", "res_bus_v_fault")}
+    net.trafo.loc[1, "vector_group"] = "Dyn11"
+    quiet(net, 1, fault=fault, branch_results=True)
+    for name, table in right.items():
+        assert net[name].loc[table.index].equals(table), name
+    with pytest.raises(perunit.NetworkError, match=r"trafo\[1\].shift_degree"):
+        quiet(net, 3, fault=fault)
+
+
 def test_voltage_support_by_hand():
     """A photovoltaic plant on a strong grid behind 4 ohm: at the voltage the
     fault leaves it adds k_factor times the drop below 0.9."""
@@ -357,6 +378,25 @@ def test_phase_shifters_in_loops_give_both_calculations_the_same_currents():
             assert np.allclose(ours, net.res_bus_sc.loc[live, columns], rtol=1e-10, atol=1e-12), (seed, fault)
         shifters += (net.res_bus.vm_pu[live] < 0.999).any()
     assert shifters > 5
+
+
+@pytest.mark.parametrize("hours", range(0, 12, 2))
+def test_two_earthed_stars_at_any_even_hour_keep_every_law(hours):
+    net = pp.create_empty_network(sn_mva=10.0)
+    high, low, far = (pp.create_bus(net, kv) for kv in (110.0, 20.0, 20.0))
+    pp.create_ext_grid(net, high, s_sc_max_mva=1500.0, rx_max=0.1, x0x_max=2.0, r0x0_max=0.1)
+    pp.create_transformer_from_parameters(
+        net, high, low, 25.0, 110.0, 21.0, 0.5, 12.0, 20.0, 0.1, vector_group=f"YNyn{hours}", shift_degree=30.0 * hours,
+        vk0_percent=10.0, vkr0_percent=0.4, mag0_percent=100.0, mag0_rx=0.1, si0_hv_partial=0.4, rn_ohm=3.0, xn_ohm=1.0,
+    )  # fmt: skip
+    pp.create_line_from_parameters(
+        net, low, far, 4.0, 0.1, 0.35, 10.0, 1.0, r0_ohm_per_km=0.3, x0_ohm_per_km=1.2, c0_nf_per_km=6.0,
+    )  # fmt: skip
+    pp.create_load(net, far, 9.0, 2.0)
+    for bus, fault in itertools.product((high, far), ("1ph", "2ph", "2ph-g")):
+        quiet(net, bus, fault=fault, r_fault_ohm=0.5, branch_results=True)
+        what, off = check(net, bus, fault, "max", r_fault_ohm=0.5).worst()
+        assert off < 1e-8, (bus, fault, what, off)
 
 
 @pytest.mark.parametrize("fault", ["3ph", "2ph"])

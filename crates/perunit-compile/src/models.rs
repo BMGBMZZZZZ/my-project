@@ -1039,9 +1039,10 @@ pub struct ZeroTrafoSetting {
     pub hv: Connection,
     /// The low-voltage winding; a zigzag is not modelled there.
     pub lv: Connection,
-    /// Phase shift from the high- to the low-voltage side in degrees; it
-    /// matters where both neutrals are earthed.
-    pub shift_degree: f64,
+    /// Of two earthed stars whether they are wound against each other, so
+    /// that the zero-sequence voltage of one has the opposite sign of that
+    /// of the other.
+    pub inverted: bool,
 }
 
 /// A two-winding transformer in the zero-sequence network, as a two-port
@@ -1091,12 +1092,12 @@ pub fn zero_trafo<T: Real>(p: &ZeroTrafoParameters<T>, at: &ZeroTrafoSetting) ->
             let z2 = zk.scale((c(1.0) - s) * to_lv);
             let zm = zm.scale(to_lv);
             let det = z1 * z2 + z1 * zm + z2 * zm;
-            let tap = Cx::from_polar(ratio2.sqrt(), c(at.shift_degree.to_radians()));
-            let transfer = -(zm / det);
+            let ratio = ratio2.sqrt() * c(if at.inverted { -1.0 } else { 1.0 });
+            let transfer = -(zm / det).scale(c(1.0) / ratio);
             [
                 ((z2 + zm) / det).scale(c(1.0) / ratio2),
-                transfer / tap.conj(),
-                transfer / tap,
+                transfer,
+                transfer,
                 (z1 + zm) / det,
             ]
         }

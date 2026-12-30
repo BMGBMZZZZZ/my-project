@@ -109,17 +109,9 @@ KV = (110.0, 35.0, 10.0)
 
 def hours_that_fit(rng, letters):
     """By how many times 30 degrees the medium- and the low-voltage winding
-    lag: even between two of a kind, odd between a star and a delta; between
-    earthed stars 0 or 6, the others are refused where one is at the
-    high-voltage side."""
-    hours = []
-    for letter in letters[1:]:
-        if letters[0] == letter == "yn":
-            hours.append(int(rng.choice([0, 6])))
-        else:
-            first = int((letter == "d") != (letters[0] == "d"))
-            hours.append(int(rng.choice(range(first, 12, 2))))
-    return hours
+    lag: even between two of a kind, odd between a star and a delta."""
+    first = [int((letter == "d") != (letters[0] == "d")) for letter in letters[1:]]
+    return [int(rng.choice(range(one, 12, 2))) for one in first]
 
 
 def station(rng, letters):

@@ -730,9 +730,9 @@ impl ShortCircuit {
         };
         let notes = self.notes.iter().copied();
         out.extend(in_groups(notes.filter(|&(element, _)| here(element))));
-        if let Err(elements) = angles_of_vector_groups(self, concerned) {
-            out.push(Caveat::VectorGroupsDiffer(elements));
-        }
+        let contradictions = angles_of_vector_groups(self).contradictions.into_iter();
+        let here = contradictions.filter(|&(row, _)| concerned(row));
+        out.extend(here.map(|(_, elements)| Caveat::VectorGroupsDiffer(elements)));
         out
     }
 

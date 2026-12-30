@@ -993,10 +993,11 @@ def calc_sc(
     ``net.earthing`` has an isolated neutral. An earthed star of a
     transformer stays when the bus at its other winding is out of service. ``shift_degree`` of every
     transformer is read as well: it decides which lines carry the current
-    behind the transformer, and it is refused where it contradicts
+    behind the transformer, and in the part of the network with the fault it
+    is refused where it contradicts
     ``vector_group`` (the clock number if the group has one; a star against
     a delta or a zigzag turns by an odd multiple of 30 degrees, any other
-    pair by an even one). Transformers are at their rated ratio, as the
+    pair by an even one) or where the shifts around a loop do not add up. Transformers are at their rated ratio, as the
     standard has it; ``tap_pos`` is not read.
 
     What the model assumes, where a result depends on it: converters feed
