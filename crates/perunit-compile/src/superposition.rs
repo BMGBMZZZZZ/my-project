@@ -137,6 +137,8 @@ pub struct Superposition<'a> {
     without_core: Vec<ElementRef>,
     /// Transformers whose neutrals share an impedance.
     shared_neutral: Vec<ElementRef>,
+    /// Earthings of generators without a zero-sequence impedance.
+    neutral_only: Vec<ElementRef>,
     /// Loads that feed in.
     feeding_loads: Vec<ElementRef>,
 }
@@ -739,6 +741,7 @@ pub fn compile_superposition<'a>(
         earth: zero.earth,
         without_core: zero.without_core,
         shared_neutral: zero.shared_neutral,
+        neutral_only: zero.neutral_only,
         feeding_loads,
     })
 }
@@ -1265,6 +1268,7 @@ impl Superposition<'_> {
         out.extend(of_the_zero_sequence(
             &self.shared_neutral,
             &self.without_core,
+            &self.neutral_only,
         ));
         out
     }

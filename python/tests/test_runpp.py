@@ -784,7 +784,7 @@ def test_a_dc_power_flow_beyond_what_a_reactance_carries_or_with_setpoints_in_kv
         perunit.rundcpp(net)
     assert len(said) == 1 and net.res_bus.va_degree[1] == pytest.approx(-150.0 - math.degrees(700.0 * 0.12 / 40.0), abs=1e-9)
     for vm_pu in (20.0, 0.4):
-        with pytest.warns(UserWarning, match=rf"^at bus 1 the voltage is set to .* \({vm_pu:g} p\.u\.\)\. vm_pu is per unit") as said:
+        with pytest.warns(UserWarning, match=rf"^gen\[0\]: the voltage is set to .* \({vm_pu:g} p\.u\.\)\. A setpoint is per unit") as said:
             perunit.rundcpp(network(30.0, vm_pu))
         assert len(said) == 1
     with warnings.catch_warnings():
@@ -792,6 +792,34 @@ def test_a_dc_power_flow_beyond_what_a_reactance_carries_or_with_setpoints_in_kv
         perunit.rundcpp(network(330.0))
         perunit.rundcpp(network(-330.0, vm_pu=1.5))
         perunit.rundcpp(network(30.0, vm_pu=0.5))
+
+
+def test_a_setpoint_that_is_no_voltage_is_named_by_what_sets_it():
+    """Not by a bus: behind a closed switch another one was named, at which nothing is."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    buses = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 20.0, 20.0, 20.0)]
+    pp.create_ext_grid(net, buses[0])
+    pp.create_transformer_from_parameters(net, 0, 1, 40.0, 110.0, 20.0, 0.0, 12.0, 0.0, 0.0, shift_degree=150.0)
+    pp.create_switch(net, 1, 2, "b")
+    for bus in (3, 4):
+        pp.create_line_from_parameters(net, 2, bus, 1.0, 0.1, 0.4, 0.0, 1.0)
+    pp.create_gen(net, 2, 5.0, vm_pu=0.49)
+
+    def told():
+        with pytest.warns(UserWarning, match="the voltage is set to") as said:
+            perunit.rundcpp(net)
+        (message,) = (str(warning.message) for warning in said)
+        return message
+
+    # 0.49 turned by 150 degrees is 0.49000000000000005
+    message = told()
+    assert message.startswith("gen[0]: ") and "(0.49 p.u.)" in message
+    # setpoints in columns of other names, and one that is right at the other end
+    pp.create_dcline(net, 3, 4, 1.0, 0.0, 0.0, vm_from_pu=1.0, vm_to_pu=20.4)
+    pp.create_xward(net, 3, 0.0, 0.0, 0.0, 0.0, 0.1, 0.5, vm_pu=10.5)
+    message = told()
+    assert set(message.split(": ")[0].replace(" and ", ", ").split(", ")) == {"gen[0]", "dcline[0]", "xward[0]"}
+    assert "(20.4 p.u.)" in message
 
 
 def test_no_convergence_is_an_exception_and_a_flag():

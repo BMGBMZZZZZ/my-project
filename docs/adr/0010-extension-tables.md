@@ -87,7 +87,7 @@ The first such table is `earthing`:
 |---|---|
 | `element_type`, `element` | `"bus"`: an earthing transformer at that bus. `"gen"`: the neutral of that generator. (`"trafo3w"`: amendment 1) |
 | `vn_kv` | nominal voltage of its bus, to notice a renumbering (see Consequences); not checked if it is not given (added 2026-12-29) |
-| `r0_ohm`, `x0_ohm` | zero-sequence impedance per phase, of the earthing transformer or of the generator itself. `x0_ohm` has to be given (since 2026-12-30: left out it counted as zero, and the current of an earth fault came out too high without a word, by 14.5 % for a 10 MVA generator with 1 ohm at its neutral); `r0_ohm` is zero if left out |
+| `r0_ohm`, `x0_ohm` | zero-sequence impedance per phase, of the earthing transformer or of the generator itself. `x0_ohm` has to be given (since 2026-12-30: left out it counted as zero, and the current of an earth fault came out too high without a word, by 14.5 % for a 10 MVA generator with 1 ohm at its neutral; tables made before that hold a zero there, which for a generator is worth a warning, since no machine has none); `r0_ohm` is zero if left out |
 | `rn_ohm`, `xn_ohm` | impedance between the neutral and earth |
 | `closed` | the disconnector: the switching state, which an interlock may change with the mode of operation |
 | `in_service` | whether it is in service |

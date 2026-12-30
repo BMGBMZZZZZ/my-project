@@ -28,6 +28,7 @@ use perunit::solve::fault::FaultError;
 use perunit::solve::limited::{LimitedFaultSolver, LimitedOptions};
 use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
+use perunit::solve::round_off;
 
 pyo3::create_exception!(
     perunit._native,
@@ -347,9 +348,49 @@ impl From<RunError> for PyErr {
     }
 }
 
+/// If a power flow at about these `voltages` drowns in the rounding of what
+/// goes through an impedance: what there is to say of it, and the bus it is
+/// at. No voltages can be told from a solution then
+/// ([`round_off`](perunit::solve::round_off)), nor can a start be found if it
+/// is small enough.
+fn as_good_as_zero(compiled: &Compiled, voltages: &[Complex64]) -> Option<(String, i64)> {
+    let problem = &compiled.problem;
+    // an iteration that fails can end at any voltages
+    let usual = |v: &Complex64| v * (1.2 / v.norm()).min(1.0);
+    let voltages: Vec<Complex64> = voltages.iter().map(usual).collect();
+    let rounding = round_off::of_powers(&problem.ybus, &voltages);
+    let rounding = rounding.into_iter().map(|pu| pu * problem.base_mva);
+    let (row, mva) = rounding.enumerate().max_by(|a, b| a.1.total_cmp(&b.1))?;
+    let element = compiled
+        .stiffest_branch_at(row)
+        .filter(|_| mva > round_off::LARGEST_MVA)?;
+    let message = format!(
+        "the impedance of {element} is as good as zero: double precision leaves up to {} of the power \
+         at its buses to rounding. Join what it connects (a switch with z_ohm = 0) or enter a larger \
+         one",
+        in_mva(mva)
+    );
+    Some((message, compiled.provenance.bus_of_row[row]))
+}
+
+/// A power with two digits, in the unit that suits it.
+fn in_mva(mva: f64) -> String {
+    let (value, unit) = if mva < 0.1 {
+        (1e3 * mva, "kVA")
+    } else {
+        (mva, "MVA")
+    };
+    let digits: f64 = format!("{value:.1e}").parse().unwrap_or(value);
+    format!("{digits} {unit}")
+}
+
 fn start_failed(compiled: &Compiled, err: &DcError) -> RunError {
     let message = err.message(|row| compiled.name_of_row(row));
-    RunError::Solver(format!("the DC start failed: {message}"))
+    let voltages = &compiled.problem.v_start;
+    RunError::Solver(match (err, as_good_as_zero(compiled, voltages)) {
+        (DcError::Singular { .. }, Some((why, _))) => why,
+        _ => format!("the DC start failed: {message}"),
+    })
 }
 
 fn newton_failed(compiled: &Compiled, err: &NewtonError) -> RunError {
@@ -358,6 +399,10 @@ fn newton_failed(compiled: &Compiled, err: &NewtonError) -> RunError {
         NewtonError::Problem(_)
         | NewtonError::IsolatedBus { .. }
         | NewtonError::IslandWithoutReference { .. } => RunError::Network(message),
+        NewtonError::Linear { .. } => {
+            let found = as_good_as_zero(compiled, &compiled.problem.v_start);
+            RunError::Solver(found.map_or(message, |(why, _)| why))
+        }
         _ => RunError::Solver(message),
     }
 }
@@ -446,11 +491,12 @@ fn run_dc<'py>(
     };
     let (tables, caveats) = py.detach(|| {
         let compiled = compile_with(&net, &options)?;
-        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?).or_else(|err| {
+        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?).map_err(|err| {
             // a reactance as good as zero makes the matrix singular as well
-            compiled.check_dc(&net, &vec![1.0; compiled.problem.n_bus()])?;
-            let message = err.message(|row| compiled.name_of_row(row));
-            Err(RunError::Solver(message))
+            match compiled.next_to_no_reactance() {
+                Some(element) => CompileError::NextToNoReactance { element }.into(),
+                None => RunError::Solver(err.message(|row| compiled.name_of_row(row))),
+            }
         })?;
         compiled.check_dc(&net, &angles)?;
         let mut caveats = compiled.dc_caveats();
@@ -844,7 +890,9 @@ fn run_network<'py>(
             };
             run.solved_in = found.solved_in;
             run.at_another_state = !compiled.caveats_of(&found.voltages).is_empty();
-            run.rounding = found.rounding;
+            if found.solved_in.is_none() {
+                run.as_good_as_zero = as_good_as_zero(&compiled, &found.voltages);
+            }
             run.stuck_at = found.stuck_at.map(named);
             run.at_start = found.at_start.map(named);
         }
@@ -860,7 +908,7 @@ fn run_network<'py>(
     out.set_item("failure", run.failure)?;
     out.set_item("solved_in", run.solved_in)?;
     out.set_item("at_another_state", run.at_another_state)?;
-    out.set_item("rounding", run.rounding)?;
+    out.set_item("as_good_as_zero", run.as_good_as_zero)?;
     out.set_item("stuck_at", run.stuck_at)?;
     out.set_item("at_start", run.at_start)?;
     out.set_item("caveats", in_words(&run.caveats))?;
@@ -949,14 +997,15 @@ struct Run {
     failure: Option<String>,
     /// For a run that did not converge, what an iteration with step control
     /// makes of the network with every voltage held: the steps to a
-    /// solution, whether that is one at which no network is operated, or
-    /// whether rounding is what keeps it from one, and where the mismatch is
-    /// largest: name, label of the bus, mismatch.
+    /// solution, whether that is one at which no network is operated, and
+    /// where the mismatch is largest: name, label of the bus, mismatch.
     solved_in: Option<usize>,
     at_another_state: bool,
-    rounding: bool,
     stuck_at: Option<(String, i64, f64)>,
     at_start: Option<(String, i64, f64)>,
+    /// What there is to say of an impedance that is as good as zero, and the
+    /// bus it is at.
+    as_good_as_zero: Option<(String, i64)>,
     /// The tables of the faults asked for after it.
     fault_tables: Vec<ResultTable>,
     /// Why there are none.

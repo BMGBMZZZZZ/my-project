@@ -197,7 +197,7 @@ impl Compiled {
                 });
             }
         }
-        Ok(self.start_problem(1.0))
+        Ok(self.angle_problem(1.0, &|branch| 1.0 / (branch.x * branch.ratio)))
     }
 
     /// The DC power flow whose solution is the start vector pandapower calls
@@ -209,8 +209,21 @@ impl Compiled {
     /// It is [`dc_problem`](Self::dc_problem) except where that is an error:
     /// for a branch without reactance the magnitude of its impedance stands
     /// in. A cable whose data sheet gives a resistance only is one, and a
-    /// start needs angles that are about right.
+    /// start needs angles that are about right. One with 1e-18 ohm, as a
+    /// conversion of units may leave them, has none either.
     pub fn start_problem(&self, level: f64) -> DcProblem {
+        self.angle_problem(level, &|branch| {
+            let (reactance, y) = (branch.x * branch.ratio, branch.y[1].norm());
+            if reactance.abs() * y < 1e-9 {
+                y
+            } else {
+                1.0 / reactance
+            }
+        })
+    }
+
+    /// The angles of a network whose branches have these `susceptances`.
+    fn angle_problem(&self, level: f64, susceptance: &dyn Fn(&Branch) -> f64) -> DcProblem {
         let n = self.problem.n_bus();
         let mut triplets = Vec::with_capacity(4 * self.branches.len());
         let mut p: Vec<f64> = (0..n)
@@ -221,11 +234,7 @@ impl Compiled {
             })
             .collect();
         for branch in &self.branches {
-            let b = if branch.x == 0.0 {
-                branch.y[1].norm()
-            } else {
-                1.0 / (branch.x * branch.ratio)
-            };
+            let b = susceptance(branch);
             let (f, t) = (branch.from, branch.to);
             triplets.extend([(f, f, b), (t, t, b), (f, t, -b), (t, f, -b)]);
             // A phase shifter acts like an injection of b * shift at its ends.
@@ -243,6 +252,22 @@ impl Compiled {
             p,
             reference,
         }
+    }
+
+    /// The branch with the largest admittance of those that lead from a row to
+    /// another one. `None` where more goes to earth than through the branches.
+    pub fn stiffest_branch_at(&self, row: usize) -> Option<ElementRef> {
+        let ybus = &self.problem.ybus;
+        let own = ybus.col_range(row).find(|&p| ybus.row_idx()[p] == row);
+        let own = own.map_or(0.0, |p| ybus.values()[p].norm());
+        let here = (self.branches.iter())
+            .filter(|branch| branch.from != branch.to && [branch.from, branch.to].contains(&row))
+            .map(|branch| (branch.y[1].norm(), branch.element));
+        let through: f64 = here.clone().map(|(y, _)| y).sum();
+        let stiffest = here.max_by(|a, b| a.0.total_cmp(&b.0));
+        stiffest
+            .filter(|_| 2.0 * through > own)
+            .map(|(_, element)| element)
     }
 
     /// The linear problem whose solution is the magnitudes of a start vector

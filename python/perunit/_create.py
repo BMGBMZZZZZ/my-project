@@ -126,7 +126,8 @@ def create_earthing(
         Zero-sequence impedance per phase in ohm, of the earthing
         transformer or of the generator itself. The reactance has to be
         given, since it limits the current of an earth fault; 0 leaves it
-        out. Not for a neutral of a three-winding transformer:
+        out, which the calculation warns of for a generator: no machine has
+        none. Not for a neutral of a three-winding transformer:
         ``net.trafo3w`` has it.
     rn_ohm, xn_ohm
         Impedance between the neutral and earth in ohm; counted three times

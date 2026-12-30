@@ -338,6 +338,38 @@ def test_the_reactance_of_an_earthing_is_never_taken_as_zero():
         perunit.calc_sc(net, bus, fault="1ph")
 
 
+@pytest.mark.parametrize("calculate", [perunit.calc_sc, perunit.calc_fault])
+def test_a_machine_without_a_zero_sequence_impedance_is_worth_a_word(calculate):
+    """``create_earthing`` used to fill in 0 for what was not given, and files that were written then have it still."""
+    net = pp.create_empty_network()
+    a, b, c = (pp.create_bus(net, 10.0) for _ in range(3))
+    pp.create_gen(net, a, 1.0, slack=True, sn_mva=10.0, vn_kv=10.5, xdss_pu=0.15, rdss_ohm=0.08, cos_phi=0.8)
+    pp.create_transformer_from_parameters(
+        net, a, b, 10.0, 10.0, 10.0, 0.3, 6.0, 0.0, 0.0, shift_degree=0.0, vector_group="Dd0",
+        vk0_percent=6.0, vkr0_percent=0.3, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.9,
+    )  # fmt: skip
+    perunit.create_earthing(net, 0, "gen", x0_ohm=0.0, rn_ohm=1.0)
+    perunit.create_earthing(net, b, x0_ohm=0.0, rn_ohm=5.0)
+
+    def told(bus, fault):
+        with warnings.catch_warnings(record=True) as record:
+            warnings.simplefilter("always")
+            calculate(net, bus, fault=fault)
+        return [text for text in (str(warning.message) for warning in record) if "r0_ohm" in text]
+
+    for fault in ("1ph", "2ph-g"):
+        (message,) = told(a, fault)
+        assert message.startswith("earthing[0]: ") and "x0_ohm" in message
+        # where its zero sequence plays no part, and for the earthing
+        # transformer there, whose coil or resistor may be all there is to it
+        assert told(b, fault) == []
+    assert told(a, "2ph") == told(a, "3ph") == []
+    net.earthing.loc[0, "closed"] = False
+    assert told(a, "1ph") == []
+    net.earthing.loc[0, ["closed", "x0_ohm"]] = [True, 0.9]
+    assert told(a, "1ph") == []
+
+
 def test_an_earthing_that_cannot_be_is_refused_where_it_is_created():
     net = station()
     before = net.earthing.copy()

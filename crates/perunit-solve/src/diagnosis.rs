@@ -15,7 +15,6 @@ use perunit_numeric::{Complex64, PfProblem};
 
 use crate::linear::SparseLu;
 use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
-use crate::round_off::RoundOff;
 
 /// The steps the iteration with step control is given, unless the options
 /// allow more.
@@ -41,11 +40,6 @@ pub struct Diagnosis {
     pub stuck_at: Option<Miss>,
     /// The bus with the largest mismatch at the start.
     pub at_start: Option<Miss>,
-    /// Whether rounding explains the largest mismatch where it stopped,
-    /// though it is more than passes for a solution
-    /// ([`round_off`](crate::round_off)): an impedance at that bus is as
-    /// good as zero.
-    pub rounding: bool,
 }
 
 /// Looks for the place where `problem`, which was not solved, does not fit:
@@ -70,23 +64,11 @@ pub fn diagnose<L: SparseLu>(problem: &PfProblem, options: &NewtonOptions) -> Op
         Err(_) => return None,
     };
     let stuck_at = largest(&solver);
-    let rounding = solved_in.is_none()
-        && stuck_at.is_some_and(|miss| {
-            let left = |bus: usize| {
-                if bus == miss.bus {
-                    miss.mismatch_pu
-                } else {
-                    0.0
-                }
-            };
-            RoundOff::new(&problem.ybus).explains(problem, solver.voltages(), left, f64::INFINITY)
-        });
     Some(Diagnosis {
         solved_in,
         voltages: solver.voltages().to_vec(),
         stuck_at,
         at_start,
-        rounding,
     })
 }
 
@@ -142,7 +124,7 @@ mod tests {
             loads[wrong] *= 1000.0;
             let found = diagnose::<DefaultLu>(&chain(&z, &loads), &NewtonOptions::default());
             let found = found.unwrap();
-            assert_eq!((found.solved_in, found.rounding), (None, false));
+            assert_eq!(found.solved_in, None);
             assert_eq!(found.stuck_at.unwrap().bus, wrong + 1);
         }
     }
@@ -156,19 +138,6 @@ mod tests {
         assert!(found.stuck_at.unwrap().mismatch_pu < 1e-8);
         // nothing flows at the start, so the mismatch there is the load
         assert!((found.at_start.unwrap().mismatch_pu - 0.05).abs() < 1e-12);
-    }
-
-    #[test]
-    fn rounding_is_told_from_a_problem_without_a_solution() {
-        // 1e-13 p.u. between two buses: rounding leaves a kilowatt
-        let line = Complex64::new(0.01, 0.03);
-        let z = [line, Complex64::new(0.6e-13, 0.8e-13), line];
-        let found = diagnose::<DefaultLu>(&chain(&z, &[0.5, 0.5, 0.5]), &NewtonOptions::default());
-        let found = found.unwrap();
-        assert!(found.solved_in.is_none() && found.rounding, "{found:?}");
-        assert!([1, 2].contains(&found.stuck_at.unwrap().bus));
-        let found = diagnose::<DefaultLu>(&chain(&[line], &[50.0]), &NewtonOptions::default());
-        assert!(!found.unwrap().rounding);
     }
 
     #[test]

@@ -127,6 +127,10 @@ pub struct SequenceNetworks {
     /// has an impedance at their neutrals that zero-sequence current of the
     /// faults flows through: it is one for all of them.
     pub shared_neutral: Vec<ElementRef>,
+    /// The rows of `net.earthing` that the faults reach and that hold nothing
+    /// but what lies between the neutral of a generator and earth: the
+    /// zero-sequence impedance of the machine is given as zero.
+    pub neutral_only: Vec<ElementRef>,
 }
 
 impl SequenceNetworks {
@@ -407,6 +411,7 @@ fn around(
         earth: zero.earth,
         without_core: zero.without_core,
         shared_neutral: zero.shared_neutral,
+        neutral_only: zero.neutral_only,
         positive,
     })
 }
@@ -459,6 +464,8 @@ pub(crate) struct ZeroNetwork {
     pub(crate) without_core: Vec<ElementRef>,
     /// See [`SequenceNetworks::shared_neutral`].
     pub(crate) shared_neutral: Vec<ElementRef>,
+    /// See [`SequenceNetworks::neutral_only`].
+    pub(crate) neutral_only: Vec<ElementRef>,
 }
 
 /// The admittance matrix of a sequence, of the rows that are `there`: from its
@@ -776,6 +783,7 @@ pub(crate) fn zero_network(
             earth: Vec::new(),
             without_core: Vec::new(),
             shared_neutral: Vec::new(),
+            neutral_only: Vec::new(),
         });
     }
     let sn = net.sn_mva;
@@ -989,6 +997,7 @@ pub(crate) fn zero_network(
     // between its neutral and earth.
     let gens = position(&net.gens.index);
     let generator = |label: i64| base.generators[gens[&label]];
+    let mut neutral_only: Vec<(usize, ElementRef)> = Vec::new();
     for path in table.paths {
         let (row, z_ohm) = match path.generator {
             Some(of) => match generator(of.index) {
@@ -1001,6 +1010,9 @@ pub(crate) fn zero_network(
             },
         };
         let element = path.element;
+        if path.generator.is_some() && path.z0_ohm == Complex64::ZERO {
+            neutral_only.push((row, element));
+        }
         let vn = base.vn_kv[row];
         let y = (z_ohm * sn / (vn * vn)).inv();
         if usable(y) {
@@ -1037,6 +1049,7 @@ pub(crate) fn zero_network(
     without_core.retain(|(rows, _)| reaches(rows));
     let mut shared_neutral = shared_neutrals(net, &zero_branches, &earth, &faulted);
     shared_neutral.retain(|&(row, _)| reaches(&[row]));
+    neutral_only.retain(|&(row, _)| reaches(&[row]));
     let earthed: HashSet<usize> = earth.iter().map(|shunt| ways.part[shunt.row]).collect();
     let path = |row: usize| {
         // what circulates in a loop returns through the neutrals
@@ -1065,6 +1078,10 @@ pub(crate) fn zero_network(
             .map(|(_, element)| element)
             .collect(),
         shared_neutral: shared_neutral
+            .into_iter()
+            .map(|(_, element)| element)
+            .collect(),
+        neutral_only: neutral_only
             .into_iter()
             .map(|(_, element)| element)
             .collect(),

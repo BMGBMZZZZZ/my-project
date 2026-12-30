@@ -69,6 +69,36 @@ impl Compiled {
             None => Ok(()),
         }
     }
+
+    /// If the matrix of [`dc_problem`](Self::dc_problem) is singular: the
+    /// branch with a reactance beside which nothing counts, if there is one.
+    /// Less than two digits are left of the others at one of its buses in the
+    /// sum with it, in double precision.
+    pub fn next_to_no_reactance(&self) -> Option<ElementRef> {
+        let between_two = self.branches.iter().filter(|b| b.from != b.to);
+        let at_ends = between_two.flat_map(|branch| {
+            let b = (branch.x * branch.ratio).abs().recip();
+            [branch.from, branch.to].map(|row| (row, b, branch.element))
+        });
+        let mut largest: Vec<Option<(f64, ElementRef)>> = vec![None; self.problem.n_bus()];
+        for (row, b, element) in at_ends.clone() {
+            if largest[row].is_none_or(|(most, _)| b > most) {
+                largest[row] = Some((b, element));
+            }
+        }
+        // another one of its size would hide them as well
+        let mut others = vec![0.0; largest.len()];
+        for (row, b, _) in at_ends {
+            if largest[row].is_some_and(|(most, _)| b < 1e-3 * most) {
+                others[row] += b;
+            }
+        }
+        let hides = |others: f64, most: f64| others > 0.0 && others < 100.0 * f64::EPSILON * most;
+        (others.into_iter().zip(largest))
+            .filter_map(|(others, largest)| largest.filter(|&(most, _)| hides(others, most)))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .map(|(_, element)| element)
+    }
 }
 
 /// Writes the result tables for the angles (radians, one per row) that

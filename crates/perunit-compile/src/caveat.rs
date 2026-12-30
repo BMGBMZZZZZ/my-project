@@ -54,6 +54,9 @@ pub enum Caveat {
     /// delta winding, in the zero sequence of a fault with earth: what their
     /// core lets through is left out.
     CoreLeftOut(Vec<ElementRef>),
+    /// Rows of `net.earthing` that give the zero-sequence impedance of a
+    /// generator as zero, in a fault with earth that it feeds.
+    MachineWithoutZeroSequence(Vec<ElementRef>),
     /// Lines and switches whose two buses differ in their nominal voltage, by
     /// less than what is refused.
     StepOfNominalVoltage(Vec<ElementRef>),
@@ -118,12 +121,12 @@ pub enum Caveat {
         /// The highest voltage.
         highest_pu: f64,
     },
-    /// Buses with a voltage setpoint below half their nominal voltage or above
-    /// one and a half times of it, for a DC power flow, which does not have
-    /// the voltages to say it of.
+    /// What sets a voltage below half the nominal one or above one and a half
+    /// times of it, for a DC power flow, which does not have the voltages to
+    /// say it of.
     SetpointOutOfRange {
-        /// The buses, and what is no bus.
-        at: Places,
+        /// External grids, generators, DC lines and extended wards.
+        elements: Vec<ElementRef>,
         /// The setpoint that is the farthest out, per unit.
         vm_pu: f64,
     },
@@ -428,6 +431,14 @@ impl fmt::Display for Caveat {
                  vector_group",
                 Listed(elements)
             ),
+            Caveat::MachineWithoutZeroSequence(elements) => write!(
+                f,
+                "{}: the zero-sequence impedance of the generator itself is given as zero (r0_ohm, \
+                 x0_ohm), and only what lies between its neutral and earth limits the current. No \
+                 machine has none; enter x0_ohm. Tables that an earlier version of perunit made \
+                 hold 0 where no value was given",
+                Listed(elements)
+            ),
             Caveat::StepOfNominalVoltage(elements) => write!(
                 f,
                 "{}: the two buses differ in their nominal voltage. Voltages in per unit pass \
@@ -511,11 +522,12 @@ impl fmt::Display for Caveat {
                  vn_kv of a bus that does not fit the transformers, or for a setpoint that is not \
                  per unit"
             ),
-            Caveat::SetpointOutOfRange { at, vm_pu } => write!(
+            Caveat::SetpointOutOfRange { elements, vm_pu } => write!(
                 f,
-                "at {at} the voltage is set to less than half the nominal one or to more than one \
-                 and a half times of it ({vm_pu} p.u.). vm_pu is per unit of vn_kv, not in kV. A DC \
-                 power flow takes it for what it is, and the currents and loadings with it"
+                "{}: the voltage is set to less than half the nominal one or to more than one and \
+                 a half times of it ({vm_pu} p.u.). A setpoint is per unit of vn_kv, not in kV. A \
+                 DC power flow takes it for what it is, and the currents and loadings with it",
+                Listed(elements)
             ),
             Caveat::MoreThanTheirReactance { elements, times } => write!(
                 f,
@@ -902,15 +914,40 @@ impl crate::Compiled {
         elements.dedup();
         let more =
             (!elements.is_empty()).then_some(Caveat::MoreThanTheirReactance { elements, times });
-        let out = self.where_it_is(&self.problem.v_start, |vm| !(0.5..=1.5).contains(&vm));
-        let out = out.map(|(at, vm)| Caveat::SetpointOutOfRange {
-            at,
-            vm_pu: vm.into_iter().fold(1.0, |far: f64, vm| {
-                let by = |vm: f64| vm.ln().abs();
-                if by(vm) > by(far) { vm } else { far }
-            }),
-        });
-        more.into_iter().chain(out).collect()
+        more.into_iter()
+            .chain(self.setpoint_out_of_range())
+            .collect()
+    }
+
+    fn setpoint_out_of_range(&self) -> Option<Caveat> {
+        let mut far = 1.0f64;
+        let mut elements: Vec<ElementRef> = Vec::new();
+        for (row, v) in self.problem.v_start.iter().enumerate() {
+            let vm = v.norm();
+            if (0.5..=1.5).contains(&vm) {
+                continue;
+            }
+            if vm.ln().abs() > far.ln().abs() {
+                far = vm;
+            }
+            let sets = |element: &&ElementRef| {
+                matches!(element.kind, Kind::ExtGrid | Kind::Gen | Kind::Dcline)
+            };
+            elements.extend(self.provenance.at_row[row].iter().filter(sets));
+            // an extended ward sets that of a point behind its impedance
+            let behind = (self.branches.iter())
+                .filter(|branch| branch.element.kind == Kind::Xward)
+                .filter(|branch| branch.from == row || branch.to == row)
+                .map(|branch| branch.element);
+            if row >= self.problem.n_bus() - self.provenance.internal_rows {
+                elements.extend(behind);
+            }
+        }
+        elements.sort_unstable();
+        elements.dedup();
+        // as it was entered: turned by an angle it has a rounding of its own
+        let vm_pu = format!("{far:.9e}").parse().unwrap_or(far);
+        (!elements.is_empty()).then_some(Caveat::SetpointOutOfRange { elements, vm_pu })
     }
 
     /// The buses at which the magnitude of the voltage is `wrong`, with what it
@@ -1024,8 +1061,8 @@ pub(crate) fn no_source(net: &Network) -> CompileError {
 
 /// What could feed a fault in a network without a voltage source, had it an
 /// operating point: generators that are not the slack, static generators,
-/// storages, and loads and wards that feed in, each with its bus. Motors do
-/// not turn there.
+/// storages, extended wards, DC lines, and loads and wards that feed in, each
+/// with its bus, and a DC line with both. Motors do not turn there.
 pub(crate) fn sources_without_a_reference(net: &Network) -> Vec<(ElementRef, i64)> {
     let mut out = Vec::new();
     let mut add = |kind, index: &[i64], buses: &[i64], counts: &dyn Fn(usize) -> bool| {
@@ -1044,6 +1081,13 @@ pub(crate) fn sources_without_a_reference(net: &Network) -> Vec<(ElementRef, i64
     let t = &net.wards;
     let feeds_in = |i: usize| t.in_service[i] && t.ps_mw[i] + t.pz_mw[i] < 0.0;
     add(Kind::Ward, &t.index, &t.bus, &feeds_in);
+    let t = &net.xwards;
+    add(Kind::Xward, &t.index, &t.bus, &|i| t.in_service[i]);
+    let t = &net.dclines;
+    for i in (0..t.index.len()).filter(|&i| t.in_service[i]) {
+        let element = ElementRef::new(Kind::Dcline, t.index[i]);
+        out.extend([(element, t.from_bus[i]), (element, t.to_bus[i])]);
+    }
     out
 }
 
@@ -1069,7 +1113,10 @@ pub(crate) fn parts_with_a_source(
     for (element, bus) in sources {
         let part = unsupplied.get(&bus);
         if let Some(&k) = part.and_then(|part| position.get(part)) {
-            parts[k].1.push(element);
+            // one with two buses can have both of them there
+            if parts[k].1.last() != Some(&element) {
+                parts[k].1.push(element);
+            }
         }
     }
     parts.retain(|(_, sources)| !sources.is_empty());
@@ -1458,11 +1505,13 @@ impl ShortCircuit {
 }
 
 /// What is assumed of the zero sequence: see
-/// [`SequenceNetworks::shared_neutral`] and
-/// [`SequenceNetworks::without_core`].
+/// [`SequenceNetworks::shared_neutral`],
+/// [`SequenceNetworks::without_core`] and
+/// [`SequenceNetworks::neutral_only`].
 pub(crate) fn of_the_zero_sequence(
     shared_neutral: &[ElementRef],
     without_core: &[ElementRef],
+    neutral_only: &[ElementRef],
 ) -> Vec<Caveat> {
     [
         (
@@ -1470,6 +1519,7 @@ pub(crate) fn of_the_zero_sequence(
             Caveat::SharedNeutralImpedance as fn(Vec<ElementRef>) -> Caveat,
         ),
         (without_core, Caveat::CoreLeftOut),
+        (neutral_only, Caveat::MachineWithoutZeroSequence),
     ]
     .into_iter()
     .filter(|(elements, _)| !elements.is_empty())
@@ -1487,6 +1537,7 @@ impl SequenceNetworks {
         out.extend(of_the_zero_sequence(
             &self.shared_neutral,
             &self.without_core,
+            &self.neutral_only,
         ));
         out
     }

@@ -380,7 +380,11 @@ def _not_converged(
         text = f"the power flow did not converge within {max_iteration} {steps}; {left}"
     stuck, start = out["stuck_at"], out["at_start"]
     buses: tuple[int, ...] = ()
-    if out["solved_in"] is not None:
+    if out["as_good_as_zero"] is not None:
+        why, bus = out["as_good_as_zero"]
+        buses = (bus,)
+        text += f"; {why}, or raise tolerance_mva above that"
+    elif out["solved_in"] is not None:
         # in another way than the one asked for, which is what matters then
         with_limits = " and the limits of the generators left out" if limited else ""
         if out["at_another_state"]:
@@ -396,16 +400,10 @@ def _not_converged(
     elif stuck is not None:
         name, bus, most = stuck
         buses = (bus,)
-        if out["rounding"]:
-            text += (
-                f"; the {most:.3g} p.u. left at {name} are the rounding of double precision: an impedance there is as "
-                "good as zero. Join what it connects (a switch with z_ohm = 0) or raise tolerance_mva"
-            )
-        else:
-            text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
-            if start is not None and start[0] != name:
-                buses += (start[1],) if start[1] != bus else ()
-                text += f", and at {start[0]}, where it is largest at the start"
+        text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
+        if start is not None and start[0] != name:
+            buses += (start[1],) if start[1] != bus else ()
+            text += f", and at {start[0]}, where it is largest at the start"
     return PowerFlowNotConverged(
         text,
         iterations=iterations,

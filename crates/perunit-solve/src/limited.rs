@@ -33,15 +33,17 @@
 //!   at any voltage, which is how such a converter loses synchronism. It can
 //!   have several as well.
 //!
-//! If a fault brings no source to its limit the network stays linear, and
-//! that state is taken, whatever others there are: nothing drives the network
-//! to them. Where a limit is reached and it is not certain that there is one
+//! If in the linear network no source that holds a voltage is at its limit
+//! and every one that follows it feeds in what it did before the fault, that
+//! state is taken, whatever others there are: nothing drives the network to
+//! them. In all other cases in which it is not certain that there is one
 //! state only the search begins at several places (`Reduced::search`). Of the
 //! states found the one is taken whose voltages at the sources are nearest to
-//! those before the fault; the others are named ([`LimitedFault::others`]). In
-//! which of them a network ends is a matter of the dynamics of its controls,
-//! which are not modelled here. A fault for which no state was found is
-//! reported as such ([`LimitedFault::converged`]), never by its last iterate.
+//! those before the fault, by their magnitudes; the others are named
+//! ([`LimitedFault::others`]). In which of them a network ends is a matter of
+//! the dynamics of its controls, which are not modelled here. A fault for
+//! which no state was found is reported as such
+//! ([`LimitedFault::converged`]), never by its last iterate.
 
 use perunit_numeric::{
     AngleReference, Complex64, CscMatrix, FaultKind, LimitedFault, LimitedFaultProblem,

@@ -171,7 +171,10 @@ def test_an_impedance_as_good_as_zero_is_named():
     pp.create_load(net, 40, 500.0, 100.0)
     error = failure(net)
     assert error.buses[0] in (20, 30)
-    assert "are the rounding of double precision" in str(error) and "z_ohm = 0" in str(error)
+    # 380 kV * 380 kV / 1e-9 ohm are 1.4e14 MVA, each way, to 16 digits
+    assert "the impedance of switch[0] is as good as zero" in str(error) and "z_ohm = 0" in str(error)
+    assert re.search(r"leaves up to 0\.\d+ MVA of the power at its buses to rounding", str(error))
+    assert "raise tolerance_mva above that" in str(error)
     net.switch["z_ohm"] = 0.0
     perunit.runpp(net)
     net.switch["z_ohm"] = 1e-9
@@ -226,6 +229,50 @@ def test_beside_an_impedance_as_good_as_zero_a_result_is_right_or_refused(vn_kv,
             assert result == pytest.approx(expected, rel=1e-3)
     # none is refused that is not, and from the first on all are
     assert refused == list(range(refused[0], 21)) and 10 < refused[0] < 14
+
+
+@pytest.mark.parametrize("vn_kv", [110.0, 10.0, 0.4])
+@pytest.mark.parametrize("init", ["dc", "flat"])
+def test_a_power_flow_beside_an_impedance_as_good_as_zero_is_right_or_says_so(vn_kv, init):
+    """From 1e-15 ohm on nothing is left of the lines beside it in the
+    matrix, which is singular then, or not, by chance. The reactances were
+    said to cancel, or a load to be the place to look at first."""
+
+    def voltage(x_ohm):
+        net = with_a_joint(x_ohm, vn_kv)
+        net.load.p_mw *= 0.1
+        perunit.runpp(net, init=init)
+        return net.res_bus.vm_pu[40]
+
+    right, refused = voltage(None), []
+    for exponent in range(4, 23):
+        try:
+            result = voltage(10.0**-exponent)
+        except perunit.SolverError as error:
+            refused.append(exponent)
+            assert "as good as zero" in str(error) and "a switch with z_ohm = 0" in str(error)
+            assert re.search(r"bus [23]0|line.2]", str(error))
+        else:
+            assert result == pytest.approx(right, rel=1e-4)
+    # what rounding may leave of the power, 100 W, is there with 2e-7 ohm at
+    # 110 kV, 2e-9 ohm at 10 kV and 3e-12 ohm at 0.4 kV
+    assert refused == list(range({110.0: 7, 10.0: 9, 0.4: 12}[vn_kv], 23))
+
+
+@pytest.mark.parametrize("vn_kv", [110.0, 10.0, 0.4])
+def test_next_to_no_reactance_beside_a_resistance_is_none(vn_kv):
+    """1e-18 ohm, the rounding of whatever wrote the table: the power flow
+    has the resistance, and its DC start was undetermined."""
+
+    def voltages(x_ohm):
+        net = with_a_joint(x_ohm, vn_kv)
+        net.line.loc[2, "r_ohm_per_km"] = 0.1
+        net.load.p_mw *= 0.1
+        perunit.runpp(net, init="dc")
+        return net.res_bus.vm_pu.to_numpy()
+
+    for exponent in range(4, 23):
+        assert voltages(10.0**-exponent) == pytest.approx(voltages(0.0), abs=1e-3 if exponent < 7 else 1e-7)
 
 
 def test_what_is_worth_a_word_about_the_data_is_said_before_the_failure():

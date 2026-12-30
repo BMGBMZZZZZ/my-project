@@ -905,6 +905,34 @@ def test_a_part_of_the_network_that_nothing_can_feed_needs_no_warning():
     assert at_the_storage == message
 
 
+@pytest.mark.parametrize("what", ["xward", "dcline"])
+def test_a_part_that_only_an_extended_ward_or_a_dc_line_holds_is_no_dead_one(what):
+    """Both hold a voltage, and neither is a reference. In a part that has
+    one calc_fault refuses them, here it said nothing."""
+    net = one_converter(k=1.5)
+    c, d = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    if what == "xward":
+        pp.create_xward(net, c, -1.0, 0.0, 0.0, 0.0, 0.1, 0.5, 1.0)
+    else:
+        pp.create_dcline(net, c, d, 1.0, 0.0, 0.0, 1.0, 1.0)
+
+    def told():
+        with warnings.catch_warnings(record=True) as record:
+            warnings.simplefilter("always")
+            perunit.calc_fault(net)
+        assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True, True]
+        said = [str(warning.message) for warning in record]
+        assert all(f"supplies this part of the network, only {what}[0], so that" in message for message in said)
+        return [message.split(" the results are NaN")[0] for message in said]
+
+    assert told() == (["at bus 2"] if what == "xward" else ["at bus 2", "at bus 3"])
+    # one part with both ends of the DC line in it has it once
+    pp.create_line_from_parameters(net, c, d, 1.0, 0.1, 0.4, 0.0, 1.0)
+    assert told() == ["at buses 2 and 3"]
+    net[what]["in_service"] = False
+    assert told() == []
+
+
 def test_the_tables_of_the_power_flow_are_those_of_runpp():
     net = grid_with_a_plant(k_factor=2.0)
     alone = copy.deepcopy(net)
