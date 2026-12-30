@@ -119,15 +119,16 @@ GROUPS_AT_ONE_BUS = [
 ]
 
 
+@pytest.mark.parametrize("dead_kv", [10.0, 35.0])
 @pytest.mark.parametrize("side, group, shift, short_circuit, magnetising", GROUPS_AT_ONE_BUS)
 def test_an_earthed_star_stays_when_the_bus_at_the_other_winding_is_out_of_service(
-    side, group, shift, short_circuit, magnetising
+    side, group, shift, short_circuit, magnetising, dead_kv
 ):
     # The delta is closed in itself and the core is where it was, whatever the
     # other bus is; pandapower takes the transformer out of the network.
     def station(way):
         net = pp.create_empty_network(sn_mva=1.0)
-        live, dead = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+        live, dead = pp.create_bus(net, 10.0), pp.create_bus(net, dead_kv)
         feeder(net, live, 200.0, rx=0.1)
         hv, lv = (dead, live) if side == "lv" else (live, dead)
         trafo = transformer(net, hv, lv, group, shift, sn_mva=2.0)
@@ -197,7 +198,7 @@ def test_a_fault_from_an_operating_point_has_that_star_too_with_its_tap_changer(
         there = opened.res_trafo_fault.loc[0, columns].to_numpy(dtype=float)
         assert out.res_trafo_fault.loc[0, columns].to_numpy(dtype=float) == pytest.approx(there, rel=1e-8, abs=1e-8)
         # 10 % more turns, 21 % more impedance in ohm
-        if group == "YNd":
+        if group != "YNyn":
             out.trafo.loc[0, "tap_pos"] = 0
             fault_state(out, bus, fault)
             assert ours.ikss_e_ka < 0.95 * out.res_bus_fault.ikss_e_ka[bus]
@@ -244,7 +245,7 @@ def two_in_parallel(ratio, group="YNyny", one_low_voltage_bus=False):
     return net, medium
 
 
-@pytest.mark.parametrize("ratio", [1.0125, 1.05, 1.1, 0.9])
+@pytest.mark.parametrize("ratio", [1.005, 1.0125, 1.05, 1.1, 0.9])
 @pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
 def test_unlike_ratios_in_parallel_send_a_current_through_the_neutrals(ratio, fault):
     # What flows into the two stars at 35 kV comes out of the two at 110 kV,
@@ -334,20 +335,39 @@ def test_a_ratio_with_few_digits_is_none_either():
     assert result.zero_path == 0 and result.ikss_e_ka == 0.0
 
 
-def test_ratios_of_impedance_elements_around_a_loop():
-    # one element at 1.05 beside one at 1.0: as two transformers with unlike ratios
+@pytest.mark.parametrize("leg", [1e-3, 1e-6, 1e-9])
+def test_the_smallest_leg_of_an_impedance_element_without_a_ratio_is_a_way_to_earth(leg):
+    """There is no ratio that it could stand for with few digits: it is the capacitance of a short piece of line."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    near, far = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    feeder(net, near, 200.0)
+    pp.create_impedance(net, near, far, rft_pu=0.0, xft_pu=0.1, sn_mva=100.0)
+    for name in ("rft", "xft", "gf", "bf", "gt", "bt"):
+        net.impedance[f"{name}0_pu"] = {"xft": 0.3, "bf": leg, "bt": leg}.get(name, 0.0)
+    result = solved(net, far, "1ph")
+    # per unit of 100 MVA are ohms here: 0.55 of the feeder, 0.1; and the leg at the fault beside 0.3 with the one behind it
+    zero = 1 / (1j * leg + 1 / (0.3j + 1 / (1j * leg)))
+    ka = 3 * 1.1 * 10.0 / ROOT3 / abs(2 * 0.65j + zero)
+    assert result.ikss_ka == pytest.approx(ka, rel=1e-6) and ka > 3e-8
+    assert result.zero_path == 1
+
+
+@pytest.mark.parametrize("ratio, turn", [(1.05, 0.0), (1.0, 5.0), (0.98, -10.0)])
+def test_ratios_of_impedance_elements_around_a_loop(ratio, turn):
+    # beside one at 1.0 one with another ratio, or with an angle: as two transformers with unlike ratios
     net = pp.create_empty_network(sn_mva=40.0)
     high, low = (pp.create_bus(net, kv) for kv in (110.0, 35.0))
     feeder(net, high, 3000.0)
-    for ratio in (1.0, 1.05):
-        element_with_a_ratio(net, high, low, with_a_ratio(ratio, 0.1j))
+    for of_the_ratio, of_the_turn in ((1.0, 0.0), (ratio, turn)):
+        element_with_a_ratio(net, high, low, with_a_ratio(of_the_ratio, 0.1j, turn=of_the_turn))
     z = 0.1j * 35.0**2 / 40.0
-    turns = np.array([110.0 / 35.0, 110.0 * 1.05 / 35.0])
-    v_high = (1 / turns).sum() / (1 / turns**2).sum()
+    turns = np.array([110.0 / 35.0, 110.0 * ratio / 35.0 * np.exp(1j * np.radians(turn))])
+    # what flows at the high-voltage side adds up to nothing
+    v_high = (1 / turns.conj()).sum() / (1 / abs(turns) ** 2).sum()
     z0 = 1 / ((1 - v_high / turns) / z).sum()
     z_feeder = 1j * 1.1 * 110.0**2 / 3000.0
-    between = -(1 / (z * turns)).sum()
-    z1 = np.linalg.inv(np.array([[1 / z_feeder + (1 / (z * turns**2)).sum(), between], [between, 2 / z]]))[1, 1]
+    there, back = -(1 / (z * turns.conj())).sum(), -(1 / (z * turns)).sum()
+    z1 = np.linalg.inv(np.array([[1 / z_feeder + (1 / (z * abs(turns) ** 2)).sum(), there], [back, 2 / z]]))[1, 1]
     result = solved(net, low, "1ph")
     assert result.ikss_e_ka == pytest.approx(ROOT3 * 1.1 * 35.0 / abs(2 * z1 + z0), rel=1e-8)
     assert result.zero_path == 2
@@ -488,13 +508,16 @@ def test_the_neutral_of_three_windings_without_a_value_matters_there_only():
 # ------------------------------------------------------- one neutral of several
 
 
+NOT_TURNED = ("YNyn", "YNy", "Yyn", "ZNd")
+
+
 def around_a_transformer(group, beside, rows):
     """A 20 kV grid, a 110/20 kV transformer that is two units with a resistor
     at their neutrals, as one row or as two, and what is at 110 kV."""
     net = pp.create_empty_network(sn_mva=100.0)
-    high, low = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0)
+    high, low = pp.create_bus(net, 20.0 if beside == "a line to the other side" else 110.0), pp.create_bus(net, 20.0)
     feeder(net, low, 500.0, rx=0.1, x0x=1.0, r0x0=0.1)
-    shift = 0.0 if group in ("YNyn", "YNy", "Yyn", "ZNd") else 30.0
+    shift = 0.0 if group in NOT_TURNED else 30.0
     for _ in range(rows):
         t = transformer(net, high, low, group, shift, 25.0, 10.0, share=0.5, parallel=3 - rows, rn_ohm=40.0)
         if beside == "the switch at 110 kV is open":
@@ -502,6 +525,8 @@ def around_a_transformer(group, beside, rows):
     far = pp.create_bus(net, 110.0)
     if beside in ("a line without capacitance", "a cable"):
         line(net, high, far, 10.0, c0=200.0 if beside == "a cable" else 0.0)
+    if beside == "a line to the other side":
+        line(net, high, low, 10.0)
     if beside == "another grid":
         feeder(net, high, 800.0, rx=0.1, x0x=2.0, r0x0=0.1)
     if beside == "a bus out of service":
@@ -512,13 +537,18 @@ def around_a_transformer(group, beside, rows):
 @pytest.mark.parametrize("solve, table", [(perunit.calc_sc, "res_bus_sc"), (perunit.calc_fault, "res_bus_fault")])
 @pytest.mark.parametrize(
     "beside",
-    ["nothing", "the switch at 110 kV is open", "a line without capacitance", "a cable", "another grid", "a bus out of service"],
-)
+    [
+        "nothing", "the switch at 110 kV is open", "a line without capacitance", "a cable", "another grid", "a bus out of service",
+        "a line to the other side",
+    ],
+)  # fmt: skip
 @pytest.mark.parametrize("group", ["YNd", "Dyn", "YNyn", "YNy", "Yyn", "ZNyn", "ZNd"])
 def test_a_shared_neutral_is_warned_about_where_it_matters(group, beside, solve, table):
     """The impedance of a row with ``parallel=2`` is one for both units: right
     or wrong, that matters exactly where two rows of their own give something
     else."""
+    if beside == "a line to the other side" and group not in NOT_TURNED:
+        pytest.skip("a loop with an angle")
     seen = set()
     for bus, fault in itertools.product((0, 1), ("1ph", "2ph", "2ph-g")):
         if bus == 0 and beside in ("the switch at 110 kV is open", "a bus out of service"):

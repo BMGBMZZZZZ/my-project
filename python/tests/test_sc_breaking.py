@@ -259,7 +259,7 @@ def random_station(seed):
     return net
 
 
-@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("seed", [*range(12), 140])  # 140: a hundredth of the largest way beside another in a loop
 def test_random_networks_against_dense_matrices(seed):
     net = random_station(seed)
     tmin_s = [*DELAYS, 0.07, 0.6][seed % 6]
@@ -333,6 +333,26 @@ def test_a_source_behind_unlike_transformers_in_parallel(cable_km):
     for topology in ("auto", "radial"):
         assert found[topology].ib_ka == pytest.approx(want, rel=1e-9)
     assert found["meshed"].ib_ka != pytest.approx(want, rel=1e-3)
+
+
+@pytest.mark.filterwarnings("ignore")
+def test_the_nominal_voltage_of_a_bus_on_the_way_is_only_a_name():
+    """Behind the same two transformers are a generator and, at low voltage, motors, of which less is left. How their
+    currents at the fault compare is known, whichever of the two ratios it is, and no matter what the bus of the motors
+    is said to have: its nominal voltage is in no impedance."""
+    found = {}
+    for vn_kv in (0.36, 0.38, 0.4, 0.42):
+        net = bus_with(generator(vn_kv=6.3, sn_mva=20.0, rdss_ohm=0.01), vn_kv=6.0)
+        hv, low = pp.create_bus(net, 35.0), pp.create_bus(net, vn_kv)
+        for hv_kv in (38.5, 35.0):
+            pp.create_transformer_from_parameters(net, hv, 0, 25.0, hv_kv, 6.3, 0.4, 8.0, 0.0, 0.0)
+        pp.create_transformer_from_parameters(net, 0, low, 8.0, 6.3, 0.4, 0.8, 6.0, 0.0, 0.0)
+        motor(6.0, vn_kv=0.38, pole_pairs=2)(net, low)
+        feeder(500.0)(net, hv)
+        found[vn_kv] = table(net, topology="radial").loc[hv, ["ikss_ka", "ib_ka"]].tolist()
+        assert 0.7 < found[vn_kv][1] / found[vn_kv][0] < 0.95
+    for vn_kv in found:
+        assert found[vn_kv] == pytest.approx(found[0.38], rel=1e-12), vn_kv
 
 
 # --- the d.c. component -----------------------------------------------------------

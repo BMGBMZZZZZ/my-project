@@ -146,6 +146,42 @@ def test_a_line_to_earth_by_hand():
     assert earthing.vm_n_kv == pytest.approx(20.0 * earthing.ikss_e_ka, rel=1e-9)
 
 
+def test_a_ward_counts_as_the_impedance_it_was_before_the_fault():
+    """With both of its parts, as a load and a shunt do."""
+    net = one_converter(k=1.5)
+    perunit.calc_fault(net, 1)
+    beside_a_load = net.res_bus_fault.copy()
+    net.load["in_service"] = False
+    perunit.calc_fault(net, 1)
+    assert net.res_bus_fault.ikss_ka[1] > 1.001 * beside_a_load.ikss_ka[1]
+    # at 1 per unit it takes what the load took
+    pp.create_ward(net, 0, ps_mw=0.5, qs_mvar=0.1, pz_mw=1.5, qz_mvar=0.4)
+    perunit.calc_fault(net, 1)
+    pd.testing.assert_frame_equal(net.res_bus_fault, beside_a_load, rtol=1e-9)
+
+
+def test_the_rated_power_of_the_row_counts_before_that_of_the_element():
+    """At its own terminals a converter feeds in k times its rated current."""
+    net = grid_with_a_plant(sn_mva=8.0)
+    assert net.sgen.sn_mva[0] == 4.0
+    perunit.calc_fault(net, 1, branch_results=True)
+    assert net.res_converter_fault.i_pu[0] == pytest.approx(1.2, rel=1e-9)
+    assert net.res_sgen_fault.ikss_ka[0] == pytest.approx(1.2 * 8.0 / (ROOT3 * 20.0), rel=1e-9)
+
+
+@pytest.mark.parametrize("earthed, c0_nf_per_km, path", [(True, 250.0, 2), (False, 250.0, 1), (False, 0.0, 0)])
+def test_the_way_back_of_the_zero_sequence_is_named_as_in_calc_sc(earthed, c0_nf_per_km, path):
+    net = grid_with_a_plant(k_factor=2.0)
+    net.line[["r0_ohm_per_km", "x0_ohm_per_km", "c0_nf_per_km"]] = [0.5, 0.3, c0_nf_per_km]
+    net.sgen["k"] = 1.2  # for calc_sc
+    if not earthed:
+        net.ext_grid["x0x_max"] = np.inf
+    for solve, table in ((perunit.calc_sc, "res_bus_sc"), (quiet, "res_bus_fault")):
+        solve(net, 1, fault="1ph")
+        row = net[table].loc[1]
+        assert row.zero_path == path and (row.ikss_e_ka > 0.0) == (path > 0), table
+
+
 @pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g"])
 def test_a_network_the_fault_does_not_reach_keeps_its_voltages(fault):
     # an island of its own on a converter that lets no negative-sequence
@@ -163,6 +199,18 @@ def test_a_network_the_fault_does_not_reach_keeps_its_voltages(fault):
     assert net.res_bus_v_fault.loc[[0, 1], "vm_a_pu"].isna().all()
     assert net.res_bus_v_fault.loc[[0, 1], "vm_2_pu"].isna().all()
     assert net.res_bus_v_fault.loc[a, ["vm_a_pu", "vm_0_pu", "vm_2_pu"]].to_list() == pytest.approx([1.0, 0.0, 0.0])
+
+
+@pytest.mark.parametrize("fault", KINDS)
+def test_a_converter_that_the_fault_does_not_reach_feeds_in_what_it_did(fault):
+    net = one_converter(k=1.5)
+    a = pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, a, s_sc_max_mva=300.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    quiet(net, a, fault=fault, branch_results=True)
+    row = net.res_converter_fault.loc[0]
+    assert [row.p_mw, row.q_mvar] == pytest.approx([LOAD_MVA.real, LOAD_MVA.imag], rel=1e-9)
+    assert row.i_pu == pytest.approx(abs(LOAD_MVA) / RATED_MVA, rel=1e-9)
+    assert row.limited == 0 and row.blocked == 0 and net.res_bus_fault.limited[a] == 0
 
 
 @pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g"])
@@ -268,6 +316,8 @@ def network_with_converters(seed, draw=random_net):
     for t in net.trafo.index:
         if np.isfinite(net.trafo.tap_neutral[t]) and rng.random() < 0.6:
             net.trafo.loc[t, "tap_pos"] = net.trafo.tap_neutral[t] + int(rng.integers(-3, 4))
+    if seed % 2:  # an earthing transformer beside whatever else is earthed
+        perunit.create_earthing(net, mv[seed % len(mv)], r0_ohm=1.0, x0_ohm=20.0, rn_ohm=5.0 + seed)
     return net, {name: options.get(name, default) for name, default in (("case", "max"), ("r_fault_ohm", 0.0), ("x_fault_ohm", 0.0))}
 
 
@@ -594,9 +644,24 @@ def test_elements_that_are_not_modelled_are_refused():
         perunit.calc_fault(net)
     net.xward["in_service"] = False
     perunit.calc_fault(net)
-    pp.create_dcline(net, 0, 1, 0.1, 0.0, 0.0, 1.0, 1.0)
-    with pytest.raises(perunit.NetworkError, match="DC line in a fault"):
+    # a DC line feeds in at either end, whatever supplies the other
+    alone = pp.create_bus(net, 20.0)
+    for ends in ((0, 1), (0, alone), (alone, 1)):
+        pp.create_dcline(net, *ends, 0.1, 0.0, 0.0, 1.0, 1.0)
+        with pytest.raises(perunit.NetworkError, match=rf"dcline\[{net.dcline.index[-1]}\] uses a DC line in a fault"):
+            perunit.calc_fault(net)
+        net.dcline["in_service"] = False
+    perunit.calc_fault(net)
+
+
+def test_a_generator_that_holds_the_angle_of_the_network_follows_none():
+    net = grid_with_a_plant(k_factor=2.0)
+    pp.create_gen(net, 0, 0.0, vm_pu=1.0, sn_mva=100.0, slack=True)
+    perunit.create_converter(net, 0, "gen", control="grid_following", k=1.2, k_factor=2.0)
+    with pytest.raises(perunit.NetworkError, match=r"converter\[1\].*only a grid-forming converter does"):
         perunit.calc_fault(net)
+    net.gen["slack"] = False
+    perunit.calc_fault(net)
 
 
 def test_a_converter_that_follows_its_own_terminals_can_lose_synchronism():
@@ -629,6 +694,7 @@ def test_warnings_of_what_a_result_rests_on():
         perunit.calc_fault(net, fault="2ph")
         net.converter["x2_pu"] = np.nan
         perunit.calc_fault(net)  # nor has a three-phase fault any
+        perunit.calc_fault(grid_with_a_plant(k_factor=2.0), fault="2ph")  # a grid does
     # a load that feeds in
     pp.create_load(net, 0, -0.1)
     with pytest.warns(UserWarning, match=r"load\[1\]: feeds in active power and counts as an impedance"):

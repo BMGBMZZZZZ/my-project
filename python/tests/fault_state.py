@@ -177,6 +177,14 @@ def _source_impedance(net, name, label, case):
     return complex(row.rx * x, x)
 
 
+def _into_a_neutral(net, gen, v0):
+    """The zero-sequence current that a generator feeds in by its row of ``net.earthing``."""
+    if "earthing" not in net:
+        return 0.0
+    rows = net.earthing[(net.earthing.element_type == "gen") & (net.earthing.element == gen)]
+    return -sum(v0 / complex(row.r0_ohm + 3.0 * row.rn_ohm, row.x0_ohm + 3.0 * row.xn_ohm) for row in rows.itertuples())
+
+
 def _converter_current(net, c, before, i0, v1, v2):
     """What a converter feeds in at the voltages ``v1``, ``v2`` in kV by the
     words of ``net.converter``; and whether the limit has a say."""
@@ -352,8 +360,10 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
             if np.isfinite(r.ikss_e_ka) and row.element_type == "bus":
                 into_earth = phasor(r.ikss_e_ka, r.ikss_e_degree) / 3.0
                 residual[group_of[row.element], 0] += into_earth
-                z = complex(row.r0_ohm, row.x0_ohm) + 3.0 * complex(row.rn_ohm, row.xn_ohm)
+                neutral = complex(row.rn_ohm, row.xn_ohm)
+                z = complex(row.r0_ohm, row.x0_ohm) + 3.0 * neutral
                 state.check(("earthing", label), into_earth, v[0][row.element] / z, scale[row.element])
+                state.check(("earthing", label, "kV"), r.vm_n_kv, abs(3.0 * into_earth * neutral), net.bus.vn_kv[row.element])
 
     # sources
     in_table = {}
@@ -383,6 +393,8 @@ def check(net, bus, fault, case, r_fault_ohm=0.0, x_fault_ohm=0.0):
         else:
             z = _source_impedance(net, name, label, case)
             i1, i2 = i0 + (state.before[at] - v[1][at]) / z, -v[2][at] / z
+        if fault != "3ph" and name == "gen":
+            state.check((name, label, 0), np.nan_to_num(currents[0]), _into_a_neutral(net, label, v[0][at]), scale[at])
         state.check((name, label, 1), currents[1], i1, scale[at])
         state.check((name, label, 2), currents[2], i2, scale[at])
 

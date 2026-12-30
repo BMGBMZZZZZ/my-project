@@ -690,3 +690,30 @@ def test_a_dc_power_flow_says_that_it_takes_one_reactance_for_both_directions():
         perunit.rundcpp(net_with((0, 1), 0.1, 0.1))
         net.impedance["in_service"] = False
         perunit.rundcpp(net)
+
+
+@pytest.mark.parametrize("degrees", [30.0, -4.0])
+def test_an_impedance_that_turns_the_phases_has_one_reactance_in_a_dc_power_flow(degrees):
+    """Behind an angle the 0.01 + 0.1j of a transformer are two unlike pairs of numbers in ``net.impedance``. Beside a line of
+    0.2 the angle drives a current around the loop, which pandapower leaves out."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, 110.0) for _ in range(2)]
+    pp.create_ext_grid(net, b[0])
+    pp.create_line_from_parameters(net, *b, 1.0, 0.0, 0.2 * 121.0, 0.0, 1.0)
+    turned = [complex(0.01, 0.1) * np.exp(1j * np.radians(angle)) for angle in (-degrees, degrees)]
+    assert abs(turned[0].imag - turned[1].imag) > 1e-3
+    pp.create_impedance(
+        net, *b, rft_pu=turned[0].real, xft_pu=turned[0].imag, rtf_pu=turned[1].real, xtf_pu=turned[1].imag, sn_mva=100.0,
+        gf_pu=(1 / complex(0.01, 0.1) - 1 / turned[0]).real, bf_pu=(1 / complex(0.01, 0.1) - 1 / turned[0]).imag,
+        gt_pu=(1 / complex(0.01, 0.1) - 1 / turned[1]).real, bt_pu=(1 / complex(0.01, 0.1) - 1 / turned[1]).imag,
+    )  # fmt: skip
+    pp.create_load(net, b[1], 1.0)
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        perunit.rundcpp(net)
+    assert not any("xft_pu and xtf_pu differ" in str(warning.message) for warning in seen)
+    # d is the angle from one bus to the other: d / 0.2 + (d - angle) / 0.1 = 0.01
+    angle = np.radians(degrees)
+    d = (0.01 + angle / 0.1) / (1 / 0.2 + 1 / 0.1)
+    assert net.res_impedance.p_from_mw[0] == pytest.approx((d - angle) / 0.1 * 100.0, rel=1e-9)
+    assert net.res_line.p_from_mw[0] == pytest.approx(d / 0.2 * 100.0, rel=1e-9)

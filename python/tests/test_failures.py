@@ -246,9 +246,16 @@ def test_the_angle_of_a_second_grid_does_not_hide_a_vector_group_that_was_forgot
     assert len(said) == 1 and loading > 100.0 and said[0].startswith("trafo[0]: ")
 
 
+def test_a_phase_shifter_that_is_left_with_as_much_as_a_vector_group_is_said_to_be():
+    # 32 degrees by its tap changer alone
+    said, loading = left_between_shifts(shift=0.0, tap_degree=32.0)
+    assert len(said) == 1 and loading > 100.0
+    assert said[0].startswith("trafo[0] and trafo[1]: ") and "an angle of 32 degrees is left" in said[0]
+
+
 def test_angles_that_are_meant_are_not_said_to_be_left():
     # a phase shifter of 8 degrees, and one whose angle takes most of 30 degrees off
-    assert left_between_shifts(shift=0.0, tap_degree=8.0)[0] == []
+    assert left_between_shifts(shift=0.0, tap_degree=8.0)[0] == left_between_shifts(shift=0.0, tap_degree=29.0)[0] == []
     assert left_between_shifts(shift=30.0, tap_degree=-29.0)[0] == []
     # the angle of the second grid has the vector group in it, and a flow
     for shift, angle in ((30.0, -30.0), (30.0, -33.0), (150.0, -144.0), (0.0, 7.0)):

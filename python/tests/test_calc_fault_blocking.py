@@ -94,6 +94,42 @@ def test_a_converter_without_an_angle_stops_if_its_voltage_without_it_is_too_low
         assert row.converged == 0 and np.isnan(row.ikss_ka) and "at bus 1 the results are NaN" in said[0]
 
 
+@pytest.mark.parametrize("block_b, certain", [(0.0, False), (0.28, True)])
+def test_what_others_that_run_can_add_counts_for_what_is_certain(block_b, certain):
+    """The large converter finds no angle, and alone its 1.1 times the rated
+    current cannot bring it to its threshold. With the small one beside it
+    could: nobody can tell then, and its synchronism is what fails. If that
+    one is below its own threshold in any case both stop for certain."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    pp.create_buses(net, 3, 20.0)
+    pp.create_ext_grid(net, 0, s_sc_max_mva=1e8, rx_max=0.1)
+    pp.create_line_from_parameters(net, 0, 1, 1.0, 0.0, 8.0, 0.0, 1.0)
+    pp.create_line_from_parameters(net, 1, 2, 1.0, 2.0, 8.0, 0.0, 1.0)
+    law = {"control": "grid_following", "k": 1.1, "k_factor": 2.0}
+    pp.create_sgen(net, 2, 8.0, sn_mva=10.0)
+    perunit.create_converter(net, 0, angle_reference="terminal", vm_block_pu=0.26, **law)
+    pp.create_sgen(net, 2, 0.0, sn_mva=1.5)
+    perunit.create_converter(net, 1, angle_reference="prefault", vm_block_pu=block_b, **law)
+    z1, z2, r = 0.2j, 0.05 + 0.2j, 0.1 / 40.0
+    share, z = r / (r + z1), z2 + z1 * r / (z1 + r)
+    alone, both = (abs(share) + abs(z) * 1.1 * mva / 10.0 for mva in (10.0, 11.5))
+    assert alone == pytest.approx(0.2400, abs=1e-4) and both == pytest.approx(0.2741, abs=1e-4)
+
+    said = told(net, 1, r_fault_ohm=0.1)
+    row = net.res_bus_fault.loc[1]
+    assert row.converged == 1 and row.blocked == 1 + certain
+    if certain:
+        assert said == []
+        assert row.ikss_ka == pytest.approx(20.0 / ROOT3 / abs(8.0j + 0.1), rel=1e-6)
+    else:
+        assert len(said) == 1 and "sgen[0] in a fault at bus 1: there is no angle" in said[0], said
+        # the small one feeds in all it can at right angles to the voltage before the fault
+        i = -0.165j * np.exp(1j * np.radians(net.res_bus.va_degree[2]))
+        assert net.res_converter_fault.vm_1_pu[1] == pytest.approx(abs(share + z * i), rel=1e-6)
+        ka = abs(share + z * i - z2 * i) / r * 10.0 / (ROOT3 * 20.0)
+        assert row.ikss_ka == pytest.approx(ka, rel=1e-6)
+
+
 # -------------------------------------------------- two that stop, or only one
 
 
@@ -187,6 +223,28 @@ def test_all_that_are_below_their_threshold_stop_at_the_same_instant_and_it_is_s
     assert net.res_bus_fault.blocked[1] == 2
 
 
+def test_of_two_alike_the_current_with_the_one_that_stays_is_given_once():
+    """Beside a grid behind 0.5 p.u., without load: two converters that take
+    negative-sequence current through 0.3 p.u. each leave 0.19 p.u. of the
+    positive sequence, one of them would leave 0.27, none leaves 0.5."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, 0, s_sc_max_mva=1e9, rx_max=0.0)
+    pp.create_line_from_parameters(net, 0, 1, 1.0, 0.0, 20.0, 0.0, 1.0)
+    for _ in range(2):
+        plant = pp.create_sgen(net, 1, 0.0, sn_mva=10.0)
+        perunit.create_converter(net, plant, control="grid_following", k=1.2, k_factor=0.0, x2_pu=0.3, vm_block_pu=0.23)
+    left, ka = [], []
+    for running in range(3):
+        x2 = 1.0 / (1.0 / 0.5 + running / 0.3)
+        left.append(x2 / (0.5 + x2))
+        ka.append(ROOT3 / (0.5 + x2) * 10.0 / (ROOT3 * 20.0))
+    assert left == pytest.approx([0.5, 0.2727, 0.1875], abs=1e-4) and left[1] / 0.3 < 1.2
+    said = told(net, 1, fault="2ph")
+    assert net.res_bus_fault.blocked[1] == 2 and net.res_bus_fault.ikss_ka[1] == pytest.approx(ka[0], rel=1e-6)
+    assert len(said) == 1 and f"bus 1 ({ka[0]:.4f} kA or {ka[1]:.4f})" in said[0], said
+
+
 # ------------------------------------------------------- nothing left that runs
 
 
@@ -238,3 +296,9 @@ def test_converters_that_are_left_without_a_voltage_to_follow_are_named():
     pp.create_gen(net, 0, 0.5, vn_kv=10.0, sn_mva=1.0, xdss_pu=0.2, cos_phi=0.8, rdss_ohm=0.5)
     assert not any("every source that holds" in text for text in told(net, 1))
     assert net.res_converter_fault.blocked[0] == 1
+    # an asynchronous machine that has run down feeds nothing
+    net = island(0.3, 0.0)
+    net.sgen["generator_type"], net.sgen["lrc_pu"], net.sgen["rx"] = "async", 5.0, 0.1
+    net.converter.loc[1, "in_service"] = False
+    assert told(net, 1, case="min") == []
+    assert net.res_converter_fault.blocked[0] == 1 and net.res_bus_fault.ikss_ka[1] == pytest.approx(0.0, abs=1e-9)

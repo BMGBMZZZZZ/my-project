@@ -395,10 +395,12 @@ def test_a_voltage_that_no_converter_has_is_a_warning():
     assert highest > 1.5
     ours = [text for text in said if "ext_grid[0] in a fault at bus 0: more than one and a half times" in text]
     assert len(ours) == 1 and f"up to {highest:.3f} p.u." in ours[0], said
-    # and without it none
-    net.earthing["xn_ohm"] = 500.0
-    assert not any("one and a half times" in text for text in told(net, bus, fault="1ph"))
-    assert net.res_converter_fault[["vm_1_pu", "vm_2_pu"]].max(axis=None) < 1.5
+    # a little above the limit, a little below, and far from any resonance
+    for xn_ohm, pu in ((25.0, 1.846), (28.0, 1.386), (500.0, 0.999)):
+        net.earthing["xn_ohm"] = xn_ohm
+        said = told(net, bus, fault="1ph")
+        assert net.res_converter_fault[["vm_1_pu", "vm_2_pu"]].max(axis=None) == pytest.approx(pu, abs=1e-3)
+        assert any("one and a half times" in text for text in said) == (pu > 1.5), xn_ohm
 
 
 # ----------------------------------------------- no voltage to take an angle of
@@ -423,9 +425,17 @@ def test_a_bolted_fault_leaves_nothing_to_follow():
     told(net, b)
     before = np.exp(1j * np.radians(net.res_bus.va_degree[b]))
     assert net.res_bus_fault.ikss_ka[b] == pytest.approx(RATED_KA * abs(of_the_grid - 1.2j * before), rel=1e-5)
+    # below one per cent of the voltage there is nothing that a control could measure
+    for r, pu in ((0.1, 0.00776), (0.13, 0.01010)):
+        said = told(net, b, r_fault_ohm=r)
+        assert net.res_converter_fault.vm_1_pu[0] == pytest.approx(pu, abs=1e-5)
+        assert ["the fault leaves nothing" in text for text in said] == [True] * (pu < 0.01), r
     # with an angle of its own, or none of its current, there is nothing to say
     net.converter["angle_reference"] = "prefault"
     assert told(net, b) == []
     net.converter["angle_reference"], net.converter["vm_block_pu"] = "terminal", 0.2
     assert told(net, b) == []
     assert net.res_bus_fault.ikss_ka[b] == pytest.approx(RATED_KA * abs(of_the_grid), rel=1e-5)
+    net.converter["vm_block_pu"], net.converter["k_factor"], net.sgen["p_mw"] = 0.0, 0.0, 0.0
+    assert told(net, b) == []
+    assert net.res_converter_fault.loc[0, ["i_pu", "blocked"]].tolist() == pytest.approx([0.0, 0.0], abs=1e-9)

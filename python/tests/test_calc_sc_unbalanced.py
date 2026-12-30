@@ -165,15 +165,22 @@ def test_a_line_to_line_fault_sends_nothing_through_the_connections_to_earth():
     perunit.create_earthing(net, 1, **shared)
     perunit.create_earthing(net, 1, closed=False, **shared)
     perunit.create_earthing(net, 0, "trafo3w", side="hv", rn_ohm=5.0)
-    dead = pp.create_bus(net, float(net.bus.vn_kv[1]), in_service=False)
-    perunit.create_earthing(net, dead, **shared)
-    earthed = {}
-    for fault in ("1ph", "2ph-g", "2ph"):
-        perunit.calc_sc(net, bus=1, fault=fault, branch_results=True)
-        earthed[fault] = net.res_earthing_sc.copy()
-        assert earthed[fault].isna().all(axis=1).tolist() == [False, True, False, True], fault
-    assert (earthed["2ph"].loc[[0, 2]] == 0.0).all(axis=None)
-    assert (earthed["1ph"].ikss_e_ka[[0, 2]] > 0.0).all() and earthed["1ph"].vm_n_kv[0] > 1.0
+    # at a bus out of service, and at one that nothing supplies
+    for in_service in (False, True):
+        perunit.create_earthing(net, pp.create_bus(net, float(net.bus.vn_kv[1]), in_service=in_service), **shared)
+    for solve, table in ((perunit.calc_sc, "res_earthing_sc"), (perunit.calc_fault, "res_earthing_fault")):
+        earthed = {}
+        for fault in ("1ph", "2ph-g", "2ph"):
+            solve(net, bus=1, fault=fault, branch_results=True)
+            earthed[fault] = net[table].copy()
+            assert earthed[fault].isna().all(axis=1).tolist() == [False, True, False, True, True], (table, fault)
+        assert (earthed["2ph"].loc[[0, 2]] == 0.0).all(axis=None)
+        assert (earthed["1ph"].ikss_e_ka[[0, 2]] > 0.0).all() and earthed["1ph"].vm_n_kv[0] > 1.0
+        # nor is a neutral of a transformer that is out of service one
+        without = copy.deepcopy(net)
+        without.trafo3w["in_service"] = False
+        solve(without, bus=0, fault="2ph", branch_results=True)
+        assert without[table].isna().all(axis=1)[2], table
 
 
 @pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g", "3ph"])
@@ -205,6 +212,9 @@ def test_the_angles_do_not_depend_on_the_order_of_the_buses(fault):
                 angles = found[-1].va_1_degree
                 # a fault turns the voltages behind a transformer by some degrees more
                 assert angles[4] - angles[1] == pytest.approx(-150.0, abs=5.0 if bus == 5 else 1e-9)
+                # where no branch joins a part to the fault the highest voltage there has the angle 0
+                beside = {2: {1: 0.0, 4: -150.0}, 5: {0: 0.0, 2: 0.0}}[bus]
+                assert angles[list(beside)].to_list() == pytest.approx(list(beside.values()), abs=1e-9)
             for table, first in zip(found, tables.setdefault(bus, found)):
                 same = [column for column in table if not column.endswith("_degree")]
                 pd.testing.assert_frame_equal(table[same], first[same], rtol=1e-9, atol=1e-9)
@@ -269,6 +279,23 @@ def test_an_isolated_neutral_leaves_the_capacitive_current():
     assert net.res_bus_v_sc.vm_0_pu[2] == pytest.approx(1.1, rel=1e-2)
     assert net.res_bus_v_sc.vm_1_pu[0] == pytest.approx(1.1 * 115.0 / 110.0, rel=1e-2)
     assert two.res_bus_sc.ikss_e_ka[2] == 0.0
+
+
+@pytest.mark.parametrize("solve, table, c", [(perunit.calc_sc, "res_bus_sc", 1.1), (perunit.calc_fault, "res_bus_fault", 1.0)])
+def test_a_short_overhead_line_is_a_way_back_too(solve, table, c):
+    """300 m with 5 nF/km in a 10 kV network with an isolated neutral: 9 mA, and a voltage at the neutral that depends
+    on them. They are less than a millionth of what the line would carry."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    start, end = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, start, s_sc_max_mva=200.0, rx_max=0.1, x0x_max=np.inf, r0x0_max=0.1)
+    pp.create_line_from_parameters(
+        net, start, end, 0.3, r_ohm_per_km=0.3, x_ohm_per_km=0.35, c_nf_per_km=0.0, max_i_ka=0.3, r0_ohm_per_km=0.45,
+        x0_ohm_per_km=1.4, c0_nf_per_km=5.0, endtemp_degree=80.0,
+    )  # fmt: skip
+    solve(net, end, fault="1ph")
+    row = net[table].loc[end]
+    assert row.zero_path == 1
+    assert row.ikss_ka == pytest.approx(np.sqrt(3.0) * c * 10.0 * 2 * np.pi * 50.0 * 5e-9 * 0.3, rel=1e-5)
 
 
 def test_the_loss_of_a_cable_in_the_zero_sequence_counts():

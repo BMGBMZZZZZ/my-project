@@ -737,6 +737,35 @@ def test_a_solution_at_which_no_network_is_operated_is_said_to_be_one():
             net.trafo.loc[row, sides] = net.trafo.loc[row, sides[::-1]].to_numpy()
 
 
+@pytest.mark.parametrize(
+    "vm_pu, said",
+    [
+        (0.48, r"at buses 0, 1, 2 and 3 the voltage is below half the nominal one, down to 0\.48\d* p\.u\."),
+        (0.52, None),
+        (1.48, None),
+        (1.52, r"at buses 0, 1, 2 and 3 the voltage is above one and a half times the nominal one, up to 1\.5\d* p\.u\."),
+    ],
+)
+def test_a_voltage_is_out_of_range_below_half_and_above_one_and_a_half(vm_pu, said):
+    """The buses are named, and not the star point of a transformer or the open end of a line."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0, 20.0)]
+    pp.create_ext_grid(net, b[0], vm_pu=vm_pu)
+    pp.create_transformer3w_from_parameters(net, *b[:3], 110.0, 20.0, 10.0, 40.0, 20.0, 20.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 0.0, 0.0)
+    for closed in (True, False):
+        line = pp.create_line_from_parameters(net, b[1], b[3], 1.0, 0.1, 0.1, 10.0, 1.0)
+        pp.create_switch(net, b[3], line, et="l", closed=closed)
+    if said is None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            perunit.runpp(net)
+    else:
+        with pytest.warns(UserWarning, match=said) as caught:
+            perunit.runpp(net)
+        assert len(caught) == 1
+    assert net.res_bus.vm_pu.to_numpy() == pytest.approx([vm_pu] * 4, abs=1e-4)
+
+
 def test_no_convergence_is_an_exception_and_a_flag():
     net = pn.case14()
     net.load[["p_mw", "q_mvar"]] *= 20.0
@@ -2409,6 +2438,23 @@ def test_the_loading_of_a_transformer_with_a_side_out_of_service_is_that_of_the_
         ways = {side: 100.0 * math.sqrt(3.0) * t[f"vn_{side}_kv"] * table[f"i_{side}_ka"] / t[f"sn_{side}_mva"] for side in (fed, loaded)}
         assert np.isnan(table[f"i_{out}_ka"])
         assert table.loading_percent == pytest.approx(max(ways.values()), rel=1e-12) and table.loading_percent > 100.0
+
+
+def test_the_loading_of_three_windings_is_by_their_rated_voltages():
+    """121/22/10.5 kV at buses of 110, 20 and 10 kV: up to 10 % more than by the voltages of the buses."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0)]
+    pp.create_ext_grid(net, b[0])
+    pp.create_transformer3w_from_parameters(net, *b, 121.0, 22.0, 10.5, 40.0, 20.0, 20.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 20.0, 0.05)
+    for loads in ((18.0, 4.0), (4.0, 18.0), (17.0, 17.0)):  # the winding that has the largest: medium, low, high voltage
+        for bus, p_mw in zip(b[1:], loads):
+            pp.create_load(net, bus, p_mw, 0.3 * p_mw)
+        ours, _, _ = assert_same_results(net)
+        t, table = net.trafo3w.loc[0], ours.res_trafo3w.loc[0]
+        of = {side: 100.0 * math.sqrt(3.0) * t[f"vn_{side}_kv"] * table[f"i_{side}_ka"] / t[f"sn_{side}_mva"] for side in ("hv", "mv", "lv")}
+        assert max(of, key=of.get) == {18.0: "mv", 4.0: "lv", 17.0: "hv"}[loads[0]]
+        assert table.loading_percent == pytest.approx(max(of.values()), rel=1e-12)
+        net.load.drop(net.load.index, inplace=True)
 
 
 def test_a_reactive_limit_beyond_all_bounds_is_one():

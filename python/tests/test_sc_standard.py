@@ -584,6 +584,8 @@ def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
     solid = copy.deepcopy(net)
     solid.earthing["rn_ohm"], solid.earthing["x0_ohm"] = 0.0, 3.0
     assert said(solid, fault="1ph") == ""
+    # but the resistance of the fault itself leaves the voltage where it was too
+    assert said(solid, fault="1ph", r_fault_ohm=50.0).startswith("at bus 0 converters raise the current of the fault by up to 24 %")
     # no way back to earth, no current, nothing to say
     isolated = copy.deepcopy(net)
     isolated.earthing["closed"] = False
@@ -619,14 +621,21 @@ def test_a_generator_with_a_transformer_of_its_own_is_named(auxiliaries):
     text = said(net)
     assert "gen[0]" in text and "trafo[0]" in text and "power station unit" in text
     assert said(net, case="min") == ""  # the factors are 1 there
-    # a load that can be the unit's own needs
-    unit = copy.deepcopy(net)
-    pp.create_load(unit, low, 8.0, 5.0)
-    assert said(unit) == text
+    # what can be the unit's own needs, up to a tenth of its rating; motors are among them
+    motor = dict(cos_phi=0.88, efficiency_percent=96.0, lrc_pu=5.0, rx=0.1, vn_kv=10.0, efficiency_n_percent=96.0, cos_phi_n=0.88)
+    for own in (
+        lambda net: pp.create_load(net, low, 8.0, 5.0),
+        lambda net: pp.create_load(net, low, 16.0, 10.0, scaling=0.5),
+        lambda net: pp.create_motor(net, low, 8.0, **motor),
+    ):
+        unit = copy.deepcopy(net)
+        own(unit)
+        assert said(unit) == text
     # a busbar that feeds more than that, or has another source, or other lines: a generator like any other
     for add in (
         lambda net: pp.create_load(net, low, 15.0, 5.0),
-        lambda net: pp.create_motor(net, low, 12.0, 0.88, efficiency_percent=96.0, lrc_pu=5.0, rx=0.1, vn_kv=10.0, efficiency_n_percent=96.0, cos_phi_n=0.88),
+        lambda net: pp.create_load(net, low, 8.0, 5.0, scaling=2.0),
+        lambda net: pp.create_motor(net, low, 9.0, **motor),  # at the shaft; it takes 10.7 MVA
         lambda net: pp.create_sgen(net, low, 0.0, sn_mva=5.0, k=1.2),
         lambda net: line(net, low, pp.create_bus(net, 10.5), 0.1, 0.1),
         lambda net: pp.create_ward(net, low, 15.0, 5.0, 0.0, 0.0),
@@ -644,9 +653,11 @@ def test_a_generator_with_a_transformer_of_its_own_is_named(auxiliaries):
     assert said(behind) == text
 
 
-def test_the_radial_method_with_several_sources_is_said_to_be_too_low():
+@pytest.mark.parametrize("f_hz", [50.0, 60.0])
+def test_the_radial_method_with_several_sources_is_said_to_be_too_low(f_hz):
     """Two sources with different R/X: kappa from R/X at the fault misses the slower d.c. component."""
     net = station(s_sc_mva=300.0, rx=0.1)
+    net.f_hz = f_hz
     far = pp.create_bus(net, 10.0)
     line(net, 0, far, 0.2, 0.1, 5.0)
     generator(net, far, sn_mva=10.0, vn_kv=10.5, xdss_pu=0.15)
@@ -655,8 +666,22 @@ def test_the_radial_method_with_several_sources_is_said_to_be_too_low():
     # nothing to say without a peak current, for one path from one source, or by method C
     assert said(net, topology="radial") == ""
     assert said(net, ip=True, ith=True) == ""
-    net.gen["in_service"] = False
-    assert said(net, topology="radial", ip=True, ith=True) == ""
+    alone = copy.deepcopy(net)
+    alone.gen["in_service"] = False
+    assert said(alone, topology="radial", ip=True, ith=True) == ""
+    # nor for half a percent, which is the difference at the bus of the feeder with a generator of 4 MVA
+    net.gen["sn_mva"] = 4.0
+    by_radial, by_method_c = (results(net, ip=True, topology=topology).ip_ka[0] for topology in ("radial", "auto"))
+    assert 0.002 < 1.0 - by_radial / by_method_c < 0.008
+    assert said(net, bus=0, topology="radial", ip=True) == ""
+
+
+def test_the_cap_of_method_b_is_no_word_worth():
+    """At 0.4 kV method B gives no more than 1.8, and method C 1.943 for R/X = 0.02."""
+    net = station(0.4, 20.0, 0.02)
+    table = results(net, ip=True, topology="meshed", kappa_method="B")
+    assert table.ip_ka[0] == pytest.approx(1.8 * SQRT2 * table.ikss_ka[0], rel=1e-12)
+    assert said(net, ip=True, topology="meshed", kappa_method="B") == ""
 
 
 def test_an_impedance_at_the_neutral_of_transformers_in_parallel_is_said_to_be_one():

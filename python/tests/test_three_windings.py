@@ -411,16 +411,19 @@ def test_only_what_can_be_measured_is_asked_for(group):
                     quiet(without, windings.index("yn"), fault="1ph")
 
 
+@pytest.mark.parametrize("low_kv", [10.0, 0.4])
 @pytest.mark.parametrize("why", ["the bus is out of service", "the switch is open"])
-def test_a_delta_that_supplies_nothing_carries_zero_sequence_current_all_the_same(why):
-    net = substation()
-    quiet(net, [0, 1], fault="1ph")
+def test_a_delta_that_supplies_nothing_carries_zero_sequence_current_all_the_same(why, low_kv):
+    net = substation(vn_lv_kv=low_kv)
+    net.bus.loc[2, "vn_kv"] = low_kv
+    at_low_voltage = dict(lv_tol_percent=6)  # c_max is 1.05 there, in K_T too
+    quiet(net, [0, 1], fault="1ph", **at_low_voltage)
     expected = net.res_bus_sc.copy()
     if why == "the switch is open":
         pp.create_switch(net, 2, 0, "t3", closed=False)
     else:
         net.bus.loc[2, "in_service"] = False
-    quiet(net, [0, 1], fault="1ph")
+    quiet(net, [0, 1], fault="1ph", **at_low_voltage)
     assert np.allclose(net.res_bus_sc.to_numpy(), expected.to_numpy(), rtol=1e-12, atol=0.0)
     # an earthed star with no other way takes nothing, whatever its data are
     net.trafo3w["vector_group"] = "Yynd"
@@ -439,6 +442,8 @@ def test_the_core_of_a_transformer_without_a_delta_is_left_out_with_a_warning():
     at = net.res_bus_sc.loc[1]
     x = 1000.0 * np.sqrt(1.01)  # of the feeder, in MVA
     assert at.xk0_ohm == pytest.approx(KV[1] ** 2 * (0.09 / 63.0 + 1.0 / x), rel=1e-12) and at.zero_path == 2
+    with pytest.warns(UserWarning, match=r"trafo3w\[0\].*without a delta winding.*core.*too low"):
+        perunit.calc_fault(net, 1, fault="1ph", case="min")
     # one earthed neutral, and nothing else that would carry the ampere-turns: no way at all
     net = substation("YNyy", shift_lv_degree=0.0)
     with pytest.warns(UserWarning, match="without a delta winding"):
@@ -451,9 +456,10 @@ def test_the_core_of_a_transformer_without_a_delta_is_left_out_with_a_warning():
     # nothing to say of a fault that does not reach it, and of one without earth
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        perunit.calc_sc(net, 1, fault="1ph")
-        perunit.calc_sc(net, fault="2ph")
-        perunit.calc_sc(substation(), fault="1ph")
+        for solve in (perunit.calc_sc, perunit.calc_fault):
+            solve(net, 1, fault="1ph")
+            solve(net, fault="2ph")
+            solve(substation(), fault="1ph")
 
 
 def test_stars_wound_against_each_other_turn_the_zero_sequence():
@@ -567,6 +573,7 @@ def test_a_row_for_a_neutral_that_cannot_be_is_refused():
         ({"rn_ohm": -1.0}, "rn_ohm has to be zero or positive"),
         ({"xn_ohm": np.nan}, "xn_ohm"),
         ({"vn_kv": 110.0}, "vn_kv is not the nominal voltage of its bus"),
+        ({"vn_kv": 36.0}, "vn_kv is not the nominal voltage of its bus"),
         ({"element_type": "bus", "element": 1}, "side is for a neutral of a three-winding transformer only"),
     ):
         net = substation()
