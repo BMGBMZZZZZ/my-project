@@ -80,7 +80,10 @@ How the zero sequence is modelled:
   the earthed side; YNy and Yyn as a shunt through the magnetising
   impedance; YNyn as a T; ZN at the high-voltage side as a shunt. A
   neutral impedance counts three times. `K_T` applies as in the positive
-  sequence.
+  sequence. An earthed star stays when the bus at the other winding is out
+  of service, though the transformer is then in no other sequence: its delta
+  is closed in itself and its core is where it was (since 2026-12-30,
+  difference 12).
 - **Three-winding transformers** by vector group: the star of the three
   zero-sequence short-circuit voltages, each on the smaller rated power of
   its pair of windings. An earthed star joins its bus to the star point; a
@@ -99,15 +102,21 @@ How the zero sequence is modelled:
   angle counts like a vector group; only what is left of it around a loop, a
   phase shifter, stays in the two matrices, turned the other way in the
   negative sequence ([M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose),
-  differences 22 and 26).
+  differences 22 and 26). What its zero-sequence values have to earth is a
+  capacitance or, for a resistor, a winding or an earthed neutral, a way to
+  earth like that of any other element; what of it stands for a ratio is
+  neither.
 - **Feeders**: `X0 = x0x X1`, `R0 = r0x0 X0`; an infinite `x0x` is a
   feeder with an isolated neutral.
 - **Generators**: isolated unless a row of `earthing` names them; then
   their zero-sequence impedance (with `K_G`, for the highest currents) and
   three times what lies between neutral and earth (without).
-- **Results of `earthing`**: `res_earthing_sc` is 0 for a line-to-line fault,
-  which sends nothing into earth, and NaN for a row that is not in effect
-  (out of service, its disconnector open, its bus without voltage).
+- **Results of `earthing`**: `res_earthing_sc` is 0 where the current of the
+  fault does not get, which for a line-to-line fault is everywhere, and NaN
+  for a row that is not in effect (out of service, its disconnector open, its
+  bus without voltage). A row in effect with a value missing is refused where
+  that current gets to it, like other data (since 2026-12-30; before, any
+  fault with earth was).
 - **Results of the sources** (since 2026-12-30): the currents of the three
   lines, `3 I0`, `I1`, `I2`, counted into the network. A feeder and a
   generator earthed by a row of `earthing` have a part of `3 I0`, which is
@@ -116,7 +125,12 @@ How the zero sequence is modelled:
 - **Open**: loads, shunts, motors, static generators, ward equivalents.
 - **A part of the network that nothing joins to earth has no rows** in the
   zero-sequence matrix. Its impedance is infinite; nothing is made regular
-  with small numbers.
+  with small numbers. Two earthed stars alone join nothing to earth: what
+  enters one leaves the other, at the ratio of their turns. Two such
+  transformers in parallel do if their ratios differ: what enters both does
+  not leave both, and the rest goes through the neutrals. Two of 110/35 kV and
+  40 MVA, one of them at 115.5/35 kV, make 26 A of it for a line-to-earth
+  fault at 35 kV (until 2026-12-30 none, for three windings).
 - **Vector groups are not in the matrices.** The angle by which each row's
   positive sequence is turned is kept beside them and applied when the
   currents and voltages of the three lines are written; the negative
@@ -147,6 +161,7 @@ the test suite pins 30 of them.
 | 9 | Every vector group of three windings of Y, YN and D is calculated (added 2026-12-29); pandapower has 17 of the 27 and raises for the others, `YNynyn`, `Ddyn` and `Dynd` among them. It does not read which way two earthed stars are wound | a group is made of its windings; the turn matters where a second path joins the two sides, and for the angle of the currents behind | — | — |
 | 10 | Converters feed the positive sequence of an unbalanced fault and are open in the two others (added 2026-12-29; before, they were left out with a warning). They raise the voltage that drives the fault, `c Un / sqrt(3)`, by `sum |Z1_kj| I_j`, and every current grows in proportion. pandapower adds `sum |Z1_kj| I_j / |Z1_kk|`, what they add to a three-phase fault, to every kind of fault | superposition; with it a line-to-line fault is `sqrt(3)/2` of the three-phase one with converters as without, with pandapower's sum it is not | all with converters | a 10 kV feeder of 100 MVA with converters of 20 MVA behind 1 km of cable: 0.030 to 0.033 (`"2ph"`); `"1ph"`: at most 0.03 where the zero-sequence impedance of the feeder is its positive-sequence one, 0.13 to 0.15 where it is three times that |
 | 11 | `g0_us_per_km` of a line counts, beside `c0_nf_per_km`. pandapower's short-circuit calculation leaves it out | it is the loss a cable has in the zero sequence, and is seen where capacitances are the only way back (the row was missing here until 2026-12-29; the difference is as old as the zero sequence of lines) | none: the random networks have no such value | 20 km of cable with 240 nF/km and 30 µS/km at 20 kV, isolated neutral: 0.0622 against 0.0579 kA, 0.07 |
+| 12 | A two-winding transformer with an earthed star at a bus in service joins it to earth also when its other bus is out of service (added 2026-12-30). pandapower takes such a transformer out of all three sequences; the same one with that end opened by a switch it keeps | a delta is closed in itself and a core is a core, whatever is done at the other terminals. For three windings both programs have it so | none: the random networks have no such bus | 20/0.4 kV, 0.63 MVA, YNd, behind 1 km of line and 200 MVA: `"1ph"` at its high-voltage bus 3.279 against 2.944 kA, 0.10; pandapower gives 3.279 with the end opened by a switch |
 
 The differences of the positive sequence are those of
 [M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose).
@@ -193,8 +208,9 @@ the sources are not in pandapower.
   transformers in parallel drive a current without any fault: the
   positive-sequence and line voltages are NaN then. The zero- and
   negative-sequence voltages are the fault's alone and are written all the
-  same. Nor are there zero-sequence and line voltages where the neutral
-  floats without any capacitance.
+  same. Nor are there zero-sequence and line voltages in the part of the
+  network the fault is in where its neutral floats without any capacitance;
+  behind a delta winding, or in a network of its own, no neutral is displaced.
 - **Arc suppression coils by tuning.** A coil can be given as `xn_ohm` of
   an earthing; the residual current then depends on a difference of two
   large numbers and on losses and harmonics that the data do not hold.
@@ -235,9 +251,9 @@ the sources are not in pandapower.
   feeders. Load and the charging current before the fault are not in them.
 - **Small earth-fault currents** (isolated and resonant-earthed networks)
   are the difference between what the method neglects and what it keeps:
-  the capacitance of everything that is not a line in the model (busbars,
-  machines, surge capacitors, cables given as impedances) is missing from
-  the current.
+  the capacitance of everything that has none in the data (busbars,
+  machines, surge capacitors, cables given as impedances without `bf0_pu`,
+  `bt0_pu`) is missing from the current.
 - **`X2 = Xd''`** for synchronous machines.
 
 ## Evidence

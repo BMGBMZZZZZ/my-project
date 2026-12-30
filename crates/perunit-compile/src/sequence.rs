@@ -22,7 +22,11 @@
 //! the zero-sequence matrix: its impedance is infinite, and the matrix is
 //! not made regular with small numbers. A part that reaches earth through
 //! the capacitances of its lines only has rows; a line-to-earth fault there
-//! drives the capacitive earth-fault current.
+//! drives the capacitive earth-fault current. Two earthed stars alone are no
+//! way to earth: what enters one leaves the other, at the ratio of their
+//! turns. Two such transformers in parallel are one if their ratios differ:
+//! what enters both does not leave both, and the rest goes through the
+//! neutrals.
 //!
 //! Open in the zero sequence, by assumption: loads, shunts, motors, static
 //! generators, ward equivalents, and what a three-winding transformer
@@ -39,7 +43,8 @@ use std::f64::consts::TAU;
 use perunit_model::{ElementRef, Kind, Network};
 use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem};
 
-use crate::elements::{Branch, finite};
+use crate::earthing::{self, Place};
+use crate::elements::{Branch, Hanging, finite, transformer_of};
 use crate::models::{
     self, Connection, ImpedanceParameters, LineParameters, LineSetting, ZeroTrafo3wParameters,
     ZeroTrafo3wSetting, ZeroTrafoParameters, ZeroTrafoSetting, ZeroWinding,
@@ -47,16 +52,18 @@ use crate::models::{
 use crate::scalar::Cx;
 use crate::short_circuit::{Fault, ShortCircuit, ShortCircuitOptions, compile_short_circuit};
 use crate::topology::UnionFind;
-use crate::{CompileError, Provenance, earthing};
+use crate::{CompileError, Provenance};
 
 /// How zero-sequence current gets from a row back to the sources.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ZeroPath {
     /// Not at all: the row is not in the zero-sequence matrix.
     Open,
-    /// Through the capacitances of lines only: an isolated neutral.
+    /// Through capacitances only, of lines or of impedance elements: an
+    /// isolated neutral.
     Capacitive,
-    /// Through an earthed neutral, a feeder or an earthing transformer.
+    /// Through an earthed neutral, a feeder or an earthing transformer, or
+    /// through what an impedance element has to earth besides capacitances.
     Earthed,
 }
 
@@ -65,6 +72,9 @@ pub enum ZeroPath {
 pub struct EarthShunt {
     /// The transformer, feeder or generator, or the row of `net.earthing`.
     pub element: ElementRef,
+    /// Of a two-winding transformer the winding: 0 for high, 1 for low
+    /// voltage; 0 for all else.
+    pub side: usize,
     /// The row of the problem it is at.
     pub row: usize,
     /// Its admittance, per unit.
@@ -86,6 +96,10 @@ pub struct SequenceNetworks {
     pub zero_row: Vec<Option<usize>>,
     /// For every row of the problem, how zero-sequence current returns.
     pub zero_path: Vec<ZeroPath>,
+    /// For every row of the problem the row that stands for the part of the
+    /// zero-sequence network it is in. A fault drives a current and displaces
+    /// a neutral in its own part and in no other.
+    pub zero_part: Vec<usize>,
     /// For every row the angle in radians by which the vector groups turn
     /// its positive-sequence voltages and currents, against the first row
     /// of the part of the network it is in. The negative sequence is turned
@@ -99,7 +113,9 @@ pub struct SequenceNetworks {
     /// For every branch of the positive sequence its position in
     /// `zero_branches`, if it is there.
     pub zero_of: Vec<Option<usize>>,
-    /// What connects rows to earth, the capacitances of lines apart.
+    /// What connects rows to earth, besides what branches have to earth. A
+    /// transformer without a branch in the positive sequence can be in it:
+    /// one with a bus out of service.
     pub earth: Vec<EarthShunt>,
     /// Three-winding transformers with an earthed neutral and without a
     /// delta that the faults reach: what their core lets through in the zero
@@ -252,7 +268,7 @@ fn check_shift(
 ///
 /// Whatever [`compile_short_circuit`] reports; zero-sequence data that are
 /// missing for an element that takes part, named by element and column;
-/// what [`earthing::earth_paths`] reports; an element that is not
+/// what [`earthing::read`] reports; an element that is not
 /// modelled in the zero sequence; transformers in parallel whose phase
 /// shifts differ.
 pub fn compile_sequence(
@@ -322,6 +338,7 @@ fn around(
         feeders: &positive.feeders,
         generators: &positive.generators,
         trafo_factors: &positive.trafo_factors,
+        hanging: &positive.hanging,
         maximum: fault.maximum,
         by_the_standard: Some(fault),
     };
@@ -344,6 +361,7 @@ fn around(
         y0: zero.y,
         zero_row: zero.row,
         zero_path: zero.path,
+        zero_part: zero.part,
         shift,
         zero_branches: zero.branches,
         zero_of: zero.of,
@@ -371,6 +389,8 @@ pub(crate) struct Base<'a> {
     pub(crate) generators: &'a [Option<(usize, f64)>],
     /// For every two-winding transformer the factor on its own impedance.
     pub(crate) trafo_factors: &'a [f64],
+    /// The two-winding transformers with one bus out of service.
+    pub(crate) hanging: &'a [Hanging],
     /// Whether the data of the feeders for the highest currents are read.
     pub(crate) maximum: bool,
     /// Set where the impedances are those of IEC 60909: hot conductors for
@@ -386,12 +406,14 @@ pub(crate) struct ZeroNetwork {
     pub(crate) row: Vec<Option<usize>>,
     /// For every row of the problem, how zero-sequence current returns.
     pub(crate) path: Vec<ZeroPath>,
+    /// See [`SequenceNetworks::zero_part`].
+    pub(crate) part: Vec<usize>,
     /// Its branches between rows of the problem.
     pub(crate) branches: Vec<Branch>,
     /// For every branch of the positive sequence its position in
     /// `branches`, if it is there.
     pub(crate) of: Vec<Option<usize>>,
-    /// What connects rows to earth, the capacitances of lines apart.
+    /// See [`SequenceNetworks::earth`].
     pub(crate) earth: Vec<EarthShunt>,
     /// See [`SequenceNetworks::without_core`].
     pub(crate) without_core: Vec<ElementRef>,
@@ -447,40 +469,47 @@ fn without_turns(angle: f64) -> f64 {
     angle - TAU * (angle / TAU).round()
 }
 
-/// Rows of the problem that branches join, and by what angle one is ahead of
-/// another.
-struct Angles {
+/// Rows of the problem that branches join, and by how much one is ahead of
+/// another: an angle, or the logarithm of a ratio.
+struct Joined {
     /// For every row another one it is joined to, or itself.
     towards: Vec<usize>,
-    /// By what angle it is ahead of that one.
+    /// By how much it is ahead of that one.
     ahead: Vec<f64>,
 }
 
-impl Angles {
-    /// The row that stands for all that are joined to `row`, and by what angle
+impl Joined {
+    fn new(n: usize) -> Self {
+        Self {
+            towards: (0..n).collect(),
+            ahead: vec![0.0; n],
+        }
+    }
+
+    /// The row that stands for all that are joined to `row`, and by how much
     /// `row` is ahead of it.
     fn find(&mut self, mut row: usize) -> (usize, f64) {
-        let mut angle = 0.0;
+        let mut sum = 0.0;
         while self.towards[row] != row {
             let next = self.towards[row];
             self.ahead[row] += self.ahead[next];
             self.towards[row] = self.towards[next];
-            angle += self.ahead[row];
+            sum += self.ahead[row];
             row = self.towards[row];
         }
-        (row, angle)
+        (row, sum)
     }
 
-    /// By what angle the row `from` is ahead of the row `to`; `angle`, if
-    /// nothing has joined them so far.
-    fn join(&mut self, from: usize, to: usize, angle: f64) -> f64 {
+    /// By how much the row `from` is ahead of the row `to`; `by`, if nothing
+    /// has joined them so far.
+    fn join(&mut self, from: usize, to: usize, by: f64) -> f64 {
         let ((from, before), (to, behind)) = (self.find(from), self.find(to));
         if from == to {
             return before - behind;
         }
         self.towards[from] = to;
-        self.ahead[from] = angle + behind - before;
-        angle
+        self.ahead[from] = by + behind - before;
+        by
     }
 }
 
@@ -531,10 +560,7 @@ pub(crate) fn leave_out_vector_groups(
     if branches.iter().all(|branch| branch.shift == 0.0) {
         return left_out;
     }
-    let mut angles = Angles {
-        towards: (0..n).collect(),
-        ahead: vec![0.0; n],
-    };
+    let mut angles = Joined::new(n);
     for (&angle, branch) in left_out.iter().zip(&*branches) {
         if branch.shift == 0.0 {
             angles.join(branch.from, branch.to, angle);
@@ -555,7 +581,7 @@ pub(crate) fn leave_out_vector_groups(
 ///
 /// Zero-sequence data that are missing, and elements that are not modelled
 /// in the zero sequence, where these faults drive a zero-sequence current;
-/// what [`earthing::earth_paths`] reports.
+/// what [`earthing::read`] reports.
 pub(crate) fn zero_network(
     net: &Network,
     base: &Base<'_>,
@@ -567,6 +593,7 @@ pub(crate) fn zero_network(
             y: CscMatrix::from_triplets(0, 0, &[]),
             row: vec![None; n],
             path: vec![ZeroPath::Open; n],
+            part: (0..n).collect(),
             branches: Vec::new(),
             of: vec![None; base.branches.len()],
             earth: Vec::new(),
@@ -584,7 +611,7 @@ pub(crate) fn zero_network(
     // what is missing or not modelled, and the rows it is at
     let mut unknown: Vec<(Vec<usize>, CompileError)> = Vec::new();
     let mut without_core: Vec<(Vec<usize>, ElementRef)> = Vec::new();
-    let (earth_paths, neutrals) = earthing::read(net)?;
+    let table = earthing::read(net)?;
     for (k, branch) in base.branches.iter().enumerate() {
         let element = branch.element;
         let ends = vec![branch.from, branch.to];
@@ -600,25 +627,12 @@ pub(crate) fn zero_network(
             Kind::Trafo => {
                 let i = trafos[&element.index];
                 let shift = finite(net.trafos.shift_degree[i], element, "shift_degree")?;
-                let y = match zero_trafo(net, i, element, base, branch) {
-                    Ok(y) if y.iter().all(|&y| usable(y)) => y,
-                    Ok(_) => {
-                        unknown.push((ends, CompileError::ZeroImpedance { element }));
-                        continue;
-                    }
+                let ends = [branch.from, branch.to];
+                let vn_kv = ends.map(|row| base.vn_kv[row]);
+                let y = match zero_trafo(net, i, base, vn_kv, branch.windings) {
+                    Ok(y) => y,
                     Err(err) => {
-                        // a side without an earthed neutral carries no
-                        // zero-sequence current, whatever the data say
-                        let sides = net.trafos.vector_group[i].as_deref().and_then(windings);
-                        let earthed = |side: Connection| {
-                            matches!(side, Connection::StarEarthed | Connection::ZigzagEarthed)
-                        };
-                        let at = match sides {
-                            Some((hv, lv)) if earthed(hv) && !earthed(lv) => vec![branch.from],
-                            Some((hv, lv)) if earthed(lv) && !earthed(hv) => vec![branch.to],
-                            _ => ends,
-                        };
-                        unknown.push((at, err));
+                        unknown.push((ways_in(net, i, ends.map(Some)), err));
                         continue;
                     }
                 };
@@ -629,9 +643,15 @@ pub(crate) fn zero_network(
                         ..branch.clone()
                     });
                 } else {
-                    for (row, y) in [(branch.from, y[0]), (branch.to, y[3])] {
+                    for (side, y) in [y[0], y[3]].into_iter().enumerate() {
                         if y != Complex64::ZERO {
-                            earth.push(EarthShunt { element, row, y });
+                            let row = ends[side];
+                            earth.push(EarthShunt {
+                                element,
+                                side,
+                                row,
+                                y,
+                            });
                         }
                     }
                 }
@@ -642,7 +662,51 @@ pub(crate) fn zero_network(
             _ => {}
         }
     }
-    for (i, parts) in base.trafo3w_parts.iter().enumerate() {
+    // What is left of a transformer whose other bus is out of service.
+    let nominal: HashMap<i64, f64> = (net.buses.index.iter().copied())
+        .zip(net.buses.vn_kv.iter().copied())
+        .collect();
+    for hanging in base.hanging {
+        let (i, side, row) = (hanging.position, hanging.side, hanging.row);
+        let mut ends = [None; 2];
+        ends[side] = Some(row);
+        let at = ways_in(net, i, ends);
+        if at.is_empty() {
+            continue;
+        }
+        let vn_kv = [net.trafos.hv_bus[i], net.trafos.lv_bus[i]].map(|bus| nominal[&bus]);
+        let windings = hanging.windings.clone();
+        match windings.and_then(|windings| zero_trafo(net, i, base, vn_kv, windings)) {
+            Ok([hv, there, back, lv]) => {
+                let [own, other] = if side == 0 { [hv, lv] } else { [lv, hv] };
+                // nothing is connected to its other winding
+                let y = if there == Complex64::ZERO {
+                    own
+                } else {
+                    own - there * back / other
+                };
+                if y != Complex64::ZERO {
+                    earth.push(EarthShunt {
+                        element: ElementRef::new(Kind::Trafo, net.trafos.index[i]),
+                        side,
+                        row,
+                        y,
+                    });
+                }
+            }
+            Err(err) => unknown.push((at, err)),
+        }
+    }
+
+    let unusable_neutrals: HashMap<(i64, usize), &CompileError> = table
+        .unusable
+        .iter()
+        .filter_map(|row| match row.place {
+            Place::Trafo3w(label, side) => Some(((label, side), &row.error)),
+            _ => None,
+        })
+        .collect();
+    'transformers: for (i, parts) in base.trafo3w_parts.iter().enumerate() {
         let Some(parts) = parts else { continue };
         let element = ElementRef::new(Kind::Trafo3w, net.trafo3ws.index[i]);
         // the high-voltage winding is a branch to the star point, the others
@@ -660,15 +724,21 @@ pub(crate) fn zero_network(
         let mut windings = named.unwrap_or([Connection::Isolated; 3]);
         let mut zn_ohm = [Complex64::ZERO; 3];
         for k in 0..3 {
-            let Some(neutral) = neutrals.get(&(element.index, k)) else {
+            let Some(neutral) = table.neutrals.get(&(element.index, k)) else {
                 continue;
             };
             if named.is_some() && windings[k] != Connection::StarEarthed {
-                return Err(CompileError::BadValue {
+                let error = CompileError::BadValue {
                     element: neutral.element,
                     column: "side",
                     problem: "names a winding that has no neutral to be earthed by the vector_group of its transformer: a star has an n where it is brought out",
-                });
+                };
+                unknown.push((sides.into_iter().flatten().collect(), error));
+                continue 'transformers;
+            }
+            if let Some(&error) = unusable_neutrals.get(&(element.index, k)) {
+                unknown.push((earthed_sides(windings, sides), error.clone()));
+                continue 'transformers;
             }
             match neutral.zn_ohm {
                 Some(zn) => zn_ohm[k] = zn,
@@ -678,7 +748,14 @@ pub(crate) fn zero_network(
         if !windings.contains(&Connection::Delta) {
             without_core.push((earthed_sides(windings, sides), element));
         }
-        match zero_trafo3w(net, i, element, base, *parts, sides, windings, zn_ohm) {
+        let labels = [
+            net.trafo3ws.hv_bus[i],
+            net.trafo3ws.mv_bus[i],
+            net.trafo3ws.lv_bus[i],
+        ];
+        // of a side at a bus out of service as well
+        let vn_kv = labels.map(|bus| nominal[&bus]);
+        match zero_trafo3w(net, i, base, vn_kv, *parts, sides, windings, zn_ohm) {
             Ok(windings) => {
                 for (part, winding) in parts.iter().zip(windings) {
                     match (winding, part) {
@@ -691,6 +768,7 @@ pub(crate) fn zero_network(
                         // a delta is closed in itself, whatever its bus is
                         (ZeroWinding::ToEarth(y), _) => earth.push(EarthShunt {
                             element,
+                            side: 0,
                             row: star,
                             y: y.value(),
                         }),
@@ -719,6 +797,7 @@ pub(crate) fn zero_network(
         match zero_feeder(net, i, z1, base.maximum) {
             Ok(Some(y)) => earth.push(EarthShunt {
                 element: ElementRef::new(Kind::ExtGrid, net.ext_grids.index[i]),
+                side: 0,
                 row,
                 y,
             }),
@@ -731,9 +810,10 @@ pub(crate) fn zero_network(
     // factor of a generator applies to its own impedance, not to what lies
     // between its neutral and earth.
     let gens = position(&net.gens.index);
-    for path in earth_paths {
+    let generator = |label: i64| base.generators[gens[&label]];
+    for path in table.paths {
         let (row, z_ohm) = match path.generator {
-            Some(generator) => match base.generators[gens[&generator.index]] {
+            Some(of) => match generator(of.index) {
                 Some((row, k_g)) => (row, path.z0_ohm * k_g + path.zn_ohm * 3.0),
                 None => continue,
             },
@@ -742,18 +822,28 @@ pub(crate) fn zero_network(
                 None => continue,
             },
         };
+        let element = path.element;
         let vn = base.vn_kv[row];
         let y = (z_ohm * sn / (vn * vn)).inv();
-        if !usable(y) {
-            return Err(CompileError::ZeroImpedance {
-                element: path.element,
+        if usable(y) {
+            earth.push(EarthShunt {
+                element,
+                side: 0,
+                row,
+                y,
             });
+        } else {
+            unknown.push((vec![row], CompileError::ZeroImpedance { element }));
         }
-        earth.push(EarthShunt {
-            element: path.element,
-            row,
-            y,
-        });
+    }
+    for row in table.unusable {
+        let at = match row.place {
+            Place::Bus(bus) => base.provenance.row_of_bus(bus),
+            Place::Generator(label) => generator(label).map(|(row, _)| row),
+            // with its transformer, above
+            Place::Trafo3w(..) => None,
+        };
+        unknown.push((at.into_iter().collect(), row.error));
     }
 
     // Which rows zero-sequence current can return from, part by part.
@@ -775,25 +865,28 @@ pub(crate) fn zero_network(
     }
     without_core.retain(|(rows, _)| reaches(rows));
     let mut path_of_part = vec![ZeroPath::Open; n];
+    let (mut angles, mut sizes) = (Joined::new(n), Joined::new(n));
     for branch in &zero_branches {
-        let root = part.find(branch.from);
-        if branch.element.kind == Kind::Trafo {
-            // through its magnetising impedance at least
-            path_of_part[root] = ZeroPath::Earthed;
-        } else if branch.element.kind == Kind::Trafo3w {
-            // a ratio, no admittance to earth: its deltas are in `earth`
-        } else if path_of_part[root] == ZeroPath::Open
-            && (branch.y[0] + branch.y[1] != Complex64::ZERO
-                || branch.y[3] + branch.y[2] != Complex64::ZERO)
-        {
-            path_of_part[root] = ZeroPath::Capacitive;
-        }
+        let (own, ratio) = way_to_earth(branch);
+        // Where the ratios around a loop do not multiply to 1 no voltage goes
+        // without a current, and that returns through the neutrals.
+        let (angle, size) = (ratio.arg(), ratio.norm().ln());
+        let (from, to) = (branch.from, branch.to);
+        let turned = without_turns(angles.join(from, to, angle) - angle);
+        let stretched = sizes.join(from, to, size) - size;
+        let path = if turned.hypot(stretched) > 1e-6 {
+            ZeroPath::Earthed
+        } else {
+            own
+        };
+        let so_far = &mut path_of_part[part.find(from)];
+        *so_far = path.max(*so_far);
     }
     for shunt in &earth {
-        let root = part.find(shunt.row);
-        path_of_part[root] = ZeroPath::Earthed;
+        path_of_part[part.find(shunt.row)] = ZeroPath::Earthed;
     }
-    let zero_path: Vec<ZeroPath> = (0..n).map(|row| path_of_part[part.find(row)]).collect();
+    let zero_part: Vec<usize> = (0..n).map(|row| part.find(row)).collect();
+    let zero_path: Vec<ZeroPath> = zero_part.iter().map(|&root| path_of_part[root]).collect();
     let mut zero_row = vec![None; n];
     let mut m = 0;
     for row in 0..n {
@@ -824,6 +917,7 @@ pub(crate) fn zero_network(
         y: CscMatrix::from_triplets(m, m, &triplets),
         row: zero_row,
         path: zero_path,
+        part: zero_part,
         branches: zero_branches,
         of,
         earth,
@@ -832,6 +926,52 @@ pub(crate) fn zero_network(
             .map(|(_, element)| element)
             .collect(),
     })
+}
+
+/// How zero-sequence current gets to earth through a branch alone; and the
+/// ratio of the voltage at its from-side to the one at its to-side at which
+/// nothing flows in it, if it is no way to earth.
+fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
+    /// The share of what passes from one end to the other up to which what is
+    /// left of an ideal transformer is rounding, and the same for an impedance
+    /// element whose legs, with the digits of a table, stand for the ratio.
+    const ROUNDING: f64 = 1e-12;
+    const FEW_DIGITS: f64 = 1e-6;
+    const ONE: Complex64 = Complex64::ONE;
+    let [ff, ft, tf, tt] = branch.y;
+    if branch.element.kind == Kind::Line {
+        // the capacitance of a line is its own column, however short it is
+        let any = ff + ft != Complex64::ZERO || tt + tf != Complex64::ZERO;
+        let path = if any {
+            ZeroPath::Capacitive
+        } else {
+            ZeroPath::Open
+        };
+        return (path, ONE);
+    }
+    // An impedance and an ideal transformer, and nothing to earth: with one
+    // ratio of the voltages nothing flows into either end.
+    let through = ft * tf;
+    if (ff * tt - through).norm() <= ROUNDING * through.norm() {
+        return (ZeroPath::Open, -ft / ff);
+    }
+    if branch.element.kind == Kind::Trafo {
+        // through its core at least
+        return (ZeroPath::Earthed, ONE);
+    }
+    let tap = branch.tap();
+    let (series, legs) = branch.series_and_earth();
+    let nothing = |k: usize| legs[k].norm() <= FEW_DIGITS * series[k].norm();
+    if tap != ONE && nothing(0) && nothing(1) {
+        return (ZeroPath::Open, tap);
+    }
+    let capacitive = |leg: Complex64| leg.im >= 0.0 && leg.re.abs() <= leg.im;
+    let path = if legs.into_iter().all(capacitive) {
+        ZeroPath::Capacitive
+    } else {
+        ZeroPath::Earthed
+    };
+    (path, tap)
 }
 
 /// The angle of every row by the vector groups, from the bus with the highest
@@ -1004,33 +1144,36 @@ fn zero_impedance(net: &Network, i: usize, branch: &Branch) -> Result<Branch, Co
     if z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
         return Err(CompileError::ZeroImpedance { element });
     }
+    // it can stand for two earthed stars
+    let (ratio, shift) = transformer_of(y).unwrap_or((1.0, 0.0));
     Ok(Branch {
         y,
         x: z.im,
-        ratio: 1.0,
-        shift: 0.0,
+        ratio,
+        shift,
         ..branch.clone()
     })
 }
 
 /// The three windings of the transformer at table position `i` in the zero
-/// sequence. `parts` are the positions of its branches in the positive one,
-/// `sides` the rows of its buses, for those that take part; `windings` are
-/// their connections as they are switched, and `zn_ohm` is what lies between
-/// their neutrals and earth. With an error come the rows at which it
-/// matters.
+/// sequence, between buses of the nominal voltages `vn_bus_kv`. `parts` are the
+/// positions of its branches in the positive one, `sides` the rows of its
+/// buses, for those that take part; `windings` are their connections as they
+/// are switched, and `zn_ohm` is what lies between their neutrals and earth.
+/// With an error come the rows at which it matters.
 #[allow(clippy::too_many_arguments)]
 fn zero_trafo3w(
     net: &Network,
     i: usize,
-    element: ElementRef,
     base: &Base<'_>,
+    vn_bus_kv: [f64; 3],
     parts: [Option<usize>; 3],
     sides: [Option<usize>; 3],
     windings: [Connection; 3],
     zn_ohm: [Complex64; 3],
 ) -> Result<[ZeroWinding<f64>; 3], (Vec<usize>, CompileError)> {
     let t = &net.trafo3ws;
+    let element = ElementRef::new(Kind::Trafo3w, t.index[i]);
     let everywhere = || sides.into_iter().flatten().collect::<Vec<usize>>();
     let Some(group) = t.vector_group[i].as_deref() else {
         return Err((
@@ -1069,17 +1212,6 @@ fn zero_trafo3w(
         return Ok([ZeroWinding::Open; 3]);
     }
 
-    let bus_kv = |k: usize| base.vn_kv[sides[k].expect("a side that takes part")];
-    let bus_of = |label: i64| {
-        let at = net.buses.index.iter().position(|&bus| bus == label);
-        at.map_or(f64::NAN, |at| net.buses.vn_kv[at])
-    };
-    // of a side at a bus out of service the nominal voltage all the same
-    let labels = [t.hv_bus[i], t.mv_bus[i], t.lv_bus[i]];
-    let vn_bus_kv = [0, 1, 2].map(|k| match sides[k] {
-        Some(_) => bus_kv(k),
-        None => bus_of(labels[k]),
-    });
     let values = || -> Result<([f64; 3], [f64; 3]), CompileError> {
         let vk0 = [
             (t.vk0_hv_percent[i], "vk0_hv_percent"),
@@ -1211,15 +1343,31 @@ fn zero_feeder(
     }
 }
 
-/// The zero-sequence two-port of the transformer at table position `i`.
+/// Of the rows at the two windings of the transformer at table position `i`
+/// those at which zero-sequence current can enter it: at an earthed neutral,
+/// and at both if its vector group does not say.
+fn ways_in(net: &Network, i: usize, ends: [Option<usize>; 2]) -> Vec<usize> {
+    let earthed = |side| matches!(side, Connection::StarEarthed | Connection::ZigzagEarthed);
+    let group = net.trafos.vector_group[i].as_deref().and_then(windings);
+    let enters = group.map_or([true; 2], |(hv, lv)| [earthed(hv), earthed(lv)]);
+    (0..2)
+        .filter(|&side| enters[side])
+        .filter_map(|side| ends[side])
+        .collect()
+}
+
+/// The zero-sequence two-port of the transformer at table position `i` between
+/// buses of the nominal voltages `vn_bus_kv`. `taps` is what tap changers make
+/// of the rated voltages of its windings, as factors.
 fn zero_trafo(
     net: &Network,
     i: usize,
-    element: ElementRef,
     base: &Base<'_>,
-    branch: &Branch,
+    vn_bus_kv: [f64; 2],
+    taps: [f64; 2],
 ) -> Result<[Complex64; 4], CompileError> {
     let t = &net.trafos;
+    let element = ElementRef::new(Kind::Trafo, t.index[i]);
     let Some(group) = t.vector_group[i].as_deref() else {
         return Err(CompileError::MissingValue {
             element,
@@ -1321,15 +1469,14 @@ fn zero_trafo(
     } else {
         0.0
     };
-    let (vn_hv_bus, vn_lv_bus) = (base.vn_kv[branch.from], base.vn_kv[branch.to]);
     // The factor of the other sequences. What lies between the neutral and
     // earth is not corrected.
     let factor = base.trafo_factors[i];
     let parameters = ZeroTrafoParameters {
         sn_mva: t.sn_mva[i],
         // where the tap changers are read, at their position
-        vn_hv_kv: t.vn_hv_kv[i] * branch.windings[0],
-        vn_lv_kv: t.vn_lv_kv[i] * branch.windings[1],
+        vn_hv_kv: t.vn_hv_kv[i] * taps[0],
+        vn_lv_kv: t.vn_lv_kv[i] * taps[1],
         vk0_percent: vk0 * factor,
         vkr0_percent: vkr0 * factor,
         vm0_percent: vm0,
@@ -1343,15 +1490,20 @@ fn zero_trafo(
         },
     };
     let setting = ZeroTrafoSetting {
-        vn_hv_bus_kv: vn_hv_bus,
-        vn_lv_bus_kv: vn_lv_bus,
+        vn_hv_bus_kv: vn_bus_kv[0],
+        vn_lv_bus_kv: vn_bus_kv[1],
         parallel: t.parallel[i] as f64,
         sn_mva: net.sn_mva,
         hv,
         lv,
         shift_degree: t.shift_degree[i],
     };
-    Ok(models::zero_trafo(&parameters, &setting).map(Cx::value))
+    let y = models::zero_trafo(&parameters, &setting).map(Cx::value);
+    if y.iter().all(|&y| usable(y)) {
+        Ok(y)
+    } else {
+        Err(CompileError::ZeroImpedance { element })
+    }
 }
 
 #[cfg(test)]

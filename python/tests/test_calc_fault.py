@@ -146,6 +146,25 @@ def test_a_line_to_earth_by_hand():
     assert earthing.vm_n_kv == pytest.approx(20.0 * earthing.ikss_e_ka, rel=1e-9)
 
 
+@pytest.mark.parametrize("fault", ["1ph", "2ph", "2ph-g"])
+def test_a_network_the_fault_does_not_reach_keeps_its_voltages(fault):
+    # an island of its own on a converter that lets no negative-sequence
+    # current through, without a load that could and without an earth
+    net = one_converter(k=1.5, load=False)
+    a = pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, a, s_sc_max_mva=300.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    quiet(net, a, fault=fault, branch_results=True)
+    beside = net.res_bus_v_fault.loc[[0, 1]]
+    for column, value in {"vm_a_pu": 1.0, "vm_b_pu": 1.0, "vm_c_pu": 1.0, "vm_0_pu": 0.0, "vm_2_pu": 0.0}.items():
+        assert beside[column].to_list() == pytest.approx([value] * 2, abs=1e-9), column
+    assert (net.res_line_fault.filter(like="ikss").fillna(0.0) == 0.0).all(axis=None)
+    # where the fault is they have no value: nothing says where the neutral and the negative sequence are
+    quiet(net, 1, fault=fault, branch_results=True)
+    assert net.res_bus_v_fault.loc[[0, 1], "vm_a_pu"].isna().all()
+    assert net.res_bus_v_fault.loc[[0, 1], "vm_2_pu"].isna().all()
+    assert net.res_bus_v_fault.loc[a, ["vm_a_pu", "vm_0_pu", "vm_2_pu"]].to_list() == pytest.approx([1.0, 0.0, 0.0])
+
+
 def test_voltage_support_by_hand():
     """A photovoltaic plant on a strong grid behind 4 ohm: at the voltage the
     fault leaves it adds k_factor times the drop below 0.9."""

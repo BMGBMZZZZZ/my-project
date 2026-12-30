@@ -20,8 +20,10 @@ use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, FaultKind, UnbalancedFault, UnbalancedStudy, phases};
 
 use crate::breaking::Opening;
+use crate::earthing::{Earthings, Neutrals, Place};
 use crate::elements::Branch;
-use crate::sequence::{SequenceNetworks, ZeroPath};
+use crate::lookup::positions;
+use crate::sequence::{EarthShunt, SequenceNetworks, ZeroPath};
 use crate::short_circuit::{Currents, Factors, SourceResults, larger};
 use crate::{ResultTable, earthing};
 
@@ -78,12 +80,72 @@ pub(crate) fn three_ends(
     values
 }
 
+/// What the earthed stars of two-winding transformers join to earth, by the
+/// row label of the transformer: at its high- and at its low-voltage side.
+/// Which side it is decides, not the row: both can be at one.
+pub(crate) fn earthed_stars(earth: &[EarthShunt]) -> HashMap<i64, [Option<EarthShunt>; 2]> {
+    let mut stars = HashMap::new();
+    for &shunt in earth
+        .iter()
+        .filter(|shunt| shunt.element.kind == Kind::Trafo)
+    {
+        stars.entry(shunt.element.index).or_insert([None; 2])[shunt.side] = Some(shunt);
+    }
+    stars
+}
+
+/// The columns of a two-winding transformer with one bus out of service
+/// ([`end_columns`]): what its earthed star at the other one takes from the
+/// zero sequence, whose voltages are `v0`. The other side holds NaN.
+pub(crate) fn one_end(
+    stars: &[Option<EarthShunt>; 2],
+    v0: &[Complex64],
+    base_ka: &dyn Fn(usize) -> f64,
+) -> Vec<f64> {
+    let none = Complex64::ZERO;
+    let mut values = vec![0.0];
+    for star in stars {
+        let (end, largest) = star.map_or(([f64::NAN; 12], 0.0), |shunt| {
+            let i0 = shunt.y * v0[shunt.row];
+            end_values([i0, none, none], base_ka(shunt.row))
+        });
+        values[0] = larger(values[0], largest);
+        values.extend(end);
+    }
+    values
+}
+
+/// Enters 0 for every row of `net.earthing` in effect ([`EARTHING_COLUMNS`])
+/// at something that takes part, as `live` knows it: no current, unless one
+/// is found for it.
+pub(crate) fn without_current(
+    net: &Network,
+    earthings: &Earthings,
+    live: &dyn Fn(Place) -> bool,
+    table: &mut ResultTable,
+) {
+    let row_of = positions(&net.earthings.index);
+    let paths = earthings.paths.iter().map(|path| match path.generator {
+        Some(generator) => (path.element, Place::Generator(generator.index)),
+        None => (path.element, Place::Bus(path.bus)),
+    });
+    let neutrals = (earthings.neutrals.iter())
+        .filter(|(_, neutral)| neutral.zn_ohm.is_some())
+        .map(|(&(label, side), neutral)| (neutral.element, Place::Trafo3w(label, side)));
+    let unusable = (earthings.unusable.iter()).map(|row| (row.element, row.place));
+    for (element, place) in paths.chain(neutrals).chain(unusable) {
+        if live(place) {
+            table.set(row_of[&element.index], &[0.0; 3]);
+        }
+    }
+}
+
 /// The rows of `net.earthing` for `neutrals` of three-winding transformers
 /// ([`EARTHING_COLUMNS`]): what flows into such a winding from its three
 /// lines goes into earth at its neutral.
 pub(crate) fn neutral_currents(
     net: &Network,
-    neutrals: &earthing::Neutrals,
+    neutrals: &Neutrals,
     parts_of: &[Option<[Option<usize>; 3]>],
     two_ends: &dyn Fn(usize) -> Vec<f64>,
     table: &mut ResultTable,
@@ -250,7 +312,7 @@ impl SequenceNetworks {
     /// of the three lines into the fault; `ikss_e_ka`, the current into
     /// earth, three times the zero-sequence current; `zero_path`: 0 if
     /// zero-sequence current has no way back from the bus, 1 if it returns
-    /// through the capacitances of lines only (an isolated neutral: the
+    /// through capacitances only (an isolated neutral: the
     /// current of a line-to-earth fault is then the capacitive earth-fault
     /// current), 2 if through an earthed neutral; not written for a
     /// line-to-line fault, which the zero sequence has no part in.
@@ -492,6 +554,7 @@ impl SequenceNetworks {
             let turn = turn_at(row);
             end_values([i0, i1 * turn, i2 * turn.conj()], ka(row))
         };
+        let stars = earthed_stars(&self.earth);
         // The sequence currents at both ends of the branch at position `k`
         // for the changes `v` of the voltages: those of the zero sequence
         // from its zero-sequence two-port, or from what it joins to earth.
@@ -501,16 +564,13 @@ impl SequenceNetworks {
             let i2 = through(branch, &branch.negative_sequence(), &v[2]);
             let i0 = match self.zero_of[k].map(|zero| &self.zero_branches[zero]) {
                 Some(zero) => through(zero, &zero.y, &v[0]),
-                None => {
-                    let mut i0 = [Complex64::ZERO; 2];
-                    for shunt in &self.earth {
-                        if shunt.element == branch.element && branch.from != branch.to {
-                            let side = usize::from(shunt.row == branch.to);
-                            i0[side] += small(shunt.y * v[0][shunt.row]);
-                        }
-                    }
-                    i0
+                None if branch.element.kind == Kind::Trafo => {
+                    let stars = stars.get(&branch.element.index).copied();
+                    stars.unwrap_or_default().map(|star| {
+                        star.map_or(Complex64::ZERO, |shunt| small(shunt.y * v[0][shunt.row]))
+                    })
                 }
+                None => [Complex64::ZERO; 2],
             };
             [0, 1].map(|side| [i0[side], i1[side], i2[side]])
         };
@@ -559,10 +619,11 @@ impl SequenceNetworks {
 
         for i in 0..net.trafos.len() {
             let element = ElementRef::new(Kind::Trafo, net.trafos.index[i]);
-            let Some(&k) = positive.get(&element) else {
-                continue;
-            };
-            trafos.set(i, &two_ends(k));
+            if let Some(&k) = positive.get(&element) {
+                trafos.set(i, &two_ends(k));
+            } else if let Some(stars) = stars.get(&element.index) {
+                trafos.set(i, &one_end(stars, &v[0], &ka));
+            }
         }
 
         for (i, parts) in self.positive.trafo3w_parts.iter().enumerate() {
@@ -570,35 +631,32 @@ impl SequenceNetworks {
             trafo3ws.set(i, &three_ends(parts, &two_ends));
         }
 
-        let (paths, neutrals) = earthing::read(net).unwrap_or_default();
+        // the sequence networks could be made of it
+        let table = earthing::read(net).unwrap_or_default();
+        let position_of_gen = positions(&net.gens.index);
+        let position_of_trafo3w = positions(&net.trafo3ws.index);
+        let live = |place| match place {
+            Place::Bus(bus) => self.positive.provenance.row_of_bus(bus).is_some(),
+            Place::Generator(label) => self.positive.generators[position_of_gen[&label]].is_some(),
+            Place::Trafo3w(label, side) => {
+                let parts = self.positive.trafo3w_parts[position_of_trafo3w[&label]];
+                parts.is_some_and(|parts| parts[side].is_some())
+            }
+        };
+        without_current(net, &table, &live, &mut earthings);
         neutral_currents(
             net,
-            &neutrals,
+            &table.neutrals,
             &self.positive.trafo3w_parts,
             &two_ends,
             &mut earthings,
         );
+        let paths = table.paths;
         let zn: HashMap<ElementRef, f64> = paths
             .iter()
             .map(|path| (path.element, path.zn_ohm.norm()))
             .collect();
-        let row_of: HashMap<i64, usize> = net
-            .earthings
-            .index
-            .iter()
-            .enumerate()
-            .map(|(i, &label)| (label, i))
-            .collect();
-        if without_zero(fault.kind) {
-            // there is no zero-sequence network: nothing flows to earth, and
-            // no neutral is displaced
-            for path in &paths {
-                let live = self.positive.provenance.row_of_bus(path.bus).is_some();
-                if let (true, Some(&i)) = (live, row_of.get(&path.element.index)) {
-                    earthings.set(i, &[0.0; 3]);
-                }
-            }
-        }
+        let row_of = positions(&net.earthings.index);
         for shunt in &self.earth {
             if shunt.element.kind != Kind::Earthing {
                 continue;
@@ -624,8 +682,12 @@ impl SequenceNetworks {
             let v2 = small(v[2][row] * turn.conj());
             let polar = |z: Complex64| [z.norm(), degrees(z)];
             let mut values = [f64::NAN; 12];
-            // a fault without earth displaces no neutral, wherever it floats
-            if without_zero(fault.kind) || self.zero_path[row] != ZeroPath::Open {
+            // a fault without earth displaces no neutral, wherever it floats,
+            // and one with earth only those it is joined to
+            let displaced = !without_zero(fault.kind)
+                && self.zero_part[row] == self.zero_part[fault.row]
+                && self.zero_path[row] == ZeroPath::Open;
+            if !displaced {
                 let v0 = v[0][row];
                 let lines = phases([v0, v1, v2]).map(small);
                 for (p, line) in lines.into_iter().enumerate() {

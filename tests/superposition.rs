@@ -229,10 +229,15 @@ fn a_fault_to_earth_behind_a_delta_is_in_two_lines_before_it_and_no_line_is_abov
         value(&tables, "res_trafo_fault", "ikss_e_lv_ka"),
         value(&tables, "res_bus_fault", "ikss_e_ka"),
     );
-    // and nothing that ties the neutral before the delta to earth: it has no
-    // voltage that could be told, but the lines between them have
-    assert!(value(&tables, "res_bus_v_fault", "vm_0_pu").is_nan());
-    assert!(value(&tables, "res_bus_v_fault", "vm_1_pu") > 0.1);
+    // so that nothing displaces the neutral before the delta either, though
+    // nothing ties it to earth: the lines have what the two others make
+    close(value(&tables, "res_bus_v_fault", "vm_0_pu"), 0.0);
+    let v = |s: &str| {
+        let angle = value(&tables, "res_bus_v_fault", &format!("va_{s}_degree"));
+        let size = value(&tables, "res_bus_v_fault", &format!("vm_{s}_pu"));
+        Complex64::from_polar(size, angle.to_radians())
+    };
+    assert!((v("a") - v("1") - v("2")).norm() < 1e-9 && v("1").norm() > 0.1);
 }
 
 #[test]

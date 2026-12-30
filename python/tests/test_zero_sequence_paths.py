@@ -1,0 +1,484 @@
+"""How zero-sequence current gets to earth, and where it does not flow at all.
+
+The expected values are calculated here, by hand: impedances in ohm at the
+voltage of the fault, symmetrical components, current dividers. Where a
+second description of the same circuit exists (an opened switch in place of
+a bus out of service, an earthing transformer in place of a leg) both have to
+give the same.
+"""
+
+import math
+import warnings
+
+import numpy as np
+import pandapower as pp
+import pytest
+
+import perunit
+
+ROOT3 = math.sqrt(3.0)
+
+
+def solved(net, bus, fault, **options):
+    """``calc_sc`` with branch results and without its warnings: the row of ``res_bus_sc``."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        perunit.calc_sc(net, bus, fault=fault, branch_results=True, **options)
+    return net.res_bus_sc.loc[bus]
+
+
+def fault_state(net, bus, fault):
+    """``calc_fault`` for the lowest currents without its warnings: the row of ``res_bus_fault``."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        perunit.calc_fault(net, bus, fault=fault, branch_results=True)
+    return net.res_bus_fault.loc[bus]
+
+
+def phasor(row, end):
+    """``3 I0`` of a row of a table of branches at one of its ends."""
+    return row[f"ikss_e_{end}_ka"] * np.exp(1j * np.radians(row[f"ikss_e_{end}_degree"]))
+
+
+def feeder(net, bus, sk_mva, rx=0.0, x0x=math.inf, r0x0=0.0):
+    """An external grid with the same data for the highest and the lowest currents."""
+    pp.create_ext_grid(
+        net, bus, s_sc_max_mva=sk_mva, rx_max=rx, x0x_max=x0x, r0x0_max=r0x0, s_sc_min_mva=sk_mva, rx_min=rx,
+        x0x_min=x0x, r0x0_min=r0x0,
+    )  # fmt: skip
+
+
+def transformer(net, hv, lv, group, shift, sn_mva=10.0, vk=6.0, vkr=0.5, mag0=100.0, share=0.9, **more):
+    kv = net.bus.vn_kv
+    return pp.create_transformer_from_parameters(
+        net, hv, lv, sn_mva=sn_mva, vn_hv_kv=kv[hv], vn_lv_kv=kv[lv], vk_percent=vk, vkr_percent=vkr, pfe_kw=0.0,
+        i0_percent=0.0, vector_group=group, shift_degree=shift, vk0_percent=vk, vkr0_percent=vkr,
+        mag0_percent=mag0, mag0_rx=0.1, si0_hv_partial=share, **more,
+    )  # fmt: skip
+
+
+def line(net, start, end, km, c0=0.0, **more):
+    return pp.create_line_from_parameters(
+        net, start, end, km, r_ohm_per_km=0.1, x_ohm_per_km=0.35, c_nf_per_km=0.0, max_i_ka=1.0,
+        r0_ohm_per_km=0.3, x0_ohm_per_km=1.2, c0_nf_per_km=c0, endtemp_degree=20.0, **more,
+    )  # fmt: skip
+
+
+def of_100_percent(vk, vkr):
+    return complex(vkr, math.sqrt(vk**2 - vkr**2)) / 100.0
+
+
+def k_t(x_t, c_max=1.1):
+    """The correction factor of a transformer (IEC 60909-0:2016, 6.3.3)."""
+    return 0.95 * c_max / (1.0 + 0.6 * x_t)
+
+
+# ------------------------------------------------- windings beside a branch
+
+
+@pytest.mark.parametrize(
+    "group, end, magnetising, share",
+    [("YNy", "hv", True, 1.0), ("Yyn", "lv", True, 1.0), ("ZNd", "hv", False, 0.9)],
+)
+def test_a_bypassed_transformer_shows_the_current_of_its_earthed_star(group, end, magnetising, share):
+    # both sides are one bus: in the zero sequence the transformer stands
+    # beside the line with the feeder behind it
+    net = pp.create_empty_network(sn_mva=100.0)
+    a, b, c = (pp.create_bus(net, 20.0) for _ in range(3))
+    feeder(net, a, 500.0, rx=0.1, x0x=3.0, r0x0=0.1)
+    line(net, a, b, 3.0)
+    transformer(net, b, c, group, 0.0)
+    pp.create_switch(net, b, c, "b", closed=True)
+    fault = solved(net, b, "1ph")
+
+    zk = of_100_percent(6.0, 0.5)
+    x_m = 0.06 / math.hypot(1.0, 0.1) * magnetising
+    z_trafo = (share * zk * k_t(zk.imag) + complex(0.1 * x_m, x_m)) * 20.0**2 / 10.0
+    x_feeder = 1.1 * 20.0**2 / 500.0 / math.hypot(1.0, 0.1)
+    z_line = complex(0.1 * 3 * x_feeder, 3 * x_feeder) + 3.0 * complex(0.3, 1.2)
+    here, there = net.res_trafo_sc.loc[0], net.res_line_sc.loc[0]
+    other = "lv" if end == "hv" else "hv"
+    assert here[f"ikss_e_{end}_ka"] == pytest.approx(fault.ikss_e_ka * abs(z_line / (z_line + z_trafo)), rel=1e-9)
+    assert here[f"ikss_e_{other}_ka"] == 0.0
+    # with the line it makes the current of the fault
+    assert abs(phasor(here, end) + phasor(there, "to")) == pytest.approx(fault.ikss_e_ka, rel=1e-9)
+
+
+GROUPS_AT_ONE_BUS = [
+    # the side at the bus in service, the group, its shift, the zero-sequence impedance there in shares of
+    # the short-circuit impedance and of the magnetising one, with a share of 0.9 at the high-voltage side
+    ("lv", "Dyn", 330.0, 1.0, 0.0),
+    ("lv", "Yyn", 0.0, 1.0, 1.0),
+    ("lv", "YNyn", 0.0, 0.1, 1.0),
+    ("lv", "ZNyn", 330.0, 0.1, 1.0),
+    ("hv", "YNd", 330.0, 1.0, 0.0),
+    ("hv", "YNy", 0.0, 1.0, 1.0),
+    ("hv", "YNyn", 0.0, 0.9, 1.0),
+    ("hv", "ZNyn", 330.0, 0.9, 0.0),
+]
+
+
+@pytest.mark.parametrize("side, group, shift, short_circuit, magnetising", GROUPS_AT_ONE_BUS)
+def test_an_earthed_star_stays_when_the_bus_at_the_other_winding_is_out_of_service(
+    side, group, shift, short_circuit, magnetising
+):
+    # The delta is closed in itself and the core is where it was, whatever the
+    # other bus is; pandapower takes the transformer out of the network.
+    def station(way):
+        net = pp.create_empty_network(sn_mva=1.0)
+        live, dead = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+        feeder(net, live, 200.0, rx=0.1)
+        hv, lv = (dead, live) if side == "lv" else (live, dead)
+        trafo = transformer(net, hv, lv, group, shift, sn_mva=2.0)
+        if way == "bus out of service":
+            net.bus.loc[dead, "in_service"] = False
+        else:
+            pp.create_switch(net, dead, trafo, "t", closed=False)
+        return net, live
+
+    zk = of_100_percent(6.0, 0.5)
+    x_m = 0.06 / math.hypot(1.0, 0.1)
+    z0 = (short_circuit * zk * k_t(zk.imag) + magnetising * complex(0.1 * x_m, x_m)) * 10.0**2 / 2.0
+    x1 = 1.1 * 10.0**2 / 200.0 / math.hypot(1.0, 0.1)
+    z1 = complex(0.1 * x1, x1)
+    by_hand = {
+        "1ph": ROOT3 * 1.1 * 10.0 / abs(2 * z1 + z0),
+        "2ph-g": ROOT3 * 1.1 * 10.0 * abs(z1) / abs(z1 * z1 + 2 * z1 * z0),
+    }
+    for fault, expected in by_hand.items():
+        found = {}
+        for way in ("bus out of service", "opened by a switch"):
+            net, bus = station(way)
+            result = solved(net, bus, fault)
+            assert result.ikss_e_ka == pytest.approx(expected, rel=1e-9), (fault, way)
+            assert result.zero_path == 2
+            found[way] = net.res_trafo_sc.loc[0]
+        out, opened = found.values()
+        columns = [column for column in out.index if f"_{side}_" in column]
+        assert out[columns].to_numpy() == pytest.approx(opened[columns].to_numpy(), rel=1e-9, abs=1e-9)
+        assert out[f"ikss_e_{side}_ka"] == pytest.approx(expected, rel=1e-9)
+        assert out.ikss_ka == pytest.approx(expected / 3.0, rel=1e-9)
+        # the side without a voltage has no row to be measured at
+        assert out[[column for column in out.index if f"_{'hv' if side == 'lv' else 'lv'}_" in column]].isna().all()
+
+    # nothing of it in a fault without earth
+    net, bus = station("bus out of service")
+    for fault in ("3ph", "2ph"):
+        solved(net, bus, fault)
+        assert net.res_trafo_sc.isna().all(axis=None)
+
+
+@pytest.mark.parametrize("group, side", [("Dyn", "lv"), ("YNd", "hv"), ("YNyn", "hv")])
+def test_a_fault_from_an_operating_point_has_that_star_too_with_its_tap_changer(group, side):
+    def station(way):
+        net = pp.create_empty_network(sn_mva=1.0)
+        live, dead, far = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+        feeder(net, live, 200.0, rx=0.1)
+        line(net, live, far, 2.0)
+        pp.create_load(net, far, p_mw=1.0, q_mvar=0.3)
+        hv, lv = (dead, live) if side == "lv" else (live, dead)
+        trafo = transformer(
+            net, hv, lv, group, 0.0 if group == "YNyn" else 330.0, sn_mva=2.0, tap_side=side, tap_neutral=0,
+            tap_min=-8, tap_max=8, tap_step_percent=1.25, tap_pos=8, tap_changer_type="Ratio",
+        )  # fmt: skip
+        if way == "bus out of service":
+            net.bus.loc[dead, "in_service"] = False
+        else:
+            pp.create_switch(net, dead, trafo, "t", closed=False)
+        return net, live
+
+    for fault in ("1ph", "2ph-g"):
+        (out, bus), (opened, _) = station("bus out of service"), station("opened by a switch")
+        ours, same = fault_state(out, bus, fault), fault_state(opened, bus, fault)
+        assert ours.to_numpy(dtype=float) == pytest.approx(same.to_numpy(dtype=float), rel=1e-9)
+        assert ours.zero_path == 2 and ours.ikss_e_ka > 0.1
+        columns = [column for column in out.res_trafo_fault if f"_{side}_" in column]
+        there = opened.res_trafo_fault.loc[0, columns].to_numpy(dtype=float)
+        assert out.res_trafo_fault.loc[0, columns].to_numpy(dtype=float) == pytest.approx(there, rel=1e-8, abs=1e-8)
+        # 10 % more turns, 21 % more impedance in ohm
+        if group == "YNd":
+            out.trafo.loc[0, "tap_pos"] = 0
+            fault_state(out, bus, fault)
+            assert ours.ikss_e_ka < 0.95 * out.res_bus_fault.ikss_e_ka[bus]
+
+
+def test_the_data_of_that_star_are_asked_for_where_it_matters_and_only_there():
+    net = pp.create_empty_network(sn_mva=1.0)
+    live, dead, island = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+    feeder(net, live, 200.0, rx=0.1)
+    feeder(net, island, 100.0, rx=0.1, x0x=1.0, r0x0=0.1)
+    transformer(net, dead, live, "Dyn", 330.0, sn_mva=2.0)
+    net.bus.loc[dead, "in_service"] = False
+    for column, message in (("vk0_percent", "vk0_percent"), ("sn_mva", "sn_mva"), ("vk_percent", "vk_percent")):
+        bad = pp.pandapowerNet(net)
+        bad.trafo.loc[0, column] = math.nan
+        for run in (perunit.calc_sc, perunit.calc_fault):
+            with pytest.raises(perunit.NetworkError, match=rf"trafo\[0\].*{message}"):
+                run(bad, live, fault="1ph")
+            # no zero-sequence current, or none that gets there
+            run(bad, live, fault="2ph")
+            run(bad, island, fault="1ph")
+    # a winding without an earthed neutral needs none of them
+    net.trafo.loc[0, ["vector_group", "vk0_percent", "sn_mva"]] = ["Dy", math.nan, math.nan]
+    assert solved(net, live, "1ph").zero_path == 0
+
+
+# ------------------------------------------------------ ratios and no earth
+
+
+def two_in_parallel(ratio, group="YNyny", one_low_voltage_bus=False):
+    """Two 110/35/10 kV transformers of 40 MVA in parallel, the high-voltage
+    winding of the second with ``ratio`` times the turns; nothing else is earthed."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, medium, low, other = (pp.create_bus(net, kv) for kv in (110.0, 35.0, 10.0, 10.0))
+    feeder(net, high, 3000.0)
+    for of_the_ratio, at in ((1.0, low), (ratio, low if one_low_voltage_bus else other)):
+        pp.create_transformer3w_from_parameters(
+            net, high, medium, at, vn_hv_kv=110.0 * of_the_ratio, vn_mv_kv=35.0, vn_lv_kv=10.0, sn_hv_mva=40.0,
+            sn_mv_mva=40.0, sn_lv_mva=10.0, vk_hv_percent=10.0, vk_mv_percent=6.0, vk_lv_percent=17.0,
+            vkr_hv_percent=0.0, vkr_mv_percent=0.0, vkr_lv_percent=0.0, pfe_kw=0.0, i0_percent=0.0,
+            shift_mv_degree=0.0, shift_lv_degree=330.0 if group.endswith("d") else 0.0, vector_group=group,
+            vk0_hv_percent=10.0, vk0_mv_percent=6.0, vk0_lv_percent=17.0, vkr0_hv_percent=0.0, vkr0_mv_percent=0.0, vkr0_lv_percent=0.0,
+        )  # fmt: skip
+    return net, medium
+
+
+@pytest.mark.parametrize("ratio", [1.0125, 1.05, 1.1, 0.9])
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+def test_unlike_ratios_in_parallel_send_a_current_through_the_neutrals(ratio, fault):
+    # What flows into the two stars at 35 kV comes out of the two at 110 kV,
+    # which add up to nothing: that settles the voltage there. With unlike
+    # ratios it leaves something at 35 kV, which goes through the neutrals.
+    net, bus = two_in_parallel(ratio)
+    z = 1j * 0.1 * k_t(0.1) * 35.0**2 / 40.0
+    turns = np.array([110.0 / 35.0, 110.0 * ratio / 35.0])
+    v_high = (1 / turns).sum() / (1 / turns**2).sum()
+    z0 = 1 / ((1 - v_high / turns) / z).sum()
+    z_feeder = 1j * 1.1 * 110.0**2 / 3000.0
+    y1 = np.array([[1 / z_feeder + (1 / (z * turns**2)).sum(), -(1 / (z * turns)).sum()], [0.0, 2 / z]])
+    y1[1, 0] = y1[0, 1]
+    z1 = np.linalg.inv(y1)[1, 1]
+    by_hand = {
+        "1ph": ROOT3 * 1.1 * 35.0 / abs(2 * z1 + z0),
+        "2ph-g": ROOT3 * 1.1 * 35.0 * abs(z1) / abs(z1 * z1 + 2 * z1 * z0),
+    }[fault]
+    result = solved(net, bus, fault)
+    assert result.ikss_e_ka == pytest.approx(by_hand, rel=1e-8)
+    assert result.zero_path == 2
+    # into the four neutrals together goes what comes out of the fault
+    into = [phasor(net.res_trafo3w_sc.loc[k], end) for k in (0, 1) for end in ("hv", "mv")]
+    assert abs(sum(into)) == pytest.approx(by_hand, rel=1e-6)
+    assert abs(into[0] + into[2]) == pytest.approx(0.0, abs=1e-9)
+    # a fault from an operating point: without converters it is the method's without the factors c and K_T
+    assert fault_state(net, bus, fault).zero_path == 2
+    # with their low-voltage windings, which carry nothing, at one bus
+    net, bus = two_in_parallel(ratio, one_low_voltage_bus=True)
+    assert solved(net, bus, fault).zero_path == 2
+
+
+def test_equal_ratios_in_parallel_are_no_way_to_earth():
+    for ratio in (1.0, 1.0 + 1e-9):
+        net, bus = two_in_parallel(ratio)
+        result = solved(net, bus, "1ph")
+        assert (result.ikss_e_ka, result.zero_path) == (0.0, 0)
+        assert math.isinf(result.xk0_ohm)
+
+
+def with_a_ratio(ratio, z, sn_mva=40.0, turn=0.0, charging=0.0, digits=None):
+    """The columns of ``net.impedance`` for a transformer of ``ratio`` times
+    its nominal one before the impedance ``z``, in both sequences."""
+    y, tap = 1 / z, ratio * np.exp(1j * np.radians(turn))
+    there, back = y / np.conj(tap), y / tap
+    legs = ((y + charging) / ratio**2 - there, y + charging - back)
+    values = {
+        "rft": (1 / there).real, "xft": (1 / there).imag, "rtf": (1 / back).real, "xtf": (1 / back).imag,
+        "gf": legs[0].real, "bf": legs[0].imag, "gt": legs[1].real, "bt": legs[1].imag,
+    }  # fmt: skip
+    if digits is not None:
+        values = {name: float(f"{value:.{digits - 1}e}") for name, value in values.items()}
+    return values
+
+
+def element_with_a_ratio(net, high, low, values, sn_mva=40.0):
+    new = pp.create_impedance(net, high, low, sn_mva=sn_mva, **{f"{name}_pu": value for name, value in values.items()})
+    for name, value in values.items():
+        net.impedance.loc[new, f"{name}0_pu"] = value
+
+
+@pytest.mark.parametrize("r", [0.0, 0.004])
+def test_the_ratio_of_an_impedance_element_is_no_way_to_earth(r):
+    rng = np.random.default_rng(5)
+    for ratio in rng.uniform(0.8, 1.25, 25):
+        net = pp.create_empty_network(sn_mva=40.0)
+        high, low, beside = (pp.create_bus(net, kv) for kv in (110.0, 35.0, 10.0))
+        feeder(net, high, 3000.0)
+        feeder(net, beside, 200.0, x0x=1.0)
+        element_with_a_ratio(net, high, low, with_a_ratio(ratio, complex(r, 0.1)))
+        z1 = 1j * 1.1 * 110.0**2 / 3000.0 * (35.0 / 110.0 / ratio) ** 2 + complex(r, 0.1) * 35.0**2 / 40.0
+        for fault, expected in (("1ph", 0.0), ("2ph-g", 1.1 * 35.0 / abs(2 * z1))):
+            result = solved(net, low, fault)
+            assert result.ikss_ka == pytest.approx(expected, rel=1e-9), ratio
+            assert (result.ikss_e_ka, result.zero_path) == (0.0, 0)
+            assert fault_state(net, low, fault).ikss_e_ka == 0.0
+            # and it does not stand in the way of a fault that has nothing to do with it
+            assert solved(net, beside, fault).ikss_ka == pytest.approx(1.1 * 10.0 / ROOT3 / (1.1 * 100.0 / 200.0), rel=1e-9)
+
+
+def test_a_ratio_with_few_digits_is_none_either():
+    net = pp.create_empty_network(sn_mva=40.0)
+    high, low = (pp.create_bus(net, kv) for kv in (110.0, 35.0))
+    feeder(net, high, 3000.0)
+    element_with_a_ratio(net, high, low, with_a_ratio(1.0525, complex(0.003, 0.1), digits=8))
+    result = solved(net, low, "1ph")
+    assert result.zero_path == 0 and result.ikss_e_ka == 0.0
+
+
+def test_ratios_of_impedance_elements_around_a_loop():
+    # one element at 1.05 beside one at 1.0: as two transformers with unlike ratios
+    net = pp.create_empty_network(sn_mva=40.0)
+    high, low = (pp.create_bus(net, kv) for kv in (110.0, 35.0))
+    feeder(net, high, 3000.0)
+    for ratio in (1.0, 1.05):
+        element_with_a_ratio(net, high, low, with_a_ratio(ratio, 0.1j))
+    z = 0.1j * 35.0**2 / 40.0
+    turns = np.array([110.0 / 35.0, 110.0 * 1.05 / 35.0])
+    v_high = (1 / turns).sum() / (1 / turns**2).sum()
+    z0 = 1 / ((1 - v_high / turns) / z).sum()
+    z_feeder = 1j * 1.1 * 110.0**2 / 3000.0
+    between = -(1 / (z * turns)).sum()
+    z1 = np.linalg.inv(np.array([[1 / z_feeder + (1 / (z * turns**2)).sum(), between], [between, 2 / z]]))[1, 1]
+    result = solved(net, low, "1ph")
+    assert result.ikss_e_ka == pytest.approx(ROOT3 * 1.1 * 35.0 / abs(2 * z1 + z0), rel=1e-8)
+    assert result.zero_path == 2
+
+
+# ------------------------------------------- what lies to earth, and its name
+
+
+def test_the_name_of_a_way_to_earth_through_an_impedance_element():
+    # 200 MVA without an earthed neutral at 10 kV, an element of 100 MVA, and what it has to earth at its far end
+    base = 10.0**2 / 100.0
+
+    def network(values):
+        net = pp.create_empty_network(sn_mva=1.0)
+        near, far = pp.create_bus(net, 10.0), pp.create_bus(net, 10.0)
+        feeder(net, near, 200.0)
+        pp.create_impedance(net, near, far, rft_pu=0.0, xft_pu=0.1, sn_mva=100.0)
+        for name in ("rft", "xft", "rtf", "xtf", "gf", "bf", "gt", "bt"):
+            net.impedance[f"{name}0_pu"] = values.get(name, math.nan if name in ("rtf", "xtf") else 0.0)
+        return net, far
+
+    z1 = 1j * (1.1 * 10.0**2 / 200.0 + 0.1 * base)
+    # a resistor of 20 ohm, a winding of 2 ohm, a coil of 500 ohm, 1000 nF of cable
+    for z_ohm, path in ((20.0, 2), (2.0j, 2), (500.0j, 2), (-1j / (2 * math.pi * 50 * 1e-6), 1)):
+        leg = base / complex(z_ohm)
+        net, bus = network({"rft": 0.0, "xft": 0.3, "gt": leg.real, "bt": leg.imag})
+        result = solved(net, bus, "1ph")
+        assert result.zero_path == path, z_ohm
+        assert result.ikss_e_ka == pytest.approx(ROOT3 * 1.1 * 10.0 / abs(2 * z1 + z_ohm), rel=1e-9)
+        assert fault_state(net, bus, "1ph").zero_path == path, z_ohm
+    # behind a ratio, whose own legs are a reactor and a capacitor, the rest of them counts
+    for leg, path in ((1e-3j, 1), (-1e-3j, 2), (1e-3 + 0j, 2)):
+        net, bus = network(with_a_ratio(1.05, 0.3j, charging=leg))
+        assert solved(net, bus, "1ph").zero_path == path, leg
+        assert fault_state(net, bus, "1ph").zero_path == path, leg
+
+
+# ------------------------------------- where no zero-sequence current flows
+
+
+def behind_a_delta(**line_columns):
+    """110 kV with an earthed feeder, a delta winding, and a 20 kV network
+    with an earthing transformer and a line behind it."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, kv) for kv in (110.0, 20.0, 20.0)]
+    feeder(net, b[0], 3000.0, x0x=3.0)
+    transformer(net, b[0], b[1], "YNd", 150.0, sn_mva=25.0, vk=12.0, vkr=0.0)
+    line(net, b[1], b[2], 5.0, c0=150.0)
+    perunit.create_earthing(net, b[1], x0_ohm=6.0, rn_ohm=20.0)
+    for column, value in line_columns.items():
+        net.line[column] = value
+    return net
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+def test_no_neutral_is_displaced_where_the_fault_has_no_part(fault):
+    complete = behind_a_delta()
+    solved(complete, 0, fault)
+    expected = complete.res_bus_v_sc
+    assert (expected.loc[1:, "vm_0_pu"] == 0.0).all() and expected.notna().all(axis=None)
+    # a value of the line is missing, or nothing at all earths the network behind the delta
+    missing = behind_a_delta(x0_ohm_per_km=math.nan)
+    isolated = behind_a_delta(c0_nf_per_km=0.0)
+    isolated.earthing["closed"] = False
+    for net in (missing, isolated):
+        for run, table in ((solved, "res_bus_v_sc"), (fault_state, "res_bus_v_fault")):
+            run(complete, 0, fault)
+            run(net, 0, fault)
+            assert len(net[table]) == 3
+            assert net[table].to_numpy() == pytest.approx(complete[table].to_numpy(), rel=1e-9, abs=1e-9)
+    # in the network of the fault the neutral floats where nothing holds it
+    isolated.ext_grid[["x0x_max", "x0x_min"]] = math.inf
+    isolated.trafo["vector_group"] = "Yd"
+    solved(isolated, 0, fault)
+    assert isolated.res_bus_v_sc.loc[0, ["vm_0_pu", "vm_a_pu"]].isna().all()
+    assert (isolated.res_bus_v_sc.loc[1:, "vm_0_pu"] == 0.0).all()
+
+
+BAD_ROWS = {
+    "x0_ohm": (math.nan, "x0_ohm"),
+    "rn_ohm": (-1.0, "rn_ohm"),
+    "xn_ohm": (math.inf, "xn_ohm"),
+}
+
+
+@pytest.mark.parametrize("column", BAD_ROWS)
+@pytest.mark.parametrize("where", ["behind the delta", "in another network"])
+def test_a_row_of_earthing_without_a_value_matters_where_the_current_gets(column, where):
+    def network():
+        net = behind_a_delta()
+        other = pp.create_bus(net, 10.0)
+        feeder(net, other, 300.0)
+        # rows that are complete before and after the one that is not
+        perunit.create_earthing(net, 0, x0_ohm=40.0)
+        perunit.create_earthing(net, 1 if where == "behind the delta" else other, x0_ohm=6.0, rn_ohm=10.0)
+        perunit.create_earthing(net, 0, x0_ohm=50.0)
+        return net, 1 if where == "behind the delta" else other
+
+    value, named = BAD_ROWS[column]
+    net, at = network()
+    net.earthing.loc[2, column] = value
+    good, _ = network()
+    for fault in ("1ph", "2ph-g", "2ph"):
+        expected = solved(good, 0, fault)
+        assert solved(net, 0, fault).to_numpy() == pytest.approx(expected.to_numpy(), rel=1e-12)
+        # every row of the table: those of the fault, and no current in the others
+        assert net.res_earthing_sc.to_numpy() == pytest.approx(good.res_earthing_sc.to_numpy(), rel=1e-9)
+        fault_state(good, 0, fault)
+        fault_state(net, 0, fault)
+        assert net.res_earthing_fault.to_numpy() == pytest.approx(good.res_earthing_fault.to_numpy(), rel=1e-9)
+        assert len(net.res_earthing_fault) == 4 and net.res_earthing_fault.notna().all(axis=None)
+    for run in (perunit.calc_sc, perunit.calc_fault):
+        with pytest.raises(perunit.NetworkError, match=rf"earthing\[2\]\.{named}"):
+            run(net, at, fault="1ph")
+        run(net, at, fault="2ph")
+
+
+def test_the_neutral_of_three_windings_without_a_value_matters_there_only():
+    net, medium = two_in_parallel(1.0, group="YNynd")
+    beside = pp.create_bus(net, 10.0)
+    feeder(net, beside, 200.0, x0x=1.0)
+    perunit.create_earthing(net, 0, "trafo3w", side="hv", rn_ohm=5.0)
+    perunit.create_earthing(net, 1, "trafo3w", side="mv", rn_ohm=5.0)
+    net.earthing.loc[1, "rn_ohm"] = math.nan
+    assert solved(net, beside, "1ph").ikss_ka == pytest.approx(1.1 * 10.0 / ROOT3 / (1.1 * 100.0 / 200.0), rel=1e-9)
+    fault_state(net, beside, "1ph")
+    for run in (perunit.calc_sc, perunit.calc_fault):
+        with pytest.raises(perunit.NetworkError, match=r"earthing\[1\]\.rn_ohm"):
+            run(net, medium, fault="1ph")
+    # a neutral that its vector group does not have
+    net.earthing.loc[1, ["rn_ohm", "side"]] = [5.0, "lv"]
+    net.earthing.loc[1, "vn_kv"] = 10.0
+    solved(net, beside, "1ph")
+    with pytest.raises(perunit.NetworkError, match=r"earthing\[1\]\.side"):
+        perunit.calc_sc(net, medium, fault="1ph")

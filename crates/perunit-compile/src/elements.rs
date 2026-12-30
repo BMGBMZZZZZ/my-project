@@ -13,8 +13,8 @@ use std::f64::consts::TAU;
 use crate::lookup::{self, ByStep};
 use crate::models::{
     self, ImpedanceParameters, LineParameters, LineSetting, ShuntParameters, ShuntSetting, Tap,
-    TapKind, TapParameters, TapSide, Trafo3wParameters, Trafo3wSetting, TrafoParameters,
-    TrafoSetting, Winding,
+    TapKind, TapParameters, TapSide, Trafo3wParameters, Trafo3wSetting, TrafoModel,
+    TrafoParameters, TrafoSetting, Winding,
 };
 use crate::scalar::Cx;
 use crate::topology::Ends;
@@ -206,7 +206,7 @@ fn read_two_port(y: [Complex64; 4]) -> Reading {
 /// The ratio and the angle in radians, at the from-side, of the transformer
 /// that the two-port `y` of an impedance element stands for, if it does
 /// ([`read_two_port`]).
-fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
+pub(crate) fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
     read_two_port(y).tap
 }
 
@@ -243,9 +243,29 @@ pub(crate) struct Rows<'a> {
     pub shares_at_row: Vec<Option<([f64; 4], usize)>>,
     /// What is worth a word about single elements.
     pub notes: Vec<(ElementRef, Note)>,
+    /// The two-winding transformers with one bus out of service.
+    pub hanging: Vec<Hanging>,
     /// The rows of the characteristic tables of transformers and of shunts.
     pub trafo_steps: ByStep,
     pub shunt_steps: ByStep,
+}
+
+/// A two-winding transformer in service of which one bus is out of service. It
+/// is not part of the network, as in pandapower, and has a branch in no
+/// sequence. An earthed star at its other bus joins that bus to earth all the
+/// same: a delta is closed in itself, and the core is where it was.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct Hanging {
+    /// Its position in the table.
+    pub position: usize,
+    /// The winding at the bus in service: 0 for high, 1 for low voltage.
+    pub side: usize,
+    /// The row of that bus.
+    pub row: usize,
+    /// What tap changers make of the rated voltages of its two windings, as
+    /// factors; or what is wrong with its data, which matters only to who
+    /// asks for that way to earth.
+    pub windings: Result<[f64; 2], CompileError>,
 }
 
 /// The rows of the characteristic table of transformers.
@@ -519,12 +539,45 @@ pub(crate) fn trafo(
     i: usize,
     ends: &Ends,
 ) -> Result<Option<Branch>, CompileError> {
-    let t = &rows.net.trafos;
-    let element = ElementRef::new(Kind::Trafo, t.index[i]);
+    let element = ElementRef::new(Kind::Trafo, rows.net.trafos.index[i]);
     let ([Some(from), Some(to)], true) = (ends.rows, ends.kept) else {
-        rows.drop(element, ends.dropped.unwrap_or(Dropped::Unsupplied));
+        let reason = ends.dropped.unwrap_or(Dropped::Unsupplied);
+        if reason == Dropped::BusOutOfService
+            && let [Some(row), None] | [None, Some(row)] = ends.rows
+        {
+            // what is worth a word is so of what takes part only
+            let notes = rows.notes.len();
+            let windings = trafo_model(rows, i).map(|(model, _)| model.windings);
+            rows.notes.truncate(notes);
+            rows.hanging.push(Hanging {
+                position: i,
+                side: usize::from(ends.rows[0].is_none()),
+                row,
+                windings,
+            });
+        }
+        rows.drop(element, reason);
         return Ok(None);
     };
+    let (model, shift_degree) = trafo_model(rows, i)?;
+    Ok(Some(Branch {
+        element,
+        from,
+        to,
+        y: model.y.map(Cx::value),
+        x: model.z_pi.im,
+        ratio: model.ratio,
+        shift: model.shift_degree.to_radians(),
+        tap_shift: (model.shift_degree - shift_degree).to_radians(),
+        windings: model.windings,
+    }))
+}
+
+/// The model of the two-winding transformer at table position `i`, and the
+/// phase shift of its vector group in degrees.
+fn trafo_model(rows: &mut Rows<'_>, i: usize) -> Result<(TrafoModel<f64>, f64), CompileError> {
+    let t = &rows.net.trafos;
+    let element = ElementRef::new(Kind::Trafo, t.index[i]);
     let (vn_hv_bus, _) = rows.bus(element, "hv_bus", t.hv_bus[i])?;
     let (vn_lv_bus, _) = rows.bus(element, "lv_bus", t.lv_bus[i])?;
     let sn = finite(t.sn_mva[i], element, "sn_mva")?;
@@ -683,17 +736,7 @@ pub(crate) fn trafo(
     if model.z.value() == Complex64::ZERO {
         return Err(CompileError::ZeroImpedance { element });
     }
-    Ok(Some(Branch {
-        element,
-        from,
-        to,
-        y: model.y.map(Cx::value),
-        x: model.z_pi.im,
-        ratio: model.ratio,
-        shift: model.shift_degree.to_radians(),
-        tap_shift: (model.shift_degree - parameters.shift_degree).to_radians(),
-        windings: model.windings,
-    }))
+    Ok((model, parameters.shift_degree))
 }
 
 /// Whether the rated voltages of a transformer's windings fit the nominal

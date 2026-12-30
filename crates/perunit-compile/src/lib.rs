@@ -176,6 +176,8 @@ pub struct Compiled {
     pub(crate) unequal_shifts: Option<UnequalShifts>,
     /// What is worth a word about single elements.
     pub(crate) notes: Vec<(ElementRef, elements::Note)>,
+    /// The two-winding transformers with one bus out of service.
+    pub(crate) hanging: Vec<elements::Hanging>,
 }
 
 impl Compiled {
@@ -807,6 +809,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         fault: None,
         trafo_factors: Vec::new(),
         notes: Vec::new(),
+        hanging: Vec::new(),
     };
 
     let Assembled {
@@ -867,6 +870,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
     }
     let (mut bus_types, mut v_start) = elements::setpoints(&mut rows, &mut s_sched)?;
     let notes = std::mem::take(&mut rows.notes);
+    let hanging = std::mem::take(&mut rows.hanging);
     for (row, vm) in sources {
         bus_types[row] = BusType::Pv;
         v_start[row] = Complex64::new(vm, 0.0);
@@ -919,6 +923,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         enforce_q_limits: options.enforce_q_limits,
         unequal_shifts,
         notes,
+        hanging,
     })
 }
 
@@ -1026,7 +1031,7 @@ mod tests {
         earthed.trafos.rn_ohm = vec![5.0];
         earthed.ext_grids.x0x_max = vec![1.0];
         earthed.ext_grids.r0x0_max = vec![0.1];
-        assert_eq!(earthing::earth_paths(&earthed).unwrap().len(), 1);
+        assert_eq!(earthing::read(&earthed).unwrap().paths.len(), 1);
 
         let (a, b) = (compile(&plain).unwrap(), compile(&earthed).unwrap());
         assert_eq!(a.problem, b.problem);

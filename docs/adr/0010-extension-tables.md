@@ -94,7 +94,7 @@ The first such table is `earthing`:
 
 A row in effect is a path for zero-sequence current of `Z0 + 3 ZN` per
 phase at its bus, and nothing else
-(`perunit_compile::earthing::earth_paths`).
+(`perunit_compile::earthing::read`).
 
 ## Evidence
 

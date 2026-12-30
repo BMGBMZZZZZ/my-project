@@ -233,6 +233,8 @@ pub struct ShortCircuit {
     pub(crate) inside: Option<usize>,
     /// What is worth a word about single elements.
     pub(crate) notes: Vec<(ElementRef, elements::Note)>,
+    /// The two-winding transformers with one bus out of service.
+    pub(crate) hanging: Vec<elements::Hanging>,
     /// The buses in service that nothing the method knows as a source of
     /// voltage supplies, each with the number of its part of the network.
     pub(crate) unsupplied: HashMap<i64, usize>,
@@ -568,9 +570,11 @@ pub fn compile_short_circuit(
         fault: Some(fault),
         trafo_factors,
         notes: Vec::new(),
+        hanging: Vec::new(),
     };
     let assembled = assemble(net, &topology, &mut rows)?;
     let mut notes = std::mem::take(&mut rows.notes);
+    let hanging = std::mem::take(&mut rows.hanging);
     let trafo_factors = std::mem::take(&mut rows.trafo_factors);
     if fault.maximum {
         let not_named = units::marked_and_not_named(net, &topology);
@@ -829,6 +833,7 @@ pub fn compile_short_circuit(
         units,
         inside: None,
         notes,
+        hanging,
         unsupplied: topology.unsupplied,
     })
 }

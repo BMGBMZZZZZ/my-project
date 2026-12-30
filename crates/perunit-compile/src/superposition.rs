@@ -46,13 +46,15 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState, phases,
 };
 
+use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
+use crate::lookup::positions;
 use crate::sequence::{
     Base, EarthShunt, ZeroPath, ZeroSequence, check_vector_groups, zero_network,
 };
 use crate::sequence_results::{
-    EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, end_columns, end_values,
-    neutral_currents, three_ends, without_zero,
+    EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, earthed_stars, end_columns,
+    end_values, neutral_currents, one_end, three_ends, without_current, without_zero,
 };
 use crate::short_circuit::{
     Fault, StaticGenerator, asynchronous, feeder, motor, not_negative, positive, static_generator,
@@ -112,7 +114,11 @@ pub struct Superposition<'a> {
     machines: Vec<Machine>,
     /// For every source of the problem what it stands for.
     limited: Vec<Limited>,
+    /// For every row the row that stands for the part of the network it is
+    /// in. A fault changes nothing in the others.
+    part: Vec<usize>,
     zero_path: Vec<ZeroPath>,
+    zero_part: Vec<usize>,
     zero_branches: Vec<Branch>,
     /// For every branch its position in `zero_branches`, if it is there.
     zero_of: Vec<Option<usize>>,
@@ -650,6 +656,11 @@ pub fn compile_superposition<'a>(
     triplets.extend(machines.iter().map(|m| (m.row, m.row, m.y[0])));
     let y1 = CscMatrix::from_triplets(n, n, &triplets);
 
+    let mut parts = UnionFind::new(n);
+    for branch in &compiled.branches {
+        parts.union(branch.from, branch.to);
+    }
+    let part: Vec<usize> = (0..n).map(|row| parts.find(row)).collect();
     let mut through_loads = vec![false; n];
     let negative_sequence = if unbalanced {
         let mut strong: Vec<(usize, Complex64)> =
@@ -662,16 +673,12 @@ pub fn compile_superposition<'a>(
         let all: Vec<_> = strong.iter().chain(&loads).copied().collect();
         let back = with_a_way_back(n, &compiled.branches, &all);
         // which parts have a source with an impedance of its own
-        let mut parts = UnionFind::new(n);
-        for branch in &compiled.branches {
-            parts.union(branch.from, branch.to);
-        }
         let mut firm = vec![false; n];
         for &(row, _) in &strong {
-            firm[parts.find(row)] = true;
+            firm[part[row]] = true;
         }
         for (row, weak) in through_loads.iter_mut().enumerate() {
-            *weak = !firm[parts.find(row)];
+            *weak = !firm[part[row]];
         }
         let mut m = 0;
         let row: Vec<Option<usize>> = back
@@ -720,6 +727,7 @@ pub fn compile_superposition<'a>(
         feeders: &feeders,
         generators: &generators,
         trafo_factors: &vec![1.0; net.trafos.len()],
+        hanging: &compiled.hanging,
         maximum: options.maximum,
         by_the_standard: None,
     };
@@ -758,7 +766,9 @@ pub fn compile_superposition<'a>(
         vn_kv,
         machines,
         limited,
+        part,
         zero_path: zero.path,
+        zero_part: zero.part,
         zero_branches: zero.branches,
         zero_of: zero.of,
         earth: zero.earth,
@@ -810,7 +820,7 @@ impl Superposition<'_> {
     /// three lines `ikss_a_ka`, `ikss_b_ka`, `ikss_c_ka` and the one into
     /// earth `ikss_e_ka`; for faults with earth `zero_path`, how
     /// zero-sequence current returns (0 not at all, 1 through capacitances
-    /// of lines only, 2 through an earthed neutral); how many converters
+    /// only, 2 through an earthed neutral); how many converters
     /// are held by their limit and how many have stopped, `limited` and
     /// `blocked`; and whether a solution was found, `converged`. Where none
     /// was, the currents are NaN.
@@ -882,9 +892,9 @@ impl Superposition<'_> {
     /// short circuit by IEC 60909
     /// ([`SequenceNetworks::branch_results`](crate::sequence::SequenceNetworks::branch_results)),
     /// without a peak and a thermal equivalent current. The angles are
-    /// those of the power flow. Where zero-sequence or negative-sequence
-    /// current has no way back the voltage of that sequence is not
-    /// determined, and it and the voltages of the lines are NaN.
+    /// those of the power flow. Where the zero-sequence or negative-sequence
+    /// current of the fault has no way back the voltage of that sequence is
+    /// not determined, and it and the voltages of the lines are NaN.
     ///
     /// `res_ext_grid_fault`, `res_gen_fault`, `res_sgen_fault`,
     /// `res_storage_fault` and `res_motor_fault` hold what every source
@@ -943,17 +953,22 @@ impl Superposition<'_> {
         })
         .collect();
         if let Some(fault) = fault.filter(|fault| fault.converged) {
+            // the superposition could be made of it
+            let table = earthing::read(net).unwrap_or_default();
+            without_current(net, &table, &|place| self.live(place), &mut earthings);
             self.branches(
                 fault,
+                &table,
                 &mut lines,
                 &mut trafos,
                 &mut trafo3ws,
                 &mut earthings,
             );
-            self.earthings(fault, &mut earthings);
+            self.earthings(fault, &table, &mut earthings);
             self.voltages(fault, &mut voltages);
+            let paths = table.paths;
             for (kind, table) in &mut sources {
-                self.sources(fault, *kind, table);
+                self.sources(fault, *kind, &paths, table);
             }
             self.converters(fault, &mut converters);
         }
@@ -963,15 +978,35 @@ impl Superposition<'_> {
         out
     }
 
+    /// Whether what a row of `net.earthing` is connected to takes part.
+    fn live(&self, place: Place) -> bool {
+        match place {
+            Place::Bus(bus) => self.compiled.provenance.row_of_bus(bus).is_some(),
+            Place::Generator(label) => {
+                let element = ElementRef::new(Kind::Gen, label);
+                self.machines.iter().any(|m| m.element == element)
+            }
+            Place::Trafo3w(label, side) => {
+                let mut labels = self.net.trafo3ws.index.iter();
+                let position = labels.position(|&other| other == label);
+                position
+                    .and_then(|i| self.compiled.trafo3w_parts[i].as_ref())
+                    .is_some_and(|(parts, _)| parts[side].is_some())
+            }
+        }
+    }
+
     fn branches(
         &self,
         fault: &LimitedFault,
+        table: &Earthings,
         lines: &mut ResultTable,
         trafos: &mut ResultTable,
         trafo3ws: &mut ResultTable,
         earthings: &mut ResultTable,
     ) {
         let [v0, v1, v2] = &fault.v;
+        let stars = earthed_stars(&self.earth);
         // the columns of the branch at position `k`
         let two_ends = |k: usize| {
             let branch = &self.compiled.branches[k];
@@ -983,15 +1018,13 @@ impl Superposition<'_> {
             let i2 = through(&branch.negative_sequence(), v2);
             let i0 = match self.zero_of[k] {
                 Some(zero) => through(&self.zero_branches[zero].y, v0),
-                None => {
-                    let mut i0 = [Complex64::ZERO; 2];
-                    for shunt in &self.earth {
-                        if shunt.element == branch.element {
-                            i0[usize::from(shunt.row == branch.to)] += shunt.y * v0[shunt.row];
-                        }
-                    }
-                    i0
+                None if branch.element.kind == Kind::Trafo => {
+                    let stars = stars.get(&branch.element.index).copied();
+                    stars
+                        .unwrap_or_default()
+                        .map(|star| star.map_or(Complex64::ZERO, |shunt| shunt.y * v0[shunt.row]))
                 }
+                None => [Complex64::ZERO; 2],
             };
             let mut values = vec![0.0];
             for (side, row) in [branch.from, branch.to].into_iter().enumerate() {
@@ -1010,6 +1043,12 @@ impl Superposition<'_> {
                 _ => {}
             }
         }
+        for hanging in &self.compiled.hanging {
+            let i = hanging.position;
+            if let Some(stars) = stars.get(&self.net.trafos.index[i]) {
+                trafos.set(i, &one_end(stars, v0, &|row| self.base_ka(row)));
+            }
+        }
         for (i, parts) in self.compiled.trafo3w_parts.iter().enumerate() {
             if let Some((parts, _)) = parts {
                 trafo3ws.set(i, &three_ends(parts, &two_ends));
@@ -1021,22 +1060,19 @@ impl Superposition<'_> {
             .iter()
             .map(|parts| parts.as_ref().map(|(parts, _)| *parts))
             .collect();
-        let neutrals = earthing::neutrals(self.net).unwrap_or_default();
-        neutral_currents(self.net, &neutrals, &parts, &two_ends, earthings);
+        neutral_currents(self.net, &table.neutrals, &parts, &two_ends, earthings);
     }
 
     /// What flows into earth through each row of `net.earthing`.
-    fn earthings(&self, fault: &LimitedFault, table: &mut ResultTable) {
+    fn earthings(&self, fault: &LimitedFault, read: &Earthings, table: &mut ResultTable) {
         let position = positions(&self.net.earthings.index);
-        let paths = earthing::earth_paths(self.net).unwrap_or_default();
         for shunt in &self.earth {
             if shunt.element.kind != Kind::Earthing {
                 continue;
             }
             let into_earth = small(shunt.y * fault.v[0][shunt.row]) * 3.0;
             let current = into_earth.norm() * self.base_ka(shunt.row);
-            let zn = paths
-                .iter()
+            let zn = (read.paths.iter())
                 .find(|path| path.element == shunt.element)
                 .map_or(f64::NAN, |path| path.zn_ohm.norm());
             table.set(
@@ -1054,8 +1090,14 @@ impl Superposition<'_> {
             };
             let polar = |z: Complex64| [z.norm(), z.arg().to_degrees()];
             let [v0, v1, v2] = std::array::from_fn(|s| small(fault.v[s][row]));
-            let known0 = without_zero(kind) || self.zero_path[row] != ZeroPath::Open;
-            let known2 = kind == FaultKind::ThreePhase || self.problem.negative.row[row].is_some();
+            // a fault without earth displaces no neutral, wherever it floats,
+            // and one with earth only those it is joined to
+            let known0 = without_zero(kind)
+                || self.zero_part[row] != self.zero_part[fault.row]
+                || self.zero_path[row] != ZeroPath::Open;
+            let known2 = kind == FaultKind::ThreePhase
+                || self.part[row] != self.part[fault.row]
+                || self.problem.negative.row[row].is_some();
             let mut values = [f64::NAN; 12];
             if known0 && known2 {
                 for (p, line) in phases([v0, v1, v2]).into_iter().enumerate() {
@@ -1074,9 +1116,14 @@ impl Superposition<'_> {
     }
 
     /// What the elements of one kind feed in.
-    fn sources(&self, fault: &LimitedFault, kind: Kind, table: &mut ResultTable) {
+    fn sources(
+        &self,
+        fault: &LimitedFault,
+        kind: Kind,
+        paths: &[EarthPath],
+        table: &mut ResultTable,
+    ) {
         let position = positions(&table.index);
-        let paths = earthing::earth_paths(self.net).unwrap_or_default();
         // the zero-sequence current an element feeds in: through its own
         // neutral
         let zero = |element: ElementRef| -> Complex64 {
@@ -1187,11 +1234,6 @@ impl Superposition<'_> {
 
 fn small(v: Complex64) -> Complex64 {
     if v.norm() < 1e-10 { Complex64::ZERO } else { v }
-}
-
-/// The position of every label.
-fn positions(index: &[i64]) -> HashMap<i64, usize> {
-    index.iter().copied().zip(0..).collect()
 }
 
 #[cfg(test)]

@@ -400,9 +400,30 @@ fn an_isolated_neutral_takes_the_voltage_of_the_faulted_line() {
     // the current into the capacitance of the cable leads U0 by 90 degrees
     let lead = value(&branches.lines, "ikss_e_to_degree") - at(v, "va_0_degree", 2);
     assert!(turned(lead, 90.0) < 0.1, "{lead}");
-    // at 110 kV zero-sequence current has no way back: the neutral floats
-    assert!(at(v, "vm_0_pu", 0).is_nan() && at(v, "vm_a_pu", 0).is_nan());
+    // at 110 kV, behind the delta winding, no neutral is displaced: nothing
+    // earths that part of the network, and nothing drives a current there
+    close(at(v, "vm_0_pu", 0), 0.0);
     assert!(at(v, "vm_1_pu", 0) > 1.0);
+    let (v1, v2) = (at(v, "vm_1_pu", 0), at(v, "vm_2_pu", 0));
+    let of = |phase: &str| at(v, &format!("vm_{phase}_pu"), 0);
+    for phase in ["a", "b", "c"] {
+        assert!((v1 - v2..=v1 + v2).contains(&of(phase)), "{phase}");
+    }
+
+    // the neutral of the part the fault is in floats where nothing holds it
+    let mut net = station(false);
+    net.lines.c0_nf_per_km = vec![0.0; net.lines.c0_nf_per_km.len()];
+    let (bus, branches) = tables(&net, FaultKind::LineToEarth, 2);
+    assert_eq!(
+        (value(&bus, "ikss_ka"), value(&bus, "zero_path")),
+        (0.0, 0.0)
+    );
+    let v = &branches.voltages;
+    for row in [1, 2] {
+        assert!(at(v, "vm_0_pu", row).is_nan() && at(v, "vm_a_pu", row).is_nan());
+        assert!(at(v, "vm_1_pu", row) > 1.0);
+    }
+    close(at(v, "vm_0_pu", 0), 0.0);
 }
 
 #[test]

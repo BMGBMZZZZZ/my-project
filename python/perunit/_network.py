@@ -990,7 +990,8 @@ def calc_sc(
     (:func:`perunit.create_earthing`). Data are asked for only
     where the zero-sequence current of a fault can flow, and none of them
     for ``"2ph"``; what is missing is named. A generator without a row in
-    ``net.earthing`` has an isolated neutral. ``shift_degree`` of every
+    ``net.earthing`` has an isolated neutral. An earthed star of a
+    transformer stays when the bus at its other winding is out of service. ``shift_degree`` of every
     transformer is read as well: it decides which lines carry the current
     behind the transformer, and it is refused where it contradicts
     ``vector_group`` (the clock number if the group has one; a star against
@@ -1010,7 +1011,9 @@ def calc_sc(
     left out (no column describes it); the zero sequences of parallel lines
     are not coupled. The current of a line-to-earth fault where ``zero_path`` is 1
     is the capacitive current with the voltage factor ``c`` of the method
-    in it, and without the capacitance of anything that is not a line.
+    in it, and without any capacitance that the data do not have: of
+    busbars, of machines, of a cable given as an impedance without
+    ``bf0_pu`` and ``bt0_pu``.
 
     ``res_bus_sc`` then holds, with pandapower's names, ``ikss_ka`` (the
     current of the faulted line, of two faulted lines the larger),
@@ -1021,8 +1024,8 @@ def calc_sc(
     three lines into the fault, ``ikss_e_ka``, the current into earth
     (three times the zero-sequence current), and ``zero_path``: 0 where
     zero-sequence current has no way back from the bus, 1 where it returns
-    through the capacitances of lines only, 2 where through an earthed
-    neutral. A line-to-earth fault is in phase ``a``, a fault of two lines
+    through capacitances only, 2 where through an earthed neutral or a
+    resistance or a winding that an impedance has to earth. A line-to-earth fault is in phase ``a``, a fault of two lines
     in ``b`` and ``c``.
 
     Parameters
@@ -1138,7 +1141,8 @@ def calc_sc(
         ``res_earthing_sc`` has for every row of ``net.earthing`` the
         current through it into earth, ``ikss_e_ka``, ``ikss_e_degree``,
         and the voltage across what lies between neutral and earth,
-        ``vm_n_kv``: 0 for ``"2ph"``, NaN for a row that is not in effect.
+        ``vm_n_kv``: 0 where the current of the fault does not get, for
+        ``"2ph"`` everywhere, and NaN for a row that is not in effect.
         The tables of the sources have the same columns without a side,
         ``ikss_a_ka``, .. ``ikss_2_degree``, with ``ikss_ka`` the largest
         current of a line; ``ikss_e_ka`` of a generator flows through its
@@ -1152,8 +1156,9 @@ def calc_sc(
         faults. Where the ratios of the transformers do not multiply to one
         around a loop, the positive-sequence and line voltages are NaN; the
         two others are not, since the fault alone makes them. For a fault
-        with earth the zero-sequence and line voltages are NaN where
-        zero-sequence current has no way back.
+        with earth the zero-sequence and line voltages are NaN where the
+        fault leaves the neutral floating: in its own part of the
+        zero-sequence network, if nothing joins that to earth.
     pandapower_options
         ``check_connectivity`` and ``inverse_y``, which change nothing here,
         and ``return_all_currents``, ``use_pre_fault_voltage`` if they are
