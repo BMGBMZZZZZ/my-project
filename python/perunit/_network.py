@@ -914,7 +914,9 @@ def calc_sc(
     ``rdss_ohm``, ``cos_phi``), motors, and static generators by their
     ``generator_type``: asynchronous ones through an impedance, full-size
     converters (the default) as sources of the current ``k`` times their
-    rated current. Motors, asynchronous generators and converters count for
+    rated current. Rated data count: the powers of a power flow and their
+    ``scaling`` are not read, and a row is one machine whatever its
+    ``scaling``. Motors, asynchronous generators and converters count for
     the highest currents only, and so do the correction factors ``K_G`` of
     generators and ``K_T`` of transformers (see ``kt_at_min``). A generator
     that names its transformer in ``power_station_trafo`` forms a power
@@ -1354,6 +1356,10 @@ def calc_fault(
     storages, other static       a row of ``net.converter``, which has to be
     generators                   there
     ============================ ==============================================
+
+    ``scaling`` changes the power before the fault, as in the power flow, and
+    not the rating: a motor scaled to three times its power is one motor under
+    load, not three.
 
     No voltage factor ``c`` drives the fault and no correction factor
     ``K_T``, ``K_G`` is applied: they stand for an operating point that

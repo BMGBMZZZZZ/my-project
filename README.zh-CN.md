@@ -34,7 +34,7 @@ pu.runpp(net)        # 与 pandapower.runpp 一样填充 net.res_bus、net.res_l
 `i0_percent`（按容性处理；pandapower 丢掉符号）和电压相关负荷（每个负荷用自己的 ZIP 份额；
 pandapower 按母线取平均）。case118 含这样的变压器，所以上面的调用得到的电压与 pandapower
 不同，最大相差 0.014 p.u.。传入 `negative_i0="pandapower", voltage_dependent_loads="pandapower"`
-后，pandapower 网络库 57 个网络中有 56 个的所有结果表每一列都与 pandapower 一致，最大偏差 1.3e-7
+后，pandapower 网络库 57 个网络中有 56 个的所有结果表每一列都与 pandapower 一致，最大偏差 1.3e-7（大于 1 的值按相对偏差计）
 （见 [M2 报告](docs/reports/M2.md)，其中也列出了两者仍然不同的情形）。尚未建模的内容不会被悄悄忽略，
 而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
 svc (1 row)`、`load[3].p_mw has no usable value`、
@@ -42,12 +42,12 @@ svc (1 row)`、`load[3].p_mw has no usable value`、
 
 ```text
 PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; largest mismatch
-2.04e+04 p.u.; look at bus 8 first, where the mismatch stays largest (530 p.u.) with every step
-controlled, and at bus 1, where it is largest at the start
+2.04e+04 p.u.; look at bus 8 first, where the mismatch stays largest (109 p.u.) with every step
+controlled
 ```
 
-（母线 8 上的负荷把 MW 填成了 kW。）在库网络里每次植入一处粗大误差，321 个因此不收敛的网络中
-有 315 个，报出的两条母线之一就属于出错的元件
+（pandapower 的 `mv_oberrhein` 网络，母线 8 上的负荷把 MW 填成了 kW。）报错会指出一条或两条母线。
+在库网络里每次植入一处粗大误差，321 个因此不收敛的网络中有 315 个，报出的母线之一就属于出错的元件
 （[M2 报告](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)）。
 
 短路计算用法相同：

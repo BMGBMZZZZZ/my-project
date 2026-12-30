@@ -48,8 +48,8 @@ per bus). case118 has such transformers, so the call above gives other
 voltages than pandapower's, by up to 0.014 p.u. With
 `negative_i0="pandapower", voltage_dependent_loads="pandapower"` every
 column of every result table equals pandapower's on 56 of 57 networks of
-its library, the largest difference being 1.3e-7
-([M2 report](docs/reports/M2.md), which also lists where the two still
+its library, the largest difference being 1.3e-7, relative for a value above
+one ([M2 report](docs/reports/M2.md), which also lists where the two still
 differ). What `runpp` does not model yet it refuses
 by name instead of leaving out: `NetworkError: the network has elements that
 perunit does not model yet: svc (1 row)`, `load[3].p_mw has no usable
@@ -58,13 +58,14 @@ solved, it says where to look:
 
 ```text
 PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; largest mismatch
-2.04e+04 p.u.; look at bus 8 first, where the mismatch stays largest (530 p.u.) with every step
-controlled, and at bus 1, where it is largest at the start
+2.04e+04 p.u.; look at bus 8 first, where the mismatch stays largest (109 p.u.) with every step
+controlled
 ```
 
-(a load at bus 8 entered in kW instead of MW). With one gross error put
-into a library network, one of the two buses named belonged to the element
-with the error in 315 of the 321 networks that were not solved
+(pandapower's `mv_oberrhein` with the load at bus 8 entered in kW instead of
+MW). It names one bus or two. With one gross error put into a library network,
+one of them belonged to the element with the error in 315 of the 321 networks
+that were not solved
 ([M2 report](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)).
 
 Short circuits in the same way:
