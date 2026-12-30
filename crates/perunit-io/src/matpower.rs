@@ -25,7 +25,9 @@
 //! out with it (`ext2int`).
 //!
 //! Only data that is written out is read: a file that computes a matrix
-//! that is read (`mpc.branch(:, 3) = ...`, `[...] / 10`, a call) is refused.
+//! that is read (`mpc.branch(:, 3) = ...`, `[...] / 10`, a call) is refused,
+//! and so is one that gives it where it need not be run: in a block (`if 0`
+//! to `end`), after a `return`, in a second function.
 //! MATPOWER itself was not run for any of this; "as MATPOWER does" is by its
 //! documentation and source.
 //!
@@ -102,6 +104,14 @@ pub enum CaseError {
         /// The statement, as far as it was recognised.
         statement: String,
     },
+    /// The file gives data in a part that is run under a condition, or not
+    /// at all. Which data the case has is not known without running it.
+    Conditional {
+        /// What is given there.
+        field: String,
+        /// The statement that begins that part.
+        after: String,
+    },
     /// A generator or a branch refers to a bus that is not in the bus matrix.
     UnknownBus {
         /// The matrix the reference is in.
@@ -133,6 +143,11 @@ impl fmt::Display for CaseError {
                 f,
                 "the case file computes its data (`{statement}`); this reader takes matrices as \
                  they are written and does not run statements. Load the case in MATPOWER and save it"
+            ),
+            CaseError::Conditional { field, after } => write!(
+                f,
+                "the case file gives {field} where it need not be run (after `{after}`); this \
+                 reader does not run statements. Load the case in MATPOWER and save it"
             ),
             CaseError::UnknownBus { matrix, row, bus } => write!(
                 f,
@@ -316,6 +331,66 @@ fn is_keyword(word: &str) -> bool {
     of_loops || of_choices || matches!(word, "try" | "catch")
 }
 
+/// A statement on one line.
+fn on_one_line(statement: &str) -> String {
+    statement.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Where a file is, statement by statement: whether what stands there is run
+/// whenever the case is loaded.
+#[derive(Debug, Default)]
+struct Place {
+    /// The statements that began the blocks around it.
+    blocks: Vec<String>,
+    /// Whether a function has begun.
+    in_a_function: bool,
+    /// What has ended the function that returns the case, or can have: its
+    /// `end`, a `return`, another function.
+    ended_by: Option<String>,
+}
+
+impl Place {
+    /// Goes on with the next statement.
+    fn go_on(&mut self, statement: &str) {
+        // `x(end)` ends nothing
+        let mut depth = 0usize;
+        let outside: String = statement
+            .chars()
+            .map(|c| {
+                match c {
+                    '[' | '{' | '(' => depth += 1,
+                    ']' | '}' | ')' => depth = depth.saturating_sub(1),
+                    _ if depth == 0 => return c,
+                    _ => {}
+                }
+                ' '
+            })
+            .collect();
+        for word in words(&outside) {
+            let ends_the_function = match word {
+                "if" | "for" | "parfor" | "while" | "switch" | "try" => {
+                    self.blocks.push(on_one_line(statement));
+                    false
+                }
+                // the longer ones are Octave's
+                "end" | "endif" | "endfor" | "endparfor" | "endwhile" | "endswitch"
+                | "end_try_catch" | "endfunction" => self.blocks.pop().is_none(),
+                "return" => true,
+                "function" => std::mem::replace(&mut self.in_a_function, true),
+                _ => false,
+            };
+            if ends_the_function && self.ended_by.is_none() {
+                self.ended_by = Some(on_one_line(statement));
+            }
+        }
+    }
+
+    /// The statement after which what stands here need not be run.
+    fn need_not_be_run_after(&self) -> Option<&String> {
+        self.blocks.last().or(self.ended_by.as_ref())
+    }
+}
+
 /// The fields of the case that this reader reads.
 const READ: [&str; 5] = ["baseMVA", "bus", "gen", "branch", "dcline"];
 
@@ -323,7 +398,8 @@ const READ: [&str; 5] = ["baseMVA", "bus", "gen", "branch", "dcline"];
 /// those that are not read. Only what is written out as a number or as a
 /// matrix of numbers counts as data: a statement that gives a field that is
 /// read any other value, or changes a part of it, makes the file one that
-/// computes its data.
+/// computes its data. What gives such a field where it need not be run
+/// ([`Place`]) is no data either.
 fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseError> {
     let code = code(text);
     let statements = statements(&code);
@@ -348,14 +424,15 @@ fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseErro
         .unwrap_or("mpc");
     let is_name =
         |text: &str| !text.is_empty() && text.chars().all(|c| c.is_alphanumeric() || c == '_');
-    // the statement on one line, and of an assignment what is assigned to
-    let on_one_line = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    // of an assignment what is assigned to
     let computed = |target: &str| CaseError::Computed {
         statement: format!("{} = ...", on_one_line(target)),
     };
     let mut found = HashMap::new();
     let mut ignored = Vec::new();
+    let mut place = Place::default();
     for statement in statements {
+        place.go_on(statement);
         if statement.starts_with("function") {
             continue;
         }
@@ -413,6 +490,12 @@ fn fields(text: &str) -> Result<(HashMap<String, String>, Vec<String>), CaseErro
         };
         if !is_name(field) || !written_out {
             return Err(computed(target));
+        }
+        if let Some(after) = place.need_not_be_run_after() {
+            return Err(CaseError::Conditional {
+                field: target.to_owned(),
+                after: after.clone(),
+            });
         }
         found.insert(name, value.to_owned());
     }
@@ -919,6 +1002,67 @@ mpc.gencost = [ 2 0 0 2 1 0 ];
             message(&CASE.replace("\t4, 1, 40", "\t4.7, 1, 40")),
             "matrix bus is malformed: row 4 has the bus number 4.7, which is not a whole number"
         );
+    }
+
+    #[test]
+    fn what_need_not_be_run_is_not_read() {
+        let refused = |text: String, field: &str, after: &str| {
+            let said = read_str(&text).unwrap_err().to_string();
+            let start =
+                format!("the case file gives {field} where it need not be run (after `{after}`)");
+            assert!(said.starts_with(&start), "{said}");
+        };
+        let base = "mpc.baseMVA = 1000;";
+        // how a part of a program is switched off, and other blocks
+        for (part, after) in [
+            (format!("if 0\n  {base}\nend"), "if 0"),
+            (format!("if false, {base} end"), "if false"),
+            (format!("if 1\n  y = 1;\nelse\n  {base}\nend"), "if 1"),
+            (
+                format!("while (x(end) > 1) % old\n{base}\nend"),
+                "while (x(end) > 1)",
+            ),
+            (
+                format!("for k = 1:2\n if k == 1\n x = 1;\n end\n {base}\nend"),
+                "for k = 1:2",
+            ),
+            (format!("switch x\ncase 1\n {base}\nend"), "switch x"),
+            (format!("try\n {base}\ncatch\nend"), "try"),
+            // after the end of the function, or what can be it
+            (format!("return;\n{base}"), "return"),
+            (format!("if nargin, return, end\n{base}"), "return"),
+            (format!("end\n\nfunction mpc = unused\n{base}\nend"), "end"),
+            (
+                format!("function mpc = unused\n{base}"),
+                "function mpc = unused",
+            ),
+        ] {
+            refused(format!("{CASE}{part}\n"), "mpc.baseMVA", after);
+        }
+        let branch = CASE.find("mpc.branch").unwrap();
+        refused(
+            format!("{}if x\n{}end\n", &CASE[..branch], &CASE[branch..]),
+            "mpc.branch",
+            "if x",
+        );
+
+        // blocks that are over, and words that begin or end none
+        let expected = format!("{:?}", read_str(CASE).unwrap());
+        for text in [
+            format!("if 0, x = 1; end\n{CASE}"),
+            format!("if nargin > 1\n for k = 1:3\n  x(end) = k;\n end\nend\n{CASE}"),
+            format!("while x\n try, y = 1; catch, y = 2; end_try_catch\nendwhile\n{CASE}"),
+            format!("s.if = 1; s.end = 'end if'; y = x(end);\n{CASE}"),
+            format!("{CASE}end\n"),
+            format!("{CASE}if x\n z = 1;\nend\nendfunction\nfunction y = other(x)\ny = 1;\nend\n"),
+        ] {
+            // as text: a limit that is not given is NaN, which equals nothing
+            assert_eq!(
+                format!("{:?}", read_str(&text).unwrap()),
+                expected,
+                "{text}"
+            );
+        }
     }
 
     #[test]

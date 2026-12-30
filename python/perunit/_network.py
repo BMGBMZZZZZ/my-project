@@ -198,17 +198,17 @@ def runpp(
         magnitude against it, as pandapower's do.
     enforce_q_lims
         Whether reactive limits (``min_q_mvar``, ``max_q_mvar``) are kept.
-        Generators and the ends of DC lines: a bus whose machines would have
-        to exceed their limits together gives up its voltage setpoint, and
-        they feed in the limit. Static generators: their reactive power is
-        held within their limits. External grids and slack generators are
-        not limited: something has to balance the network. A solve on the
-        way that does not converge is followed by the next as long as
-        machines exceed limits, as in pandapower. The reactive power written
-        for a machine that is held is the one at the voltages found, within
-        the tolerance of its limit. Capability curves
-        (``net.q_capability_characteristic``) are not modelled and are
-        refused.
+        Generators and the ends of DC lines: a bus whose machines would have to
+        exceed their limits together gives up its voltage setpoint, and they
+        feed in the limit. Static generators: ``q_mvar`` is held within their
+        limits, and ``scaling`` goes for the result, as in pandapower; with 1.5
+        they feed in half as much again as the limit. External grids and slack
+        generators are not limited: something has to balance the network. A
+        solve on the way that does not converge is followed by the next as long
+        as machines exceed limits, as in pandapower. The reactive power written
+        for a machine that is held is the one at the voltages found, within the
+        tolerance of its limit. Capability curves
+        (``net.q_capability_characteristic``) are not modelled and are refused.
 
         ``True``: machines held at a limit take their voltage back when the
         others have settled and the limit is no longer what keeps them from
