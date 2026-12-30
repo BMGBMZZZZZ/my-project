@@ -585,11 +585,16 @@ def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
     solid.earthing["rn_ohm"], solid.earthing["x0_ohm"] = 0.0, 3.0
     assert said(solid, fault="1ph") == ""
     # but the resistance of the fault itself leaves the voltage where it was too
-    assert said(solid, fault="1ph", r_fault_ohm=50.0).startswith("at bus 0 converters raise the current of the fault by up to 24 %")
-    # no way back to earth, no current, nothing to say
+    text = said(solid, fault="1ph", r_fault_ohm=50.0)
+    assert text.startswith("at bus 0 converters raise the voltage that drives the fault by up to 24 %"), text
+    # no way back to earth, no current, nothing to say but of the voltages
     isolated = copy.deepcopy(net)
     isolated.earthing["closed"] = False
     assert results(isolated, fault="1ph").ikss_ka[0] == 0.0 and said(isolated, fault="1ph") == ""
+    text = said(isolated, bus=0, fault="1ph", branch_results=True)
+    assert text.startswith("at bus 0 converters raise the voltage that drives the fault by up to 24 %"), text
+    voltages = results(isolated, table="res_bus_v_sc", bus=0, fault="1ph", branch_results=True)
+    assert voltages.vm_b_pu[0] == pytest.approx(SQRT3 * 1.1 * (1.0 + raised / e), rel=1e-9)
 
 
 def board(net, bus, p_mw):

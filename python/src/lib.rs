@@ -669,7 +669,7 @@ fn run_unbalanced_short_circuit<'py>(
                 solve_unbalanced::<DefaultLu>(&network.problem(), kind, &rows).map_err(|err| {
                     RunError::Solver(err.message(|row| network.positive.name_of_row(row)))
                 })?;
-            caveats.extend(network.converter_caveats(&buses, &study));
+            caveats.extend(network.converter_caveats(&buses, &study, branch_results));
             caveats.extend(network.peak_caveats(&buses, &study, net.f_hz));
             let mut found = vec![network.bus_results(&net, &buses, kind, &study)];
             caveats.extend(network.breaking_caveats(&buses, &found[0], &study, net.f_hz));

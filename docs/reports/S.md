@@ -226,7 +226,10 @@ the sources are not in pandapower.
   capacitance, the fault holds it, since it puts a line at the voltage of the
   earth: the two others have `√3 c` in a line-to-earth fault (since
   2026-12-30; before, the zero-sequence and line voltages were NaN there).
-  Behind a delta winding, or in a network of its own, no neutral is displaced.
+  Converters raise that as they raise a current (difference 10), by up to
+  their share in a three-phase fault, and a warning says so: calculate such
+  voltages with the converters out of service. Behind a delta winding, or in
+  a network of its own, no neutral is displaced.
 - **Arc suppression coils by tuning.** A coil can be given as `xn_ohm` of
   an earthing; the residual current then depends on a difference of two
   large numbers and on losses and harmonics that the data do not hold. One

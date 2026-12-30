@@ -673,11 +673,12 @@ impl fmt::Display for Caveat {
             ),
             Caveat::ConvertersAtFullVoltage { buses: at, by } => write!(
                 f,
-                "at {} converters raise the current of the fault by up to {:.0} %, though with what \
-                 they feed in the positive-sequence voltage there is no lower than before the \
-                 fault. The method counts them with k times their rated current, as in a \
-                 three-phase fault; at such a voltage they would not feed that much. The currents \
-                 are an upper limit, and a lower one with the converters out of service",
+                "at {} converters raise the voltage that drives the fault by up to {:.0} %, and \
+                 with it the current and the voltages during the fault, though with what they feed \
+                 in the positive-sequence voltage there is no lower than before the fault. The \
+                 method counts them with k times their rated current, as in a three-phase fault; \
+                 at such a voltage they would not feed that much. What is found is an upper limit, \
+                 and a lower one with the converters out of service",
                 buses(at),
                 100.0 * by
             ),
@@ -1472,7 +1473,15 @@ impl SequenceNetworks {
     /// `c Un / sqrt(3)`, and they are counted with their full current all the
     /// same. That is so where a large impedance limits the current of a
     /// fault to earth, or where converters are strong against the network.
-    pub fn converter_caveats(&self, buses: &[i64], study: &UnbalancedStudy) -> Vec<Caveat> {
+    ///
+    /// A fault to earth that draws no current is one of them only if the
+    /// `voltages` are read as well.
+    pub fn converter_caveats(
+        &self,
+        buses: &[i64],
+        study: &UnbalancedStudy,
+        voltages: bool,
+    ) -> Vec<Caveat> {
         // a few percent are within what the method is good for
         const NOTICEABLE: f64 = 0.05;
         let problem = &self.positive.problem;
@@ -1493,8 +1502,8 @@ impl SequenceNetworks {
             let share = study.sources.magnitudes[row] / before;
             let network = fault.z[0] - problem.fault_impedance[row];
             let during = (Complex64::new(before, 0.0) - network * fault.i[1]) * (1.0 + share);
-            let flows = fault.i[1] != Complex64::ZERO;
-            if flows && share > NOTICEABLE && during.norm() >= before {
+            let read = voltages || fault.i[1] != Complex64::ZERO;
+            if read && share > NOTICEABLE && during.norm() >= before {
                 at.push(bus);
                 by = f64::max(by, share);
             }
