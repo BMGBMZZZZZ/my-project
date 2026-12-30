@@ -53,6 +53,12 @@ pub struct ReactiveLimits<'a> {
     pub magnitudes: Option<&'a DcProblem>,
 }
 
+/// Whether voltages that solve a power flow are such that a network is
+/// operated at them: none far below or above the nominal one, and no more than
+/// a quarter of a turn across a branch. The equations have other solutions
+/// too. The layers below know the branches and what is far.
+pub type IsNormal<'a> = &'a dyn Fn(&[Complex64]) -> bool;
+
 /// A row whose machines are held at a reactive limit.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Limited {
@@ -106,6 +112,16 @@ pub struct LimitedSolution {
 /// by more than the solution is uncertain by ([`Solves::changes_much`]).
 const BEYOND_SETPOINT_PU: f64 = 1e-7;
 
+/// Near the most that lines can carry a power flow has two solutions that both
+/// look like a network in operation, and the one with the lower voltages is
+/// none. So a solution with a voltage below the first of these, per unit, and
+/// by more than the second below the lowest of the state it comes from, is
+/// compared with the one from the other start, if there is one. Where a state
+/// is hard to find all solutions are: with machines that support the voltage
+/// the two can both be close to the nominal one.
+const LOW_PU: f64 = 0.9;
+const FALLS_PU: f64 = 0.01;
+
 /// How often in a row a change of all rows that are astray may leave no fewer
 /// astray than the best state so far, before single rows are changed.
 const PATIENCE: usize = 3;
@@ -143,15 +159,30 @@ const WITHOUT_PROGRESS: usize = 20;
 /// solve a linear system. After every solve all rows that are astray, beyond
 /// a limit or on the wrong side of the setpoint, change at once. If that
 /// leaves no fewer of them astray for a while, or leads to no solution, half
-/// of them change, and so on down to a single one. If not all voltages can be
-/// held at once, the search begins with none held, and machines go to a limit
+/// of them change, and so on down to a single one. No set of held rows is
+/// solved twice, so this ends.
+///
+/// The search begins with all voltages held. If they cannot be, or if nothing
+/// is found from there, it begins with none held, and machines go to a limit
 /// that some of them may be able to do without; where that has no solution,
 /// they hold their voltage instead, for a limit can be a number that nobody
-/// means. No set of held rows is solved twice, so this ends. If no state is
-/// found that meets the conditions at every row, the result is one in which
-/// no row is beyond a limit, and of those found the one in which the voltages
-/// that are on the wrong side of their setpoint are so by the least, all
-/// together. Their rows are named in `against_setpoint`.
+/// means. Then with all machines at their highest reactive power, which is
+/// what a network near the most its lines can carry needs, and with all at
+/// their lowest.
+///
+/// Near that most a power flow has two solutions, and a network is operated
+/// at the one with the higher voltages. So where a solution has low ones, and
+/// everywhere from the second beginning on, the one from another start is
+/// compared with it. A solution at which no network is operated (`is_normal`)
+/// is gone past like one that some controller would leave, unless the
+/// voltages are as odd before anything is taken from the network: then it is
+/// the data that make them so.
+///
+/// If no state is found that meets the conditions at every row and `is_normal`,
+/// the result is one in which no row is beyond a limit: one that is normal if
+/// there is any, and of those the one in which the voltages that are on the
+/// wrong side of their setpoint are so by the least, all together. Their rows
+/// are named in `against_setpoint`.
 ///
 /// `problem` itself is not changed: its schedule stays the one without
 /// limits, so that what the machines feed in can be read from the voltages
@@ -171,6 +202,7 @@ pub fn solve_with_reactive_limits<L: SparseLu>(
     limits: &ReactiveLimits<'_>,
     held_rows: HeldRows,
     options: &NewtonOptions,
+    is_normal: IsNormal<'_>,
 ) -> Result<LimitedSolution, NewtonError> {
     let n = problem.n_bus();
     assert_eq!(limits.ranges.len(), n, "one entry per row");
@@ -182,10 +214,12 @@ pub fn solve_with_reactive_limits<L: SparseLu>(
         problem,
         limits,
         options,
+        is_normal,
         current: problem.clone(),
         spread: limits.magnitudes.cloned(),
         iterations: 0,
         count: 0,
+        is_hard: false,
     };
     let state = match held_rows {
         HeldRows::Stay => solves.until_none_exceeds::<L>()?,
@@ -221,6 +255,8 @@ struct State {
     /// What the machines do, for every row.
     does: Vec<Does>,
     voltages: Vec<Complex64>,
+    /// Whether a network is operated at such voltages ([`IsNormal`]).
+    is_normal: bool,
     report: NewtonReport,
     /// The rows furthest from where they would be first.
     astray: Vec<Astray>,
@@ -276,6 +312,7 @@ struct Solves<'a> {
     problem: &'a PfProblem,
     limits: &'a ReactiveLimits<'a>,
     options: &'a NewtonOptions,
+    is_normal: IsNormal<'a>,
     /// The problem with the rows held that are held now.
     current: PfProblem,
     /// [`ReactiveLimits::magnitudes`], for the rows that hold their voltage
@@ -283,6 +320,8 @@ struct Solves<'a> {
     spread: Option<DcProblem>,
     iterations: usize,
     count: usize,
+    /// Whether nothing was found from the first beginning.
+    is_hard: bool,
 }
 
 impl Solves<'_> {
@@ -342,6 +381,7 @@ impl Solves<'_> {
             if exceeding.is_empty() {
                 return Ok(State {
                     does,
+                    is_normal: (self.is_normal)(&voltages),
                     voltages,
                     report,
                     astray: Vec::new(),
@@ -357,74 +397,123 @@ impl Solves<'_> {
     }
 
     fn until_none_is_astray<L: SparseLu>(&mut self) -> Result<State, NewtonError> {
-        let first = match self.first::<L>() {
-            Some(first) => first,
-            None => {
-                let state = self.until_none_exceeds::<L>()?;
-                if !state.report.converged {
-                    return Ok(state);
-                }
-                let astray = self.astray::<L>(&state.does, &state.voltages, &state.report);
-                State { astray, ..state }
+        let mut seen = HashSet::new();
+        let mut beginnings = Vec::new();
+        // the best that can stand for a result
+        let mut best: Option<State> = None;
+        for all in [Does::Hold, Does::Least, Does::Highest, Does::Lowest] {
+            let does = self.all_do(all);
+            if beginnings.contains(&does) {
+                continue;
             }
+            beginnings.push(does.clone());
+            self.is_hard = beginnings.len() > 1;
+            let Some(first) = self.state::<L>(does, None) else {
+                continue;
+            };
+            // With all machines at a limit that many of them would leave there
+            // is nearly always a solution. It is a way to look for a state
+            // that none would leave, and no result.
+            let counts = matches!(all, Does::Hold | Does::Least);
+            match self.search::<L>(first, &mut seen) {
+                Some(found) if self.suits::<L>(&found) => return Ok(found),
+                found => {
+                    let found = found.filter(|found| counts || found.astray.is_empty());
+                    best = better(best, found);
+                }
+            }
+        }
+        if let Some(best) = best {
+            return Ok(best);
+        }
+        let mut last = self.until_none_exceeds::<L>()?;
+        if !last.report.converged {
+            return Ok(last);
+        }
+        last.astray = self.astray::<L>(&last.does, &last.voltages, &last.report);
+        let found = self.search::<L>(last, &mut seen);
+        Ok(found.expect("no row was beyond a limit in the first state"))
+    }
+
+    /// Whether a state is what is looked for: no controller would leave it,
+    /// and a network is operated at its voltages, or would be but for its
+    /// data.
+    fn suits<L: SparseLu>(&mut self, state: &State) -> bool {
+        state.astray.is_empty() && (state.is_normal || self.is_odd_without_load::<L>())
+    }
+
+    /// Whether the voltages are such that no network is operated at them
+    /// before anything is taken from it. Then the data make them so, the
+    /// nominal voltage of a bus, say, and there are no others to look for.
+    fn is_odd_without_load<L: SparseLu>(&mut self) -> bool {
+        self.current.bus_types.clone_from(&self.problem.bus_types);
+        let magnitudes = self.spread::<L>(|row| self.problem.v_start[row].norm());
+        let mut v = self.problem.v_start.clone();
+        for (v, magnitude) in v.iter_mut().zip(magnitudes.into_iter().flatten()) {
+            *v = Complex64::from_polar(magnitude, v.arg());
+        }
+        !(self.is_normal)(&v)
+    }
+
+    /// Every machine with limits does the same.
+    fn all_do(&self, does: Does) -> Vec<Does> {
+        let does_it = |row| match self.range(row) {
+            // nothing to hold a voltage with
+            Some((low, high)) if low >= high => Does::Highest,
+            // no limit to be at
+            Some((_, high)) if does == Does::Highest && high.is_infinite() => Does::Hold,
+            Some((low, _)) if does == Does::Lowest && low.is_infinite() => Does::Hold,
+            Some(_) => does,
+            None => Does::Hold,
         };
-        let mut seen: HashSet<Vec<Does>> = HashSet::from([first.does.clone()]);
+        (0..self.problem.n_bus()).map(does_it).collect()
+    }
+
+    /// Looks for a state that no controller would leave, from `first` on, and
+    /// gives that, or else the best that can stand for a result.
+    fn search<L: SparseLu>(
+        &mut self,
+        first: State,
+        seen: &mut HashSet<Vec<Does>>,
+    ) -> Option<State> {
+        seen.insert(first.does.clone());
+        let begun = self.count;
         let (mut fewest, mut patience, mut enough) = (usize::MAX, PATIENCE, 0);
+        // From another beginning there may be another solution for what was
+        // done at voltages at which no network is operated.
+        let mut odd = Vec::new();
         // the states on the way, each with some rows changed in the one before
         let mut way = vec![first];
-        // the best of those that can stand for a result if none is without fault
-        let mut settled: Option<State> = None;
-        while let Some(state) = way.last() {
-            if state.astray.is_empty() {
-                return Ok(way.pop().expect("it is the last one"));
+        let mut best: Option<State> = None;
+        let found = loop {
+            let Some(state) = way.last() else {
+                break best;
+            };
+            if self.suits::<L>(state) {
+                break way.pop();
             }
-            if state.astray.len() < fewest {
+            if !state.is_normal {
+                odd.push(state.does.clone());
+            }
+            if (1..fewest).contains(&state.astray.len()) {
                 (fewest, patience) = (state.astray.len(), PATIENCE);
-                enough = SOLVES.min(self.count + WITHOUT_PROGRESS);
+                enough = (begun + SOLVES).min(self.count + WITHOUT_PROGRESS);
             } else {
                 patience = patience.saturating_sub(1);
             }
             if self.count >= enough {
-                break;
+                break way.into_iter().map(Some).fold(best, better);
             }
-            match self.next::<L>(state, patience > 0, &mut seen, enough) {
+            match self.next::<L>(state, patience > 0, seen, enough) {
                 Some(next) => way.push(next),
                 // back to the one before, which may have other ways on
-                None => settled = better(settled, way.pop()),
+                None => best = better(best, way.pop()),
             }
-        }
-        if let Some(settled) = way.into_iter().map(Some).fold(settled, better) {
-            return Ok(settled);
-        }
-        let mut state = self.until_none_exceeds::<L>()?;
-        if state.report.converged {
-            state.astray = self.astray::<L>(&state.does, &state.voltages, &state.report);
-        }
-        Ok(state)
-    }
-
-    /// A state to begin with: with all voltages held, or, if that has no
-    /// solution, with none.
-    fn first<L: SparseLu>(&mut self) -> Option<State> {
-        let n = self.problem.n_bus();
-        let all_with_limits = |does: Does| {
-            let does_it = |row| match self.range(row) {
-                // nothing to hold a voltage with
-                Some((low, high)) if low >= high => Does::Highest,
-                Some(_) => does,
-                None => Does::Hold,
-            };
-            (0..n).map(does_it).collect::<Vec<Does>>()
         };
-        let (all_hold, none_holds) = (all_with_limits(Does::Hold), all_with_limits(Does::Least));
-        let first = self.state::<L>(all_hold, None);
-        if first
-            .as_ref()
-            .is_some_and(|state| !collapsed(&state.voltages))
-        {
-            return first;
+        for does in &odd {
+            seen.remove(does);
         }
-        self.state::<L>(none_holds, None).or(first)
+        found
     }
 
     /// A state in which some of the rows that are astray in `state` do what
@@ -475,23 +564,30 @@ impl Solves<'_> {
                 starts.swap(0, 1);
             }
         }
+        let lowest = |v: &[Complex64]| v.iter().map(|v| v.norm()).fold(f64::INFINITY, f64::min);
+        let not_low = from.map_or(LOW_PU, |from| LOW_PU.min(lowest(from) - FALLS_PU));
         let mut found = None;
-        while let Some(start) = starts.pop() {
+        // the best so far: normal or not, and its lowest voltage
+        let mut best = (false, f64::NEG_INFINITY);
+        while (self.is_hard || best < (true, not_low))
+            && let Some(start) = starts.pop()
+        {
             self.current.v_start = start;
-            let solution = self.solution::<L>();
-            let normal = solution.as_ref().is_some_and(|(v, _)| !collapsed(v));
-            if normal || found.is_none() {
-                found = solution;
-            }
-            if normal {
-                break;
+            let Some((voltages, report)) = self.solution::<L>() else {
+                continue;
+            };
+            let this = ((self.is_normal)(&voltages), lowest(&voltages));
+            if this > best {
+                (best, found) = (this, Some((voltages, report)));
             }
         }
         let (voltages, report) = found?;
+        let (is_normal, _) = best;
         Some(State {
             astray: self.astray::<L>(&does, &voltages, &report),
             does,
             voltages,
+            is_normal,
             report,
         })
     }
@@ -687,20 +783,17 @@ impl Solves<'_> {
     }
 }
 
-/// The one of two states that can better stand for a result, if either can.
+/// The one of two states that can better stand for a result, if either can:
+/// one at which a network is operated, and then the one less astray.
 fn better(a: Option<State>, b: Option<State>) -> Option<State> {
     let [a, b] = [a, b].map(|state| state.filter(State::within_limits));
     match (a, b) {
-        (Some(a), Some(b)) if b.off_by() < a.off_by() => Some(b),
-        (Some(a), _) => Some(a),
-        (None, b) => b,
+        (Some(a), Some(b)) => {
+            let worse = |state: &State| (!state.is_normal, state.off_by());
+            Some(if worse(&b) < worse(&a) { b } else { a })
+        }
+        (a, b) => a.or(b),
     }
-}
-
-/// Whether some voltage is so low that this is a solution at which no network
-/// is operated.
-fn collapsed(voltages: &[Complex64]) -> bool {
-    voltages.iter().any(|v| v.norm() < 0.5)
 }
 
 #[cfg(test)]
@@ -746,7 +839,21 @@ mod tests {
             counted: &[],
             magnitudes: Some(&magnitudes),
         };
-        solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options).unwrap()
+        let usual = |v: &[Complex64]| is_usual(problem, v);
+        solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options, &usual)
+            .unwrap()
+    }
+
+    /// Whether the voltages are between 0.5 and 1.5 per unit, with no more
+    /// than a quarter of a turn across a branch.
+    fn is_usual(problem: &PfProblem, v: &[Complex64]) -> bool {
+        let ybus = &problem.ybus;
+        let mut joined = (0..v.len()).flat_map(|column| {
+            ybus.col_range(column)
+                .map(move |p| (ybus.row_idx()[p], column))
+        });
+        v.iter().all(|v| (0.5..=1.5).contains(&v.norm()))
+            && joined.all(|(row, column)| (v[row] * v[column].conj()).re >= 0.0)
     }
 
     /// What `perunit_compile::Compiled::magnitude_problem` gives for a
@@ -1335,21 +1442,17 @@ mod tests {
         assert!(all_solutions(&problem, &limits).is_empty());
         let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
         assert!(solved.report.converged);
-        let [named] = solved.against_setpoint[..] else {
-            panic!("{:?}", solved.against_setpoint);
-        };
-        // it is at a limit, and none is beyond one
-        let held = solved
-            .limited
-            .iter()
-            .find(|held| held.row == named)
-            .unwrap();
-        let above = solved.voltages[named].norm() - problem.v_start[named].norm();
-        assert!(if held.at_highest {
-            above > 1e-3
-        } else {
-            above < -1e-3
-        });
+        // those named are at a limit, and none is beyond one
+        assert!(!solved.against_setpoint.is_empty());
+        for &named in &solved.against_setpoint {
+            let held = solved.limited.iter().find(|held| held.row == named);
+            let above = solved.voltages[named].norm() - problem.v_start[named].norm();
+            assert!(if held.unwrap().at_highest {
+                above > 1e-3
+            } else {
+                above < -1e-3
+            });
+        }
         for (row, limit) in limits.iter().enumerate() {
             let q = fed_in(&problem, &solved.voltages, row).im;
             assert!(limit.is_none_or(|(low, high)| (low - 1e-6..=high + 1e-6).contains(&q)));
@@ -1385,10 +1488,12 @@ mod tests {
             problem: &problem,
             limits: &limits,
             options: &options,
+            is_normal: &|_| true,
             current: problem.clone(),
             spread: None,
             iterations: 0,
             count: 0,
+            is_hard: false,
         };
         for (does, would) in [
             (Does::Hold, None),
@@ -1406,6 +1511,7 @@ mod tests {
             let state = State {
                 does,
                 voltages,
+                is_normal: true,
                 report,
                 astray,
             };
@@ -1436,10 +1542,12 @@ mod tests {
                 problem: &problem,
                 limits: &limits,
                 options: &options,
+                is_normal: &|_| true,
                 current: problem.clone(),
                 spread: magnitudes.cloned(),
                 iterations: 0,
                 count: 0,
+                is_hard: false,
             };
             solves.hold(2, 1.0);
             let mut voltages = problem.v_start.clone();
@@ -1501,13 +1609,15 @@ mod tests {
                 magnitudes: None,
             };
             let held_rows = HeldRows::Return;
-            let without =
-                solve_with_reactive_limits::<DefaultLu>(&problem, &without, held_rows, &options);
-            let (without, with) = (
-                without.unwrap(),
-                solve(&problem, &limits, held_rows, &options),
+            let without = solve_with_reactive_limits::<DefaultLu>(
+                &problem,
+                &without,
+                held_rows,
+                &options,
+                &|v| is_usual(&problem, v),
             );
-            assert!(largest_difference(&without.voltages, &with.voltages) < 1e-6);
+            let with = solve(&problem, &limits, held_rows, &options);
+            assert!(largest_difference(&without.unwrap().voltages, &with.voltages) < 1e-6);
         }
     }
 
@@ -1536,5 +1646,204 @@ mod tests {
             }
         }
         assert!(converged > 350 && converged < 800, "{converged}, {astray}");
+    }
+
+    /// Cable from the node before in km, load in kW, and a machine: its power
+    /// in kW, its setpoint, and its reactive power in kvar, either way.
+    type Section = (f64, f64, Option<[f64; 3]>);
+
+    /// A feeder of 0.4 kV behind 630 kVA with 6 %, on 1 MVA.
+    fn low_feeder(sections: &[Section]) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+        let n = sections.len() + 2;
+        let mut entries = Vec::new();
+        let mut branch = |f: usize, t: usize, z: Complex64| {
+            let y = Complex64::ONE / z;
+            entries.extend([(f, f, y), (t, t, y), (f, t, -y), (t, f, -y)]);
+        };
+        branch(0, 1, Complex64::new(0.0, 0.06 / 0.63));
+        let mut problem = PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(n, n, &[]),
+            bus_types: vec![BusType::Pq; n],
+            s_sched: vec![Complex64::ZERO; n],
+            v_start: vec![Complex64::ONE; n],
+            i_sched: Vec::new(),
+        };
+        problem.bus_types[0] = BusType::Ref;
+        let mut limits = vec![None; n];
+        for (k, &(km, load_kw, machine)) in sections.iter().enumerate() {
+            let row = k + 2;
+            // 0.2 + j0.08 ohm per km, and 0.16 ohm are 1 p.u.
+            branch(k + 1, row, Complex64::new(0.2, 0.08) * km / 0.16);
+            problem.s_sched[row] = -Complex64::new(1.0, 0.25) * load_kw / 1e3;
+            if let Some([kw, setpoint, kvar]) = machine {
+                problem.bus_types[row] = BusType::Pv;
+                problem.s_sched[row].re += kw / 1e3;
+                problem.v_start[row].re = setpoint;
+                limits[row] = Some((-kvar / 1e3, kvar / 1e3));
+            }
+        }
+        problem.ybus = CscMatrix::from_triplets(n, n, &entries);
+        (problem, limits)
+    }
+
+    /// Solves such a feeder, and checks that no controller would leave the
+    /// state, the voltages, and which machines are at their highest.
+    fn assert_state(sections: &[Section], voltages: &[f64], at_highest: &[usize]) {
+        let (problem, limits) = low_feeder(sections);
+        let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+        assert!(solved.report.converged, "{sections:?}");
+        let found: Vec<f64> = solved.voltages.iter().map(|v| v.norm()).collect();
+        for (found, expected) in found.iter().zip(voltages) {
+            assert!((found - expected).abs() < 1e-4, "{found:.4} {expected}");
+        }
+        assert!(solved.against_setpoint.is_empty(), "{sections:?}");
+        assert!(as_controllers_have_it(&problem, &limits, &solved.voltages));
+        let highest = solved.limited.iter().filter(|held| held.at_highest);
+        let highest: Vec<usize> = highest.map(|held| held.row).collect();
+        assert_eq!(highest, at_highest, "{sections:?}");
+    }
+
+    #[test]
+    fn a_feeder_that_needs_all_there_is_finds_its_state() {
+        // Far from the transformer none reaches its setpoint. With all
+        // voltages held there is no solution, and with none supported there
+        // is none or one from which the search went astray: "not converged"
+        // it was for the first, and for the others a machine that took in its
+        // most at 0.876 and 0.791 p.u.
+        assert_state(
+            &[
+                (0.4, 150.0, Some([0.0, 1.05, 100.0])),
+                (0.2, 200.0, Some([200.0, 1.05, 50.0])),
+            ],
+            &[1.0, 1.0052, 0.9363, 0.9363],
+            &[2, 3],
+        );
+        assert_state(
+            &[
+                (0.1, 150.0, None),
+                (0.2, 100.0, Some([0.0, 1.05, 20.0])),
+                (0.4, 0.0, Some([0.0, 1.05, 100.0])),
+            ],
+            &[1.0, 1.0044, 0.9734, 0.9549, 0.9741],
+            &[3, 4],
+        );
+        assert_state(
+            &[
+                (0.2, 200.0, Some([50.0, 1.05, 20.0])),
+                (0.3, 50.0, Some([0.0, 1.05, 50.0])),
+                (0.2, 150.0, Some([100.0, 1.0, 100.0])),
+            ],
+            &[1.0, 1.0051, 0.9417, 0.9145, 0.9073],
+            &[2, 3, 4],
+        );
+    }
+
+    #[test]
+    fn of_two_solutions_the_one_with_the_higher_voltages_is_taken() {
+        // Both look like a network in operation, and the lower one meets the
+        // conditions too, with every machine at its highest: 0.505 p.u. for
+        // the first, 0.517 for the second.
+        assert_state(
+            &[
+                (0.4, 400.0, Some([200.0, 1.05, 400.0])),
+                (0.4, 400.0, Some([200.0, 1.0, 300.0])),
+                (0.1, 300.0, Some([600.0, 1.05, 300.0])),
+            ],
+            &[1.0, 1.0163, 0.9829, 1.0, 1.0465],
+            &[2, 4],
+        );
+        assert_state(
+            &[
+                (0.3, 200.0, Some([200.0, 1.05, 400.0])),
+                (0.1, 400.0, Some([0.0, 1.02, 300.0])),
+                (0.4, 300.0, Some([400.0, 1.05, 400.0])),
+            ],
+            &[1.0, 1.0597, 0.9550, 0.9305, 1.0317],
+            &[2, 3, 4],
+        );
+    }
+
+    #[test]
+    fn the_search_goes_past_solutions_at_which_no_network_is_operated() {
+        // with more than a quarter of a turn across a cable, or voltages
+        // below half the nominal one
+        assert_state(
+            &[
+                (0.3, 100.0, Some([0.0, 1.0, 200.0])),
+                (0.4, 200.0, None),
+                (0.4, 100.0, Some([800.0, 1.02, 200.0])),
+            ],
+            &[1.0, 0.9790, 0.9934, 1.0616, 1.2812],
+            &[2],
+        );
+    }
+
+    #[test]
+    fn what_all_combinations_find_on_a_weak_feeder_is_found() {
+        let (mut some, mut most) = (0, 0);
+        for seed in 0..400 {
+            let mut draw = Draw(31_000_000 + 1000 * seed);
+            let mut one_of = |from: &[f64]| from[draw.below(from.len())];
+            let mut sections = Vec::new();
+            for _ in 0..one_of(&[2.0, 3.0]) as usize {
+                let km = one_of(&[0.1, 0.2, 0.3, 0.4]);
+                let load_kw = one_of(&[0.0, 100.0, 200.0, 300.0, 400.0]);
+                let has_machine = one_of(&[0.0, 1.0, 1.0]) > 0.0;
+                let mut machine = || {
+                    let kw = one_of(&[0.0, 200.0, 400.0, 600.0, 800.0]);
+                    let setpoint = one_of(&[1.0, 1.02, 1.05]);
+                    [kw, setpoint, one_of(&[100.0, 200.0, 300.0, 400.0])]
+                };
+                sections.push((km, load_kw, has_machine.then(&mut machine)));
+            }
+            let (problem, limits) = low_feeder(&sections);
+            let lowest = |v: &[Complex64]| v.iter().map(|v| v.norm()).fold(9.0, f64::min);
+            let usual = all_solutions(&problem, &limits);
+            let usual = usual.iter().filter(|v| is_usual(&problem, v));
+            let Some(highest) = usual.map(|v| lowest(v)).max_by(f64::total_cmp) else {
+                continue;
+            };
+            let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+            assert!(solved.report.converged, "{seed} {sections:?}");
+            assert!(solved.against_setpoint.is_empty(), "{seed} {sections:?}");
+            assert!(is_usual(&problem, &solved.voltages), "{seed} {sections:?}");
+            assert!(lowest(&solved.voltages) > highest - 1e-6, "{seed}");
+            some += 1;
+            most = most.max(solved.solves);
+        }
+        assert!(some > 300 && most < 60, "{some} {most}");
+    }
+
+    #[test]
+    fn odd_voltages_that_the_data_make_are_no_reason_to_search_on() {
+        // a bus with half its nominal voltage, say, has 2 p.u. in any state
+        let mut solves = [0, 0];
+        for seed in 0..20 {
+            let (problem, ranges) = feeder(&random_feeder(8, seed, 1.0));
+            let magnitudes = magnitudes(&problem);
+            let limits = ReactiveLimits {
+                ranges: &ranges,
+                counted: &[],
+                magnitudes: Some(&magnitudes),
+            };
+            let with = |is_normal: IsNormal<'_>| {
+                let options = NewtonOptions::default();
+                solve_with_reactive_limits::<DefaultLu>(
+                    &problem,
+                    &limits,
+                    HeldRows::Return,
+                    &options,
+                    is_normal,
+                )
+                .unwrap()
+            };
+            let (usual, odd) = (with(&|_| true), with(&|_| false));
+            assert!(largest_difference(&usual.voltages, &odd.voltages) < 1e-7);
+            assert!(odd.against_setpoint.is_empty());
+            solves[0] += usual.solves;
+            solves[1] += odd.solves;
+        }
+        assert!(solves[1] <= 2 * solves[0], "{solves:?}");
     }
 }

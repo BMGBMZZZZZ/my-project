@@ -1376,6 +1376,45 @@ def test_a_limit_that_nobody_means(nobody_means_it):
     assert net.res_bus.vm_pu[near] > 1.0 and by_hand.res_gen.q_mvar[1] == pytest.approx(0.03506, abs=1e-5)
 
 
+@pytest.mark.parametrize(
+    "sections, at_their_most, vm_pu",
+    [
+        # none of them can hold its voltage, and with none of them there is no solution
+        ([(0.4, 150.0, (0.0, 1.05, 100.0)), (0.2, 200.0, (200.0, 1.05, 50.0))], [0, 1], [0.93635, 0.93635]),
+        # with all three at their most there is a solution too, at half the nominal voltage
+        (
+            [(0.4, 400.0, (200.0, 1.05, 400.0)), (0.4, 400.0, (200.0, 1.0, 300.0)), (0.1, 300.0, (600.0, 1.05, 300.0))],
+            [0, 2],
+            [0.98289, 1.0, 1.0465],
+        ),
+    ],
+)
+def test_machines_at_the_end_of_a_long_cable_give_their_most(sections, at_their_most, vm_pu):
+    """0.4 kV behind 630 kVA: for every section the length in km, the load in kW with a quarter as many kvar, and a machine: its
+    power in kW, its setpoint, and its reactive power in kvar, either way."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, bus = (pp.create_bus(net, vn_kv) for vn_kv in (10.0, 0.4))
+    pp.create_ext_grid(net, grid)
+    pp.create_transformer_from_parameters(net, grid, bus, 0.63, 10.0, 0.4, 0.0, 6.0, 0.0, 0.0)
+    for km, load_kw, (kw, setpoint, kvar) in sections:
+        before, bus = bus, pp.create_bus(net, 0.4)
+        pp.create_line_from_parameters(net, before, bus, km, 0.2, 0.08, 0.0, 1.0)
+        pp.create_load(net, bus, load_kw / 1e3, load_kw / 4e3)
+        pp.create_gen(net, bus, kw / 1e3, setpoint, min_q_mvar=-kvar / 1e3, max_q_mvar=kvar / 1e3)
+    by_hand = copy.deepcopy(net)
+    by_hand.gen = by_hand.gen.drop(at_their_most)
+    for gen in net.gen.loc[at_their_most].itertuples():
+        pp.create_sgen(by_hand, gen.bus, gen.p_mw, gen.max_q_mvar)
+    pp.runpp(by_hand)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_bus.vm_pu.tolist() == pytest.approx(by_hand.res_bus.vm_pu.tolist(), abs=1e-7)
+    assert net.res_gen.vm_pu.tolist() == pytest.approx(vm_pu, abs=1e-5)
+    assert net.res_gen.q_mvar[at_their_most].tolist() == pytest.approx(net.gen.max_q_mvar[at_their_most].tolist(), abs=1e-7)
+    assert left_alone_by_its_controllers(net)
+
+
 @pytest.mark.parametrize("name", ["case24_ieee_rts", "GBnetwork"])
 def test_machines_that_have_to_be_let_go_again_in_the_library(name):
     net = getattr(pn, name)()

@@ -1085,7 +1085,10 @@ fn iterate(
         magnitudes: Some(&compiled.magnitude_problem()),
     };
     let mut at_limits = Vec::new();
-    let outcome = solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options);
+    // what the caveats of a result would name is what no network is operated at
+    let is_normal = |voltages: &[Complex64]| compiled.caveats_of(voltages).is_empty();
+    let outcome =
+        solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options, &is_normal);
     let outcome = outcome.map(|solved| {
         at_limits = solved.limited.iter().map(|limited| limited.row).collect();
         if !solved.against_setpoint.is_empty() {

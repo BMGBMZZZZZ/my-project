@@ -215,8 +215,10 @@ def runpp(
         holding it, as a voltage controller does. In the result every bus
         with limits is at its setpoint within the limits, or at the highest
         reactive power with the voltage not above the setpoint, or at the
-        lowest with the voltage not below. Where no solution with that is
-        found, a ``UserWarning`` names the buses. ``"pandapower"``: as in
+        lowest with the voltage not below. If there are several solutions
+        with that, one with voltages at which a network is operated is taken
+        if it is found. Where there is none, or none that was found, a
+        ``UserWarning`` names the buses. ``"pandapower"``: as in
         pandapower a machine stays at the limit it once reached. All that
         exceed a limit are held at once, so with two or more machines that
         regulate different voltages next to each other the result can have
