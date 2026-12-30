@@ -7,6 +7,7 @@ a bus out of service, an earthing transformer in place of a leg) both have to
 give the same.
 """
 
+import itertools
 import math
 import warnings
 
@@ -28,7 +29,7 @@ def solved(net, bus, fault, **options):
 
 
 def fault_state(net, bus, fault):
-    """``calc_fault`` for the lowest currents without its warnings: the row of ``res_bus_fault``."""
+    """``calc_fault`` with branch results and without its warnings: the row of ``res_bus_fault``."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         perunit.calc_fault(net, bus, fault=fault, branch_results=True)
@@ -482,3 +483,81 @@ def test_the_neutral_of_three_windings_without_a_value_matters_there_only():
     solved(net, beside, "1ph")
     with pytest.raises(perunit.NetworkError, match=r"earthing\[1\]\.side"):
         perunit.calc_sc(net, medium, fault="1ph")
+
+
+# ------------------------------------------------------- one neutral of several
+
+
+def around_a_transformer(group, beside, rows):
+    """A 20 kV grid, a 110/20 kV transformer that is two units with a resistor
+    at their neutrals, as one row or as two, and what is at 110 kV."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, low = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0)
+    feeder(net, low, 500.0, rx=0.1, x0x=1.0, r0x0=0.1)
+    shift = 0.0 if group in ("YNyn", "YNy", "Yyn", "ZNd") else 30.0
+    for _ in range(rows):
+        t = transformer(net, high, low, group, shift, 25.0, 10.0, share=0.5, parallel=3 - rows, rn_ohm=40.0)
+        if beside == "the switch at 110 kV is open":
+            pp.create_switch(net, high, t, "t", closed=False)
+    far = pp.create_bus(net, 110.0)
+    if beside in ("a line without capacitance", "a cable"):
+        line(net, high, far, 10.0, c0=200.0 if beside == "a cable" else 0.0)
+    if beside == "another grid":
+        feeder(net, high, 800.0, rx=0.1, x0x=2.0, r0x0=0.1)
+    if beside == "a bus out of service":
+        net.bus.loc[high, "in_service"] = False
+    return net, high, low
+
+
+@pytest.mark.parametrize("solve, table", [(perunit.calc_sc, "res_bus_sc"), (perunit.calc_fault, "res_bus_fault")])
+@pytest.mark.parametrize(
+    "beside",
+    ["nothing", "the switch at 110 kV is open", "a line without capacitance", "a cable", "another grid", "a bus out of service"],
+)
+@pytest.mark.parametrize("group", ["YNd", "Dyn", "YNyn", "YNy", "Yyn", "ZNyn", "ZNd"])
+def test_a_shared_neutral_is_warned_about_where_it_matters(group, beside, solve, table):
+    """The impedance of a row with ``parallel=2`` is one for both units: right
+    or wrong, that matters exactly where two rows of their own give something
+    else."""
+    seen = set()
+    for bus, fault in itertools.product((0, 1), ("1ph", "2ph", "2ph-g")):
+        if bus == 0 and beside in ("the switch at 110 kV is open", "a bus out of service"):
+            continue
+        ikss_ka, told = [], []
+        for rows in (1, 2):
+            net, *_ = around_a_transformer(group, beside, rows)
+            with warnings.catch_warnings(record=True) as said:
+                warnings.simplefilter("always")
+                solve(net, bus, fault=fault)
+            ikss_ka.append(net[table].ikss_ka[bus])
+            told.append(any("one impedance for all of their neutrals" in str(w.message) for w in said))
+        matters = abs(ikss_ka[0] - ikss_ka[1]) > 1e-9 * ikss_ka[0]
+        assert told == [matters, False], (bus, fault, ikss_ka)
+        seen.add(matters)
+    assert False in seen  # a line-to-line fault at least
+
+
+def test_the_core_that_is_left_out_can_take_from_the_current():
+    """The core of three windings without a delta is a coil from the neutral to
+    earth: what it adds to the current of an earthed network it takes from the
+    capacitive current of an isolated one, and more than that if it is small."""
+    ways = {}
+    for x0x, km, x_core in ((1.0, 20.0, 3000.0), (math.inf, 20.0, 3000.0), (math.inf, 20.0, 180.0)):
+        amperes = []
+        for core in (None, x_core):
+            net = pp.create_empty_network(sn_mva=100.0)
+            b = [pp.create_bus(net, kv) for kv in (110.0, 35.0, 10.0, 110.0)]
+            feeder(net, b[0], 3000.0, rx=0.1, x0x=x0x, r0x0=0.1 if x0x == 1.0 else 0.0)
+            line(net, b[0], b[3], km, c0=200.0)
+            pp.create_transformer3w_from_parameters(
+                net, *b[:3], 110.0, 35.0, 10.0, 40.0, 40.0, 20.0, 10.5, 6.5, 17.5, 0.3, 0.3, 0.3, 0.0, 0.0,
+                vector_group="YNyy", vk0_hv_percent=10.5, vk0_mv_percent=6.5, vk0_lv_percent=17.5,
+                vkr0_hv_percent=0.3, vkr0_mv_percent=0.3, vkr0_lv_percent=0.3,
+            )  # fmt: skip
+            if core:
+                perunit.create_earthing(net, b[0], x0_ohm=core)
+            with pytest.warns(UserWarning, match=r"too low where the network is earthed otherwise.*either way"):
+                perunit.calc_sc(net, b[0], fault="1ph")
+            amperes.append(1e3 * net.res_bus_sc.ikss_e_ka[b[0]])
+        ways[x0x, x_core] = amperes[1] > amperes[0]
+    assert ways == {(1.0, 3000.0): True, (math.inf, 3000.0): False, (math.inf, 180.0): True}

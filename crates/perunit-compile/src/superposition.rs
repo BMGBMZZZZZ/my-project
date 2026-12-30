@@ -46,6 +46,7 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState, phases,
 };
 
+use crate::caveat::of_the_zero_sequence;
 use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
@@ -125,6 +126,8 @@ pub struct Superposition<'a> {
     earth: Vec<EarthShunt>,
     /// Three-winding transformers whose core is left out.
     without_core: Vec<ElementRef>,
+    /// Transformers whose neutrals share an impedance.
+    shared_neutral: Vec<ElementRef>,
     /// Loads that feed in.
     feeding_loads: Vec<ElementRef>,
     /// Whether the negative-sequence current of a row returns through
@@ -769,6 +772,7 @@ pub fn compile_superposition<'a>(
         zero_of: zero.of,
         earth: zero.earth,
         without_core: zero.without_core,
+        shared_neutral: zero.shared_neutral,
         feeding_loads,
         through_loads,
     })
@@ -1216,14 +1220,13 @@ impl Superposition<'_> {
                 Caveat::NegativeSequenceThroughLoads,
             );
         }
-        for (elements, caveat) in [
-            (&self.feeding_loads, Caveat::LoadsThatFeedIn as fn(_) -> _),
-            (&self.without_core, Caveat::CoreLeftOut),
-        ] {
-            if !elements.is_empty() {
-                out.push(caveat(elements.clone()));
-            }
+        if !self.feeding_loads.is_empty() {
+            out.push(Caveat::LoadsThatFeedIn(self.feeding_loads.clone()));
         }
+        out.extend(of_the_zero_sequence(
+            &self.shared_neutral,
+            &self.without_core,
+        ));
         out
     }
 }

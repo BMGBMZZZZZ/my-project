@@ -189,7 +189,12 @@ the sources are not in pandapower.
 - **The core of a three-winding transformer without a delta.** Its
   zero-sequence flux returns through air, tank and yokes, and with three
   limbs that is a way back for zero-sequence current that no column
-  describes; the currents to earth are too low by it. `calc_sc` warns. A
+  describes. Where the network is earthed otherwise as well the currents to
+  earth are too low by it. Where they return through capacitances only, the
+  core is a coil beside these, and the current is too high, or too low if the
+  coil has less than half of their reactance: 20 km of 110 kV cable with
+  200 nF/km give 267 A, with a core of 10 p.u. of 40 MVA 196 A, with one of
+  0.6 p.u. 858 A. Both calculations warn. A
   stabilising winding that is not brought out is a delta and belongs into
   `vector_group`.
 - **Autotransformers** (`YNa0`): not a vector group here. One with a delta

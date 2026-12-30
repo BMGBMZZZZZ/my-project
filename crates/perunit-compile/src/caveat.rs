@@ -7,8 +7,7 @@ use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 
 use crate::elements::{Branch, Note, line_or_transformer};
-use crate::models::Connection;
-use crate::sequence::{SequenceNetworks, angles_of_vector_groups, windings};
+use crate::sequence::{SequenceNetworks, angles_of_vector_groups};
 use crate::short_circuit::{Currents, Factors, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
 
@@ -270,9 +269,11 @@ impl fmt::Display for Caveat {
                 f,
                 "{}: a three-winding transformer with an earthed neutral and without a delta \
                  winding. Zero-sequence current also returns through its core and tank; its table \
-                 has no columns for that impedance, which is left out: the currents to earth are \
-                 too low by it. A stabilising winding that is not brought out is a delta: name it \
-                 in vector_group",
+                 has no columns for that impedance, which is left out. The currents to earth are \
+                 too low where the network is earthed otherwise as well; where they return through \
+                 capacitances only, the core is a coil beside these, and they can be off either \
+                 way. A stabilising winding that is not brought out is a delta: name it in \
+                 vector_group",
                 Listed(elements)
             ),
             Caveat::StepOfNominalVoltage(elements) => write!(
@@ -984,6 +985,26 @@ impl ShortCircuit {
     }
 }
 
+/// What is assumed of the zero sequence: see
+/// [`SequenceNetworks::shared_neutral`] and
+/// [`SequenceNetworks::without_core`].
+pub(crate) fn of_the_zero_sequence(
+    shared_neutral: &[ElementRef],
+    without_core: &[ElementRef],
+) -> Vec<Caveat> {
+    [
+        (
+            shared_neutral,
+            Caveat::SharedNeutralImpedance as fn(Vec<ElementRef>) -> Caveat,
+        ),
+        (without_core, Caveat::CoreLeftOut),
+    ]
+    .into_iter()
+    .filter(|(elements, _)| !elements.is_empty())
+    .map(|(elements, caveat)| caveat(elements.to_vec()))
+    .collect()
+}
+
 impl SequenceNetworks {
     /// What whoever reads the currents of unbalanced faults at `buses` has
     /// to know: what holds for three-phase faults
@@ -991,62 +1012,10 @@ impl SequenceNetworks {
     /// neutrals share an impedance.
     pub fn caveats(&self, net: &Network, buses: &[i64]) -> Vec<Caveat> {
         let mut out = self.positive.caveats(net, buses);
-        let mut parts = UnionFind::new(self.positive.problem.n_bus());
-        for branch in &self.zero_branches {
-            parts.union(branch.from, branch.to);
-        }
-        let asked: HashSet<usize> = self
-            .positive
-            .provenance
-            .rows_of(buses)
-            .into_iter()
-            .map(|row| parts.find(row))
-            .collect();
-        let t = &net.trafos;
-        let shared: HashSet<ElementRef> = (0..t.len())
-            .filter(|&i| t.parallel[i] > 1)
-            .filter(|&i| [t.rn_ohm[i], t.xn_ohm[i]].iter().any(|z| z.abs() > 0.0))
-            .map(|i| ElementRef::new(Kind::Trafo, t.index[i]))
-            .collect();
-        // What lies at the neutral of a zigzag winding is not in the path of
-        // what flows at the other side of its transformer.
-        let zigzag: HashSet<i64> = (0..t.len())
-            .filter(|&i| {
-                let connections = t.vector_group[i].as_deref().and_then(windings);
-                connections.is_some_and(|(hv, _)| hv == Connection::ZigzagEarthed)
-            })
-            .map(|i| t.index[i])
-            .collect();
-        let other_side: HashSet<(ElementRef, usize)> = self
-            .positive
-            .branches
-            .iter()
-            .filter(|branch| branch.element.kind == Kind::Trafo)
-            .filter(|branch| zigzag.contains(&branch.element.index))
-            .map(|branch| (branch.element, branch.to))
-            .collect();
-        let earthed = self
-            .earth
-            .iter()
-            .map(|shunt| (shunt.element, shunt.row))
-            .filter(|at| !other_side.contains(at));
-        let through = self
-            .zero_branches
-            .iter()
-            .map(|branch| (branch.element, branch.from));
-        let mut elements: Vec<ElementRef> = earthed
-            .chain(through)
-            .filter(|(element, row)| shared.contains(element) && asked.contains(&parts.find(*row)))
-            .map(|(element, _)| element)
-            .collect();
-        elements.sort_unstable_by_key(|element| element.index);
-        elements.dedup();
-        if !elements.is_empty() {
-            out.push(Caveat::SharedNeutralImpedance(elements));
-        }
-        if !self.without_core.is_empty() {
-            out.push(Caveat::CoreLeftOut(self.without_core.clone()));
-        }
+        out.extend(of_the_zero_sequence(
+            &self.shared_neutral,
+            &self.without_core,
+        ));
         out
     }
 

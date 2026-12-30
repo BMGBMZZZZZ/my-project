@@ -121,6 +121,10 @@ pub struct SequenceNetworks {
     /// delta that the faults reach: what their core lets through in the zero
     /// sequence is left out.
     pub without_core: Vec<ElementRef>,
+    /// Two-winding transformers whose row stands for several in parallel and
+    /// has an impedance at their neutrals that zero-sequence current of the
+    /// faults flows through: it is one for all of them.
+    pub shared_neutral: Vec<ElementRef>,
 }
 
 impl SequenceNetworks {
@@ -399,6 +403,7 @@ fn around(
         zero_of: zero.of,
         earth: zero.earth,
         without_core: zero.without_core,
+        shared_neutral: zero.shared_neutral,
         positive,
     })
 }
@@ -449,6 +454,8 @@ pub(crate) struct ZeroNetwork {
     pub(crate) earth: Vec<EarthShunt>,
     /// See [`SequenceNetworks::without_core`].
     pub(crate) without_core: Vec<ElementRef>,
+    /// See [`SequenceNetworks::shared_neutral`].
+    pub(crate) shared_neutral: Vec<ElementRef>,
 }
 
 /// For every row whether one of `buses` is in the same part of the network;
@@ -669,6 +676,7 @@ pub(crate) fn zero_network(
             of: vec![None; base.branches.len()],
             earth: Vec::new(),
             without_core: Vec::new(),
+            shared_neutral: Vec::new(),
         });
     }
     let sn = net.sn_mva;
@@ -935,6 +943,9 @@ pub(crate) fn zero_network(
         }
     }
     without_core.retain(|(rows, _)| reaches(rows));
+    let faulted = base.provenance.rows_of(faults.buses);
+    let mut shared_neutral = shared_neutrals(net, &zero_branches, &earth, &faulted);
+    shared_neutral.retain(|&(row, _)| reaches(&[row]));
     let mut path_of_part = vec![ZeroPath::Open; n];
     let (mut angles, mut sizes) = (Joined::new(n), Joined::new(n));
     for branch in &zero_branches {
@@ -996,7 +1007,93 @@ pub(crate) fn zero_network(
             .into_iter()
             .map(|(_, element)| element)
             .collect(),
+        shared_neutral: shared_neutral
+            .into_iter()
+            .map(|(_, element)| element)
+            .collect(),
     })
+}
+
+/// The two-winding transformers whose row stands for several in parallel,
+/// with an impedance at their neutrals that zero-sequence current flows
+/// through, each with the row it is at; for faults at the rows `faulted`.
+///
+/// It is at the neutral of the high-voltage winding if that is earthed. Of
+/// two earthed stars the high-voltage one carries a current only if that gets
+/// on from its bus: to earth, or into the fault.
+fn shared_neutrals(
+    net: &Network,
+    branches: &[Branch],
+    earth: &[EarthShunt],
+    faulted: &[usize],
+) -> Vec<(usize, ElementRef)> {
+    use Connection::{StarEarthed, ZigzagEarthed};
+    let t = &net.trafos;
+    // for those with a shared impedance the winding it is at
+    let winding_of: HashMap<i64, usize> = (0..t.index.len())
+        .filter(|&i| t.parallel[i] > 1)
+        .filter(|&i| [t.rn_ohm[i], t.xn_ohm[i]].iter().any(|z| z.abs() > 0.0))
+        .filter_map(|i| {
+            let (hv, _) = t.vector_group[i].as_deref().and_then(windings)?;
+            let at_low = !matches!(hv, StarEarthed | ZigzagEarthed);
+            Some((t.index[i], usize::from(at_low)))
+        })
+        .collect();
+    let winding = |element: ElementRef| match element.kind {
+        Kind::Trafo => winding_of.get(&element.index).copied(),
+        _ => None,
+    };
+    let mut out: Vec<(usize, ElementRef)> = earth
+        .iter()
+        .filter(|shunt| winding(shunt.element) == Some(shunt.side))
+        .map(|shunt| (shunt.row, shunt.element))
+        .collect();
+
+    let through: Vec<usize> = (0..branches.len())
+        .filter(|&k| winding(branches[k].element).is_some())
+        .collect();
+    if !through.is_empty() {
+        let n = branches.iter().map(|b| b.from.max(b.to) + 1).max();
+        let mut next: Vec<Vec<usize>> = vec![Vec::new(); n.unwrap_or(0)];
+        let mut ends = vec![false; next.len()];
+        for (k, branch) in branches.iter().enumerate() {
+            next[branch.from].push(k);
+            next[branch.to].push(k);
+        }
+        for &row in faulted.iter().chain(earth.iter().map(|shunt| &shunt.row)) {
+            if let Some(end) = ends.get_mut(row) {
+                *end = true;
+            }
+        }
+        for own in through {
+            // from its high-voltage bus without itself
+            let Branch {
+                element, from, to, ..
+            } = branches[own];
+            let mut seen = HashSet::from([from]);
+            let mut stack = vec![from];
+            let mut goes_on = false;
+            while let Some(row) = stack.pop() {
+                goes_on |= ends[row] || row == to;
+                for &k in next[row].iter().filter(|&&k| k != own) {
+                    let branch = &branches[k];
+                    goes_on |= way_to_earth(branch).0 != ZeroPath::Open;
+                    for other in [branch.from, branch.to] {
+                        if seen.insert(other) {
+                            stack.push(other);
+                        }
+                    }
+                }
+                if goes_on {
+                    out.push((from, element));
+                    break;
+                }
+            }
+        }
+    }
+    out.sort_unstable_by_key(|(_, element)| element.index);
+    out.dedup();
+    out
 }
 
 /// How zero-sequence current gets to earth through a branch alone; and the
