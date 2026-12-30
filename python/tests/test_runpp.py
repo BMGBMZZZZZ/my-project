@@ -898,6 +898,11 @@ def test_switches_and_islands_as_in_pandapower():
     pp.create_switch(net, 1, 2, "b")
     with pytest.raises(perunit.NetworkError, match=r"switch\[0\]\.element joins two buses of different nominal voltage"):
         perunit.runpp(net)
+    # one that is not given is not another one
+    net = feeder()
+    pp.create_switch(net, 1, pp.create_bus(net, np.nan), "b")
+    with pytest.raises(perunit.NetworkError, match=r"bus\[\d+\]\.vn_kv has to be a positive voltage"):
+        perunit.runpp(net)
 
 
 def test_three_winding_transformers_impedances_and_wards_as_in_pandapower():

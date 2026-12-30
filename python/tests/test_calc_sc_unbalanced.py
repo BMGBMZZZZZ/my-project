@@ -402,6 +402,11 @@ def test_a_phase_shift_that_contradicts_the_vector_group_is_refused():
                 perunit.calc_sc(net, fault=fault)
         perunit.calc_sc(net)  # a three-phase fault has the same current in every line
     perunit.calc_sc(grid("Dyn5", 150.0), fault="1ph")
+    # the usual slip: 30 degrees for eleven hours
+    with pytest.raises(perunit.NetworkError, match=r"trafo\[0\]\.shift_degree contradicts the clock number.*330, or -30, for 11"):
+        perunit.calc_sc(grid("Dyn11", 30.0), fault="1ph")
+    for shift in (330.0, -30.0):
+        perunit.calc_sc(grid("Dyn11", shift), fault="1ph")
 
 
 def two_earthed_stars(hours):

@@ -113,7 +113,17 @@ pub enum CompileError {
     /// No external grid and no slack generator is in service.
     NoReference,
     /// For a fault: nothing in service feeds one.
-    NoSource,
+    NoSource {
+        /// Whether converters are in service.
+        converters: bool,
+    },
+    /// For the equivalent voltage source: a converter, by `net.converter`,
+    /// that is entered as an external grid or as a generator and lacks the
+    /// data of one.
+    ConverterAsVoltageSource {
+        /// The external grid or generator.
+        element: ElementRef,
+    },
     /// The compiled problem is not well formed. This is a defect of the
     /// compile layer, not of the network.
     Problem(ProblemError),
@@ -197,9 +207,23 @@ impl fmt::Display for CompileError {
                  than the k = {limit} of {converter}: the power flow is no operating point of \
                  this converter"
             ),
-            CompileError::NoSource => write!(
+            CompileError::NoSource { converters } => {
+                f.write_str(
+                    "nothing feeds a fault: no external grid and no generator is in service",
+                )?;
+                if *converters {
+                    f.write_str(
+                        ", only converters, and the equivalent voltage source has nothing to \
+                         calculate with there. calc_fault has, with one of them grid-forming",
+                    )?;
+                }
+                Ok(())
+            }
+            CompileError::ConverterAsVoltageSource { element } => write!(
                 f,
-                "nothing feeds a fault: no external grid and no generator is in service"
+                "{element} is a converter (net.converter) and has no short-circuit data of a \
+                 voltage source. In calc_sc converters are sources of current: enter it as a \
+                 static generator with k there, or use calc_fault"
             ),
             CompileError::NoReference => {
                 write!(

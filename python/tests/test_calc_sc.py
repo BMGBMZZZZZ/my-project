@@ -614,7 +614,34 @@ def test_what_is_missing_or_not_modelled_is_named():
     # a network nothing feeds
     net = grid()
     net.ext_grid["in_service"] = False
-    with pytest.raises(perunit.NetworkError, match="nothing feeds a fault"):
+    with pytest.raises(perunit.NetworkError, match="nothing feeds a fault: no external grid and no generator is in service$"):
+        perunit.calc_sc(net)
+    # nothing but converters: the method has no voltage, the other function has one
+    converter(net)
+    with pytest.raises(perunit.NetworkError, match=r"nothing feeds a fault.*only converters.*calc_fault"):
+        perunit.calc_sc(net)
+
+
+@pytest.mark.parametrize("element", ["ext_grid", "gen"])
+def test_a_converter_entered_as_a_voltage_source_is_sent_to_calc_fault(element):
+    """An island needs a slack for its power flow, so that its converter is an
+    external grid or a generator, with a row in net.converter and without the
+    data of a feeder or a machine. calc_sc has a converter as a source of
+    current only."""
+    net = pp.create_empty_network()
+    bus = pp.create_bus(net, 10.0)
+    if element == "ext_grid":
+        pp.create_ext_grid(net, bus)
+    else:
+        pp.create_gen(net, bus, 0.0, sn_mva=5.0, slack=True)
+    perunit.create_converter(net, 0, element, control="grid_forming", k=1.2, sn_mva=5.0, x1_pu=0.1)
+    perunit.calc_fault(net)
+    for case in ("max", "min"):
+        with pytest.raises(perunit.NetworkError, match=rf"{element}\[0\] is a converter.*static generator.*calc_fault"):
+            perunit.calc_sc(net, case=case)
+    # a row that does not count says nothing
+    net.converter["in_service"] = False
+    with pytest.raises(perunit.NetworkError, match=rf"{element}\[0\]\.\w+ has no usable value"):
         perunit.calc_sc(net)
 
 

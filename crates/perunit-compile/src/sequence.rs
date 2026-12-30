@@ -250,7 +250,9 @@ fn check_shift(
     }
     let hours = (hours.round() as i64).rem_euclid(12) as u32;
     if other.clock.is_some_and(|clock| clock % 12 != hours) {
-        return bad("contradicts the clock number of vector_group");
+        return bad(
+            "contradicts the clock number of vector_group, which stands for 30 degrees an hour: 330, or -30, for 11",
+        );
     }
     let odd = (hv.letter == 'y') != (other.letter == 'y');
     if odd != (hours % 2 == 1) {

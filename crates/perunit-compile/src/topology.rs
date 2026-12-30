@@ -15,9 +15,23 @@
 
 use std::collections::{HashMap, HashSet};
 
-use perunit_model::{ElementRef, Kind, Network, Table};
+use perunit_model::{Bus, ElementRef, Kind, Network, Table};
 
 use crate::{CompileError, Dropped};
+
+/// The nominal voltage of the bus at a table position in kV.
+pub(crate) fn nominal_voltage(buses: &Bus, position: usize) -> Result<f64, CompileError> {
+    let vn_kv = buses.vn_kv[position];
+    if vn_kv.is_finite() && vn_kv > 0.0 {
+        Ok(vn_kv)
+    } else {
+        Err(CompileError::BadValue {
+            element: ElementRef::new(Kind::Bus, buses.index[position]),
+            column: "vn_kv",
+            problem: "has to be a positive voltage",
+        })
+    }
+}
 
 /// The two ends of a line or a transformer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -301,7 +315,7 @@ pub(crate) fn topology(
                 if closed && switches.z_ohm[i] > 0.0 {
                     with_impedance.push((i, at, other));
                 } else if closed && buses.in_service[at] && buses.in_service[other] {
-                    if buses.vn_kv[at] != buses.vn_kv[other] {
+                    if nominal_voltage(buses, at)? != nominal_voltage(buses, other)? {
                         return Err(CompileError::BadValue {
                             element,
                             column: "element",

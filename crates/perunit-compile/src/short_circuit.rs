@@ -344,6 +344,35 @@ pub(crate) fn not_negative(
     }
 }
 
+/// Whether converters are in service: storages, and static generators that
+/// are no asynchronous machines.
+fn has_converters(net: &Network) -> bool {
+    let sgens = &net.sgens;
+    let mut sgens = sgens.in_service.iter().zip(&sgens.generator_type);
+    let machine =
+        |of_type: &Option<String>| matches!(of_type.as_deref(), Some("async" | "async_doubly_fed"));
+    net.storages.in_service.contains(&true)
+        || sgens.any(|(&in_service, of_type)| in_service && !machine(of_type))
+}
+
+/// What is wrong with a source: `error`, unless that says that a value is
+/// missing because the source is a converter.
+fn or_a_converter(net: &Network, error: CompileError) -> CompileError {
+    let t = &net.converters;
+    match error {
+        CompileError::MissingValue { element, .. }
+            if (0..t.len()).any(|i| {
+                t.in_service[i]
+                    && t.element[i] == element.index
+                    && t.element_type[i].as_deref() == Some(element.kind.table_name())
+            }) =>
+        {
+            CompileError::ConverterAsVoltageSource { element }
+        }
+        error => error,
+    }
+}
+
 /// The impedance of the external grid at table position `i`, per unit, at a
 /// bus of `vn_kv`: `Z_Q = c Un^2 / S"kQ` (IEC 60909-0, equation 4).
 pub(crate) fn feeder(
@@ -576,7 +605,9 @@ pub fn compile_short_circuit(
     }
     let n = provenance.bus_of_row.len();
     if n == 0 {
-        return Err(CompileError::NoSource);
+        return Err(CompileError::NoSource {
+            converters: has_converters(net),
+        });
     }
     provenance.at_row = vec![Vec::new(); n];
     let vn_kv: Vec<f64> = provenance
@@ -650,7 +681,7 @@ pub fn compile_short_circuit(
         let Some(row) = active(&mut rows, element, t.in_service[i], row, t.bus[i]) else {
             continue;
         };
-        let z = feeder(net, i, vn, &fault)?;
+        let z = feeder(net, i, vn, &fault).map_err(|error| or_a_converter(net, error))?;
         rows.provenance.at_row[row].push(element);
         feeders[i] = Some((row, z));
         feeds.push(Feed {
@@ -672,7 +703,7 @@ pub fn compile_short_circuit(
         let Some(row) = active(&mut rows, element, t.in_service[i], row, t.bus[i]) else {
             continue;
         };
-        let machine = synchronous(net, i)?;
+        let machine = synchronous(net, i).map_err(|error| or_a_converter(net, error))?;
         // K_G is for the highest currents; for the lowest it is 1.
         let factor = match generator_factors[i] {
             Some(of_the_unit) => of_the_unit,

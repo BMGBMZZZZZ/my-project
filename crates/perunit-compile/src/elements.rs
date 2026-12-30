@@ -17,7 +17,7 @@ use crate::models::{
     TrafoParameters, TrafoSetting, Winding,
 };
 use crate::scalar::Cx;
-use crate::topology::Ends;
+use crate::topology::{Ends, nominal_voltage};
 use crate::{CompileError, Dropped, Provenance};
 
 /// A line or a transformer as a two-port between two rows of the problem.
@@ -364,14 +364,7 @@ impl Rows<'_> {
                 column,
                 bus,
             })?;
-        let vn_kv = self.net.buses.vn_kv[position];
-        if !(vn_kv.is_finite() && vn_kv > 0.0) {
-            return Err(CompileError::BadValue {
-                element: ElementRef::new(Kind::Bus, bus),
-                column: "vn_kv",
-                problem: "has to be a positive voltage",
-            });
-        }
+        let vn_kv = nominal_voltage(&self.net.buses, position)?;
         Ok((vn_kv, self.provenance.row_of_bus(bus)))
     }
 
