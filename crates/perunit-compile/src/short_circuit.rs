@@ -85,6 +85,7 @@ use perunit_numeric::{
 };
 
 use crate::breaking::{Breaking, Left, Machine, Opening, Ways, dc_frequency_ratio};
+use crate::caveat::no_source;
 use crate::decay::{HALF_A_PERIOD, decay_frequencies};
 use crate::elements::{self, Branch, active, finite};
 use crate::sequence::leave_out_vector_groups;
@@ -344,17 +345,6 @@ pub(crate) fn not_negative(
     }
 }
 
-/// Whether converters are in service: storages, and static generators that
-/// are no asynchronous machines.
-fn has_converters(net: &Network) -> bool {
-    let sgens = &net.sgens;
-    let mut sgens = sgens.in_service.iter().zip(&sgens.generator_type);
-    let machine =
-        |of_type: &Option<String>| matches!(of_type.as_deref(), Some("async" | "async_doubly_fed"));
-    net.storages.in_service.contains(&true)
-        || sgens.any(|(&in_service, of_type)| in_service && !machine(of_type))
-}
-
 /// What is wrong with a source: `error`, unless that says that a value is
 /// missing because the source is a converter.
 fn or_a_converter(net: &Network, error: CompileError) -> CompileError {
@@ -605,9 +595,7 @@ pub fn compile_short_circuit(
     }
     let n = provenance.bus_of_row.len();
     if n == 0 {
-        return Err(CompileError::NoSource {
-            converters: has_converters(net),
-        });
+        return Err(no_source(net));
     }
     provenance.at_row = vec![Vec::new(); n];
     let vn_kv: Vec<f64> = provenance

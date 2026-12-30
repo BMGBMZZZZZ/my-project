@@ -766,6 +766,34 @@ def test_a_voltage_is_out_of_range_below_half_and_above_one_and_a_half(vm_pu, sa
     assert net.res_bus.vm_pu.to_numpy() == pytest.approx([vm_pu] * 4, abs=1e-4)
 
 
+def test_a_dc_power_flow_beyond_what_a_reactance_carries_or_with_setpoints_in_kv():
+    """It is linear, and has a result that looks like any other."""
+
+    def network(p_mw, vm_pu=1.0):
+        net = pp.create_empty_network(sn_mva=1.0)
+        a, b = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0)
+        pp.create_ext_grid(net, a)
+        pp.create_transformer_from_parameters(net, a, b, 40.0, 110.0, 20.0, 0.0, 12.0, 0.0, 0.0, shift_degree=150.0)
+        pp.create_load(net, b, p_mw)
+        pp.create_gen(net, b, 0.0, vm_pu=vm_pu)
+        return net
+
+    # the transformer lets through 40 MVA / 0.12 = 333 MVA
+    net = network(700.0)
+    with pytest.warns(UserWarning, match=r"^trafo\[0\]: the power is up to 2\.1 times U\^2/X, the most that") as said:
+        perunit.rundcpp(net)
+    assert len(said) == 1 and net.res_bus.va_degree[1] == pytest.approx(-150.0 - math.degrees(700.0 * 0.12 / 40.0), abs=1e-9)
+    for vm_pu in (20.0, 0.4):
+        with pytest.warns(UserWarning, match=rf"^at bus 1 the voltage is set to .* \({vm_pu:g} p\.u\.\)\. vm_pu is per unit") as said:
+            perunit.rundcpp(network(30.0, vm_pu))
+        assert len(said) == 1
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.rundcpp(network(330.0))
+        perunit.rundcpp(network(-330.0, vm_pu=1.5))
+        perunit.rundcpp(network(30.0, vm_pu=0.5))
+
+
 def test_no_convergence_is_an_exception_and_a_flag():
     net = pn.case14()
     net.load[["p_mw", "q_mvar"]] *= 20.0

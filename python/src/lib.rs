@@ -453,7 +453,9 @@ fn run_dc<'py>(
             Err(RunError::Solver(message))
         })?;
         compiled.check_dc(&net, &angles)?;
-        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.dc_caveats()))
+        let mut caveats = compiled.dc_caveats();
+        caveats.extend(compiled.dc_caveats_of(&angles));
+        Ok::<_, RunError>((dc_results(&net, &compiled, &angles), caveats))
     })?;
     Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats)))
 }

@@ -54,7 +54,7 @@ mod topology;
 mod units;
 mod without_load;
 
-pub use caveat::{Caveat, StatesOfFault};
+pub use caveat::{Caveat, Places, StatesOfFault};
 pub use dc_results::dc_results;
 pub use elements::Branch;
 pub use error::CompileError;
@@ -933,7 +933,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
 #[cfg(test)]
 mod tests {
     use super::*;
-    use perunit_model::{Bus, ExtGrid, Gen, Line, Load, Sgen, Shunt, Trafo};
+    use perunit_model::{Bus, ExtGrid, Gen, Line, Load, Sgen, Shunt, Trafo, Trafo3w};
 
     /// Fills every column of a table that is still empty with its default.
     fn filled<T: Table>(mut table: T) -> T {
@@ -2100,6 +2100,67 @@ mod tests {
         assert!(
             text.contains("more than 90 degrees apart, up to 96 degrees"),
             "{text}"
+        );
+    }
+
+    #[test]
+    fn a_star_point_is_named_where_no_bus_beside_it_is() {
+        let mut net = feeder();
+        net.trafos = Trafo::default();
+        net.trafo3ws = filled(Trafo3w {
+            index: vec![4],
+            hv_bus: vec![0],
+            mv_bus: vec![1],
+            lv_bus: vec![2],
+            sn_hv_mva: vec![40.0],
+            sn_mv_mva: vec![40.0],
+            sn_lv_mva: vec![10.0],
+            vn_hv_kv: vec![110.0],
+            vn_mv_kv: vec![20.0],
+            vn_lv_kv: vec![20.0],
+            vk_hv_percent: vec![10.0],
+            vk_mv_percent: vec![11.0],
+            vk_lv_percent: vec![12.0],
+            vkr_hv_percent: vec![0.3],
+            vkr_mv_percent: vec![0.3],
+            vkr_lv_percent: vec![0.3],
+            pfe_kw: vec![0.0],
+            i0_percent: vec![0.0],
+            ..Trafo3w::default()
+        });
+        let compiled = compile(&net).unwrap();
+        assert_eq!(compiled.problem.n_bus(), 4);
+        // buses and star point, per unit; what is said of them
+        let said = |vm: [f64; 4]| {
+            let v: Vec<Complex64> = vm.iter().map(|&vm| vm.into()).collect();
+            let caveats = compiled.caveats_of(&v);
+            let mut texts = caveats.iter().map(ToString::to_string);
+            let first = texts.next().unwrap_or_default();
+            assert_eq!(texts.next(), None);
+            first.split(" p.u.").next().unwrap().to_owned()
+        };
+        assert_eq!(said([1.02, 1.0, 0.98, 1.0]), "");
+        assert_eq!(
+            said([1.02, 1.0, 0.98, 0.0]),
+            "at the star point of trafo3w[4] the voltage is below half the nominal one, down to 0.000"
+        );
+        assert_eq!(
+            said([1.02, 1.0, 0.98, 4.33]),
+            "at the star point of trafo3w[4] the voltage is above one and a half times the nominal \
+             one, up to 4.330"
+        );
+        // beside a bus that is named it says nothing new
+        assert_eq!(
+            said([1.02, 1.0, 0.45, 0.4]),
+            "at bus 2 the voltage is below half the nominal one, down to 0.450"
+        );
+        let places = Places {
+            buses: vec![2, 3],
+            inside: vec!["the star point of trafo3w[4]".into()],
+        };
+        assert_eq!(
+            places.to_string(),
+            "buses 2 and 3 and at the star point of trafo3w[4]"
         );
     }
 

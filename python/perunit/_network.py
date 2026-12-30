@@ -448,6 +448,11 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
     pandapower: where ``xtf_pu`` is another there is a ``UserWarning``.
     pandapower's other options are taken as :func:`runpp` takes them.
 
+    Being linear it has a result for any power and any setpoint. There is a
+    ``UserWarning`` where a branch would have to carry more than its reactance
+    lets through at nominal voltage (``U**2 / X``), and where a setpoint is
+    below half the nominal voltage or above one and a half times of it.
+
     Raises
     ------
     ValueError

@@ -3,7 +3,7 @@ use std::fmt;
 use perunit_model::{ElementRef, TableError};
 use perunit_numeric::ProblemError;
 
-use crate::caveat::Listed;
+use crate::caveat::{Listed, OF_MACHINES_ALONE};
 
 /// Why a network could not be compiled. Every variant that concerns an
 /// element names it the way a pandapower user would: `trafo[3]`.
@@ -118,10 +118,13 @@ pub enum CompileError {
     },
     /// No external grid and no slack generator is in service.
     NoReference,
-    /// For a fault: nothing in service feeds one.
+    /// For the equivalent voltage source: no external grid and no generator
+    /// is in service.
     NoSource {
-        /// Whether converters are in service.
-        converters: bool,
+        /// What else in service could feed a fault.
+        others: Vec<ElementRef>,
+        /// Whether these are asynchronous machines, all of them.
+        machines: bool,
     },
     /// For the equivalent voltage source: a converter, by `net.converter`,
     /// that is entered as an external grid or as a generator and lacks the
@@ -221,17 +224,18 @@ impl fmt::Display for CompileError {
                  than the k = {limit} of {converter}: the power flow is no operating point of \
                  this converter"
             ),
-            CompileError::NoSource { converters } => {
-                f.write_str(
-                    "nothing feeds a fault: no external grid and no generator is in service",
-                )?;
-                if *converters {
-                    f.write_str(
-                        ", only converters, and the equivalent voltage source has nothing to \
-                         calculate with there. calc_fault has, with one of them grid-forming",
-                    )?;
+            CompileError::NoSource { others, machines } => {
+                const NONE: &str = "no external grid and no generator is in service";
+                if others.is_empty() {
+                    return write!(f, "nothing feeds a fault: {NONE}");
                 }
-                Ok(())
+                write!(f, "{NONE}, only {}", Listed(others))?;
+                f.write_str(if *machines {
+                    OF_MACHINES_ALONE
+                } else {
+                    ", and the equivalent voltage source has nothing to calculate with there. \
+                     calc_fault has, with a grid-forming converter (net.converter)"
+                })
             }
             CompileError::ConverterAsVoltageSource { element } => write!(
                 f,

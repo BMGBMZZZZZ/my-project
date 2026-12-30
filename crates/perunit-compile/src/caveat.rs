@@ -6,13 +6,13 @@ use std::fmt;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 
-use crate::ResultTable;
 use crate::breaking::Opening;
 use crate::elements::{Branch, Note, line_or_transformer};
 use crate::sequence::{SequenceNetworks, angles_of_vector_groups};
 use crate::shares::Seen;
 use crate::short_circuit::{Currents, Factors, Feed, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
+use crate::{CompileError, ResultTable};
 
 /// Something that does not stop a calculation and that its results do not
 /// show. [`fmt::Display`] says it in a sentence that names the elements the
@@ -31,6 +31,8 @@ pub enum Caveat {
         buses: Vec<i64>,
         /// What is connected to their parts of the network.
         sources: Vec<ElementRef>,
+        /// Whether these are asynchronous machines, all of them.
+        machines: bool,
     },
     /// Generators, each with the transformer that is its only way to the
     /// network: a power station unit in all but name, corrected as a
@@ -103,18 +105,35 @@ pub enum Caveat {
     /// Buses whose voltage in the solution is below half the nominal one,
     /// and the lowest of these voltages, per unit.
     LowVoltage {
-        /// The buses.
-        buses: Vec<i64>,
+        /// The buses, and what is no bus.
+        at: Places,
         /// The lowest voltage.
         lowest_pu: f64,
     },
     /// Buses above one and a half times their nominal voltage, and the highest
     /// voltage per unit.
     HighVoltage {
-        /// The buses.
-        buses: Vec<i64>,
+        /// The buses, and what is no bus.
+        at: Places,
         /// The highest voltage.
         highest_pu: f64,
+    },
+    /// Buses with a voltage setpoint below half their nominal voltage or above
+    /// one and a half times of it, for a DC power flow, which does not have
+    /// the voltages to say it of.
+    SetpointOutOfRange {
+        /// The buses, and what is no bus.
+        at: Places,
+        /// The setpoint that is the farthest out, per unit.
+        vm_pu: f64,
+    },
+    /// Branches over which a DC power flow sends more than their reactance
+    /// lets through.
+    MoreThanTheirReactance {
+        /// The lines, transformers, impedances and switches.
+        elements: Vec<ElementRef>,
+        /// The largest power as a multiple of `U^2 / X`.
+        times: f64,
     },
     /// Branches whose ends are more than a quarter of a turn apart in the
     /// solution, besides what a transformer turns, and the largest such angle.
@@ -238,6 +257,40 @@ impl fmt::Display for StatesOfFault {
     }
 }
 
+/// Why a network without a feeder and a generator is not calculated where
+/// asynchronous machines are in it, and what to do.
+pub(crate) const OF_MACHINES_ALONE: &str = ". Machines that nothing supplies run on for a moment \
+     only, which is not calculated: what they add to a fault beside a supply is in the tables of \
+     the sources (branch_results = True)";
+
+/// Places in a network, as a message names them: buses, and points inside of
+/// elements, such as the star point of a three-winding transformer.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Places {
+    /// The labels of the buses.
+    pub buses: Vec<i64>,
+    /// The names of the points that are no bus.
+    pub inside: Vec<String>,
+}
+
+impl fmt::Display for Places {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let word = if self.buses.len() == 1 {
+            "bus"
+        } else {
+            "buses"
+        };
+        if !self.buses.is_empty() {
+            write!(f, "{word} {}", Listed(&self.buses))?;
+            if self.inside.is_empty() {
+                return Ok(());
+            }
+            f.write_str(" and at ")?;
+        }
+        write!(f, "{}", Listed(&self.inside))
+    }
+}
+
 /// Some of a list, and how many more there are.
 pub(crate) struct Listed<'a, T>(pub(crate) &'a [T]);
 
@@ -299,13 +352,18 @@ impl fmt::Display for Caveat {
             Caveat::WithoutVoltageSource {
                 buses: at,
                 sources: there,
+                machines,
             } => write!(
                 f,
                 "at {} the results are NaN, which does not mean that no current flows: no network \
-                 feeder and no generator supplies this part of the network, only {}, and the \
-                 equivalent voltage source has nothing to calculate with there",
+                 feeder and no generator supplies this part of the network, only {}{}",
                 buses(at),
-                Listed(there)
+                Listed(there),
+                if *machines {
+                    OF_MACHINES_ALONE
+                } else {
+                    ", and the equivalent voltage source has nothing to calculate with there"
+                }
             ),
             Caveat::PowerStationUnits(pairs) => {
                 let pairs: Vec<Pair<'_>> = pairs.iter().map(Pair).collect();
@@ -430,26 +488,31 @@ impl fmt::Display for Caveat {
                     Listed(elements)
                 )
             }
-            Caveat::LowVoltage {
-                buses: at,
-                lowest_pu,
-            } => write!(
+            Caveat::LowVoltage { at, lowest_pu } => write!(
                 f,
-                "at {} the voltage is below half the nominal one, down to {lowest_pu:.3} p.u. The \
+                "at {at} the voltage is below half the nominal one, down to {lowest_pu:.3} p.u. The \
                  equations of a power flow have solutions at which no network is operated; \
-                 another start (init) may lead to another. Or vn_kv does not fit the transformers",
-                buses(at)
+                 another start (init) may lead to another. Or vn_kv does not fit the transformers"
             ),
-            Caveat::HighVoltage {
-                buses: at,
-                highest_pu,
-            } => write!(
+            Caveat::HighVoltage { at, highest_pu } => write!(
                 f,
-                "at {} the voltage is above one and a half times the nominal one, up to \
+                "at {at} the voltage is above one and a half times the nominal one, up to \
                  {highest_pu:.3} p.u. Look for a transformer connected the wrong way round, for \
                  vn_kv of a bus that does not fit the transformers, or for a setpoint that is not \
-                 per unit",
-                buses(at)
+                 per unit"
+            ),
+            Caveat::SetpointOutOfRange { at, vm_pu } => write!(
+                f,
+                "at {at} the voltage is set to less than half the nominal one or to more than one \
+                 and a half times of it ({vm_pu} p.u.). vm_pu is per unit of vn_kv, not in kV. A DC \
+                 power flow takes it for what it is, and the currents and loadings with it"
+            ),
+            Caveat::MoreThanTheirReactance { elements, times } => write!(
+                f,
+                "{}: the power is up to {times:.1} times U^2/X, the most that a reactance X lets \
+                 through at nominal voltage. A DC power flow is linear and has angles for any \
+                 power; whether the network can be operated so is for runpp to say",
+                Listed(elements)
             ),
             Caveat::PastTheirLimit { elements, degrees } => write!(
                 f,
@@ -766,26 +829,79 @@ impl crate::Compiled {
             elements: past,
             degrees,
         });
-        let bus_of_row = &self.provenance.bus_of_row;
-        let buses = bus_of_row.len() - self.provenance.internal_rows;
-        let where_it_is = |wrong: fn(f64) -> bool| -> (Vec<i64>, Vec<f64>) {
-            (bus_of_row.iter().zip(voltages))
-                .take(buses)
-                .map(|(&bus, v)| (bus, v.norm()))
-                .filter(|&(_, vm)| wrong(vm))
-                .unzip()
-        };
-        let (buses, vm) = where_it_is(|vm| vm < 0.5);
-        let low = (!buses.is_empty()).then(|| Caveat::LowVoltage {
-            buses,
+        let low = self.where_it_is(voltages, |vm| vm < 0.5);
+        let low = low.map(|(at, vm)| Caveat::LowVoltage {
+            at,
             lowest_pu: vm.into_iter().fold(f64::INFINITY, f64::min),
         });
-        let (buses, vm) = where_it_is(|vm| vm > 1.5);
-        let high = (!buses.is_empty()).then(|| Caveat::HighVoltage {
-            buses,
+        let high = self.where_it_is(voltages, |vm| vm > 1.5);
+        let high = high.map(|(at, vm)| Caveat::HighVoltage {
+            at,
             highest_pu: vm.into_iter().fold(0.0, f64::max),
         });
         past.into_iter().chain(low).chain(high).collect()
+    }
+
+    /// The same for the angles, in radians, that solve the
+    /// [`dc_problem`](Self::dc_problem). It is linear and has a solution for
+    /// any power, also for more than a reactance lets through; and it takes
+    /// the magnitudes of the voltages from the setpoints, whatever these are.
+    pub fn dc_caveats_of(&self, angles: &[f64]) -> Vec<Caveat> {
+        let mut times = 1.0f64;
+        let mut elements: Vec<ElementRef> = Vec::new();
+        for branch in &self.branches {
+            // at nominal voltage the angle over a reactance is its power as a
+            // multiple of U^2/X, and an alternating current carries the sine
+            let across = (angles[branch.from] - angles[branch.to] - branch.shift).abs();
+            if across > 1.0 {
+                times = times.max(across);
+                elements.push(branch.element);
+            }
+        }
+        elements.dedup();
+        let more =
+            (!elements.is_empty()).then_some(Caveat::MoreThanTheirReactance { elements, times });
+        let out = self.where_it_is(&self.problem.v_start, |vm| !(0.5..=1.5).contains(&vm));
+        let out = out.map(|(at, vm)| Caveat::SetpointOutOfRange {
+            at,
+            vm_pu: vm.into_iter().fold(1.0, |far: f64, vm| {
+                let by = |vm: f64| vm.ln().abs();
+                if by(vm) > by(far) { vm } else { far }
+            }),
+        });
+        more.into_iter().chain(out).collect()
+    }
+
+    /// The buses at which the magnitude of the voltage is `wrong`, with what it
+    /// is. A point inside of an element is there only if no bus beside it is.
+    fn where_it_is(
+        &self,
+        voltages: &[Complex64],
+        wrong: fn(f64) -> bool,
+    ) -> Option<(Places, Vec<f64>)> {
+        let vm: Vec<f64> = voltages.iter().map(|v| v.norm()).collect();
+        let buses = vm.len() - self.provenance.internal_rows;
+        let mut named: Vec<bool> = vm.iter().map(|&vm| wrong(vm)).collect();
+        if !named.contains(&true) {
+            return None;
+        }
+        for branch in &self.branches {
+            for (row, other) in [(branch.from, branch.to), (branch.to, branch.from)] {
+                if row >= buses && other < buses && named[other] {
+                    named[row] = false;
+                }
+            }
+        }
+        let rows = || (0..vm.len()).filter(|&row| named[row]);
+        let places = Places {
+            buses: (rows().take_while(|&row| row < buses))
+                .map(|row| self.provenance.bus_of_row[row])
+                .collect(),
+            inside: (rows().filter(|&row| row >= buses))
+                .map(|row| self.name_of_row(row))
+                .collect(),
+        };
+        Some((places, rows().map(|row| vm[row]).collect()))
     }
 }
 
@@ -796,6 +912,8 @@ struct OtherSource {
     bus: i64,
     /// Whether the highest currents count it.
     counted: bool,
+    /// Whether it is an asynchronous machine.
+    machine: bool,
 }
 
 /// Motors, static generators, storages and extended wards in service.
@@ -805,19 +923,22 @@ fn other_sources(net: &Network) -> Vec<OtherSource> {
                    index: &[i64],
                    buses: &[i64],
                    in_service: &[bool],
-                   counted: &dyn Fn(usize) -> bool| {
+                   counted: &dyn Fn(usize) -> bool,
+                   machine: &dyn Fn(usize) -> bool| {
         for i in (0..index.len()).filter(|&i| in_service[i]) {
             out.push(OtherSource {
                 element: ElementRef::new(kind, index[i]),
                 bus: buses[i],
                 counted: counted(i),
+                machine: machine(i),
             });
         }
     };
+    let (yes, no) = (&|_| true, &|_| false);
     let t = &net.storages;
-    add(Kind::Storage, &t.index, &t.bus, &t.in_service, &|_| false);
+    add(Kind::Storage, &t.index, &t.bus, &t.in_service, no, no);
     let t = &net.xwards;
-    add(Kind::Xward, &t.index, &t.bus, &t.in_service, &|_| false);
+    add(Kind::Xward, &t.index, &t.bus, &t.in_service, no, no);
     let t = &net.sgens;
     let asynchronous = |i: usize| {
         matches!(
@@ -826,10 +947,38 @@ fn other_sources(net: &Network) -> Vec<OtherSource> {
         )
     };
     let counted = |i: usize| t.current_source[i] || asynchronous(i);
-    add(Kind::Sgen, &t.index, &t.bus, &t.in_service, &counted);
+    let (index, buses) = (&t.index, &t.bus);
+    add(
+        Kind::Sgen,
+        index,
+        buses,
+        &t.in_service,
+        &counted,
+        &asynchronous,
+    );
     let t = &net.motors;
-    add(Kind::Motor, &t.index, &t.bus, &t.in_service, &|_| true);
+    add(Kind::Motor, &t.index, &t.bus, &t.in_service, yes, yes);
     out
+}
+
+/// Whether all of `elements` are asynchronous machines, by the list of what
+/// can feed a fault.
+fn are_machines(elements: &[ElementRef], sources: &[OtherSource]) -> bool {
+    let is_one = |element: &ElementRef| {
+        let mut there = sources.iter().filter(|source| source.element == *element);
+        there.any(|source| source.machine)
+    };
+    elements.iter().all(is_one)
+}
+
+/// The error for a network that no feeder and no generator supplies.
+pub(crate) fn no_source(net: &Network) -> CompileError {
+    let sources = other_sources(net);
+    let others: Vec<ElementRef> = sources.iter().map(|source| source.element).collect();
+    CompileError::NoSource {
+        machines: are_machines(&others, &sources),
+        others,
+    }
 }
 
 /// What could feed a fault in a network without a voltage source, had it an
@@ -926,7 +1075,11 @@ impl ShortCircuit {
         out.extend(
             parts_of_it
                 .into_iter()
-                .map(|(buses, sources)| Caveat::WithoutVoltageSource { buses, sources }),
+                .map(|(buses, sources)| Caveat::WithoutVoltageSource {
+                    buses,
+                    machines: are_machines(&sources, &others),
+                    sources,
+                }),
         );
 
         if maximum {

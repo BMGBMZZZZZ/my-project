@@ -616,10 +616,32 @@ def test_what_is_missing_or_not_modelled_is_named():
     net.ext_grid["in_service"] = False
     with pytest.raises(perunit.NetworkError, match="nothing feeds a fault: no external grid and no generator is in service$"):
         perunit.calc_sc(net)
-    # nothing but converters: the method has no voltage, the other function has one
-    converter(net)
-    with pytest.raises(perunit.NetworkError, match=r"nothing feeds a fault.*only converters.*calc_fault"):
+    # machines run on for a moment, and nothing but they is there
+    alone = r"^no external grid and no generator is in service, only "
+    pp.create_motor(net, 3, 0.5, 0.9)
+    with pytest.raises(perunit.NetworkError, match=alone + r"motor\[0\]\. Machines that nothing supplies .* tables of the sources"):
         perunit.calc_sc(net)
+    # with converters the method has no voltage either, and the other function has one
+    converter(net)
+    with pytest.raises(perunit.NetworkError, match=alone + r"sgen\[0\] and motor\[0\], and the .* nothing to calculate .*calc_fault"):
+        perunit.calc_sc(net)
+    net.sgen["generator_type"] = "async"
+    with pytest.raises(perunit.NetworkError, match=alone + r"sgen\[0\] and motor\[0\]\. Machines that nothing supplies"):
+        perunit.calc_sc(net)
+
+
+@pytest.mark.parametrize("kind, said", [("motor", r"\. Machines that nothing supplies run on"), ("sgen", ", and the equivalent voltage")])
+def test_a_part_that_only_a_motor_or_a_converter_feeds_is_said_to_have_a_current(kind, said):
+    net = grid()
+    apart = pp.create_bus(net, 10.0)
+    if kind == "motor":
+        pp.create_motor(net, apart, 0.5, 0.9)
+    else:
+        pp.create_sgen(net, apart, 1.0, sn_mva=2.0, k=1.2, generator_type="current_source")
+    of_it = rf"^at bus {apart} the results are NaN, which does not mean that no current flows: .* only {kind}\[0\]{said}"
+    with pytest.warns(UserWarning, match=of_it) as warned:
+        perunit.calc_sc(net)
+    assert len(warned) == 1 and np.isnan(net.res_bus_sc.ikss_ka[apart])
 
 
 @pytest.mark.parametrize("element", ["ext_grid", "gen"])
