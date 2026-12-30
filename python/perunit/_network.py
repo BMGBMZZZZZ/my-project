@@ -387,36 +387,42 @@ def _not_converged(
         text = f"the power flow did not converge within {max_iteration} {steps}; {left}"
     stuck, start = out["stuck_at"], out["at_start"]
     buses: tuple[int, ...] = ()
-    if out["as_good_as_zero"] is not None:
-        why, bus = out["as_good_as_zero"]
-        buses = (bus,)
-        text += f"; {why}, or raise tolerance_mva above that"
-    elif out["solved_in"] is not None:
+    with_limits = " and the limits of the generators left out" if limited else ""
+    ends_elsewhere = (
+        "ends at a solution at which no network is operated: a voltage below half the nominal one or above one and a "
+        "half times of it, or more than 90 degrees between the ends of a branch"
+    )
+    if out["solved_in"] is not None:
         # in another way than the one asked for, which is what matters then
-        with_limits = " and the limits of the generators left out" if limited else ""
         if out["at_another_state"]:
-            text += (
-                f"; with step control{with_limits} it ends at a solution at which no network is operated: a voltage "
-                "below half the nominal one or above one and a half times of it, or more than 90 degrees between the "
-                "ends of a branch"
-            )
+            text += f"; with step control{with_limits} it {ends_elsewhere}"
         elif limited:
             text += "; with the limits of the generators left out it has a solution"
         else:
             text += f'; with step control it is solved: algorithm="nr_damped", max_iteration={max(out["solved_in"], 10)}'
-    elif stuck is not None:
+    elif stuck is not None and not out["rounding_is_all"]:
         name, bus, most = stuck
         buses = (bus,)
-        if out["voltage_is_gone"]:
+        if out["out_of_reach"]:
             text += (
-                f"; the voltage at {name} goes to nothing: its loads take more of a constant current than the network "
-                "can bring there"
+                f"; the voltage at {name} goes to nothing: loads of a constant current take more there than the network "
+                "can bring"
             )
         else:
             text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
             if start is not None and start[0] != name:
                 buses += (start[1],) if start[1] != bus else ()
                 text += f", and at {start[0]}, where it is largest at the start"
+        if out["by_continuation"]:
+            text += f"; with the injections raised step by step{with_limits} it "
+            if out["at_another_state"]:
+                text += ends_elsewhere
+            else:
+                text += "has a solution" if limited else 'is solved: init="continuation", algorithm="nr", max_iteration=10'
+    if out["as_good_as_zero"] is not None:
+        why, bus = out["as_good_as_zero"]
+        text += f"; {'besides, ' if buses else ''}{why}, or raise tolerance_mva above that"
+        buses += (bus,) if bus not in buses else ()
     return PowerFlowNotConverged(
         text,
         iterations=iterations,

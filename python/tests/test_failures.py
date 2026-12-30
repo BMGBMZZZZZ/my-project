@@ -1,5 +1,6 @@
 """What a power flow that is not solved tells: how far it came and where to look."""
 
+import cmath
 import copy
 import math
 import pickle
@@ -179,6 +180,13 @@ def test_an_impedance_as_good_as_zero_is_named():
     perunit.runpp(net)
     net.switch["z_ohm"] = 1e-9
     perunit.runpp(net, tolerance_mva=1.0)
+    # where the load is what is wrong it is named, and the impedance besides if the tolerance is below its rounding
+    net.load["p_mw"] *= 1000.0
+    for tolerance_mva, named in ((1e-8, True), (1.0, False)):
+        error = failure(net, tolerance_mva=tolerance_mva)
+        assert error.buses[0] == 40 and "look at bus 40 first" in str(error)
+        assert ("; besides, the impedance of switch[0] is as good as zero" in str(error)) == named
+        assert (set(error.buses) & {20, 30} != set()) == named
 
 
 def with_a_joint(x_ohm, vn_kv):
@@ -337,6 +345,50 @@ def test_next_to_no_reactance_beside_a_resistance_is_none(vn_kv):
 
     for exponent in range(4, 23):
         assert voltages(10.0**-exponent) == pytest.approx(voltages(0.0), abs=1e-3 if exponent < 7 else 1e-7)
+
+
+def test_a_load_is_said_to_take_too_much_current_only_if_it_does():
+    """One load of a constant current behind a line, its length entered in m or not. With the current ``i`` at an angle to
+    the voltage ``v`` there is a solution if ``|a v + z i| = 1`` has one, a quadratic equation; that it does not start from
+    the ones that usually do is no word against the load."""
+    count = dict.fromkeys(["solved", "by a continuation", "too much current", "at another state"], 0)
+    for km in (20.0, 100.0, 200.0, 400.0, 600.0, 1000.0, 2000.0, 5000.0):
+        for r, x, c_nf in ((0.2, 0.12, 250.0), (0.125, 0.11, 300.0), (0.06, 0.39, 9.0)):
+            for mw in (0.002, 0.02, 0.1, 0.3, 1.0, 3.0):
+                z, y = complex(r, x) * km, 2j * math.pi * 50.0 * c_nf * 1e-9 * km
+                a, b = 1.0 + z * y / 2.0, z * mw * (1.0 - 0.2j) / 20.0**2
+                square, half, rest = abs(a) ** 2, (a * b.conjugate()).real, abs(b) ** 2 - 1.0
+                root = half * half - square * rest
+                right = [] if root < 0.0 else [(-half + sign * math.sqrt(root)) / square for sign in (1.0, -1.0)]
+                right = [v for v in right if v > 1e-9]
+                net = pp.create_empty_network(sn_mva=1.0)
+                pp.create_buses(net, 2, 20.0)
+                pp.create_ext_grid(net, 0)
+                pp.create_line_from_parameters(net, 0, 1, km, r, x, c_nf, 1.0)
+                pp.create_load(net, 1, mw, 0.2 * mw, const_i_p_percent=100.0, const_i_q_percent=100.0)
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    try:
+                        perunit.runpp(net)
+                        said, how = "", None
+                    except perunit.PowerFlowNotConverged as error:
+                        said, how = str(error), re.search(r"it is solved: (.*)$", str(error))
+                        assert how is None or error.buses == (() if "nr_damped" in said else (1,))
+                    if how is not None:
+                        perunit.runpp(net, **eval(f"dict({how[1]})"))
+                if how is not None or said == "":
+                    count["by a continuation" if "continuation" in said else "solved"] += 1
+                    assert min(abs(net.res_bus.vm_pu[1] - v) for v in right) < 1e-6
+                elif "at bus 1 goes to nothing: loads of a constant current take more there than the network can bring" in said:
+                    # more than a short circuit draws
+                    count["too much current"] += 1
+                    assert not right and abs(b) >= 1.0
+                else:
+                    # not in a state that anybody would operate
+                    count["at another state"] += 1
+                    assert "raised step by step it ends at a solution at which no network is operated" in said
+                    assert all(not 0.5 < v < 1.5 or abs(cmath.phase(a * v + b)) > math.pi / 2.0 for v in right) and right
+    assert count["solved"] > 60 and min(count.values()) > 5, count
 
 
 def test_what_is_worth_a_word_about_the_data_is_said_before_the_failure():

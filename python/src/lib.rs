@@ -355,10 +355,13 @@ impl From<RunError> for PyErr {
 /// at. No voltages can be told from a solution then
 /// ([`round_off`](perunit::solve::round_off)), nor can a start be found if it
 /// is small enough.
-fn as_good_as_zero(compiled: &Compiled, voltages: &[Complex64]) -> Option<(String, i64)> {
+fn as_good_as_zero(compiled: &Compiled, voltages: &[Complex64]) -> Option<AsGoodAsZero> {
     let problem = &compiled.problem;
     // an iteration that fails can end at any voltages
-    let usual = |v: &Complex64| v * (1.2 / v.norm()).min(1.0);
+    let usual = |v: &Complex64| match v.norm() {
+        size if size > 0.0 => v * (size.clamp(1.0, 1.2) / size),
+        _ => Complex64::ONE,
+    };
     let voltages: Vec<Complex64> = voltages.iter().map(usual).collect();
     let rounding = round_off::of_powers(&problem.ybus, &voltages);
     let rounding = rounding.into_iter().map(|pu| pu * problem.base_mva);
@@ -372,7 +375,21 @@ fn as_good_as_zero(compiled: &Compiled, voltages: &[Complex64]) -> Option<(Strin
          one",
         in_mva(mva)
     );
-    Some((message, compiled.provenance.bus_of_row[row]))
+    Some(AsGoodAsZero {
+        message,
+        bus: compiled.provenance.bus_of_row[row],
+        rounding_mva: mva,
+    })
+}
+
+/// An impedance beside which nothing can be calculated: see
+/// [`as_good_as_zero`].
+struct AsGoodAsZero {
+    message: String,
+    /// The label of a bus at it.
+    bus: i64,
+    /// What rounding leaves there of a power, in MVA.
+    rounding_mva: f64,
 }
 
 /// A power with two digits, in the unit that suits it.
@@ -390,7 +407,7 @@ fn start_failed(compiled: &Compiled, err: &DcError) -> RunError {
     let message = err.message(|row| compiled.name_of_row(row));
     let voltages = &compiled.problem.v_start;
     RunError::Solver(match (err, as_good_as_zero(compiled, voltages)) {
-        (DcError::Singular { .. }, Some((why, _))) => why,
+        (DcError::Singular { .. }, Some(why)) => why.message,
         _ => format!("the DC start failed: {message}"),
     })
 }
@@ -403,7 +420,7 @@ fn newton_failed(compiled: &Compiled, err: &NewtonError) -> RunError {
         | NewtonError::IslandWithoutReference { .. } => RunError::Network(message),
         NewtonError::Linear { .. } => {
             let found = as_good_as_zero(compiled, &compiled.problem.v_start);
-            RunError::Solver(found.map_or(message, |(why, _)| why))
+            RunError::Solver(found.map_or(message, |why| why.message))
         }
         _ => RunError::Solver(message),
     }
@@ -885,24 +902,28 @@ fn run_network<'py>(
                 }
             }
             run.tables = Some(flows);
-        } else if let Some(found) = diagnose::<DefaultLu>(&compiled.problem, &options) {
+        } else if let Some(found) =
+            diagnose::<DefaultLu>(&compiled.problem, &options, how.by_continuation)
+        {
             let named = |miss: Miss| {
                 let bus = compiled.provenance.bus_of_row[miss.bus];
                 (compiled.name_of_row(miss.bus), bus, miss.mismatch_pu)
             };
+            let base_mva = compiled.problem.base_mva;
             run.solved_in = found.solved_in;
             run.at_another_state = !compiled.caveats_of(&found.voltages).is_empty();
-            if found.solved_in.is_none() {
-                run.as_good_as_zero = as_good_as_zero(&compiled, &found.voltages);
+            run.by_continuation = found.by_continuation;
+            if found.solved_in.is_none() && !found.by_continuation {
+                // with a tolerance above it rounding does not stop an iteration
+                let why = as_good_as_zero(&compiled, &found.voltages)
+                    .filter(|why| why.rounding_mva > options.tolerance_pu * base_mva);
+                let left = found.stuck_at.map_or(0.0, |miss| miss.mismatch_pu);
+                run.rounding_is_all = why
+                    .as_ref()
+                    .is_some_and(|why| left * base_mva <= 10.0 * why.rounding_mva);
+                run.as_good_as_zero = why.map(|why| (why.message, why.bus));
             }
-            // what a constant current takes goes down with the voltage, to
-            // nothing if the network cannot bring it
-            let is_gone = |miss: &Miss| {
-                let per_volt = compiled.problem.i_sched.get(miss.bus);
-                found.voltages[miss.bus].norm() < 1e-6
-                    && per_volt.is_some_and(|&per_volt| per_volt != Complex64::ZERO)
-            };
-            run.voltage_is_gone = found.stuck_at.as_ref().is_some_and(is_gone);
+            run.out_of_reach = found.out_of_reach && !found.by_continuation;
             run.stuck_at = found.stuck_at.map(named);
             run.at_start = found.at_start.map(named);
         }
@@ -918,8 +939,10 @@ fn run_network<'py>(
     out.set_item("failure", run.failure)?;
     out.set_item("solved_in", run.solved_in)?;
     out.set_item("at_another_state", run.at_another_state)?;
+    out.set_item("by_continuation", run.by_continuation)?;
     out.set_item("as_good_as_zero", run.as_good_as_zero)?;
-    out.set_item("voltage_is_gone", run.voltage_is_gone)?;
+    out.set_item("rounding_is_all", run.rounding_is_all)?;
+    out.set_item("out_of_reach", run.out_of_reach)?;
     out.set_item("stuck_at", run.stuck_at)?;
     out.set_item("at_start", run.at_start)?;
     out.set_item("caveats", in_words(&run.caveats))?;
@@ -1008,17 +1031,23 @@ struct Run {
     failure: Option<String>,
     /// For a run that did not converge, what an iteration with step control
     /// makes of the network with every voltage held: the steps to a
-    /// solution, whether that is one at which no network is operated, and
-    /// where the mismatch is largest: name, label of the bus, mismatch. And
-    /// whether the voltage has gone there, at a load with a constant current.
+    /// solution, and where the mismatch is largest: name, label of the bus,
+    /// mismatch. And whether the voltage goes to nothing there under loads of
+    /// a constant current that can take all of it.
     solved_in: Option<usize>,
-    at_another_state: bool,
     stuck_at: Option<(String, i64, f64)>,
     at_start: Option<(String, i64, f64)>,
-    voltage_is_gone: bool,
+    out_of_reach: bool,
+    /// Whether a continuation in the load level finds a solution where step
+    /// control finds none.
+    by_continuation: bool,
+    /// Whether the solution that either found is one at which no network is
+    /// operated.
+    at_another_state: bool,
     /// What there is to say of an impedance that is as good as zero, and the
-    /// bus it is at.
+    /// bus it is at. And whether its rounding is all that is left.
     as_good_as_zero: Option<(String, i64)>,
+    rounding_is_all: bool,
     /// The tables of the faults asked for after it.
     fault_tables: Vec<ResultTable>,
     /// Why there are none.

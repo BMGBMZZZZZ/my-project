@@ -51,31 +51,56 @@ fn at_level(problem: &PfProblem, level: f64, start: &[Complex64]) -> PfProblem {
     scaled
 }
 
-/// The voltages of `problem` if nothing is injected and the buses that hold a
-/// voltage magnitude have the voltages of the start: the solution of a linear
-/// network. `None` if it has none.
-fn without_injections<L: SparseLu>(problem: &PfProblem) -> Option<Vec<Complex64>> {
-    let (ybus, n) = (&problem.ybus, problem.n_bus());
-    let holds = |row: usize| problem.bus_types[row] != BusType::Pq;
-    let mut entries = Vec::with_capacity(ybus.nnz());
-    for column in 0..n {
-        for p in ybus.col_range(column) {
-            let row = ybus.row_idx()[p];
-            if !holds(row) {
-                entries.push((row, column, ybus.values()[p]));
+/// A network without injections, in which the buses that hold a voltage
+/// magnitude have the voltages of the start: a linear one.
+pub(crate) struct Unloaded<L> {
+    lu: ComplexLu<L>,
+    /// The voltages that are held, and zero elsewhere.
+    held: Vec<Complex64>,
+}
+
+impl<L: SparseLu> Unloaded<L> {
+    /// `None` if there is no such network, its matrix being singular.
+    pub(crate) fn new(problem: &PfProblem) -> Option<Self> {
+        let (ybus, n) = (&problem.ybus, problem.n_bus());
+        let holds = |row: usize| problem.bus_types[row] != BusType::Pq;
+        let mut entries = Vec::with_capacity(ybus.nnz());
+        for column in 0..n {
+            for p in ybus.col_range(column) {
+                let row = ybus.row_idx()[p];
+                if !holds(row) {
+                    entries.push((row, column, ybus.values()[p]));
+                }
+            }
+            if holds(column) {
+                entries.push((column, column, Complex64::ONE));
             }
         }
-        if holds(column) {
-            entries.push((column, column, Complex64::ONE));
-        }
+        let start = problem.v_start.iter().enumerate();
+        Some(Self {
+            lu: ComplexLu::new(&CscMatrix::from_triplets(n, n, &entries)).ok()?,
+            held: start
+                .map(|(row, &v)| if holds(row) { v } else { Complex64::ZERO })
+                .collect(),
+        })
     }
-    let start = problem.v_start.iter().enumerate();
-    let mut v: Vec<Complex64> = start
-        .map(|(row, &v)| if holds(row) { v } else { Complex64::ZERO })
-        .collect();
-    let mut lu: ComplexLu<L> = ComplexLu::new(&CscMatrix::from_triplets(n, n, &entries)).ok()?;
-    lu.solve_in_place(&mut v).ok()?;
-    PfProblem::first_invalid_voltage(&v).is_none().then_some(v)
+
+    /// The voltages, `None` if one of them cannot be the start of an iteration.
+    pub(crate) fn voltages(&mut self) -> Option<Vec<Complex64>> {
+        let mut v = self.held.clone();
+        self.lu.solve_in_place(&mut v).ok()?;
+        PfProblem::first_invalid_voltage(&v).is_none().then_some(v)
+    }
+
+    /// What a current into every row changes of the voltage at `row`, which
+    /// is not one that is held, as far as the matrix is symmetric: a phase
+    /// shifter turns some of these and leaves their magnitudes.
+    pub(crate) fn impedances(&mut self, row: usize) -> Option<Vec<Complex64>> {
+        let mut z = vec![Complex64::ZERO; self.held.len()];
+        z[row] = Complex64::ONE;
+        self.lu.solve_in_place(&mut z).ok()?;
+        Some(z)
+    }
 }
 
 /// Solves `problem` by raising its scheduled injections from nothing to
@@ -104,7 +129,7 @@ pub fn solve_by_continuation<L: SparseLu>(
     let mut report = solver.solve_damped(&first, options)?;
     let (mut solves, mut iterations) = (1, report.iterations);
     if !report.converged
-        && let Some(start) = without_injections::<L>(&first)
+        && let Some(start) = Unloaded::<L>::new(&first).and_then(|mut unloaded| unloaded.voltages())
     {
         first.v_start = start;
         report = solver.solve_damped(&first, options)?;
