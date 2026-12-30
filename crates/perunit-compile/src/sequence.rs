@@ -1067,14 +1067,12 @@ fn shared_neutrals(
         }
         for own in through {
             // from its high-voltage bus without itself
-            let Branch {
-                element, from, to, ..
-            } = branches[own];
+            let Branch { element, from, .. } = branches[own];
             let mut seen = HashSet::from([from]);
             let mut stack = vec![from];
             let mut goes_on = false;
             while let Some(row) = stack.pop() {
-                goes_on |= ends[row] || row == to;
+                goes_on |= ends[row];
                 for &k in next[row].iter().filter(|&&k| k != own) {
                     let branch = &branches[k];
                     goes_on |= way_to_earth(branch).0 != ZeroPath::Open;

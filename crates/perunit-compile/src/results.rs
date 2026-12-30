@@ -511,7 +511,6 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
             }
         }
     }
-    let in_all: usize = machines.iter().map(Vec::len).sum();
     for (row, at_row) in machines.iter_mut().enumerate() {
         if at_row.is_empty() {
             continue;
@@ -535,7 +534,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
         };
         let is_reference = compiled.problem.bus_types[row] == BusType::Ref;
         let limited = compiled.enforce_q_limits;
-        share(at_row, fed_in, is_reference, in_all == 1, limited);
+        share(at_row, fed_in, is_reference, limited);
         if is_reference && limited {
             within_limits(at_row);
         }
@@ -981,13 +980,7 @@ struct Machine {
 /// whose range has no width has its one value.
 /// A generator without limits has a range of 2e9 Mvar, so one with limits
 /// next to one without takes next to nothing: that is pandapower's result too.
-fn share(
-    machines: &mut [Machine],
-    fed_in: Complex64,
-    is_reference: bool,
-    alone_in_network: bool,
-    limited: bool,
-) {
+fn share(machines: &mut [Machine], fed_in: Complex64, is_reference: bool, limited: bool) {
     let count = machines.len() as f64;
 
     for machine in machines.iter_mut() {
@@ -1022,9 +1015,7 @@ fn share(
     });
     let same_range = machines.iter().all(|m| m.q_range == machines[0].q_range);
     for machine in machines.iter_mut() {
-        machine.s.im = if alone_in_network {
-            fed_in.im
-        } else if same_range || lowest == highest && !limited {
+        machine.s.im = if same_range || lowest == highest && !limited {
             fed_in.im / count
         } else if lowest == highest {
             machine.q_range.0 + (fed_in.im - lowest) / count
