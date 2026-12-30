@@ -177,8 +177,9 @@ synchronism in five, though a state exists in all of them. Decided:
   are no result to rely on, since the search does not find every one
   ([K4](../reports/K4.md) has the counts).
 
-The price is time: the search takes two to three times as long as one
-solution for a hundred converters.
+The price is time. A three-phase fault in the network of 1354 buses takes
+3.5 ms with 52 converters and 12 ms with 100, where the first state found took
+0.6 and 2.6; with 100 of them, 48 of which form a grid, 23 ms instead of 2.4.
 
 The same review found gaps in what happens below `vm_block_pu`. Decided:
 

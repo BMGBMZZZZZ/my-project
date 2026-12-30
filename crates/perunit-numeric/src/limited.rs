@@ -17,7 +17,8 @@ pub struct SequenceMatrix {
 pub enum AngleReference {
     /// That at its row before the fault.
     Before,
-    /// That at its row during the fault.
+    /// That at its row during the fault; where the fault leaves none, that
+    /// before it.
     During,
 }
 
