@@ -46,7 +46,7 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState, phases,
 };
 
-use crate::caveat::of_the_zero_sequence;
+use crate::caveat::{StatesOfFault, of_the_zero_sequence};
 use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
@@ -1220,6 +1220,11 @@ impl Superposition<'_> {
                 Caveat::NegativeSequenceThroughLoads,
             );
         }
+        let solved = buses.iter().filter_map(|&bus| {
+            let fault = row_of(bus).and_then(at_row)?;
+            fault.converged.then_some((bus, fault))
+        });
+        out.extend(self.of_the_converters(solved));
         if !self.feeding_loads.is_empty() {
             out.push(Caveat::LoadsThatFeedIn(self.feeding_loads.clone()));
         }
@@ -1228,6 +1233,61 @@ impl Superposition<'_> {
             &self.without_core,
         ));
         out
+    }
+}
+
+impl Superposition<'_> {
+    /// What the converters make of some faults, each with its bus.
+    fn of_the_converters<'f>(
+        &self,
+        faults: impl Iterator<Item = (i64, &'f LimitedFault)>,
+    ) -> Vec<Caveat> {
+        let mut states = Vec::new();
+        let (mut above, mut highest_pu) = (Vec::new(), 0.0_f64);
+        let mut without = Vec::new();
+        for (bus, fault) in faults {
+            if !fault.others.is_empty() {
+                let current = |i| {
+                    let lines = phases(i).map(|i| i.norm() * self.base_ka(fault.row));
+                    self.options.kind.largest(lines)
+                };
+                let mut others_ka: Vec<f64> = fault.others.iter().map(|&i| current(i)).collect();
+                others_ka.sort_by(f64::total_cmp);
+                states.push(StatesOfFault {
+                    bus,
+                    ikss_ka: current(fault.i),
+                    others_ka,
+                });
+            }
+            let sources = self.problem.sources.iter().zip(&fault.sources);
+            for ((source, state), of) in sources.zip(&self.limited) {
+                if of.converter.is_none() || state.blocked {
+                    continue;
+                }
+                let highest = state.v[0].norm().max(state.v[1].norm());
+                if highest > 1.5 {
+                    above.push((of.element, bus));
+                    highest_pu = highest_pu.max(highest);
+                }
+                let follows = matches!(
+                    source.law,
+                    SourceLaw::VoltageSupport {
+                        angle: AngleReference::During,
+                        ..
+                    }
+                );
+                if follows && state.v[0].norm() < 0.01 && state.i[0].norm() > 1e-3 * source.limit {
+                    without.push((of.element, bus));
+                }
+            }
+        }
+        let states = (!states.is_empty()).then_some(Caveat::SeveralStates(states));
+        let above = (!above.is_empty()).then_some(Caveat::OvervoltageAtConverters {
+            converters: above,
+            highest_pu,
+        });
+        let without = (!without.is_empty()).then_some(Caveat::NoVoltageToFollow(without));
+        states.into_iter().chain(above).chain(without).collect()
     }
 }
 

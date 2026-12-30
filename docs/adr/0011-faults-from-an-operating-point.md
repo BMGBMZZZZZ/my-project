@@ -139,7 +139,43 @@ in `perunit-solve`), and one far from the fault does not reach its limit.
   the current-dependent action of phase-locked loops, transformers that
   saturate, single-phase converters; extended wards and DC lines are refused.
 - The effort of one fault grows with the cube of the number of converters in
-  its part of the network: 1.4 ms with 50 of them in a network of 1354 buses,
-  far more with thousands.
+  its part of the network: 3.5 ms with 52 of them in a network of 1354 buses,
+  12 ms with 100, far more with thousands (measured after amendment 1).
 - `calc_sc` does not read the table and gives the same results with it
   (ADR-0010).
+
+## Amendment 1 (2026-12-30): several states
+
+An independent review found that the equations of option 3 have several
+solutions more often than was thought, and that the one found was not always
+a good one. Of 24 000 random faults of one grid-following converter behind
+lines, compared with all roots of the equation for its voltage, 1 705 have
+more than one state: 122 were given one at a lower voltage than need be and
+8 one that no control stays in, and 33 none though there is one. Islands on
+cables without load came out with 76 or 200 times their nominal voltage, a
+second solution at the limit of the current. What the decision above says of
+one or two solutions was wrong.
+
+The options were to take the first state found, as before; the one with the
+highest voltage; the one a simulated control settles in; or the one nearest
+to the state before the fault. The first depends on where the search starts.
+The second is wrong in capacitive islands, where the voltages that limited
+currents drive are the highest. The third needs the dynamics of the control,
+which no input describes. A simple model of them was run for eight faults
+with several states: a phase-locked loop of 1 or 5 Hz ended in the state
+nearest to that before the fault in the five in which it kept synchronism;
+one of 20 Hz did so in two, ended in a lower one in one, and lost
+synchronism in five, though a state exists in all of them. Decided:
+
+- If no converter reaches its limit the network stays linear, and that is the
+  state: nothing drives it to another.
+- Otherwise the one is taken whose voltages at the converters are nearest to
+  those before the fault, of those in which a control could stay and in which
+  no grid-forming converter has more than one and a half times its nominal
+  voltage, if there is such a one.
+- The currents of the others are named in a warning, not in a table: they
+  are no result to rely on, since the search does not find every one
+  ([K4](../reports/K4.md) has the counts).
+
+The price is time: the search takes two to three times as long as one
+solution for a hundred converters.

@@ -148,6 +148,12 @@ pub struct LimitedFault {
     /// The currents into the fault in the zero, the positive and the
     /// negative sequence, per unit.
     pub i: [Complex64; 3],
+    /// The same in other states that the network can be in during the
+    /// fault, as far as they were found. The one that everything else here
+    /// belongs to is the one whose voltages at the sources are nearest to
+    /// those before the fault. If no source reaches a limit it is that of the
+    /// linear network, and no others are looked for.
+    pub others: Vec<[Complex64; 3]>,
     /// The voltages during the fault at every row, in the zero, the
     /// positive and the negative sequence, per unit. Where the current of a
     /// sequence has no way back its voltage is not determined, and the

@@ -162,6 +162,23 @@ pub enum Caveat {
     /// Buses where the faults have no solution that was found, with the
     /// limits of the converters.
     NoStateFound(Vec<i64>),
+    /// Faults during which the network can be in more than one state, as far
+    /// as they were found.
+    SeveralStates(Vec<StatesOfFault>),
+    /// Converters in operation at more than one and a half times their
+    /// nominal voltage during a fault, each with the bus of the fault, and
+    /// the highest such voltage.
+    OvervoltageAtConverters {
+        /// The converters and the buses.
+        converters: Vec<(ElementRef, i64)>,
+        /// The highest voltage of the positive or the negative sequence, per
+        /// unit.
+        highest_pu: f64,
+    },
+    /// Converters in operation that follow the angle of the voltage at their
+    /// terminals, of which a fault leaves nothing, each with the bus of the
+    /// fault.
+    NoVoltageToFollow(Vec<(ElementRef, i64)>),
     /// Buses where only loads and capacitances return the
     /// negative-sequence current of an unbalanced fault.
     NegativeSequenceThroughLoads(Vec<i64>),
@@ -177,6 +194,32 @@ pub enum Caveat {
         /// What they add, as a share of the current without them.
         by: f64,
     },
+}
+
+/// The current of a fault in the states that the network can be in.
+#[derive(Debug, Clone, PartialEq)]
+pub struct StatesOfFault {
+    /// The bus of the fault.
+    pub bus: i64,
+    /// `ikss_ka` in the state that the results are those of.
+    pub ikss_ka: f64,
+    /// The same in the others, ascending.
+    pub others_ka: Vec<f64>,
+}
+
+impl fmt::Display for StatesOfFault {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // four digits, however small the current is
+        let digits = |ka: f64| {
+            let before = if ka > 0.0 { ka.log10().floor() } else { 3.0 };
+            format!("{ka:.*}", (3.0 - before).clamp(0.0, 12.0) as usize)
+        };
+        write!(f, "bus {} ({} kA", self.bus, digits(self.ikss_ka))?;
+        for &other in &self.others_ka {
+            write!(f, " or {}", digits(other))?;
+        }
+        f.write_str(")")
+    }
 }
 
 /// Some of a list, and how many more there are.
@@ -452,6 +495,46 @@ impl fmt::Display for Caveat {
                  its current at that angle",
                 buses(at)
             ),
+            Caveat::SeveralStates(faults) => write!(
+                f,
+                "during a fault at {} more than one state of the network agrees with what \
+                 net.converter says of the converters. The results are those of the one whose \
+                 voltages at the converters are nearest to those before the fault, with the first \
+                 of these currents. Which one the network ends in, if in any, depends on the \
+                 dynamics of the controls, which are not calculated: for the sensitivity of a \
+                 protection the smallest current counts. The states are searched for, so that one \
+                 that is not named here can exist all the same",
+                Listed(faults)
+            ),
+            Caveat::OvervoltageAtConverters {
+                converters,
+                highest_pu,
+            } => {
+                let converters: Vec<AtBus<'_>> = converters.iter().map(AtBus).collect();
+                write!(
+                    f,
+                    "{}: more than one and a half times its nominal voltage during the fault, up \
+                     to {highest_pu:.3} p.u. Its protection would stop a converter there, which is \
+                     not modelled. Look at the capacitances of the network, at a reactive current \
+                     that the network cannot take, and at the results with the converter out of \
+                     service",
+                    Listed(&converters)
+                )
+            }
+            Caveat::NoVoltageToFollow(converters) => {
+                let converters: Vec<AtBus<'_>> = converters.iter().map(AtBus).collect();
+                write!(
+                    f,
+                    "{}: the fault leaves nothing of the voltage whose angle the converter follows \
+                     (angle_reference = \"terminal\"). Its current is taken at the angle of the \
+                     voltage before the fault where that voltage is zero, and at that of the \
+                     remainder where it is not, with currents of the fault that can be far apart. \
+                     No control has an angle there: say with vm_block_pu below which voltage the \
+                     converter stops, or with angle_reference = \"prefault\" that it keeps its \
+                     angle",
+                    Listed(&converters)
+                )
+            }
             Caveat::NegativeSequenceThroughLoads(at) => write!(
                 f,
                 "at {} no machine, no external grid and no converter with x2_pu carries the \
@@ -1197,6 +1280,19 @@ mod tests {
         // one more than is shown is named rather than counted
         assert!(rows(6).starts_with("at buses 0, 1, 2, 3, 4 and 5 the"));
         assert!(rows(7).starts_with("at buses 0, 1, 2, 3, 4 and 2 more the"));
+    }
+
+    #[test]
+    fn currents_have_four_digits_however_small_they_are() {
+        let states = StatesOfFault {
+            bus: 7,
+            ikss_ka: 12.3456,
+            others_ka: vec![0.0, 0.000_031_234, 0.9876, 12_345.6],
+        };
+        assert_eq!(
+            states.to_string(),
+            "bus 7 (12.35 kA or 0 or 0.00003123 or 0.9876 or 12346)"
+        );
     }
 
     #[test]

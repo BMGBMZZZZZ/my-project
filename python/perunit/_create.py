@@ -273,7 +273,10 @@ def create_converter(
         ``"prefault"``, the voltage before the fault, or ``"terminal"``, that
         during the fault, as an ideal phase-locked loop has it. With the
         second there may be no solution near the fault, which is the loss of
-        synchronism of such a converter.
+        synchronism of such a converter. At a voltage of zero it has no angle
+        to follow: that before the fault is taken, and a bolted fault at its
+        bus has another current than one behind a tiny resistance
+        (:func:`perunit.calc_fault` warns). Give ``vm_block_pu`` as well.
     vm_block_pu
         The positive-sequence voltage at its bus below which it stops
         feeding in; 0 for never.
