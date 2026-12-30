@@ -500,6 +500,7 @@ fn run_short_circuit<'py>(
                 .map_err(|err| RunError::Solver(err.message(|row| network.name_of_row(row))))?;
             caveats.extend(network.peak_caveats(&buses, &study, net.f_hz));
             let mut found = vec![network.bus_results(&net, &buses, &study)];
+            caveats.extend(network.breaking_caveats(&buses, &found[0], &study, net.f_hz));
             if branch_results {
                 let flows = network.branch_results(&net, &study);
                 found.extend([flows.lines, flows.trafos, flows.trafo3ws]);
@@ -507,7 +508,6 @@ fn run_short_circuit<'py>(
             }
             complete(&mut tables, found);
         }
-        caveats.extend(compiled.breaking_caveats(&tables[0]));
         Ok::<_, RunError>((tables, Caveat::joined(caveats)))
     })?;
     Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))
@@ -665,6 +665,7 @@ fn run_unbalanced_short_circuit<'py>(
             caveats.extend(network.converter_caveats(&buses, &study));
             caveats.extend(network.peak_caveats(&buses, &study, net.f_hz));
             let mut found = vec![network.bus_results(&net, &buses, kind, &study)];
+            caveats.extend(network.breaking_caveats(&buses, &found[0], &study, net.f_hz));
             if branch_results {
                 let flows = network.branch_results(&net, &study);
                 found.extend([flows.lines, flows.trafos, flows.trafo3ws]);
@@ -673,7 +674,6 @@ fn run_unbalanced_short_circuit<'py>(
             }
             complete(&mut tables, found);
         }
-        caveats.extend(compiled.positive.breaking_caveats(&tables[0]));
         Ok::<_, RunError>((tables, Caveat::joined(caveats)))
     })?;
     Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))

@@ -8,16 +8,23 @@
 //! How that adds up at the fault depends on how the sources reach it
 //! ([`Ways`]).
 //!
+//! The d.c. component is solved for, not estimated from a ratio `R/X`; the
+//! module `decay` says how.
+//!
 //! The text of the standard was not at hand. `docs/reports/M2S.md`
 //! ("Breaking current") says where the numbers here come from and what they
 //! were checked against.
 
+use std::collections::BTreeMap;
 use std::f64::consts::TAU;
 
 use perunit_numeric::{Complex64, r_over_x};
 
+use crate::decay::Decay;
+use crate::shares::Seen;
 use crate::short_circuit::{Feed, ShortCircuit};
-use crate::topology::sources_behind;
+use crate::topology::{Joints, Side};
+use crate::without_load::WithoutLoad;
 
 /// When a circuit breaker opens, and how the sources reach the fault.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -31,6 +38,13 @@ pub struct Breaking {
     pub ways: Ways,
 }
 
+impl Breaking {
+    /// By what angle a network of `f_hz` has turned when the breaker opens.
+    pub(crate) fn angle(&self, f_hz: f64) -> f64 {
+        TAU * f_hz * self.delay_s
+    }
+}
+
 /// How the sources reach a fault, which decides how what is left of their
 /// currents adds up there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,17 +52,21 @@ pub enum Ways {
     /// As the network has it: [`Common`](Ways::Common) if some part of the
     /// network without the faulted bus holds more than one source, or if
     /// several feed a fault that has an impedance itself, and
-    /// [`Own`](Ways::Own) otherwise.
+    /// [`Own`](Ways::Own) otherwise. What is less than a hundredth of the
+    /// fault does not decide: a source by its current, an impedance on the
+    /// way that all sources have in common by its size. The d.c. component is
+    /// that of the network.
     OfTheNetwork,
     /// Each by a way of its own. The current of every source at the fault
-    /// decays for itself, `Ib = sum mu q I"k` of the magnitudes, and so does
-    /// its d.c. component, by `R/X` of its own way.
+    /// decays for itself, `Ib = sum mu q I"k` of the magnitudes. The d.c.
+    /// component is that of the network.
     Own,
     /// By common ones. When a machine there has less to give, the others
     /// give more: the standard's formula for meshed networks takes
     /// `dU" / (c Un / sqrt(3)) (1 - mu q) I"k` of every machine from the
     /// initial current, with the voltage `dU"` across its reactance. The
-    /// d.c. component goes by method C.
+    /// d.c. component is what method C of the standard makes of it, by one
+    /// `R/X` at an equivalent frequency.
     Common,
 }
 
@@ -135,12 +153,9 @@ pub(crate) struct Opening<'a> {
     breaking: Breaking,
     /// `2 pi f t`.
     angle: f64,
-    /// For every row its voltage without load, as a multiple of that of one
-    /// row of its part of the network.
-    without_load: Vec<Complex64>,
-    /// For every row the most sources that a part of the network without it
-    /// holds.
-    behind: Vec<usize>,
+    decay: Decay<'a>,
+    joints: Joints,
+    without_load: WithoutLoad,
 }
 
 /// What is left of a three-phase fault when the breaker opens, as shares of
@@ -154,23 +169,42 @@ pub(crate) struct Left {
     pub(crate) dc: f64,
 }
 
+/// What a source feeds into a fault in the beginning.
+struct Share {
+    row: usize,
+    /// On the voltage level of the fault, per unit there.
+    current: Complex64,
+    /// Whether its angle and magnitude there are known, or the ratio is one
+    /// of several that differ.
+    known: bool,
+    /// The share of it that is left when the breaker opens.
+    keeps: f64,
+}
+
+/// What is less than this share of a fault does not decide how its current is
+/// added up.
+const NEGLIGIBLE: f64 = 0.01;
+
 impl<'a> Opening<'a> {
     /// For the faults of `network`, or `None` if it was not compiled for
     /// their breaking currents.
     pub(crate) fn of(network: &'a ShortCircuit, f_hz: f64) -> Option<Self> {
         let breaking = network.options.currents.breaking?;
-        let mut at_row = vec![0; network.problem.n_bus()];
-        for feed in &network.feeds {
-            at_row[feed.row] += 1;
-        }
-        let ends = network.branches.iter().map(|b| (b.from, b.to));
+        let angle = breaking.angle(f_hz);
+        let joints = network.joints();
         Some(Self {
             network,
             breaking,
-            angle: TAU * f_hz * breaking.delay_s,
-            without_load: network.without_load().1,
-            behind: sources_behind(&at_row, ends),
+            angle,
+            decay: Decay::of(&network.problem, angle, network.places.opening?),
+            without_load: WithoutLoad::of(&joints, &network.branches),
+            joints,
         })
+    }
+
+    /// When the breaker opens.
+    pub(crate) fn delay_s(&self) -> f64 {
+        self.breaking.delay_s
     }
 
     /// The share of its current that `feed` has left which fed in `current`
@@ -180,68 +214,168 @@ impl<'a> Opening<'a> {
         machine.map_or(1.0, |m| m.keeps(current.norm(), self.breaking.delay_s))
     }
 
-    /// What is left of a three-phase fault at `row` that drew `first` per
-    /// unit from the equivalent voltage source, from the column of the
-    /// impedance matrix at the observed rows and the ratios `R/X` at the
-    /// equivalent frequencies.
-    pub(crate) fn left(
-        &self,
-        row: usize,
-        first: Complex64,
-        transfer: &[Complex64],
-        ratios: &[f64],
-    ) -> Left {
-        let problem = &self.network.problem;
-        let c = problem.voltage_factor[row];
-        let mut feeding = 0;
-        let (mut own, mut own_dc, mut common) = (0.0, 0.0, first);
+    /// What is left of the three-phase fault that sees `seen`.
+    pub(crate) fn left(&self, seen: Seen<'_>) -> Left {
+        let row = seen.row;
+        let c = self.network.problem.voltage_factor[row];
+        let first = c / seen.z;
+        let mut shares = Vec::new();
+        let mut common = first;
         for feed in &self.network.feeds {
-            let at = problem.observed.binary_search(&feed.row);
-            let at = at.expect("the rows of the sources are observed");
             // what it feeds into the network; nothing where no way leads to the fault
-            let current = transfer[at] * first / feed.z;
+            let current = self.transfer(feed, seen) * first / feed.z;
             if current == Complex64::ZERO {
                 continue;
             }
-            feeding += 1;
             let keeps = self.keeps(feed, current);
             let drop = Complex64::new(0.0, feed.z.im) * current / c;
             common -= drop * (1.0 - keeps) * current;
-            // what of it is the fault's, on the voltage level there; NaN if
-            // that depends on the way, as with unlike transformers in parallel
-            let ratio = self.without_load[feed.row] / self.without_load[row];
-            let share = current * ratio.conj();
-            own += keeps * share.norm();
-            own_dc += share.norm() * (-self.angle * r_over_x(share.inv())).exp();
+            let known = self.without_load.ratio(feed.row, row);
+            let ratio = known.unwrap_or_else(|| self.without_load.ratio_by_some_way(feed.row, row));
+            shares.push(Share {
+                row: feed.row,
+                current: current * ratio.conj(),
+                known: known.is_some(),
+                keeps,
+            });
         }
         let by_common_ways = match self.breaking.ways {
             Ways::Own => false,
             Ways::Common => true,
-            Ways::OfTheNetwork => {
-                let through_impedance = problem.fault_impedance[row] != Complex64::ZERO;
-                self.behind[row] > 1 || through_impedance && feeding > 1
-            }
+            Ways::OfTheNetwork => self.by_common_ways(seen, first.norm(), &shares),
         };
-        // Where nothing says what the current of a source is at the fault, or
-        // what the impedance between them, the other way does without.
-        let share_of = |own: f64, common: f64| {
-            let share = if by_common_ways || own.is_nan() {
-                common
-            } else {
-                own / first.norm()
-            };
-            // The magnitudes of the shares can add to more than the current
-            // itself, which nothing makes grow. `min` would hide a NaN.
-            if share > 1.0 { 1.0 } else { share }
+        let left = if by_common_ways {
+            common.norm()
+        } else {
+            sum_of_what_is_left(first, &shares)
         };
-        let method_c = ratios
-            .last()
-            .map_or(f64::NAN, |ratio| (-self.angle * ratio).exp());
+        // The magnitudes of the shares can add to more than the current
+        // itself, which nothing makes grow. `min` would hide a NaN.
+        let share = left / first.norm();
         Left {
-            symmetrical: share_of(own, common.norm() / first.norm()),
-            dc: share_of(own_dc, method_c),
+            symmetrical: if share > 1.0 { 1.0 } else { share },
+            dc: self.dc(seen),
         }
     }
+
+    /// What is left of what `feed` has of that fault. Of a source elsewhere
+    /// than at the fault the d.c. component is known only if the
+    /// [flows](crate::short_circuit::ShortCircuitOptions::flows) are asked
+    /// for.
+    pub(crate) fn left_of(&self, feed: &Feed, seen: Seen<'_>) -> Left {
+        let c = self.network.problem.voltage_factor[seen.row];
+        let share = self.transfer(feed, seen) / (seen.z * feed.z);
+        Left {
+            symmetrical: self.keeps(feed, share * c),
+            dc: self.decay.of_a_source(seen, feed.row, feed.z, share),
+        }
+    }
+
+    /// What a unit of the current of the fault takes from the voltage at
+    /// `feed`.
+    fn transfer(&self, feed: &Feed, seen: Seen<'_>) -> Complex64 {
+        let observed = &self.network.problem.observed;
+        let position = observed.binary_search(&feed.row);
+        seen.transfer[position.expect("the rows of the sources are observed")]
+    }
+
+    /// Whether several of the sources have a way in common to the fault that
+    /// sees `seen` and draws `all` per unit, by the rule of
+    /// [`Ways::OfTheNetwork`].
+    fn by_common_ways(&self, seen: Seen<'_>, all: f64, shares: &[Share]) -> bool {
+        let (matters, long) = (NEGLIGIBLE * all, NEGLIGIBLE * seen.z.norm());
+        let mut here = seen.row;
+        // what lies between the fault and `here`, where all go through
+        let mut between = self.network.problem.fault_impedance[here].norm();
+        loop {
+            // the sources in each part of the network without `here`: all
+            // together, and the largest
+            let mut parts: BTreeMap<usize, (f64, f64)> = BTreeMap::new();
+            for share in shares {
+                if let Side::Part(number) = self.joints.side(here, share.row) {
+                    let (sum, largest) = parts.entry(number).or_default();
+                    let magnitude = share.current.norm();
+                    *sum += magnitude;
+                    *largest = largest.max(magnitude);
+                }
+            }
+            let everything: f64 = shares.iter().map(|share| share.current.norm()).sum();
+            let largest = shares.iter().map(|share| share.current.norm());
+            if everything - largest.fold(0.0, f64::max) <= matters {
+                return false; // there is but one
+            }
+            if between > long {
+                return true;
+            }
+            let with_several = |(_, (sum, largest)): &(usize, (f64, f64))| sum - largest > matters;
+            let Some((number, (sum, _))) = parts.into_iter().find(with_several) else {
+                return false;
+            };
+            // they are in one part of it. If the others are nothing beside
+            // them and one row is the way there, it may be next to this one.
+            let mut beside = self.joints.neighbours[here].iter().copied();
+            let mut ways = beside
+                .by_ref()
+                .filter(|&(there, _)| self.joints.side(here, there) == Side::Part(number));
+            let Some((next, way)) = ways.next() else {
+                return true;
+            };
+            let mut admittance = self.network.branches[way].series_admittance();
+            for (there, way) in ways {
+                if there != next {
+                    return true;
+                }
+                admittance += self.network.branches[way].series_admittance();
+            }
+            if everything - sum > matters {
+                return true;
+            }
+            between += admittance.inv().norm();
+            here = next;
+        }
+    }
+
+    /// The d.c. component that is left of a fault, as a share of its first
+    /// peak. NaN where it is not defined.
+    fn dc(&self, seen: Seen<'_>) -> f64 {
+        match self.network.places.method_c {
+            Some(place) if self.decay.is_defined(seen) => {
+                let ratio = self.network.problem.other_frequencies[place].ratio.re;
+                (-self.angle * r_over_x(seen.at[place].impedance) * ratio).exp()
+            }
+            Some(_) => f64::NAN,
+            None => self.decay.of_the_fault(seen),
+        }
+    }
+}
+
+/// What is left of a fault that drew `first` in the beginning if each of its
+/// sources reaches it by a way of its own: the sum of the magnitudes.
+///
+/// Where the ratio between a source and the fault is one of several, as
+/// behind unlike transformers in parallel, its share at the fault is known up
+/// to those few per cent. All shares together are the current of the fault,
+/// which corrects them.
+fn sum_of_what_is_left(first: Complex64, shares: &[Share]) -> f64 {
+    let sum = |known: bool| -> Complex64 {
+        let of_these = shares.iter().filter(|share| share.known == known);
+        of_these.map(|share| share.current).sum()
+    };
+    let unknown = sum(false);
+    let correction = if unknown == Complex64::ZERO {
+        1.0
+    } else {
+        ((first - sum(true)) / unknown).norm()
+    };
+    let left = shares.iter().map(|share| {
+        let magnitude = share.keeps * share.current.norm();
+        if share.known {
+            magnitude
+        } else {
+            magnitude * correction
+        }
+    });
+    left.sum()
 }
 
 #[cfg(test)]
@@ -295,7 +429,7 @@ mod tests {
         assert_eq!((at(0.049, 50.0), at(0.05, 50.0)), (0.15, 0.092));
         assert_eq!((at(0.099, 50.0), at(0.10, 50.0)), (0.092, 0.055));
         assert_eq!((at(0.25, 50.0), at(3.0, 50.0)), (0.055, 0.055));
-        // whole periods at 60 Hz, which no binary fraction hits
-        assert_eq!((at(1.0 / 60.0, 60.0), at(5.0 / 60.0, 60.0)), (0.15, 0.055));
+        // an edge that rounding has moved: this difference is below 0.1
+        assert_eq!(at(0.3 - 0.2, 50.0), 0.055);
     }
 }

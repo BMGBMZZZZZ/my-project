@@ -1,7 +1,7 @@
 """The breaking current of a fault and its d.c. component: ``perunit.calc_sc(net, ib=True, tmin_s=...)``.
 
 pandapower 3.5.6 has neither. Everything is worked by hand: the factors in the tests themselves, whole networks on
-dense matrices (``decaying_faults.py``), the d.c. component against the exact transient of the network.
+dense matrices and the exact transient of the network, which the d.c. component is (``decaying_faults.py``).
 """
 
 import copy
@@ -11,12 +11,14 @@ import warnings
 import numpy as np
 import pandapower as pp
 import pytest
-from decaying_faults import ByHand, mu, q, split
+from decaying_faults import ByHand, kappa, mu, q, split
 
 import perunit
 
 SQRT2, SQRT3 = math.sqrt(2.0), math.sqrt(3.0)
 DELAYS = [0.02, 0.05, 0.10, 0.25]
+# The exponential that the decay is solved with is one to 2.4e-8, for any share of the first peak.
+SOLVED = 3e-8
 
 
 def table(net, name="res_bus_sc", tmin_s=0.1, **options):
@@ -184,7 +186,7 @@ def test_sources_with_their_own_way_to_the_fault_and_a_common_one():
         for topology in ("auto", "radial", "meshed"):
             got = table(net, topology=topology)
             assert got.ib_ka[bus] == pytest.approx(hand["ib"][topology], rel=1e-9)
-            assert got.idc_ka[bus] == pytest.approx(hand["idc"][topology], rel=1e-9)
+            assert got.idc_ka[bus] == pytest.approx(hand["idc"][topology], abs=SOLVED * SQRT2 * hand["ikss"])
 
 
 def test_the_impedance_of_the_fault_is_a_way_that_all_sources_have_in_common():
@@ -196,7 +198,8 @@ def test_the_impedance_of_the_fault_is_a_way_that_all_sources_have_in_common():
         assert (hand["chosen"], of_one["chosen"]) == ("meshed" if z else "radial", "radial")
         for case, want in ((net, hand), (one, of_one)):
             got = table(case, tmin_s=0.05, r_fault_ohm=z.real, x_fault_ohm=z.imag)
-            assert (got.ib_ka[0], got.idc_ka[0]) == pytest.approx((want["ib"]["auto"], want["idc"]["auto"]), rel=1e-9)
+            assert got.ib_ka[0] == pytest.approx(want["ib"]["auto"], rel=1e-9)
+            assert got.idc_ka[0] == pytest.approx(want["idc"]["auto"], abs=SOLVED * SQRT2 * want["ikss"])
 
 
 def random_station(seed):
@@ -229,24 +232,29 @@ def test_random_networks_against_dense_matrices(seed):
     tmin_s = [*DELAYS, 0.07, 0.6][seed % 6]
     hand = ByHand(net)
     want = [hand.fault(bus, tmin_s) for bus in range(len(net.bus))]
+    peak = SQRT2 * np.array([fault["ikss"] for fault in want])
     for topology in ("auto", "radial", "meshed"):
         got = table(net, tmin_s=tmin_s, topology=topology)
-        for current in ("ib", "idc"):
-            expected = np.array([fault[current][topology] for fault in want])
-            assert got[f"{current}_ka"].to_numpy() == pytest.approx(expected, rel=1e-9, abs=1e-15), (topology, current)
-    assert got.ikss_ka.to_numpy() == pytest.approx(np.array([fault["ikss"] for fault in want]), rel=1e-9)
+        of = lambda current: np.array([fault[current][topology] for fault in want])  # noqa: B023, E731
+        assert got.ib_ka.to_numpy() == pytest.approx(of("ib"), rel=1e-9), topology
+        assert (np.abs(got.idc_ka.to_numpy() - of("idc")) < SOLVED * peak).all(), topology
+    assert got.ikss_ka.to_numpy() == pytest.approx(peak / SQRT2, rel=1e-9)
     bus = int(np.random.default_rng(seed).integers(len(net.bus)))
     solved = copy.deepcopy(net)
     perunit.calc_sc(solved, bus=bus, ib=True, tmin_s=tmin_s, branch_results=True)
-    for (element, index), ib in want[bus]["sources"].items():
-        assert solved[f"res_{element}_sc"].ib_ka[index] == pytest.approx(ib, rel=1e-9), (element, index)
+    for (element, index), fault in want[bus]["sources"].items():
+        row = solved[f"res_{element}_sc"].loc[index]
+        assert row.ib_ka == pytest.approx(fault["ib"], rel=1e-9), (element, index)
+        # where others feed in on its way its share can be large at first in one loop of the network and small as a whole
+        assert row.idc_ka == pytest.approx(fault["idc"], abs=3.0 * SOLVED * peak[bus]), (element, index)
     # one bus asked for or all of them, with or without the flows
     assert solved.res_bus_sc.ib_ka[bus] == pytest.approx(want[bus]["ib"]["auto"], rel=1e-9)
+    assert solved.res_bus_sc.idc_ka[bus] == pytest.approx(table(net, tmin_s=tmin_s).idc_ka[bus], rel=1e-9, abs=1e-12 * peak[bus])
 
 
 def test_the_random_networks_have_faults_of_both_kinds():
-    kinds = [ByHand(net).meshed(bus) for net in map(random_station, range(12)) for bus in net.bus.index]
-    assert 10 < sum(kinds) < len(kinds) - 10
+    kinds = [ByHand(net).fault(bus, 0.1)["chosen"] for net in map(random_station, range(12)) for bus in net.bus.index]
+    assert 10 < kinds.count("meshed") < len(kinds) - 10
 
 
 @pytest.mark.filterwarnings("ignore:.*power station unit")
@@ -265,19 +273,33 @@ def test_a_transformer_off_its_nominal_ratio_between_source_and_fault():
     assert got.ib_ka[hv] == pytest.approx(sources["ext_grid"] + sources["gen"] * 6.3 / 38.5, rel=1e-9)
 
 
-def test_unlike_transformers_in_parallel_leave_the_formula_for_meshed_networks():
-    """Two ratios lead from the generator to the fault, so that there is no telling what its current is there. The other
-    formula does without."""
+@pytest.mark.parametrize("cable_km", [0.0, 2.0])
+def test_a_source_behind_unlike_transformers_in_parallel(cable_km):
+    """Two ratios lead from the generator to the fault, so that neither tells what its current is there. But what the
+    feeder does not give is the generator's. Before the fault a current flows around the two, which the method leaves out."""
     net = bus_with(generator(vn_kv=6.3, sn_mva=20.0, rdss_ohm=0.01), vn_kv=6.0)
     hv = pp.create_bus(net, 35.0)
     for hv_kv in (38.5, 35.0):
         pp.create_transformer_from_parameters(net, hv, 0, 25.0, hv_kv, 6.3, 0.4, 8.0, 0.0, 0.0)
-    feeder(500.0)(net, hv)
-    want = table(net, topology="meshed").loc[hv]
-    assert want.ib_ka < want.ikss_ka
+    at = hv
+    if cable_km:
+        at = pp.create_bus(net, 35.0)
+        line(net, at, hv, cable_km)
+    feeder(500.0)(net, at)
+    # at 35 kV: two impedances side by side, each corrected; the generator is behind them
+    seen = split(1.1 * 35.0**2 / 500.0, 0.1) + cable_km * complex(0.12, 0.1)
+    current = 1.1 * 35.0 / SQRT3 / seen
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        found = {topology: table(net, topology=topology).loc[hv] for topology in ("auto", "radial", "meshed")}
+        sources = {name: table(net, f"res_{name}_sc", bus=hv, branch_results=True).loc[0] for name in ("gen", "ext_grid")}
+    whole = 1.1 * 35.0 / SQRT3 / complex(found["auto"].rk_ohm, found["auto"].xk_ohm)
+    keeps = sources["gen"].ib_ka / sources["gen"].ikss_ka
+    assert 0.6 < keeps < 0.9 and sources["ext_grid"].ikss_ka == pytest.approx(abs(current), rel=1e-9)
+    want = abs(current) + keeps * abs(whole - current)
     for topology in ("auto", "radial"):
-        got = table(net, topology=topology).loc[hv]
-        assert (got.ib_ka, got.idc_ka) == (want.ib_ka, want.idc_ka)
+        assert found[topology].ib_ka == pytest.approx(want, rel=1e-9)
+    assert found["meshed"].ib_ka != pytest.approx(want, rel=1e-3)
 
 
 # --- the d.c. component -----------------------------------------------------------
@@ -298,8 +320,10 @@ def test_the_dc_component_of_one_source_by_hand(tmin_s):
             warnings.simplefilter("ignore", UserWarning)
             tables = [table(net, tmin_s=tmin_s, ip=True, topology=topology) for topology in ("auto", "radial", "meshed")]
         for bus, seen in ((0, z), (far, z + 2.0 * complex(0.12, 0.1))):
-            want = SQRT2 * tables[0].ikss_ka[bus] * math.exp(-2.0 * math.pi * f_hz * tmin_s * seen.real / seen.imag)
-            assert [got.idc_ka[bus] for got in tables] == pytest.approx([want] * 3, rel=1e-9)
+            first = SQRT2 * tables[0].ikss_ka[bus]
+            want = first * math.exp(-2.0 * math.pi * f_hz * tmin_s * seen.real / seen.imag)
+            assert [got.idc_ka[bus] for got in tables] == pytest.approx([want] * 3, abs=SOLVED * first)
+            assert tables[2].idc_ka[bus] == pytest.approx(want, rel=1e-9)
         # the peak current has the other resistance beside it
         assert tables[0].ip_ka[0] == pytest.approx(SQRT2 * tables[0].ikss_ka[0] * (1.02 + 0.98 * math.exp(-3.0 * 0.07)), rel=1e-9)
 
@@ -319,21 +343,160 @@ def test_the_equivalent_frequency_of_the_dc_component(f_hz, cycles, frequency):
     assert got.idc_ka[0] == pytest.approx(want, rel=1e-9)
 
 
-def test_the_dc_component_against_the_exact_transient():
-    """The exact decay is a sum of exponentials, one for every time constant of the network. Where every source has a way
-    of its own to the fault the sum of theirs is within a percent of the first peak; method C, which takes one
-    exponential for all, misses it by more, mostly to the safe side."""
-    missed = {"radial": [], "meshed": []}
+def test_method_c_against_the_exact_transient():
+    """The decay is a sum of exponentials, one for every time constant of the network. Method C, which takes one for all,
+    misses the exact d.c. component by up to a third of the first peak, mostly to the safe side."""
+    missed = []
     for seed in range(20):
         net = random_station(seed)
         hand = ByHand(net)
         for tmin_s in (0.05, 0.1):
-            got = table(net, tmin_s=tmin_s)
-            for bus in range(len(net.bus)):
-                by = "meshed" if hand.meshed(bus) else "radial"
-                missed[by].append((got.idc_ka[bus] - hand.exact_dc(bus, tmin_s)) / (SQRT2 * got.ikss_ka[bus]))
-    assert -0.01 < min(missed["radial"]) and max(missed["radial"]) < 0.01
-    assert -0.05 < min(missed["meshed"]) < -0.005 and 0.1 < max(missed["meshed"]) < 0.5
+            got = table(net, tmin_s=tmin_s, topology="meshed")
+            missed += [(got.idc_ka[bus] - hand.dc(bus, tmin_s)[0]) / (SQRT2 * got.ikss_ka[bus]) for bus in range(len(net.bus))]
+    assert -0.05 < min(missed) < -0.005 and 0.1 < max(missed) < 0.35
+
+
+def test_a_reactor_with_a_cable_beside_it():
+    """The only source, but no single time constant: after 0.1 s what is left is the d.c. component of the reactor, which the
+    ratio R/X of both together, 0.40, would have gone within 0.02 s."""
+    net = bus_with(feeder(500.0, rx=0.05))
+    far = pp.create_bus(net, 10.0)
+    line(net, 0, far, 2.0, 0.32, 0.109)
+    pp.create_impedance(net, 0, far, 0.001, 0.05, sn_mva=10.0)
+    for tmin_s, left in ((0.02, 10.2846), (0.05, 7.8166), (0.1, 4.9478)):
+        got = table(net, tmin_s=tmin_s).loc[far]
+        assert got.idc_ka == pytest.approx(left, abs=5e-5)
+    # two loops of resistances and inductances by hand: the current of the reactor and that of the cable
+    ohm = [1.1 * 100.0 / 500.0 * split(1.0, 0.05), 10.0 * complex(0.001, 0.05), 2.0 * complex(0.32, 0.109)]
+    r, x = (np.array([[part(ohm[0] + ohm[1]), part(ohm[0])], [part(ohm[0]), part(ohm[0] + ohm[2])]]) for part in (np.real, np.imag))
+    decay = np.linalg.solve(x, -r)
+    lam, w = np.linalg.eig(decay)
+    steady = np.linalg.solve(r + 1j * x, np.ones(2) * 1.1 * 10.0 / SQRT3)
+    left = w @ np.diag(np.exp(2.0 * math.pi * 50.0 * 0.1 * lam)) @ np.linalg.inv(w) @ steady
+    assert got.idc_ka == pytest.approx(SQRT2 * abs(left.sum()), abs=SOLVED * SQRT2 * got.ikss_ka)
+
+
+@pytest.mark.parametrize("tmin_s", [0.05, 0.1])
+def test_what_is_next_to_nothing_changes_nothing(tmin_s):
+    """A motor of 1 W, a millimetre of line and an arc of a nano-ohm made of two sources with ways of their own ones by a
+    common way, and what was left of the fault jumped by per cents."""
+    def station(*, short=None, small=False, more=False):
+        net = bus_with(feeder(), generator())
+        at = 0
+        if short is not None:
+            at = pp.create_bus(net, 10.0)
+            line(net, 0, at, short)
+        if small:
+            motor(1e-6)(net, at)
+        if more:
+            motor(1e-6)(net, pp.create_bus(net, 10.0))
+            line(net, at, len(net.bus) - 1, 1.0)
+        return net, at
+
+    plain = table(*station()[:1], tmin_s=tmin_s).loc[0]
+    assert plain.ib_ka == pytest.approx(ByHand(station()[0]).fault(0, tmin_s)["ib"]["radial"], rel=1e-9)
+    for case in (dict(short=1e-6), dict(small=True), dict(more=True), dict(short=1e-6, small=True, more=True)):
+        net, at = station(**case)
+        got = table(net, tmin_s=tmin_s).loc[at]
+        assert (got.ib_ka, got.idc_ka) == pytest.approx((plain.ib_ka, plain.idc_ka), rel=1e-4), case
+    got = table(station()[0], tmin_s=tmin_s, r_fault_ohm=1e-9).loc[0]
+    assert (got.ib_ka, got.idc_ka) == pytest.approx((plain.ib_ka, plain.idc_ka), rel=1e-6)
+
+
+def test_unlike_transformers_elsewhere_have_no_say():
+    """A loop that no source has on its way to the fault. It draws a little, as the method leaves out what flows around it
+    without a fault; the currents of the sources are known all the same, and they add up as without it."""
+    net = bus_with(feeder(), generator())
+    away = pp.create_bus(net, 35.0)
+    for hv_kv in (38.5, 35.0):
+        pp.create_transformer_from_parameters(net, away, 0, 25.0, hv_kv, 10.5, 0.4, 8.0, 0.0, 0.0)
+    got = {topology: table(net, topology=topology).loc[0] for topology in ("auto", "radial", "meshed")}
+    sources = [table(net, f"res_{name}_sc", bus=0, branch_results=True).loc[0] for name in ("ext_grid", "gen")]
+    want = sum(row.ib_ka for row in sources)
+    assert got["auto"].ib_ka == got["radial"].ib_ka == pytest.approx(want, rel=1e-9)
+    assert abs(got["meshed"].ib_ka / want - 1.0) > 1e-3 and want < 0.95 * got["auto"].ikss_ka
+    assert got["auto"].idc_ka == pytest.approx(sum(row.idc_ka for row in sources), rel=2e-2)
+
+
+# --- the sources ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_the_peak_and_the_heat_of_every_source_on_dense_matrices(seed):
+    net = random_station(seed)
+    hand = ByHand(net)
+    for bus, z_ohm in ((seed % len(net.bus), 0j), (0, complex(0.0, 0.0)), (len(net.bus) - 1, complex(0.05, 0.1))):
+        got = copy.deepcopy(net)
+        perunit.calc_sc(got, bus=bus, ip=True, ith=True, tk_s=0.4, branch_results=True, r_fault_ohm=z_ohm.real, x_fault_ohm=z_ohm.imag)
+        (factor, ith), of_sources = hand.peaks(bus, 0.4, z_ohm)
+        row = got.res_bus_sc.loc[bus]
+        assert (row.ip_ka, row.ith_ka) == pytest.approx((SQRT2 * factor * row.ikss_ka, ith), rel=1e-9)
+        for (element, index), (factor, ith) in of_sources.items():
+            row = got[f"res_{element}_sc"].loc[index]
+            assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=1e-6), (element, index)
+            assert row.ith_ka == pytest.approx(ith, rel=1e-6), (element, index)
+
+
+def test_the_peak_and_the_heat_of_every_source_against_the_exact_transient():
+    """By what is left of its own d.c. component after half a period the peak of a source is met within one per cent if it is at
+    the fault. Elsewhere it is not too low by more, and up to a sixth too high where others hold the voltage on its way at such
+    an angle that the component is gone within the half period. The factor of the whole fault misses single sources by a
+    third, to both sides."""
+    at_the_fault, elsewhere, of_the_fault, heats = [], [], [], []
+    for seed in range(12):
+        net = random_station(seed)
+        hand = ByHand(net)
+        bus = int(np.random.default_rng(seed).integers(len(net.bus)))
+        perunit.calc_sc(net, bus=bus, ip=True, ith=True, tk_s=0.1, branch_results=True)
+        factor = net.res_bus_sc.ip_ka[bus] / net.res_bus_sc.ikss_ka[bus]
+        for (element, index), (peak, ith) in hand.exact_peaks(bus, 0.1)[1].items():
+            row = net[f"res_{element}_sc"].loc[index]
+            of_these = at_the_fault if net[element].bus[index] == bus else elsewhere
+            of_these.append(row.ip_ka / peak - 1.0)
+            of_the_fault.append(factor * row.ikss_ka / peak - 1.0)
+            heats.append(row.ith_ka / ith - 1.0)
+    within = lambda errors, low, high: len(errors) >= 5 and low < min(errors) and max(errors) < high  # noqa: E731
+    assert within(at_the_fault, -0.01, 0.01) and within(elsewhere, -0.015, 0.17)
+    assert min(of_the_fault) < -0.25 and max(of_the_fault) > 0.25
+    assert within(heats, -0.02, 0.06)
+
+
+def test_a_generator_whose_breaker_finds_no_zero_while_the_fault_has_one():
+    """A unit of 125 MVA, a fault at its terminals. The network behind the transformer feeds more, with less d.c. component,
+    and the current of the fault has zeros after 0.05 s. The breaker of the generator carries that of the generator alone."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    high, at = pp.create_bus(net, 110.0), pp.create_bus(net, 13.8)
+    feeder(8000.0)(net, high)
+    trafo = pp.create_transformer_from_parameters(
+        net, high, at, 1.05 * 125.0, 121.0, 13.8, 0.25, 14.0, 0.0, 0.0, vector_group="YNd", shift_degree=330.0, oltc=False
+    )
+    resistance, reactance = 0.0015 * 13.8**2 / 125.0, 0.15 * 13.8**2 / 125.0
+    generator(125.0, 0.15, resistance, 13.8, cos_phi=0.85, power_station_trafo=trafo)(net, at)
+    with pytest.warns(UserWarning, match=r"gen\[0\] in a fault at bus 1: 0\.05 s after .*generator circuit breaker.*no zero") as found:
+        table(net, tmin_s=0.05)
+    assert len(found) == 1
+    with pytest.warns(UserWarning, match="generator circuit breaker"):
+        solved = copy.deepcopy(net)
+        perunit.calc_sc(solved, bus=at, ip=True, ib=True, tmin_s=0.05, branch_results=True)
+    of_fault, of_generator = solved.res_bus_sc.loc[at], solved.res_gen_sc.loc[0]
+    assert of_fault.idc_ka < SQRT2 * of_fault.ib_ka
+    # its own circuit: its resistance and its reactance, whatever the network does
+    decay = math.exp(-2.0 * math.pi * 50.0 * 0.05 * resistance / reactance)
+    assert of_generator.idc_ka == pytest.approx(SQRT2 * of_generator.ikss_ka * decay, rel=1e-6)
+    assert of_generator.idc_ka > 1.1 * SQRT2 * of_generator.ib_ka
+    assert of_generator.ip_ka == pytest.approx(SQRT2 * of_generator.ikss_ka * kappa(0.05), rel=1e-7)
+    # the breaker of the transformer carries what the network gives, which has its zeros
+    of_grid = solved.res_ext_grid_sc.loc[0]
+    assert of_grid.idc_ka < SQRT2 * of_grid.ib_ka
+
+
+def test_a_small_motor_whose_current_is_gone_is_not_worth_a_warning():
+    # q = 0 after 0.25 s: nothing is left of its symmetrical current, and next to nothing of the d.c. component
+    net = bus_with(feeder(), motor(0.05, pole_pairs=4))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        got = table(net, "res_motor_sc", tmin_s=0.25, bus=0, branch_results=True).loc[0]
+    assert got.ib_ka == 0.0 and 0.0 < got.idc_ka < 1e-3 * got.ikss_ka
 
 
 # --- unbalanced faults --------------------------------------------------------------
@@ -351,8 +514,10 @@ def test_an_unbalanced_fault_does_not_decay(fault):
     assert got.ib_ka.to_numpy() == pytest.approx(got.ikss_ka.to_numpy(), rel=1e-14)
     ratio = (three.idc_ka / three.ikss_ka).to_numpy()
     assert (got.idc_ka / got.ikss_ka).to_numpy() == pytest.approx(ratio, rel=1e-9)
-    sources = table(net, "res_gen_sc", fault=fault, bus=2, branch_results=True)
+    sources, balanced = (table(net, "res_gen_sc", fault=kind, bus=2, branch_results=True) for kind in (fault, "3ph"))
     assert sources.ib_ka.tolist() == sources.ikss_ka.tolist() and sources.ib_ka.min() > 0.0
+    ratio = (balanced.idc_ka / balanced.ikss_ka).to_numpy()
+    assert (sources.idc_ka / sources.ikss_ka).to_numpy() == pytest.approx(ratio, rel=1e-9) and ratio.min() > 0.0
 
 
 # --- the options and the tables -------------------------------------------------------
@@ -362,7 +527,9 @@ def test_the_columns_are_there_when_they_are_asked_for():
     net = bus_with(feeder(), generator())
     columns = ["ikss_ka", "skss_mw", "ip_ka", "ith_ka", "ib_ka", "idc_ka", "rk_ohm", "xk_ohm"]
     assert list(table(net, ip=True, ith=True).columns) == columns
-    assert list(table(net, "res_gen_sc", ip=True, ith=True, bus=0, branch_results=True).columns) == ["ikss_ka", "ikss_degree", "ip_ka", "ith_ka", "ib_ka"]
+    assert list(table(net, "res_gen_sc", ip=True, ith=True, bus=0, branch_results=True).columns) == [
+        "ikss_ka", "ikss_degree", "ip_ka", "ith_ka", "ib_ka", "idc_ka",
+    ]  # fmt: skip
     # no other current is changed by asking for it
     plain = copy.deepcopy(net)
     perunit.calc_sc(plain, ip=True, ith=True)

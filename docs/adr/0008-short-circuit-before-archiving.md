@@ -165,3 +165,26 @@ around it.
   [M2S.md](../reports/M2S.md#power-station-units).
 - Still out of scope: a transformer with three windings as that of a unit, the
   steady-state current `Ik`, ANSI/IEEE C37.010.
+
+## Amendment (2026-12-30): the d.c. component is solved for
+
+The review of the breaking current compared `idc_ka` with the exact transient. The
+standard's method C for meshed networks is up to a third of the first peak too
+high there, and with large generators and long delays up to a quarter too low.
+The rule that chose between that method and the sum over single sources could
+turn on an impedance of no size or on a source of no weight, and moved the value
+by as much.
+
+- **`idc_ka` is the d.c. component of the network** itself, within 2.4e-8 of the first
+  peak. It needs no choice of a method, and no more data than the standard's.
+  `topology="meshed"` writes the standard's value, for whoever has to show its
+  formula. This is the one place where perunit leaves a method of the standard for
+  a better solution of the same problem by default; the quantity, the voltage
+  source, the impedances and the factors are the standard's.
+- **A single source has a peak, a thermal equivalent and a d.c. component of its
+  own**, and no longer the factors of the fault, which can miss them by half. A
+  source with nothing on its way has the standard's formulas.
+- **A current without a zero is looked for in every source** at the faulted bus,
+  not only in the sum: a generator circuit breaker never carries the sum.
+- `ip_ka` and `ith_ka` of the fault stay by the standard's methods (B, C, or
+  `R/X` at the fault), as in pandapower.

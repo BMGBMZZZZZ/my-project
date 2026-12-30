@@ -27,8 +27,9 @@ pub use csc::{CscError, CscMatrix};
 pub use dc::DcProblem;
 pub use decoupled::DecoupledMatrices;
 pub use fault::{
-    CurrentSource, EquivalentFrequency, FaultCurrent, FaultKind, FaultProblem, FaultStudy,
-    SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy, phases, r_over_x,
+    AtOtherFrequency, CurrentSource, FaultCurrent, FaultKind, FaultProblem, FaultStudy,
+    OtherFrequency, SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy,
+    at_frequency, phases, r_over_x,
 };
 pub use limited::{
     AngleReference, LimitedFault, LimitedFaultProblem, LimitedSource, SequenceMatrix, SourceLaw,

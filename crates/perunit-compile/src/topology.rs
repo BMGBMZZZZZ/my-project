@@ -112,74 +112,130 @@ impl UnionFind {
     }
 }
 
-/// For every row the most sources that one part of the network holds without
-/// that row: what the branches still join when it is taken out. The sources
-/// at the row itself, of which `sources` has the number, are in no part.
+/// How the branches of a network hold it together: what it falls into without
+/// one of its rows, and which branches are in loops with one another.
 ///
-/// One pass: a depth-first search finds the parts that a row alone joins to
-/// the rest (Hopcroft and Tarjan, Communications of the ACM 16, 1973,
-/// 372-378).
-pub(crate) fn sources_behind(
-    sources: &[usize],
-    branches: impl Iterator<Item = (usize, usize)>,
-) -> Vec<usize> {
-    const NOT_YET: usize = usize::MAX;
-    let n = sources.len();
-    let mut neighbours = vec![Vec::new(); n];
-    for (a, b) in branches {
-        neighbours[a].push(b);
-        neighbours[b].push(a);
-    }
-    // when the search came to a row, and the earliest row that it or one
-    // reached from it has a branch to
-    let (mut came, mut earliest) = (vec![NOT_YET; n], vec![0; n]);
-    // the sources at a row and at those reached from it, and of these the
-    // ones in parts that the row alone joins to the rest
-    let (mut below, mut parted) = (sources.to_vec(), vec![0; n]);
-    let mut most = vec![0; n];
-    let mut clock = 0;
-    for start in 0..n {
-        if came[start] != NOT_YET {
-            continue;
+/// One depth-first search finds both (Hopcroft and Tarjan, Communications of
+/// the ACM 16, 1973, 372-378).
+pub(crate) struct Joints {
+    /// For every row the first one that the branches join it to.
+    pub(crate) island: Vec<usize>,
+    /// For every branch a number that it shares with those it is in a loop
+    /// with, directly or through others.
+    pub(crate) loop_of: Vec<usize>,
+    /// For every row the rows that branches join to it, each with the branch.
+    pub(crate) neighbours: Vec<Vec<(usize, usize)>>,
+    /// When the search came to a row.
+    came: Vec<usize>,
+    /// For every row the parts of the network that nothing but it joins to
+    /// the rest: each is what the search came to from the first of these
+    /// moments until before the second. In ascending order.
+    parted: Vec<Vec<(usize, usize)>>,
+}
+
+/// Where a row is once another one is taken out of the network.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Side {
+    /// It is that row.
+    Here,
+    /// In the part of this number.
+    Part(usize),
+    /// Nothing joined the two before either.
+    Apart,
+}
+
+impl Joints {
+    /// Of a network of `n` rows with branches between these pairs of them.
+    pub(crate) fn of(n: usize, branches: impl Iterator<Item = (usize, usize)>) -> Self {
+        const NOT_YET: usize = usize::MAX;
+        let mut neighbours = vec![Vec::new(); n];
+        let mut loop_of = Vec::new();
+        for (k, (a, b)) in branches.enumerate() {
+            neighbours[a].push((b, k));
+            neighbours[b].push((a, k));
+            loop_of.push(NOT_YET);
         }
-        // the rows of this part of the network, and the way to the present
-        // one, each with the next of its neighbours to look at
-        let (mut part, mut way) = (Vec::new(), Vec::new());
-        let mut arrive = |row: usize, came: &mut [usize], earliest: &mut [usize]| {
-            (came[row], earliest[row]) = (clock, clock);
-            clock += 1;
-            part.push(row);
-        };
-        arrive(start, &mut came, &mut earliest);
-        way.push((start, 0));
-        while let Some((row, next)) = way.last_mut() {
-            let row = *row;
-            if let Some(&other) = neighbours[row].get(*next) {
-                *next += 1;
-                if came[other] == NOT_YET {
-                    arrive(other, &mut came, &mut earliest);
-                    way.push((other, 0));
-                } else {
-                    earliest[row] = earliest[row].min(came[other]);
-                }
+        // when the search came to a row, and the earliest row that it or one
+        // reached from it has a branch to
+        let (mut came, mut earliest) = (vec![NOT_YET; n], vec![0; n]);
+        let mut island = vec![0; n];
+        let mut parted = vec![Vec::new(); n];
+        let (mut clock, mut loops) = (0, 0);
+        // the branches passed whose loops the search is not through with
+        let mut passed = Vec::new();
+        for start in 0..n {
+            if came[start] != NOT_YET {
                 continue;
             }
-            way.pop();
-            if let Some(&(above, _)) = way.last() {
+            (came[start], earliest[start], island[start]) = (clock, clock, start);
+            clock += 1;
+            // the way to the present row: of each the branch it was reached
+            // by, and the next of its neighbours to look at
+            let mut way = vec![(start, NOT_YET, 0)];
+            while let Some((row, by, next)) = way.last_mut() {
+                let (row, by) = (*row, *by);
+                if let Some(&(other, k)) = neighbours[row].get(*next) {
+                    *next += 1;
+                    if came[other] == NOT_YET {
+                        (came[other], earliest[other], island[other]) = (clock, clock, start);
+                        clock += 1;
+                        passed.push(k);
+                        way.push((other, k, 0));
+                    } else if k != by && came[other] < came[row] {
+                        // it closes a loop, and is seen from the later end
+                        passed.push(k);
+                        earliest[row] = earliest[row].min(came[other]);
+                    }
+                    continue;
+                }
+                way.pop();
+                let Some(&(above, ..)) = way.last() else {
+                    break;
+                };
                 earliest[above] = earliest[above].min(earliest[row]);
-                below[above] += below[row];
                 if earliest[row] >= came[above] {
-                    parted[above] += below[row];
-                    most[above] = most[above].max(below[row]);
+                    // nothing found behind the row above leads around it
+                    parted[above].push((came[row], clock));
+                    while let Some(k) = passed.pop() {
+                        loop_of[k] = loops;
+                        if k == by {
+                            break;
+                        }
+                    }
+                    loops += 1;
                 }
             }
         }
-        for row in part {
-            let rest = below[start] - sources[row] - parted[row];
-            most[row] = most[row].max(rest);
+        // a branch between a row and itself is a loop of its own
+        for number in loop_of.iter_mut().filter(|number| **number == NOT_YET) {
+            *number = loops;
+            loops += 1;
+        }
+        Self {
+            island,
+            loop_of,
+            neighbours,
+            came,
+            parted,
         }
     }
-    most
+
+    /// Where `other` is once `row` is taken out.
+    pub(crate) fn side(&self, row: usize, other: usize) -> Side {
+        if row == other {
+            return Side::Here;
+        }
+        if self.island[row] != self.island[other] {
+            return Side::Apart;
+        }
+        let parted = &self.parted[row];
+        let k = parted.partition_point(|&(_, until)| until <= self.came[other]);
+        match parted.get(k) {
+            Some(&(from, _)) if from <= self.came[other] => Side::Part(k),
+            // in what the search had come from
+            _ => Side::Part(parted.len()),
+        }
+    }
 }
 
 pub(crate) fn topology(
@@ -673,69 +729,57 @@ pub(crate) fn topology(
 mod tests {
     use super::*;
 
-    /// The same by its definition: the network without the row, piece by piece.
-    fn row_by_row(sources: &[usize], branches: &[(usize, usize)]) -> Vec<usize> {
-        let n = sources.len();
-        let without = |out: usize| {
-            let mut parts = UnionFind::new(n);
-            for &(a, b) in branches {
-                if a != out && b != out {
-                    parts.union(a, b);
-                }
-            }
-            let mut held = vec![0; n];
-            for row in (0..n).filter(|&row| row != out) {
-                held[parts.find(row)] += sources[row];
-            }
-            held.into_iter().max().unwrap_or(0)
-        };
-        // only the part of the network that the row is in counts
-        let mut whole = UnionFind::new(n);
+    /// The rows that belong together without `out`, by the definition.
+    fn without(n: usize, branches: &[(usize, usize)], out: Option<usize>) -> Vec<usize> {
+        let mut parts = UnionFind::new(n);
         for &(a, b) in branches {
-            whole.union(a, b);
+            if Some(a) != out && Some(b) != out {
+                parts.union(a, b);
+            }
         }
-        let part: Vec<usize> = (0..n).map(|row| whole.find(row)).collect();
-        (0..n)
-            .map(|out| {
-                let of_others: Vec<usize> = (0..n)
-                    .map(|row| {
-                        if part[row] == part[out] {
-                            sources[row]
-                        } else {
-                            0
-                        }
-                    })
-                    .collect();
-                if of_others == sources {
-                    without(out)
-                } else {
-                    row_by_row(&of_others, branches)[out]
-                }
-            })
-            .collect()
+        (0..n).map(|row| parts.find(row)).collect()
+    }
+
+    /// Whether two branches are in one loop: whichever row is taken out, what
+    /// is left of the ends of one stays joined to what is left of those of
+    /// the other.
+    fn in_a_loop(n: usize, branches: &[(usize, usize)], k: usize, l: usize) -> bool {
+        let ends = |k: usize| [branches[k].0, branches[k].1];
+        if k == l {
+            return true;
+        }
+        if ends(k)[0] == ends(k)[1] || ends(l)[0] == ends(l)[1] {
+            return false;
+        }
+        (0..n).all(|out| {
+            let part = without(n, branches, Some(out));
+            let left = |k: usize| ends(k).into_iter().filter(|&end| end != out);
+            left(k).all(|a| left(l).all(|b| part[a] == part[b]))
+        })
     }
 
     #[test]
-    fn what_a_network_holds_without_one_of_its_rows() {
+    fn what_a_network_falls_into_without_one_of_its_rows() {
         // a chain 0-1-2 with a loop 2-3-4 behind it, and a part of its own
         let branches = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 2), (5, 6)];
-        let sources = [1, 2, 0, 1, 1, 4, 1];
-        // without row 1 the part {2, 3, 4} holds two; without row 2 the parts
-        // are {0, 1} with three and {3, 4} with two
-        assert_eq!(
-            sources_behind(&sources, branches.into_iter()),
-            [4, 2, 3, 4, 4, 1, 4]
-        );
-        assert_eq!(sources_behind(&[3], std::iter::empty()), [0]);
-        // a branch between a row and itself, and two in parallel, part nothing
-        assert_eq!(
-            sources_behind(&[1, 1, 1], [(0, 0), (0, 1), (1, 0), (1, 2)].into_iter()),
-            [2, 1, 2]
-        );
+        let joints = Joints::of(7, branches.into_iter());
+        assert_eq!(joints.side(1, 1), Side::Here);
+        assert_eq!(joints.side(1, 5), Side::Apart);
+        assert_eq!(joints.side(1, 2), joints.side(1, 4));
+        assert_ne!(joints.side(1, 2), joints.side(1, 0));
+        assert_ne!(joints.side(2, 1), joints.side(2, 3));
+        assert_eq!(joints.side(2, 1), joints.side(2, 0));
+        // without a row of the loop the others stay together
+        assert_eq!(joints.side(3, 4), joints.side(3, 0));
+        let [a, b, c, d, e, f] = joints.loop_of[..] else {
+            panic!()
+        };
+        assert!(c == d && d == e);
+        assert!(a != b && b != c && a != c && f != a && f != b && f != c);
     }
 
     #[test]
-    fn one_pass_finds_what_taking_out_every_row_finds() {
+    fn one_pass_finds_what_the_definitions_say() {
         let mut state = 11u64;
         let mut below = |n: usize| {
             state = state
@@ -743,16 +787,35 @@ mod tests {
                 .wrapping_add(1_442_695_040_888_963_407);
             ((state >> 33) as usize) % n
         };
-        let mut parts = 0;
+        let (mut parted, mut looped) = (0, 0);
         for _ in 0..300 {
-            let n = 1 + below(14);
-            let sources: Vec<usize> = (0..n).map(|_| below(3)).collect();
+            // some of the branches join a row to itself, some are in parallel
+            let n = 1 + below(12);
             let branches: Vec<(usize, usize)> =
                 (0..below(2 * n)).map(|_| (below(n), below(n))).collect();
-            let found = sources_behind(&sources, branches.iter().copied());
-            assert_eq!(found, row_by_row(&sources, &branches), "{branches:?}");
-            parts += usize::from(found.iter().min() != found.iter().max());
+            let joints = Joints::of(n, branches.iter().copied());
+            let island = without(n, &branches, None);
+            assert_eq!(joints.island, island, "{branches:?}");
+            for out in 0..n {
+                let part = without(n, &branches, Some(out));
+                let others = || (0..n).filter(|&row| row != out && island[row] == island[out]);
+                for a in others() {
+                    for b in others() {
+                        let together = joints.side(out, a) == joints.side(out, b);
+                        assert_eq!(together, part[a] == part[b], "{branches:?} {out} {a} {b}");
+                        parted += usize::from(!together);
+                    }
+                }
+            }
+            for k in 0..branches.len() {
+                for l in 0..k {
+                    let together = joints.loop_of[k] == joints.loop_of[l];
+                    let expected = in_a_loop(n, &branches, k, l);
+                    assert_eq!(together, expected, "{branches:?} {k} {l}");
+                    looped += usize::from(together);
+                }
+            }
         }
-        assert!(parts > 100, "{parts}");
+        assert!(parted > 1000 && looped > 1000, "{parted} {looped}");
     }
 }

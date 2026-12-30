@@ -566,6 +566,14 @@ def test_converters_that_drive_an_earth_fault_through_a_resistor_are_said_to():
     text = said(net, fault="1ph")
     assert text.startswith("at bus 0 ") and "by up to 24 %" in text and "|" not in text
     assert "with what they feed in the positive-sequence voltage there is no lower than before the fault" in text
+    # two of half the size, whatever their angles are: the table adds them by magnitude
+    halves = copy.deepcopy(net)
+    halves.sgen["sn_mva"] = 50.0
+    pp.create_sgen(halves, 0, 0.0, sn_mva=50.0, k=1.2)
+    for angles in ([math.nan, math.nan], [0.0, -180.0], [-20.0, -140.0]):
+        halves.sgen["current_angle_degree"] = angles
+        assert "by up to 24 %" in said(halves, fault="1ph"), angles
+        assert results(halves, fault="1ph").ikss_ka[0] == pytest.approx(3 * abs(current), rel=1e-12)
     # faults that take the voltage down, and currents without converters
     assert said(net, fault="2ph-g") == said(net, fault="2ph") == said(net, fault="3ph") == ""
     assert said(net, fault="1ph", case="min") == ""

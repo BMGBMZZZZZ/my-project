@@ -24,6 +24,7 @@ use crate::earthing::{Earthings, Neutrals, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
 use crate::sequence::{EarthShunt, SequenceNetworks, ZeroPath};
+use crate::shares::{Course, Seen, Shares};
 use crate::short_circuit::{Currents, Factors, SourceResults, larger};
 use crate::{ResultTable, earthing};
 
@@ -181,9 +182,6 @@ fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
         }
     }
     columns.extend(currents.columns());
-    if currents.breaking.is_some() {
-        columns.push("idc_ka");
-    }
     columns.extend([
         "rk_ohm",
         "xk_ohm",
@@ -287,13 +285,9 @@ impl SequenceNetworks {
     /// of the three-phase fault at the row, which IEC 60909-0:2016 allows
     /// for unbalanced faults.
     fn factors(&self, net: &Network, fault: &UnbalancedFault) -> Factors {
-        self.positive.factors_at(
-            fault.row,
-            fault.z[0],
-            &fault.r_over_x,
-            &self.positive.options.currents,
-            net.f_hz,
-        )
+        let currents = &self.positive.options.currents;
+        self.positive
+            .factors_at(Seen::from(fault), currents, net.f_hz)
     }
 
     /// `res_bus_sc` of unbalanced faults of one kind at `buses`.
@@ -376,8 +370,7 @@ impl SequenceNetworks {
             }
             let z = fault.z[0];
             if let Some(opening) = &opening {
-                let three_phase = self.positive.problem.voltage_factor[row] / z;
-                let left = opening.left(row, three_phase, &fault.transfer[1], &fault.r_over_x);
+                let left = opening.left(Seen::from(*fault));
                 values.extend([ikss, 2.0_f64.sqrt() * left.dc * kind.largest(first)]);
             }
             values.extend([z.re * base_z, z.im * base_z]);
@@ -455,7 +448,7 @@ impl SequenceNetworks {
     pub fn branch_results(&self, net: &Network, study: &UnbalancedStudy) -> SequenceBranchResults {
         let currents = &self.positive.options.currents;
         let mut line_columns = end_columns(Sides::Line);
-        line_columns.extend(currents.columns().filter(|&name| name != "ib_ka"));
+        line_columns.extend(currents.columns_of_a_line());
         let mut source_columns = SOURCE_COLUMNS.to_vec();
         source_columns.extend(currents.columns());
         let mut lines = ResultTable::with_columns("res_line_sc", &net.lines.index, &line_columns);
@@ -717,6 +710,7 @@ impl SequenceNetworks {
             .iter()
             .map(|shunt| (shunt.element, shunt.y))
             .collect();
+        let shares = Shares::of(&self.positive, Seen::from(fault), net.f_hz);
         let through_impedance = self.positive.feeds.iter().map(|feed| {
             let neutral = of_neutral.get(&feed.element).unwrap_or(&feed.element);
             let y0 = earth.get(neutral).copied().unwrap_or_default();
@@ -725,7 +719,8 @@ impl SequenceNetworks {
                 std::array::from_fn(|s| small(-y[s] * v[s][feed.row]))
             };
             let parts = [current(&first), current(&second)];
-            ((feed.element.kind, feed.position), feed.row, parts)
+            let place = (feed.element.kind, feed.position);
+            (place, feed.row, parts, shares.course(feed, false))
         });
         let none = [Complex64::ZERO; 3];
         let given = &self.positive.problem.current_sources;
@@ -736,23 +731,20 @@ impl SequenceNetworks {
             if joined[source.row] {
                 feeds_in[1] = current;
             }
-            (place, source.row, [none, feeds_in])
+            let course = Course::of_a_converter(currents);
+            (place, source.row, [none, feeds_in], course)
         });
-        for ((kind, position), row, [a, b]) in through_impedance.chain(given) {
-            let [i0, i1, i2] = std::array::from_fn(|s| a[s] + b[s]);
-            let (twelve, largest) = end(row, i0, i1, i2);
+        for ((kind, position), row, [a, b], course) in through_impedance.chain(given) {
+            let lines = |times: f64| {
+                let [i0, i1, i2] = std::array::from_fn(|s| a[s] * times + b[s]);
+                end(row, i0, i1, i2)
+            };
+            let (twelve, largest) = lines(1.0);
             let mut values = vec![largest];
             values.extend(twelve);
-            if currents.peak {
-                let [i0, i1, i2] = std::array::from_fn(|s| a[s] * factor + b[s]);
-                values.push(2.0_f64.sqrt() * end(row, i0, i1, i2).1);
-            }
-            if let Some(m) = m {
-                values.push(largest * (m + 1.0).sqrt());
-            }
-            if currents.breaking.is_some() {
-                values.push(largest);
-            }
+            let [i0, i1, i2] = a;
+            let decaying = end(row, i0, i1, i2).1;
+            values.extend(course.values(currents, |times| lines(times).1, decaying));
             sources.set(kind, position, &values);
         }
 

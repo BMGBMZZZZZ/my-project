@@ -12,6 +12,8 @@ import numpy as np
 import pandapower as pp
 import pandas as pd
 import pytest
+from decaying_faults import dc_left, heat, kappa, mu, q, transient
+from pi_section import pi_section
 from random_sc_networks import random_net
 from random_sequence_networks import random_net as random_sequence_net
 from random_sequence_networks import random_net_with_three_windings
@@ -78,21 +80,139 @@ def test_what_every_source_feeds_in_by_hand():
     assert phasor(net.res_sgen_sc.loc[1]) == pytest.approx(converter * np.exp(-1j * np.angle(z)), rel=1e-12)
 
 
-def test_the_peak_and_the_thermal_current_of_a_source():
-    # as in the lines: the factor of the fault on what the voltage source drives, none on what converters feed in
-    net, _ = station()
-    perunit.calc_sc(net, bus=1, ip=True, ith=True, tk_s=0.4, branch_results=True)
-    bus = net.res_bus_sc.loc[1]
-    first = 1.1 * 10.0 / SQRT3 / abs(complex(bus.rk_ohm, bus.xk_ohm))
+@pytest.mark.parametrize("method", ["C", "B", "radial"])
+def test_the_peak_and_the_thermal_current_of_a_source(method):
+    """Each source by its own d.c. component, not by the factor of the whole fault, and whatever the method for that is: at the
+    busbar the feeder and the machines are alone with their impedances. ``R/X`` of the generator is 0.07 there, by the
+    standard's resistance for the peak, and that of the feeder 0.8."""
+    net, ohm = station()
+    net.ext_grid["rx_max"] = 0.8
+    ohm["ext_grid", 0] = split(abs(ohm["ext_grid", 0]), 0.8)
+    options = dict(topology="radial") if method == "radial" else dict(topology="meshed", kappa_method=method)
+    perunit.calc_sc(net, bus=0, ip=True, ith=True, tk_s=0.4, branch_results=True, **options)
+    of_the_fault = net.res_bus_sc.ip_ka[0] / SQRT2 / net.res_bus_sc.ikss_ka[0]
+    for (element, index), z in ohm.items():
+        row = net[f"res_{element}_sc"].loc[index]
+        factor = kappa(z.real / z.imag if element != "gen" else 0.07)
+        assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=1e-7), element
+        assert row.ith_ka == pytest.approx(row.ikss_ka * math.sqrt(1.0 + heat(factor, 50.0, 0.4)), rel=1e-7), element
+        assert abs(factor / of_the_fault - 1.0) > 0.02, element
     converter = 1.2 * 3.0 / (SQRT3 * 10.0)
-    factor, heat = (bus.ip_ka / SQRT2 - converter) / first, bus.ith_ka / bus.ikss_ka
-    assert 1.02 < factor < 1.9 and 1.0 < heat < 1.2
-    for element in ("ext_grid", "gen", "motor"):
-        row = net[f"res_{element}_sc"].loc[0]
-        assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=1e-12)
-        assert row.ith_ka == pytest.approx(heat * row.ikss_ka, rel=1e-12)
-    row = net.res_sgen_sc.loc[1]
-    assert row.ip_ka == pytest.approx(SQRT2 * converter, rel=1e-12)
+    # what a converter feeds in begins at once and does not decay
+    assert net.res_sgen_sc.ip_ka[1] == pytest.approx(SQRT2 * converter, rel=1e-12)
+    assert net.res_sgen_sc.ith_ka[1] == pytest.approx(converter, rel=1e-12)
+
+
+@pytest.mark.parametrize("angle", [None, 20.0, -10.0, -90.0, -170.0])
+@pytest.mark.parametrize("fault", ["3ph", "2ph", "1ph", "2ph-g"])
+@pytest.mark.parametrize("bus", [0, 1, 2])
+def test_a_large_converter_beside_machines_by_hand(bus, fault, angle):
+    """60 MVA behind the cable, with an angle of its own: what it feeds in comes back out of the machines, has no d.c.
+    component there and does not decay. Three buses in ohm, the feeder and the machines at the first."""
+    net, ohm = station()
+    far = pp.create_bus(net, 10.0)
+    pp.create_line_from_parameters(net, 0, far, 1.0, 0.03, 0.12, 0.0, 0.4, endtemp_degree=80.0)
+    net.sgen.loc[1, "sn_mva"] = 60.0
+    net.sgen["current_angle_degree"] = [math.nan, math.nan if angle is None else angle]
+    net.ext_grid["x0x_max"], net.ext_grid["r0x0_max"] = 1.0, 0.1
+    net.line["r0_ohm_per_km"], net.line["x0_ohm_per_km"], net.line["c0_nf_per_km"] = 1.0, 0.4, 0.0
+    cables, e = [complex(0.32, 0.12), complex(0.03, 0.12)], 1.1 * 10.0 / SQRT3
+    near, (y1, y2) = sum(1.0 / z for z in ohm.values()), (1.0 / z for z in cables)
+    z = np.linalg.inv(np.array([[near + y1 + y2, -y1, -y2], [-y1, y1, 0.0], [-y2, 0.0, y2]]))
+    # the d.c. component of every source after half a period, with the resistance of the generator for the peak
+    for_peak = dict(ohm) | {("gen", 0): complex(0.07 * ohm["gen", 0].imag, ohm["gen", 0].imag)}
+    ways = [(None, 0, own, 1.0) for own in for_peak.values()] + [(0, 1, cables[0], 1.0), (0, 2, cables[1], 1.0), (bus, None, 0j, 1.0)]
+    lam, parts = transient(3, ways)
+    r_over_x = {source: -math.log(dc_left(lam, part, math.pi)) / math.pi for source, part in zip(for_peak, parts)}
+    current = 1.2 * 60.0 / (SQRT3 * 10.0) * np.exp(1j * (-np.angle(z[1, 1]) if angle is None else np.deg2rad(angle)))
+    raised = z[:, 1] * current
+    zero = ohm["ext_grid", 0].imag * complex(0.1, 1.0)
+    z0 = zero + (complex(1.0, 0.4) if bus else 0.0)
+
+    def drawn(voltage):
+        """The zero, positive and negative sequence of the fault, for this voltage at its bus."""
+        if fault == "3ph":
+            return 0.0, voltage / z[bus, bus], 0.0
+        if fault == "2ph":
+            return 0.0, voltage / (2.0 * z[bus, bus]), -voltage / (2.0 * z[bus, bus])
+        if fault == "1ph":
+            return (voltage / (2.0 * z[bus, bus] + z0),) * 3
+        i1 = voltage / (z[bus, bus] + z[bus, bus] * z0 / (z[bus, bus] + z0))
+        return -i1 * z[bus, bus] / (z[bus, bus] + z0), i1, -i1 * z0 / (z[bus, bus] + z0)
+
+    def largest(sequences):
+        turn = np.exp(2j * np.pi / 3.0)
+        i0, i1, i2 = sequences
+        return max(abs(i0 + turn ** (2 * k) * i1 + turn**k * i2) for k in range(1 if fault == "3ph" else 3))
+
+    options = dict(ip=True, ith=True, tk_s=0.3, ib=True, tmin_s=0.1, branch_results=True)
+    without = copy.deepcopy(net)
+    without.sgen.loc[1, "in_service"] = False
+    perunit.calc_sc(net, bus=bus, fault=fault, **options)
+    perunit.calc_sc(without, bus=bus, fault=fault, **options)
+    rated = {("gen", 0): 12.0 / (SQRT3 * 10.5), ("motor", 0): 2.0 / (0.96 * 0.88) / (SQRT3 * 10.0), ("sgen", 0): 1.6 / (SQRT3 * 10.0)}
+    for source, own in ohm.items():
+        def feeds(voltage, before, sequences, own=own, source=source):
+            """The sequences of what the source gives, which has ``before`` across it without the fault."""
+            i0, i1, i2 = sequences
+            return np.array([i0 if source[0] == "ext_grid" else 0.0, (z[0, bus] * i1 - before) / own, z[0, bus] * i2 / own])
+
+        driven = feeds(e, 0.0, drawn(e))
+        returned = feeds(raised[bus], raised[0], drawn(raised[bus]))
+        row = net[f"res_{source[0]}_sc"].loc[source[1]]
+        assert row.ikss_ka == pytest.approx(largest(driven + returned), rel=1e-9), source
+        assert row.ip_ka == pytest.approx(SQRT2 * largest(kappa(r_over_x[source]) * driven + returned), rel=1e-6), source
+        m = heat(kappa(max(r_over_x[source], 0.07)), 50.0, 0.3)
+        assert row.ith_ka == pytest.approx(math.hypot(largest(driven + returned), math.sqrt(m) * largest(driven)), rel=1e-6), source
+        keeps = 1.0
+        if fault == "3ph" and source in rated:
+            multiple = largest(driven) / rated[source]
+            assert multiple > 2.0
+            keeps = mu(multiple, 0.1) * {"gen": 1.0, "motor": q(2.0, 0.1), "sgen": q(1.6, 0.1)}[source[0]]
+        assert row.ib_ka == pytest.approx(largest(keeps * driven + returned), rel=1e-9), source
+        alone = without[f"res_{source[0]}_sc"].loc[source[1]]
+        assert alone.ikss_ka == pytest.approx(largest(driven), rel=1e-9)
+        assert row.idc_ka == pytest.approx(alone.idc_ka, rel=1e-9) and alone.idc_ka > 0.0
+
+
+@pytest.mark.parametrize("degree", [0.0, 30.0, -20.0])
+@pytest.mark.parametrize("bus", [0, 1])
+def test_a_phase_shifter_beside_a_line_in_phase_coordinates(bus, degree):
+    """A feeder and a generator, a line between them and a phase shifter beside it, a fault between two lines. The shifter
+    turns the negative sequence the other way, so that the sources share the two differently."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, a, s_sc_max_mva=300.0, rx_max=0.1)
+    pp.create_gen(net, b, 1.0, vn_kv=20.0, sn_mva=15.0, xdss_pu=0.2, rdss_ohm=0.2, cos_phi=0.8)
+    pp.create_line_from_parameters(net, a, b, 5.0, 0.8, 0.3, 0.0, 0.4)
+    pi_section(net, a, b, 0.005, 0.1, 0.0, 1.0, degree, 40.0)
+    z_grid, z_gen = split(1.1 * 400.0 / 300.0, 0.1), 1.1 / 1.12 * complex(0.2, 0.2 * 400.0 / 15.0)
+    z_line, z_shifter = 5.0 * complex(0.8, 0.3), 10.0 * complex(0.005, 0.1)
+    turn, one = np.exp(2j * np.pi / 3.0), np.eye(3)
+    positive = np.array([[turn ** ((c - r) % 3) for c in range(3)] for r in range(3)]) / 3.0
+    negative, zero = positive.conj(), np.ones((3, 3)) / 3.0
+    shift = positive * np.exp(-1j * np.deg2rad(degree)) + negative * np.exp(1j * np.deg2rad(degree)) + zero
+    y = np.block([
+        [one / z_grid + one / z_line + one / z_shifter, -one / z_line - shift.conj().T / z_shifter],
+        [-one / z_line - shift / z_shifter, one / z_gen + one / z_line + one / z_shifter],
+    ])  # fmt: skip
+    between = np.zeros(6, complex)
+    between[[3 * bus + 1, 3 * bus + 2]] = 1.0, -1.0  # from line b to line c
+    e = 1.1 * 20.0 / SQRT3 * (turn**2 - turn)
+    v = np.linalg.solve(y, between)
+    current = e / (between @ v)
+    perunit.calc_sc(net, bus=bus, fault="2ph", branch_results=True)
+    assert net.res_bus_sc.ikss_ka[bus] == pytest.approx(abs(current), rel=1e-9)
+    for name, z, at in (("ext_grid", z_grid, 0), ("gen", z_gen, 3)):
+        lines, row = current * v[at : at + 3] / z, net[f"res_{name}_sc"].loc[0]
+        assert row[["ikss_a_ka", "ikss_b_ka", "ikss_c_ka"]].tolist() == pytest.approx(np.abs(lines).tolist(), rel=1e-9, abs=1e-9), name
+        sequences = [abs((part @ lines)[0]) for part in (positive, negative)]
+        assert row[["ikss_1_ka", "ikss_2_ka"]].tolist() == pytest.approx(sequences, rel=1e-9), name
+        # at the fault every source has the same of both, all of the voltage being across it
+        assert (abs(sequences[0] / sequences[1] - 1.0) > 1e-3) == (degree != 0.0 and at != 3 * bus), name
+    lines = current * (v[3:] - v[:3]) / z_line
+    row = net.res_line_sc.loc[0]
+    assert row[[f"ikss_{name}_from_ka" for name in "abc"]].tolist() == pytest.approx(np.abs(lines).tolist(), rel=1e-9, abs=1e-9)
 
 
 @pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
@@ -319,8 +439,8 @@ def test_the_share_of_a_feeder_does_not_depend_on_how_strong_it_is(fault, streng
             assert phasor(source, *sequence) == pytest.approx(through, rel=1e-9, abs=1e-9), sequence
         if fault == "3ph":
             assert source.ikss_ka == pytest.approx(ratio * at_the_fault.ikss_ka, rel=1e-9)
-            assert source.ip_ka == pytest.approx(ratio * at_the_fault.ip_ka, rel=1e-9)
-            assert source.ith_ka == pytest.approx(ratio * at_the_fault.ith_ka, rel=1e-9)
+            assert source.ip_ka == pytest.approx(ratio * at_the_fault.ip_ka, rel=1e-6)
+            assert source.ith_ka == pytest.approx(ratio * at_the_fault.ith_ka, rel=1e-6)
         elif bus == far:
             assert source.ikss_ka == pytest.approx(at_the_fault.ikss_ka, rel=1e-9)
         # nothing flows where the fault draws nothing

@@ -943,7 +943,8 @@ def calc_sc(
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
     that of method C; the impedance at a bus has a negative part, for which
     there is no peak factor and what needs one is NaN; the d.c. component is
-    so large when a breaker opens that the current has no zero; a line joins
+    so large when a breaker opens that the current has no zero, that of the
+    fault or that of a source by itself; a line joins
     two nominal voltages; the buses of a transformer look exchanged; the
     vector groups of transformers in a loop do not add up; an impedance
     element can be a line or a transformer; transformers in parallel
@@ -962,6 +963,9 @@ def calc_sc(
     generators. How that adds up at the fault goes by ``topology``. The d.c.
     component ``idc_ka`` is the instantaneous value at the same moment, for
     a fault that begins at the worst one (clause 10); converters have none.
+    It is solved for in the network of resistances and inductances, in which
+    every loop has a time constant of its own, and not estimated from one
+    ``R/X`` as in the standard (which ``topology="meshed"`` does).
     ``idc_ka / (sqrt(2) * ib_ka)`` is the share of it that the rating of a
     circuit breaker is about. For an unbalanced fault the standard neglects
     the decay: ``ib_ka`` is ``ikss_ka``, and the d.c. component decays as
@@ -1065,16 +1069,22 @@ def calc_sc(
 
         And how the breaking current adds up. ``"radial"``: every source has
         a way of its own to the fault, and what is left of its current there
-        is added by magnitude, ``ib = sum mu q ikss``; its d.c. component
-        decays by R/X of its way. ``"meshed"``: the sources have common ones,
+        is added by magnitude, ``ib = sum mu q ikss``, but to no more than
+        ``ikss_ka``. ``"meshed"``: the sources have common ones,
         and where a machine gives less, the others give more: the standard's
         formula for meshed networks, with the voltages across the reactances
-        of the machines; the d.c. component goes by method C at the frequency
-        that belongs to ``tmin_s``. ``"auto"`` takes for every fault what the
+        of the machines. ``"auto"`` takes for every fault what the
         network has: the second if some part of the network without the
         faulted bus holds more than one source, or if several feed a fault
-        with an impedance of its own. Neither is the larger one throughout:
+        with an impedance of its own; what is less than a hundredth of the
+        fault does not decide. Neither is the larger one throughout:
         the first adds magnitudes, the second phasors.
+
+        The d.c. component is that of the network with ``"auto"`` and
+        ``"radial"``. With ``"meshed"`` it is the standard's estimate for
+        meshed networks, method C at the frequency that belongs to
+        ``tmin_s``, which can be far too high, and too low at long delays
+        beside large generators.
     r_fault_ohm, x_fault_ohm
         The impedance of the fault itself, in every faulted line. For
         ``"2ph"`` the two lines are joined through twice the value: an arc
@@ -1098,8 +1108,8 @@ def calc_sc(
         powers with them, are those of the method: before the fault no
         load flows, the faulted bus has its voltage factor ``c``, and the
         others have what the ratios of the transformers on the way make of
-        it. Where these ratios do not multiply to one around a loop, as
-        with unlike transformers in parallel, they are NaN; pandapower
+        it. Behind a loop around which these ratios do not multiply to one, as
+        behind unlike transformers in parallel, they are NaN; pandapower
         leaves them out as soon as one transformer is off its nominal
         ratio. For faults at several buses pandapower writes, per branch
         and per column, the largest value over all faults (for the lowest
@@ -1110,16 +1120,23 @@ def calc_sc(
         What every source feeds in during that fault, in
         ``res_ext_grid_sc``, ``res_gen_sc``, ``res_motor_sc`` and
         ``res_sgen_sc``: ``ikss_ka`` and ``ikss_degree`` at the bus of the
-        source, in the network of its own voltage, with ``ip_ka`` and
-        ``ith_ka`` if asked for, by the factors of the fault as for a line,
-        and ``ib_ka``, what is left of its current when the breaker opens
-        (for lines and transformers the standard has none).
+        source, in the network of its own voltage, with ``ip_ka``,
+        ``ith_ka``, ``ib_ka`` and ``idc_ka`` if asked for. These are what a
+        circuit breaker of the source has to do with, by the d.c. component
+        of its own share and what is left of its own current, not by the
+        factors of the fault as for a line or a transformer; the peaks of
+        all sources add to more than that of the fault, which goes by one
+        factor. (``ib_ka`` and ``idc_ka`` of lines and transformers are not
+        written.)
         The angles are against the voltage at the fault before it; the
         current of a source counts into the network. As phasors the currents
         of all sources and branches at a bus add to nothing, and at the
         faulted one to the current of the fault, but for what converters add
         there: ``res_bus_sc`` has their shares added by magnitude, as the
-        standard writes it. NaN for a source that the calculation leaves out:
+        standard writes it. For a three-phase fault these angles, those of
+        the sources and of the branches, leave the vector groups of the
+        transformers out: behind a Dyn5 they are 150 degrees off what would
+        be measured. NaN for a source that the calculation leaves out:
         out of service, or a motor, an asynchronous generator or a converter
         for the lowest currents. pandapower writes three of these tables
         without a column, and none for motors.
@@ -1154,9 +1171,9 @@ def calc_sc(
         an open delta measures three times it) and the positive- and
         negative-sequence voltages, per unit of the nominal voltage to
         earth. They are the voltages of the method, as for three-phase
-        faults. Where the ratios of the transformers do not multiply to one
-        around a loop, the positive-sequence and line voltages are NaN; the
-        two others are not, since the fault alone makes them. For a fault
+        faults. Behind a loop around which the ratios of the transformers do
+        not multiply to one, the positive-sequence and line voltages are NaN;
+        the two others are not, since the fault alone makes them. For a fault
         with earth the zero-sequence and line voltages are NaN where the
         fault leaves the neutral floating: in its own part of the
         zero-sequence network, if nothing joins that to earth.

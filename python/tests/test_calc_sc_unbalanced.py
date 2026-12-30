@@ -794,7 +794,8 @@ def test_the_displacement_of_the_neutral_whatever_the_ratio_of_the_transformer()
     assert 1.05 * ours.loc[0, sizes].to_numpy() == pytest.approx(theirs.loc[0, sizes].to_numpy(), rel=1e-9, abs=1e-9)
 
     # unlike transformers in parallel drive a current without any fault: what
-    # the voltages were before it is not known, what the fault does to them is
+    # the voltages on the other side of them were before it is not known, what
+    # the fault does to them is
     pp.create_transformer_from_parameters(
         net, 0, 1, sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=10.0, vk_percent=7.5, vkr_percent=0.6,
         pfe_kw=0.0, i0_percent=0.0, shift_degree=330.0, vector_group="Yd11", vk0_percent=7.5,
@@ -803,4 +804,9 @@ def test_the_displacement_of_the_neutral_whatever_the_ratio_of_the_transformer()
     perunit.calc_sc(net, 2, fault="1ph", branch_results=True)
     v = net.res_bus_v_sc
     assert v.vm_0_pu[2] == pytest.approx(1.1, abs=2e-3) and v.vm_2_pu.notna().all()
-    assert v[["vm_a_pu", "vm_b_pu", "vm_c_pu", "vm_1_pu"]].isna().all().all()
+    of_all = v[["vm_a_pu", "vm_b_pu", "vm_c_pu", "vm_1_pu"]]
+    assert of_all.loc[0].isna().all() and of_all.loc[1:].notna().all().all()
+    # at 10 kV they are what they were with one of the two, but for what this
+    # one takes from the short-circuit impedance: next to nothing at a neutral
+    # that nothing earths
+    assert of_all.loc[1:].to_numpy() == pytest.approx(ours.loc[1:, of_all.columns].to_numpy(), abs=2e-3)

@@ -37,6 +37,7 @@
 pub mod breaking;
 mod caveat;
 mod dc_results;
+mod decay;
 pub mod earthing;
 mod elements;
 mod error;
@@ -46,10 +47,12 @@ mod results;
 pub mod scalar;
 pub mod sequence;
 pub mod sequence_results;
+mod shares;
 pub mod short_circuit;
 pub mod superposition;
 mod topology;
 mod units;
+mod without_load;
 
 pub use caveat::Caveat;
 pub use dc_results::dc_results;

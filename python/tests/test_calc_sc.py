@@ -454,14 +454,20 @@ def test_voltages_and_powers_where_a_ratio_is_not_nominal():
     # and has no voltages itself: nothing says what it had before the fault
     assert np.isnan(with_another.res_trafo_sc.vm_lv_pu[1]) and with_another.res_trafo_sc.ikss_lv_ka[1] == 0.0
 
-    # unlike transformers in parallel: a current flows without any fault
+    # unlike transformers in parallel: a current flows without any fault,
+    # and what their voltages were before it is not known on the other side
+    # of them; on this side the cable carries none of it
     unlike = copy.deepcopy(net)
     pp.create_transformer_from_parameters(
         unlike, 0, 1, sn_mva=10.0, vn_hv_kv=35.0, vn_lv_kv=10.0, vk_percent=7.5, vkr_percent=0.6,
         pfe_kw=0.0, i0_percent=0.0, shift_degree=330.0,
     )  # fmt: skip
     perunit.calc_sc(unlike, bus=2, branch_results=True)
-    assert unlike.res_line_sc.ikss_ka.notna().all() and np.isnan(unlike.res_line_sc.vm_from_pu[0])
+    line, trafos = unlike.res_line_sc.loc[0], unlike.res_trafo_sc
+    across = np.sqrt(3.0) * line.ikss_ka * np.hypot(0.16, 0.11) * 5.0
+    assert line.vm_to_pu == 0.0 and line.vm_from_pu * 10.0 == pytest.approx(across, rel=1e-12)
+    assert trafos.vm_lv_pu.tolist() == pytest.approx([line.vm_from_pu] * 2, rel=1e-12) and trafos.vm_hv_pu.isna().all()
+    assert trafos.ikss_hv_ka.notna().all() and trafos.p_hv_mw.isna().all() and trafos.p_lv_mw.notna().all()
     # however little unlike: 0.5 % drive 26 A at 20 kV around two units of 40 MVA
     little = pp.create_empty_network(sn_mva=100.0)
     b = [pp.create_bus(little, vn_kv) for vn_kv in (110.0, 20.0)]
@@ -471,8 +477,8 @@ def test_voltages_and_powers_where_a_ratio_is_not_nominal():
     around = 1.1 * 20.0 / np.sqrt(3.0) * (1.0 - 1.0 / 1.005) / (2.0 * 0.12 * 20.0**2 / 40.0)
     assert around == pytest.approx(0.026, abs=5e-4)
     perunit.calc_sc(little, bus=b[0], branch_results=True)
-    voltages = little.res_trafo_sc.filter(like="vm_")
-    assert voltages.shape == (2, 2) and voltages.isna().all().all() and little.res_trafo_sc.ikss_lv_ka.notna().all()
+    trafos = little.res_trafo_sc
+    assert trafos.vm_hv_pu.tolist() == [0.0, 0.0] and trafos.vm_lv_pu.isna().all() and trafos.ikss_lv_ka.notna().all()
 
 
 def test_an_impedance_that_stands_for_a_ratio_carries_the_voltages_like_a_transformer():

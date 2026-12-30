@@ -14,8 +14,8 @@
 use std::fmt;
 
 use perunit_numeric::{
-    Complex64, CscMatrix, FaultCurrent, FaultKind, FaultProblem, FaultStudy, SequenceFaultProblem,
-    SourceVoltages, UnbalancedFault, UnbalancedStudy,
+    AtOtherFrequency, Complex64, CscMatrix, FaultCurrent, FaultKind, FaultProblem, FaultStudy,
+    SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy, at_frequency,
 };
 
 use crate::linear::{LinearError, Pattern, SparseLu};
@@ -235,9 +235,9 @@ impl<L: SparseLu> ComplexLu<L> {
 struct Networks<'a, L> {
     problem: &'a FaultProblem,
     lu: ComplexLu<L>,
-    /// One for each of the equivalent frequencies.
-    equivalent: Vec<ComplexLu<L>>,
-    /// Of an impedance matrix, while one entry of it is looked up.
+    /// One for each of the other frequencies.
+    other: Vec<ComplexLu<L>>,
+    /// Of an impedance matrix, while a few entries of it are looked up.
     column: Vec<Complex64>,
 }
 
@@ -251,9 +251,9 @@ impl<'a, L: SparseLu> Networks<'a, L> {
     fn new(problem: &'a FaultProblem, rows: &[usize]) -> Result<Self, FaultError> {
         let n = problem.n_bus();
         let square = |m: &CscMatrix<Complex64>| m.nrows() == n && m.ncols() == n;
-        let equivalent = &problem.equivalent_frequencies;
+        let other = &problem.other_frequencies;
         if !square(&problem.ybus)
-            || !equivalent.iter().all(|other| square(&other.ybus))
+            || !other.iter().all(|other| square(&other.ybus))
             || problem.fault_impedance.len() != n
         {
             return Err(FaultError::Shape);
@@ -261,9 +261,9 @@ impl<'a, L: SparseLu> Networks<'a, L> {
         for (field, ok) in [
             ("ybus", problem.ybus.values().iter().all(is_finite)),
             (
-                "equivalent_frequencies",
-                equivalent.iter().all(|other| {
-                    other.ratio.is_finite() && other.ybus.values().iter().all(is_finite)
+                "other_frequencies",
+                other.iter().all(|other| {
+                    is_finite(&other.ratio) && other.ybus.values().iter().all(is_finite)
                 }),
             ),
             (
@@ -289,6 +289,7 @@ impl<'a, L: SparseLu> Networks<'a, L> {
             .iter()
             .chain(problem.current_sources.iter().map(|source| &source.row))
             .chain(&problem.observed)
+            .chain(&problem.observed_at_other_frequencies)
             .find(|&&row| row >= n)
         {
             return Err(FaultError::NoSuchRow { row });
@@ -296,7 +297,7 @@ impl<'a, L: SparseLu> Networks<'a, L> {
         Ok(Self {
             problem,
             lu: ComplexLu::new(&problem.ybus).map_err(FaultError::Singular)?,
-            equivalent: equivalent
+            other: other
                 .iter()
                 .map(|other| ComplexLu::new(&other.ybus))
                 .collect::<Result<_, _>>()
@@ -305,20 +306,21 @@ impl<'a, L: SparseLu> Networks<'a, L> {
         })
     }
 
-    /// `R/X` by method C for a fault at `row`, at every equivalent
-    /// frequency. The reactance of the fault itself is one of the reactances
-    /// the method scales.
-    fn r_over_x(&mut self, row: usize) -> Result<Vec<f64>, FaultError> {
+    /// What a fault at `row` sees at the other frequencies. The reactance of
+    /// the fault itself is one of those that are scaled.
+    fn at_other_frequencies(&mut self, row: usize) -> Result<Vec<AtOtherFrequency>, FaultError> {
         let zf = self.problem.fault_impedance[row];
-        let frequencies = self.problem.equivalent_frequencies.iter();
+        let observed = &self.problem.observed_at_other_frequencies;
+        let frequencies = self.problem.other_frequencies.iter();
         frequencies
-            .zip(&mut self.equivalent)
+            .zip(&mut self.other)
             .map(|(frequency, lu)| {
                 lu.inverse_column_into(row, &mut self.column)
                     .map_err(FaultError::Singular)?;
-                let ratio = frequency.ratio;
-                let z = self.column[row] + Complex64::new(zf.re, zf.im * ratio);
-                Ok(perunit_numeric::r_over_x(z) * ratio)
+                Ok(AtOtherFrequency {
+                    impedance: self.column[row] + at_frequency(zf, frequency.ratio),
+                    transfer: entries(&self.column, observed),
+                })
             })
             .collect()
     }
@@ -390,7 +392,7 @@ pub fn solve_faults<L: SparseLu>(
             from_voltage_source: Complex64::new(problem.voltage_factor[row], 0.0) / impedance,
             from_current_sources: sources.voltages[row] / impedance,
             from_current_sources_by_magnitude: sources.magnitudes[row] / impedance.norm(),
-            r_over_x: networks.r_over_x(row)?,
+            at_other_frequencies: networks.at_other_frequencies(row)?,
             transfer: entries(&column, &problem.observed),
         });
     }
@@ -504,7 +506,7 @@ pub fn solve_unbalanced<L: SparseLu>(
             z: [z1, z2],
             z0,
             i,
-            r_over_x: networks.r_over_x(row)?,
+            at_other_frequencies: networks.at_other_frequencies(row)?,
             transfer: [
                 zero,
                 entries(&column1, observed),
@@ -519,10 +521,11 @@ pub fn solve_unbalanced<L: SparseLu>(
 mod tests {
     use super::*;
     use crate::linear::DefaultLu;
-    use perunit_numeric::{CurrentSource, EquivalentFrequency, phases};
+    use perunit_numeric::{CurrentSource, OtherFrequency, phases, r_over_x};
 
-    /// A feeder of impedance `zq` at row 0 and a line `zl` to row 1.
-    fn feeder(zq: Complex64, zl: Complex64, scale: f64) -> FaultProblem {
+    /// A feeder of impedance `zq` at row 0 and a line `zl` to row 1, and the
+    /// same at `ratio` times the frequency.
+    fn feeder(zq: Complex64, zl: Complex64, ratio: impl Into<Complex64>) -> FaultProblem {
         let matrix = |zq: Complex64, zl: Complex64| {
             let (yq, yl) = (zq.inv(), zl.inv());
             CscMatrix::from_triplets(
@@ -531,18 +534,20 @@ mod tests {
                 &[(0, 0, yq + yl), (1, 0, -yl), (0, 1, -yl), (1, 1, yl)],
             )
         };
-        let at = |z: Complex64| Complex64::new(z.re, z.im * scale);
+        let ratio = ratio.into();
+        let at = |z: Complex64| at_frequency(z, ratio);
         FaultProblem {
             base_mva: 100.0,
             ybus: matrix(zq, zl),
-            equivalent_frequencies: vec![EquivalentFrequency {
-                ratio: scale,
+            other_frequencies: vec![OtherFrequency {
+                ratio,
                 ybus: matrix(at(zq), at(zl)),
             }],
             voltage_factor: vec![1.1, 1.1],
             fault_impedance: vec![Complex64::ZERO; 2],
             current_sources: Vec::new(),
             observed: vec![0, 1],
+            observed_at_other_frequencies: vec![0],
         }
     }
 
@@ -557,9 +562,16 @@ mod tests {
         assert!((near.impedance - zq).norm() < 1e-15);
         assert!((far.impedance - (zq + zl)).norm() < 1e-15);
         assert!((far.from_voltage_source - 1.1 / (zq + zl)).norm() < 1e-12);
-        // R/X is that of the network itself where all of it scales alike
-        let z = zq + zl;
-        assert!((far.r_over_x[0] - z.re / z.im).abs() < 1e-12);
+        // at another frequency too, a complex one as well
+        for ratio in [0.4.into(), Complex64::new(-0.3, 1.7)] {
+            let problem = feeder(zq, zl, ratio);
+            let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
+            let [there] = &study.faults[0].at_other_frequencies[..] else {
+                panic!()
+            };
+            assert!((there.impedance - at_frequency(zq + zl, ratio)).norm() < 1e-15);
+            assert!((there.transfer[0] - at_frequency(zq, ratio)).norm() < 1e-15);
+        }
         // during the fault the voltage at the fault is zero, and nearer the
         // feeder what the line's impedance holds
         let v: Vec<Complex64> = far
@@ -601,9 +613,8 @@ mod tests {
     fn what_is_not_asked_for_is_not_there() {
         let mut problem = sequences(ZQ * 3.0, ZL * 4.0, [true, true]);
         problem.positive.observed = vec![1];
-        // of a chain the ratio is the same at every frequency
-        let lower = feeder(ZQ, ZL, 0.1).equivalent_frequencies.remove(0);
-        problem.positive.equivalent_frequencies.push(lower);
+        let lower = feeder(ZQ, ZL, 0.1).other_frequencies.remove(0);
+        problem.positive.other_frequencies.push(lower);
         let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
         let two = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToLine, &[1]).unwrap();
         let (three, two) = (&three.faults[0], &two.faults[0]);
@@ -611,22 +622,36 @@ mod tests {
         assert_eq!(three.transfer.len(), 1);
         assert!((three.transfer[0] - z).norm() < 1e-14);
         assert!((two.transfer[1][0] - z).norm() < 1e-14);
-        assert_eq!(three.r_over_x.len(), 2);
-        for ratio in &three.r_over_x {
-            assert!((ratio - z.re / z.im).abs() < 1e-12, "{ratio}");
+        assert_eq!(three.at_other_frequencies.len(), 2);
+        for (there, ratio) in three.at_other_frequencies.iter().zip([0.4, 0.1]) {
+            assert!((there.impedance - at_frequency(z, ratio.into())).norm() < 1e-14);
+            assert_eq!(there.transfer.len(), 1);
         }
-        assert_eq!(two.r_over_x, three.r_over_x);
+        assert_eq!(two.at_other_frequencies, three.at_other_frequencies);
 
         problem.positive.observed.clear();
-        problem.positive.equivalent_frequencies.clear();
+        problem.positive.observed_at_other_frequencies.clear();
         let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
-        assert!(three.faults[0].transfer.is_empty() && three.faults[0].r_over_x.is_empty());
+        assert!(three.faults[0].transfer.is_empty());
+        assert!(three.faults[0].at_other_frequencies[1].transfer.is_empty());
+        problem.positive.other_frequencies.clear();
+        let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
+        assert!(three.faults[0].at_other_frequencies.is_empty());
         // a row that is to be observed has to exist
-        problem.positive.observed.push(2);
-        assert_eq!(
-            solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap_err(),
-            FaultError::NoSuchRow { row: 2 }
-        );
+        let of_the_network = FaultProblem {
+            observed: vec![2],
+            ..problem.positive.clone()
+        };
+        let elsewhere = FaultProblem {
+            observed_at_other_frequencies: vec![2],
+            ..problem.positive
+        };
+        for bad in [of_the_network, elsewhere] {
+            assert_eq!(
+                solve_faults::<DefaultLu>(&bad, &[1]).unwrap_err(),
+                FaultError::NoSuchRow { row: 2 }
+            );
+        }
     }
 
     #[test]
@@ -715,7 +740,7 @@ mod tests {
             assert!(b.norm() < 1e-12 && c.norm() < 1e-12);
             assert!((one.earth_current() - a).norm() < 1e-12);
             assert!((one.initial_current() - three.from_voltage_source.norm()).abs() < 1e-12);
-            assert_eq!(one.r_over_x[0], three.r_over_x[0]);
+            assert_eq!(one.at_other_frequencies, three.at_other_frequencies);
         }
     }
 
@@ -824,13 +849,16 @@ mod tests {
         let z = ZQ + ZL + zf;
         let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
         let one = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[1]).unwrap();
-        for found in [three.faults[0].r_over_x[0], one.faults[0].r_over_x[0]] {
+        let ratio_at = |there: &[AtOtherFrequency]| r_over_x(there[0].impedance) * 0.4;
+        let (three, one) = (&three.faults[0], &one.faults[0]);
+        for there in [&three.at_other_frequencies, &one.at_other_frequencies] {
+            let found = ratio_at(there);
             assert!((found - z.re / z.im).abs() < 1e-12, "{found}");
         }
         // a series capacitor larger than all reactance: the method has no factor
         problem.positive.fault_impedance[1] = Complex64::new(0.01, -1.0);
         let three = solve_faults::<DefaultLu>(&problem.positive, &[1]).unwrap();
-        assert!(three.faults[0].r_over_x[0].is_nan());
+        assert!(ratio_at(&three.faults[0].at_other_frequencies).is_nan());
         assert!(three.faults[0].from_voltage_source.norm() > 0.0);
     }
 

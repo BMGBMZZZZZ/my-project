@@ -28,33 +28,48 @@ pub struct FaultProblem {
     pub base_mva: f64,
     /// Admittance matrix, per-unit, `n x n`.
     pub ybus: CscMatrix<Complex64>,
-    /// The network at the other frequencies at which `R/X` at a fault is
-    /// wanted; none if it is not.
-    pub equivalent_frequencies: Vec<EquivalentFrequency>,
+    /// The network at the other frequencies at which it is wanted what a
+    /// fault sees; none if it is not.
+    pub other_frequencies: Vec<OtherFrequency>,
     /// The voltage factor `c` of every row.
     pub voltage_factor: Vec<f64>,
     /// The impedance of the fault itself at every row, per unit, at the
-    /// frequency of the network. At an equivalent frequency its reactance is
-    /// scaled like every other.
+    /// frequency of the network. At another one its reactance is scaled like
+    /// every other.
     pub fault_impedance: Vec<Complex64>,
     /// Sources of current.
     pub current_sources: Vec<CurrentSource>,
     /// The rows at which it is wanted what a fault does to the voltage.
     pub observed: Vec<usize>,
+    /// The rows at which that is wanted at the other frequencies as well.
+    pub observed_at_other_frequencies: Vec<usize>,
 }
 
-/// A network at an equivalent frequency of method C of IEC 60909-0:2016
-/// (8.1.2), from which the decay of the d.c. component of a fault in a
-/// meshed network follows.
+/// A network at another frequency than its own, from which it follows how the
+/// d.c. component of a fault decays: an equivalent frequency of method C of
+/// IEC 60909-0:2016 (8.1.2), or a complex one, at which the network is its
+/// own Laplace transform.
 #[derive(Clone, Debug, PartialEq)]
-pub struct EquivalentFrequency {
+pub struct OtherFrequency {
     /// The frequency as a multiple of that of the network: 0.4 for the peak
-    /// current.
-    pub ratio: f64,
+    /// current by method C, `s / (j omega)` for a complex frequency `s`.
+    pub ratio: Complex64,
     /// The admittance matrix, per unit, `n x n`: every reactance is scaled by
     /// `ratio`, and a source may have another resistance than in
     /// [`FaultProblem::ybus`].
     pub ybus: CscMatrix<Complex64>,
+}
+
+/// What a fault sees at another frequency than that of the network.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AtOtherFrequency {
+    /// The impedance the driving voltage sees there: that of the network at
+    /// the row plus that of the fault itself, per unit.
+    pub impedance: Complex64,
+    /// The entries of the column of the impedance matrix for the row of the
+    /// fault at the [rows observed
+    /// there](FaultProblem::observed_at_other_frequencies), per unit.
+    pub transfer: Vec<Complex64>,
 }
 
 impl FaultProblem {
@@ -82,11 +97,9 @@ pub struct FaultCurrent {
     /// per unit: `sum |Z_kj| I_j / |Z_kk|`, the sum of IEC 60909-0, in which
     /// the impedances are absolute values. Never less than the phasors.
     pub from_current_sources_by_magnitude: f64,
-    /// `R/X` at the fault as method C takes it, one value for each of the
-    /// problem's [`equivalent_frequencies`](FaultProblem::equivalent_frequencies):
-    /// that of the network at that frequency times `ratio`. NaN where the
-    /// impedance is none of resistances and inductances (see [`r_over_x`]).
-    pub r_over_x: Vec<f64>,
+    /// What the fault sees at each of the problem's
+    /// [`other_frequencies`](FaultProblem::other_frequencies).
+    pub at_other_frequencies: Vec<AtOtherFrequency>,
     /// The entries of the column of the impedance matrix for the row of the
     /// fault at the [`observed`](FaultProblem::observed) rows, per unit: the
     /// voltage that a current of 1 p.u. fed in at the fault raises there. A
@@ -197,9 +210,9 @@ pub struct UnbalancedFault {
     /// unit. What the current sources add is in proportion: see
     /// [`UnbalancedStudy`].
     pub i: [Complex64; 3],
-    /// `R/X` at the fault as method C takes it: that of the three-phase
-    /// fault at the same row ([`FaultCurrent::r_over_x`]).
-    pub r_over_x: Vec<f64>,
+    /// What a three-phase fault at the same row sees at the other
+    /// frequencies ([`FaultCurrent::at_other_frequencies`]).
+    pub at_other_frequencies: Vec<AtOtherFrequency>,
     /// For the zero, the positive and the negative sequence the entries of
     /// the column of the impedance matrix for the row of the fault at the
     /// observed rows, per unit. The sequence current `I` into the fault
@@ -257,6 +270,13 @@ pub struct UnbalancedStudy {
     pub sources: SourceVoltages,
 }
 
+/// An impedance of resistance and inductance at `ratio` times the frequency
+/// it is given for: its reactance is scaled. A complex `ratio` stands for a
+/// complex frequency ([`OtherFrequency::ratio`]).
+pub fn at_frequency(z: Complex64, ratio: Complex64) -> Complex64 {
+    z.re + Complex64::I * z.im * ratio
+}
+
 /// `R/X` of an impedance of resistances and inductances, from which the
 /// factor of the peak current follows; infinite for a pure resistance.
 ///
@@ -276,6 +296,15 @@ pub fn r_over_x(z: Complex64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_impedance_at_another_frequency_has_its_reactance_scaled() {
+        let z = Complex64::new(0.3, 2.0);
+        assert_eq!(at_frequency(z, 0.4.into()), Complex64::new(0.3, 0.8));
+        // R + s L at s = (-2 + 3j) omega
+        let ratio = Complex64::new(-2.0, 3.0) / Complex64::I;
+        assert_eq!(at_frequency(z, ratio), Complex64::new(-3.7, 6.0));
+    }
 
     #[test]
     fn the_ratio_of_an_impedance_that_is_none_of_resistances_and_inductances_is_nan() {

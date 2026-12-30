@@ -2,15 +2,17 @@
 
 Everything is worked from the tables of the network without a line of perunit: the impedances of the sources with their
 correction factors, one matrix, its inverse, the factors ``mu`` and ``q``, and both sums the standard has. The d.c.
-component is there twice: as the standard approximates it, and as the exact transient of the network has it. It is
-written for networks of lines, two-winding transformers, network feeders, generators and motors whose tables are filled,
-and for power station units that ``gen.power_station_trafo`` names.
+component is that of the exact transient of the network, from its time constants, for the fault and for every source;
+beside it is the one exponential that the standard's method C has. It is written for networks of lines, two-winding
+transformers, network feeders, generators and motors whose tables are filled, and for power station units that
+``gen.power_station_trafo`` names.
 """
 
 import math
 
 import numpy as np
 import pandas as pd
+import scipy.integrate
 import scipy.linalg
 
 SQRT3 = math.sqrt(3.0)
@@ -41,6 +43,44 @@ def split(z, rx):
     """The magnitude ``z`` with the ratio ``rx`` of resistance to reactance."""
     x = z / math.hypot(1.0, rx)
     return complex(rx * x, x)
+
+
+def kappa(r_over_x):
+    """The factor of the peak current."""
+    return 1.02 + 0.98 * math.exp(-3.0 * r_over_x)
+
+
+def heat(factor, f_hz, tk_s):
+    """``m``, the heat of the d.c. component within ``tk_s`` that goes with a factor of the peak current."""
+    decay = math.log(factor - 1.0) if factor > 1.0 else -math.inf
+    return (math.exp(4.0 * f_hz * tk_s * decay) - 1.0) / (2.0 * f_hz * tk_s * decay) if decay > -math.inf else 0.0
+
+
+def transient(n, ways):
+    """The exact transient of a network of resistances and inductances after a voltage is put into the last of ``ways``. Each is
+    ``(from, to, z, ratio)`` between two of ``n`` buses, one of them ``None`` for a way to earth, with an ideal transformer at
+    its beginning.
+
+    With the currents of a set of loops as unknowns the network is ``(R + s L) i = u v``; its generalized eigenvalues ``lam``
+    are the reciprocals of its time constants, in parts of ``w``. The voltage ``exp(j (w t + phi))`` drives ``sum of part
+    (exp(j w t) - exp(-w lam t))`` in every way: an alternating current, and what is there to decay because no current begins
+    at once. Returns ``lam`` and the parts, a row for every way.
+    """
+    into = np.zeros((n, len(ways)))
+    for k, (a, b, _, ratio) in enumerate(ways):
+        if a is not None:
+            into[a, k] -= 1.0 / ratio
+        if b is not None:
+            into[b, k] += 1.0
+    loops = scipy.linalg.null_space(into)
+    r, x = (loops.T @ np.diag([part(z) for _, _, z, _ in ways]) @ loops for part in (np.real, np.imag))
+    lam, w = scipy.linalg.eigh(r, x)
+    return lam, (loops @ w) * (w.T @ loops[-1]) / (lam + 1j)
+
+
+def dc_left(lam, part, turned):
+    """What is left of a d.c. component when the network has turned by the angle ``turned``, as a share of its first peak."""
+    return abs(np.exp(-turned * lam) @ part) / abs(part.sum())
 
 
 def filled(value, otherwise=0.0):
@@ -103,6 +143,8 @@ class ByHand:
                 self.c = c * gen.vn_kv / net.bus.vn_kv[gen.bus]
         at = {bus: position for position, bus in enumerate(net.bus.index)}
         self.branches, self.sources = [], []  # (from, to, z at the to side, ratio); (element, index, row, z, rated kA, MW per pair)
+        #: the impedances of the generators for the peak current, whose resistance is no real one
+        self.for_peak = {}
         for row in net.line.itertuples():
             a, b = at[row.from_bus], at[row.to_bus]
             z = complex(row.r_ohm_per_km, row.x_ohm_per_km) * row.length_km / row.parallel
@@ -128,6 +170,8 @@ class ByHand:
             z = k * complex(row.rdss_ohm, row.xdss_pu * row.vn_kv**2 / row.sn_mva)
             rated = row.sn_mva / (SQRT3 * row.vn_kv)
             self.sources.append(("gen", row.Index, bus, z / self.vn[bus] ** 2, rated, None))
+            share = 0.15 if row.vn_kv <= 1.0 else 0.05 if row.sn_mva >= 100.0 else 0.07
+            self.for_peak["gen", row.Index] = complex(share * z.imag, z.imag) / self.vn[bus] ** 2
         for row in net.motor.itertuples():
             bus = at[row.bus]
             power = row.pn_mech_mw / (row.efficiency_n_percent / 100.0 * row.cos_phi_n)
@@ -138,8 +182,8 @@ class ByHand:
             self.sources.append(("motor", row.Index, bus, z / self.vn[bus] ** 2, rated, row.pn_mech_mw / pairs))
         self.z = np.linalg.inv(self.admittance(1.0))
 
-    def admittance(self, ratio):
-        """The admittance matrix at ``ratio`` times the frequency of the network."""
+    def admittance(self, ratio, for_peak=False):
+        """The admittance matrix at ``ratio`` times the frequency of the network, for the peak current or the others."""
         at = lambda z: 1.0 / complex(z.real, z.imag * ratio)  # noqa: E731
         y = np.zeros((len(self.vn),) * 2, complex)
         for a, b, z, turns in self.branches:
@@ -147,8 +191,8 @@ class ByHand:
             y[b, b] += at(z)
             y[a, b] -= at(z) / turns
             y[b, a] -= at(z) / turns
-        for _, _, bus, z, _, _ in self.sources:
-            y[bus, bus] += at(z)
+        for element, index, bus, z, _, _ in self.sources:
+            y[bus, bus] += at(self.for_peak.get((element, index), z) if for_peak else z)
         return y
 
     def without_load(self, bus):
@@ -163,76 +207,131 @@ class ByHand:
                         new.append(there)
         return voltage
 
-    def meshed(self, bus):
-        """Whether two sources reach the fault at ``bus`` by a common way: some part of the network without that bus
-        holds more than one."""
-        part = {k: k for k in range(len(self.vn))}
+    def part(self, start, without, less=()):
+        """The rows that the branches join ``start`` to if the row ``without`` is taken out, and the branches ``less``."""
+        rows, new = {start}, [start]
+        while new:
+            here = new.pop()
+            for k, (a, b, _, _) in enumerate(self.branches):
+                for near, there in ((a, b), (b, a)):
+                    if near == here and k not in less and there != without and there not in rows:
+                        rows.add(there)
+                        new.append(there)
+        return rows
 
-        def find(k):
-            while part[k] != k:
-                k = part[k]
-            return k
+    def common_ways(self, bus, zf, shares):
+        """Whether several sources reach the fault at ``bus`` through ``zf`` by a common way: some part of the network without
+        that row holds more than one of them. ``shares`` has what each feeds into the fault as ``(row, magnitude)``. A
+        hundredth of the current does not count, nor does a common way of a hundredth of the impedance of the fault."""
+        whole = 1.0 / (self.z[bus, bus] + zf)
+        matters, long = 0.01 * abs(whole) * self.c, 0.01 / abs(whole)
 
-        for a, b, _, _ in self.branches:
-            if bus not in (a, b):
-                part[find(a)] = find(b)
-        held = [find(source[2]) for source in self.sources if source[2] != bus]
-        return len(held) != len(set(held))
+        def several(shares):
+            return bool(shares) and sum(shares) - max(shares) > matters
+
+        def by_own_ways(here, way, came):
+            if way > long:
+                return False
+            around = {there for a, b, _, _ in self.branches for near, there in ((a, b), (b, a)) if near == here}
+            if not any(several([share for row, share in shares if row in self.part(there, here)]) for there in around):
+                return True
+            # or from the next row on, if these branches are the only way there and little feeds in on this side of them
+            for there in around - {came}:
+                between = [k for k, (a, b, _, _) in enumerate(self.branches) if {a, b} == {here, there}]
+                near = self.part(here, None, between)
+                if there not in near and sum(share for row, share in shares if row in near) <= matters:
+                    # per unit of either side, whose ratio differs from one by some per cent at the most
+                    z = 1.0 / sum(1.0 / self.branches[k][2] / self.branches[k][3] for k in between)
+                    if by_own_ways(there, way + abs(z), here):
+                        return True
+            return False
+
+        return several([share for _, share in shares]) and not by_own_ways(bus, abs(zf), None)
 
     def fault(self, bus, tmin_s, z_ohm=0j):
-        """The fault at ``bus`` through ``z_ohm``: ``ikss``, and by the topology ``ib`` and ``idc``, ``"radial"`` the sums
-        for sources that reach the fault on their own, ``"meshed"`` the formula for meshed networks and method C, and
-        ``"auto"`` by the rule that chooses; the breaking currents of the sources. In kA."""
+        """The fault at ``bus`` through ``z_ohm``, in kA: ``ikss``; by the topology ``ib``, for ``"radial"`` the sum for sources
+        that reach the fault on their own, for ``"meshed"`` the formula for meshed networks, and for ``"auto"`` by the rule
+        that chooses (``chosen``); ``idc``, of the exact transient and for ``"meshed"`` by method C; and what every source
+        has of ``ikss``, ``ib`` and ``idc``."""
         zf = z_ohm / self.vn[bus] ** 2
         whole = self.c / (self.z[bus, bus] + zf)
         ka = 1.0 / (SQRT3 * self.vn[bus])
-        angle = 2.0 * math.pi * self.f_hz * tmin_s
         voltage = self.without_load(bus)
-        alone, meshed, dc_alone, of_sources = 0.0, whole, 0.0, {}
+        dc, dc_of = self.dc(bus, tmin_s, z_ohm)
+        alone, meshed, shares, of_sources = 0.0, whole, [], {}
         for element, index, row, z, rated, mw_per_pair in self.sources:
             current = self.z[row, bus] * whole / z
             in_ka = abs(current) / (SQRT3 * self.vn[row])
             keeps = 1.0
             if rated is not None and in_ka > 2.0 * rated:
                 keeps = mu(in_ka / rated, tmin_s) * (1.0 if mw_per_pair is None else q(mw_per_pair, tmin_s))
-            of_sources[element, index] = keeps * in_ka
+            of_sources[element, index] = {"ikss": in_ka, "ib": keeps * in_ka, "idc": dc_of[element, index]}
             share = abs(current) * voltage.get(row, 0.0)
+            shares.append((row, share))
             alone += keeps * share
             meshed -= 1j * z.imag * current / self.c * (1.0 - keeps) * current
-            if share:
-                # the impedance between source and fault; in a meshed network it can have a negative part
-                way = 1.0 / current
-                dc_alone += share * math.exp(-angle * way.real / way.imag) if min(way.real, way.imag) > 0.0 else math.nan
+        chosen = "meshed" if self.common_ways(bus, zf, shares) else "radial"
+        ib = {"radial": min(alone, abs(whole)) * ka, "meshed": min(abs(meshed), abs(whole)) * ka}
+        ib["auto"] = ib[chosen]
         periods = self.f_hz * tmin_s * (1.0 + 1e-12)
-        ratio = 0.27 if periods < 1.0 else 0.15 if periods < 2.5 else 0.092 if periods < 5.0 else 0.055
-        z = np.linalg.inv(self.admittance(ratio))[bus, bus] + complex(zf.real, zf.imag * ratio)
-        dc_meshed = abs(whole) * math.exp(-angle * z.real / z.imag * ratio)
-        chosen = "meshed" if self.meshed(bus) or zf and len(self.sources) > 1 else "radial"
-        most = abs(whole)
-        ib = {"radial": min(alone, most) * ka, "meshed": min(abs(meshed), most) * ka}
-        dc_alone = dc_meshed if math.isnan(dc_alone) else min(dc_alone, most)
-        idc = {"radial": math.sqrt(2.0) * dc_alone * ka, "meshed": math.sqrt(2.0) * dc_meshed * ka}
-        ib["auto"], idc["auto"] = ib[chosen], idc[chosen]
-        return {"ikss": most * ka, "ib": ib, "idc": idc, "chosen": chosen, "sources": of_sources}
+        fc = 0.27 if periods < 1.0 else 0.15 if periods < 2.5 else 0.092 if periods < 5.0 else 0.055
+        z = np.linalg.inv(self.admittance(fc))[bus, bus] + complex(zf.real, zf.imag * fc)
+        method_c = math.sqrt(2.0) * abs(whole) * ka * math.exp(-2.0 * math.pi * self.f_hz * tmin_s * z.real / z.imag * fc)
+        idc = {"auto": dc, "radial": dc, "meshed": method_c}
+        return {"ikss": abs(whole) * ka, "ib": ib, "idc": idc, "chosen": chosen, "sources": of_sources}
 
-    def exact_dc(self, bus, tmin_s):
-        """The d.c. component of the fault at ``bus`` in kA after ``tmin_s``, at the worst instant for a fault to begin:
-        the exact transient of the network of resistances and inductances.
+    def transient(self, bus, z_ohm=0j, for_peak=False):
+        """That of a fault at ``bus`` through ``z_ohm``, for the peak current or the others: ``lam``, and the parts in kA, times
+        ``sqrt(2)``, of the fault and of every source."""
+        ways = [*self.branches]
+        ways += [(None, row, self.for_peak.get((element, k), z) if for_peak else z, 1.0) for element, k, row, z, _, _ in self.sources]
+        lam, parts = transient(len(self.vn), [*ways, (bus, None, z_ohm / self.vn[bus] ** 2, 1.0)])
+        parts = math.sqrt(2.0) * self.c / SQRT3 * parts
+        of_sources = zip(self.sources, parts[len(self.branches) : -1])
+        return lam, parts[-1] / self.vn[bus], {(element, k): part / self.vn[row] for (element, k, row, *_), part in of_sources}
 
-        With the currents of a set of loops as unknowns the network is ``(R + s L) i = u v``; its generalized eigenvalues
-        are the reciprocals of its time constants. A voltage ``sin(w t + phi)`` that starts at the fault leaves the part
-        ``h exp(-w lam t) (cos(phi) - lam sin(phi)) / (1 + lam^2)`` of each to decay.
-        """
-        ways = list(self.branches) + [(None, row, z, 1.0) for _, _, row, z, _, _ in self.sources]
-        ways.append((bus, None, 0j, 1.0))  # the fault
-        into = np.zeros((len(self.vn), len(ways)))
-        for k, (a, b, _, ratio) in enumerate(ways):
-            if a is not None:
-                into[a, k] -= 1.0 / ratio
-            if b is not None:
-                into[b, k] += 1.0
-        loops = scipy.linalg.null_space(into)
-        r, x = (loops.T @ np.diag([part(z) for _, _, z, _ in ways]) @ loops for part in (np.real, np.imag))
-        lam, w = scipy.linalg.eigh(r, x)
-        share = (w.T @ loops[-1]) ** 2 * np.exp(-2.0 * math.pi * self.f_hz * tmin_s * lam) / (1.0 + lam**2)
-        return math.sqrt(2.0) * self.c * math.hypot(share.sum(), (share * lam).sum()) / (SQRT3 * self.vn[bus])
+    def dc(self, bus, tmin_s, z_ohm=0j):
+        """The d.c. component in kA ``tmin_s`` after the beginning of the fault at ``bus`` through ``z_ohm``, and that of every
+        source, each at the worst instant for a fault to begin."""
+        lam, whole, of_sources = self.transient(bus, z_ohm)
+        left = lambda part: abs(np.exp(-2.0 * math.pi * self.f_hz * tmin_s * lam) @ part)  # noqa: E731
+        return left(whole), {source: left(part) for source, part in of_sources.items()}
+
+    def exact_peaks(self, bus, tk_s, z_ohm=0j):
+        """The highest peak in kA and the thermal equivalent current over ``tk_s`` of the fault and of every source, each at
+        the worst instant for a fault to begin."""
+        lam, whole, of_sources = self.transient(bus, z_ohm, for_peak=True)
+        w = 2.0 * math.pi * self.f_hz
+        cycle, long = np.linspace(0.0, 1.0 / self.f_hz, 401), np.linspace(0.0, tk_s, int(tk_s * self.f_hz) * 200 + 1)
+
+        def course(part, t):
+            return np.exp(1j * w * t) * part.sum() - np.exp(-w * np.outer(t, lam)) @ part
+
+        def both(part):
+            # at the angle phi the current is the real part of exp(j phi) course
+            current = course(part, long)
+            square, twice = (scipy.integrate.trapezoid(value, long) for value in (np.abs(current) ** 2, current**2))
+            return np.abs(course(part, cycle)).max(), math.sqrt((square + abs(twice)) / 2.0 / tk_s)
+
+        return both(whole), {source: both(part) for source, part in of_sources.items()}
+
+    def peaks(self, bus, tk_s, z_ohm=0j):
+        """The factor ``kappa`` and ``ith`` in kA for a duration of ``tk_s``: of the fault at ``bus`` through ``z_ohm`` by method
+        C, and of what every source has of it by what is left of its d.c. component after half a period. Its heat is not
+        taken to be gone before that of the d.c. component of the element with the lowest ``R/X``."""
+        fault_z = lambda ratio: complex(z_ohm.real, ratio * z_ohm.imag) / self.vn[bus] ** 2  # noqa: E731
+        at_50 = self.z[bus, bus] + fault_z(1.0)
+        seen = np.linalg.inv(self.admittance(0.4, for_peak=True))[bus, bus] + fault_z(0.4)
+        factor = kappa(0.4 * seen.real / seen.imag)
+        ka = lambda current, row: abs(current) / (SQRT3 * self.vn[row])  # noqa: E731
+        thermal = lambda ikss, factor: ikss * math.sqrt(1.0 + heat(factor, self.f_hz, tk_s))  # noqa: E731
+        elements = [z for _, _, z, _ in self.branches] + ([z_ohm] if z_ohm else [])
+        elements += [self.for_peak.get((element, index), z) for element, index, _, z, _, _ in self.sources]
+        lowest = min(z.real / z.imag for z in elements)
+        lam, _, parts = self.transient(bus, z_ohm, for_peak=True)
+        of_sources = {}
+        for element, index, row, z, _, _ in self.sources:
+            r_over_x = -math.log(dc_left(lam, parts[element, index], math.pi)) / math.pi
+            ikss = ka(self.z[row, bus] * self.c / (at_50 * z), row)
+            of_sources[element, index] = (kappa(r_over_x), thermal(ikss, kappa(max(r_over_x, lowest))))
+        return (factor, thermal(ka(self.c / at_50, bus), factor)), of_sources

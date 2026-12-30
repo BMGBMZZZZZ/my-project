@@ -236,3 +236,31 @@ changes for it, and drops what had only been carried around:
 - **Every current source has its current back**, in the order of
   `current_sources`, with the angle it was given or took: no longer their sum
   per row.
+
+## Amendment 8 (2026-12-30): other frequencies are complex, and the solver says what is seen there
+
+The d.c. component of a fault was estimated from `R/X` at an equivalent
+frequency, which can miss it by a third
+([M2S.md](../reports/M2S.md#breaking-current)). It can be solved for with
+nothing but more matrices of the same network, at complex frequencies. Of
+amendment 7 this replaces the second point:
+
+- **`OtherFrequency` in place of `EquivalentFrequency`**: its `ratio` to the
+  frequency of the network is a complex number, `s / (j omega)`. A reactance is
+  scaled by it, and what a matrix stands for stays the business of the compile
+  layer: an equivalent frequency of method C is a real ratio, a term of a
+  Laplace transform a complex one.
+- **The solver gives what a fault sees there** (`AtOtherFrequency`): the
+  impedance, and at the rows of `observed_at_other_frequencies` the entries of
+  the impedance matrix, from which the share of a single source follows. Before,
+  it gave one `R/X`, which is a conclusion and not a solution: whether an
+  impedance is one of resistances and inductances, and what becomes of it, is
+  now decided where the standard is applied.
+- **What is observed there is asked for separately**, since it is needed for one
+  fault with the currents of the sources and not with a fault at every bus.
+
+Every other frequency costs a factorization, and a solution per fault. `I"k` alone
+has none, the peak and the thermal equivalent current one, the breaking current
+four more. With a fault at every one of 9,241 buses (case9241pegase) that is 5 s,
+11 s and 35 s. For one fault with the currents of the sources it is ten, and
+eighteen beside a phase shifter.

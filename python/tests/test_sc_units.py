@@ -16,7 +16,7 @@ import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
 from decaying_faults import ByHand, unit_at
-from test_sc_breaking import feeder, generator, line, motor
+from test_sc_breaking import SOLVED, feeder, generator, line, motor
 
 import perunit
 
@@ -191,21 +191,29 @@ def test_random_stations_against_dense_matrices(seed, cable):
     net = power_station(seed, cable)
     tmin_s = [0.02, 0.05, 0.10, 0.25][seed % 4]
     want = [ByHand.at(net, bus).fault(bus, tmin_s) for bus in net.bus.index]
+    first = math.sqrt(2.0) * np.array([fault["ikss"] for fault in want])
     for topology in ("auto", "radial", "meshed"):
         got = quiet(net, ib=True, tmin_s=tmin_s, topology=topology)
         assert got.ikss_ka.to_numpy() == pytest.approx([fault["ikss"] for fault in want], rel=1e-9)
-        for current in ("ib", "idc"):
-            assert got[f"{current}_ka"].to_numpy() == pytest.approx([fault[current][topology] for fault in want], rel=1e-9), (topology, current)
+        assert got.ib_ka.to_numpy() == pytest.approx([fault["ib"][topology] for fault in want], rel=1e-9), topology
+        missed = got.idc_ka.to_numpy() - [fault["idc"][topology] for fault in want]
+        assert (np.abs(missed) < SOLVED * first).all(), topology
     units = [bus for bus in net.bus.index if unit_at(net, bus) is not None]
     for bus in (units[0], units[-1], int(np.random.default_rng(seed).choice(net.bus.index))):
         # one bus alone, with what every source gives
         solved = copy.deepcopy(net)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", UserWarning)
-            perunit.calc_sc(solved, bus=bus, ib=True, tmin_s=tmin_s, branch_results=True)
-        assert solved.res_bus_sc.loc[bus].tolist() == pytest.approx(quiet(net, ib=True, tmin_s=tmin_s).loc[bus].tolist(), rel=1e-12)
-        for (element, index), ib in want[bus]["sources"].items():
-            assert solved[f"res_{element}_sc"].ib_ka[index] == pytest.approx(ib, rel=1e-9), (bus, element, index)
+            perunit.calc_sc(solved, bus=bus, ip=True, ith=True, tk_s=0.5, ib=True, tmin_s=tmin_s, branch_results=True)
+        alone = solved.res_bus_sc.loc[bus, ["ikss_ka", "ib_ka", "idc_ka"]].tolist()
+        assert alone == pytest.approx(quiet(net, ib=True, tmin_s=tmin_s).loc[bus, ["ikss_ka", "ib_ka", "idc_ka"]].tolist(), rel=1e-9)
+        peaks = ByHand.at(net, bus).peaks(bus, 0.5)[1]
+        for source, fault in want[bus]["sources"].items():
+            row, (factor, ith) = solved[f"res_{source[0]}_sc"].loc[source[1]], peaks[source]
+            assert row.ib_ka == pytest.approx(fault["ib"], rel=1e-9), (bus, source)
+            in_kv = net.bus.vn_kv[net[source[0]].bus[source[1]]] / net.bus.vn_kv[bus]  # the first peak at the level of the source
+            assert row.idc_ka == pytest.approx(fault["idc"], abs=3.0 * SOLVED * max(1.0, 1.0 / in_kv) * first[bus]), (bus, source)
+            assert (row.ip_ka, row.ith_ka) == pytest.approx((math.sqrt(2.0) * factor * row.ikss_ka, ith), rel=1e-6), (bus, source)
 
 
 def test_the_random_stations_have_what_they_are_for():

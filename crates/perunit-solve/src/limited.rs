@@ -1395,7 +1395,8 @@ mod tests {
         let machines = FaultProblem {
             base_mva: 100.0,
             ybus,
-            equivalent_frequencies: Vec::new(),
+            other_frequencies: Vec::new(),
+            observed_at_other_frequencies: Vec::new(),
             voltage_factor: vec![1.1; 8],
             fault_impedance: problem.fault_impedance.clone(),
             current_sources: Vec::new(),

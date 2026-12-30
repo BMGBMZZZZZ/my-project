@@ -45,10 +45,11 @@
 | Layer | What | Where |
 |---|---|---|
 | Model | Columns for short circuit on external grids, generators, static generators, motors, lines, transformers | `perunit-model` |
-| Compile | `compile_short_circuit`: the network as admittances for a fault. Lines and transformers go through the same generic models as for the power flow, with the parameters the standard prescribes. Sources become impedances to earth or sources of current. A second matrix holds the network at the equivalent frequency of method C | `perunit-compile/src/short_circuit.rs` |
-| Numeric contract | `FaultProblem`: the admittance matrix, those at equivalent frequencies, the voltage factor and the fault impedance of every row, current sources; `FaultStudy`: what solving it gives | `perunit-numeric/src/fault.rs` |
+| Compile | `compile_short_circuit`: the network as admittances for a fault. Lines and transformers go through the same generic models as for the power flow, with the parameters the standard prescribes. Sources become impedances to earth or sources of current. Further matrices hold the network at other frequencies: the equivalent one of method C, and those from which a d.c. component is solved for | `perunit-compile/src/short_circuit.rs` |
+| Numeric contract | `FaultProblem`: the admittance matrix, those at other frequencies, the voltage factor and the fault impedance of every row, current sources; `FaultStudy`: what solving it gives | `perunit-numeric/src/fault.rs` |
 | Solve | `solve_faults`: one factorization, one solve per fault; complex systems as real ones of twice the size, so every LU backend serves | `perunit-solve/src/fault.rs` |
-| Breaking current (2026-12-30) | the factors `mu` and `q`, how the sources reach a fault, what is left when a breaker opens | `perunit-compile/src/breaking.rs` |
+| Breaking current (2026-12-30) | the factors `mu` and `q`, how the sources reach a fault, what is left when a breaker opens | `perunit-compile/src/breaking.rs`, `topology.rs`, `without_load.rs` |
+| D.c. component (2026-12-30) | what is left of it after some time, for the fault and for the share of every source | `perunit-compile/src/decay.rs`, `shares.rs` |
 | Power station units (2026-12-30) | their factors, what belongs to one, a network of its own for the faults at its generator | `perunit-compile/src/units.rs` |
 | Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, and since 2026-12-30 `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc`, `res_sgen_sc` | `perunit-compile/src/short_circuit.rs` |
 | Python | `perunit.calc_sc` | `python/perunit/_network.py` |
@@ -229,7 +230,7 @@ Found by the audit of 2026-12-29 and added to this list:
     the whole network then, and a unit of 35/10.5 kV on a 10 kV bus is
     enough. Before the fault the faulted bus has its voltage factor, and
     the others what the ratios on the way make of it, without load. They
-    are NaN where these ratios do not multiply to one around a loop, and
+    are NaN behind a loop around which these ratios do not multiply to one, and
     in another part of the network whose ratios are not nominal.
 
 Found by the review of these changes, on the same day:
@@ -256,20 +257,26 @@ Found by the review of these changes, on the same day:
     add up. Now the angle is taken out as far as the network around the
     element turns by it too. What is left is that of a phase shifter in a
     loop, which is there for the fault as well (beside a transformer of 0
-    degrees one of 30: 2.919 kA, by hand and in both programs). In the branch
-    tables of a three-phase fault voltages and currents behind such an
-    element are not turned by its angle, as they are not behind a transformer.
+    degrees one of 30: 2.919 kA, by hand and in both programs). In the tables
+    of a three-phase fault, those of the sources too, voltages and currents
+    behind such an element are not turned by its angle, as they are not behind a
+    transformer.
 
 Since 2026-12-30:
 
 27. **What every source feeds in is written** with `branch_results`:
     `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc` and `res_sgen_sc` hold
     `ikss_ka` and `ikss_degree` of every row, and `ip_ka`, `ith_ka` if asked
-    for, by the factors of the fault as in the branches. pandapower creates
-    the tables of external grids, generators and static generators without a
-    column, and none for motors. The currents are phasors at the bus of the
-    source: with those of the branches they add to nothing at every bus, and
-    at the faulted one to `I"k`. Where converters feed the fault their sum
+    for, by [factors of its own](#the-current-of-a-single-source); those of
+    lines and transformers stay by the factors of the fault, as in pandapower.
+    pandapower creates the tables of external grids, generators and static
+    generators without a column, and none for motors. The currents are phasors
+    at the bus of the source: with those of the branches they add to nothing at
+    every bus, and at the faulted one to `I"k`. For a three-phase fault their
+    angles leave out the vector groups on the way, like those of the branches
+    (difference 26): the current of a source on the other side of a Dyn5
+    transformer has an angle of -76.45 degrees where 73.55 would be measured.
+    For an unbalanced fault they are in. Where converters feed the fault their sum
     stays below the `I"k` of `res_bus_sc`, which counts the share of every
     converter by its magnitude (difference 13). A source that the
     calculation leaves out holds NaN, not zero.
@@ -388,51 +395,129 @@ part of the network without the faulted bus holds more than one source, or if
 several sources feed a fault that has an impedance itself. This is a rule of
 perunit's, not a quotation. It is what the values for the network of
 IEC TR 60909-4 and the smaller ones in pandapower's tests follow, some of
-which come from the first sum and some from the second. Neither is on the safe
-side of the other: in 400 random stations the second lies between 16 % below
-the first and 20 % above, since it adds phasors and the first magnitudes. Where
-unlike transformers in parallel leave no single ratio between a source and the
-fault, the second is taken whatever is asked for.
+which come from the first sum and some from the second. What is less than a
+hundredth of the fault does not decide: neither a source that feeds in less,
+nor an impedance that is less and that all have in common on their way. Behind
+such a one the rule looks from where the ways part, so that ten metres of cable
+between the busbar and the fault do not change the sum.
 
-**The d.c. component** follows the same rule. By their own ways the sources'
-components decay each by `R/X` of its way and are added; by common ones the
-whole decays by `R/X` of method C, at the equivalent frequency for the time:
+Neither is on the safe side of the other: in 400 random stations the second lies
+between 16 % below the first and 20 % above, since it adds phasors and the first
+magnitudes. The first can be more than the initial current for that reason, if
+little has decayed; `ib_ka` is `ikss_ka` then. (A feeder of 100 MVA with `R/X` = 1
+beside a generator of 40 MVA behind 8 km of line: 7.377 kA, where the magnitudes
+add to 7.769.) Unlike transformers in parallel leave no single ratio between a
+source behind them and the fault. The first sum then takes that of one of the
+ways, and corrects the shares of all such sources together so that they and the
+others make up the initial current.
+
+**The d.c. component** is solved for, whichever of the two sums `ib_ka` is. In a
+network of resistances and inductances it is a sum of exponentials, one for every
+loop with a time constant of its own, and what is left of it at one moment
+follows from the impedances of the network at four complex frequencies: its
+Laplace transform is known without the time constants, and a rational function
+of eight poles stands for the exponential one, off by no more than 2.4e-8 of the
+first peak `sqrt(2) I"k` (L. N. Trefethen, J. A. C. Weideman and T. Schmelzer,
+Talbot quadratures and rational approximations, BIT Numerical Mathematics 46,
+2006, [doi:10.1007/s10543-006-0077-9](https://doi.org/10.1007/s10543-006-0077-9)).
+No step of time is taken and nothing is estimated from one `R/X`. The fault begins
+at the worst moment. The resistance of a generator is that of its armature here,
+not the fictitious one that stands for the decay of the peak: `X"d / (2 pi f R)`
+should be the time constant `Ta` of the armature on its data sheet.
+
+The standard's own method for meshed networks is an estimate: method C at an
+equivalent frequency that goes by the time, `idc = sqrt(2) I"k exp(-2 pi f t R/X)`
+with
 
 | `f t` | below 1 | below 2.5 | below 5 | 5 and more |
 |---|---|---|---|---|
 | `fc / f` | 0.27 | 0.15 | 0.092 | 0.055 |
 
 (quoted; at an edge the lower frequency, and 0.055 beyond 12.5, where the table
-ends). The resistance of a generator is that of its armature here, not the
-fictitious one that stands for the decay of the peak. The standard gives method
-C for meshed networks and has no word on the first case; it is taken because
-the exact transient is there almost the sum. Against that transient, the
-network as resistances and inductances and the fault at the worst moment, at
-eight times from 0.02 s to 0.5 s:
+ends). **`topology="meshed"` writes this value**, for whoever has to show the
+standard's formula. It is far off where a component of long time constant hides
+behind one that is soon over, and it is on neither side for sure. Against the
+exact transient, all 370 faults of 60 random stations at eight times from 0.02 s
+to 0.5 s, as a share of the first peak:
 
-| Faults of 200 random stations | Difference, as a share of the first peak `sqrt(2) I"k` |
-|---|---|
-| by own ways, 98 faults | -0.9 to +0.2 % |
-| the same faults by method C | -2.5 to +23 % |
-| by common ways, 1149 faults | -2.8 to +28 % |
+| `X"d / R` of the generators | Method C | the same from 0.25 s on | Solved |
+|---|---|---|---|
+| 5 to 62, as drawn | -2.7 to +26 % | -2.7 to +0.8 % | 2.3e-8 |
+| 15 to 40 | -2.3 to +26 % | -2.3 to +1.5 % | 2.3e-8 |
+| 40 to 80 | -7.4 to +29 % | -7.4 to +5.5 % | 2.3e-8 |
+| 80 to 150 | -14 to +30 % | -14 to +10 % | 2.3e-8 |
+| 150 to 300 | -23 to +34 % | -23 to +13 % | 2.3e-8 |
 
-**The limit of method C is the low side at long delays**, and it goes by the
-resistance of the generators: 0.25 s after the fault it is up to 2 % too low with
-`X"d / R` from 15 to 40, 7 % from 40 to 80, and 12 % from 80 to 150, which is
-where large machines are. For a breaker at such a machine that opens late the
-method is not enough.
+The low side at long delays is the one that matters, and it goes with the
+resistance of the generators: 80 to 150 is where large machines are.
 
 **No current zero.** Beside a large generator the d.c. component can stay above
 the peak of the symmetrical current for some periods, and a breaker has
-nothing to interrupt the current at. `calc_sc` names the buses. How long it
-lasts, and what an arc makes of it, is a matter for a transient calculation and
-for the standard for generator circuit-breakers, IEC/IEEE 62271-37-013.
+nothing to interrupt the current at. `calc_sc` names the buses, and the sources
+too, since a circuit breaker between a generator and its busbar carries the
+current of the generator or that of all the others and never their sum: at the
+terminals of a unit of 125 MVA with a time constant of 0.32 s behind 8000 MVA,
+0.05 s after the fault began, the d.c. component of the fault is 0.86 of the
+peak of its symmetrical current, and that of the generator 1.11. Sources at the
+faulted bus are looked at in every run, all others with `branch_results`; what
+comes to the fault through a line or a transformer is not looked at on its own.
+How long it lasts, and what an arc makes of it, is a matter for a transient
+calculation and for the standard for generator circuit-breakers,
+IEC/IEEE 62271-37-013.
 
 **Unbalanced faults**: the standard neglects the decay (quoted by others from
 9.2), so that `ib_ka` is `ikss_ka`. The d.c. component is that of the largest
 current of a line, and decays as that of the three-phase fault, as the peak
 factor is that of the three-phase fault; with an earth path of much resistance
 it is over sooner.
+
+### The current of a single source
+
+With `branch_results` every source has values of its own. They are what a
+circuit breaker or a current transformer on its way sees, and not those of the
+fault scaled down: the `R/X` of a feeder of 250 MVA beside a generator of 20 MVA at
+10 kV changes the peak of the fault, but not that of the generator, on whose way
+the feeder is not.
+
+| Column | From |
+|---|---|
+| `ib_ka` | what the source has left, `mu` or `mu q` times its initial current |
+| `idc_ka` | its share of the d.c. component as solved for, whatever `topology` says |
+| `ip_ka` | `kappa = 1.02 + 0.98 exp(-3 r)`. The standard's factor is made for one resistance and one inductance, whose d.c. component has `exp(-pi R/X)` left after half a period. `r` is the `R/X` that leaves as much as the share of this source has left by then, solved for with the fictitious resistances of the generators |
+| `ith_ka` | `m` from the same `kappa`, but from no lower `r` than the lowest `R/X` of an element in the network: no part of the d.c. component lasts longer than that |
+
+A source alone with its impedance has the standard's formula by this. `r` can be
+negative: where other sources feed in on its way and hold the voltage there at
+another angle, the d.c. component of a source can grow at first, and `kappa` is
+above 2. Neither `topology` nor `kappa_method` has a say in it; they are about
+the fault.
+
+Against the exact transient, a fault at every bus of 24 random stations, bolted
+or through an impedance, each station with three kinds of data (as drawn, with a
+feeder of `R/X` from 0.3 to 2, with unlike machines and lines):
+
+| | Sources at the fault | Sources elsewhere | Of these, more than a tenth of the fault | All of them by the factors of the fault |
+|---|---|---|---|---|
+| `ip` | -0.4 to +1.2 % | -3 to +18 % | -3 to +14 % | -51 to +71 % |
+| `ith`, 0.1 s | +0.2 to +1.3 % | -11 to +9 % | -3 to +6 % | -32 to +20 % |
+| `ith`, 0.5 s | -0.5 to +0.5 % | -4 to +5 % | -4 to +2 % | -11 to +5 % |
+
+The high side of `ip` is where the angle of the voltage on the way makes an end
+of the d.c. component within the half period. The peak of the fault itself, by
+method C, is within -5 to +4 % there, and its heat at 0.1 s within -7 to +2 %.
+
+Two limits:
+
+- **The peak of a generator is the standard's**, with the resistance of 0.05, 0.07
+  or 0.15 `X"d` in place of the armature's, which makes up for the decay of the
+  symmetrical current within the first period. Without that decay it would be 6
+  to 8 % higher at the terminals of three units of 60 to 300 MVA.
+- **The peaks of the sources add to more than `ip_ka` of the fault**, which goes by
+  one factor for all. Where every source has a way of its own, the standard adds
+  partial peaks (from memory, not confirmed), and PowerFactory does in the
+  off-grid mode of the study. perunit does not write that sum; it follows from the
+  rows of the sources: 45.78 instead of 45.46 kA for the feeder and the generator
+  above with `R/X` = 0.5 of the feeder, 41.37 instead of 38.01 kA with 2.
 
 ## Power station units
 
@@ -536,7 +621,7 @@ No number changes.
 | Highest currents, and a transformer is marked with `power_station_unit` beside a generator that does not name it | the transformer has no `K_T`, and the generator `K_G` |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source. With a grid of 300 MVA at 10 kV and a generator of 10 MVA behind 5 km of cable `ip` is 4 % too low at the bus of the grid and 22 % at that of the generator |
 | The impedance at a bus has a negative resistance or reactance | the decay of the d.c. component is not defined; what is asked for of `ip`, `Ith` and `idc` is NaN where it needs it, and named; `I"k` and `Ib` stay |
-| The d.c. component is above the peak of the symmetrical current when the breaker opens | the current has no zero to be interrupted at ([Breaking current](#breaking-current)) |
+| The d.c. component is above the peak of the symmetrical current when the breaker opens, of a fault or of what one source feeds in | the current has no zero to be interrupted at ([Breaking current](#breaking-current)). Sources at the faulted bus are looked at always, others with `branch_results`, and none whose d.c. component is below a hundredth of its first peak |
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
 | Converters raise the current of an unbalanced fault by more than 5 % although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
 | Transformers in a loop whose vector groups do not add up, three-phase faults | the fault leaves them out and is calculated as if they did; in operation they drive a current around the loop. An unbalanced fault is refused |
@@ -596,7 +681,8 @@ No number changes.
 | Network of IEC TR 60909-4 without generators, `I"k` and `ip` by method C at five buses | values from PowerFactory, as given in pandapower's test file | largest difference 9e-5 kA in 40 kA |
 | The feeder alone | its own short-circuit power | exact |
 | A fault's branch currents | sum to the fault current; voltage zero at the fault | to 1e-9 |
-| Breaking current and d.c. component (2026-12-30) | dense matrices by hand: generators and motors at every delay; 3,555 faults of 600 random stations, each with both ways of adding up and with the rule that chooses, some with a fault impedance, at 50 and 60 Hz | 1.2e-14 relative |
+| Breaking current (2026-12-30) | dense matrices by hand: generators and motors at every delay; 3,555 faults of 600 random stations, each with both ways of adding up and with the rule that chooses, some with a fault impedance, at 50 and 60 Hz | 1.2e-14 relative |
+| D.c. component as solved for (2026-12-30) | the exact transient of the network of resistances and inductances, from its eigenvalues: every fault of 60 random stations with five kinds of generators at eight delays, bolted and through an impedance, and the shares of 1,795 sources | 2.4e-8 of the first peak |
 | Currents of the sources (2026-12-30) | hand calculation of five kinds of sources at two buses; Kirchhoff's law at the buses of 118 random networks for three-phase faults (without those of three-winding transformers, whose currents have no angles in that table), and for every line and sequence at the buses of 109 for unbalanced ones | 1e-11 relative; 1.3e-13 kA |
 
 Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 60 of the
@@ -613,9 +699,9 @@ the network taken from pandapower's `test_iec60909_4.py` (BSD-3-Clause,
 licence beside the test) at the commit and file hash that the lead's
 collection of cases (`BMGBMZZZZZ/cases`, `public/iec60909`) pins. That
 collection holds no network data of its own for IEC 60909: it runs
-pandapower's tests on the full network, with power station units, which
-perunit does not model, and with a line-to-line fault, which it did not model
-then. Of the upstream tests only the one without generators was run here;
+pandapower's tests on the full network, with power station units and with a
+line-to-line fault, neither of which perunit modelled then. Of the upstream
+tests only the one without generators was run here at first;
 since 2026-12-30 all that have power station units, line-to-line faults and faults
 to earth are met too.
 

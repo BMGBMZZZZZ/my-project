@@ -6,9 +6,12 @@ use std::fmt;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 
+use crate::ResultTable;
+use crate::breaking::Opening;
 use crate::elements::{Branch, Note, line_or_transformer};
 use crate::sequence::{SequenceNetworks, angles_of_vector_groups};
-use crate::short_circuit::{Currents, Factors, PeakMethod, ShortCircuit};
+use crate::shares::Seen;
+use crate::short_circuit::{Currents, Factors, Feed, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
 
 /// Something that does not stop a calculation and that its results do not
@@ -142,6 +145,14 @@ pub enum Caveat {
         /// The delay in seconds.
         delay_s: f64,
     },
+    /// Sources for whose own current that is so, each with the bus of the
+    /// fault.
+    NoCurrentZeroOfSource {
+        /// The sources and the buses.
+        sources: Vec<(ElementRef, i64)>,
+        /// The delay in seconds.
+        delay_s: f64,
+    },
     /// Buses without an external grid or a slack generator to set an
     /// operating point.
     WithoutReference(Vec<i64>),
@@ -197,6 +208,15 @@ impl fmt::Display for Pair<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let (generator, transformer) = self.0;
         write!(f, "{generator} with {transformer}")
+    }
+}
+
+struct AtBus<'a>(&'a (ElementRef, i64));
+
+impl fmt::Display for AtBus<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (source, bus) = self.0;
+        write!(f, "{source} in a fault at bus {bus}")
     }
 }
 
@@ -398,6 +418,18 @@ impl fmt::Display for Caveat {
                  until that component has decayed further",
                 buses(at)
             ),
+            Caveat::NoCurrentZeroOfSource { sources, delay_s } => {
+                let sources: Vec<AtBus<'_>> = sources.iter().map(AtBus).collect();
+                write!(
+                    f,
+                    "{}: {delay_s} s after the beginning the d.c. component of what the source \
+                     feeds in is above the peak of its symmetrical current. A circuit breaker of \
+                     its own (a generator circuit breaker) finds no zero to interrupt it at until \
+                     that component has decayed further, whatever the whole current of the fault \
+                     does",
+                    Listed(&sources)
+                )
+            }
             Caveat::WithoutReference(at) => write!(
                 f,
                 "at {} the results are NaN, which does not mean that no current flows: no \
@@ -501,6 +533,22 @@ impl Caveat {
                 ) if columns == here => {
                     buses.extend(more);
                     buses.sort_unstable();
+                    true
+                }
+                (
+                    Caveat::NoCurrentZero { buses, .. },
+                    Caveat::NoCurrentZero { buses: more, .. },
+                ) => {
+                    buses.extend(more);
+                    buses.sort_unstable();
+                    true
+                }
+                (
+                    Caveat::NoCurrentZeroOfSource { sources, .. },
+                    Caveat::NoCurrentZeroOfSource { sources: more, .. },
+                ) => {
+                    sources.extend(more);
+                    sources.sort_unstable_by_key(|(source, bus)| (*bus, *source));
                     true
                 }
                 _ => false,
@@ -885,29 +933,71 @@ impl ShortCircuit {
     /// be. The two currents can go by different factors, and what is said
     /// concerns those asked for.
     pub fn peak_caveats(&self, buses: &[i64], study: &FaultStudy, f_hz: f64) -> Vec<Caveat> {
-        let faults = study.faults.iter();
-        let ratios = faults.map(|fault| (fault.row, (fault.impedance, &fault.r_over_x[..])));
-        self.caveats_of_factors(buses, &ratios.collect(), f_hz)
+        let faults = study.faults.iter().map(Seen::from);
+        self.caveats_of_factors(buses, faults, f_hz)
     }
 
-    /// What whoever reads the breaking currents in `table`, `res_bus_sc`, has
+    /// What whoever reads the breaking currents of the faults at `buses` has
     /// to know: where the d.c. component is not defined, and where it is so
-    /// large that the current has no zero. Nothing if they are not in it.
-    pub fn breaking_caveats(&self, table: &crate::ResultTable) -> Vec<Caveat> {
-        let column = |name| table.column(name);
-        let (Some(breaking), Some(ib), Some(idc)) = (
-            self.options.currents.breaking,
-            column("ib_ka"),
-            column("idc_ka"),
+    /// large that a current has no zero, that of the fault as `table` has it
+    /// ([`bus_results`](Self::bus_results)) or that of a source. Nothing if
+    /// they are not asked for.
+    pub fn breaking_caveats(
+        &self,
+        buses: &[i64],
+        table: &ResultTable,
+        study: &FaultStudy,
+        f_hz: f64,
+    ) -> Vec<Caveat> {
+        let faults = study.faults.iter().map(Seen::from);
+        self.caveats_of_breaking(buses, table, faults, true, f_hz)
+    }
+
+    /// The same for three-phase faults, or for unbalanced ones (not
+    /// `balanced`), in which the symmetrical currents do not decay.
+    fn caveats_of_breaking<'a>(
+        &self,
+        buses: &[i64],
+        table: &ResultTable,
+        faults: impl Iterator<Item = Seen<'a>>,
+        balanced: bool,
+        f_hz: f64,
+    ) -> Vec<Caveat> {
+        // a hundredth of the first peak is no matter for a breaker, however
+        // little is left of the symmetrical current beside it
+        const MATTERS: f64 = 0.01;
+        let (Some(opening), Some(ib), Some(idc)) = (
+            Opening::of(self, f_hz),
+            table.column("ib_ka"),
+            table.column("idc_ka"),
         ) else {
             return Vec::new();
         };
+        let delay_s = opening.delay_s();
         let (mut undefined, mut without_zero) = (Vec::new(), Vec::new());
         for ((&bus, ib), idc) in table.index.iter().zip(ib).zip(idc) {
             if idc.is_nan() && !ib.is_nan() {
                 undefined.push(bus);
             } else if *idc > 2.0_f64.sqrt() * ib {
                 without_zero.push(bus);
+            }
+        }
+        // what feeds a fault at its own bus, which a breaker of its own has
+        // to interrupt; and all of them where their currents are written
+        let bus_of_row: HashMap<usize, i64> = buses
+            .iter()
+            .rev()
+            .filter_map(|&bus| Some((self.provenance.row_of_bus(bus)?, bus)))
+            .collect();
+        let mut sources = Vec::new();
+        for seen in faults {
+            let shown = |feed: &&Feed| self.options.flows || feed.row == seen.row;
+            for feed in self.feeds.iter().filter(shown) {
+                let left = opening.left_of(feed, seen);
+                let symmetrical = if balanced { left.symmetrical } else { 1.0 };
+                if left.dc > symmetrical && left.dc > MATTERS {
+                    sources.extend(bus_of_row.get(&seen.row).map(|&bus| (feed.element, bus)));
+                }
             }
         }
         let mut out = Vec::new();
@@ -920,17 +1010,21 @@ impl ShortCircuit {
         if !without_zero.is_empty() {
             out.push(Caveat::NoCurrentZero {
                 buses: without_zero,
-                delay_s: breaking.delay_s,
+                delay_s,
             });
+        }
+        if !sources.is_empty() {
+            out.push(Caveat::NoCurrentZeroOfSource { sources, delay_s });
         }
         out
     }
 
-    /// The same from the impedance and the ratios `R/X` of the faults by row.
-    fn caveats_of_factors(
+    /// The same as [`peak_caveats`](Self::peak_caveats) from what the faults
+    /// see.
+    fn caveats_of_factors<'a>(
         &self,
         buses: &[i64],
-        at_row: &HashMap<usize, (Complex64, &[f64])>,
+        faults: impl Iterator<Item = Seen<'a>>,
         f_hz: f64,
     ) -> Vec<Caveat> {
         // what differs by less than this is not worth a word
@@ -944,6 +1038,7 @@ impl ShortCircuit {
             ..*currents
         };
         let method_c_applies = matches!(f_hz, 50.0 | 60.0);
+        let at_row: HashMap<usize, Seen<'_>> = faults.map(|seen| (seen.row, seen)).collect();
         // the buses by the columns without a value
         const COLUMNS: [&[&str]; 3] = [&["ip_ka", "ith_ka"], &["ip_ka"], &["ith_ka"]];
         let mut undefined: [Vec<i64>; 3] = Default::default();
@@ -952,11 +1047,11 @@ impl ShortCircuit {
             let Some(row) = self.provenance.row_of_bus(bus) else {
                 continue;
             };
-            let Some(&(z, ratios)) = at_row.get(&row) else {
+            let Some(&seen) = at_row.get(&row) else {
                 continue;
             };
-            let Factors { peak, m } = self.factors_at(row, z, ratios, currents, f_hz);
-            let by_method_c = self.factors_at(row, z, ratios, &method_c, f_hz).peak;
+            let Factors { peak, m } = self.factors_at(seen, currents, f_hz);
+            let by_method_c = self.factors_at(seen, &method_c, f_hz).peak;
             let below = 1.0 - peak / by_method_c;
             match (
                 currents.peak && peak.is_nan(),
@@ -1061,10 +1156,22 @@ impl SequenceNetworks {
     /// As [`ShortCircuit::peak_caveats`]: the factors of unbalanced faults
     /// are those of the three-phase fault at the same row.
     pub fn peak_caveats(&self, buses: &[i64], study: &UnbalancedStudy, f_hz: f64) -> Vec<Caveat> {
-        let faults = study.faults.iter();
-        let ratios = faults.map(|fault| (fault.row, (fault.z[0], &fault.r_over_x[..])));
+        let faults = study.faults.iter().map(Seen::from);
+        self.positive.caveats_of_factors(buses, faults, f_hz)
+    }
+
+    /// As [`ShortCircuit::breaking_caveats`]: the d.c. component decays as
+    /// that of the three-phase fault at the same row.
+    pub fn breaking_caveats(
+        &self,
+        buses: &[i64],
+        table: &ResultTable,
+        study: &UnbalancedStudy,
+        f_hz: f64,
+    ) -> Vec<Caveat> {
+        let faults = study.faults.iter().map(Seen::from);
         self.positive
-            .caveats_of_factors(buses, &ratios.collect(), f_hz)
+            .caveats_of_breaking(buses, table, faults, false, f_hz)
     }
 }
 

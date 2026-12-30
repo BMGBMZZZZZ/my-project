@@ -80,6 +80,13 @@ impl Branch {
         (series, earth)
     }
 
+    /// The admittance between its two ends, behind its ideal transformer; the
+    /// mean where an impedance element has another one either way.
+    pub(crate) fn series_admittance(&self) -> Complex64 {
+        let ([there, back], _) = self.series_and_earth();
+        (there + back) / 2.0
+    }
+
     /// Takes `angle`, in radians, out of what it turns the voltages by from its
     /// from-side to its to-side.
     pub(crate) fn turn_back(&mut self, angle: f64) {
