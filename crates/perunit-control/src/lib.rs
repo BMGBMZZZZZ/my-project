@@ -1357,6 +1357,140 @@ mod tests {
     }
 
     #[test]
+    fn a_machine_that_feeds_in_nothing_is_not_left_at_that() {
+        // It is what a machine does at the beginning if the voltages cannot
+        // all be held: none that a controller would choose, also where the
+        // voltage without it happens to be its setpoint. Reference and
+        // machine at 1 p.u., and a line without load between them.
+        let problem = PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(
+                2,
+                2,
+                &[(0, 0, 2.0), (1, 1, 2.0), (0, 1, -2.0), (1, 0, -2.0)]
+                    .map(|(i, j, b)| (i, j, Complex64::new(0.0, -b))),
+            ),
+            bus_types: vec![BusType::Ref, BusType::Pv],
+            s_sched: vec![Complex64::ZERO; 2],
+            v_start: vec![Complex64::ONE; 2],
+            i_sched: Vec::new(),
+        };
+        let options = NewtonOptions::default();
+        let limits = ReactiveLimits {
+            ranges: &[None, Some((-1.0, 1.0))],
+            counted: &[],
+            magnitudes: None,
+        };
+        let mut solves = Solves {
+            problem: &problem,
+            limits: &limits,
+            options: &options,
+            current: problem.clone(),
+            spread: None,
+            iterations: 0,
+            count: 0,
+        };
+        for (does, would) in [
+            (Does::Hold, None),
+            (Does::Lowest, None),
+            (Does::Highest, None),
+            (Does::Least, Some(Does::Hold)),
+        ] {
+            let does = vec![Does::Hold, does];
+            solves.hold(1, 0.0);
+            let (voltages, report) = solves.solve::<DefaultLu>().unwrap();
+            assert_eq!(voltages[1], Complex64::ONE);
+            let astray = solves.astray::<DefaultLu>(&does, &voltages, &report);
+            assert_eq!(astray.first().map(|astray| astray.would), would);
+            // nor is it a result if nothing better is found
+            let state = State {
+                does,
+                voltages,
+                report,
+                astray,
+            };
+            assert_eq!(better(Some(state), None).is_some(), would.is_none());
+        }
+    }
+
+    #[test]
+    fn a_coupler_alone_does_not_make_a_small_difference_count() {
+        // A coupler of 0.1 milliohm joins the busbar of a machine at 380 kV to
+        // one without: 1e-9 p.u. between the two would be 1.4 Mvar. But if the
+        // voltage of the machine falls by as much the other one follows, and
+        // the 60 km of line to the grid take 9e-6 Mvar less.
+        let (mut problem, _) = two_busbars(1.0, 1e-4);
+        problem.bus_types = vec![BusType::Ref, BusType::Pq, BusType::Pv, BusType::Pq];
+        let options = NewtonOptions {
+            tolerance_pu: 1e-5,
+            ..NewtonOptions::default()
+        };
+        let magnitudes = magnitudes(&problem);
+        let taken_back = |magnitudes: Option<&DcProblem>, above_pu: f64| {
+            let limits = ReactiveLimits {
+                ranges: &[None, None, Some((-1.0, 1.0)), None],
+                counted: &[],
+                magnitudes,
+            };
+            let mut solves = Solves {
+                problem: &problem,
+                limits: &limits,
+                options: &options,
+                current: problem.clone(),
+                spread: magnitudes.cloned(),
+                iterations: 0,
+                count: 0,
+            };
+            solves.hold(2, 1.0);
+            let mut voltages = problem.v_start.clone();
+            voltages[2] += above_pu;
+            let report = NewtonReport {
+                converged: true,
+                iterations: 1,
+                mismatch_pu: 0.0,
+            };
+            let does = [Does::Hold, Does::Hold, Does::Highest, Does::Hold];
+            let astray = solves.astray::<DefaultLu>(&does, &voltages, &report);
+            astray.iter().any(|astray| astray.would == Does::Hold)
+        };
+        // 380^2 / 60 / |0.03 + 0.27j| = 8859 Mvar per unit
+        assert!(!taken_back(Some(&magnitudes), 1.0e-9));
+        assert!(!taken_back(Some(&magnitudes), 1.1e-9));
+        assert!(taken_back(Some(&magnitudes), 1.2e-9));
+        // what is not known counts
+        assert!(taken_back(None, 1.0e-9));
+        assert!(!taken_back(None, -1.0e-9));
+    }
+
+    #[test]
+    fn a_start_that_leads_to_a_collapsed_network_is_not_the_last_word() {
+        // 160 Mvar at the end of 0.1 p.u.: V (1 - V) = 0.16, that is 0.8 or
+        // 0.2 p.u., and from 0.3 Newton's method goes to the lower one. A
+        // machine on a line of its own has a voltage to hold, so that there
+        // is another start to try.
+        let y = Complex64::new(0.0, -10.0);
+        let entries = [1, 2].map(|k| [(0, 0, y), (k, k, y), (0, k, -y), (k, 0, -y)]);
+        let mut problem = PfProblem {
+            base_mva: 100.0,
+            ybus: CscMatrix::from_triplets(3, 3, &entries.concat()),
+            bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pv],
+            s_sched: vec![Complex64::ZERO; 3],
+            v_start: vec![Complex64::ONE; 3],
+            i_sched: Vec::new(),
+        };
+        problem.s_sched[1].im = -1.6;
+        problem.v_start[1] = Complex64::new(0.3, 0.0);
+        let options = NewtonOptions::default();
+        let voltage_with = |range: Option<(f64, f64)>| {
+            let solved = solve(&problem, &[None, None, range], HeldRows::Return, &options);
+            assert!(solved.report.converged && solved.limited.is_empty());
+            solved.voltages[1].norm()
+        };
+        assert!((voltage_with(None) - 0.2).abs() < 1e-7);
+        assert!((voltage_with(Some((-1.0, 1.0))) - 0.8).abs() < 1e-7);
+    }
+
+    #[test]
     fn a_state_is_found_without_the_linear_problem_too() {
         let options = NewtonOptions::default();
         for seed in 0..50 {

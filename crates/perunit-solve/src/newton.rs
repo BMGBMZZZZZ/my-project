@@ -1030,6 +1030,31 @@ mod tests {
     }
 
     #[test]
+    fn a_step_past_zero_keeps_the_phasor() {
+        // Reactive power Q through x: V^2 - V + x Q = 0. From 0.3, below the
+        // tip of the curve, the step ends at -0.175: the magnitude is 0.175
+        // then, and the angle half a turn.
+        let (x, q) = (0.1, 0.2);
+        let ys = Complex64::new(0.0, x).inv();
+        let problem = PfProblem {
+            base_mva: 100.0,
+            ybus: CscMatrix::from_triplets(
+                2,
+                2,
+                &[(0, 0, ys), (1, 0, -ys), (0, 1, -ys), (1, 1, ys)],
+            ),
+            bus_types: vec![BusType::Ref, BusType::Pq],
+            s_sched: vec![Complex64::ZERO, Complex64::new(0.0, -q)],
+            v_start: vec![Complex64::ONE, Complex64::new(0.3, 0.0)],
+            i_sched: Vec::new(),
+        };
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        solver.step(&problem).unwrap();
+        let got = solver.voltages()[1];
+        assert!((got + 0.175).norm() < 1e-12, "{got}");
+    }
+
+    #[test]
     fn solution_satisfies_the_power_flow_equations() {
         let problem = five_bus();
         let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
