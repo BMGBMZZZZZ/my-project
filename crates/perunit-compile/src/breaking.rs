@@ -84,9 +84,13 @@ pub(crate) struct Machine {
 /// of `q`. The last holds for longer delays too.
 const DELAYS: [f64; 4] = [0.02, 0.05, 0.10, 0.25];
 
+/// What single precision or a difference of two times may leave of a delay is
+/// taken for the delay.
+const ROUNDED: f64 = 1.0 + 1e-6;
+
 /// What the curves say for `delay_s`, linear between two of them.
 fn between(delay_s: f64, curve: impl Fn(usize) -> f64) -> f64 {
-    match DELAYS.iter().position(|&delay| delay_s < delay) {
+    match DELAYS.iter().position(|&delay| delay_s * ROUNDED < delay) {
         None => curve(DELAYS.len() - 1),
         Some(0) => 1.0,
         Some(k) => {
@@ -138,8 +142,7 @@ impl Machine {
 /// beginning of the fault. The standard's bands are "less than": at an edge
 /// the next one holds, whose lower frequency goes with the slower decay.
 pub(crate) fn dc_frequency_ratio(periods: f64) -> f64 {
-    // 0.1 s at 50 Hz is an edge, whatever rounding makes of the product
-    match periods * (1.0 + 1e-9) {
+    match periods * ROUNDED {
         f if f < 1.0 => 0.27,
         f if f < 2.5 => 0.15,
         f if f < 5.0 => 0.092,
@@ -399,6 +402,9 @@ mod tests {
         assert!((mu(5.0, 0.175) - half).abs() < 1e-15);
         // nothing decays before the first curve begins
         assert_eq!((mu(9.0, 0.019), q(0.01, 0.0)), (1.0, 1.0));
+        // which a delay in single precision is not
+        let rounded = f64::from(0.02_f32);
+        assert!(rounded < 0.02 && (mu(5.0, rounded) - mu(5.0, 0.02)).abs() < 1e-7);
         // neither grows, and what a small motor feeds in ends at nothing
         assert_eq!(
             (mu(1.0, 0.25), q(40.0, 0.02), q(0.05, 0.25)),
@@ -429,7 +435,8 @@ mod tests {
         assert_eq!((at(0.049, 50.0), at(0.05, 50.0)), (0.15, 0.092));
         assert_eq!((at(0.099, 50.0), at(0.10, 50.0)), (0.092, 0.055));
         assert_eq!((at(0.25, 50.0), at(3.0, 50.0)), (0.055, 0.055));
-        // an edge that rounding has moved: this difference is below 0.1
+        // an edge that rounding has moved: both are below it
         assert_eq!(at(0.3 - 0.2, 50.0), 0.055);
+        assert_eq!(at(f64::from(0.02_f32), 50.0), 0.15);
     }
 }

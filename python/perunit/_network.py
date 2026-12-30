@@ -1243,10 +1243,12 @@ def calc_sc(
             raise ValueError("tmin_s is the delay of the breaking current, which is written with ib=True")
         if isinstance(tmin_s, bool) or not isinstance(tmin_s, numbers.Real) or not math.isfinite(tmin_s):
             raise TypeError(f"tmin_s has to be a number, not {tmin_s!r}")
-        if tmin_s < 0.02:
+        # what single precision or a difference leaves of 0.02 s is 0.02 s
+        if float(tmin_s) < 0.02 * (1.0 - 1e-6):
             raise ValueError(
                 f"tmin_s has to be 0.02 s or more, from where on the standard has factors for the decay, not {tmin_s!r}"
             )
+        tmin_s = max(float(tmin_s), 0.02)
     if topology == "radial":
         peak = "radial"
     elif kappa_method == "C" or not (ip or ith):
@@ -1283,7 +1285,7 @@ def calc_sc(
         peak,
         bool(ip),
         float(tk_s) if ith else None,
-        (float(tmin_s), topology) if ib else None,
+        (tmin_s, topology) if ib else None,
         bool(branch_results),
     )
     base = (_tables(net), _base(net, "f_hz"), _base(net, "sn_mva"), buses)

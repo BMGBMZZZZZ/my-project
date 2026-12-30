@@ -121,6 +121,25 @@ def test_the_decay_of_a_motor_by_hand(tmin_s, mw, pairs):
     assert table(net, "res_motor_sc", tmin_s, bus=0, branch_results=True).ib_ka[0] == pytest.approx(factor * ikss, rel=1e-12)
 
 
+def test_a_motor_in_a_network_of_another_voltage_than_its_own():
+    """A 6 kV motor at 6.3 kV: how far its current is above the rated one, by which it decays, goes by the rated voltage."""
+    net = bus_with(feeder(), motor(2.0, vn_kv=6.0, pole_pairs=2), vn_kv=6.3)
+    rated = 2.0 / (0.96 * 0.88) / (SQRT3 * 6.0)
+    ratio = 1.1 * 6.3 / 6.0 * 5.5
+    row = table(net, "res_motor_sc", bus=0, branch_results=True).loc[0]
+    assert row.ikss_ka == pytest.approx(ratio * rated, rel=1e-12)
+    assert row.ib_ka == pytest.approx(mu(ratio, 0.1) * q(1.0, 0.1) * ratio * rated, rel=1e-12)
+
+
+@pytest.mark.parametrize("rounded", [np.float32(0.02), 0.12 - 0.1, 0.3 - 0.28], ids=["single precision", "0.12 - 0.1", "0.3 - 0.28"])
+def test_a_delay_of_two_hundredths_of_a_second_may_be_rounded(rounded):
+    """The first delay with factors. What arithmetic leaves a little below it is neither refused nor without a decay."""
+    net = bus_with(feeder(), generator(), motor(pole_pairs=4))
+    want = table(net, tmin_s=0.02).loc[0]
+    assert float(rounded) < 0.02 and want.ib_ka < 0.98 * want.ikss_ka
+    assert table(net, tmin_s=rounded).loc[0].tolist() == want.tolist()
+
+
 def test_a_motor_whose_poles_are_not_given_has_one_pair():
     # the slowest decay: the breaking current cannot be too low for it
     ib = {pairs: table(bus_with(feeder(), motor(pole_pairs=pairs))).ib_ka[0] for pairs in (None, 1, 2, math.nan)}
@@ -200,6 +219,18 @@ def test_the_impedance_of_the_fault_is_a_way_that_all_sources_have_in_common():
             got = table(case, tmin_s=0.05, r_fault_ohm=z.real, x_fault_ohm=z.imag)
             assert got.ib_ka[0] == pytest.approx(want["ib"]["auto"], rel=1e-9)
             assert got.idc_ka[0] == pytest.approx(want["idc"]["auto"], abs=SOLVED * SQRT2 * want["ikss"])
+
+
+def test_sources_in_another_part_of_the_network_have_no_say():
+    net = bus_with(feeder(), generator())
+    alone = {topology: table(net, topology=topology).loc[0].tolist() for topology in ("auto", "radial", "meshed")}
+    other = pp.create_bus(net, 10.0)
+    for source in (feeder(900.0, rx=0.7), generator(sn_mva=40.0, rdss_ohm=0.003), motor(pole_pairs=2)):
+        source(net, other)
+    for topology, want in alone.items():
+        assert table(net, topology=topology).loc[0].tolist() == pytest.approx(want, rel=1e-12), topology
+    generators = table(net, "res_gen_sc", bus=0, branch_results=True)
+    assert generators.loc[1, ["ikss_ka", "ib_ka", "idc_ka"]].tolist() == [0.0, 0.0, 0.0] and generators.idc_ka[0] > 0.0
 
 
 def random_station(seed):
@@ -562,8 +593,9 @@ def test_a_current_without_zeros_is_named():
     assert got.idc_ka[0] > SQRT2 * got.ib_ka[0]
     with warnings.catch_warnings():
         warnings.simplefilter("error")
-        got = table(bus_with(feeder()))
-    assert got.idc_ka[0] < SQRT2 * got.ib_ka[0]
+        # above the effective value of the symmetrical current, but not above its peak
+        got = table(bus_with(generator(sn_mva=60.0, xdss_pu=0.12, rdss_ohm=0.0039)))
+    assert 1.1 * got.ib_ka[0] < got.idc_ka[0] < 0.95 * SQRT2 * got.ib_ka[0]
 
 
 def test_a_negative_resistance_leaves_no_dc_component():
@@ -581,6 +613,7 @@ def test_a_negative_resistance_leaves_no_dc_component():
         (dict(ib=True), ValueError, "tmin_s"),
         (dict(tmin_s=0.1), ValueError, "ib=True"),
         (dict(ib=True, tmin_s=0.01), ValueError, "0.02"),
+        (dict(ib=True, tmin_s=0.01999), ValueError, "0.02"),
         (dict(ib=True, tmin_s=-0.1), ValueError, "0.02"),
         (dict(ib=True, tmin_s=math.nan), TypeError, "tmin_s"),
         (dict(ib=True, tmin_s=math.inf), TypeError, "tmin_s"),
