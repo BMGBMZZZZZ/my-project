@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import copy
 import csv
 import json
 import os
 
+import pandapower as pp
 import pytest
 
+import perunit
 from perunit_study import config as config_module
 from perunit_study import crosscheck
-from perunit_study.kernel import BACKEND_VARIABLE, Kernel
+from perunit_study.kernel import BACKEND_VARIABLE, Kernel, _pandapower_power_flow
 
 from test_e3 import small_e3  # noqa: F401
 
@@ -55,6 +58,76 @@ def test_the_solver_is_named_and_perunit_unless_asked(cases_root, monkeypatch):
         Kernel.from_cases(cases_root, backend="other")
     with pytest.raises(ValueError, match="another solver"):
         crosscheck.run(".", cases_root, ".", ".", config=config_module.load(), backend="perunit")
+
+
+# --- loads that follow the voltage ------------------------------------------
+
+
+def with_a_starting_motor(beside):
+    """A line to a busbar with a motor at stand-still, which is a constant impedance, and what ``beside`` puts next to it. The
+    third bus is another section of that busbar, behind a switch; ``beside`` says whether it is closed."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    grid, busbar, section = (pp.create_bus(net, 10.0) for _ in range(3))
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, busbar, 5.0, 0.3, 0.35, 10.0, 0.4)
+    pp.create_switch(net, busbar, section, "b", closed=False)
+    pp.create_load(net, busbar, 1.0, 2.0, const_z_p_percent=100.0, const_z_q_percent=100.0)
+    beside(net, busbar, section)
+    return net
+
+
+def constant_power(net, bus, **values):
+    pp.create_load(net, bus, 3.0, 1.0, **values)
+
+
+def running_motor(net, bus, **values):
+    pp.create_motor(net, bus, 0.8, 0.8, efficiency_percent=100.0, loading_percent=100.0, **values)
+
+
+def join(net, a, b):
+    net.switch["closed"] = True
+
+
+def by_both(net):
+    ours, theirs = copy.deepcopy(net), copy.deepcopy(net)
+    perunit.runpp(ours)
+    options = dict(init="dc", algorithm="nr", max_iteration="auto", tolerance_mva=1e-8, enforce_q_lims=False)
+    return ours, theirs, lambda: _pandapower_power_flow(theirs, **options)
+
+
+@pytest.mark.parametrize("beside", [
+    lambda net, a, b: None,
+    lambda net, a, b: constant_power(net, a, in_service=False),
+    lambda net, a, b: running_motor(net, a, in_service=False),
+    lambda net, a, b: pp.create_load(net, a, 2.0, 0.5, const_z_p_percent=100.0, const_z_q_percent=100.0),
+    lambda net, a, b: pp.create_sgen(net, a, 0.0, 0.0),
+    lambda net, a, b: pp.create_shunt(net, a, -0.5),
+    lambda net, a, b: constant_power(net, b),
+    lambda net, a, b: (constant_power(net, a), net.load.__setitem__("in_service", [False, True])),
+], ids=["nothing", "load out of service", "motor out of service", "a load like it", "converter without power", "capacitor",
+        "load behind an open switch", "load beside a motor that does not start"])  # fmt: skip
+def test_what_both_programs_read_alike_is_solved(beside):
+    ours, theirs, solve = by_both(with_a_starting_motor(beside))
+    assert solve() and theirs.res_bus.vm_pu[1] == pytest.approx(ours.res_bus.vm_pu[1], abs=1e-8)
+
+
+@pytest.mark.parametrize("beside", [
+    lambda net, a, b: constant_power(net, a),
+    lambda net, a, b: running_motor(net, a),
+    lambda net, a, b: pp.create_sgen(net, a, 3.0, 0.0),
+    lambda net, a, b: pp.create_storage(net, a, 2.0, 5.0),
+    lambda net, a, b: pp.create_ward(net, a, 2.0, 0.5, 0.0, 0.0),
+    lambda net, a, b: (constant_power(net, b), join(net, a, b)),
+    lambda net, a, b: (running_motor(net, b), join(net, a, b)),
+], ids=["load", "motor", "converter", "storage", "ward", "load behind a closed switch", "motor behind a closed switch"])  # fmt: skip
+def test_what_pandapower_reads_otherwise_is_refused(beside):
+    """It takes one share of constant impedance for all that is fed in or taken at a bus, or at buses that switches join."""
+    ours, theirs, solve = by_both(with_a_starting_motor(beside))
+    with pytest.raises(ValueError, match=r"at bus 1\b.*no cross-check"):
+        solve()
+    # and not for nothing
+    pp.runpp(theirs, numba=False)
+    assert abs(theirs.res_bus.vm_pu[1] - ours.res_bus.vm_pu[1]) > 1e-4
 
 
 def test_pandapower_gives_the_matrix_of_e3_on_the_small_case(small_e3, cases_root, sections_root, tmp_path):  # noqa: F811

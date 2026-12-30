@@ -209,30 +209,60 @@ BACKEND_VARIABLE = "PERUNIT_STUDY_BACKEND"
 def _pandapower_power_flow(net: Any, *, init: str, algorithm: str, max_iteration: int | str, tolerance_mva: float, enforce_q_lims: bool) -> bool:
     """The same power flow by ``pandapower.runpp``; ``False`` if it finds no solution.
 
-    The options are those perunit is called with. Voltage-dependent loads
-    are read per load by perunit and averaged per bus by pandapower: the
-    same where a bus has one load, so a bus with several of which one is
-    voltage dependent is refused here. The two would differ by that
-    reading and not by the solve.
+    The options are those perunit is called with. A network whose loads
+    pandapower reads otherwise than perunit is refused
+    (:func:`_loads_read_otherwise`): the two would differ by that reading and
+    not by the solve.
     """
     import pandapower
     from pandapower.auxiliary import LoadflowNotConverged
 
-    for table in ("load", "sgen", "storage"):
-        frame = net[table]
-        columns = [c for c in frame.columns if c.startswith("const_")]
-        if not columns or not len(frame):
-            continue
-        dependent = frame[(frame[columns].fillna(0.0) != 0.0).any(axis=1)]
-        shared = frame[frame["bus"].isin(dependent["bus"])].groupby("bus").size()
-        if bool((shared > 1).any()):
-            raise ValueError(f"{table}: a bus with several injections of which one is voltage dependent is read differently by pandapower; no cross-check with it")
     try:
         pandapower.runpp(net, init=init, algorithm=algorithm, max_iteration=max_iteration, tolerance_mva=tolerance_mva, enforce_q_lims=enforce_q_lims, calculate_voltage_angles=True, numba=False)
     except LoadflowNotConverged:
         net["converged"] = False
-        return False
+    buses = _loads_read_otherwise(net)
+    if buses:
+        raise ValueError(
+            f"at bus {', '.join(map(str, buses))} a load follows the voltage beside others, or something else, that does not; "
+            "pandapower takes one share of constant impedance for all of it: no cross-check with it"
+        )
     return bool(net.converged)
+
+
+POWERS = {
+    "motor": ["pn_mech_mw"], "sgen": ["p_mw", "q_mvar"], "storage": ["p_mw", "q_mvar"], "ward": ["ps_mw", "qs_mvar"], "xward": ["ps_mw", "qs_mvar"],
+}  # fmt: skip
+"""What pandapower adds to the loads of a bus, and the columns that say how much."""
+
+
+def _loads_read_otherwise(net: Any) -> list[int]:
+    """The buses of the loads that ``pandapower.runpp`` has read otherwise than perunit does.
+
+    perunit goes by the shares of constant impedance and constant current
+    of every load. pandapower has one of each per bus, or per group of
+    buses that closed switches join: the mean over the loads in service
+    there. It goes for all that is fed in or taken there, motors and
+    converters included. The two are the same where all loads have the same
+    shares and nothing else is there. ``net`` is one pandapower has solved,
+    or tried to: it says which buses are joined.
+    """
+    loads = net["load"][net["load"]["in_service"].to_numpy(bool)]
+    shares = [column for column in loads.columns if column.startswith("const_")]
+    if not shares or loads.empty:
+        return []
+    joined = net["_pd2ppc_lookups"]["bus"]
+    beside: set[int] = set()
+    for table, powers in POWERS.items():
+        rows = net[table]
+        moves = rows["in_service"].to_numpy(bool) & (rows[powers].fillna(0.0) != 0.0).any(axis=1).to_numpy(bool)
+        beside.update(joined[rows["bus"].to_numpy()[moves]])
+    found: list[int] = []
+    for row, here in loads.groupby(joined[loads["bus"].to_numpy()]):
+        kinds = here[shares].fillna(0.0).drop_duplicates()
+        if len(kinds) > 1 or (kinds.to_numpy() != 0.0).any() and row in beside:
+            found += sorted(set(here["bus"]))
+    return found
 
 
 BUILDER_KEYS = ("switches", "sources", "loads", "motors", "capacitors")
