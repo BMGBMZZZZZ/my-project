@@ -745,6 +745,135 @@ def test_a_coil_tuned_exactly_leaves_no_current_for_the_fault(state, c, earthed)
     assert calculated == 3 * len(lengths)
 
 
+def with_joints(ohm, joints, km, residual=None):
+    """110 kV: a feeder, ``joints`` in a row of ``ohm`` each, closed switches for none, and ``km`` of
+    overhead line. The neutral is isolated or has a coil that leaves the share ``residual`` of what the
+    line charges, half of it in phase."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    first = end = pp.create_bus(net, 110.0)
+    feeder(net, first, 3000.0, rx=0.1)
+    for _ in range(joints):
+        start, end = end, pp.create_bus(net, 110.0)
+        if ohm is None:
+            pp.create_switch(net, start, end, "b")
+        else:
+            pp.create_line_from_parameters(
+                net, start, end, 1.0, ohm / 10.0, ohm, 0.0, 1.0, r0_ohm_per_km=ohm / 10.0, x0_ohm_per_km=ohm,
+                c0_nf_per_km=0.0, endtemp_degree=20.0,
+            )  # fmt: skip
+    line(net, end, pp.create_bus(net, 110.0), km, c0=5.0)
+    if residual is not None:
+        x_coil = 1.0 / (3.0 * 100.0 * math.pi * km * 5e-9)
+        perunit.create_earthing(net, first, x0_ohm=0.0, rn_ohm=residual / 2 * x_coil, xn_ohm=x_coil * (1.0 + residual))
+    return net, first
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+@pytest.mark.parametrize("km, residual", [(5.0, None), (100.0, 0.05), (100.0, 0.005)])
+def test_joints_do_no_harm_where_next_to_nothing_goes_to_earth(km, residual, fault):
+    """Beside 1e-6 ohm the matrix holds what the lines have to earth to a few digits only,
+    and where little of that is left by a coil the rounding of many joints is not small beside it."""
+    for joints in (1, 10, 100):
+        net, bus = with_joints(None, joints, km, residual)
+        right = solved(net, bus, fault).copy()
+        assert 0 < right.ikss_e_ka < 0.02
+        for ohm in (1e-5, 1e-6):
+            net, bus = with_joints(ohm, joints, km, residual)
+            row = solved(net, bus, fault)
+            # their own impedance counts, by as much more as the coil leaves less
+            own = 0.02 * joints * ohm
+            assert [row.ikss_ka, row.ikss_e_ka] == pytest.approx([right.ikss_ka, right.ikss_e_ka], rel=own)
+            z0, expected = (complex(row.rk0_ohm, row.xk0_ohm) for row in (row, right))
+            assert abs(z0 - expected) < own * abs(expected)
+
+
+def with_joints_of_a_kind(ohm, charged_nf, ratio):
+    """110 kV with an isolated neutral: a feeder, three joints of ``ohm`` that charge themselves, or have
+    a ratio, and 5 km of overhead line."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    first = end = pp.create_bus(net, 110.0)
+    feeder(net, first, 3000.0, rx=0.1)
+    for _ in range(3):
+        start, end = end, pp.create_bus(net, 110.0)
+        if ratio is None:
+            pp.create_line_from_parameters(
+                net, start, end, 1.0, ohm / 10.0, ohm, charged_nf, 1.0, r0_ohm_per_km=ohm / 10.0, x0_ohm_per_km=ohm,
+                c0_nf_per_km=charged_nf, endtemp_degree=20.0,
+            )  # fmt: skip
+            continue
+        # an impedance behind an ideal transformer, as an impedance element with what it has to earth
+        z = ratio * complex(ohm / 10.0, ohm) / 121.0
+        leg = [(1.0 / ratio - 1.0) / z, (ratio - 1.0) / z]
+        there = dict(rft_pu=z.real, xft_pu=z.imag, gf_pu=leg[0].real, bf_pu=leg[0].imag, gt_pu=leg[1].real, bt_pu=leg[1].imag)
+        pp.create_impedance(net, start, end, sn_mva=100.0, **there, **{k.replace("_", "0_"): x for k, x in there.items()})
+    line(net, end, pp.create_bus(net, 110.0), 5.0, c0=5.0)
+    return net, first
+
+
+@pytest.mark.parametrize("charged_nf, ratio", [(5.0, None), (0.3, None), (0.0, 1.05), (0.0, 1.0123), (0.0, 0.97)])
+def test_a_joint_that_charges_or_has_a_ratio_is_right_or_refused(charged_nf, ratio):
+    """What a joint has to earth by itself was read off the matrix, which holds a few digits of it,
+    and what one with a ratio leaves to earth is a difference that double precision does not hold."""
+    net, bus = with_joints_of_a_kind(1e-3, charged_nf, ratio)
+    right = solved(net, bus, "1ph").ikss_e_ka
+    refused = []
+    for ohm in (1e-5, 1e-6, 3e-7, 1e-7, 3e-8, 1e-8, 5e-9, 3e-9, 1e-9, 1e-10):
+        net, bus = with_joints_of_a_kind(ohm, charged_nf, ratio)
+        try:
+            found = solved(net, bus, "1ph").ikss_e_ka
+        except perunit.SolverError as error:
+            assert "as good as zero" in str(error)
+            refused.append(ohm)
+        else:
+            assert not refused
+            assert found == pytest.approx(right, rel=1e-6 if ratio is None else 1e-3)
+    # in use are such of 1e-6 ohm
+    assert refused and refused[0] < 1e-6
+
+
+@pytest.mark.parametrize("ohm", [1e-3, 1e-6, 3e-7, 1e-7])
+def test_a_joint_does_not_untune_a_coil(ohm):
+    for km in (0.7, 5.0, 23.0):
+        net, b, xn = with_a_tuned_coil(km)
+        end = pp.create_bus(net, 20.0)
+        pp.create_line_from_parameters(
+            net, b[0], end, 1.0, 0.0, ohm, 0.0, 1.0, r0_ohm_per_km=0.0, x0_ohm_per_km=ohm, c0_nf_per_km=0.0,
+        )  # fmt: skip
+        carried = 1.1 * 20.0 / ROOT3 / xn
+        for bus in (b[0], end):
+            row = solved(net, bus, "1ph")
+            assert row.ikss_e_ka < 1e-3 * carried
+            assert net.res_earthing_sc.ikss_e_ka.iloc[0] == pytest.approx(carried, rel=1e-3)
+
+
+@pytest.mark.parametrize("fault", ["3ph", "1ph"])
+def test_an_impedance_as_good_as_zero_harms_the_faults_that_see_it(fault):
+    """Those of its own part of the network, and of the zero sequence its own part of that."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, kv) for kv in (380.0, 110.0, 110.0, 110.0, 20.0, 20.0, 20.0)]
+    feeder(net, b[0], 20000.0, rx=0.1, x0x=1.0, r0x0=0.1)
+    transformer(net, b[0], b[1], "YNd", 330.0, sn_mva=200.0, vk=12.0, vkr=0.3)
+    feeder(net, b[4], 300.0, rx=0.1, x0x=1.0, r0x0=0.1)
+    right = solved(net, b[0], fault).ikss_ka
+    line(net, b[1], b[2], 5.0, c0=5.0)
+    line(net, b[4], b[5], 5.0, c0=5.0)
+    # behind the delta, where a fault of the 380 kV drives nothing in the zero sequence
+    nothing = dict(r_ohm_per_km=0.0, r0_ohm_per_km=0.0, c_nf_per_km=0.0, c0_nf_per_km=0.0, max_i_ka=1.0)
+    pp.create_line_from_parameters(net, b[2], b[3], 1.0, x_ohm_per_km=0.1, x0_ohm_per_km=1e-10, **nothing)
+    # and in a network of its own
+    pp.create_line_from_parameters(net, b[5], b[6], 1.0, x_ohm_per_km=1e-14, x0_ohm_per_km=1e-14, **nothing)
+    assert solved(net, b[0], fault).ikss_ka == pytest.approx(right, rel=1e-12)
+    for bus in b[1:4]:
+        if fault == "3ph":
+            assert solved(net, bus, fault).ikss_ka > 1.0
+        else:
+            with pytest.raises(perunit.SolverError, match=rf"bus ({b[2]}|{b[3]})\b is as good as zero|bus ({b[2]}|{b[3]})\b"):
+                solved(net, bus, fault)
+    for bus in b[4:]:
+        with pytest.raises(perunit.SolverError, match=rf"an impedance at bus ({b[5]}|{b[6]}) is as good as zero"):
+            solved(net, bus, fault)
+
+
 def test_what_cancels_in_the_network_is_not_said_to_lack_a_source():
     """Two impedances in parallel whose admittances cancel: nothing determines
     the voltage behind them, although the feeder is connected."""

@@ -10,6 +10,38 @@ pub struct SequenceMatrix {
     pub y: CscMatrix<Complex64>,
     /// For every row of the problem its row in the matrix, if it has one.
     pub row: Vec<Option<usize>>,
+    /// What goes to earth from every row of the matrix, per unit: its entries
+    /// added up. The matrix holds that to 1e-16 of its diagonal entry, which
+    /// can be more than all of it: beside a connection of next to no
+    /// impedance, where a neutral is isolated or has a coil.
+    pub to_earth: Vec<Complex64>,
+    /// By how much each of these may be off, per unit. A transformer off its
+    /// nominal ratio has something to earth at both ends that is no loss: with
+    /// the voltages in its ratio it is made up for by the other end, and that
+    /// is so to 1e-16 of its admittance only.
+    pub unsure: Vec<f64>,
+}
+
+impl SequenceMatrix {
+    /// Whether it is one for a problem of `n` rows: square, and every row of
+    /// it that of one row of the problem.
+    pub fn fits(&self, n: usize) -> bool {
+        let m = self.y.nrows();
+        let mut taken = vec![false; m];
+        let once = |&row: &usize| row < m && !std::mem::replace(&mut taken[row], true);
+        self.y.ncols() == m
+            && self.row.len() == n
+            && self.row.iter().flatten().all(once)
+            && !taken.contains(&false)
+            && [self.to_earth.len(), self.unsure.len()] == [m; 2]
+    }
+
+    /// Whether every number in it is finite.
+    pub fn is_finite(&self) -> bool {
+        let mut known = self.y.values().iter().chain(&self.to_earth);
+        known.all(|y| y.re.is_finite() && y.im.is_finite())
+            && self.unsure.iter().all(|unsure| unsure.is_finite())
+    }
 }
 
 /// The voltage the angle of a source's current refers to.

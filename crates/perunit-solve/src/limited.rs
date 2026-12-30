@@ -48,10 +48,9 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState,
 };
 
-use crate::fault::{
-    ComplexLu, FaultError, factorized, in_part, inverse_sum, parts, zero_sequence_lu,
-};
+use crate::fault::{FaultError, inverse_sum};
 use crate::linear::SparseLu;
+use crate::passive::{Factorized, Sequence, parts};
 use crate::slope::{Phasor, Real};
 
 /// When a fault counts as solved.
@@ -78,9 +77,9 @@ impl Default for LimitedOptions {
 #[derive(Debug)]
 pub struct LimitedFaultSolver<'a, L> {
     problem: &'a LimitedFaultProblem,
-    positive: ComplexLu<L>,
-    negative: Option<ComplexLu<L>>,
-    zero: Option<ComplexLu<L>>,
+    positive: Factorized<L>,
+    negative: Sequence<L>,
+    zero: Sequence<L>,
     /// For every source the column of the positive-sequence impedance matrix.
     from_source: Vec<Vec<Complex64>>,
     /// The same of the negative sequence, for sources that feed into it.
@@ -1301,29 +1300,17 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
     ///
     /// # Errors
     ///
-    /// A problem that is not well formed, a singular matrix, which is that
-    /// of a part of the network in which nothing holds the voltage, or an
+    /// A problem that is not well formed, or a singular matrix: that of a part
+    /// of the network in which nothing holds the voltage, or of one with an
     /// impedance that is as good as zero.
     pub fn new(problem: &'a LimitedFaultProblem) -> Result<Self, FaultError> {
         let n = problem.n_bus();
         let square = |matrix: &CscMatrix<Complex64>, size: usize| {
             matrix.nrows() == size && matrix.ncols() == size
         };
-        let well_formed = |sequence: &SequenceMatrix| {
-            let m = sequence.y.nrows();
-            let mut taken = vec![false; m];
-            square(&sequence.y, m)
-                && sequence.row.len() == n
-                && sequence
-                    .row
-                    .iter()
-                    .flatten()
-                    .all(|&row| row < m && !std::mem::replace(&mut taken[row], true))
-                && !taken.contains(&false)
-        };
         if !square(&problem.y1, n)
-            || !well_formed(&problem.negative)
-            || !well_formed(&problem.zero)
+            || !problem.negative.fits(n)
+            || !problem.zero.fits(n)
             || problem.shift.len() != n
             || problem.fault_impedance.len() != n
         {
@@ -1335,8 +1322,8 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
         let finite = |z: &Complex64| z.re.is_finite() && z.im.is_finite();
         for (field, ok) in [
             ("y1", problem.y1.values().iter().all(finite)),
-            ("negative", problem.negative.y.values().iter().all(finite)),
-            ("zero", problem.zero.y.values().iter().all(finite)),
+            ("negative", problem.negative.is_finite()),
+            ("zero", problem.zero.is_finite()),
             ("before", problem.before.iter().all(finite)),
             ("shift", problem.shift.iter().all(|angle| angle.is_finite())),
             (
@@ -1389,54 +1376,38 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
 
         // The linear network: with the sources that hold a voltage as the
         // impedance they hold it behind.
-        let with_sources = |y: &CscMatrix<Complex64>, sequence: usize| {
-            let mut triplets = Vec::with_capacity(y.nnz() + problem.sources.len());
-            for col in 0..y.ncols() {
-                for p in y.col_range(col) {
-                    triplets.push((y.row_idx()[p], col, y.values()[p]));
-                }
-            }
-            for source in &problem.sources {
-                let value = admittances(&source.law)[sequence];
-                if value != Complex64::ZERO {
-                    let row = if sequence == 0 {
-                        source.row
-                    } else {
-                        row2[source.row].expect("checked above")
-                    };
-                    triplets.push((row, row, value));
-                }
-            }
-            CscMatrix::from_triplets(y.nrows(), y.ncols(), &triplets)
+        let own = |sequence: usize| {
+            let admittance = move |s: &LimitedSource| (s.row, admittances(&s.law)[sequence]);
+            (problem.sources.iter().map(admittance)).filter(|&(_, y)| y != Complex64::ZERO)
         };
-        let rows0 = &problem.zero.row;
+        let with = |matrix: &CscMatrix<Complex64>, more: Vec<(usize, Complex64)>| {
+            let more = more.into_iter().map(|(row, y)| (row, row, y));
+            let entries: Vec<_> = matrix.entries().chain(more).collect();
+            CscMatrix::from_triplets(matrix.nrows(), matrix.ncols(), &entries)
+        };
+        let y1 = with(&problem.y1, own(0).collect());
+        let of_sources: Vec<_> = own(1)
+            .map(|(row, y)| (row2[row].expect("checked above"), y))
+            .collect();
+        let mut negative = SequenceMatrix {
+            y: with(&problem.negative.y, of_sources.clone()),
+            ..problem.negative.clone()
+        };
+        for (row, y) in of_sources {
+            negative.to_earth[row] += y;
+        }
         let base_mva = problem.base_mva;
-        let mut positive = factorized::<L>(&with_sources(&problem.y1, 0), base_mva)?;
-        let mut negative = match problem.negative.y.nrows() {
-            0 => None,
-            _ => Some(
-                factorized::<L>(&with_sources(&problem.negative.y, 1), base_mva)
-                    .map_err(|err| in_part(err, row2))?,
-            ),
-        };
-        let zero = match problem.zero.y.nrows() {
-            0 => None,
-            _ => Some(
-                zero_sequence_lu(&problem.zero.y, base_mva).map_err(|err| in_part(err, rows0))?,
-            ),
-        };
+        let mut positive = Factorized::<L>::new(&y1, base_mva)?;
+        let mut negative = Sequence::<L>::new(&negative, base_mva)?;
+        let zero = Sequence::<L>::new(&problem.zero, base_mva)?;
         let mut from_source = Vec::with_capacity(problem.sources.len());
         let mut from_source_negative = Vec::with_capacity(problem.sources.len());
         for source in &problem.sources {
-            from_source.push(
-                positive
-                    .inverse_column(source.row)
-                    .map_err(FaultError::Singular)?,
-            );
-            from_source_negative.push(match (&mut negative, admittances(&source.law)[1]) {
-                (Some(_), y) if y == Complex64::ZERO => None,
-                (Some(lu), _) => Some(column_of(lu, &problem.negative, source.row)?),
-                (None, _) => None,
+            from_source.push(positive.column_of_a_source(source.row)?);
+            let feeds = admittances(&source.law)[1] != Complex64::ZERO;
+            from_source_negative.push(match feeds {
+                true => negative.column_of_a_source(source.row)?,
+                false => None,
             });
         }
         Ok(Self {
@@ -1454,7 +1425,8 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
     ///
     /// # Errors
     ///
-    /// A row that does not exist, or a matrix that turns out singular.
+    /// A row that does not exist, or one that sees an impedance that is as good
+    /// as zero, beside which rounding decides the current.
     pub fn solve(
         &mut self,
         kind: FaultKind,
@@ -1652,17 +1624,14 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
     /// The linear network from the row of a fault.
     fn seen(&mut self, kind: FaultKind, row: usize) -> Result<Seen, FaultError> {
         let problem = self.problem;
-        let z1 = self
-            .positive
-            .inverse_column(row)
-            .map_err(FaultError::Singular)?;
-        let z2 = match (&mut self.negative, problem.negative.row[row]) {
-            (Some(lu), Some(_)) => Some(column_of(lu, &problem.negative, row)?),
-            _ => None,
+        let z1 = self.positive.column(row)?;
+        let z2 = match kind {
+            FaultKind::ThreePhase => None,
+            _ => self.negative.column(row)?,
         };
-        let z0 = match (&mut self.zero, problem.zero.row[row]) {
-            (Some(lu), Some(_)) => Some(column_of(lu, &problem.zero, row)?),
-            _ => None,
+        let z0 = match kind {
+            FaultKind::ThreePhase | FaultKind::LineToLine => None,
+            _ => self.zero.column(row)?,
         };
         let own = |column: &Option<Vec<Complex64>>| column.as_ref().map(|z| z[row]);
         let zf = problem.fault_impedance[row];
@@ -1768,29 +1737,12 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
     }
 }
 
-/// A column of the inverse of a sequence matrix, for all rows of the
-/// problem; zero at rows that are not in it.
-fn column_of<L: SparseLu>(
-    lu: &mut ComplexLu<L>,
-    sequence: &SequenceMatrix,
-    row: usize,
-) -> Result<Vec<Complex64>, FaultError> {
-    let reduced = sequence.row[row].expect("the caller has checked that the row is in the matrix");
-    let column = lu
-        .inverse_column(reduced)
-        .map_err(|source| in_part(FaultError::Singular(source), &sequence.row))?;
-    Ok(sequence
-        .row
-        .iter()
-        .map(|row| row.map_or(Complex64::ZERO, |row| column[row]))
-        .collect())
-}
-
 #[cfg(all(test, any(feature = "faer", feature = "klu")))]
 mod tests {
     use super::*;
     use crate::fault::solve_faults;
     use crate::linear::{DefaultLu, LinearError};
+    use crate::passive::tests::sequence;
     use perunit_numeric::{FaultProblem, phases};
 
     const KINDS: [FaultKind; 4] = [
@@ -1844,14 +1796,11 @@ mod tests {
 
     fn all_rows(y: CscMatrix<Complex64>) -> SequenceMatrix {
         let row = (0..y.nrows()).map(Some).collect();
-        SequenceMatrix { y, row }
+        sequence(y, row)
     }
 
     fn no_rows(n: usize) -> SequenceMatrix {
-        SequenceMatrix {
-            y: CscMatrix::from_triplets(0, 0, &[]),
-            row: vec![None; n],
-        }
+        sequence(CscMatrix::from_triplets(0, 0, &[]), vec![None; n])
     }
 
     /// One converter behind 8 % (row 0) feeding a line to row 1, with no
@@ -2845,14 +2794,12 @@ mod tests {
         let holding = grid.unwrap_or(c(1e6, 0.0));
         let mut held = earth.clone();
         held.push((0, holding));
-        let mut lu = ComplexLu::<DefaultLu>::new(&matrix(n, branches, &held)).unwrap();
-        let mut before: Vec<Complex64> = lu.inverse_column(0).unwrap();
+        let held = matrix(n, branches, &held);
+        let mut network = Factorized::<DefaultLu>::new(&held, 100.0).unwrap();
+        let mut before: Vec<Complex64> = network.column(0).unwrap();
         before.iter_mut().for_each(|v| *v *= holding);
         for source in &sources[usize::from(grid.is_none())..] {
-            for (v, z) in before
-                .iter_mut()
-                .zip(lu.inverse_column(source.row).unwrap())
-            {
+            for (v, z) in before.iter_mut().zip(network.column(source.row).unwrap()) {
                 *v += z * source.before;
             }
         }
@@ -3114,10 +3061,7 @@ mod tests {
         // a sequence that is said to have a way back and has none: the row
         // named is one of the problem, not of the matrix
         let mut bad = good.clone();
-        bad.zero = SequenceMatrix {
-            y: matrix(1, &[], &[]),
-            row: vec![None, Some(0)],
-        };
+        bad.zero = sequence(matrix(1, &[], &[]), vec![None, Some(0)]);
         assert_eq!(
             make(&bad),
             FaultError::Singular(LinearError::Singular { column: Some(1) })

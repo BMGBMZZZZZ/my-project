@@ -66,5 +66,6 @@ pub mod fault;
 pub mod limited;
 pub mod linear;
 pub mod newton;
+mod passive;
 pub mod round_off;
 mod slope;

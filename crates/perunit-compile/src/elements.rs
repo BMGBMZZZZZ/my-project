@@ -50,6 +50,12 @@ pub struct Branch {
     /// two ends, as factors; 1 for all but the elements of the two
     /// transformer tables.
     pub windings: [f64; 2],
+    /// What goes to earth at its two ends where all voltages are one, `Yff +
+    /// Yft` and `Ytt + Ytf`, as the data have it: those sums hold it to 1e-16
+    /// of the admittance between the ends. `None` where they are all that is
+    /// known: for transformers, and for an impedance element that stands for
+    /// one or has another impedance either way.
+    pub to_earth: Option<[Complex64; 2]>,
 }
 
 impl Branch {
@@ -66,6 +72,13 @@ impl Branch {
     pub(crate) fn negative_sequence(&self) -> [Complex64; 4] {
         let [ff, ft, tf, tt] = self.y;
         [ff, tf, ft, tt]
+    }
+
+    /// What `to_earth` is where the data have it, given what the pi section
+    /// of an element has.
+    pub(crate) fn if_a_pi_section(&self, legs: [Complex64; 2]) -> Option<[Complex64; 2]> {
+        let same = self.y[1] == self.y[2];
+        (same && self.tap() == Complex64::ONE).then_some(legs)
     }
 
     /// Its series admittances as seen from the two ends and its admittances
@@ -519,20 +532,21 @@ pub(crate) fn line(
         sn_mva: rows.net.sn_mva,
         f_hz: rows.net.f_hz,
     };
-    let (y, z) = models::line(&parameters, &setting);
-    if z.value() == Complex64::ZERO {
+    let section = models::line(&parameters, &setting);
+    if section.z.value() == Complex64::ZERO {
         return Err(CompileError::ZeroImpedance { element });
     }
     Ok(Some(Branch {
         element,
         from,
         to,
-        y: y.map(Cx::value),
-        x: z.im,
+        y: section.y.map(Cx::value),
+        x: section.z.im,
         ratio: 1.0,
         shift: 0.0,
         tap_shift: 0.0,
         windings: [1.0; 2],
+        to_earth: Some(section.to_earth.map(Cx::value)),
     }))
 }
 
@@ -575,6 +589,7 @@ pub(crate) fn trafo(
         shift: model.shift_degree.to_radians(),
         tap_shift: (model.shift_degree - shift_degree).to_radians(),
         windings: model.windings,
+        to_earth: None,
     }))
 }
 
@@ -1432,17 +1447,19 @@ pub(crate) fn impedance(
     rows.bus(element, "from_bus", t.from_bus[i])?;
     rows.bus(element, "to_bus", t.to_bus[i])?;
     let parameters = impedance_parameters(rows.net, i)?;
-    let (y, z) = models::impedance(&parameters, rows.net.sn_mva);
+    let section = models::impedance(&parameters, rows.net.sn_mva);
+    let mut legs = section.to_earth.map(Cx::value);
     let mut branch = Branch {
         element,
         from,
         to,
-        y: y.map(Cx::value),
-        x: z.im,
+        y: section.y.map(Cx::value),
+        x: section.z.im,
         ratio: 1.0,
         shift: 0.0,
         tap_shift: 0.0,
         windings: [1.0; 2],
+        to_earth: None,
     };
     if let Some((ratio, shift)) = transformer_of(branch.y) {
         (branch.ratio, branch.shift) = (ratio, shift);
@@ -1457,7 +1474,9 @@ pub(crate) fn impedance(
         let ([from, to], _) = branch.series_and_earth();
         branch.y[0] = from / (branch.ratio * branch.ratio);
         branch.y[3] = to;
+        legs = [Complex64::ZERO; 2];
     }
+    branch.to_earth = branch.if_a_pi_section(legs);
     Ok(Some(branch))
 }
 
@@ -1500,7 +1519,7 @@ pub(crate) fn impedance_is_a_transformer(net: &Network, i: usize, nominal_kv: [f
     let [from, to] = nominal_kv;
     from != to
         || impedance_parameters(net, i).is_ok_and(|parameters| {
-            let (y, _) = models::impedance(&parameters, net.sn_mva);
+            let y = models::impedance(&parameters, net.sn_mva).y;
             transformer_of(y.map(Cx::value)).is_some()
         })
 }
@@ -1728,6 +1747,7 @@ pub(crate) fn trafo3w(
             shift: model.shift_degree.to_radians(),
             tap_shift: (model.shift_degree - vector_group).to_radians(),
             windings: model.windings,
+            to_earth: None,
         });
     }
     Ok(Some((parts, star)))
@@ -1779,6 +1799,7 @@ pub(crate) fn xward_branch(
             shift: 0.0,
             tap_shift: 0.0,
             windings: [1.0; 2],
+            to_earth: Some([Complex64::ZERO; 2]),
         },
         vm,
     )))
@@ -1938,6 +1959,7 @@ pub(crate) fn switch(
         shift: 0.0,
         tap_shift: 0.0,
         windings: [1.0; 2],
+        to_earth: Some([Complex64::ZERO; 2]),
     })
 }
 

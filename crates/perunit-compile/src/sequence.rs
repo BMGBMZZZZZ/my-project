@@ -41,7 +41,7 @@ use std::collections::{HashMap, HashSet};
 use std::f64::consts::{PI, TAU};
 
 use perunit_model::{ElementRef, Kind, Network};
-use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem};
+use perunit_numeric::{Complex64, CscMatrix, SequenceFaultProblem, SequenceMatrix};
 
 use crate::earthing::{self, Place};
 use crate::elements::{Branch, Hanging, finite, transformer_of};
@@ -89,11 +89,9 @@ pub struct SequenceNetworks {
     /// The admittance matrix of the negative sequence, with the rows of the
     /// positive one.
     pub y2: CscMatrix<Complex64>,
-    /// The admittance matrix of the zero sequence. It has the rows that
-    /// have a path, see `zero_row`.
-    pub y0: CscMatrix<Complex64>,
-    /// For every row of the problem its row in `y0`, if it has one.
-    pub zero_row: Vec<Option<usize>>,
+    /// The admittance matrix of the zero sequence. It has the rows from which
+    /// its current has a way back.
+    pub zero: SequenceMatrix,
     /// For every row of the problem, how zero-sequence current returns.
     pub zero_path: Vec<ZeroPath>,
     /// For every row of the problem the row that stands for the part of the
@@ -139,8 +137,7 @@ impl SequenceNetworks {
         SequenceFaultProblem {
             positive: self.positive.problem.clone(),
             y2: self.y2.clone(),
-            y0: self.y0.clone(),
-            zero_row: self.zero_row.clone(),
+            zero: self.zero.clone(),
         }
     }
 }
@@ -400,8 +397,7 @@ fn around(
     };
     Ok(SequenceNetworks {
         y2,
-        y0: zero.y,
-        zero_row: zero.row,
+        zero: zero.matrix,
         zero_path: zero.path,
         zero_part: zero.part,
         zero_ratio: zero.ratio,
@@ -445,9 +441,7 @@ pub(crate) struct Base<'a> {
 /// The zero-sequence network.
 pub(crate) struct ZeroNetwork {
     /// Its admittance matrix, of the rows that have a path.
-    pub(crate) y: CscMatrix<Complex64>,
-    /// For every row of the problem its row in `y`, if it has one.
-    pub(crate) row: Vec<Option<usize>>,
+    pub(crate) matrix: SequenceMatrix,
     /// For every row of the problem, how zero-sequence current returns.
     pub(crate) path: Vec<ZeroPath>,
     /// See [`SequenceNetworks::zero_part`].
@@ -465,6 +459,59 @@ pub(crate) struct ZeroNetwork {
     pub(crate) without_core: Vec<ElementRef>,
     /// See [`SequenceNetworks::shared_neutral`].
     pub(crate) shared_neutral: Vec<ElementRef>,
+}
+
+/// The admittance matrix of a sequence, of the rows that are `there`: from its
+/// branches, with the `two_port` that each has in it, and its connections to
+/// earth.
+pub(crate) fn sequence_matrix(
+    there: impl IntoIterator<Item = bool>,
+    branches: &[Branch],
+    two_port: impl Fn(&Branch) -> [Complex64; 4],
+    earth: impl IntoIterator<Item = (usize, Complex64)>,
+) -> SequenceMatrix {
+    let mut to_earth = Vec::new();
+    let row: Vec<Option<usize>> = (there.into_iter())
+        .map(|there| {
+            there.then(|| {
+                to_earth.push(Complex64::ZERO);
+                to_earth.len() - 1
+            })
+        })
+        .collect();
+    let m = to_earth.len();
+    // a diagonal entry for every row
+    let mut entries: Vec<_> = (0..m).map(|row| (row, row, Complex64::ZERO)).collect();
+    let mut unsure = vec![0.0; m];
+    for branch in branches {
+        let (Some(f), Some(t)) = (row[branch.from], row[branch.to]) else {
+            continue;
+        };
+        let [ff, ft, tf, tt] = two_port(branch);
+        entries.extend([(f, f, ff), (f, t, ft), (t, f, tf), (t, t, tt)]);
+        let ends = [(f, ff, ft), (t, tt, tf)];
+        for (side, (at, own, other)) in ends.into_iter().enumerate() {
+            to_earth[at] += match branch.to_earth {
+                Some(legs) => legs[side],
+                None => {
+                    unsure[at] += 2.0 * f64::EPSILON * (own.norm() + other.norm());
+                    own + other
+                }
+            };
+        }
+    }
+    for (at, y) in earth {
+        if let Some(at) = row[at] {
+            entries.push((at, at, y));
+            to_earth[at] += y;
+        }
+    }
+    SequenceMatrix {
+        y: CscMatrix::from_triplets(m, m, &entries),
+        row,
+        to_earth,
+        unsure,
+    }
 }
 
 /// For every row whether one of `buses` is in the same part of the network;
@@ -677,8 +724,7 @@ pub(crate) fn zero_network(
     let n = base.vn_kv.len();
     if !faults.with_earth {
         return Ok(ZeroNetwork {
-            y: CscMatrix::from_triplets(0, 0, &[]),
-            row: vec![None; n],
+            matrix: sequence_matrix(vec![false; n], &[], |branch| branch.y, []),
             path: vec![ZeroPath::Open; n],
             part: (0..n).collect(),
             ratio: vec![Complex64::ONE; n],
@@ -983,35 +1029,14 @@ pub(crate) fn zero_network(
     let against_its_part =
         |row: usize| Complex64::from_polar(sizes.find(row).1.exp(), angles.find(row).1);
     let zero_ratio: Vec<Complex64> = (0..n).map(against_its_part).collect();
-    let mut zero_row = vec![None; n];
-    let mut m = 0;
-    for row in 0..n {
-        if zero_path[row] != ZeroPath::Open {
-            zero_row[row] = Some(m);
-            m += 1;
-        }
-    }
-    let mut triplets = Vec::with_capacity(4 * zero_branches.len() + earth.len() + m);
-    for row in 0..m {
-        triplets.push((row, row, Complex64::ZERO));
-    }
-    for branch in &zero_branches {
-        if let (Some(f), Some(t)) = (zero_row[branch.from], zero_row[branch.to]) {
-            triplets.extend([
-                (f, f, branch.y[0]),
-                (f, t, branch.y[1]),
-                (t, f, branch.y[2]),
-                (t, t, branch.y[3]),
-            ]);
-        }
-    }
-    for shunt in &earth {
-        let row = zero_row[shunt.row].expect("a row with a connection to earth has a path");
-        triplets.push((row, row, shunt.y));
-    }
+    let matrix = sequence_matrix(
+        zero_path.iter().map(|&path| path != ZeroPath::Open),
+        &zero_branches,
+        |branch| branch.y,
+        earth.iter().map(|shunt| (shunt.row, shunt.y)),
+    );
     Ok(ZeroNetwork {
-        y: CscMatrix::from_triplets(m, m, &triplets),
-        row: zero_row,
+        matrix,
         path: zero_path,
         part: zero_part,
         ratio: zero_ratio,
@@ -1291,14 +1316,15 @@ fn zero_line(
         sn_mva: net.sn_mva,
         f_hz: net.f_hz,
     };
-    let (y, z) = models::line(&parameters, &setting);
-    let y = y.map(Cx::value);
-    if z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
+    let section = models::line(&parameters, &setting);
+    let y = section.y.map(Cx::value);
+    if section.z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
         return Err(CompileError::ZeroImpedance { element });
     }
     Ok(Branch {
         y,
-        x: z.im,
+        x: section.z.im,
+        to_earth: Some(section.to_earth.map(Cx::value)),
         ..branch.clone()
     })
 }
@@ -1331,20 +1357,22 @@ fn zero_impedance(net: &Network, i: usize, branch: &Branch) -> Result<Branch, Co
         bt_pu: or(t.bt0_pu[i], 0.0, "bt0_pu")?,
         sn_mva: t.sn_mva[i],
     };
-    let (y, z) = models::impedance(&parameters, net.sn_mva);
-    let y = y.map(Cx::value);
-    if z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
+    let section = models::impedance(&parameters, net.sn_mva);
+    let y = section.y.map(Cx::value);
+    if section.z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
         return Err(CompileError::ZeroImpedance { element });
     }
     // it can stand for two earthed stars
     let (ratio, shift) = transformer_of(y).unwrap_or((1.0, 0.0));
-    Ok(Branch {
+    let mut zero = Branch {
         y,
-        x: z.im,
+        x: section.z.im,
         ratio,
         shift,
         ..branch.clone()
-    })
+    };
+    zero.to_earth = zero.if_a_pi_section(section.to_earth.map(Cx::value));
+    Ok(zero)
 }
 
 /// The three windings of the transformer at table position `i` in the zero
@@ -1856,7 +1884,7 @@ mod tests {
     #[test]
     fn the_zero_sequence_of_a_feeder_by_hand() {
         let seq = compiled(&feeder());
-        assert_eq!(seq.zero_row, [Some(0), Some(1), Some(2)]);
+        assert_eq!(seq.zero.row, [Some(0), Some(1), Some(2)]);
         assert_eq!(seq.zero_path, [ZeroPath::Earthed; 3]);
 
         // Feeder: Z1 = c Sb / S"k = 1.1 * 100 / 5000 at R/X = 0.1; X0 = 2 X1, R0 = 0.2 X0.
@@ -1876,7 +1904,7 @@ mod tests {
         assert!(at(Kind::ExtGrid).row == 0 && close(at(Kind::ExtGrid).y, y_feeder));
         // the delta keeps the two sides apart
         assert_eq!(seq.zero_branches.len(), 1);
-        let dense = |r: usize, c: usize| entry(&seq.y0, r, c).unwrap_or(Complex64::ZERO);
+        let dense = |r: usize, c: usize| entry(&seq.zero.y, r, c).unwrap_or(Complex64::ZERO);
         assert!(close(dense(0, 0), y_feeder));
         assert_eq!(
             (dense(0, 1), dense(1, 0)),
@@ -1902,7 +1930,7 @@ mod tests {
         ));
         // R0 at 80 degrees: times 1 + 0.004 * 60; no K_T by default
         let ys = Complex64::new(1.0 * 1.24, 4.0).inv();
-        assert!(close(entry(&seq.y0, 1, 2).unwrap(), -ys));
+        assert!(close(entry(&seq.zero.y, 1, 2).unwrap(), -ys));
         let z0 = Complex64::new(0.004, (0.1_f64 * 0.1 - 0.004 * 0.004).sqrt()) * 4.0;
         let y_trafo = (z0 + Complex64::new(3.75, 0.0)).inv();
         assert!(close(
@@ -1925,7 +1953,7 @@ mod tests {
                 ZeroPath::Capacitive
             ]
         );
-        assert_eq!(seq.zero_row, [Some(0), Some(1), Some(2)]);
+        assert_eq!(seq.zero.row, [Some(0), Some(1), Some(2)]);
         // the transformer is at the 110 kV bus now, 5 ohm on 121 ohm
         let z0 = Complex64::new(0.004, (0.1_f64 * 0.1 - 0.004 * 0.004).sqrt()) * 4.0 * k_t();
         let y_trafo = (z0 + Complex64::new(15.0 / 121.0, 0.0)).inv();
@@ -1941,7 +1969,7 @@ mod tests {
         // 150 nF/km over 10 km, Ic = sqrt(3) w C0 Un = 16.3 A
         let half = Complex64::new(0.0, 2.0 * PI * 50.0 * 150e-9 * 10.0 * 4.0 / 2.0);
         let ys = Complex64::new(1.0, 4.0).inv();
-        assert!(close(entry(&seq.y0, 1, 1).unwrap(), ys + half));
+        assert!(close(entry(&seq.zero.y, 1, 1).unwrap(), ys + half));
 
         // without a capacitance the 20 kV side has no rows at all
         net.lines.c0_nf_per_km = vec![0.0];
@@ -1950,15 +1978,15 @@ mod tests {
             seq.zero_path,
             [ZeroPath::Earthed, ZeroPath::Open, ZeroPath::Open]
         );
-        assert_eq!(seq.zero_row, [Some(0), None, None]);
-        assert_eq!((seq.y0.nrows(), seq.y0.ncols()), (1, 1));
+        assert_eq!(seq.zero.row, [Some(0), None, None]);
+        assert_eq!((seq.zero.y.nrows(), seq.zero.y.ncols()), (1, 1));
 
         // an isolated feeder too: nothing is left
         net.ext_grids.x0x_max = vec![f64::INFINITY];
         net.trafos.vector_group = vec![Some("Yd".into())];
         let seq = compiled(&net);
         assert_eq!(seq.zero_path, [ZeroPath::Open; 3]);
-        assert_eq!(seq.y0.nrows(), 0);
+        assert_eq!(seq.zero.y.nrows(), 0);
     }
 
     #[test]
@@ -2102,7 +2130,7 @@ mod tests {
                 .iter()
                 .any(|b| b.element.kind == Kind::Trafo)
         );
-        assert!(entry(&seq.y0, 0, 1).is_some_and(|y| y != Complex64::ZERO));
+        assert!(entry(&seq.zero.y, 0, 1).is_some_and(|y| y != Complex64::ZERO));
     }
 
     #[test]
@@ -2279,8 +2307,8 @@ mod tests {
         net.ext_grids.x0x_max = vec![f64::NAN];
         assert!(compile_sequence(&net, &options).is_err());
         let seq = compile_sequence_for(&net, &options, between_lines(&[2])).unwrap();
-        assert_eq!(seq.y0.nrows(), 0);
-        assert!(seq.zero_row.iter().all(Option::is_none));
+        assert_eq!(seq.zero.y.nrows(), 0);
+        assert!(seq.zero.row.iter().all(Option::is_none));
         assert_eq!(seq.shift, compiled(&feeder()).shift);
     }
 
@@ -2508,7 +2536,7 @@ mod tests {
         let seq = compiled(&net);
         assert_eq!(seq.zero_branches.len(), 2);
         assert!(seq.zero_path.iter().all(|&path| path == ZeroPath::Open));
-        assert_eq!(seq.y0.ncols(), 0);
+        assert_eq!(seq.zero.y.ncols(), 0);
         // its core would let some through
         assert_eq!(seq.without_core, [ElementRef::new(Kind::Trafo3w, 0)]);
         // one earthed star alone needs no zero-sequence data

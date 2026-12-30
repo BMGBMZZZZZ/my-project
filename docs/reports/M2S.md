@@ -336,8 +336,29 @@ numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
 
     Refused is what can be off by more than a thousandth: an impedance below
     about 2e-12 of the one that the fault sees, 3e-11 ohm here, and larger ones
-    where many are in a row. The message names a bus at it. A closed switch
+    where many are in a row. A fault that does not see it, in another part of
+    the network, is calculated. The message names a bus at it. A closed switch
     without `z_ohm`, which joins its buses, is what is meant.
+
+    What the d.c. component does is asked of the network at frequencies at
+    which a reactance is smaller. With `ip`, `ith` or `ib` a connection without
+    any resistance is therefore refused earlier: here below 1e-9 ohm for `ith`
+    of the sources at one second, 1e-8 ohm at ten. With a resistance of a tenth
+    of its reactance the limit stays where it is.
+
+    The zero sequence of a network whose neutral is isolated or compensated
+    sees thousands of ohms, and connections of 1e-6 ohm, which are in use,
+    would be too small beside them. What goes to earth is added up by itself
+    there, and the solution improved with it until nothing of the rounding is
+    left: a hundred connections of 1e-6 ohm in a row before 100 km of line at
+    110 kV and a coil that leaves 5 % of what the line charges change nothing.
+    Refused is one below 2e-9 ohm there, and one with a ratio below 2e-7 ohm:
+    of what that has to earth at its two ends a small difference is left, which
+    nothing can improve. What flows through the connection itself follows from
+    the difference of two voltages and is known to 0.01 A at 2e-9 ohm, and to
+    less by as much as it is larger. A coil that is tuned exactly leaves
+    nothing for the fault, and less than a thousandth of its own current may be
+    written there.
 38. **The peak current of a line that converters turn round is that of the
     higher half-wave.** What they feed in, `I2`, has no d.c. component; that of
     what the network drives, `I1`, is `(kappa - 1) I1` at the peak. Where `I2` is

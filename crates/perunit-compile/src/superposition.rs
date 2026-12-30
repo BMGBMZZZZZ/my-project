@@ -43,7 +43,7 @@ use std::collections::HashMap;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{
     AngleReference, Complex64, CscMatrix, FaultKind, LimitedFault, LimitedFaultProblem,
-    LimitedSource, SequenceMatrix, SourceLaw, SourceState, phases,
+    LimitedSource, SourceLaw, SourceState, phases,
 };
 
 use crate::caveat::{
@@ -53,7 +53,8 @@ use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
 use crate::sequence::{
-    Base, EarthShunt, UnbalancedFaults, ZeroPath, affected, check_vector_groups, zero_network,
+    Base, EarthShunt, UnbalancedFaults, ZeroPath, affected, check_vector_groups, sequence_matrix,
+    zero_network,
 };
 use crate::sequence_results::{
     EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, at_the_fault, earthed_stars,
@@ -649,8 +650,7 @@ pub fn compile_superposition<'a>(
     }
 
     // The matrices.
-    let diagonal = |m: usize| (0..m).map(|row| (row, row, Complex64::ZERO));
-    let mut triplets: Vec<_> = diagonal(n).collect();
+    let mut triplets: Vec<_> = (0..n).map(|row| (row, row, Complex64::ZERO)).collect();
     for branch in &compiled.branches {
         let (f, t) = (branch.from, branch.to);
         let [ff, ft, tf, tt] = branch.y;
@@ -670,39 +670,14 @@ pub fn compile_superposition<'a>(
             machines.iter().map(|m| (m.row, m.y[1])).collect();
         to_earth.extend(sources.iter().map(|s| (s.row, in_the_negative_sequence(s))));
         to_earth.extend(&loads);
-        let back = with_a_way_back(n, &compiled.branches, &to_earth);
-        let mut m = 0;
-        let row: Vec<Option<usize>> = back
-            .into_iter()
-            .map(|back| {
-                back.then(|| {
-                    m += 1;
-                    m - 1
-                })
-            })
-            .collect();
-        let mut triplets: Vec<_> = diagonal(m).collect();
-        for branch in &compiled.branches {
-            if let (Some(f), Some(t)) = (row[branch.from], row[branch.to]) {
-                let [ff, ft, tf, tt] = branch.negative_sequence();
-                triplets.extend([(f, f, ff), (f, t, ft), (t, f, tf), (t, t, tt)]);
-            }
-        }
-        let machines = machines.iter().map(|m| (m.row, m.y[1]));
-        for (at, y) in machines.chain(loads.iter().copied()) {
-            if let Some(at) = row[at] {
-                triplets.push((at, at, y));
-            }
-        }
-        SequenceMatrix {
-            y: CscMatrix::from_triplets(m, m, &triplets),
-            row,
-        }
+        sequence_matrix(
+            with_a_way_back(n, &compiled.branches, &to_earth),
+            &compiled.branches,
+            Branch::negative_sequence,
+            (machines.iter().map(|m| (m.row, m.y[1]))).chain(loads.iter().copied()),
+        )
     } else {
-        SequenceMatrix {
-            y: CscMatrix::from_triplets(0, 0, &[]),
-            row: vec![None; n],
-        }
+        sequence_matrix(vec![false; n], &[], |branch| branch.y, [])
     };
 
     let trafo3w_parts: Vec<_> = compiled
@@ -736,10 +711,7 @@ pub fn compile_superposition<'a>(
         base_mva: sn,
         y1,
         negative: negative_sequence,
-        zero: SequenceMatrix {
-            y: zero.y,
-            row: zero.row,
-        },
+        zero: zero.matrix,
         before: voltages.to_vec(),
         shift: vec![0.0; n],
         fault_impedance: vn_kv.iter().map(|&vn| fault_z * sn / (vn * vn)).collect(),

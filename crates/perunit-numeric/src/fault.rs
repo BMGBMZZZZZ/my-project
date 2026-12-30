@@ -1,4 +1,4 @@
-use crate::{Complex64, CscMatrix};
+use crate::{Complex64, CscMatrix, SequenceMatrix};
 
 /// A source that feeds a fault with a given current whatever the voltage: a
 /// full-size converter, as IEC 60909-0:2016 models it.
@@ -172,12 +172,10 @@ pub struct SequenceFaultProblem {
     pub positive: FaultProblem,
     /// The admittance matrix of the negative sequence, per-unit, `n x n`.
     pub y2: CscMatrix<Complex64>,
-    /// The admittance matrix of the zero sequence, per-unit, `m x m`: of
-    /// the rows from which zero-sequence current has a way back.
-    pub y0: CscMatrix<Complex64>,
-    /// For every row its row in `y0`. `None` where zero-sequence current
-    /// has no way back: the zero-sequence impedance there is infinite.
-    pub zero_row: Vec<Option<usize>>,
+    /// The admittance matrix of the zero sequence. From a row that is not in
+    /// it zero-sequence current has no way back: the zero-sequence impedance
+    /// there is infinite.
+    pub zero: SequenceMatrix,
 }
 
 impl SequenceFaultProblem {
@@ -203,7 +201,8 @@ pub struct UnbalancedFault {
     /// with that of the fault, per unit.
     pub z: [Complex64; 2],
     /// The zero-sequence impedance at the row with that of the fault, per
-    /// unit; `None` if zero-sequence current has no way back from the row.
+    /// unit; `None` if zero-sequence current has no way back from the row, or
+    /// the fault does not reach earth.
     pub z0: Option<Complex64>,
     /// The currents into the fault in the zero, the positive and the
     /// negative sequence that the equivalent voltage source drives, per

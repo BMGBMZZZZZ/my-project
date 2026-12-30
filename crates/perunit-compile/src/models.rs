@@ -73,8 +73,20 @@ pub struct LineSetting {
     pub f_hz: f64,
 }
 
-/// A line as a pi section. Returns the two-port and the series impedance.
-pub fn line<T: Real>(p: &LineParameters<T>, at: &LineSetting) -> (TwoPort<T>, Cx<T>) {
+/// A pi section: an impedance with an admittance to earth at either end.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PiSection<T> {
+    /// The two-port between its ends.
+    pub y: TwoPort<T>,
+    /// The series impedance in per unit, from the from-side.
+    pub z: Cx<T>,
+    /// The admittances to earth. In `y` they are added to the one between the
+    /// ends, and beside a large one little is left of them.
+    pub to_earth: [Cx<T>; 2],
+}
+
+/// A line as a pi section.
+pub fn line<T: Real>(p: &LineParameters<T>, at: &LineSetting) -> PiSection<T> {
     let c = T::constant;
     let base_z = at.vn_from_kv * at.vn_from_kv / at.sn_mva;
     let z = Cx::new(p.r_ohm_per_km, p.x_ohm_per_km).scale(p.length_km / c(at.parallel * base_z));
@@ -84,7 +96,11 @@ pub fn line<T: Real>(p: &LineParameters<T>, at: &LineSetting) -> (TwoPort<T>, Cx
         p.c_nf_per_km * c(2.0 * PI * at.f_hz * 1e-9),
     )
     .scale(p.length_km * c(at.parallel * base_z / 2.0));
-    ([ys + half, -ys, -ys, ys + half], z)
+    PiSection {
+        y: [ys + half, -ys, -ys, ys + half],
+        z,
+        to_earth: [half; 2],
+    }
 }
 
 /// The parameters of a two-winding transformer, in pandapower's units.
@@ -477,10 +493,9 @@ impl<T> ImpedanceParameters<T> {
 }
 
 /// An impedance: a branch whose series impedance may differ in the two
-/// directions, with an admittance to earth at either end. Returns the
-/// two-port and the series impedance from the from-side, per unit of the
+/// directions, with an admittance to earth at either end, per unit of the
 /// network's reference power `sn_net_mva`.
-pub fn impedance<T: Real>(p: &ImpedanceParameters<T>, sn_net_mva: f64) -> (TwoPort<T>, Cx<T>) {
+pub fn impedance<T: Real>(p: &ImpedanceParameters<T>, sn_net_mva: f64) -> PiSection<T> {
     let k = T::constant(sn_net_mva) / p.sn_mva;
     let z_from = Cx::new(p.rft_pu, p.xft_pu).scale(k);
     let z_to = Cx::new(p.rtf_pu, p.xtf_pu).scale(k);
@@ -488,10 +503,11 @@ pub fn impedance<T: Real>(p: &ImpedanceParameters<T>, sn_net_mva: f64) -> (TwoPo
     let one = T::constant(1.0);
     let earth_from = Cx::new(p.gf_pu, p.bf_pu).scale(one / k);
     let earth_to = Cx::new(p.gt_pu, p.bt_pu).scale(one / k);
-    (
-        [y_from + earth_from, -y_from, -y_to, y_to + earth_to],
-        z_from,
-    )
+    PiSection {
+        y: [y_from + earth_from, -y_from, -y_to, y_to + earth_to],
+        z: z_from,
+        to_earth: [earth_from, earth_to],
+    }
 }
 
 /// A winding of a three-winding transformer.
@@ -804,8 +820,8 @@ mod tests {
         };
         check(
             [10.0, 0.1, 0.4, 300.0, 2.0],
-            |x| flat::<f64, 8>(&line(&LineParameters::from_array(x), &at).0),
-            |x| flat::<Dual<5>, 8>(&line(&LineParameters::from_array(x), &at).0),
+            |x| flat::<f64, 8>(&line(&LineParameters::from_array(x), &at).y),
+            |x| flat::<Dual<5>, 8>(&line(&LineParameters::from_array(x), &at).y),
         );
     }
 
@@ -997,8 +1013,8 @@ mod tests {
     fn an_impedance_and_a_three_winding_transformer_are_differentiated_too() {
         check(
             [0.02, 0.1, 0.03, 0.12, 0.001, -0.004, 0.002, 0.003, 40.0],
-            |x| flat::<f64, 8>(&impedance(&ImpedanceParameters::from_array(x), 100.0).0),
-            |x| flat::<Dual<9>, 8>(&impedance(&ImpedanceParameters::from_array(x), 100.0).0),
+            |x| flat::<f64, 8>(&impedance(&ImpedanceParameters::from_array(x), 100.0).y),
+            |x| flat::<Dual<9>, 8>(&impedance(&ImpedanceParameters::from_array(x), 100.0).y),
         );
         let at = Trafo3wSetting {
             vn_bus_kv: [110.0, 20.0, 10.0],

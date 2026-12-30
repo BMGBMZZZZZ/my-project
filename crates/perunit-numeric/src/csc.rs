@@ -198,6 +198,17 @@ impl<T> CscMatrix<T> {
             .map(|offset| start + offset)
     }
 
+    /// Every stored entry as `(row, col, value)`, column by column.
+    pub fn entries(&self) -> impl Iterator<Item = (usize, usize, T)>
+    where
+        T: Copy,
+    {
+        (0..self.ncols).flat_map(move |col| {
+            let range = self.col_range(col);
+            range.map(move |at| (self.row_idx[at], col, self.values[at]))
+        })
+    }
+
     /// Whether `other` has exactly the same dimensions and sparsity pattern.
     pub fn same_pattern<U>(&self, other: &CscMatrix<U>) -> bool {
         self.nrows == other.nrows
@@ -313,6 +324,13 @@ mod tests {
 
         let duplicate = CscMatrix::try_new(2, 1, vec![0, 2], vec![1, 1], vec![1.0, 2.0]);
         assert_eq!(duplicate, Err(CscError::RowsNotSorted { col: 0 }));
+    }
+
+    #[test]
+    fn a_matrix_gives_back_its_entries() {
+        let entries = [(0, 0, 2.0), (2, 0, 3.0), (1, 2, 5.0), (2, 2, 0.0)];
+        let m = CscMatrix::from_triplets(3, 3, &entries);
+        assert!(m.entries().eq(entries));
     }
 
     #[test]

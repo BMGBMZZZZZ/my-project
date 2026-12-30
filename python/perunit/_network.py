@@ -1232,10 +1232,10 @@ def calc_sc(
         The impedances cancel, as an inductance and a capacitance in
         resonance do: those a fault sees, so that nothing limits its current,
         or some in the network, so that nothing determines a voltage. Or one
-        is as good as zero, below about 2e-12 of what the fault sees, so that
-        the rounding of double precision beside it decides the current; a
-        closed switch without ``z_ohm`` joins two buses. The message names the
-        bus.
+        that the fault sees is as good as zero, below about 2e-12 of all it
+        sees, so that the rounding of double precision beside it decides the
+        current; a closed switch without ``z_ohm`` joins two buses. The message
+        names the bus.
     """
     import pandas as pd
 
