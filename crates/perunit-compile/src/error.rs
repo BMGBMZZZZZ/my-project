@@ -3,7 +3,7 @@ use std::fmt;
 use perunit_model::{ElementRef, TableError};
 use perunit_numeric::ProblemError;
 
-use crate::caveat::{Listed, OF_MACHINES_ALONE};
+use crate::caveat::{Listed, OF_MACHINES_ALONE, without_a_model};
 
 /// Why a network could not be compiled. Every variant that concerns an
 /// element names it the way a pandapower user would: `trafo[3]`.
@@ -230,12 +230,18 @@ impl fmt::Display for CompileError {
                     return write!(f, "nothing feeds a fault: {NONE}");
                 }
                 write!(f, "{NONE}, only {}", Listed(others))?;
-                f.write_str(if *machines {
-                    OF_MACHINES_ALONE
-                } else {
+                if *machines {
+                    return f.write_str(OF_MACHINES_ALONE);
+                }
+                write!(
+                    f,
                     ", and the equivalent voltage source has nothing to calculate with there. \
                      calc_fault has, with a grid-forming converter (net.converter)"
-                })
+                )?;
+                match without_a_model(others)[..] {
+                    [] => Ok(()),
+                    ref some => write!(f, " in place of {}, which it does not model", Listed(some)),
+                }
             }
             CompileError::ConverterAsVoltageSource { element } => write!(
                 f,

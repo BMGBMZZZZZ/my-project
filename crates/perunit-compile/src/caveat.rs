@@ -292,6 +292,13 @@ pub(crate) const OF_MACHINES_ALONE: &str = ". Machines that nothing supplies run
      only, which is not calculated: what they add to a fault beside a supply is in the tables of \
      the sources (branch_results = True)";
 
+/// Those of `elements` that a fault from an operating point is not calculated
+/// with where they are in service.
+pub(crate) fn without_a_model(elements: &[ElementRef]) -> Vec<ElementRef> {
+    let is_one = |element: &&ElementRef| matches!(element.kind, Kind::Xward | Kind::Dcline);
+    elements.iter().filter(is_one).copied().collect()
+}
+
 /// Places in a network, as a message names them: buses, and points inside of
 /// elements, such as the star point of a three-winding transformer.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -623,15 +630,25 @@ impl fmt::Display for Caveat {
             Caveat::WithoutReference {
                 buses: at,
                 sources: there,
-            } => write!(
-                f,
-                "at {} the results are NaN, which does not mean that no current flows: no \
-                 external grid and no slack generator supplies this part of the network, only {}, \
-                 so that it has no operating point. In an island enter one grid-forming converter \
-                 as an external grid or as a generator with slack = True",
-                buses(at),
-                Listed(there)
-            ),
+            } => {
+                write!(
+                    f,
+                    "at {} the results are NaN, which does not mean that no current flows: no \
+                     external grid and no slack generator supplies this part of the network, only \
+                     {}, so that it has no operating point. In an island enter one grid-forming \
+                     converter as an external grid or as a generator with slack = True",
+                    buses(at),
+                    Listed(there)
+                )?;
+                match without_a_model(there)[..] {
+                    [] => Ok(()),
+                    ref some => write!(
+                        f,
+                        ", in place of {}, which calc_fault does not model",
+                        Listed(some)
+                    ),
+                }
+            }
             Caveat::NoStateFound(at) => write!(
                 f,
                 "at {} the results are NaN: no currents were found at which every converter does \

@@ -741,9 +741,20 @@ def test_warnings_of_what_a_result_rests_on():
     c = pp.create_bus(net, 20.0)
     pp.create_storage(net, c, -1.0, 1.0, sn_mva=2.0)
     perunit.create_converter(net, 0, "storage", control="grid_forming", k=1.5, x1_pu=0.1)
-    with pytest.warns(UserWarning, match="at bus 2 the results are NaN.*no operating point.*slack = True"):
+    with pytest.warns(UserWarning, match="at bus 2 the results are NaN.*no operating point.*slack = True$"):
         perunit.calc_fault(net)
     assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True]
+    # or one that only something feeds that is not modelled
+    d = pp.create_bus(net, 20.0)
+    pp.create_xward(net, c, 1.0, 0.0, 0.0, 0.0, 0.1, 1.0, 1.0)
+    pp.create_dcline(net, c, d, 1.0, 1.0, 0.0, 1.0, 1.0)
+    with warnings.catch_warnings(record=True) as record:
+        warnings.simplefilter("always")
+        perunit.calc_fault(net)
+    said = [str(warning.message) for warning in record]
+    assert any("only storage[0], xward[0] and dcline[0]" in text and text.endswith(
+        "with slack = True, in place of xward[0] and dcline[0], which calc_fault does not model") for text in said), said  # fmt: skip
+    assert any(text.startswith("at bus 3 ") and text.endswith("in place of dcline[0], which calc_fault does not model") for text in said), said
 
 
 def two_unlike_transformers(steps, joint_ohm=None):

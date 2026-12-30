@@ -657,6 +657,12 @@ def test_what_is_missing_or_not_modelled_is_named():
     net.sgen["generator_type"] = "async"
     with pytest.raises(perunit.NetworkError, match=alone + r"sgen\[0\] and motor\[0\]\. Machines that nothing supplies"):
         perunit.calc_sc(net)
+    # which does not model an extended ward
+    pp.create_xward(net, 3, 1.0, 0.0, 0.0, 0.0, 0.1, 1.0, 1.0)
+    net.motor["in_service"] = net.sgen["in_service"] = False
+    instead = r"calc_fault has, with a grid-forming converter \(net\.converter\) in place of xward\[0\], which it does not model$"
+    with pytest.raises(perunit.NetworkError, match=alone + r"xward\[0\], and the .* nothing to calculate with there\. " + instead):
+        perunit.calc_sc(net)
 
 
 @pytest.mark.parametrize("kind, said", [("motor", r"\. Machines that nothing supplies run on"), ("sgen", ", and the equivalent voltage")])
