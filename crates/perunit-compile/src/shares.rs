@@ -11,7 +11,7 @@
 use perunit_numeric::{AtOtherFrequency, Complex64, FaultCurrent, UnbalancedFault, r_over_x};
 
 use crate::breaking::{Left, Opening};
-use crate::decay::{has_a_decay, share_of_a_source};
+use crate::decay::{has_a_decay, share_of_a_source, with_a_way_of_its_own};
 use crate::one_loop::OneLoop;
 use crate::short_circuit::{Currents, Factors, Feed, ShortCircuit};
 
@@ -69,16 +69,15 @@ impl Course {
         with: impl Fn(f64) -> f64,
         decaying: f64,
     ) -> Vec<f64> {
-        let sqrt2 = 2.0_f64.sqrt();
         let mut values = Vec::new();
         if currents.peak {
-            values.push(sqrt2 * with(self.factors.peak));
+            values.push(self.factors.peak_of(&with));
         }
         if let Some(m) = self.factors.m {
             values.push(with(1.0).hypot(m.sqrt() * decaying));
         }
         if let Some(Left { symmetrical, dc }) = self.left {
-            values.extend([with(symmetrical), sqrt2 * dc * decaying]);
+            values.extend([with(symmetrical), 2.0_f64.sqrt() * dc * decaying]);
         }
         values
     }
@@ -105,9 +104,11 @@ pub(crate) struct Shares<'a> {
     seen: Seen<'a>,
     of_the_fault: Factors,
     /// What finds the factors of single sources, and the place of the
-    /// frequency of the network among the others: if they are asked for, and
-    /// the network is one of resistances and inductances.
+    /// frequency of the network among the others: if they are asked for.
     one_loop: Option<(OneLoop, usize)>,
+    /// Whether the fault sees a network of resistances and inductances, in
+    /// which every d.c. component decays.
+    decays: bool,
     opening: Option<Opening<'a>>,
 }
 
@@ -115,21 +116,51 @@ impl<'a> Shares<'a> {
     /// Of a fault that is observed in every row.
     pub(crate) fn of(network: &'a ShortCircuit, seen: Seen<'a>, f_hz: f64) -> Self {
         let currents = &network.options.currents;
-        let has_a_course = |one_loop: &OneLoop, place: usize| {
-            let mut there = seen.at[place + 1..].iter().zip(one_loop.points());
-            !r_over_x(seen.z).is_nan() && there.all(|(there, s)| has_a_decay(there.impedance, s))
-        };
         let one_loop = network
             .places
             .one_loop
             .map(|place| (OneLoop::of(currents, f_hz), place));
+        let decays = one_loop.as_ref().is_none_or(|(one_loop, place)| {
+            let mut there = seen.at[place + 1..].iter().zip(one_loop.points());
+            !r_over_x(seen.z).is_nan() && there.all(|(there, s)| has_a_decay(there.impedance, s))
+        });
         Self {
             network,
             seen,
             of_the_fault: network.factors_at(seen, currents, f_hz),
-            one_loop: one_loop.filter(|(one_loop, place)| has_a_course(one_loop, *place)),
+            one_loop,
+            decays,
             opening: Opening::of(network, f_hz),
         }
+    }
+
+    /// Whether some source that feeds the fault has no factors, because its
+    /// d.c. component does not decay as in a network of resistances and
+    /// inductances.
+    pub(crate) fn lack_factors(&self) -> bool {
+        let lacks = |feed: &Feed| {
+            let current = self.share(feed, 0).unwrap_or_default();
+            current != Complex64::ZERO && !self.decays_from(feed)
+        };
+        !self.decays && self.network.feeds.iter().any(lacks)
+    }
+
+    /// Whether the d.c. component of what `feed` has of the fault decays: in
+    /// a network of resistances and inductances, and where nothing of the
+    /// network is on its way.
+    fn decays_from(&self, feed: &Feed) -> bool {
+        let problem = &self.network.problem;
+        self.decays || with_a_way_of_its_own(problem, self.seen, feed.row, feed.z_for_peak())
+    }
+
+    /// What `feed` has of the fault at the frequency of the network (`k` is
+    /// zero) or at one of those for the factors of single sources, if they are
+    /// asked for.
+    fn share(&self, feed: &Feed, k: usize) -> Option<Complex64> {
+        let (_, place) = self.one_loop.as_ref()?;
+        let (problem, own) = (&self.network.problem, feed.z_for_peak());
+        let share = share_of_a_source(problem, self.seen, feed.row, own, place + k);
+        Some(share)
     }
 
     /// What becomes of the current that `feed` has of the fault. In an
@@ -154,18 +185,22 @@ impl<'a> Shares<'a> {
     /// and one inductance whose current has the same peak, and for that whose
     /// d.c. component makes the same heat.
     ///
-    /// Where a network is none of resistances and inductances, the factors
-    /// are those of the whole fault.
+    /// Where a network is none of resistances and inductances there are none,
+    /// but for a source that has a way of its own to the fault.
     fn factors(&self, feed: &Feed) -> Factors {
-        let Some((one_loop, place)) = &self.one_loop else {
+        let Some((one_loop, _)) = &self.one_loop else {
             return self.of_the_fault;
         };
-        let problem = &self.network.problem;
-        let own = feed.z_for_peak();
-        let share = |k: usize| share_of_a_source(problem, self.seen, feed.row, own, place + k);
+        let share = |k: usize| self.share(feed, k).expect("they are asked for");
         let now = share(0);
         if now == Complex64::ZERO {
             return self.of_the_fault;
+        }
+        if !self.decays_from(feed) {
+            return Factors {
+                peak: f64::NAN,
+                m: self.of_the_fault.m.map(|_| f64::NAN),
+            };
         }
         // Without the conjugate frequencies nothing in the network turns the
         // phases, and what a source has there is the conjugate.

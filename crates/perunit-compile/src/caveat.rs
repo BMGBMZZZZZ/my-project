@@ -9,7 +9,7 @@ use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 use crate::breaking::Opening;
 use crate::elements::{Branch, Note, line_or_transformer};
 use crate::sequence::{SequenceNetworks, angles_of_vector_groups};
-use crate::shares::Seen;
+use crate::shares::{Seen, Shares};
 use crate::short_circuit::{Currents, Factors, Feed, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
 use crate::{CompileError, ResultTable};
@@ -151,13 +151,16 @@ pub enum Caveat {
         /// The largest difference, as a share of the factor of method C.
         by: f64,
     },
-    /// Buses that see a negative resistance or reactance: the factor of the
-    /// peak current is not defined.
+    /// Buses that see a network with a negative resistance or reactance, in
+    /// which the decay of a d.c. component is not defined.
     NoPeakFactor {
         /// The buses.
         buses: Vec<i64>,
         /// The columns that hold NaN for it.
         columns: &'static [&'static str],
+        /// Whether they are those of the sources, and not of the fault. A
+        /// source that has a way of its own to the fault has its values.
+        of_sources: bool,
     },
     /// Buses where the d.c. component is above the peak of the symmetrical
     /// current when a breaker opens, this many seconds after the fault.
@@ -530,12 +533,20 @@ impl fmt::Display for Caveat {
                 buses(at),
                 100.0 * by
             ),
-            Caveat::NoPeakFactor { buses: at, columns } => write!(
+            Caveat::NoPeakFactor {
+                buses: at,
+                columns,
+                of_sources,
+            } => write!(
                 f,
-                "at {} the impedance has a negative resistance or reactance, for which the decay \
-                 of the d.c. component is not defined: {} {} NaN",
+                "at {} a fault sees a network with a negative resistance or reactance, for which \
+                 the decay of the d.c. component is not defined: {}{} {} NaN",
                 buses(at),
                 Listed(columns),
+                match of_sources {
+                    true => " of every source that has no way of its own to the fault",
+                    false => "",
+                },
                 if columns.len() == 1 { "is" } else { "are" }
             ),
             Caveat::NoCurrentZero { buses: at, delay_s } => write!(
@@ -725,12 +736,17 @@ impl Caveat {
                     true
                 }
                 (
-                    Caveat::NoPeakFactor { buses, columns },
+                    Caveat::NoPeakFactor {
+                        buses,
+                        columns,
+                        of_sources,
+                    },
                     Caveat::NoPeakFactor {
                         buses: more,
                         columns: here,
+                        of_sources: too,
                     },
-                ) if columns == here => {
+                ) if (&*columns, &*of_sources) == (here, too) => {
                     buses.extend(more);
                     buses.sort_unstable();
                     true
@@ -1337,6 +1353,7 @@ impl ShortCircuit {
             out.push(Caveat::NoPeakFactor {
                 buses: undefined,
                 columns: &["idc_ka"],
+                of_sources: false,
             });
         }
         if !without_zero.is_empty() {
@@ -1371,9 +1388,15 @@ impl ShortCircuit {
         };
         let method_c_applies = matches!(f_hz, 50.0 | 60.0);
         let at_row: HashMap<usize, Seen<'_>> = faults.map(|seen| (seen.row, seen)).collect();
-        // the buses by the columns without a value
-        const COLUMNS: [&[&str]; 3] = [&["ip_ka", "ith_ka"], &["ip_ka"], &["ith_ka"]];
-        let mut undefined: [Vec<i64>; 3] = Default::default();
+        let columns = |peak: bool, heat: bool| -> Option<&'static [&'static str]> {
+            match (peak, heat) {
+                (true, true) => Some(&["ip_ka", "ith_ka"]),
+                (true, false) => Some(&["ip_ka"]),
+                (false, true) => Some(&["ith_ka"]),
+                (false, false) => None,
+            }
+        };
+        let mut undefined = Vec::new();
         let (mut low, mut by) = (Vec::new(), 0.0);
         for &bus in buses {
             let Some(row) = self.provenance.row_of_bus(bus) else {
@@ -1385,14 +1408,15 @@ impl ShortCircuit {
             let Factors { peak, m } = self.factors_at(seen, currents, f_hz);
             let by_method_c = self.factors_at(seen, &method_c, f_hz).peak;
             let below = 1.0 - peak / by_method_c;
-            match (
-                currents.peak && peak.is_nan(),
-                m.is_some_and(|m| m.is_nan()),
-            ) {
-                (true, true) => undefined[0].push(bus),
-                (true, false) => undefined[1].push(bus),
-                (false, true) => undefined[2].push(bus),
-                (false, false) => {}
+            let of_the_fault = columns(currents.peak && peak.is_nan(), m.is_some_and(f64::is_nan));
+            let lack = self.options.flows && Shares::of(self, seen, f_hz).lack_factors();
+            let of_sources = columns(currents.peak && lack, m.is_some() && lack);
+            for (columns, of_sources) in [(of_the_fault, false), (of_sources, true)] {
+                undefined.extend(columns.map(|columns| Caveat::NoPeakFactor {
+                    buses: vec![bus],
+                    columns,
+                    of_sources,
+                }));
             }
             if currents.method == PeakMethod::Radial && method_c_applies && below > NOTICEABLE {
                 low.push(bus);
@@ -1403,11 +1427,7 @@ impl ShortCircuit {
         if !low.is_empty() {
             out.push(Caveat::PeakBelowMethodC { buses: low, by });
         }
-        for (buses, columns) in undefined.into_iter().zip(COLUMNS) {
-            if !buses.is_empty() {
-                out.push(Caveat::NoPeakFactor { buses, columns });
-            }
-        }
+        out.extend(Caveat::joined(undefined));
         out
     }
 }
@@ -1549,6 +1569,7 @@ mod tests {
         let undefined = |buses: &[i64], columns: &'static [&'static str]| Caveat::NoPeakFactor {
             buses: buses.to_vec(),
             columns,
+            of_sources: false,
         };
         let left_out = || Caveat::SourcesLeftOut(vec![ElementRef::new(Kind::Storage, 0)]);
         let joined = Caveat::joined(vec![

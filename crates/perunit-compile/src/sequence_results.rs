@@ -612,15 +612,16 @@ impl SequenceNetworks {
             }
             values
         };
-        let Factors { peak: factor, m } = self.factors(net, fault);
+        let factors = self.factors(net, fault);
         // the largest peak current of a line at either end
         let peak = |k: usize| {
             let (a, b) = (sequences(k, &first), sequences(k, &second));
+            let with = |side: usize, row: usize, x: f64| {
+                let [i0, i1, i2] = std::array::from_fn(|s| a[side][s] * x + b[side][s]);
+                end(row, i0, i1, i2).1
+            };
             rows_of_ends(k)
-                .map(|(side, row)| {
-                    let [i0, i1, i2] = std::array::from_fn(|s| a[side][s] * factor + b[side][s]);
-                    2.0_f64.sqrt() * end(row, i0, i1, i2).1
-                })
+                .map(|(side, row)| factors.peak_of(|x| with(side, row, x)))
                 .fold(0.0, larger)
         };
 
@@ -634,7 +635,7 @@ impl SequenceNetworks {
             if currents.peak {
                 values.push(peak(k));
             }
-            if let Some(m) = m {
+            if let Some(m) = factors.m {
                 values.push(largest * (m + 1.0).sqrt());
             }
             lines.set(i, &values);

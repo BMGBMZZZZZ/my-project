@@ -1181,6 +1181,19 @@ pub(crate) struct Factors {
     pub m: Option<f64>,
 }
 
+impl Factors {
+    /// The peak of a current of which only a part has a d.c. component.
+    /// `with(x)` is the current if that part counts `x` times.
+    ///
+    /// What converters feed in, which has none, can turn the current of a
+    /// branch or a source round. The d.c. component is then against what
+    /// alternates, and adds to the other half-wave: the peak is that of the
+    /// higher one, and never below that of the alternating current.
+    pub(crate) fn peak_of(&self, with: impl Fn(f64) -> f64) -> f64 {
+        2.0_f64.sqrt() * larger(with(self.peak), with(2.0 - self.peak))
+    }
+}
+
 /// The columns of `res_line_sc`.
 fn line_columns(currents: &Currents) -> Vec<&'static str> {
     let mut columns = vec![
@@ -1412,7 +1425,7 @@ impl ShortCircuit {
         let before = self.voltages_without_load(fault.row);
         let voltage = |row: usize| small(small(c * before[row] + v1[row]) + v2[row]);
         let seen = Seen::from(fault);
-        let Factors { peak: factor, m } = self.factors_at(seen, currents, net.f_hz);
+        let factors = self.factors_at(seen, currents, net.f_hz);
         let position: HashMap<ElementRef, usize> = self
             .branches
             .iter()
@@ -1447,8 +1460,9 @@ impl ShortCircuit {
             }
             values.extend([rest[0][0], rest[0][1], rest[1][0], rest[1][1]]);
             values.extend([rest[0][2], rest[0][3], rest[1][2], rest[1][3]]);
+            let with = |side: usize, x: f64| (i1[side] * x + i2[side]).norm() * ka(rows[side]);
             let peak = (0..2)
-                .map(|side| 2.0_f64.sqrt() * (i1[side] * factor + i2[side]).norm() * ka(rows[side]))
+                .map(|side| factors.peak_of(|x| with(side, x)))
                 .fold(0.0, larger);
             (values, peak)
         };
@@ -1465,7 +1479,7 @@ impl ShortCircuit {
             if currents.peak {
                 values.push(peak);
             }
-            if let Some(m) = m {
+            if let Some(m) = factors.m {
                 values.push(largest * (m + 1.0).sqrt());
             }
             lines.set(i, &values);

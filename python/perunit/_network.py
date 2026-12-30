@@ -1142,8 +1142,9 @@ def calc_sc(
         of its own share and what is left of its own current, not by the
         factors of the fault as for a line or a transformer; the peaks of
         all sources add to more than that of the fault, which goes by one
-        factor. (``ib_ka`` and ``idc_ka`` of lines and transformers are not
-        written.)
+        factor. Where converters turn the current of a source or a line
+        round, its peak is that of the higher half-wave. (``ib_ka`` and
+        ``idc_ka`` of lines and transformers are not written.)
         The angles are against the voltage at the fault before it; the
         current of a source counts into the network. As phasors the currents
         of all sources and branches at a bus add to nothing, and at the
@@ -1154,8 +1155,10 @@ def calc_sc(
         transformers out: behind a Dyn5 they are 150 degrees off what would
         be measured. NaN for a source that the calculation leaves out:
         out of service, or a motor, an asynchronous generator or a converter
-        for the lowest currents. pandapower writes three of these tables
-        without a column, and none for motors.
+        for the lowest currents; and in ``ip_ka``, ``ith_ka`` and ``idc_ka``
+        for one behind a negative resistance or reactance, with a warning.
+        pandapower writes three of these tables without a column, and none
+        for motors.
 
         For an unbalanced fault the tables are perunit's own, since one
         current per end, as pandapower writes it, is that of no line behind

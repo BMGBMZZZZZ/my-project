@@ -146,7 +146,7 @@ impl<'a> Decay<'a> {
         own: Complex64,
         now: Complex64,
     ) -> f64 {
-        if !self.is_defined(seen) {
+        if !self.is_defined(seen) && !with_a_way_of_its_own(self.problem, seen, row, own) {
             return f64::NAN;
         }
         if now == Complex64::ZERO {
@@ -165,6 +165,18 @@ impl<'a> Decay<'a> {
         });
         left.norm() / now.norm()
     }
+}
+
+/// Whether nothing of the network is on the way of the source at `row`, with
+/// the impedance `own`, to the fault: what it feeds in decays by its own
+/// resistance and inductance then, whatever the rest of the network is.
+pub(crate) fn with_a_way_of_its_own(
+    problem: &FaultProblem,
+    seen: Seen<'_>,
+    row: usize,
+    own: Complex64,
+) -> bool {
+    row == seen.row && problem.fault_impedance[row] == Complex64::ZERO && !r_over_x(own).is_nan()
 }
 
 /// What the source at `row` with the impedance `own` at the frequency of the

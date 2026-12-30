@@ -175,6 +175,78 @@ def test_a_large_converter_beside_machines_by_hand(bus, fault, angle):
         assert row.idc_ka == pytest.approx(alone.idc_ka, rel=1e-9) and alone.idc_ka > 0.0
 
 
+@pytest.mark.parametrize("mva, km, turned", [(50.0, 25.0, True), (40.0, 30.0, True), (20.0, 10.0, False)])
+def test_a_converter_on_the_way_can_turn_the_current_of_a_feeder_round(mva, km, turned):
+    """Of what it feeds in most comes back out of the feeder when the fault is far. The d.c. component of the feeder is
+    against the alternating current then, and the peak is that of the other half-wave."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, on_the_way, far = (pp.create_bus(net, 20.0) for _ in range(3))
+    pp.create_ext_grid(net, grid, s_sc_max_mva=300.0, rx_max=0.5)
+    pp.create_sgen(net, on_the_way, 0.0, sn_mva=mva, k=1.2)
+    net.sgen["current_angle_degree"] = -65.0
+    pp.create_line_from_parameters(net, grid, on_the_way, 3.0, 0.16, 0.35, 0.0, 1.0)
+    pp.create_line_from_parameters(net, on_the_way, far, km, 0.16, 0.35, 0.0, 1.0)
+    before, behind = split(1.1 * 20.0**2 / 300.0, 0.5) + 3.0 * (0.16 + 0.35j), km * (0.16 + 0.35j)
+    loop = before + behind
+    driven = 1.1 * 20.0 / SQRT3 / loop
+    returned = -1.2 * mva / (SQRT3 * 20.0) * np.exp(-1j * np.deg2rad(65.0)) * behind / loop
+    decaying = (kappa(loop.real / loop.imag) - 1.0) * driven
+    symmetrical = driven + returned
+    assert (symmetrical * np.conj(driven)).real < 0.0 or not turned
+    peak = SQRT2 * max(abs(symmetrical + decaying), abs(symmetrical - decaying))
+    perunit.calc_sc(net, bus=far, ip=True, branch_results=True)
+    for row in (net.res_ext_grid_sc.loc[0], net.res_line_sc.loc[0]):
+        assert row.ikss_ka == pytest.approx(abs(symmetrical), rel=1e-12)
+        assert row.ip_ka == pytest.approx(peak, rel=1e-9)
+        assert row.ip_ka >= SQRT2 * row.ikss_ka
+
+
+def test_no_peak_is_below_that_of_the_alternating_current():
+    checked = 0
+    for seed in range(100):
+        balanced = seed % 2 == 0
+        net, options = (random_net if balanced else random_sequence_net)(seed)
+        rng = np.random.default_rng(seed)
+        options |= {"bus": int(rng.choice(net.bus.index)), "case": "max", "ip": True, "branch_results": True}
+        if not balanced:
+            options["fault"] = str(rng.choice(["1ph", "2ph", "2ph-g"]))
+        for bus in rng.choice(net.bus.index, 2):  # as strong as the network there
+            pp.create_sgen(net, int(bus), 0.0, sn_mva=10.0 ** rng.uniform(0.0, 3.0), k=1.2)
+        perunit.calc_sc(net, **options)
+        for table in ("line", *SOURCES):
+            rows = net[f"res_{table}_sc"].dropna(subset=["ikss_ka"])
+            assert (rows.ip_ka >= SQRT2 * rows.ikss_ka * (1.0 - 1e-9)).all(), (seed, table)
+            checked += (rows.ikss_ka > 0.0).sum()
+    assert checked > 500
+
+
+def test_a_negative_resistance_elsewhere_leaves_the_source_at_the_fault_its_own_factors():
+    """The equivalent of a network can have a negative resistance. What comes through it has no d.c. component that decays, and
+    no peak, no heat and nothing left of it are written; the feeder at the fault does not know of it."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    here, there = pp.create_bus(net, 110.0), pp.create_bus(net, 110.0)
+    pp.create_ext_grid(net, here, s_sc_max_mva=2000.0, rx_max=0.3)
+    pp.create_ext_grid(net, there, s_sc_max_mva=5000.0, rx_max=0.05)
+    pp.create_impedance(net, here, there, -0.01, 0.08, 100.0)
+    options = dict(bus=here, ip=True, ith=True, tk_s=0.5, ib=True, tmin_s=0.1, branch_results=True)
+    with pytest.warns(UserWarning) as said:
+        perunit.calc_sc(net, **options)
+    said = " ".join(str(w.message) for w in said)
+    assert "ip_ka and ith_ka of every source that has no way of its own to the fault are NaN" in said, said
+    assert "negative resistance or reactance" in said and "idc_ka is NaN" in said, said
+    assert net.res_bus_sc.rk_ohm[here] > 0.0 and net.res_bus_sc.ip_ka[here] > 0.0
+    own, other = net.res_ext_grid_sc.loc[0], net.res_ext_grid_sc.loc[1]
+    assert own.ikss_ka == pytest.approx(2000.0 / (SQRT3 * 110.0), rel=1e-12)
+    assert own.ip_ka == pytest.approx(SQRT2 * kappa(0.3) * own.ikss_ka, rel=1e-9)
+    assert own.ith_ka == pytest.approx(own.ikss_ka * math.sqrt(1.0 + heat(kappa(0.3), 50.0, 0.5)), rel=1e-9)
+    assert own.idc_ka == pytest.approx(SQRT2 * own.ikss_ka * math.exp(-0.3 * 2.0 * math.pi * 50.0 * 0.1), abs=1e-6)
+    assert other.ikss_ka > 0.0 and other[["ip_ka", "ith_ka", "idc_ka"]].isna().all()
+    # through an impedance of the fault both have a way in common
+    with pytest.warns(UserWarning, match="of every source"):
+        perunit.calc_sc(net, r_fault_ohm=0.1, **options)
+    assert net.res_ext_grid_sc[["ip_ka", "ith_ka", "idc_ka"]].isna().all(axis=None)
+
+
 @pytest.mark.parametrize("degree", [0.0, 30.0, -20.0])
 @pytest.mark.parametrize("bus", [0, 1])
 def test_a_phase_shifter_beside_a_line_in_phase_coordinates(bus, degree):

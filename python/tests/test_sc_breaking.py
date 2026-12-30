@@ -803,12 +803,14 @@ def test_a_negative_resistance_leaves_no_dc_component():
     with pytest.warns(UserWarning, match="at bus 1 .*negative resistance.*d.c. component.*idc_ka is NaN"):
         got = table(net)
     assert math.isnan(got.idc_ka[far]) and got.ib_ka[far] == got.ikss_ka[far] and got.idc_ka[0] > 0.0
-    # nor have the sources of such a fault factors of their own
+    # nor has the source behind that line factors of its own; one at the fault has those of its own loop
     feeder(20.0, 0.001)(net, far)
     with pytest.warns(UserWarning, match="at bus 1 .*negative resistance.*ip_ka and ith_ka are NaN"):
         perunit.calc_sc(net, bus=far, ip=True, ith=True, branch_results=True)
     assert net.res_bus_sc.loc[[far], ["ip_ka", "ith_ka"]].isna().all(axis=None)
-    assert net.res_ext_grid_sc[["ip_ka", "ith_ka"]].isna().all(axis=None) and net.res_ext_grid_sc.ikss_ka.min() > 0.0
+    behind, here = (net.res_ext_grid_sc.loc[k] for k in (0, 1))
+    assert behind[["ip_ka", "ith_ka"]].isna().all() and behind.ikss_ka > 0.0
+    assert here.ip_ka == pytest.approx(SQRT2 * kappa(0.001) * here.ikss_ka, rel=1e-4)
 
 
 @pytest.mark.parametrize(

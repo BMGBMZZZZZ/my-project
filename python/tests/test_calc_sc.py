@@ -2,6 +2,7 @@
 
 import copy
 import logging
+import math
 import warnings
 
 import networkx as nx
@@ -319,13 +320,31 @@ def joined_to(net, bus):
     return nx.node_connected_component(graph, bus) if bus in graph else set()
 
 
+def higher_half_wave(theirs, options):
+    """pandapower's peak currents of the lines, but of the higher half-wave: what converters feed in has no d.c. component
+    and can be against the rest, which flows without them."""
+    rest = copy.deepcopy(theirs)
+    machines = rest.sgen["generator_type"].isin(["async", "async_doubly_fed"]) if "generator_type" in rest.sgen else False
+    rest.sgen["in_service"] &= machines
+    sc.calc_sc(rest, **options)
+    with_, without = theirs.res_line_sc, rest.res_line_sc
+    factor = (without.ip_ka / (math.sqrt(2.0) * without.ikss_ka)).max()
+    peaks = []
+    for end in ("from", "to"):
+        whole, driven = (t[f"ikss_{end}_ka"] * np.exp(1j * np.deg2rad(t[f"ikss_{end}_degree"])) for t in (with_, without))
+        peaks += [math.sqrt(2.0) * abs(whole + sign * (factor - 1.0) * driven) for sign in (1.0, -1.0)]
+    return np.max(peaks, axis=0)
+
+
 def branch_difference(net, options):
     """None if perunit's tables of a fault equal pandapower's, else what differs.
 
     pandapower writes no voltages and powers as soon as one transformer is
     off its nominal ratio, perunit does. In another part of the network than
     that of the fault pandapower writes what the converters feed into it;
-    perunit writes that the fault draws nothing there.
+    perunit writes that the fault draws nothing there. And where converters
+    turn the current of a line round, pandapower takes the lower half-wave for
+    its peak.
     """
     here = joined_to(net, options["bus"])
     ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
@@ -343,6 +362,8 @@ def branch_difference(net, options):
             return f"{table}: other columns or rows"
         # pandapower writes 1e10 for the lowest of no current
         b = b.where(~(b.abs() >= 1e9), 0.0)
+        if table == "res_line_sc" and "ip_ka" in b and len(net.sgen) and options.get("case", "max") == "max":
+            b = b.assign(ip_ka=np.maximum(b.ip_ka, higher_half_wave(theirs, options)))
         if table != "res_bus_sc":
             elements = net[table.split("_")[1]]
             ends = elements[[column for column in elements if column in ("from_bus", "to_bus", "hv_bus", "mv_bus", "lv_bus")]]
