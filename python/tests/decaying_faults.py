@@ -3,9 +3,10 @@
 Everything is worked from the tables of the network without a line of perunit: the impedances of the sources with their
 correction factors, one matrix, its inverse, the factors ``mu`` and ``q``, and both sums the standard has. The d.c.
 component is that of the exact transient of the network, from its time constants, for the fault and for every source;
-beside it is the one exponential that the standard's method C has. It is written for networks of lines, two-winding
-transformers, network feeders, generators and motors whose tables are filled, and for power station units that
-``gen.power_station_trafo`` names.
+beside it is the one exponential that the standard's method C has. From the same transient the peak and the heat of a
+source are read and given to one loop of a resistance and an inductance, whose ``R/X`` goes into the standard's factors.
+It is written for networks of lines, two-winding transformers, network feeders, generators and motors whose tables are
+filled, and for power station units that ``gen.power_station_trafo`` names.
 """
 
 import math
@@ -14,6 +15,7 @@ import numpy as np
 import pandas as pd
 import scipy.integrate
 import scipy.linalg
+import scipy.optimize
 
 SQRT3 = math.sqrt(3.0)
 #: a, b, c of ``mu = a + b exp(-c I"kG/IrG)`` and d, e of ``q = d + e ln(m)`` by the minimum time delay in s
@@ -84,6 +86,41 @@ def transient(n, ways):
 def dc_left(lam, part, turned):
     """What is left of a d.c. component when the network has turned by the angle ``turned``, as a share of its first peak."""
     return abs(np.exp(-turned * lam) @ part) / abs(part.sum())
+
+
+def highest_peak(lam, part, turns=20):
+    """The highest peak of a current within ``turns`` turns of the network, at the worst instant for a fault to begin, as a
+    multiple of the peak of its alternating part."""
+    turned = np.linspace(0.0, 2.0 * math.pi * turns, 400 * turns + 1)
+    course = np.exp(1j * turned) * part.sum() - np.exp(-np.outer(turned, lam)) @ part
+    return np.abs(course).max() / abs(part.sum())
+
+
+def mean_square(lam, part, turned):
+    """The mean square of a d.c. component while the network turns by the angle ``turned``, in terms of its alternating
+    current."""
+    decays = (lam[:, None] + lam) * turned
+    mean = np.array([[-math.expm1(-y) / y if y > 1e-12 else 1.0 for y in row] for row in decays])
+    return (part.conj() @ mean @ part).real / abs(part.sum()) ** 2
+
+
+def of_one_loop(quantity, value):
+    """``R/X`` of the one resistance and inductance for whose current ``quantity(lam, part)`` is ``value``: 0 if it has no more
+    without a resistance, infinity if it has more with any."""
+    loop = lambda r_over_x: quantity(np.array([r_over_x]), np.array([1.0 / (r_over_x + 1j)])) - value  # noqa: E731
+    if loop(0.0) <= 0.0:
+        return 0.0
+    return scipy.optimize.brentq(loop, 0.0, 1e3, xtol=1e-14, rtol=1e-12) if loop(1e3) < 0.0 else math.inf
+
+
+def factors(lam, part, f_hz, tk_s):
+    """The factor of the peak and ``m`` for ``tk_s`` of a current with this transient: the standard's for the loop whose
+    current has the same peak, and for that whose d.c. component makes the same heat. A peak or a heat that no loop has,
+    because the d.c. component is larger than the alternating current, is its own factor."""
+    turned = 2.0 * math.pi * f_hz * tk_s
+    peak, square = highest_peak(lam, part), mean_square(lam, part, turned)
+    m = heat(kappa(of_one_loop(lambda *loop: mean_square(*loop, turned), square)), f_hz, tk_s) if square < 1.0 else 2.0 * square
+    return kappa(of_one_loop(highest_peak, peak)) if peak < 2.0 else peak, m
 
 
 def filled(value, otherwise=0.0):
@@ -301,40 +338,34 @@ class ByHand:
         return left(whole), {source: left(part) for source, part in of_sources.items()}
 
     def exact_peaks(self, bus, tk_s, z_ohm=0j):
-        """The highest peak in kA and the thermal equivalent current over ``tk_s`` of the fault and of every source, each at
-        the worst instant for a fault to begin."""
+        """The highest peak and the thermal equivalent current over ``tk_s`` of the fault and of every source, each at the
+        worst instant for a fault to begin, as multiples of the peak and of the r.m.s. value of its alternating part."""
         lam, whole, of_sources = self.transient(bus, z_ohm, for_peak=True)
-        w = 2.0 * math.pi * self.f_hz
-        cycle, long = np.linspace(0.0, 1.0 / self.f_hz, 401), np.linspace(0.0, tk_s, int(tk_s * self.f_hz) * 200 + 1)
-
-        def course(part, t):
-            return np.exp(1j * w * t) * part.sum() - np.exp(-w * np.outer(t, lam)) @ part
+        w, t = 2.0 * math.pi * self.f_hz, np.linspace(0.0, tk_s, int(tk_s * self.f_hz) * 200 + 1)
 
         def both(part):
-            # at the angle phi the current is the real part of exp(j phi) course
-            current = course(part, long)
-            square, twice = (scipy.integrate.trapezoid(value, long) for value in (np.abs(current) ** 2, current**2))
-            return np.abs(course(part, cycle)).max(), math.sqrt((square + abs(twice)) / 2.0 / tk_s)
+            # at the angle phi the current is the real part of exp(j phi) current
+            current = np.exp(1j * w * t) * part.sum() - np.exp(-w * np.outer(t, lam)) @ part
+            square, twice = (scipy.integrate.trapezoid(value, t) for value in (np.abs(current) ** 2, current**2))
+            return highest_peak(lam, part), math.sqrt((square + abs(twice)) / tk_s) / abs(part.sum())
 
         return both(whole), {source: both(part) for source, part in of_sources.items()}
 
     def peaks(self, bus, tk_s, z_ohm=0j):
         """The factor ``kappa`` and ``ith`` in kA for a duration of ``tk_s``: of the fault at ``bus`` through ``z_ohm`` by method
-        C, and of what every source has of it by what is left of its d.c. component after half a period. Its heat is not
-        taken to be gone before that of the d.c. component of the element with the lowest ``R/X``."""
+        C, and of what every source has of it by the loop that has the same (:func:`factors`). With those of a source is how
+        far off they may be found, as shares: the engine solves for every exponential of a d.c. component to 1.5e-4, and for
+        its mean square to 2.8e-4, which counts the more, the more its parts are than what they add up to."""
         fault_z = lambda ratio: complex(z_ohm.real, ratio * z_ohm.imag) / self.vn[bus] ** 2  # noqa: E731
         at_50 = self.z[bus, bus] + fault_z(1.0)
         seen = np.linalg.inv(self.admittance(0.4, for_peak=True))[bus, bus] + fault_z(0.4)
         factor = kappa(0.4 * seen.real / seen.imag)
         ka = lambda current, row: abs(current) / (SQRT3 * self.vn[row])  # noqa: E731
-        thermal = lambda ikss, factor: ikss * math.sqrt(1.0 + heat(factor, self.f_hz, tk_s))  # noqa: E731
-        elements = [z for _, _, z, _ in self.branches] + ([z_ohm] if z_ohm else [])
-        elements += [self.for_peak.get((element, index), z) for element, index, _, z, _, _ in self.sources]
-        lowest = min(z.real / z.imag for z in elements)
         lam, _, parts = self.transient(bus, z_ohm, for_peak=True)
         of_sources = {}
         for element, index, row, z, _, _ in self.sources:
-            r_over_x = -math.log(dc_left(lam, parts[element, index], math.pi)) / math.pi
-            ikss = ka(self.z[row, bus] * self.c / (at_50 * z), row)
-            of_sources[element, index] = (kappa(r_over_x), thermal(ikss, kappa(max(r_over_x, lowest))))
-        return (factor, thermal(ka(self.c / at_50, bus), factor)), of_sources
+            part = parts[element, index]
+            of_peak, m = factors(lam, part, self.f_hz, tk_s)
+            ikss, times = ka(self.z[row, bus] * self.c / (at_50 * z), row), abs(part).sum() / abs(part.sum())
+            of_sources[element, index] = (of_peak, ikss * math.sqrt(1.0 + m)), (3e-4 * times, 6e-4 * times**2)
+        return (factor, ka(self.c / at_50, bus) * math.sqrt(1.0 + heat(factor, self.f_hz, tk_s))), of_sources

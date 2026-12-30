@@ -86,8 +86,9 @@ use perunit_numeric::{
 
 use crate::breaking::{Breaking, Left, Machine, Opening, Ways, dc_frequency_ratio};
 use crate::caveat::no_source;
-use crate::decay::{HALF_A_PERIOD, decay_frequencies};
+use crate::decay::decay_frequencies;
 use crate::elements::{self, Branch, active, finite};
+use crate::one_loop::OneLoop;
 use crate::sequence::leave_out_vector_groups;
 use crate::shares::{Course, Seen, Shares};
 use crate::topology::Joints;
@@ -208,12 +209,13 @@ pub(crate) struct Places {
     /// The first of those from which the d.c. component is solved for when
     /// the breaker opens ([`decay_frequencies`]).
     pub(crate) opening: Option<usize>,
-    /// For the peaks of single sources: the frequency of the network, with
-    /// the resistances for the peak, and after it those from which the d.c.
-    /// component after half a period is solved for.
-    pub(crate) half_a_period: Option<usize>,
-    /// Whether what is there for a d.c. component ([`decay_frequencies`]) is
-    /// so for the conjugate frequencies too.
+    /// For the peak and the heat of single sources: the frequency of the
+    /// network, with the resistances for the peak, and after it those from
+    /// which the course of the d.c. component is solved for
+    /// ([`OneLoop::frequencies`]).
+    pub(crate) one_loop: Option<usize>,
+    /// Whether what is there for a d.c. component is so for the conjugate
+    /// frequencies too.
     pub both: bool,
 }
 
@@ -952,8 +954,8 @@ fn matrices(
     }
     if currents.need_peak_factor() && options.flows {
         let mut ratios = vec![Complex64::ONE];
-        ratios.extend(decay_frequencies(HALF_A_PERIOD, both));
-        places.half_a_period = add(ratios, Feed::z_for_peak);
+        ratios.extend(OneLoop::of(currents, f_hz).frequencies(both));
+        places.one_loop = add(ratios, Feed::z_for_peak);
     }
     (matrix(branches, feeds, n), frequencies, places)
 }

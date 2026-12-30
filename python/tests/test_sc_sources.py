@@ -12,7 +12,7 @@ import numpy as np
 import pandapower as pp
 import pandas as pd
 import pytest
-from decaying_faults import dc_left, heat, kappa, mu, q, transient
+from decaying_faults import factors, heat, kappa, mu, q, transient
 from pi_section import pi_section
 from random_sc_networks import random_net
 from random_sequence_networks import random_net as random_sequence_net
@@ -119,11 +119,11 @@ def test_a_large_converter_beside_machines_by_hand(bus, fault, angle):
     cables, e = [complex(0.32, 0.12), complex(0.03, 0.12)], 1.1 * 10.0 / SQRT3
     near, (y1, y2) = sum(1.0 / z for z in ohm.values()), (1.0 / z for z in cables)
     z = np.linalg.inv(np.array([[near + y1 + y2, -y1, -y2], [-y1, y1, 0.0], [-y2, 0.0, y2]]))
-    # the d.c. component of every source after half a period, with the resistance of the generator for the peak
+    # the peak and the heat of every source, with the resistance that the generator has for them
     for_peak = dict(ohm) | {("gen", 0): complex(0.07 * ohm["gen", 0].imag, ohm["gen", 0].imag)}
     ways = [(None, 0, own, 1.0) for own in for_peak.values()] + [(0, 1, cables[0], 1.0), (0, 2, cables[1], 1.0), (bus, None, 0j, 1.0)]
     lam, parts = transient(3, ways)
-    r_over_x = {source: -math.log(dc_left(lam, part, math.pi)) / math.pi for source, part in zip(for_peak, parts)}
+    of_loops = {source: factors(lam, part, 50.0, 0.3) for source, part in zip(for_peak, parts)}
     current = 1.2 * 60.0 / (SQRT3 * 10.0) * np.exp(1j * (-np.angle(z[1, 1]) if angle is None else np.deg2rad(angle)))
     raised = z[:, 1] * current
     zero = ohm["ext_grid", 0].imag * complex(0.1, 1.0)
@@ -161,9 +161,9 @@ def test_a_large_converter_beside_machines_by_hand(bus, fault, angle):
         returned = feeds(raised[bus], raised[0], drawn(raised[bus]))
         row = net[f"res_{source[0]}_sc"].loc[source[1]]
         assert row.ikss_ka == pytest.approx(largest(driven + returned), rel=1e-9), source
-        assert row.ip_ka == pytest.approx(SQRT2 * largest(kappa(r_over_x[source]) * driven + returned), rel=1e-6), source
-        m = heat(kappa(max(r_over_x[source], 0.07)), 50.0, 0.3)
-        assert row.ith_ka == pytest.approx(math.hypot(largest(driven + returned), math.sqrt(m) * largest(driven)), rel=1e-6), source
+        factor, m = of_loops[source]
+        assert row.ip_ka == pytest.approx(SQRT2 * largest(factor * driven + returned), rel=3e-4), source
+        assert row.ith_ka == pytest.approx(math.hypot(largest(driven + returned), math.sqrt(m) * largest(driven)), rel=1e-3), source
         keeps = 1.0
         if fault == "3ph" and source in rated:
             multiple = largest(driven) / rated[source]

@@ -8,13 +8,12 @@
 //! can be gone at once or even grow at first. The factors of the whole fault
 //! can miss those of one source by half.
 
-use std::f64::consts::PI;
-
 use perunit_numeric::{AtOtherFrequency, Complex64, FaultCurrent, UnbalancedFault, r_over_x};
 
 use crate::breaking::{Left, Opening};
-use crate::decay::{Decay, HALF_A_PERIOD};
-use crate::short_circuit::{Currents, Factors, Feed, ShortCircuit, kappa, thermal_m};
+use crate::decay::{has_a_decay, share_of_a_source};
+use crate::one_loop::OneLoop;
+use crate::short_circuit::{Currents, Factors, Feed, ShortCircuit};
 
 /// What a three-phase fault sees of a network.
 #[derive(Debug, Clone, Copy)]
@@ -104,46 +103,32 @@ impl Course {
 pub(crate) struct Shares<'a> {
     network: &'a ShortCircuit,
     seen: Seen<'a>,
-    f_hz: f64,
     of_the_fault: Factors,
-    /// The d.c. components after half a period, and the place of the
-    /// frequency of the network among the others.
-    half_a_period: Option<(Decay<'a>, usize)>,
+    /// What finds the factors of single sources, and the place of the
+    /// frequency of the network among the others: if they are asked for, and
+    /// the network is one of resistances and inductances.
+    one_loop: Option<(OneLoop, usize)>,
     opening: Option<Opening<'a>>,
-    /// The lowest `R/X` of an element. No d.c. component of a network of
-    /// resistances and inductances decays more slowly than that of this
-    /// element alone.
-    lowest: f64,
 }
 
 impl<'a> Shares<'a> {
     /// Of a fault that is observed in every row.
     pub(crate) fn of(network: &'a ShortCircuit, seen: Seen<'a>, f_hz: f64) -> Self {
-        let sources = network.feeds.iter().map(Feed::z_for_peak);
-        let branches = network.branches.iter();
-        let ratios = sources
-            .chain(branches.map(|branch| branch.series_admittance().inv()))
-            .chain([network.problem.fault_impedance[seen.row]])
-            // NaN where there is none, or a negative one
-            .map(r_over_x)
-            .filter(|ratio| !ratio.is_nan());
-        let of_the_peaks = |place| {
-            let decay = Decay::of(
-                &network.problem,
-                HALF_A_PERIOD,
-                place + 1,
-                network.places.both,
-            );
-            (decay, place)
+        let currents = &network.options.currents;
+        let has_a_course = |one_loop: &OneLoop, place: usize| {
+            let mut there = seen.at[place + 1..].iter().zip(one_loop.points());
+            !r_over_x(seen.z).is_nan() && there.all(|(there, s)| has_a_decay(there.impedance, s))
         };
+        let one_loop = network
+            .places
+            .one_loop
+            .map(|place| (OneLoop::of(currents, f_hz), place));
         Self {
             network,
             seen,
-            f_hz,
-            of_the_fault: network.factors_at(seen, &network.options.currents, f_hz),
-            half_a_period: network.places.half_a_period.map(of_the_peaks),
+            of_the_fault: network.factors_at(seen, currents, f_hz),
+            one_loop: one_loop.filter(|(one_loop, place)| has_a_course(one_loop, *place)),
             opening: Opening::of(network, f_hz),
-            lowest: ratios.fold(f64::INFINITY, f64::min),
         }
     }
 
@@ -165,37 +150,33 @@ impl<'a> Shares<'a> {
     }
 
     /// The factors of the peak and of the thermal equivalent current of what
-    /// `feed` has of the fault.
-    ///
-    /// The standard's factor, `1.02 + 0.98 exp(-3 R/X)`, is one of the d.c.
-    /// component after half a period, `exp(-pi R/X)` of one resistance and
-    /// one inductance. Here that component is solved for, and stands for the
-    /// `R/X` that a source of its own would have. The angle by which it can
-    /// have turned until then is left out, which makes the factor rather too
-    /// high than too low.
-    ///
-    /// The heat goes by the same ratio, but the d.c. component is not taken
-    /// to be gone before that of the element with the lowest one: what is
-    /// left of it after the first half period is what decays slowly.
+    /// `feed` has of the fault: the standard's for the loop of one resistance
+    /// and one inductance whose current has the same peak, and for that whose
+    /// d.c. component makes the same heat.
     ///
     /// Where a network is none of resistances and inductances, the factors
     /// are those of the whole fault.
     fn factors(&self, feed: &Feed) -> Factors {
-        let Some((decay, place)) = &self.half_a_period else {
+        let Some((one_loop, place)) = &self.one_loop else {
             return self.of_the_fault;
         };
+        let problem = &self.network.problem;
         let own = feed.z_for_peak();
-        let now = decay.share_of_a_source(self.seen, feed.row, own, *place);
-        if now == Complex64::ZERO || !decay.is_defined(self.seen) {
+        let share = |k: usize| share_of_a_source(problem, self.seen, feed.row, own, place + k);
+        let now = share(0);
+        if now == Complex64::ZERO {
             return self.of_the_fault;
         }
-        let left = decay.of_a_source(self.seen, feed.row, own, now);
-        // no less than what the solution is good for
-        let ratio = -left.max(1e-7).ln() / PI;
-        let duration = self.network.options.currents.thermal_s;
-        Factors {
-            peak: kappa(ratio),
-            m: duration.map(|s| thermal_m(kappa(ratio.max(self.lowest)), self.f_hz, s)),
-        }
+        // Without the conjugate frequencies nothing in the network turns the
+        // phases, and what a source has there is the conjugate.
+        let points = one_loop.points().count();
+        one_loop.factors(now, |k| {
+            let above = share(1 + k);
+            let below = match self.network.places.both {
+                true => share(1 + points + k),
+                false => above.conj(),
+            };
+            [above, below]
+        })
     }
 }

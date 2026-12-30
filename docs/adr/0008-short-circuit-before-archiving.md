@@ -182,8 +182,10 @@ by as much.
   a better solution of the same problem by default; the quantity, the voltage
   source, the impedances and the factors are the standard's.
 - **A single source has a peak, a thermal equivalent and a d.c. component of its
-  own**, and no longer the factors of the fault, which can miss them by half. A
-  source with nothing on its way has the standard's formulas.
+  own**, and no longer the factors of the fault, which can miss them by half. They
+  are the standard's for the loop of one resistance and one inductance that has the
+  same peak, or makes the same heat, as the current of this source. A source with
+  nothing on its way has the standard's formulas.
 - **A current without a zero is looked for in every source** at the faulted bus,
   not only in the sum: a generator circuit breaker never carries the sum.
 - `ip_ka` and `ith_ka` of the fault stay by the standard's methods (B, C, or

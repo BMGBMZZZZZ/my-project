@@ -49,7 +49,7 @@
 | Numeric contract | `FaultProblem`: the admittance matrix, those at other frequencies, the voltage factor and the fault impedance of every row, current sources; `FaultStudy`: what solving it gives | `perunit-numeric/src/fault.rs` |
 | Solve | `solve_faults`: one factorization, one solve per fault; complex systems as real ones of twice the size, so every LU backend serves | `perunit-solve/src/fault.rs` |
 | Breaking current (2026-12-30) | the factors `mu` and `q`, how the sources reach a fault, what is left when a breaker opens | `perunit-compile/src/breaking.rs`, `topology.rs`, `without_load.rs` |
-| D.c. component (2026-12-30) | what is left of it after some time, for the fault and for the share of every source | `perunit-compile/src/decay.rs`, `shares.rs` |
+| D.c. component (2026-12-30) | what is left of it after some time, for the fault and for the share of every source; its whole course, for the peak and the heat of a source | `perunit-compile/src/decay.rs`, `one_loop.rs`, `shares.rs` |
 | Power station units (2026-12-30) | their factors, what belongs to one, a network of its own for the faults at its generator | `perunit-compile/src/units.rs` |
 | Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, and since 2026-12-30 `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc`, `res_sgen_sc` | `perunit-compile/src/short_circuit.rs` |
 | Python | `perunit.calc_sc` | `python/perunit/_network.py` |
@@ -500,28 +500,52 @@ the feeder is not.
 |---|---|
 | `ib_ka` | what the source has left, `mu` or `mu q` times its initial current |
 | `idc_ka` | its share of the d.c. component as solved for, whatever `topology` says |
-| `ip_ka` | `kappa = 1.02 + 0.98 exp(-3 r)`. The standard's factor is made for one resistance and one inductance, whose d.c. component has `exp(-pi R/X)` left after half a period. `r` is the `R/X` that leaves as much as the share of this source has left by then, solved for with the fictitious resistances of the generators |
-| `ith_ka` | `m` from the same `kappa`, but from no lower `r` than the lowest `R/X` of an element in the network: no part of the d.c. component lasts longer than that |
+| `ip_ka` | the highest peak within ten periods, for the worst moment for the fault to begin, given to one loop: `kappa = 1.02 + 0.98 exp(-3 r)` for the `r = R/X` of the resistance and the inductance whose current has the same |
+| `ith_ka` | the heat of the d.c. component within `tk_s`, given to one loop in the same way: `m` of the standard for the `r` whose d.c. component makes as much |
 
-A source alone with its impedance has the standard's formula by this. `r` can be
-negative: where other sources feed in on its way and hold the voltage there at
-another angle, the d.c. component of a source can grow at first, and `kappa` is
-above 2. Neither `topology` nor `kappa_method` has a say in it; they are about
-the fault.
+The standard's `kappa` and `m` are made for one resistance and one inductance. What
+a source has of a fault beside others has a d.c. component of several parts, each
+with a time constant of its own: some of it stays when the rest is gone, and where
+other sources hold the voltage on its way at another angle it can grow at first, to
+1.8 times the alternating current in one of the tests. So its course is solved for,
+from the impedances at 14 complex frequencies for the peak and 19 for the heat
+(J. A. C. Weideman and L. N. Trefethen, Parabolic and hyperbolic contours for
+computing the Bromwich integral, Mathematics of Computation 76, 2007, 1341-1356,
+doi:10.1090/S0025-5718-07-01945-X), with the fictitious resistances of the
+generators. No exponential in it is off by more than 1.5e-4. A source alone has the
+standard's formulas by this. A peak or a heat that no loop has, because the d.c.
+component is above the alternating current for long, is its own factor, and
+`kappa` and `m` are above 2. Neither `topology` nor `kappa_method` has a say in it;
+they are about the fault.
 
 Against the exact transient, a fault at every bus of 24 random stations, bolted
-or through an impedance, each station with three kinds of data (as drawn, with a
-feeder of `R/X` from 0.3 to 2, with unlike machines and lines):
+or through an impedance, each station with four kinds of data (as drawn, with a
+feeder of `R/X` from 0.3 to 2, with unlike machines and lines, with little
+resistance), every source with more than a thousandth of the fault:
 
 | | Sources at the fault | Sources elsewhere | Of these, more than a tenth of the fault | All of them by the factors of the fault |
 |---|---|---|---|---|
-| `ip` | -0.4 to +1.2 % | -3 to +18 % | -3 to +14 % | -51 to +71 % |
-| `ith`, 0.1 s | +0.2 to +1.3 % | -11 to +9 % | -3 to +6 % | -32 to +20 % |
-| `ith`, 0.5 s | -0.5 to +0.5 % | -4 to +5 % | -4 to +2 % | -11 to +5 % |
+| `ip` | -0.3 to +1.2 % | -0.4 to +2.4 % | -0.4 to +1.8 % | -51 to +68 % |
+| `ith`, 0.05 s | +0.3 to +2.1 % | -1.7 to +9.7 % | -1.7 to +7.6 % | -39 to +41 % |
+| `ith`, 0.1 s | +0.5 to +1.1 % | -0.7 to +4.7 % | -0.5 to +3.7 % | -38 to +34 % |
+| `ith`, 0.5 s | +0.1 to +0.6 % | -0.1 to +1.2 % | -0.1 to +1.2 % | -32 to +16 % |
+| `ith`, 3 s | 0 to +0.1 % | 0 to +0.8 % | 0 to +0.8 % | -10 to +3 % |
 
-The high side of `ip` is where the angle of the voltage on the way makes an end
-of the d.c. component within the half period. The peak of the fault itself, by
-method C, is within -5 to +4 % there, and its heat at 0.1 s within -7 to +2 %.
+What is left is the standard's: for one loop alone its factors are within -0.4 and
++2.0 % at the peak and within -0.5 and +2.5 % in the thermal current at 0.05 s, at
+most 1.1 % too high from 0.2 s on. That short faults are on the high side is
+because `m` does not count that the d.c. component is against the alternating
+current at first. The factors of the fault itself, by method C at 0.4 of the
+frequency, are within -4.9 and +3.5 % at the peak, and in the thermal current
+within -6.8 and +1.2 % at 0.1 s, -8.3 and +0.3 % at 0.5 s: **too low where a part
+of long time constant hides behind others**, as in networks of little resistance.
+
+Until the last review `ip_ka` went by what is left of the component after half a
+period, and `ith_ka` by the same, but by no `r` below the lowest `R/X` of any
+element. One instant does not tell the heat: two feeders of the review had
+2.25 instead of 3.49 kA and 2.26 instead of 1.83 kA for a fault of 0.1 s. And an
+element without resistance anywhere, in a dead end or in an island of its own,
+made it `sqrt(3) I"k` for every source and any duration.
 
 Two limits:
 

@@ -12,7 +12,7 @@ import warnings
 import numpy as np
 import pandapower as pp
 import pytest
-from decaying_faults import ByHand, dc_left, kappa, mu, q, split, transient
+from decaying_faults import ByHand, dc_left, factors, kappa, mu, q, split, transient
 from pi_section import pi_section
 
 import perunit
@@ -478,41 +478,103 @@ def test_unlike_transformers_elsewhere_have_no_say():
 def test_the_peak_and_the_heat_of_every_source_on_dense_matrices(seed):
     net = random_station(seed)
     hand = ByHand(net)
-    # the last one is the element with the lowest R/X
     for bus, z_ohm in ((seed % len(net.bus), 0j), (0, 0j), (len(net.bus) - 1, complex(0.05, 0.1)), (0, 0.05j)):
         got = copy.deepcopy(net)
         perunit.calc_sc(got, bus=bus, ip=True, ith=True, tk_s=0.4, branch_results=True, r_fault_ohm=z_ohm.real, x_fault_ohm=z_ohm.imag)
         (factor, ith), of_sources = hand.peaks(bus, 0.4, z_ohm)
         row = got.res_bus_sc.loc[bus]
         assert (row.ip_ka, row.ith_ka) == pytest.approx((SQRT2 * factor * row.ikss_ka, ith), rel=1e-9)
-        for (element, index), (factor, ith) in of_sources.items():
+        for (element, index), ((factor, ith), solved) in of_sources.items():
             row = got[f"res_{element}_sc"].loc[index]
-            assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=1e-6), (element, index)
-            assert row.ith_ka == pytest.approx(ith, rel=1e-6), (element, index)
+            assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=solved[0]), (element, index)
+            assert row.ith_ka == pytest.approx(ith, rel=solved[1]), (element, index)
 
 
 def test_the_peak_and_the_heat_of_every_source_against_the_exact_transient():
-    """By what is left of its own d.c. component after half a period the peak of a source is met within one per cent if it is at
-    the fault. Elsewhere it is not too low by more, and up to a sixth too high where others hold the voltage on its way at such
-    an angle that the component is gone within the half period. The factor of the whole fault misses single sources by a
-    third, to both sides."""
-    at_the_fault, elsewhere, of_the_fault, heats = [], [], [], []
+    """The standard's factors for the loop that has the same peak and makes the same heat meet every source, at the fault or
+    elsewhere, within two per cent at the peak; the thermal current is not too low by more than one, and too high by up to
+    five after 0.1 s and little more than one from 0.5 s on, since ``m`` does not count that the d.c. component is against the
+    alternating current at first. The factor of the whole fault misses single sources by a quarter, to both sides."""
+    peaks, of_the_fault, heats = [], [], {0.1: [], 0.5: []}
     for seed in range(12):
         net = random_station(seed)
         hand = ByHand(net)
         bus = int(np.random.default_rng(seed).integers(len(net.bus)))
-        perunit.calc_sc(net, bus=bus, ip=True, ith=True, tk_s=0.1, branch_results=True)
-        factor = net.res_bus_sc.ip_ka[bus] / net.res_bus_sc.ikss_ka[bus]
-        for (element, index), (peak, ith) in hand.exact_peaks(bus, 0.1)[1].items():
-            row = net[f"res_{element}_sc"].loc[index]
-            of_these = at_the_fault if net[element].bus[index] == bus else elsewhere
-            of_these.append(row.ip_ka / peak - 1.0)
-            of_the_fault.append(factor * row.ikss_ka / peak - 1.0)
-            heats.append(row.ith_ka / ith - 1.0)
-    within = lambda errors, low, high: len(errors) >= 5 and low < min(errors) and max(errors) < high  # noqa: E731
-    assert within(at_the_fault, -0.01, 0.01) and within(elsewhere, -0.015, 0.17)
+        for tk_s, errors in heats.items():
+            perunit.calc_sc(net, bus=bus, ip=True, ith=True, tk_s=tk_s, branch_results=True)
+            factor = net.res_bus_sc.ip_ka[bus] / net.res_bus_sc.ikss_ka[bus]
+            for (element, index), (peak, heat) in hand.exact_peaks(bus, tk_s)[1].items():
+                row = net[f"res_{element}_sc"].loc[index]
+                peaks.append(row.ip_ka / (SQRT2 * peak * row.ikss_ka) - 1.0)
+                of_the_fault.append(factor / (SQRT2 * peak) - 1.0)
+                errors.append(row.ith_ka / (heat * row.ikss_ka) - 1.0)
+    within = lambda errors, low, high: len(errors) >= 50 and low < min(errors) and max(errors) < high  # noqa: E731
+    assert within(peaks, -0.005, 0.02)
     assert min(of_the_fault) < -0.25 and max(of_the_fault) > 0.25
-    assert within(heats, -0.02, 0.06)
+    assert within(heats[0.1], -0.01, 0.05) and within(heats[0.5], -0.005, 0.015)
+
+
+def two_feeders(second, tie, way, r_over_x=0.1):
+    """10 kV: a feeder of 300 MVA whose ``R/X`` is 0.1 at bus 0, another one, ``second = (MVA, R/X)``, at bus 1, a line ``tie``
+    between them and a line ``way`` from bus 1 to bus 2, both in ohm."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    a, b, c = (pp.create_bus(net, 10.0) for _ in range(3))
+    feeder(300.0, r_over_x)(net, a)
+    feeder(*second)(net, b)
+    line(net, a, b, 1.0, tie.real, tie.imag)
+    line(net, b, c, 1.0, way.real, way.imag)
+    return net
+
+
+@pytest.mark.parametrize(
+    "station, ikss, exact",
+    [
+        (((1000.0, 1.5), 0.02 + 0.4j, 0.02 + 0.4j), 1.7557, {0.1: 3.4850, 0.5: 2.2192}),
+        (((300.0, 1.5), 0.02 + 1.5j, 0.2 + 0.4j), 1.4599, {0.1: 1.8341, 0.5: 1.5420}),
+    ],
+    ids=["grows at first", "is partly gone at once"],
+)
+def test_the_heat_of_a_source_whose_dc_component_has_two_parts(station, ikss, exact):
+    """What is left of a d.c. component at one instant does not tell its heat. The feeder at bus 0 has a sixth of the fault at
+    bus 2; the other one, more resistive, is nearer. In the first station the d.c. component of the first feeder grows to 1.8
+    times its alternating current within the first period, in the second a part of it is soon gone. The exact values are
+    from the two loops in steps of 2 us."""
+    net = two_feeders(*station)
+    hand = ByHand(net)
+    for tk_s, ith in exact.items():
+        perunit.calc_sc(net, bus=2, ith=True, tk_s=tk_s, branch_results=True)
+        row = net.res_ext_grid_sc.loc[0]
+        assert row.ikss_ka == pytest.approx(ikss, abs=5e-5)
+        assert hand.exact_peaks(2, tk_s)[1]["ext_grid", 0][1] * ikss == pytest.approx(ith, abs=2e-4)
+        assert -0.005 < row.ith_ka / ith - 1.0 < 0.02
+
+
+@pytest.mark.parametrize("what", ["an island", "a dead end", "an idle transformer"])
+def test_what_carries_no_current_changes_no_source(what):
+    """An element without resistance that no current of the fault flows through: what a source feeds in does not know of it."""
+    net = two_feeders((1000.0, 1.0), 0.012 + 0.4j, 0.1 + 0.4j)
+    more = copy.deepcopy(net)
+    if what == "an island":
+        feeder(5000.0, 0.0)(more, pp.create_bus(more, 110.0))
+    elif what == "a dead end":
+        line(more, 0, pp.create_bus(more, 10.0), 1.0, 0.0, 0.4)
+    else:
+        pp.create_transformer_from_parameters(more, 0, pp.create_bus(more, 0.4), 0.4, 10.0, 0.4, 0.0, 4.0, 0.0, 0.0)
+    for tk_s in (0.1, 3.0):
+        for case in (net, more):
+            perunit.calc_sc(case, bus=2, ip=True, ith=True, tk_s=tk_s, branch_results=True)
+        columns = ["ikss_ka", "ip_ka", "ith_ka"]
+        assert more.res_ext_grid_sc[columns].to_numpy()[:2] == pytest.approx(net.res_ext_grid_sc[columns].to_numpy(), rel=1e-9)
+    # after three seconds next to nothing of a d.c. component is in the heat
+    assert net.res_ext_grid_sc.ith_ka[0] < 1.02 * net.res_ext_grid_sc.ikss_ka[0]
+
+
+def test_the_peak_of_a_source_does_not_depend_on_the_duration_of_the_fault():
+    net = random_station(1)
+    row = lambda **options: table(net, "res_ext_grid_sc", bus=0, branch_results=True, **options).loc[0]  # noqa: E731
+    peaks = {row(ip=True).ip_ka} | {row(ip=True, ith=True, tk_s=tk_s).ip_ka for tk_s in (0.05, 0.1, 1.0, 5.0)}
+    assert len(peaks) == 1
+    assert row(ith=True, tk_s=0.2).ith_ka == row(ip=True, ith=True, tk_s=0.2).ith_ka
 
 
 @pytest.mark.parametrize("bus", [0, 1, 2])
@@ -542,13 +604,14 @@ def test_the_dc_component_of_every_source_beside_a_phase_shifter(degree, bus):
             assert row.ikss_ka == pytest.approx(1.1 * 20.0 / SQRT3 * abs(part.sum()), rel=1e-9)
             left = SQRT2 * row.ikss_ka * dc_left(lam, part, 2.0 * math.pi * 50.0 * tmin_s)
             assert row.idc_ka == pytest.approx(left, abs=2.0 * SOLVED * SQRT2 * net.res_bus_sc.ikss_ka[bus])
-    # the factor of the peak goes by the same half a period after the beginning, with the resistance the generator has for it
-    perunit.calc_sc(net, bus=bus, ip=True, branch_results=True)
+    # the peak and the heat go by the whole course of it, with the resistance that the generator has for them
+    perunit.calc_sc(net, bus=bus, ip=True, ith=True, tk_s=0.2, branch_results=True)
     ways[-1] = (None, b, complex(0.07 * z_gen.imag, z_gen.imag), 1.0)
     lam, parts = transient(3, [*ways, fault])
     for row, part in ((net.res_ext_grid_sc.loc[0], parts[-3]), (net.res_gen_sc.loc[0], parts[-2])):
-        r_over_x = -math.log(dc_left(lam, part, math.pi)) / math.pi
-        assert row.ip_ka == pytest.approx(SQRT2 * kappa(r_over_x) * row.ikss_ka, rel=1e-6)
+        factor, m = factors(lam, part, 50.0, 0.2)
+        assert row.ip_ka == pytest.approx(SQRT2 * factor * row.ikss_ka, rel=5e-4)
+        assert row.ith_ka == pytest.approx(math.sqrt(1.0 + m) * row.ikss_ka, rel=1e-3)
 
 
 def test_a_source_at_the_fault_is_named_whether_its_current_is_written_or_not():

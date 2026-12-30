@@ -9,8 +9,6 @@
 //! resistances and inductances that the impedances at the frequency of the
 //! network stand for.
 
-use std::f64::consts::PI;
-
 use perunit_numeric::{Complex64, FaultProblem, LARGEST_ROUNDING, at_frequency, r_over_x};
 
 use crate::shares::Seen;
@@ -85,14 +83,10 @@ fn remains(now: Complex64, angle: f64, then: impl Fn(usize) -> [Complex64; 2]) -
 /// that of the frequency, as at the frequency of the network it is between
 /// nothing and a right one. Without any resistance, or any inductance, it is
 /// at an edge, on either side of which rounding may put it.
-fn has_a_decay(z: Complex64, pole: Complex64) -> bool {
+pub(crate) fn has_a_decay(z: Complex64, pole: Complex64) -> bool {
     let rounding = LARGEST_ROUNDING * z.norm();
     z.im >= -rounding && (z * pole.conj()).im <= rounding * pole.norm()
 }
-
-/// The angle by which a network has turned after half a period, when the peak
-/// of a fault is.
-pub(crate) const HALF_A_PERIOD: f64 = PI;
 
 /// The d.c. components of faults when the network has turned by some angle.
 pub(crate) struct Decay<'a> {
@@ -160,38 +154,39 @@ impl<'a> Decay<'a> {
         }
         // Without the conjugate frequencies nothing in the network turns the
         // phases, and what a source has there is the conjugate.
+        let share = |k| share_of_a_source(self.problem, seen, row, own, k);
         let left = remains(now, self.angle, |k| {
-            let above = self.share_of_a_source(seen, row, own, self.first + k);
+            let above = share(self.first + k);
             let below = match self.both {
-                true => self.share_of_a_source(seen, row, own, self.first + POLES.len() + k),
+                true => share(self.first + POLES.len() + k),
                 false => above.conj(),
             };
             [above, below]
         });
         left.norm() / now.norm()
     }
+}
 
-    /// What the source at `row` with the impedance `own` at the frequency of
-    /// the network has of the fault at another frequency, number `k` of the
-    /// problem, per unit of the driving voltage.
-    pub(crate) fn share_of_a_source(
-        &self,
-        seen: Seen<'_>,
-        row: usize,
-        own: Complex64,
-        k: usize,
-    ) -> Complex64 {
-        let (there, ratio) = (&seen.at[k], self.problem.other_frequencies[k].ratio);
-        let observed = &self.problem.observed_at_other_frequencies;
-        let transfer = match observed.binary_search(&row) {
-            Ok(position) => there.transfer[position],
-            Err(_) => {
-                assert_eq!(row, seen.row, "the rows of the sources are observed");
-                there.impedance - at_frequency(self.problem.fault_impedance[row], ratio)
-            }
-        };
-        transfer / (there.impedance * at_frequency(own, ratio))
-    }
+/// What the source at `row` with the impedance `own` at the frequency of the
+/// network has of a fault at another frequency, number `k` of the problem, per
+/// unit of the driving voltage.
+pub(crate) fn share_of_a_source(
+    problem: &FaultProblem,
+    seen: Seen<'_>,
+    row: usize,
+    own: Complex64,
+    k: usize,
+) -> Complex64 {
+    let (there, ratio) = (&seen.at[k], problem.other_frequencies[k].ratio);
+    let observed = &problem.observed_at_other_frequencies;
+    let transfer = match observed.binary_search(&row) {
+        Ok(position) => there.transfer[position],
+        Err(_) => {
+            assert_eq!(row, seen.row, "the rows of the sources are observed");
+            there.impedance - at_frequency(problem.fault_impedance[row], ratio)
+        }
+    };
+    transfer / (there.impedance * at_frequency(own, ratio))
 }
 
 #[cfg(test)]

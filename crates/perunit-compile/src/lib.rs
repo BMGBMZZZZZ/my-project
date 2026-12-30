@@ -43,6 +43,7 @@ mod elements;
 mod error;
 mod lookup;
 pub mod models;
+mod one_loop;
 mod results;
 pub mod scalar;
 pub mod sequence;

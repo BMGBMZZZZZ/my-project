@@ -211,11 +211,12 @@ def test_random_stations_against_dense_matrices(seed, cable):
         assert alone == pytest.approx(quiet(net, ib=True, tmin_s=tmin_s).loc[bus, ["ikss_ka", "ib_ka", "idc_ka"]].tolist(), rel=1e-9)
         peaks = ByHand.at(net, bus).peaks(bus, 0.5)[1]
         for source, fault in want[bus]["sources"].items():
-            row, (factor, ith) = solved[f"res_{source[0]}_sc"].loc[source[1]], peaks[source]
+            row, ((factor, ith), (of_peak, of_heat)) = solved[f"res_{source[0]}_sc"].loc[source[1]], peaks[source]
             assert row.ib_ka == pytest.approx(fault["ib"], rel=1e-9), (bus, source)
             in_kv = net.bus.vn_kv[net[source[0]].bus[source[1]]] / net.bus.vn_kv[bus]  # the first peak at the level of the source
             assert row.idc_ka == pytest.approx(fault["idc"], abs=3.0 * SOLVED * max(1.0, 1.0 / in_kv) * first[bus]), (bus, source)
-            assert (row.ip_ka, row.ith_ka) == pytest.approx((math.sqrt(2.0) * factor * row.ikss_ka, ith), rel=1e-6), (bus, source)
+            assert row.ip_ka == pytest.approx(math.sqrt(2.0) * factor * row.ikss_ka, rel=of_peak), (bus, source)
+            assert row.ith_ka == pytest.approx(ith, rel=of_heat), (bus, source)
 
 
 def test_the_random_stations_have_what_they_are_for():
