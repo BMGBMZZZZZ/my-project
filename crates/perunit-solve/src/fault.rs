@@ -145,6 +145,16 @@ pub(crate) fn factorized<L: SparseLu>(
     matrix: &CscMatrix<Complex64>,
     base_mva: f64,
 ) -> Result<ComplexLu<L>, FaultError> {
+    factorized_after(None, matrix, base_mva)
+}
+
+/// The same with the analysis that was made for `before`, a matrix with the
+/// same pattern.
+fn factorized_after<L: SparseLu>(
+    before: Option<ComplexLu<L>>,
+    matrix: &CscMatrix<Complex64>,
+    base_mva: f64,
+) -> Result<ComplexLu<L>, FaultError> {
     /// What a shunt may take at the nominal voltage in any network, in MVA.
     const LEAST_MVA: f64 = 1e-6;
     let mut shunts = vec![0.0; matrix.nrows()];
@@ -158,7 +168,11 @@ pub(crate) fn factorized<L: SparseLu>(
         }
     }
     let with_shunt: Vec<usize> = (0..shunts.len()).filter(|&row| shunts[row] > 0.0).collect();
-    let mut lu = ComplexLu::new(matrix).map_err(|source| {
+    let lu = match before {
+        Some(mut lu) => lu.factorize(matrix).map(|()| lu),
+        None => ComplexLu::new(matrix),
+    };
+    let mut lu = lu.map_err(|source| {
         // It is singular where the elimination ends, which may be anywhere in
         // the part of the network that the impedance is in.
         let part = parts(matrix);
@@ -264,52 +278,49 @@ pub struct ComplexLu<L> {
 }
 
 impl<L: SparseLu> ComplexLu<L> {
-    /// Factorizes `matrix`, which has to be square.
+    /// Analyses the pattern of `matrix`, which has to be square, and
+    /// factorizes it.
     pub fn new(matrix: &CscMatrix<Complex64>) -> Result<Self, LinearError> {
         let n = matrix.nrows();
-        let (mut col_ptr, mut row_idx, mut values) = (
-            Vec::with_capacity(2 * n + 1),
-            Vec::with_capacity(4 * matrix.nnz()),
-            Vec::with_capacity(4 * matrix.nnz()),
-        );
+        let mut col_ptr = Vec::with_capacity(2 * n + 1);
+        let mut row_idx = Vec::with_capacity(4 * matrix.nnz());
         col_ptr.push(0);
-        // columns of the real parts of the unknowns, then of the imaginary parts
-        for half in 0..2 {
-            for col in 0..n {
-                let range = matrix.col_range(col);
-                for lower in 0..2 {
-                    for p in range.clone() {
-                        let y = matrix.values()[p];
-                        row_idx.push(matrix.row_idx()[p] + lower * n);
-                        values.push(match (half, lower) {
-                            (0, 0) | (1, 1) => y.re,
-                            (0, 1) => y.im,
-                            _ => -y.im,
-                        });
-                    }
-                }
-                col_ptr.push(row_idx.len());
-            }
+        // columns of the real parts of the unknowns, then of the imaginary
+        // parts, each with the real parts of the equations above the others
+        for col in (0..n).chain(0..n) {
+            let rows = &matrix.row_idx()[matrix.col_range(col)];
+            row_idx.extend(rows);
+            row_idx.extend(rows.iter().map(|row| row + n));
+            col_ptr.push(row_idx.len());
         }
-        // real and imaginary part of one unknown are one column of `matrix`
-        let of_matrix = |source| match source {
-            LinearError::Singular { column } => LinearError::Singular {
-                column: column.map(|column| column % n),
-            },
-            other => other,
-        };
-        let mut lu = L::analyze(Pattern {
+        let lu = L::analyze(Pattern {
             n: 2 * n,
             col_ptr: &col_ptr,
             row_idx: &row_idx,
-        })
-        .map_err(of_matrix)?;
-        lu.factorize(&values).map_err(of_matrix)?;
-        Ok(Self {
+        });
+        let mut new = Self {
             n,
-            lu,
+            lu: lu.map_err(|err| of_complex(err, n))?,
             work: vec![0.0; 2 * n],
-        })
+        };
+        new.factorize(matrix)?;
+        Ok(new)
+    }
+
+    /// Factorizes another matrix with the pattern of the first.
+    pub fn factorize(&mut self, matrix: &CscMatrix<Complex64>) -> Result<(), LinearError> {
+        let mut values = Vec::with_capacity(4 * matrix.nnz());
+        let entries = |col| matrix.values()[matrix.col_range(col)].iter();
+        for col in 0..self.n {
+            values.extend(entries(col).map(|y| y.re));
+            values.extend(entries(col).map(|y| y.im));
+        }
+        for col in 0..self.n {
+            values.extend(entries(col).map(|y| -y.im));
+            values.extend(entries(col).map(|y| y.re));
+        }
+        let done = self.lu.factorize(&values);
+        done.map_err(|err| of_complex(err, self.n))
     }
 
     /// Solves `A x = b` in place.
@@ -345,14 +356,21 @@ impl<L: SparseLu> ComplexLu<L> {
     }
 }
 
-/// The networks of a [`FaultProblem`], factorized.
+/// The real and the imaginary part of an unknown are two columns of the real
+/// matrix, and one of the `n` of the complex one.
+fn of_complex(err: LinearError, n: usize) -> LinearError {
+    match err {
+        LinearError::Singular { column } => LinearError::Singular {
+            column: column.map(|column| column % n),
+        },
+        other => other,
+    }
+}
+
+/// The network of a [`FaultProblem`], factorized.
 struct Networks<'a, L> {
     problem: &'a FaultProblem,
     lu: ComplexLu<L>,
-    /// One for each of the other frequencies.
-    other: Vec<ComplexLu<L>>,
-    /// Of an impedance matrix, while a few entries of it are looked up.
-    column: Vec<Complex64>,
 }
 
 fn is_finite(z: &Complex64) -> bool {
@@ -361,7 +379,7 @@ fn is_finite(z: &Complex64) -> bool {
 
 impl<'a, L: SparseLu> Networks<'a, L> {
     /// Checks `problem` and the `rows` to be faulted, and factorizes the
-    /// matrices.
+    /// matrix at the frequency of the network.
     fn new(problem: &'a FaultProblem, rows: &[usize]) -> Result<Self, FaultError> {
         let n = problem.n_bus();
         let square = |m: &CscMatrix<Complex64>| m.nrows() == n && m.ncols() == n;
@@ -411,31 +429,43 @@ impl<'a, L: SparseLu> Networks<'a, L> {
         Ok(Self {
             problem,
             lu: factorized(&problem.ybus, problem.base_mva)?,
-            other: other
-                .iter()
-                .map(|other| factorized(&other.ybus, problem.base_mva))
-                .collect::<Result<_, _>>()?,
-            column: vec![Complex64::ZERO; n],
         })
     }
 
-    /// What a fault at `row` sees at the other frequencies. The reactance of
-    /// the fault itself is one of those that are scaled.
-    fn at_other_frequencies(&mut self, row: usize) -> Result<Vec<AtOtherFrequency>, FaultError> {
-        let zf = self.problem.fault_impedance[row];
-        let observed = &self.problem.observed_at_other_frequencies;
-        let frequencies = self.problem.other_frequencies.iter();
-        frequencies
-            .zip(&mut self.other)
-            .map(|(frequency, lu)| {
-                lu.inverse_column_into(row, &mut self.column)
+    /// What a fault at each of the `rows` sees at the other frequencies. The
+    /// reactance of the fault itself is one of those that are scaled.
+    ///
+    /// There can be some dozens of frequencies and thousands of rows. The
+    /// matrices are factorized one after the other, all by the analysis of the
+    /// first if they have its pattern, and none is kept.
+    fn at_other_frequencies(
+        &self,
+        rows: &[usize],
+    ) -> Result<Vec<Vec<AtOtherFrequency>>, FaultError> {
+        let problem = self.problem;
+        let count = problem.other_frequencies.len();
+        let mut there: Vec<_> = rows.iter().map(|_| Vec::with_capacity(count)).collect();
+        let mut column = vec![Complex64::ZERO; problem.n_bus()];
+        let mut before: Option<(&CscMatrix<Complex64>, ComplexLu<L>)> = None;
+        for other in &problem.other_frequencies {
+            let matrix = &other.ybus;
+            let has_its_pattern = |(before, _): &(&CscMatrix<Complex64>, _)| {
+                (before.col_ptr(), before.row_idx()) == (matrix.col_ptr(), matrix.row_idx())
+            };
+            let lu = before.take().filter(has_its_pattern).map(|(_, lu)| lu);
+            let mut lu = factorized_after(lu, matrix, problem.base_mva)?;
+            for (&row, there) in rows.iter().zip(&mut there) {
+                lu.inverse_column_into(row, &mut column)
                     .map_err(FaultError::Singular)?;
-                Ok(AtOtherFrequency {
-                    impedance: self.column[row] + at_frequency(zf, frequency.ratio),
-                    transfer: entries(&self.column, observed),
-                })
-            })
-            .collect()
+                let zf = at_frequency(problem.fault_impedance[row], other.ratio);
+                there.push(AtOtherFrequency {
+                    impedance: column[row] + zf,
+                    transfer: entries(&column, &problem.observed_at_other_frequencies),
+                });
+            }
+            before = Some((matrix, lu));
+        }
+        Ok(there)
     }
 
     /// What the current sources do on their own: one solve for every row
@@ -489,8 +519,9 @@ pub fn solve_faults<L: SparseLu>(
 ) -> Result<FaultStudy, FaultError> {
     let mut networks: Networks<'_, L> = Networks::new(problem, rows)?;
     let sources = networks.what_sources_raise()?;
+    let at_other_frequencies = networks.at_other_frequencies(rows)?;
     let mut faults = Vec::with_capacity(rows.len());
-    for &row in rows {
+    for (&row, at_other_frequencies) in rows.iter().zip(at_other_frequencies) {
         let column = networks
             .lu
             .inverse_column(row)
@@ -506,7 +537,7 @@ pub fn solve_faults<L: SparseLu>(
             from_voltage_source: Complex64::new(problem.voltage_factor[row], 0.0) / impedance,
             from_current_sources: sources.voltages[row] / impedance,
             from_current_sources_by_magnitude: sources.magnitudes[row] / impedance.norm(),
-            at_other_frequencies: networks.at_other_frequencies(row)?,
+            at_other_frequencies,
             transfer: entries(&column, &problem.observed),
         });
     }
@@ -574,9 +605,10 @@ pub fn solve_unbalanced<L: SparseLu>(
         Some(lu0.map_err(|err| in_part(err, &problem.zero_row))?)
     };
     let sources = networks.what_sources_raise()?;
+    let at_other_frequencies = networks.at_other_frequencies(rows)?;
 
     let mut faults = Vec::with_capacity(rows.len());
-    for &row in rows {
+    for (&row, at_other_frequencies) in rows.iter().zip(at_other_frequencies) {
         let zf = positive.fault_impedance[row];
         let e = Complex64::new(positive.voltage_factor[row], 0.0);
         let column1 = networks.lu.inverse_column(row).map_err(singular)?;
@@ -619,7 +651,7 @@ pub fn solve_unbalanced<L: SparseLu>(
             z: [z1, z2],
             z0,
             i,
-            at_other_frequencies: networks.at_other_frequencies(row)?,
+            at_other_frequencies,
             transfer: [
                 zero,
                 entries(&column1, observed),
@@ -900,6 +932,38 @@ mod tests {
         problem.current_sources[0].angle = Some(-0.5);
         let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
         assert!((study.sources.currents[0].arg() + 0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn the_networks_at_other_frequencies_need_not_have_the_same_entries() {
+        // the analysis of one factorization serves for the next only where it
+        // fits: in the middle the line is not there
+        let mut problem = feeder(ZQ, ZL, 0.4);
+        problem.observed_at_other_frequencies = vec![0, 1];
+        let alone = [(0, 0, ZQ.inv()), (1, 1, ZL.inv())];
+        problem.other_frequencies.push(OtherFrequency {
+            ratio: Complex64::ONE,
+            ybus: CscMatrix::from_triplets(2, 2, &alone),
+        });
+        let mut last = feeder(ZQ, ZL, 0.1).other_frequencies;
+        problem.other_frequencies.append(&mut last);
+        let study = solve_faults::<DefaultLu>(&problem, &[1, 0]).unwrap();
+        for fault in &study.faults {
+            assert_eq!(fault.at_other_frequencies.len(), 3);
+            for (k, there) in fault.at_other_frequencies.iter().enumerate() {
+                let mut one = problem.clone();
+                one.other_frequencies = vec![problem.other_frequencies[k].clone()];
+                let by_itself = solve_faults::<DefaultLu>(&one, &[fault.row]).unwrap();
+                assert_eq!(
+                    by_itself.faults[0].at_other_frequencies,
+                    std::slice::from_ref(there)
+                );
+            }
+        }
+        let there = &study.faults[0].at_other_frequencies;
+        assert!((there[0].impedance - at_frequency(ZQ + ZL, 0.4.into())).norm() < 1e-14);
+        assert!((there[1].impedance - ZL).norm() < 1e-14);
+        assert_eq!(there[1].transfer[0], Complex64::ZERO);
     }
 
     #[test]
