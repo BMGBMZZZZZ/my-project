@@ -146,6 +146,25 @@ def test_a_line_to_earth_by_hand():
     assert earthing.vm_n_kv == pytest.approx(20.0 * earthing.ikss_e_ka, rel=1e-9)
 
 
+def test_a_negative_sequence_voltage_that_nothing_determines_is_not_given():
+    """An island without load on a converter that lets no negative-sequence
+    current flow: no current can go from line to line, and what the voltage
+    of that sequence is remains open, at the converter as at its bus."""
+    net = one_converter(k=1.5, load=False)
+    columns = ["vm_2_pu", "va_2_degree"]
+    quiet(net, 1, fault="2ph", branch_results=True)
+    assert net.res_bus_fault.ikss_ka[1] == 0.0
+    assert net.res_bus_v_fault[columns].isna().all(axis=None)
+    assert net.res_converter_fault[columns].isna().all(axis=None)
+    assert net.res_converter_fault.vm_1_pu[0] == pytest.approx(net.res_bus_v_fault.vm_1_pu[0], rel=1e-12)
+    # with a way for it, and in a three-phase fault, which has none of it
+    net.converter["x2_pu"] = 0.2
+    for fault in ("2ph", "3ph"):
+        quiet(net, 1, fault=fault, branch_results=True)
+        assert net.res_converter_fault.vm_2_pu[0] == pytest.approx(net.res_bus_v_fault.vm_2_pu[0], rel=1e-12)
+        assert (net.res_converter_fault.vm_2_pu[0] > 0.1) == (fault == "2ph")
+
+
 def test_a_ward_counts_as_the_impedance_it_was_before_the_fault():
     """With both of its parts, as a load and a shunt do."""
     net = one_converter(k=1.5)

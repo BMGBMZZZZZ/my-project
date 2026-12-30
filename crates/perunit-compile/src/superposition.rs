@@ -1088,9 +1088,7 @@ impl Superposition<'_> {
             let known0 = without_zero(kind)
                 || self.zero_part[row] != self.zero_part[fault.row]
                 || self.zero_path[row] != ZeroPath::Open;
-            let known2 = kind == FaultKind::ThreePhase
-                || self.part[row] != self.part[fault.row]
-                || self.problem.negative.row[row].is_some();
+            let known2 = self.has_negative_voltage(row, fault);
             let mut values = [f64::NAN; 12];
             if known0 && known2 {
                 for (p, line) in phases([v0, v1, v2]).into_iter().enumerate() {
@@ -1154,12 +1152,25 @@ impl Superposition<'_> {
         }
     }
 
+    /// Whether the negative-sequence voltage at a row is one: without a way
+    /// back for the current of an unbalanced fault nothing determines it.
+    fn has_negative_voltage(&self, row: usize, fault: &LimitedFault) -> bool {
+        fault.kind == FaultKind::ThreePhase
+            || self.part[row] != self.part[fault.row]
+            || self.problem.negative.row[row].is_some()
+    }
+
     fn converters(&self, fault: &LimitedFault, table: &mut ResultTable) {
         let limited = self.limited.iter().zip(&fault.sources);
         for ((of, state), source) in limited.zip(&self.problem.sources) {
             let Some(c) = of.converter else { continue };
             let k = self.net.converters.k[c];
             let [v1, v2] = state.v.map(small);
+            let [vm_2, va_2] = if self.has_negative_voltage(source.row, fault) {
+                [v2.norm(), v2.arg().to_degrees()]
+            } else {
+                [f64::NAN; 2]
+            };
             let s = v1 * state.i[0].conj() * self.net.sn_mva;
             table.set(
                 c,
@@ -1170,8 +1181,8 @@ impl Superposition<'_> {
                     f64::from(u8::from(state.blocked)),
                     v1.norm(),
                     v1.arg().to_degrees(),
-                    v2.norm(),
-                    v2.arg().to_degrees(),
+                    vm_2,
+                    va_2,
                     s.re,
                     s.im,
                 ],
