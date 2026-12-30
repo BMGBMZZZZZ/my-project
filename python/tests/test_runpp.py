@@ -1260,6 +1260,60 @@ def test_a_machine_takes_its_voltage_back_when_the_limit_no_longer_keeps_it_from
     assert a.res_bus.vm_pu.equals(b.res_bus.vm_pu) and a.res_gen.equals(b.res_gen)
 
 
+@pytest.mark.parametrize("sn_mva", [1.0, 100.0])
+@pytest.mark.parametrize("milliohm", [0.08, 0.2, 0.8, 8.0])
+def test_two_machines_with_a_coupler_of_little_impedance_between_them(milliohm, sn_mva):
+    """Two busbars of a 380 kV station with a machine each and one setpoint, and a plant that cannot reach its own. The least
+    difference between the two voltages, which no table shows, drives a large reactive power through the coupler."""
+    net = pp.create_empty_network(sn_mva=sn_mva)
+    grid, one, two, plant = (pp.create_bus(net, 380.0) for _ in range(4))
+    pp.create_ext_grid(net, grid, 1.02)
+    for a, b, km in ((grid, one, 60.0), (one, plant, 15.0)):
+        pp.create_line_from_parameters(net, a, b, km, 0.03, 0.27, 13.5, 2.5)
+    pp.create_switch(net, one, two, "b", closed=True, z_ohm=milliohm / 1000.0)
+    pp.create_load(net, one, 280.0, 0.0)
+    pp.create_load(net, two, 140.0, 80.0)
+    for bus, p_mw, vm_pu, most in ((one, 180.0, 1.02, 280.0), (two, 220.0, 1.02, 280.0), (plant, 290.0, 1.07, 70.0)):
+        pp.create_gen(net, bus, p_mw, vm_pu, min_q_mvar=-most, max_q_mvar=most)
+    perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_bus.vm_pu[[one, two]].tolist() == pytest.approx([1.02, 1.02], abs=1e-7)
+    # 80 MW go from the second busbar to the first. With R = 2 X in the coupler and the same voltage at both of its ends twice
+    # as many Mvar go the other way.
+    assert net.res_gen.q_mvar[[1, 2]].tolist() == pytest.approx([80.0 - 2.0 * 80.0, 70.0], abs=1e-2)
+    assert net.res_bus.vm_pu[plant] < 1.07
+    # what is left for the first machine is what the plant and the lines leave
+    net.gen = net.gen.drop(2)
+    pp.create_sgen(net, plant, 290.0, 70.0)
+    found = net.res_gen.q_mvar[0]
+    perunit.runpp(net)
+    assert found == pytest.approx(net.res_gen.q_mvar[0], abs=1e-3)
+
+
+@pytest.mark.parametrize("nobody_means_it", [math.nan, 100.0, 9999.0])
+def test_a_limit_that_nobody_means(nobody_means_it):
+    """A cable of low voltage with two inverters, of which the one at its end has no limit, or the one that stands for none in
+    many tables. At such a limit no network has a solution."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, station, near, far = (pp.create_bus(net, vn_kv) for vn_kv in (10.0, 0.4, 0.4, 0.4))
+    pp.create_ext_grid(net, grid)
+    pp.create_transformer_from_parameters(net, grid, station, 0.25, 10.0, 0.4, 1.2, 4.0, 0.0, 0.0)
+    pp.create_line_from_parameters(net, station, near, 0.05, 0.206, 0.08, 0.0, 0.27)
+    pp.create_line_from_parameters(net, near, far, 0.05, 0.64, 0.08, 0.0, 0.14)
+    pp.create_gen(net, near, 0.0, 0.99, min_q_mvar=-0.0005, max_q_mvar=0.0005)
+    pp.create_gen(net, far, 0.01, 1.01, min_q_mvar=-nobody_means_it, max_q_mvar=nobody_means_it)
+    # by hand: the near one is above its setpoint and takes what it can, the far one is at its setpoint
+    by_hand = copy.deepcopy(net)
+    by_hand.gen = by_hand.gen.drop(0)
+    pp.create_sgen(by_hand, near, 0.0, -0.0005)
+    pp.runpp(by_hand)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_bus.vm_pu.tolist() == pytest.approx(by_hand.res_bus.vm_pu.tolist(), abs=1e-7)
+    assert net.res_gen.q_mvar.tolist() == pytest.approx([-0.0005, by_hand.res_gen.q_mvar[1]], abs=1e-6)
+    assert net.res_bus.vm_pu[near] > 1.0 and by_hand.res_gen.q_mvar[1] == pytest.approx(0.03506, abs=1e-5)
+
+
 @pytest.mark.parametrize("name", ["case24_ieee_rts", "GBnetwork"])
 def test_machines_that_have_to_be_let_go_again_in_the_library(name):
     net = getattr(pn, name)()

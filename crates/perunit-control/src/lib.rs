@@ -101,7 +101,9 @@ pub struct LimitedSolution {
 }
 
 /// By how much a voltage has to be beyond its setpoint, per unit, for a row
-/// held at a limit to take it back: more than the solution is uncertain by.
+/// held at a limit to take it back whatever that means for its reactive
+/// power. One that is closer takes it back if that changes its reactive power
+/// by more than the solution is uncertain by ([`Solves::changes_much`]).
 const BEYOND_SETPOINT_PU: f64 = 1e-7;
 
 /// How often in a row a change of all rows that are astray may leave no fewer
@@ -130,7 +132,10 @@ const WITHOUT_PROGRESS: usize = 20;
 /// result meets, at every row, one of three conditions: the voltage is at the
 /// setpoint and the reactive power within the limits; the reactive power is
 /// at its highest and the voltage not above the setpoint; or it is at its
-/// lowest and the voltage not below.
+/// lowest and the voltage not below. A voltage is at the setpoint if it is
+/// within 1e-7 per unit of it and to have it there exactly would change the
+/// reactive power by no more than the solution is uncertain by: over a bus
+/// coupler of 0.1 milliohm at 380 kV that voltage drives 140 MVA.
 ///
 /// This is a complementarity problem, and what looks for its solution is
 /// block principal pivoting (J. J. Júdice and F. M. Pires, Computers &
@@ -138,12 +143,15 @@ const WITHOUT_PROGRESS: usize = 20;
 /// solve a linear system. After every solve all rows that are astray, beyond
 /// a limit or on the wrong side of the setpoint, change at once. If that
 /// leaves no fewer of them astray for a while, or leads to no solution, half
-/// of them change, and so on down to a single one. No set of held rows is
-/// solved twice, so this ends. If no state is found that meets the
-/// conditions at every row, the result is one in which no row is beyond a
-/// limit, and of those found the one in which the voltages that are on the
-/// wrong side of their setpoint are so by the least, all together. Their rows
-/// are named in `against_setpoint`.
+/// of them change, and so on down to a single one. If not all voltages can be
+/// held at once, the search begins with none held, and machines go to a limit
+/// that some of them may be able to do without; where that has no solution,
+/// they hold their voltage instead, for a limit can be a number that nobody
+/// means. No set of held rows is solved twice, so this ends. If no state is
+/// found that meets the conditions at every row, the result is one in which
+/// no row is beyond a limit, and of those found the one in which the voltages
+/// that are on the wrong side of their setpoint are so by the least, all
+/// together. Their rows are named in `against_setpoint`.
 ///
 /// `problem` itself is not changed: its schedule stays the one without
 /// limits, so that what the machines feed in can be read from the voltages
@@ -234,6 +242,18 @@ impl State {
         let mut does = self.does.clone();
         for astray in rows {
             does[astray.row] = astray.would;
+        }
+        does
+    }
+
+    /// The same, but with those that did nothing yet holding their voltage
+    /// instead of going to a limit.
+    fn changed_to_hold(&self, rows: &[Astray]) -> Vec<Does> {
+        let mut does = self.changed(rows);
+        for astray in rows {
+            if self.does[astray.row] == Does::Least {
+                does[astray.row] = Does::Hold;
+            }
         }
         does
     }
@@ -344,7 +364,7 @@ impl Solves<'_> {
                 if !state.report.converged {
                     return Ok(state);
                 }
-                let astray = self.astray(&state.does, &state.voltages);
+                let astray = self.astray::<L>(&state.does, &state.voltages, &state.report);
                 State { astray, ..state }
             }
         };
@@ -378,7 +398,7 @@ impl Solves<'_> {
         }
         let mut state = self.until_none_exceeds::<L>()?;
         if state.report.converged {
-            state.astray = self.astray(&state.does, &state.voltages);
+            state.astray = self.astray::<L>(&state.does, &state.voltages, &state.report);
         }
         Ok(state)
     }
@@ -419,22 +439,19 @@ impl Solves<'_> {
         enough: usize,
     ) -> Option<State> {
         let mut size = if together { state.astray.len() } else { 1 };
+        let mut some = Vec::new();
         while size > 1 {
-            let does = state.changed(&state.astray[..size]);
-            if seen.insert(does.clone())
-                && let Some(next) = self.state::<L>(does, Some(&state.voltages))
-            {
-                return Some(next);
-            }
+            some.push(&state.astray[..size]);
             size = size.div_ceil(2);
         }
-        for &astray in &state.astray {
-            let does = state.changed(&[astray]);
-            if self.count < enough
-                && seen.insert(does.clone())
-                && let Some(next) = self.state::<L>(does, Some(&state.voltages))
-            {
-                return Some(next);
+        for rows in some.into_iter().chain(state.astray.chunks(1)) {
+            for does in [state.changed(rows), state.changed_to_hold(rows)] {
+                if self.count < enough
+                    && seen.insert(does.clone())
+                    && let Some(next) = self.state::<L>(does, Some(&state.voltages))
+                {
+                    return Some(next);
+                }
             }
         }
         None
@@ -472,7 +489,7 @@ impl Solves<'_> {
         }
         let (voltages, report) = found?;
         Some(State {
-            astray: self.astray(&does, &voltages),
+            astray: self.astray::<L>(&does, &voltages, &report),
             does,
             voltages,
             report,
@@ -592,17 +609,56 @@ impl Solves<'_> {
         out
     }
 
-    /// The rows at which a voltage controller would not leave this state.
-    fn astray(&self, does: &[Does], voltages: &[Complex64]) -> Vec<Astray> {
-        let mut astray: Vec<Astray> = Vec::new();
+    /// The admittance at a row, all of its branches together, per unit.
+    fn admittance_at(&self, row: usize) -> f64 {
         let ybus = &self.problem.ybus;
+        let mut own = ybus.col_range(row).filter(|&p| ybus.row_idx()[p] == row);
+        let own = own.next().map_or(1.0, |p| ybus.values()[p].norm());
+        own.max(f64::MIN_POSITIVE)
+    }
+
+    /// Whether the reactive power fed in at a row changes by more than
+    /// `uncertain_pu` if the voltage there moves by `by_pu`, while the other
+    /// rows go on with what they do in [`Self::current`].
+    ///
+    /// It is the admittance the network has from there to the rows that hold
+    /// their voltage that says so. The one of the branches at the row alone
+    /// is larger, much so on a busbar that a coupler joins to one without a
+    /// machine, and asked first, since it is there already.
+    fn changes_much<L: SparseLu>(&mut self, row: usize, by_pu: f64, uncertain_pu: f64) -> bool {
+        let at_most = by_pu * self.admittance_at(row);
+        if at_most <= uncertain_pu {
+            return false;
+        }
+        let Some(spread) = self.spread.as_mut() else {
+            return true;
+        };
+        for (row, bus_type) in self.current.bus_types.iter().enumerate() {
+            spread.reference[row] = (*bus_type != BusType::Pq).then_some(0.0);
+        }
+        spread.p[row] = 1.0;
+        let moved = solve_dc::<L>(spread);
+        spread.p[row] = 0.0;
+        moved.is_ok_and(|moved| by_pu > uncertain_pu * moved[row])
+    }
+
+    /// The rows at which a voltage controller would not leave this state.
+    fn astray<L: SparseLu>(
+        &mut self,
+        does: &[Does],
+        voltages: &[Complex64],
+        report: &NewtonReport,
+    ) -> Vec<Astray> {
+        let mut astray: Vec<Astray> = Vec::new();
         for (row, would, by) in self.exceeding(does, voltages) {
             // by about how much this moves the voltage there
-            let mut own = ybus.col_range(row).filter(|&p| ybus.row_idx()[p] == row);
-            let own = own.next().map_or(1.0, |p| ybus.values()[p].norm());
-            let by_pu = by / own.max(f64::MIN_POSITIVE);
+            let by_pu = by / self.admittance_at(row);
             astray.push(Astray { row, would, by_pu });
         }
+        // What the solution misses at all rows together may be missing at one.
+        let missing = report.mismatch_pu * voltages.len() as f64;
+        let missing = missing.max(self.options.tolerance_pu);
+        let mut rounding: Option<Vec<f64>> = None;
         for (row, &does) in does.iter().enumerate() {
             let Some((low, high)) = self.range(row).filter(|(low, high)| low < high) else {
                 continue;
@@ -616,7 +672,13 @@ impl Solves<'_> {
                 Does::Least if above < 0.0 && high.is_finite() => (Does::Highest, -above),
                 Does::Least => (Does::Hold, above.abs().max(2.0 * BEYOND_SETPOINT_PU)),
             };
-            if by_pu > BEYOND_SETPOINT_PU {
+            let is_astray = by_pu > BEYOND_SETPOINT_PU
+                || by_pu * self.admittance_at(row) > missing && {
+                    let of_powers = || round_off::of_powers(&self.problem.ybus, voltages);
+                    let rounding = rounding.get_or_insert_with(of_powers)[row];
+                    self.changes_much::<L>(row, by_pu, missing.max(rounding))
+                };
+            if is_astray {
                 astray.push(Astray { row, would, by_pu });
             }
         }
@@ -1116,6 +1178,133 @@ mod tests {
                 let v = &solved.voltages;
                 assert!((fed_in(&problem, v, k + 2).im - q).abs() < 5.1e-4);
                 assert!((v[k + 2].norm() - vm).abs() < 5.1e-5);
+            }
+        }
+    }
+
+    /// Two busbars of 380 kV that a coupler of `coupler_ohm` (R/X = 2) joins,
+    /// with a machine on each that holds 1.02 p.u. within 280 Mvar; the grid
+    /// behind 60 km of line, and a plant behind 15 km that would hold
+    /// 1.07 p.u. and feeds in at most 70 Mvar.
+    fn two_busbars(base_mva: f64, coupler_ohm: f64) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+        let ohm = base_mva / 380.0 / 380.0;
+        let mut entries = Vec::new();
+        let mut branch = |f: usize, t: usize, z_ohm: Complex64, charging_mvar: f64| {
+            let y = (z_ohm * ohm).inv();
+            let at_an_end = y + Complex64::new(0.0, charging_mvar / 2.0 / base_mva);
+            entries.extend([(f, f, at_an_end), (t, t, at_an_end), (f, t, -y), (t, f, -y)]);
+        };
+        let line = |km: f64| (Complex64::new(0.03, 0.27) * km, 0.6124 * km);
+        let ((z60, c60), (z15, c15)) = (line(60.0), line(15.0));
+        branch(0, 1, z60, c60);
+        branch(1, 3, z15, c15);
+        let r_over_x = Complex64::new(2.0, 1.0) / 5.0_f64.sqrt();
+        branch(1, 2, coupler_ohm * r_over_x, 0.0);
+        let mva = |p: f64, q: f64| Complex64::new(p, q) / base_mva;
+        let at = |v: f64| Complex64::new(v, 0.0);
+        let problem = PfProblem {
+            base_mva,
+            ybus: CscMatrix::from_triplets(4, 4, &entries),
+            bus_types: vec![BusType::Ref, BusType::Pv, BusType::Pv, BusType::Pv],
+            s_sched: vec![
+                Complex64::ZERO,
+                mva(180.0 - 280.0, 0.0),
+                mva(220.0 - 140.0, -80.0),
+                mva(290.0, 0.0),
+            ],
+            v_start: vec![at(1.02), at(1.02), at(1.02), at(1.07)],
+            i_sched: Vec::new(),
+        };
+        let within = |mvar: f64| Some((-mvar / base_mva, mvar / base_mva));
+        (
+            problem,
+            vec![None, within(280.0), within(280.0), within(70.0)],
+        )
+    }
+
+    #[test]
+    fn a_machine_beside_a_coupler_holds_its_voltage_if_it_can() {
+        // With both busbars at 1.02 p.u. the coupler carries the 80 MW that
+        // busbar 2 has too much and, with R/X = 2, twice as many Mvar the
+        // other way: machine 2 gives 80 - 160 = -80 Mvar. A voltage that is
+        // 1e-7 p.u. off is 180 Mvar over the 80 microohm of the coupler.
+        for base_mva in [1.0, 100.0] {
+            for coupler_ohm in [1e-5, 8e-5, 2e-4, 8e-3] {
+                let (problem, limits) = two_busbars(base_mva, coupler_ohm);
+                let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+                let which = format!("{base_mva} MVA, {coupler_ohm} ohm");
+                assert!(solved.report.converged, "{which}");
+                assert!(solved.against_setpoint.is_empty(), "{which}");
+                let [one] = solved.limited[..] else {
+                    panic!("{which}: {:?}", solved.limited);
+                };
+                assert!(one.row == 3 && one.at_highest, "{which}");
+                let mvar = |row: usize| {
+                    let demand = [0.0, 0.0, 80.0, 0.0][row];
+                    fed_in(&problem, &solved.voltages, row).im * base_mva + demand
+                };
+                assert!((mvar(2) + 80.0).abs() < 2e-3, "{which}: {}", mvar(2));
+                assert!((mvar(1) - 37.7433).abs() < 2e-3, "{which}: {}", mvar(1));
+            }
+        }
+    }
+
+    #[test]
+    fn a_limit_that_nobody_means_is_none() {
+        // 250 kVA, 10/0.4 kV; 50 m of cable to a machine without power that
+        // can give 0.5 kvar, 50 m on to one with 10 kW. The first is above
+        // its setpoint and gives its lowest, the second holds 1.01 p.u. with
+        // 35 kvar. That one has no limit, or one written as 9999 Mvar: it is
+        // below its setpoint before it holds it, and at 9999 Mvar nothing is
+        // solved.
+        let z_ohm = 0.16;
+        let zt = Complex64::new(0.012, f64::sqrt(0.04 * 0.04 - 0.012 * 0.012)) / 0.25;
+        let cables = [Complex64::new(0.206, 0.08), Complex64::new(0.64, 0.08)];
+        let mut entries = Vec::new();
+        for (k, z) in [zt, cables[0] * 0.05 / z_ohm, cables[1] * 0.05 / z_ohm]
+            .into_iter()
+            .enumerate()
+        {
+            let y = z.inv();
+            entries.extend([(k, k, y), (k + 1, k + 1, y), (k, k + 1, -y), (k + 1, k, -y)]);
+        }
+        let at = |v: f64| Complex64::new(v, 0.0);
+        for setpoint in [0.98, 0.99] {
+            for largest in [f64::INFINITY, 0.1, 1.0, 20.0, 100.0, 9999.0, 99999.0] {
+                let problem = PfProblem {
+                    base_mva: 1.0,
+                    ybus: CscMatrix::from_triplets(4, 4, &entries),
+                    bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pv, BusType::Pv],
+                    s_sched: vec![Complex64::ZERO, Complex64::ZERO, Complex64::ZERO, at(0.01)],
+                    v_start: vec![Complex64::ONE, Complex64::ONE, at(setpoint), at(1.01)],
+                    i_sched: Vec::new(),
+                };
+                let limits = [None, None, Some((-5e-4, 5e-4)), Some((-largest, largest))];
+                let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+                let which = format!("{setpoint}, {largest}");
+                assert!(solved.report.converged, "{which}");
+                assert!(solved.against_setpoint.is_empty(), "{which}");
+                let q = fed_in(&problem, &solved.voltages, 3).im;
+                assert!((q - 0.035_062).abs() < 1e-6, "{which}: {q}");
+                assert!(
+                    (solved.voltages[2].norm() - 1.007_17).abs() < 5e-6,
+                    "{which}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_feeder_with_one_limit_that_nobody_means_finds_its_state() {
+        for n in [5, 8, 12] {
+            for seed in 0..100 {
+                let mut machines = random_feeder(n, seed, 1.0);
+                machines[seed as usize % n][3] = 9999.0;
+                let (problem, limits) = feeder(&machines);
+                let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+                assert!(solved.report.converged, "{n} machines, {seed}");
+                assert!(solved.against_setpoint.is_empty(), "{n} machines, {seed}");
+                assert!(as_controllers_have_it(&problem, &limits, &solved.voltages));
             }
         }
     }
