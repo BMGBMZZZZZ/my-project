@@ -1276,7 +1276,8 @@ impl Superposition<'_> {
 
 impl Superposition<'_> {
     /// The sources of limited current that run in the part of the network
-    /// that a row is in, during a fault if there is one.
+    /// that a row is in, during a fault if there is one. A machine that counts
+    /// for nothing in the lowest currents is none.
     fn running<'f>(
         &'f self,
         row: usize,
@@ -1286,7 +1287,9 @@ impl Superposition<'_> {
         let runs = move |k: usize| fault.is_none_or(|fault| !fault.sources[k].blocked);
         let sources = self.problem.sources.iter().enumerate();
         sources
-            .filter(move |&(k, source)| self.part[source.row] == self.part[row] && runs(k))
+            .filter(move |&(k, source)| {
+                self.part[source.row] == self.part[row] && source.limit > 0.0 && runs(k)
+            })
             .map(|(_, source)| source)
     }
 
@@ -1327,7 +1330,7 @@ impl Superposition<'_> {
         fault.converged
             && !self.problem.held[row]
             && !self.running(row, Some(fault)).any(holds)
-            && (self.running(row, Some(fault))).any(|source| source.limit > 0.0)
+            && self.running(row, Some(fault)).next().is_some()
     }
 
     /// What the converters make of some faults, each with its bus.

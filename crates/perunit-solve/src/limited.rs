@@ -889,7 +889,8 @@ impl Reduced<'_> {
 
     /// Whether nothing feeds this part of the network any more.
     fn is_dead(&self) -> bool {
-        !self.held && self.sources.iter().all(|source| source.blocked)
+        let feeds = |placed: &Placed| !placed.blocked && placed.source.limit > 0.0;
+        !self.held && !self.sources.iter().any(feeds)
     }
 
     /// The sources that run and have too little voltage for it in a state.
@@ -1115,19 +1116,19 @@ impl Reduced<'_> {
     /// Where sources that follow are left alone by those that held a voltage
     /// it was 53 of 30,000, and 37 % were given a second state.
     fn search(&self, search: &mut Search<'_>) {
+        let nothing = || vec![[Complex64::ZERO; 2]; self.sources.len()];
+        if self.is_dead() {
+            // Without a load any voltage solves the equations, and with one
+            // the solution is what the power flow has left open.
+            search.states.push(State {
+                v: nothing(),
+                mismatch: 0.0,
+            });
+            search.signs.push(1.0);
+            return;
+        }
         if self.sources.iter().all(|source| source.blocked) {
-            let nothing = vec![[Complex64::ZERO; 2]; self.sources.len()];
-            if self.is_dead() {
-                // Without a load any voltage solves the equations, and with
-                // one the solution is what the power flow has left open.
-                search.states.push(State {
-                    v: nothing,
-                    mismatch: 0.0,
-                });
-                search.signs.push(1.0);
-            } else {
-                search.begin_at(nothing);
-            }
+            search.begin_at(nothing());
             return;
         }
         if self.stays_linear() || self.has_one_state() {
@@ -2372,14 +2373,31 @@ mod tests {
     #[test]
     fn an_island_whose_source_has_stopped_is_dead() {
         // nothing else holds its voltage: any would solve the equations, and
-        // with next to no load a power flow that is off by 1e-9 leaves one
-        for load in [0.0, 1e-3] {
+        // with next to no load a power flow that is off by 1e-9 leaves one;
+        // nor is a source without any current one
+        for (load, with_nothing) in [(0.0, false), (1e-3, false), (1e-3, true)] {
             let mut problem = island(1.5, Some(0.2));
             let there = [(1, c(load, 0.0))];
             problem.y1 = matrix(2, &[(0, 1, c(0.02, 0.08))], &there);
             problem.before[1] += 1e-9;
             problem.sources[0].before = c(load, 0.0);
             problem.sources[0].blocks_below = 0.9;
+            if with_nothing {
+                problem.sources.push(LimitedSource {
+                    row: 1,
+                    before: c(0.1, 0.0),
+                    limit: 0.0,
+                    blocks_below: 0.0,
+                    law: SourceLaw::VoltageSupport {
+                        reactive_current: 0.0,
+                        gain: 0.0,
+                        support_below: 0.0,
+                        active_power: 0.0,
+                        angle: AngleReference::Before,
+                        y2: Complex64::ZERO,
+                    },
+                });
+            }
             for kind in KINDS {
                 for row in 0..2 {
                     let fault = solved(&problem, kind, row);

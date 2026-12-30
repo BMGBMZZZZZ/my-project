@@ -260,12 +260,13 @@ def test_of_two_alike_the_current_with_the_one_that_stays_is_given_once():
 
 
 @pytest.mark.parametrize("fault", ["3ph", "2ph", "2ph-g", "1ph"])
-@pytest.mark.parametrize("load_mw", [0.0, 1.0])
-def test_an_island_whose_converters_have_all_stopped_is_dead(fault, load_mw):
+@pytest.mark.parametrize("load_mw, with_a_machine", [(0.0, False), (1.0, False), (1.0, True)])
+def test_an_island_whose_converters_have_all_stopped_is_dead(fault, load_mw, with_a_machine):
     """Also without a load, where nothing gives the network a voltage, not
-    even that of zero. (At its limit the converter makes its own voltage of
-    the negative sequence as large as that of the positive one, half the
-    nominal one, so that the threshold has to be above that.)"""
+    even that of zero, and beside an asynchronous generator, which counts for
+    nothing in the lowest currents. (At its limit the converter makes its own
+    voltage of the negative sequence as large as that of the positive one,
+    half the nominal one, so that the threshold has to be above that.)"""
     net = pp.create_empty_network(sn_mva=5.0)
     pp.create_buses(net, 2, 10.0)
     pp.create_ext_grid(net, 0)
@@ -278,9 +279,13 @@ def test_an_island_whose_converters_have_all_stopped_is_dead(fault, load_mw):
     perunit.create_converter(
         net, 0, "ext_grid", control="grid_forming", sn_mva=2.0, k=1.2, x1_pu=0.1, x2_pu=0.1, vm_block_pu=0.7
     )
-    assert told(net, 1, fault=fault) == []
+    options = dict(fault=fault)
+    if with_a_machine:
+        pp.create_sgen(net, 1, 0.2, sn_mva=0.3, generator_type="async", lrc_pu=6.0, rx=0.1, current_source=False)
+        options["case"] = "min"
+    assert told(net, 1, **options) == []
     # what a power flow with a coarse tolerance leaves open is no source
-    perunit.calc_fault(net, 1, fault=fault, branch_results=True, tolerance_mva=1e-4)
+    perunit.calc_fault(net, 1, branch_results=True, tolerance_mva=1e-4, **options)
     row = net.res_bus_fault.loc[1]
     assert row.converged == 1 and row.blocked == 1 and row.limited == 0
     assert row.ikss_ka == 0.0
