@@ -320,20 +320,28 @@ def joined_to(net, bus):
     return nx.node_connected_component(graph, bus) if bus in graph else set()
 
 
-def higher_half_wave(theirs, options):
-    """pandapower's peak currents of the lines, but of the higher half-wave: what converters feed in has no d.c. component
-    and can be against the rest, which flows without them."""
+def with_the_dc_component_of_the_rest(theirs, options):
+    """pandapower's table of the lines, but where what converters feed in is against the rest, which flows without them, with
+    the peak of the higher half-wave and the whole heat of the d.c. component: that is one of the rest alone."""
     rest = copy.deepcopy(theirs)
     machines = rest.sgen["generator_type"].isin(["async", "async_doubly_fed"]) if "generator_type" in rest.sgen else False
     rest.sgen["in_service"] &= machines
     sc.calc_sc(rest, **options)
     with_, without = theirs.res_line_sc, rest.res_line_sc
-    factor = (without.ip_ka / (math.sqrt(2.0) * without.ikss_ka)).max()
-    peaks = []
-    for end in ("from", "to"):
-        whole, driven = (t[f"ikss_{end}_ka"] * np.exp(1j * np.deg2rad(t[f"ikss_{end}_degree"])) for t in (with_, without))
-        peaks += [math.sqrt(2.0) * abs(whole + sign * (factor - 1.0) * driven) for sign in (1.0, -1.0)]
-    return np.max(peaks, axis=0)
+    ends = [
+        [t[f"ikss_{end}_ka"] * np.exp(1j * np.deg2rad(t[f"ikss_{end}_degree"])) for t in (with_, without)]
+        for end in ("from", "to")
+    ]
+    table = with_.copy()
+    if "ip_ka" in table:
+        factor = (without.ip_ka / (math.sqrt(2.0) * without.ikss_ka)).max()
+        half_waves = [abs(whole + sign * (factor - 1.0) * driven) for whole, driven in ends for sign in (1.0, -1.0)]
+        table["ip_ka"] = np.maximum(table.ip_ka, math.sqrt(2.0) * np.max(half_waves, axis=0))
+    if "ith_ka" in table:
+        m = ((without.ith_ka / without.ikss_ka) ** 2 - 1.0).max()
+        with_heat = [np.sqrt(abs(whole) ** 2 + m * abs(driven) ** 2) for whole, driven in ends]
+        table["ith_ka"] = np.maximum(table.ith_ka, np.max(with_heat, axis=0))
+    return table
 
 
 def branch_difference(net, options):
@@ -342,9 +350,9 @@ def branch_difference(net, options):
     pandapower writes no voltages and powers as soon as one transformer is
     off its nominal ratio, perunit does. In another part of the network than
     that of the fault pandapower writes what the converters feed into it;
-    perunit writes that the fault draws nothing there. And where converters
-    turn the current of a line round, pandapower takes the lower half-wave for
-    its peak.
+    perunit writes that the fault draws nothing there. And what converters
+    take away from the current of a line pandapower takes away from its d.c.
+    component too.
     """
     here = joined_to(net, options["bus"])
     ours, theirs = copy.deepcopy(net), for_pandapower(net, options)
@@ -360,10 +368,10 @@ def branch_difference(net, options):
         a = ours[table]
         if list(a.columns) != list(b.columns) or list(a.index) != list(b.index):
             return f"{table}: other columns or rows"
+        if table == "res_line_sc" and len(net.sgen) and options.get("case", "max") == "max":
+            b = with_the_dc_component_of_the_rest(theirs, options)
         # pandapower writes 1e10 for the lowest of no current
         b = b.where(~(b.abs() >= 1e9), 0.0)
-        if table == "res_line_sc" and "ip_ka" in b and len(net.sgen) and options.get("case", "max") == "max":
-            b = b.assign(ip_ka=np.maximum(b.ip_ka, higher_half_wave(theirs, options)))
         if table != "res_bus_sc":
             elements = net[table.split("_")[1]]
             ends = elements[[column for column in elements if column in ("from_bus", "to_bus", "hv_bus", "mv_bus", "lv_bus")]]

@@ -369,6 +369,15 @@ numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
     line and the fault behind 25 km more: 0.325 kA in the first line, which is
     0.459 kA at its crest, and `ip_ka` is 0.847 kA; pandapower has 0.078. The current
     of the fault is not concerned, in which the two add by magnitude.
+39. **What converters take away from the current of a line takes nothing away
+    from the heat of its d.c. component**, which is that of `I1` alone. The
+    standard's `I"k sqrt(m + n)` with what is left for `I"k` would have it so,
+    in pandapower too. Where `|I1 + I2|` is less than `|I1|`, as in most lines
+    between a feeder and a converter on the way to the fault, `ith_ka` is
+    `sqrt(|I1 + I2|^2 + m |I1|^2)`: 0.432 instead of 0.337 kA for 0.1 s in the
+    example before this, 1.641 instead of 1.608 kA with converters of 20 MVA and
+    the fault behind 10 km. Where the converters add to the current of a line the
+    standard's formula stays: it is on the safe side then.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a

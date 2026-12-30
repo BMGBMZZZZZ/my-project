@@ -194,11 +194,15 @@ def test_a_converter_on_the_way_can_turn_the_current_of_a_feeder_round(mva, km, 
     symmetrical = driven + returned
     assert (symmetrical * np.conj(driven)).real < 0.0 or not turned
     peak = SQRT2 * max(abs(symmetrical + decaying), abs(symmetrical - decaying))
-    perunit.calc_sc(net, bus=far, ip=True, branch_results=True)
+    # what it takes away from the alternating current it does not take away from the d.c. component
+    assert abs(symmetrical) < abs(driven)
+    thermal = math.sqrt(abs(symmetrical) ** 2 + heat(kappa(loop.real / loop.imag), 50.0, 0.1) * abs(driven) ** 2)
+    perunit.calc_sc(net, bus=far, ip=True, ith=True, tk_s=0.1, branch_results=True)
     for row in (net.res_ext_grid_sc.loc[0], net.res_line_sc.loc[0]):
         assert row.ikss_ka == pytest.approx(abs(symmetrical), rel=1e-12)
         assert row.ip_ka == pytest.approx(peak, rel=1e-9)
         assert row.ip_ka >= SQRT2 * row.ikss_ka
+        assert row.ith_ka == pytest.approx(thermal, rel=1e-9)
 
 
 def test_no_peak_is_below_that_of_the_alternating_current():
@@ -218,6 +222,37 @@ def test_no_peak_is_below_that_of_the_alternating_current():
             assert (rows.ip_ka >= SQRT2 * rows.ikss_ka * (1.0 - 1e-9)).all(), (seed, table)
             checked += (rows.ikss_ka > 0.0).sum()
     assert checked > 500
+
+
+def test_converters_take_nothing_away_from_the_heat_of_the_dc_component_of_a_line():
+    """In every phase of a line the d.c. component is that of what flows there without the converters. Where they add to
+    the current it is counted by the whole of it, as the standard's factor has it."""
+    checked = 0
+    for seed in range(100):
+        balanced = seed % 2 == 0
+        net, options = (random_net if balanced else random_sequence_net)(seed)
+        rng = np.random.default_rng(seed)
+        options |= {"bus": int(rng.choice(net.bus.index)), "case": "max", "ith": True, "branch_results": True, "tk_s": 0.05}
+        if not balanced:
+            options["fault"] = str(rng.choice(["1ph", "2ph", "2ph-g"]))
+        for bus in rng.choice(net.bus.index, 2):  # as strong as the network there
+            pp.create_sgen(net, int(bus), 0.0, sn_mva=10.0 ** rng.uniform(0.0, 3.0), k=1.2, generator_type="current_source")
+        without = copy.deepcopy(net)
+        is_machine = without.sgen.generator_type.isin(["async", "async_doubly_fed"])
+        without.sgen["in_service"] &= is_machine
+        for each in (net, without):
+            perunit.calc_sc(each, **options)
+        whole, driven = net.res_line_sc, without.res_line_sc
+        if not (driven.ikss_ka > 0.0).any():
+            continue
+        m = ((driven.ith_ka / driven.ikss_ka) ** 2 - 1.0).max()  # one for the whole fault
+        ends = [f"ikss_{end}_ka" if balanced else f"ikss_{phase}_{end}_ka" for end in ("from", "to") for phase in "abc"]
+        there = [(whole[end], driven[end]) for end in ends]
+        expected = np.max([np.sqrt(i**2 + m * np.maximum(i, i1) ** 2) for i, i1 in there], axis=0)
+        rows = whole.ikss_ka.notna()
+        assert whole.ith_ka[rows].to_numpy() == pytest.approx(expected[rows], rel=1e-7, abs=1e-9), (seed, options)
+        checked += (rows & (whole.ith_ka > 1.01 * whole.ikss_ka * math.sqrt(1.0 + m))).sum()
+    assert checked > 20
 
 
 def test_a_negative_resistance_elsewhere_leaves_the_source_at_the_fault_its_own_factors():

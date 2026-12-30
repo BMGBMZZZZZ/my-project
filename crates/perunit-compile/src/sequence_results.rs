@@ -25,7 +25,7 @@ use crate::elements::Branch;
 use crate::lookup::positions;
 use crate::sequence::{EarthShunt, SequenceNetworks, ZeroPath};
 use crate::shares::{Course, Seen, Shares};
-use crate::short_circuit::{Currents, Factors, SourceResults, larger};
+use crate::short_circuit::{Currents, Factors, SourceResults, larger, thermal_of_a_line};
 use crate::{ResultTable, earthing};
 
 /// The tables of what flows during one unbalanced fault.
@@ -624,6 +624,18 @@ impl SequenceNetworks {
                 .map(|(side, row)| factors.peak_of(|x| with(side, row, x)))
                 .fold(0.0, larger)
         };
+        // and the largest thermal equivalent one, in any phase
+        let thermal = |k: usize, m: f64| {
+            let (whole, driven) = (sequences(k, &v), sequences(k, &first));
+            let in_phases = |(side, row): (usize, usize)| {
+                let [whole, driven] = [&whole, &driven].map(|there| {
+                    let [i0, i1, i2] = there[side];
+                    end(row, i0, i1, i2).0
+                });
+                [0, 1, 2].map(|phase| thermal_of_a_line(m, whole[phase], driven[phase]))
+            };
+            rows_of_ends(k).flat_map(in_phases).fold(0.0, larger)
+        };
 
         for i in 0..net.lines.len() {
             let element = ElementRef::new(Kind::Line, net.lines.index[i]);
@@ -631,12 +643,11 @@ impl SequenceNetworks {
                 continue;
             };
             let mut values = two_ends(k);
-            let largest = values[0];
             if currents.peak {
                 values.push(peak(k));
             }
             if let Some(m) = factors.m {
-                values.push(largest * (m + 1.0).sqrt());
+                values.push(thermal(k, m));
             }
             lines.set(i, &values);
         }

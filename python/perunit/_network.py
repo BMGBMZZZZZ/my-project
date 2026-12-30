@@ -1153,9 +1153,12 @@ def calc_sc(
         of its own share and what is left of its own current, not by the
         factors of the fault as for a line or a transformer; the peaks of
         all sources add to more than that of the fault, which goes by one
-        factor. Where converters turn the current of a source or a line
-        round, its peak is that of the higher half-wave. (``ib_ka`` and
-        ``idc_ka`` of lines and transformers are not written.)
+        factor. What converters feed in has no d.c. component: where they
+        turn the current of a source or a line round, its peak is that of
+        the higher half-wave, and where they make it smaller, its thermal
+        current has the heat of the whole d.c. component all the same.
+        (``ib_ka`` and ``idc_ka`` of lines and transformers are not
+        written.)
         The angles are against the voltage at the fault before it; the
         current of a source counts into the network. As phasors the currents
         of all sources and branches at a bus add to nothing, and at the

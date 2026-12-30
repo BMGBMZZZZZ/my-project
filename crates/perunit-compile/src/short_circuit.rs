@@ -1172,6 +1172,17 @@ pub(crate) fn thermal_m(peak_factor: f64, f_hz: f64, duration_s: f64) -> f64 {
     if x == 0.0 { 2.0 } else { 2.0 * x.exp_m1() / x }
 }
 
+/// The thermal equivalent of the current `whole` of a line, of which only
+/// `driven`, without what converters feed in, has a d.c. component.
+///
+/// The standard writes `whole * sqrt(m + n)`, as if all of it had one. Where
+/// converters add to the current that is on the safe side, and is kept. Where
+/// they take away from it, or turn it round, the d.c. component is still that
+/// of `driven`, and so is its heat.
+pub(crate) fn thermal_of_a_line(m: f64, whole: f64, driven: f64) -> f64 {
+    whole.hypot(m.sqrt() * larger(whole, driven))
+}
+
 /// The factors that turn the initial current of a fault into the others.
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Factors {
@@ -1446,6 +1457,25 @@ impl ShortCircuit {
         let ka = |row: usize| sn / (sqrt3 * self.vn_kv[row]);
         let degrees = |z: Complex64| z.arg().to_degrees();
 
+        // the largest peak current of a line at either end, and the largest
+        // thermal equivalent one
+        let peak = |branch: &Branch| {
+            let (i1, i2, rows) = ends(branch);
+            let at = |side: usize| {
+                let with = |x: f64| (i1[side] * x + i2[side]).norm();
+                factors.peak_of(with) * ka(rows[side])
+            };
+            larger(at(0), at(1))
+        };
+        let thermal = |branch: &Branch, m: f64| {
+            let (i1, i2, rows) = ends(branch);
+            let at = |side: usize| {
+                let whole = (i1[side] + i2[side]).norm();
+                thermal_of_a_line(m, whole, i1[side].norm()) * ka(rows[side])
+            };
+            larger(at(0), at(1))
+        };
+
         // currents, then powers and voltages, of the two ends
         let two_ends = |branch: &Branch| {
             let (i1, i2, rows) = ends(branch);
@@ -1460,11 +1490,7 @@ impl ShortCircuit {
             }
             values.extend([rest[0][0], rest[0][1], rest[1][0], rest[1][1]]);
             values.extend([rest[0][2], rest[0][3], rest[1][2], rest[1][3]]);
-            let with = |side: usize, x: f64| (i1[side] * x + i2[side]).norm() * ka(rows[side]);
-            let peak = (0..2)
-                .map(|side| factors.peak_of(|x| with(side, x)))
-                .fold(0.0, larger);
-            (values, peak)
+            values
         };
 
         for i in 0..net.lines.len() {
@@ -1472,15 +1498,15 @@ impl ShortCircuit {
             let Some(&k) = position.get(&element) else {
                 continue;
             };
-            let (ends, peak) = two_ends(&self.branches[k]);
-            let largest = larger(ends[0], ends[2]);
-            let mut values = vec![largest];
+            let branch = &self.branches[k];
+            let ends = two_ends(branch);
+            let mut values = vec![larger(ends[0], ends[2])];
             values.extend(ends);
             if currents.peak {
-                values.push(peak);
+                values.push(peak(branch));
             }
             if let Some(m) = factors.m {
-                values.push(largest * (m + 1.0).sqrt());
+                values.push(thermal(branch, m));
             }
             lines.set(i, &values);
         }
@@ -1490,7 +1516,7 @@ impl ShortCircuit {
             let Some(&k) = position.get(&element) else {
                 continue;
             };
-            trafos.set(i, &two_ends(&self.branches[k]).0);
+            trafos.set(i, &two_ends(&self.branches[k]));
         }
 
         for i in 0..net.trafo3ws.len() {
