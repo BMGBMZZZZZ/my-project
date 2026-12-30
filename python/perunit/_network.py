@@ -1466,7 +1466,9 @@ def calc_fault(
         net[name] = pd.DataFrame()
     faults = (buses, fault, case == "max", int(lv_tol_percent), float(r_fault_ohm), float(x_fault_ohm), bool(branch_results))
     out = _solve("calc_fault", net, faults, **options)
+    if out["fault_failure"] is None:
+        _write(net, out["fault_tables"])
+    # those of the power flow too where the fault fails: its tables are written
+    _warn(out["caveats"])
     if out["fault_failure"] is not None:
         raise out["fault_failure"]
-    _write(net, out["fault_tables"])
-    _warn(out["caveats"])

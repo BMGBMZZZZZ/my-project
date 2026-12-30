@@ -507,10 +507,10 @@ pub fn compile_superposition<'a>(
     for i in 0..net.sgens.len() {
         let t = &net.sgens;
         let element = ElementRef::new(Kind::Sgen, t.index[i]);
-        let what = static_generator(net, i)?;
         let Some(row) = row_of(t.bus[i], t.in_service[i]) else {
             continue;
         };
+        let what = static_generator(net, i)?;
         let before = current(fed_in(i), row);
         let of_converter = rows_of_converters.get(&element);
         match (what, of_converter) {

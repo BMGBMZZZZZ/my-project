@@ -661,6 +661,40 @@ def test_the_tables_of_the_power_flow_are_those_of_runpp():
     assert net.res_bus_fault.empty and net.res_line_fault.empty and net.res_bus.vm_pu.isna().all() and not net.converged
 
 
+def test_what_is_said_of_the_power_flow_is_said_where_the_fault_fails():
+    """Its tables are written then as well."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 21.0)
+    pp.create_ext_grid(net, a, s_sc_max_mva=500.0, rx_max=0.1)
+    pp.create_line_from_parameters(net, a, b, 1.0, 1.0, 2.0, 0.0, 1.0)
+    pp.create_sgen(net, b, 3.0, sn_mva=5.0)
+    said = []
+    for run in (perunit.runpp, perunit.calc_fault):
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            if run is perunit.runpp:
+                run(net)
+            else:
+                with pytest.raises(perunit.NetworkError, match=r"sgen\[0\] is a converter"):
+                    run(net, b)
+        assert net.res_bus.vm_pu.notna().all()
+        said.append([str(warning.message) for warning in seen])
+    assert said[0] == said[1] and len(said[0]) == 1 and "nominal voltage" in said[0][0]
+
+
+def test_a_static_generator_out_of_service_may_have_any_type():
+    net = grid_with_a_plant(k_factor=2.0)
+    perunit.calc_fault(net, 1)
+    alone = net.res_bus_fault.copy()
+    pp.create_sgen(net, 1, 3.0, sn_mva=5.0, in_service=False)
+    net.sgen["generator_type"] = [None, "nonsense"]
+    perunit.calc_fault(net, 1)
+    pd.testing.assert_frame_equal(net.res_bus_fault, alone)
+    net.sgen["in_service"] = True
+    with pytest.raises(perunit.NetworkError, match=r"sgen\[1\].generator_type"):
+        perunit.calc_fault(net, 1)
+
+
 def test_options():
     net = grid_with_a_plant(k_factor=2.0)
     perunit.calc_fault(net, [1, 0, 1], r_fault_ohm=1.0)
