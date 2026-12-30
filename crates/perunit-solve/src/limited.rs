@@ -508,7 +508,14 @@ struct Found {
     state: State,
     converged: bool,
     /// The others that controls could hold as well.
-    others: Vec<State>,
+    others: Vec<Another>,
+}
+
+/// A state, and which sources had stopped when it was found.
+#[derive(Debug, Clone)]
+struct Another {
+    state: State,
+    stopped: Vec<bool>,
 }
 
 /// The network from the rows of the sources without any of them.
@@ -893,27 +900,35 @@ impl Reduced<'_> {
         })
     }
 
+    /// Which sources have stopped.
+    fn stopped(&self) -> Vec<bool> {
+        self.sources.iter().map(|source| source.blocked).collect()
+    }
+
+    /// The sources that run and have too little voltage for it in a state.
+    fn too_low(&self, state: &State) -> Vec<usize> {
+        let both = self.sources.iter().zip(&state.v).enumerate();
+        both.filter(|(_, (placed, v))| !placed.blocked && v[0].norm() < placed.source.blocks_below)
+            .map(|(k, _)| k)
+            .collect()
+    }
+
     /// The solution, with the sources stopped whose voltage is too low: all
     /// of those that are at the same instant, and again. One that has stopped
     /// stays so, hence this ends. `together` is told which stop with others.
+    /// Beside the solution are the other states of every step on the way.
     fn solve_and_stop(
         &mut self,
         options: &LimitedOptions,
         iterations: &mut usize,
         mut together: impl FnMut(&Self, &[usize]),
     ) -> Found {
+        let mut others = Vec::new();
         loop {
-            let found = self.solve(options, iterations);
-            let runs = |k: &usize| !self.sources[*k].blocked;
-            let low: Vec<usize> = if found.converged {
-                let too_low = |k: &usize| {
-                    let source = self.sources[*k].source;
-                    found.state.v[*k][0].norm() < source.blocks_below
-                };
-                (0..self.sources.len())
-                    .filter(runs)
-                    .filter(too_low)
-                    .collect()
+            let mut found = self.solve(options, iterations);
+            others.append(&mut found.others);
+            let low = if found.converged {
+                self.too_low(&found.state)
             } else {
                 self.certain_to_stop()
             };
@@ -925,7 +940,7 @@ impl Reduced<'_> {
                 low
             };
             if low.is_empty() {
-                return found;
+                return Found { others, ..found };
             }
             if !certain && low.len() > 1 {
                 together(self, &low);
@@ -1073,7 +1088,10 @@ impl Reduced<'_> {
                 converged: true,
                 others: ranked
                     .filter(|(rank, ..)| *rank == (false, false))
-                    .map(|(.., state)| state)
+                    .map(|(.., state)| Another {
+                        state,
+                        stopped: self.stopped(),
+                    })
                     .collect(),
             },
             None => Found {
@@ -1443,8 +1461,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
         let mut iterations = 0;
         let mut together = Vec::new();
         let found = reduced.solve_and_stop(options, &mut iterations, |reduced, stopping| {
-            let had_stopped = reduced.sources.iter().map(|source| source.blocked);
-            together.push((had_stopped.collect::<Vec<_>>(), stopping.to_vec()));
+            together.push((reduced.stopped(), stopping.to_vec()));
         });
         let if_one_stays = if found.converged && !together.is_empty() {
             let v = &found.state.v;
@@ -1452,9 +1469,12 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
         } else {
             Vec::new()
         };
+        let others = if found.converged {
+            self.of_the_others(&seen, &mut reduced, &found, options, &mut iterations)
+        } else {
+            Vec::new()
+        };
         let State { v, mismatch } = found.state;
-        let others = found.others.iter();
-        let others = others.map(|state| self.currents(&seen, &reduced.on_top(&state.v)));
 
         // The whole network from the currents of the sources.
         let extra = reduced.on_top(&v);
@@ -1510,7 +1530,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             row,
             kind,
             i,
-            others: others.collect(),
+            others,
             if_one_stays,
             v: voltages,
             sources: states,
@@ -1518,6 +1538,60 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             iterations,
             mismatch,
         })
+    }
+
+    /// The currents into the fault in the states that were found beside the
+    /// ones taken. The network does not stay in one in which a source has too
+    /// little voltage to run, but goes on to one without it, which is then
+    /// what counts; at most eight are followed there.
+    fn of_the_others(
+        &self,
+        seen: &Seen,
+        reduced: &mut Reduced<'_>,
+        found: &Found,
+        options: &LimitedOptions,
+        iterations: &mut usize,
+    ) -> Vec<[Complex64; 3]> {
+        let in_the_end = reduced.sources.clone();
+        let mut ends = vec![Another {
+            state: found.state.clone(),
+            stopped: reduced.stopped(),
+        }];
+        let mut out = Vec::new();
+        let (mut others, mut followed) = (found.others.clone(), 0);
+        while let Some(Another { mut state, stopped }) = others.pop() {
+            for (source, stopped) in reduced.sources.iter_mut().zip(stopped) {
+                source.blocked = stopped;
+            }
+            let low = reduced.too_low(&state);
+            if !low.is_empty() {
+                if followed == 8 {
+                    continue;
+                }
+                followed += 1;
+                for k in low {
+                    reduced.sources[k].blocked = true;
+                }
+                let found = reduced.solve_and_stop(options, iterations, |_, _| {});
+                others.extend(found.others);
+                if !found.converged {
+                    continue;
+                }
+                state = found.state;
+            }
+            let end = Another {
+                state,
+                stopped: reduced.stopped(),
+            };
+            let same =
+                |other: &Another| other.stopped == end.stopped && other.state.is_near(&end.state.v);
+            if !ends.iter().any(same) {
+                out.push(self.currents(seen, &reduced.on_top(&end.state.v)));
+                ends.push(end);
+            }
+        }
+        reduced.sources = in_the_end;
+        out
     }
 
     /// The currents into the fault for every source that would run on if it
@@ -2523,6 +2597,7 @@ mod tests {
             // faults without a state and with several that can be held, and
             // how many of the latter were reported as such
             let (mut done, mut without, mut several, mut reported) = (0, 0, 0, 0);
+            let mut stopped = 0;
             while done < 400 {
                 let mut line = || c(numbers.between(0.0, 0.35), numbers.between(0.0, 0.35)) + 0.001;
                 let (z1, z2) = (line(), line());
@@ -2575,6 +2650,25 @@ mod tests {
                     assert!((follows(source, v0, v) - i).norm() < 1e-6, "{fault:?}");
                     assert!((v - fault.sources[0].v[0]).norm() > 1e-6);
                 }
+                // If the source stops at a voltage between that of the state
+                // taken and one below, the latter is not where the network
+                // ends: what counts is the current without the source.
+                let at =
+                    |i: &[Complex64; 3]| (vth + (z2 + beside) * (i[1] * r - vth) / beside).norm();
+                let taken = fault.sources[0].v[0].norm();
+                let lower = fault.others.iter().map(at).filter(|&v| v < taken);
+                let (lower, highest) = lower.fold((0, 0.0_f64), |(n, v), w| (n + 1, v.max(w)));
+                if lower > 0 {
+                    stopped += 1;
+                    let mut problem = problem.clone();
+                    problem.sources[0].blocks_below = 0.5 * (highest + taken);
+                    let stops = solved(&problem, FaultKind::ThreePhase, 1);
+                    assert!((stops.i[1] - fault.i[1]).norm() < 1e-9 && !stops.sources[0].blocked);
+                    assert_eq!(stops.others.len(), fault.others.len() - lower + 1);
+                    let without = (r + z1).inv();
+                    let named = |i: &[Complex64; 3]| (i[1] - without).norm() < 1e-9;
+                    assert_eq!(stops.others.iter().filter(|i| named(i)).count(), 1);
+                }
                 // two states next to each other can lie between two points of
                 // the grid
                 assert!(fault.converged || states.is_empty(), "{states:?}");
@@ -2589,6 +2683,7 @@ mod tests {
                 reported += usize::from(states.len() > 2 && !fault.others.is_empty());
             }
             assert!(reported * 10 >= several * 9, "{several} {reported}");
+            assert!(stopped > 0, "{angle:?}");
             match angle {
                 AngleReference::During => assert!(without > 50 && several > 10),
                 AngleReference::Before => assert!(without == 0 && several > 0),

@@ -129,6 +129,39 @@ def test_of_several_states_the_nearest_to_that_before_the_fault_is_given_and_the
 
 
 @pytest.mark.parametrize(
+    "z1, z2, p_mw, q_mvar, k_factor, k, r_ohm, angle_reference, currents",
+    [
+        (12 + 12j, 7 + 11j, 8, -3, 10, 1.1, 10, "terminal", [0.6612, 0.3198]),
+        (11 + 8j, 8 + 4j, 4, -3, 4, 1.0, 5, "prefault", [0.8548, 0.8264]),
+        (6 + 19j, 6 + 0j, 1, -1, 2, 1.2, 10, "terminal", [0.5022, 0.2435]),
+    ],
+)
+def test_a_state_in_which_the_converter_stops_is_named_by_what_is_left_without_it(
+    z1, z2, p_mw, q_mvar, k_factor, k, r_ohm, angle_reference, currents
+):
+    """With a threshold between the voltages of two states the network does
+    not stay in the lower one: the current that counts for the sensitivity
+    of a protection is then the one without the converter, which can be the
+    larger or the smaller of the two."""
+    states, before = all_states(z1, z2, p_mw, q_mvar, k_factor, k, r_ohm, angle_reference)
+    high, low = states[::-1][::2]
+    assert [high[1], low[1]] == pytest.approx(currents, abs=1e-4)
+    without = 20.0 / ROOT3 / abs(z1 + r_ohm)
+    net = behind_two_lines(z1, z2, p_mw, q_mvar, k_factor=k_factor, k=k, angle_reference=angle_reference)
+    for vm_block_pu, other in ((0.5 * (high[0] + low[0]), without), (0.99 * low[0], low[1])):
+        net.converter["vm_block_pu"] = vm_block_pu
+        said = told(net, 1, r_fault_ohm=float(r_ohm), tolerance_mva=1e-10)
+        row = net.res_bus_fault.loc[1]
+        assert row.converged == 1 and row.blocked == 0 and row.ikss_ka == pytest.approx(high[1], rel=1e-5)
+        assert len(said) == 1 and f"bus 1 ({high[1]:.4g} kA or {other:.4g})" in said[0], said
+    # above both: it stops in any case, and only what is left without it is a state
+    net.converter["vm_block_pu"] = 0.5 * (high[0] + before)
+    assert told(net, 1, r_fault_ohm=float(r_ohm), tolerance_mva=1e-10) == []
+    row = net.res_bus_fault.loc[1]
+    assert row.blocked == 1 and row.ikss_ka == pytest.approx(without, rel=1e-5)
+
+
+@pytest.mark.parametrize(
     "z1, z2, p_mw, q_mvar, k_factor, k, r_ohm",
     [
         (2 + 3j, 4 + 14j, 6, -2, 8, 1.0, 0.42372),

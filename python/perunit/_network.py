@@ -1387,7 +1387,8 @@ def calc_fault(
     ``net.converter`` says, above all behind long lines. The results are
     those of the state whose voltages at the converters are nearest to those
     before the fault, and a ``UserWarning`` gives the currents of the others
-    that were found. In which one the network ends depends on the dynamics
+    that were found, without the converters that are below their
+    ``vm_block_pu`` there. In which one the network ends depends on the dynamics
     of the controls, which are not calculated: for the sensitivity of a
     protection the smallest counts.
 

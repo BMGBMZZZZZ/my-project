@@ -176,7 +176,8 @@ synchronism in five, though a state exists in all of them. Decided:
   voltage, if there is such a one.
 - The currents of the others are named in a warning, not in a table: they
   are no result to rely on, since the search does not find every one
-  ([K4](../reports/K4.md) has the counts).
+  ([K4](../reports/K4.md) has the counts). Where a converter is below its
+  `vm_block_pu` in one of them, that is the current without it.
 - The search begins at several voltages and does not follow the states from
   one to the next. Its first form had no negative-sequence voltage in any
   beginning, and in islands on cables with capacitors 1 of 140 faults with
