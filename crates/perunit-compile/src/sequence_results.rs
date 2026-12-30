@@ -173,6 +173,33 @@ pub(crate) fn without_zero(kind: FaultKind) -> bool {
     matches!(kind, FaultKind::ThreePhase | FaultKind::LineToLine)
 }
 
+/// The voltages of the zero and the negative sequence at the place of a
+/// fault. Those that the network determines are `known`; where it gives the
+/// current of a sequence no way back it determines none, and the fault does:
+/// it joins lines to each other and to earth, which have one voltage then, but
+/// for what the current raises across the impedance of the fault.
+///
+/// `v1` is the voltage of the positive sequence there, and `raised` what its
+/// current into the fault raises across the impedance in each faulted line.
+/// With both sequences open a line-to-earth fault leaves the voltages of the
+/// two other lines open: it fixes the sum only.
+pub(crate) fn at_the_fault(
+    kind: FaultKind,
+    known: [Option<Complex64>; 2],
+    v1: Complex64,
+    raised: Complex64,
+) -> [Option<Complex64>; 2] {
+    let joined = Some(v1 - raised);
+    match (kind, known) {
+        // no current at all, and the line is at the voltage of the earth
+        (FaultKind::LineToEarth, [None, Some(v2)]) => [Some(-v1 - v2), Some(v2)],
+        (FaultKind::LineToEarth, [Some(v0), None]) => [Some(v0), Some(-v1 - v0)],
+        (FaultKind::LineToLine, [v0, v2]) => [v0, v2.or(joined)],
+        (FaultKind::LineToLineToEarth, [v0, v2]) => [v0.or(joined), v2.or(joined)],
+        (FaultKind::ThreePhase | FaultKind::LineToEarth, _) => known,
+    }
+}
+
 fn bus_columns(kind: FaultKind, currents: &Currents) -> Vec<&'static str> {
     let mut columns = vec!["ikss_ka"];
     match kind {
@@ -426,8 +453,8 @@ impl SequenceNetworks {
     /// Where these ratios do not allow a state without current the
     /// positive-sequence and line voltages are NaN; the zero- and
     /// negative-sequence ones, which are the fault's alone, are not. Where
-    /// zero-sequence current has no way back the neutral floats, and the
-    /// zero-sequence and line voltages are NaN.
+    /// zero-sequence current has no way back the neutral floats, and is
+    /// where the fault holds it, which joins a line to earth.
     ///
     /// `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc` and `res_sgen_sc` hold
     /// what every source feeds into the network, counted into it: the largest
@@ -669,6 +696,19 @@ impl SequenceNetworks {
         // The voltages: the source voltage of the fault's row before the
         // fault in the positive sequence, and what the fault changes.
         let before = self.positive.voltages_without_load(fault.row);
+        // the displacement of a neutral that floats, per unit of what is 1 at
+        // the row that stands for its part
+        let floats = !without_zero(fault.kind) && self.zero_path[fault.row] == ZeroPath::Open;
+        let displaced = if floats {
+            let at = fault.row;
+            let i1 = fault.i[1] * (added + 1.0);
+            let raised = self.positive.problem.fault_impedance[at] * i1;
+            let known = [None, Some(v[2][at])];
+            let [v0, _] = at_the_fault(fault.kind, known, c + v[1][at], raised);
+            v0.unwrap_or_default() / self.zero_ratio[at]
+        } else {
+            Complex64::ZERO
+        };
         for (k, &bus) in net.buses.index.iter().enumerate() {
             let Some(row) = self.positive.provenance.row_of_bus(bus) else {
                 continue;
@@ -679,24 +719,15 @@ impl SequenceNetworks {
                 true => small(v[2][row] * turn.conj()),
                 false => Complex64::ZERO,
             };
-            let polar = |z: Complex64| [z.norm(), degrees(z)];
-            let mut values = [f64::NAN; 12];
             // a fault without earth displaces no neutral, wherever it floats,
             // and one with earth only those it is joined to
-            let displaced = !without_zero(fault.kind)
-                && self.zero_part[row] == self.zero_part[fault.row]
-                && self.zero_path[row] == ZeroPath::Open;
-            if !displaced {
-                let v0 = small(v[0][row]);
-                let lines = phases([v0, v1, v2]).map(small);
-                for (p, line) in lines.into_iter().enumerate() {
-                    values[2 * p..2 * p + 2].copy_from_slice(&polar(line));
-                }
-                values[6..8].copy_from_slice(&polar(v0));
-            }
-            values[8..10].copy_from_slice(&polar(v1));
-            values[10..12].copy_from_slice(&polar(v2));
-            voltages.set(k, &values);
+            let v0 = match floats && self.zero_part[row] == self.zero_part[fault.row] {
+                true => small(displaced * self.zero_ratio[row]),
+                false => small(v[0][row]),
+            };
+            let [a, b, c] = phases([v0, v1, v2]).map(small);
+            let values = [a, b, c, v0, v1, v2].map(|z| [z.norm(), degrees(z)]);
+            voltages.set(k, values.as_flattened());
         }
 
         // What a source feeds in: the positive and the negative sequence

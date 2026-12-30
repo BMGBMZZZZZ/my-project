@@ -222,9 +222,11 @@ the sources are not in pandapower.
   transformers in parallel drive a current without any fault: the
   positive-sequence and line voltages are NaN then. The zero- and
   negative-sequence voltages are the fault's alone and are written all the
-  same. Nor are there zero-sequence and line voltages in the part of the
-  network the fault is in where its neutral floats without any capacitance;
-  behind a delta winding, or in a network of its own, no neutral is displaced.
+  same. Where the neutral of the network the fault is in floats without any
+  capacitance, the fault holds it, since it puts a line at the voltage of the
+  earth: the two others have `√3 c` in a line-to-earth fault (since
+  2026-12-30; before, the zero-sequence and line voltages were NaN there).
+  Behind a delta winding, or in a network of its own, no neutral is displaced.
 - **Arc suppression coils by tuning.** A coil can be given as `xn_ohm` of
   an earthing; the residual current then depends on a difference of two
   large numbers and on losses and harmonics that the data do not hold. One

@@ -410,7 +410,9 @@ fn an_isolated_neutral_takes_the_voltage_of_the_faulted_line() {
         assert!((v1 - v2..=v1 + v2).contains(&of(phase)), "{phase}");
     }
 
-    // the neutral of the part the fault is in floats where nothing holds it
+    // Without that capacitance nothing earths the part the fault is in, and
+    // no current flows. The voltages are known all the same: the fault holds
+    // one line at that of the earth, and the two others are sqrt(3) c above.
     let mut net = station(false);
     net.lines.c0_nf_per_km = vec![0.0; net.lines.c0_nf_per_km.len()];
     let (bus, branches) = tables(&net, FaultKind::LineToEarth, 2);
@@ -420,8 +422,12 @@ fn an_isolated_neutral_takes_the_voltage_of_the_faulted_line() {
     );
     let v = &branches.voltages;
     for row in [1, 2] {
-        assert!(at(v, "vm_0_pu", row).is_nan() && at(v, "vm_a_pu", row).is_nan());
-        assert!(at(v, "vm_1_pu", row) > 1.0);
+        close(at(v, "vm_0_pu", row), 1.1);
+        close(at(v, "vm_1_pu", row), 1.1);
+        close(at(v, "vm_2_pu", row), 0.0);
+        close(at(v, "vm_a_pu", row), 0.0);
+        close(at(v, "vm_b_pu", row), 3.0_f64.sqrt() * 1.1);
+        close(at(v, "vm_c_pu", row), 3.0_f64.sqrt() * 1.1);
     }
     close(at(v, "vm_0_pu", 0), 0.0);
 }

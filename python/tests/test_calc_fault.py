@@ -146,23 +146,39 @@ def test_a_line_to_earth_by_hand():
     assert earthing.vm_n_kv == pytest.approx(20.0 * earthing.ikss_e_ka, rel=1e-9)
 
 
-def test_a_negative_sequence_voltage_that_nothing_determines_is_not_given():
+@pytest.mark.parametrize("r_fault_ohm", [0.0, 0.6])
+@pytest.mark.parametrize("fault, earthed", [("2ph", False), ("2ph-g", False), ("2ph-g", True), ("1ph", True), ("3ph", False)])
+def test_where_no_negative_sequence_current_flows_the_fault_sets_the_voltage(fault, earthed, r_fault_ohm):
     """An island without load on a converter that lets no negative-sequence
-    current flow: no current can go from line to line, and what the voltage
-    of that sequence is remains open, at the converter as at its bus."""
+    current flow. The lines that the fault joins to each other, or to earth,
+    have one voltage all the same: that is the limit for a converter whose
+    reactance in the negative sequence is very large, at the bus of the fault
+    and behind a transformer that turns the phases."""
+    v = []
+    for x2_pu in (math.nan, 1e6):
+        net = one_converter(k=1.5, x2_pu=x2_pu, load=False, r0_ohm=20.0 if earthed else None)
+        pp.create_bus(net, 0.4)
+        pp.create_transformer_from_parameters(net, 1, 2, 1.0, 10.0, 0.4, 0.5, 6.0, 0.0, 0.0, vector_group="Dyn", shift_degree=150.0)
+        quiet(net, 1, fault=fault, branch_results=True, r_fault_ohm=r_fault_ohm)
+        table, converter = net.res_bus_v_fault, net.res_converter_fault.loc[0]
+        assert [converter.vm_1_pu, converter.vm_2_pu] == pytest.approx(table.loc[0, ["vm_1_pu", "vm_2_pu"]].tolist(), rel=1e-9)
+        assert (converter.vm_2_pu > 0.1) == (fault != "3ph")
+        v.append([table[f"vm_{x}_pu"] * np.exp(1j * np.radians(table[f"va_{x}_degree"])) for x in "abc012"])
+    assert np.array(v[0]) == pytest.approx(np.array(v[1]), abs=1e-5)
+    if fault == "2ph":
+        # no current, and the healthy line at twice its voltage
+        assert net.res_bus_fault.ikss_ka[1] == pytest.approx(0.0, abs=1e-5)
+        assert np.abs(np.array(v[0]))[:3, 1] == pytest.approx([2.0, 1.0, 1.0], rel=1e-9)
+
+
+def test_a_line_to_earth_fault_alone_does_not_set_two_voltages():
+    """Where neither zero- nor negative-sequence current flows it fixes the sum of the two only."""
     net = one_converter(k=1.5, load=False)
-    columns = ["vm_2_pu", "va_2_degree"]
-    quiet(net, 1, fault="2ph", branch_results=True)
+    quiet(net, 1, fault="1ph", branch_results=True)
     assert net.res_bus_fault.ikss_ka[1] == 0.0
-    assert net.res_bus_v_fault[columns].isna().all(axis=None)
-    assert net.res_converter_fault[columns].isna().all(axis=None)
-    assert net.res_converter_fault.vm_1_pu[0] == pytest.approx(net.res_bus_v_fault.vm_1_pu[0], rel=1e-12)
-    # with a way for it, and in a three-phase fault, which has none of it
-    net.converter["x2_pu"] = 0.2
-    for fault in ("2ph", "3ph"):
-        quiet(net, 1, fault=fault, branch_results=True)
-        assert net.res_converter_fault.vm_2_pu[0] == pytest.approx(net.res_bus_v_fault.vm_2_pu[0], rel=1e-12)
-        assert (net.res_converter_fault.vm_2_pu[0] > 0.1) == (fault == "2ph")
+    row = net.res_bus_v_fault.loc[1]
+    assert row[["vm_a_pu", "vm_b_pu", "vm_c_pu", "vm_0_pu", "vm_2_pu"]].isna().all() and row.vm_1_pu == pytest.approx(1.0, rel=1e-9)
+    assert np.isnan(net.res_converter_fault.vm_2_pu[0])
 
 
 def test_a_ward_counts_as_the_impedance_it_was_before_the_fault():
@@ -213,10 +229,12 @@ def test_a_network_the_fault_does_not_reach_keeps_its_voltages(fault):
     for column, value in {"vm_a_pu": 1.0, "vm_b_pu": 1.0, "vm_c_pu": 1.0, "vm_0_pu": 0.0, "vm_2_pu": 0.0}.items():
         assert beside[column].to_list() == pytest.approx([value] * 2, abs=1e-9), column
     assert (net.res_line_fault.filter(like="ikss").fillna(0.0) == 0.0).all(axis=None)
-    # where the fault is they have no value: nothing says where the neutral and the negative sequence are
+    # where the fault is it sets them, or leaves them open: without any current two lines have
+    # one voltage, or both that of the earth, or a single one has
     quiet(net, 1, fault=fault, branch_results=True)
-    assert net.res_bus_v_fault.loc[[0, 1], "vm_a_pu"].isna().all()
-    assert net.res_bus_v_fault.loc[[0, 1], "vm_2_pu"].isna().all()
+    first, others = {"1ph": (np.nan, np.nan), "2ph": (2.0, 1.0), "2ph-g": (3.0, 0.0)}[fault]
+    there = net.res_bus_v_fault.loc[[0, 1], ["vm_a_pu", "vm_b_pu", "vm_c_pu"]].to_numpy()
+    assert there == pytest.approx(np.array([[first, others, others]] * 2), abs=1e-9, nan_ok=True)
     assert net.res_bus_v_fault.loc[a, ["vm_a_pu", "vm_0_pu", "vm_2_pu"]].to_list() == pytest.approx([1.0, 0.0, 0.0])
 
 

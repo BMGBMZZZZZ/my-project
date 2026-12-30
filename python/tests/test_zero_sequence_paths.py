@@ -438,12 +438,54 @@ def test_no_neutral_is_displaced_where_the_fault_has_no_part(fault):
             run(net, 0, fault)
             assert len(net[table]) == 3
             assert net[table].to_numpy() == pytest.approx(complete[table].to_numpy(), rel=1e-9, abs=1e-9)
-    # in the network of the fault the neutral floats where nothing holds it
+    # in the network of the fault it is, also where nothing but the fault holds the neutral
     isolated.ext_grid[["x0x_max", "x0x_min"]] = math.inf
     isolated.trafo["vector_group"] = "Yd"
     solved(isolated, 0, fault)
-    assert isolated.res_bus_v_sc.loc[0, ["vm_0_pu", "vm_a_pu"]].isna().all()
+    assert isolated.res_bus_v_sc.vm_0_pu[0] == pytest.approx(1.1 if fault == "1ph" else 0.55, rel=1e-9)
     assert (isolated.res_bus_v_sc.loc[1:, "vm_0_pu"] == 0.0).all()
+
+
+@pytest.mark.parametrize("r_fault_ohm", [0.0, 8.0])
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+def test_in_a_network_that_nothing_earths_the_fault_holds_the_neutral(fault, r_fault_ohm):
+    """No current flows to earth, and the voltages to earth are known all the
+    same: a faulted line has that of the earth, and the others have against it
+    what they have against the faulted line. Capacitances too small to matter
+    make the same of it, wherever no delta winding lies between."""
+
+    def network(c0):
+        net = pp.create_empty_network(sn_mva=40.0)
+        b = [pp.create_bus(net, kv) for kv in (110.0, 35.0, 35.0, 10.0, 0.4)]
+        feeder(net, b[0], 3000.0, rx=0.1, x0x=3.0, r0x0=0.1)
+        transformer(net, b[0], b[1], "YNd", 330.0, sn_mva=40.0, vk=10.0)
+        line(net, b[1], b[2], 10.0, c0=c0)
+        # lets the zero sequence through, off its nominal ratio, and lines exchanged
+        element_with_a_ratio(net, b[2], b[3], with_a_ratio(0.96, complex(0.004, 0.1), turn=180.0))
+        transformer(net, b[3], b[4], "Dyn", 150.0, sn_mva=1.0)
+        return net
+
+    alone, almost = network(0.0), network(1e-5)
+    options = {"fault": fault, "branch_results": True, "r_fault_ohm": r_fault_ohm}
+    for run, table, before in ((perunit.calc_sc, "res_bus_v_sc", 1.1), (perunit.calc_fault, "res_bus_v_fault", 1.0)):
+        for bus in (2, 3):
+            for net in (alone, almost):
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore")
+                    run(net, bus, **options)
+            ours, expected = alone[table], almost[table]
+            assert ours.notna().all(axis=None) and list(ours.vm_0_pu > 0.0) == [False, True, True, True, False]
+            magnitudes = [column for column in ours if column.startswith("vm_")]
+            assert ours[magnitudes].to_numpy() == pytest.approx(expected[magnitudes].to_numpy(), rel=1e-5, abs=1e-5)
+            for x in "abc012":
+                v, w = (n[f"vm_{x}_pu"] * np.exp(1j * np.radians(n[f"va_{x}_degree"])) for n in (ours, expected))
+                assert v.to_numpy() == pytest.approx(w.to_numpy(), rel=1e-5, abs=1e-5), (run, bus, x)
+            if r_fault_ohm == 0.0:
+                # at the fault, by hand
+                before_kv = 1.0 if run is perunit.calc_sc else alone.res_bus.vm_pu[bus]
+                lines = (0.0, ROOT3, ROOT3) if fault == "1ph" else (1.5, 0.0, 0.0)
+                v = ours.loc[bus, ["vm_a_pu", "vm_b_pu", "vm_c_pu"]].to_numpy()
+                assert v == pytest.approx(np.array(lines) * before * before_kv, rel=1e-3, abs=1e-9)
 
 
 BAD_ROWS = {

@@ -100,6 +100,10 @@ pub struct SequenceNetworks {
     /// zero-sequence network it is in. A fault drives a current and displaces
     /// a neutral in its own part and in no other.
     pub zero_part: Vec<usize>,
+    /// For every row its zero-sequence voltage as a multiple of that of the
+    /// row that stands for its part, where nothing joins the part to earth
+    /// ([`ZeroPath::Open`]) and no zero-sequence current flows in it.
+    pub zero_ratio: Vec<Complex64>,
     /// For every row the angle in radians by which the vector groups turn
     /// its positive-sequence voltages and currents, against the first row
     /// of the part of the network it is in. The negative sequence is turned
@@ -400,6 +404,7 @@ fn around(
         zero_row: zero.row,
         zero_path: zero.path,
         zero_part: zero.part,
+        zero_ratio: zero.ratio,
         shift,
         zero_branches: zero.branches,
         zero_of: zero.of,
@@ -447,6 +452,8 @@ pub(crate) struct ZeroNetwork {
     pub(crate) path: Vec<ZeroPath>,
     /// See [`SequenceNetworks::zero_part`].
     pub(crate) part: Vec<usize>,
+    /// See [`SequenceNetworks::zero_ratio`].
+    pub(crate) ratio: Vec<Complex64>,
     /// Its branches between rows of the problem.
     pub(crate) branches: Vec<Branch>,
     /// For every branch of the positive sequence its position in
@@ -674,6 +681,7 @@ pub(crate) fn zero_network(
             row: vec![None; n],
             path: vec![ZeroPath::Open; n],
             part: (0..n).collect(),
+            ratio: vec![Complex64::ONE; n],
             branches: Vec::new(),
             of: vec![None; base.branches.len()],
             earth: Vec::new(),
@@ -971,6 +979,10 @@ pub(crate) fn zero_network(
     }
     let zero_part: Vec<usize> = (0..n).map(|row| part.find(row)).collect();
     let zero_path: Vec<ZeroPath> = zero_part.iter().map(|&root| path_of_part[root]).collect();
+    // both have joined the same rows in the same order
+    let against_its_part =
+        |row: usize| Complex64::from_polar(sizes.find(row).1.exp(), angles.find(row).1);
+    let zero_ratio: Vec<Complex64> = (0..n).map(against_its_part).collect();
     let mut zero_row = vec![None; n];
     let mut m = 0;
     for row in 0..n {
@@ -1002,6 +1014,7 @@ pub(crate) fn zero_network(
         row: zero_row,
         path: zero_path,
         part: zero_part,
+        ratio: zero_ratio,
         branches: zero_branches,
         of,
         earth,

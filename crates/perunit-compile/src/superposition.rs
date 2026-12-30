@@ -56,14 +56,15 @@ use crate::sequence::{
     Base, EarthShunt, UnbalancedFaults, ZeroPath, affected, check_vector_groups, zero_network,
 };
 use crate::sequence_results::{
-    EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, earthed_stars, end_columns,
-    end_values, neutral_currents, one_end, three_ends, without_current, without_zero,
+    EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, at_the_fault, earthed_stars,
+    end_columns, end_values, neutral_currents, one_end, three_ends, without_current, without_zero,
 };
 use crate::short_circuit::{
     Fault, StaticGenerator, asynchronous, feeder, motor, not_negative, positive, static_generator,
     synchronous,
 };
-use crate::topology::UnionFind;
+use crate::topology::{Joints, UnionFind};
+use crate::without_load::WithoutLoad;
 use crate::{Caveat, CompileError, Compiled, ResultTable, Results, earthing};
 
 /// What faults from an operating point are asked for.
@@ -122,6 +123,7 @@ pub struct Superposition<'a> {
     part: Vec<usize>,
     zero_path: Vec<ZeroPath>,
     zero_part: Vec<usize>,
+    zero_ratio: Vec<Complex64>,
     zero_branches: Vec<Branch>,
     /// For every branch its position in `zero_branches`, if it is there.
     zero_of: Vec<Option<usize>>,
@@ -754,6 +756,7 @@ pub fn compile_superposition<'a>(
         part,
         zero_path: zero.path,
         zero_part: zero.part,
+        zero_ratio: zero.ratio,
         zero_branches: zero.branches,
         zero_of: zero.of,
         earth: zero.earth,
@@ -958,12 +961,13 @@ impl Superposition<'_> {
                 &mut earthings,
             );
             self.earthings(fault, &table, &mut earthings);
-            self.voltages(fault, &mut voltages);
+            let v = self.sequence_voltages(fault);
+            self.voltages(&v, &mut voltages);
             let paths = table.paths;
             for (kind, table) in &mut sources {
                 self.sources(fault, *kind, &paths, table);
             }
-            self.converters(fault, &mut converters);
+            self.converters(fault, &v, &mut converters);
         }
         let mut out = vec![lines, trafos, trafo3ws, earthings, voltages];
         out.extend(sources.into_iter().map(|(_, table)| table));
@@ -1075,34 +1079,55 @@ impl Superposition<'_> {
         }
     }
 
-    fn voltages(&self, fault: &LimitedFault, table: &mut ResultTable) {
-        let kind = self.options.kind;
+    /// The voltages during a fault at every row, in the zero, the positive
+    /// and the negative sequence. Where the current of a sequence has no way
+    /// back the fault alone determines its voltage ([`at_the_fault`]), at its
+    /// place and, by the ratios on the way, wherever it is joined to. NaN
+    /// where not even the fault does.
+    fn sequence_voltages(&self, fault: &LimitedFault) -> [Vec<Complex64>; 3] {
+        const UNKNOWN: Complex64 = Complex64::new(f64::NAN, f64::NAN);
+        let at = fault.row;
+        let mut v = fault.v.clone();
+        let zero = without_zero(fault.kind) || self.zero_path[at] != ZeroPath::Open;
+        let negative =
+            fault.kind == FaultKind::ThreePhase || self.problem.negative.row[at].is_some();
+        if zero && negative {
+            return v;
+        }
+        let known = [(0, zero), (2, negative)].map(|(s, known)| known.then_some(v[s][at]));
+        let raised = self.problem.fault_impedance[at] * fault.i[1];
+        let [v0, v2] = at_the_fault(fault.kind, known, v[1][at], raised);
+        if !zero {
+            for (row, v) in v[0].iter_mut().enumerate() {
+                if self.zero_part[row] == self.zero_part[at] {
+                    *v = v0.unwrap_or(UNKNOWN) * (self.zero_ratio[row] / self.zero_ratio[at]);
+                }
+            }
+        }
+        if !negative {
+            let branches = &self.compiled.branches;
+            let ends = branches.iter().map(|branch| (branch.from, branch.to));
+            let ratios = WithoutLoad::of(&Joints::of(v[2].len(), ends), branches);
+            for (row, v) in v[2].iter_mut().enumerate() {
+                if self.part[row] == self.part[at] {
+                    // transformers turn it the other way
+                    let ratio = ratios.ratio(row, at).unwrap_or(UNKNOWN).conj();
+                    *v = v2.unwrap_or(UNKNOWN) * ratio;
+                }
+            }
+        }
+        v
+    }
+
+    fn voltages(&self, v: &[Vec<Complex64>; 3], table: &mut ResultTable) {
         for (k, &bus) in self.net.buses.index.iter().enumerate() {
             let Some(row) = self.compiled.provenance.row_of_bus(bus) else {
                 continue;
             };
-            let polar = |z: Complex64| [z.norm(), z.arg().to_degrees()];
-            let [v0, v1, v2] = std::array::from_fn(|s| small(fault.v[s][row]));
-            // a fault without earth displaces no neutral, wherever it floats,
-            // and one with earth only those it is joined to
-            let known0 = without_zero(kind)
-                || self.zero_part[row] != self.zero_part[fault.row]
-                || self.zero_path[row] != ZeroPath::Open;
-            let known2 = self.has_negative_voltage(row, fault);
-            let mut values = [f64::NAN; 12];
-            if known0 && known2 {
-                for (p, line) in phases([v0, v1, v2]).into_iter().enumerate() {
-                    values[2 * p..2 * p + 2].copy_from_slice(&polar(small(line)));
-                }
-            }
-            if known0 {
-                values[6..8].copy_from_slice(&polar(v0));
-            }
-            values[8..10].copy_from_slice(&polar(v1));
-            if known2 {
-                values[10..12].copy_from_slice(&polar(v2));
-            }
-            table.set(k, &values);
+            let [v0, v1, v2] = std::array::from_fn(|s| small(v[s][row]));
+            let [a, b, c] = phases([v0, v1, v2]).map(small);
+            let values = [a, b, c, v0, v1, v2].map(|z| [z.norm(), z.arg().to_degrees()]);
+            table.set(k, values.as_flattened());
         }
     }
 
@@ -1152,25 +1177,12 @@ impl Superposition<'_> {
         }
     }
 
-    /// Whether the negative-sequence voltage at a row is one: without a way
-    /// back for the current of an unbalanced fault nothing determines it.
-    fn has_negative_voltage(&self, row: usize, fault: &LimitedFault) -> bool {
-        fault.kind == FaultKind::ThreePhase
-            || self.part[row] != self.part[fault.row]
-            || self.problem.negative.row[row].is_some()
-    }
-
-    fn converters(&self, fault: &LimitedFault, table: &mut ResultTable) {
+    fn converters(&self, fault: &LimitedFault, v: &[Vec<Complex64>; 3], table: &mut ResultTable) {
         let limited = self.limited.iter().zip(&fault.sources);
         for ((of, state), source) in limited.zip(&self.problem.sources) {
             let Some(c) = of.converter else { continue };
             let k = self.net.converters.k[c];
-            let [v1, v2] = state.v.map(small);
-            let [vm_2, va_2] = if self.has_negative_voltage(source.row, fault) {
-                [v2.norm(), v2.arg().to_degrees()]
-            } else {
-                [f64::NAN; 2]
-            };
+            let (v1, v2) = (small(state.v[0]), small(v[2][source.row]));
             let s = v1 * state.i[0].conj() * self.net.sn_mva;
             table.set(
                 c,
@@ -1181,8 +1193,8 @@ impl Superposition<'_> {
                     f64::from(u8::from(state.blocked)),
                     v1.norm(),
                     v1.arg().to_degrees(),
-                    vm_2,
-                    va_2,
+                    v2.norm(),
+                    v2.arg().to_degrees(),
                     s.re,
                     s.im,
                 ],

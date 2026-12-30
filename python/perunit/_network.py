@@ -1182,10 +1182,10 @@ def calc_sc(
         earth. They are the voltages of the method, as for three-phase
         faults. Behind a loop around which the ratios of the transformers do
         not multiply to one, the positive-sequence and line voltages are NaN;
-        the two others are not, since the fault alone makes them. For a fault
-        with earth the zero-sequence and line voltages are NaN where the
-        fault leaves the neutral floating: in its own part of the
-        zero-sequence network, if nothing joins that to earth.
+        the two others are not, since the fault alone makes them. Where
+        nothing joins the network of a fault with earth to earth, no
+        capacitance either, no current flows there and the fault itself holds
+        the neutral: it puts a line at the voltage of the earth.
     pandapower_options
         ``check_connectivity`` and ``inverse_y``, which change nothing here,
         and ``return_all_currents``, ``use_pre_fault_voltage`` if they are
@@ -1436,6 +1436,10 @@ def calc_fault(
         whether it is ``limited`` or ``blocked``; the positive- and
         negative-sequence voltage at its bus; and the power it feeds in with
         the positive sequence. The angles are those of the power flow.
+        Where nothing lets the zero- or the negative-sequence current flow, the
+        fault sets the voltage of that sequence: lines that it joins have
+        one. A line-to-earth fault without a way for either sets the sum of
+        the two only, and the voltages of the lines are NaN.
     power_flow
         Options of :func:`runpp`, except
         ``voltage_dependent_loads="pandapower"``.
