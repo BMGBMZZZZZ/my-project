@@ -834,7 +834,7 @@ def _faulted(function: str, net: Any, bus: Any, branch_results: bool) -> list[in
         buses = _labels("bus", net["bus"].index).tolist()
     else:
         labels = np.atleast_1d(bus).tolist()
-        if any(isinstance(label, (bool, np.bool_)) for label in labels):
+        if not all(isinstance(label, numbers.Integral) and not isinstance(label, bool) for label in labels):
             raise TypeError(f"bus has to be a row label of net.bus or several, not {bus!r}")
         buses = [operator.index(label) for label in labels]
         unknown = [label for label in buses if label not in net["bus"].index]
