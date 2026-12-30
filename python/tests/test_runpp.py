@@ -1263,9 +1263,11 @@ def test_a_machine_takes_its_voltage_back_when_the_limit_no_longer_keeps_it_from
 @pytest.mark.parametrize("name", ["case24_ieee_rts", "GBnetwork"])
 def test_machines_that_have_to_be_let_go_again_in_the_library(name):
     net = getattr(pn, name)()
-    ours, as_pandapower = copy.deepcopy(net), copy.deepcopy(net)
+    ours = copy.deepcopy(net)
     perunit.runpp(ours, enforce_q_lims=True)
-    perunit.runpp(as_pandapower, enforce_q_lims="pandapower")
+    # In GBnetwork twelve machines without a task stand at their lowest
+    # reactive power, zero, and are not to be held for how it is rounded.
+    as_pandapower, _, _ = assert_same_results(net, enforce_q_lims=True)
     assert left_alone_by_its_controllers(ours)
     assert not left_alone_by_its_controllers(as_pandapower)
     assert np.nanmax(np.abs(ours.res_gen.q_mvar - as_pandapower.res_gen.q_mvar)) > 4.0

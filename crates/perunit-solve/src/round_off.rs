@@ -35,6 +35,17 @@ pub(crate) fn at_the_bottom(history: &[f64], steps: usize) -> bool {
     before.is_some_and(|before| history[history.len() - 1] > 0.5 * history[before])
 }
 
+/// By how much rounding may put the power that flows into the network at
+/// each bus off, per unit, at the voltages `v`.
+///
+/// What is computed for a bus and differs from a limit by less says nothing
+/// about which side of it the bus is on.
+pub fn of_powers(ybus: &CscMatrix<Complex64>, v: &[Complex64]) -> Vec<f64> {
+    let mut round_off = RoundOff::new(ybus);
+    round_off.sum_up(ybus, v);
+    (0..v.len()).map(|bus| round_off.at(bus, v)).collect()
+}
+
 /// The yardstick for the buses of one network structure.
 #[derive(Debug)]
 pub(crate) struct RoundOff {
@@ -56,6 +67,23 @@ impl RoundOff {
         }
     }
 
+    /// Takes one pass over the admittances.
+    fn sum_up(&mut self, ybus: &CscMatrix<Complex64>, v: &[Complex64]) {
+        let (rows, y) = (ybus.row_idx(), ybus.values());
+        self.sum.fill(0.0);
+        for (k, vk) in v.iter().enumerate() {
+            let magnitude = vk.norm();
+            for p in ybus.col_range(k) {
+                self.sum[rows[p]] += y[p].norm() * magnitude;
+            }
+        }
+    }
+
+    /// The largest rounding of the power at `bus`, after [`Self::sum_up`].
+    fn at(&self, bus: usize, v: &[Complex64]) -> f64 {
+        self.factor[bus] * f64::EPSILON * self.sum[bus] * v[bus].norm()
+    }
+
     /// Whether what is `left` of the mismatch at the voltages `v` is
     /// rounding, at every bus, of which there may be `largest_pu`. `left` is
     /// the mismatch at a bus where it is above the tolerance, and zero
@@ -74,19 +102,9 @@ impl RoundOff {
         if !(0..v.len()).all(|bus| left(bus) < largest_pu) {
             return false;
         }
-        let ybus = &problem.ybus;
-        let (rows, y) = (ybus.row_idx(), ybus.values());
-        self.sum.fill(0.0);
-        for (k, vk) in v.iter().enumerate() {
-            let magnitude = vk.norm();
-            for p in ybus.col_range(k) {
-                self.sum[rows[p]] += y[p].norm() * magnitude;
-            }
-        }
+        self.sum_up(&problem.ybus, v);
         (0..v.len()).all(|bus| {
-            let left = left(bus);
-            let yardstick = f64::EPSILON * self.sum[bus] * v[bus].norm();
-            let rounding = self.factor[bus] * yardstick;
+            let (left, rounding) = (left(bus), self.at(bus, v));
             left == 0.0 || left < rounding && rounding < largest_pu
         })
     }
@@ -155,14 +173,10 @@ mod tests {
             let v = solver.voltages().to_vec();
             let mut flows = vec![Complex64::ZERO; v.len()];
             problem.ybus.mul_vec_into(&v, &mut flows);
-            let mut yardstick = RoundOff::new(&problem.ybus);
-            yardstick.explains(problem, &v, |_| 0.0, f64::INFINITY);
+            let passes = of_powers(&problem.ybus, &v);
             for bus in 1..v.len() {
                 let left = v[bus] * flows[bus].conj() - problem.s_sched[bus];
-                let left = left.re.abs().max(left.im.abs());
-                let passes =
-                    yardstick.factor[bus] * f64::EPSILON * yardstick.sum[bus] * v[bus].norm();
-                worst = worst.max(left / passes);
+                worst = worst.max(left.re.abs().max(left.im.abs()) / passes[bus]);
             }
         }
         worst

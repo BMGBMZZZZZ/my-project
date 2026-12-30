@@ -16,6 +16,7 @@ use perunit_numeric::{BusType, Complex64, DcProblem, PfProblem};
 use perunit_solve::dc::solve_dc;
 use perunit_solve::linear::SparseLu;
 use perunit_solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
+use perunit_solve::round_off;
 
 /// The reactive power counted as taken at a row when its machines are held
 /// against their limits, where that is not what the problem schedules there:
@@ -118,8 +119,9 @@ const WITHOUT_PROGRESS: usize = 20;
 /// The power flow is solved; every voltage-controlled row whose machines
 /// would have to exceed a limit gives up its voltage and feeds in the limit
 /// instead; the power flow is solved again, until no row exceeds a limit. A
-/// row is held as soon as it is beyond a limit at all, by however little.
-/// That is all with [`HeldRows::Stay`].
+/// row is held as soon as it is beyond a limit at all, by however little, if
+/// it is by more than rounding ([`perunit_solve::round_off`]). That is all
+/// with [`HeldRows::Stay`].
 ///
 /// All rows beyond a limit are held at once, so some are held only because
 /// others were still asking for what they do not have. With
@@ -551,7 +553,9 @@ impl Solves<'_> {
     }
 
     /// The rows that hold their voltage and whose machines feed in more than
-    /// their limits allow, with the limit each exceeds and by how much.
+    /// their limits allow, with the limit each exceeds and by how much. A
+    /// machine at its limit, as one without a task at a limit of zero, does
+    /// not exceed it because of how the last digit was rounded.
     fn exceeding(&self, does: &[Does], voltages: &[Complex64]) -> Vec<(usize, Does, f64)> {
         // What the machines of a row feed in: what the network takes there
         // less what is scheduled there.
@@ -579,6 +583,11 @@ impl Solves<'_> {
             } else if q < lowest {
                 out.push((row, Does::Lowest, lowest - q));
             }
+        }
+        let largest = round_off::LARGEST_MVA / self.problem.base_mva;
+        if out.iter().any(|&(_, _, by)| by < largest) {
+            let rounding = round_off::of_powers(&self.problem.ybus, voltages);
+            out.retain(|&(row, _, by)| by > rounding[row].min(largest));
         }
         out
     }
@@ -774,6 +783,52 @@ mod tests {
             &NewtonOptions::default(),
         );
         assert!(solved.limited.is_empty());
+    }
+
+    #[test]
+    fn a_machine_that_stands_at_a_limit_is_not_beyond_it_by_rounding() {
+        // A machine without power behind a line, at the end of which another
+        // one holds the same voltage: nothing flows, and that is its lowest
+        // or its highest reactive power. Which side of zero the last digit
+        // falls on is nothing to hold it for. Held, it would stay so when the
+        // other one gives up its voltage.
+        let mut draw = Draw(1);
+        for _ in 0..200 {
+            let mut problem = chain(Complex64::ZERO);
+            let y = Complex64::new(draw.between(0.0, 3.0), -draw.between(1.0, 2e4));
+            let setpoint = Complex64::new(draw.between(0.95, 1.1), 0.0);
+            problem.ybus = CscMatrix::from_triplets(
+                3,
+                3,
+                &[
+                    (0, 0, Complex64::new(1.0, -10.0)),
+                    (0, 1, Complex64::new(-1.0, 10.0)),
+                    (1, 0, Complex64::new(-1.0, 10.0)),
+                    (1, 1, Complex64::new(1.0, -10.0) + y),
+                    (1, 2, -y),
+                    (2, 1, -y),
+                    (2, 2, y),
+                ],
+            );
+            problem.bus_types[1] = BusType::Pv;
+            problem.s_sched[1].re = draw.between(-1.0, 1.0);
+            problem.s_sched[2].re = 0.0;
+            problem.v_start[1] = setpoint;
+            problem.v_start[2] = setpoint;
+            for range in [(0.0, 0.5), (-0.5, 0.0)] {
+                let limits = [None, None, Some(range)];
+                for held_rows in [HeldRows::Stay, HeldRows::Return] {
+                    let solved = solve(&problem, &limits, held_rows, &NewtonOptions::default());
+                    assert!(solved.report.converged && solved.limited.is_empty(), "{y}");
+                    assert_eq!(solved.solves, 1);
+                }
+            }
+            // and what is more than rounding is beyond it
+            problem.v_start[2] *= 1.0 + 1e-9;
+            let limits = [None, None, Some((-0.5, 0.0))];
+            let solved = solve(&problem, &limits, HeldRows::Stay, &NewtonOptions::default());
+            assert_eq!(solved.limited.len(), 1, "{y}");
+        }
     }
 
     /// Numbers that look random and are the same in every run.
