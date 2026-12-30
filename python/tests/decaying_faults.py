@@ -1,14 +1,16 @@
-"""The breaking current of three-phase faults by hand: IEC 60909-0:2016, clauses 9 and 10, on dense matrices.
+"""The initial and the breaking current of three-phase faults by hand: IEC 60909-0:2016 on dense matrices.
 
 Everything is worked from the tables of the network without a line of perunit: the impedances of the sources with their
 correction factors, one matrix, its inverse, the factors ``mu`` and ``q``, and both sums the standard has. The d.c.
 component is there twice: as the standard approximates it, and as the exact transient of the network has it. It is
-written for networks of lines, two-winding transformers, network feeders, generators and motors whose tables are filled.
+written for networks of lines, two-winding transformers, network feeders, generators and motors whose tables are filled,
+and for power station units that ``gen.power_station_trafo`` names.
 """
 
 import math
 
 import numpy as np
+import pandas as pd
 import scipy.linalg
 
 SQRT3 = math.sqrt(3.0)
@@ -41,11 +43,64 @@ def split(z, rx):
     return complex(rx * x, x)
 
 
-class ByHand:
-    """The network for the highest currents, per unit of 1 MVA and the nominal voltages."""
+def filled(value, otherwise=0.0):
+    """``value`` as a number, or ``otherwise`` where the table has none."""
+    return otherwise if pd.isna(value) else float(value)
 
-    def __init__(self, net, c=1.1):
+
+def unit_factors(gen, trafo, vn_kv, c=1.1):
+    """``K_S`` and ``K_G,S`` of a unit with an on-load tap changer, ``K_SO`` and ``K_G,SO`` of one without, from the rows of its
+    generator and transformer and the nominal voltage at the high-voltage side."""
+    sin_phi = math.sqrt(1.0 - gen.cos_phi**2)
+    own = 1.0 + gen.xdss_pu * sin_phi
+    regulated = 1.0 + filled(getattr(gen, "pg_percent", None)) / 100.0
+    if trafo.get("oltc", False):
+        x_t = math.sqrt(trafo.vk_percent**2 - trafo.vkr_percent**2) / 100.0
+        k_s = (vn_kv / gen.vn_kv) ** 2 * (trafo.vn_lv_kv / trafo.vn_hv_kv) ** 2 * c / (1.0 + abs(gen.xdss_pu - x_t) * sin_phi)
+        return k_s, c / own
+    k_so = vn_kv / (gen.vn_kv * regulated) * trafo.vn_lv_kv / trafo.vn_hv_kv * (1.0 - filled(trafo.get("pt_percent")) / 100.0) * c / own
+    return k_so, c / (regulated * own)
+
+
+def unit_at(net, bus):
+    """The transformer of the power station unit whose generator is at the voltage level of ``bus``, or ``None``."""
+    level, new = {bus}, [bus]
+    while new:
+        here = new.pop()
+        for a, b in zip(net.line.from_bus, net.line.to_bus):
+            for near, there in ((a, b), (b, a)):
+                if near == here and there not in level:
+                    level.add(there)
+                    new.append(there)
+    named = {int(k) for g, k in zip(net.gen.bus, net.gen.get("power_station_trafo", [])) if g in level and not pd.isna(k)}
+    assert len(named) <= 1
+    return named.pop() if named else None
+
+
+class ByHand:
+    """The network for the highest currents, per unit of 1 MVA and the nominal voltages.
+
+    ``inside`` is the transformer of the power station unit at the voltage of whose generator the faults are, for which that
+    unit has other factors; :meth:`at` finds it.
+    """
+
+    @classmethod
+    def at(cls, net, bus, c=1.1):
+        """The network for faults at ``bus``."""
+        return cls(net, c, unit_at(net, bus))
+
+    def __init__(self, net, c=1.1, inside=None):
         self.c, self.vn, self.f_hz = c, net.bus.vn_kv.to_numpy(), net.f_hz
+        naming = net.gen[net.gen.power_station_trafo.notna()] if "power_station_trafo" in net.gen else net.gen.iloc[:0]
+        #: by the transformer: the factor of the generators and that of the transformer itself
+        units = {}
+        for gen in naming.itertuples():
+            trafo = net.trafo.loc[int(gen.power_station_trafo)]
+            whole, alone = unit_factors(gen, trafo, net.bus.vn_kv[trafo.hv_bus], c)
+            units[int(gen.power_station_trafo)] = (alone, 1.0) if trafo.name == inside else (whole, whole)
+            if trafo.name == inside:
+                # the equivalent voltage source is that of the rated voltage of the generator
+                self.c = c * gen.vn_kv / net.bus.vn_kv[gen.bus]
         at = {bus: position for position, bus in enumerate(net.bus.index)}
         self.branches, self.sources = [], []  # (from, to, z at the to side, ratio); (element, index, row, z, rated kA, MW per pair)
         for row in net.line.itertuples():
@@ -56,7 +111,7 @@ class ByHand:
             a, b = at[row.hv_bus], at[row.lv_bus]
             r = row.vkr_percent / 100.0
             x = math.sqrt((row.vk_percent / 100.0) ** 2 - r**2)
-            k_t = 0.95 * c / (1.0 + 0.6 * x)
+            k_t = units[row.Index][1] if row.Index in units else 0.95 * c / (1.0 + 0.6 * x)
             z = k_t * complex(r, x) * row.vn_lv_kv**2 / row.sn_mva / row.parallel
             self.branches.append((a, b, z / self.vn[b] ** 2, (row.vn_hv_kv / self.vn[a]) / (row.vn_lv_kv / self.vn[b])))
         for row in net.ext_grid.itertuples():
@@ -64,8 +119,13 @@ class ByHand:
             self.sources.append(("ext_grid", row.Index, bus, split(c / row.s_sc_max_mva, row.rx_max), None, None))
         for row in net.gen.itertuples():
             bus = at[row.bus]
-            k_g = self.vn[bus] / row.vn_kv * c / (1.0 + row.xdss_pu * math.sqrt(1.0 - row.cos_phi**2))
-            z = k_g * complex(row.rdss_ohm, row.xdss_pu * row.vn_kv**2 / row.sn_mva)
+            unit = getattr(row, "power_station_trafo", None)
+            if pd.isna(unit):
+                k = self.vn[bus] / (row.vn_kv * (1.0 + filled(getattr(row, "pg_percent", None)) / 100.0))
+                k *= c / (1.0 + row.xdss_pu * math.sqrt(1.0 - row.cos_phi**2))
+            else:
+                k = units[int(unit)][0]
+            z = k * complex(row.rdss_ohm, row.xdss_pu * row.vn_kv**2 / row.sn_mva)
             rated = row.sn_mva / (SQRT3 * row.vn_kv)
             self.sources.append(("gen", row.Index, bus, z / self.vn[bus] ** 2, rated, None))
         for row in net.motor.itertuples():

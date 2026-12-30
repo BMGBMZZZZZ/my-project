@@ -719,6 +719,7 @@ pub fn compile_superposition<'a>(
         vn_kv: &vn_kv,
         feeders: &feeders,
         generators: &generators,
+        trafo_factors: &vec![1.0; net.trafos.len()],
         maximum: options.maximum,
         by_the_standard: None,
     };

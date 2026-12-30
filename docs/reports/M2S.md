@@ -32,11 +32,11 @@
 - **One check that does not go through pandapower's code**: the meshed
   network of IEC TR 60909-4 without its generators, against values from
   PowerFactory. Agreement to the four decimals given.
-- **Not done**: power station units, the steady-state current. See
+- **Not done**: the steady-state current. See
   [What it does not do](#what-it-does-not-do). Unbalanced faults
   ([S](S.md)), faults from the state a power flow found ([K4](K4.md)), what
-  each source feeds (difference 27) and the [breaking current](#breaking-current)
-  came later.
+  each source feeds (difference 27), the [breaking current](#breaking-current)
+  and [power station units](#power-station-units) came later.
 - An independent review was run on the code and found no wrong current
   at a bus; what it did find is under [Review](#review).
 
@@ -49,6 +49,7 @@
 | Numeric contract | `FaultProblem`: the admittance matrix, those at equivalent frequencies, the voltage factor and the fault impedance of every row, current sources; `FaultStudy`: what solving it gives | `perunit-numeric/src/fault.rs` |
 | Solve | `solve_faults`: one factorization, one solve per fault; complex systems as real ones of twice the size, so every LU backend serves | `perunit-solve/src/fault.rs` |
 | Breaking current (2026-12-30) | the factors `mu` and `q`, how the sources reach a fault, what is left when a breaker opens | `perunit-compile/src/breaking.rs` |
+| Power station units (2026-12-30) | their factors, what belongs to one, a network of its own for the faults at its generator | `perunit-compile/src/units.rs` |
 | Results | `res_bus_sc`; for one fault `res_line_sc`, `res_trafo_sc`, `res_trafo3w_sc`, and since 2026-12-30 `res_ext_grid_sc`, `res_gen_sc`, `res_motor_sc`, `res_sgen_sc` | `perunit-compile/src/short_circuit.rs` |
 | Python | `perunit.calc_sc` | `python/perunit/_network.py` |
 
@@ -63,9 +64,9 @@ What the element models do for a fault:
 |---|---|
 | Network feeder | `Z_Q = c Un² / S"kQ`, split by `R/X`; `c`, `S"kQ` and `R/X` of the case asked for |
 | Line | series impedance only; for the lowest currents the resistance at `endtemp_degree`, 0.004 per kelvin from 20 °C |
-| Two-winding transformer | rated short-circuit impedance and ratio, no magnetising branch, no vector group, no tap position; times `K_T = 0.95 c_max / (1 + 0.6 x_T)` for the highest currents |
+| Two-winding transformer | rated short-circuit impedance and ratio, no magnetising branch, no vector group, no tap position; times `K_T = 0.95 c_max / (1 + 0.6 x_T)` for the highest currents, or the factor of its [power station unit](#power-station-units) |
 | Three-winding transformer | the same for each pair of windings, `c_max` that of the lower voltage of the pair |
-| Synchronous generator | `K_G (R_G + jX"d)` with `K_G = Un / (U_rG (1 + p_G)) · c_max / (1 + x"d sin φ_rG)`, for the highest currents only (1 for the lowest); for the peak current by method C the fictitious resistance 0.05, 0.07 or 0.15 `X"d` |
+| Synchronous generator | `K_G (R_G + jX"d)` with `K_G = Un / (U_rG (1 + p_G)) · c_max / (1 + x"d sin φ_rG)`, for the highest currents only (1 for the lowest), or the factor of its [power station unit](#power-station-units); for the peak current by method C the fictitious resistance 0.05, 0.07 or 0.15 `X"d` |
 | Asynchronous motor | `Z_M = U_rM² / (I_LR/I_rM · S_rM)`, for the highest currents only |
 | Asynchronous generator, doubly-fed generator | an impedance, by `generator_type`, for the highest currents only |
 | Full-size converter | a source of the current `k` times its rated current, for the highest currents only |
@@ -270,6 +271,40 @@ Since 2026-12-30:
     neither, nor the column `pole_pairs` of `net.motor`, which is perunit's
     own.
 
+[Power station units](#power-station-units), which both programs have (the
+numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
+`python/tests/test_sc_units.py`):
+
+29. **The name in `gen.power_station_trafo` makes the unit, and a transformer
+    of a unit has no `K_T`.** pandapower goes by the column
+    `trafo.power_station_unit` for that: a transformer that is named and not
+    marked has `K_T` and `K_SO` both, 91.85 instead of 90.74 kA at the generator.
+30. **The lowest currents have no factor of a unit**, as they have no `K_G`
+    (difference 19). pandapower applies them, 79.07 against 77.49 kA at the
+    generator and 17.71 against 17.41 kA at 110 kV. The rated voltage of the
+    generator stays the source at its busbar in both programs.
+31. **A range of taps that is not given is none.** For an empty `pt_percent`
+    pandapower takes the range of the tap changer in the other columns, and
+    with the sign that lowers the current: 28.25 instead of 28.35 kA at 110 kV
+    for two steps of 2.5 % on either side, where a `pt_percent` of 5 gives 28.46.
+32. **`K_S` and `K_SO` have the `c_max` of the high-voltage side**, for which
+    they are made; pandapower takes that of the generator's bus. It matters with
+    `lv_tol_percent=6` and a generator up to 1 kV, whose current at 10 kV
+    pandapower has too high by 1.1/1.05.
+33. **A fault with earth at the generator is one inside the unit too**, with the
+    impedances and the rated voltage for it. pandapower takes those for faults
+    elsewhere at every bus of a line-to-earth fault. Its generators have no
+    neutral to earth, so that it shows in `rk_ohm`, `xk_ohm` only.
+34. **A unit is what the network makes of it**: every bus at the voltage of the
+    generator, behind a cable, a reactor or a closed breaker too, is inside, and a
+    generator that is parted from its transformer is one on its own.
+    pandapower stops with an internal error if the transformer is out of service or
+    open at the generator, or if the two are not at one bus, and with
+    `branch_results` for any fault at the generator.
+35. **Another generator at the busbar of a unit is refused**, unless it names the
+    same transformer and has the same factors; pandapower gives it the factor
+    of the unit without a word.
+
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
 `generator_type` it does not know; data that is missing for a source in
@@ -314,8 +349,8 @@ current decay more slowly.
 - `mu`: from memory. The four curves stand in a comment in the source of
   pandapower 2.14.11 (`shortcircuit/currents.py`) too, and the one for 0.10 s
   reproduces the values that pandapower's tests give for the network of
-  IEC TR 60909-4 (worked outside of perunit, which refuses the power station
-  units in it). That nothing decays up to `x = 2` is quoted from
+  IEC TR 60909-4 with its power station units
+  (`python/tests/test_iec60909_4.py`). That nothing decays up to `x = 2` is quoted from
   GB/T 15544-1995, that values between the curves may be interpolated from a
   secondary source.
 - `q` for 0.02 s and 0.05 s: quoted from GB/T 15544.1-2013, which is
@@ -389,6 +424,92 @@ current of a line, and decays as that of the three-phase fault, as the peak
 factor is that of the three-phase fault; with an earth path of much resistance
 it is over sooner.
 
+## Power station units
+
+A generator and the transformer that joins it to the network are corrected
+together for the highest currents (6.7.1 with and 6.7.2 without an on-load tap
+changer; for a fault between the two 7.2.2 and 7.2.3). What says so:
+
+| Column | Meaning | Left empty |
+|---|---|---|
+| `gen.power_station_trafo` | the index of the transformer; the name alone makes the unit | no unit: `K_G` and `K_T` |
+| `trafo.oltc` | whether the transformer has an on-load tap changer | it has none |
+| `gen.pg_percent` | `pG`, the range within which the voltage is regulated; not read with an on-load tap changer | 0 |
+| `trafo.pt_percent` | `pT`, the range of an off-load tap changer one of whose taps is in permanent use; not read with an on-load one | 0 |
+| `trafo.power_station_unit` | the mark that the transformer is that of a unit and has no `K_T`. It adds nothing where a generator names it, and serves for units without a synchronous generator | no |
+
+The factors go by the place of the fault:
+
+| | With an on-load tap changer | Without one |
+|---|---|---|
+| **Fault elsewhere**, also behind the transformer for the auxiliaries: generator and transformer | `K_S = (UnQ / UrG)² (UrTLV / UrTHV)² c_max / (1 + abs(x"d - xT) sin φ)` | `K_SO = UnQ / (UrG (1 + pG)) UrTLV / UrTHV (1 - pT) c_max / (1 + x"d sin φ)` |
+| **At the voltage of the generator**: the generator | `K_G,S = c_max / (1 + x"d sin φ)` | `K_G,SO = K_G,S / (1 + pG)` |
+| the transformer | 1 | 1 |
+| the voltage of the source | `c UrG / √3` | `c UrG / √3` |
+
+`UnQ` is the nominal voltage of the network at the high-voltage side, `x"d` and
+`xT` are per unit of the rating of generator and transformer, each of its own. In
+the zero sequence the factor applies to the impedance of the transformer, not to
+what is between its star point and earth. For the lowest currents every factor is
+1; the voltage at the generator stays `c_min UrG / √3`.
+
+No one set of impedances holds for both rows, so that every unit with a fault at
+its generator has one more network, compiled and factorized with the others. The
+results are in one table all the same.
+
+**What belongs to a unit.** Every bus that lines, reactors and closed switches
+join to the generator is at its voltage. Several equal generators on one transformer
+are one unit if each names it; with other values per unit, or another rated
+voltage, they have no factor in common and are refused, and so is a generator at
+that busbar that belongs to no unit. A generator whose transformer is out of
+service or parted from it is one on its own, with `K_G`; one whose transformer is
+open at the network runs on its auxiliaries, at its rated voltage, and stays what it
+is. The transformer has no `K_T` in any of these cases: it does not become one of
+the network when its generator stops.
+
+A circuit breaker at the generator carries the current of the generator or that of
+the network, not their sum: with `bus` at the generator and `branch_results=True`
+the one is in `res_gen_sc` and the other in `res_trafo_sc`, with `ib_ka` in the
+former.
+
+**Where this comes from**, since the text was not at hand:
+
+- `K_S` and `K_SO`: GB/T 15544.1-2013 (identical to IEC 60909-0:2001) as others
+  quote it, and pandapower. `K_G,S` and `K_G,SO` for the fault at the generator,
+  that the transformer of a unit has no `K_T`, and that the factor applies to the
+  zero sequence without the impedance in the neutral: quoted by others.
+- **Which voltage level `c_max` belongs to is a conclusion**, not a quotation: the
+  factor is made so that `c` cancels against that of the voltage source at the
+  fault it is for, as in `K_G` and `K_T`.
+- `xT` is per unit of the rating of the transformer, as pandapower has it.
+  PowerFactory relates it to that of the generator, which makes up to 0.6 % for a
+  set of 33.75 MVA behind 25 MVA.
+- **At the busbar of the auxiliaries** `K_S` and `K_SO` are used as for any
+  fault elsewhere, and pandapower does the same. Others quote for the supply of
+  the auxiliaries `K_G,S` together with a factor for the transformer,
+  `K_T,S = c_max / (1 - xT sin φ)` (without an on-load tap changer both divided by
+  `1 + pG`). With these the current there is between 0.4 % higher and 4.4 % lower,
+  in the median 0.8 % lower (200 000 random units from 25 to 1000 MVA, the
+  transformer for the auxiliaries with 5 to 12 % of the rating). At the generator
+  the network's share would be smaller too, by `K_T,S` above 1; it is written
+  without the factor, which is the higher value and the one PowerFactory has.
+
+**Checked against**
+
+| What | Compared with | Result |
+|---|---|---|
+| The network of IEC TR 60909-4 with its two units: `I"k`, `S"k`, `ip`, `Ib` at ten buses, line-to-line faults, parts of it, earth faults with one unit | PowerFactory's values in pandapower's test suite | within their rounding, `Ib` within 1e-4 relative |
+| The off-grid mode of the study, where PowerFactory finds units by itself: 200 three-phase faults for the highest and 200 for the lowest currents, `I"k` and `ip` | three exports of PowerFactory | 1e-6, with `xT` in `K_S` related to the rating of the generator, as PowerFactory has it (up to 0.6 % otherwise), and the peaks of generator and motor added where nothing else feeds a fault (0.02 % otherwise) |
+| 512 faults of 80 random stations with 166 units, half of the faults at a generator, some of these behind a cable: `I"k`, `Ib`, `idc` | dense matrices by hand | 5e-13 relative |
+| 428 three-phase and line-to-line faults of 40 of these, every column; the currents of lines and transformers for 262 faults outside of units | pandapower | 1e-14 and 1.5e-13 relative |
+
+The row of lowest currents that the suite has for the network of IEC TR 60909-4 has
+the factors in it. With them worked into the data by hand it is met as well.
+
+**Not there**: a transformer with three windings as that of a unit (the generator
+has `K_G`, the transformer `K_T`); generators with different data on one
+transformer; the excitation, on which the steady-state current depends.
+
 ## What it says beside the numbers
 
 Since 2026-12-29 `calc_sc` raises a `UserWarning` for what its tables do
@@ -400,7 +521,9 @@ No number changes.
 |---|---|
 | Highest currents, and a storage, an extended ward or a static generator that is neither a source of current nor asynchronous is in service | they feed a fault and are left out: a battery of 22 MVA with `k = 1.2` is 1.45 kA at 10.5 kV |
 | Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
-| Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`. What the unit feeds is then, for usual data of a 100 MVA unit at 110 kV, 17 % lower to 14 % higher than with `K_S` and 11 % lower to 7 % higher than with `K_SO`; for a diesel set behind 0.4/10.5 kV 1 to 8 % lower (the factors as others quote them) |
+| Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`. What the unit feeds is then, for usual data of a 100 MVA unit at 110 kV, 17 % lower to 14 % higher than with `K_S` and 11 % lower to 7 % higher than with `K_SO`; for a diesel set behind 0.4/10.5 kV 1 to 8 % lower. The name of the transformer in `gen.power_station_trafo` makes it a [unit](#power-station-units) |
+| Highest currents, and a named unit has an external grid or another transformer to a higher voltage at its busbar | the factors are those of a generator with no other way to the network |
+| Highest currents, and a transformer is marked with `power_station_unit` beside a generator that does not name it | the transformer has no `K_T`, and the generator `K_G` |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source. With a grid of 300 MVA at 10 kV and a generator of 10 MVA behind 5 km of cable `ip` is 4 % too low at the bus of the grid and 22 % at that of the generator |
 | The impedance at a bus has a negative resistance or reactance | the decay of the d.c. component is not defined; what is asked for of `ip`, `Ith` and `idc` is NaN where it needs it, and named; `I"k` and `Ib` stay |
 | The d.c. component is above the peak of the symmetrical current when the breaker opens | the current has no zero to be interrupted at ([Breaking current](#breaking-current)) |
@@ -415,7 +538,8 @@ No number changes.
 
 - **Unbalanced faults** (line-to-earth, line-to-line, with earth) were not
   part of M2S. They exist since 2026-12-18: [report S](S.md).
-- **Power station units** (`K_S`, `K_SO`): refused.
+- **Power station units** (`K_S`, `K_SO`) were refused. They exist since
+  2026-12-30: [above](#power-station-units), and what is not there of them.
 - **The superposition method** with the voltages of a power flow
   (`use_pre_fault_voltage`) is not an option of `calc_sc`; since 2026-12-29
   `perunit.calc_fault` is that method ([K4](K4.md)).
@@ -468,8 +592,9 @@ Tests: `python/tests/test_calc_sc.py` and `test_iec60909_4.py`, 60 of the
 random networks for buses and 60 for branches among them; since 2026-12-29
 `test_sc_standard.py` for what the standard has and pandapower has not, by
 hand calculation, and since 2026-12-30 `test_sc_sources.py` for what the
-sources feed in and `test_sc_breaking.py` for the breaking current; unit tests
-of the solver and of the standard's factors in the crates.
+sources feed in, `test_sc_breaking.py` for the breaking current and
+`test_sc_units.py` for power station units; unit tests of the solver and of the
+standard's factors in the crates.
 
 The check against PowerFactory's values is in the test suite since the
 project lead decided on the port: `python/tests/test_iec60909_4.py`, with
@@ -479,7 +604,9 @@ collection of cases (`BMGBMZZZZZ/cases`, `public/iec60909`) pins. That
 collection holds no network data of its own for IEC 60909: it runs
 pandapower's tests on the full network, with power station units, which
 perunit does not model, and with a line-to-line fault, which it did not model
-then. Of the upstream tests only the one without generators was run here.
+then. Of the upstream tests only the one without generators was run here;
+since 2026-12-30 all that have power station units, line-to-line faults and faults
+to earth are met too.
 
 What this evidence did not cover: a hand calculation from the standard
 itself, and the factor `K_G` and asynchronous machines by anything but
@@ -509,8 +636,11 @@ check it.
 | 7 | `K_T` of a three-winding transformer took `c_max = 1.1` for all pairs | **Corrected** (difference 21) by what holds for two windings; no quotation settles it for a pair with a low-voltage winding |
 
 Also open: transformers that belong to a wind or photovoltaic power station
-unit are said to take no `K_T` (6.8.1, a quotation by others); the model has
-no column that says so, and every transformer takes the factor. How a storage
+unit are said to take no `K_T` (6.8.1, a quotation by others). Since 2026-12-30
+the column `trafo.power_station_unit` says so, and a transformer that is marked
+has no factor; one that is not takes it as before. What others say of `K_S` and
+`K_SO` and what is concluded is under [Power station
+units](#power-station-units). How a storage
 counts in the lowest currents: it is left out, like photovoltaics.
 
 **Editions.** This is IEC 60909-0:2016. Catalogue entries say that edition

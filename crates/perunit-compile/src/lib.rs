@@ -49,6 +49,7 @@ pub mod sequence_results;
 pub mod short_circuit;
 pub mod superposition;
 mod topology;
+mod units;
 
 pub use caveat::Caveat;
 pub use dc_results::dc_results;
@@ -804,6 +805,7 @@ pub fn compile_with(net: &Network, options: &CompileOptions) -> Result<Compiled,
         load_shares: options.load_shares,
         enforce_q_limits: options.enforce_q_limits,
         fault: None,
+        trafo_factors: Vec::new(),
         notes: Vec::new(),
     };
 

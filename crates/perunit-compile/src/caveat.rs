@@ -6,7 +6,7 @@ use std::fmt;
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
 
-use crate::elements::{Note, line_or_transformer};
+use crate::elements::{Branch, Note, line_or_transformer};
 use crate::models::Connection;
 use crate::sequence::{SequenceNetworks, angles_of_vector_groups, windings};
 use crate::short_circuit::{Currents, Factors, PeakMethod, ShortCircuit};
@@ -34,6 +34,12 @@ pub enum Caveat {
     /// network: a power station unit in all but name, corrected as a
     /// generator and a network transformer.
     PowerStationUnits(Vec<(ElementRef, ElementRef)>),
+    /// Generators, each with the transformer it names as that of its power
+    /// station unit, that have another way to the network besides.
+    UnitsWithAnotherWay(Vec<(ElementRef, ElementRef)>),
+    /// Transformers that are marked as those of power station units, but that
+    /// the generators at their low-voltage side do not name.
+    UnitsNotNamed(Vec<ElementRef>),
     /// Rows that stand for several transformers in parallel, with one
     /// impedance between neutral and earth.
     SharedNeutralImpedance(Vec<ElementRef>),
@@ -227,10 +233,32 @@ impl fmt::Display for Caveat {
                     "{}: nothing but the transformer joins the generator to the network, as in a \
                      power station unit. Generator and transformer are corrected on their own (K_G, \
                      K_T) and not as a unit (K_S, K_SO), which can make the currents some percent \
-                     too low or too high",
+                     too low or too high. Name the transformer in power_station_trafo of the \
+                     generator if they are one, and say in oltc of the transformer whether it has \
+                     an on-load tap changer",
                     Listed(&pairs)
                 )
             }
+            Caveat::UnitsWithAnotherWay(pairs) => {
+                let pairs: Vec<Pair<'_>> = pairs.iter().map(Pair).collect();
+                write!(
+                    f,
+                    "{}: corrected as a power station unit (K_S, K_SO), which has no way to the \
+                     network but its transformer. Here an external grid or another transformer to a \
+                     higher voltage is at the same busbar. If that is a busbar of the network, \
+                     leave power_station_trafo of its generators empty; equal transformers in \
+                     parallel are one row with parallel above 1",
+                    Listed(&pairs)
+                )
+            }
+            Caveat::UnitsNotNamed(elements) => write!(
+                f,
+                "{}: power_station_unit is set, and the generator at the low-voltage side does \
+                 not name the transformer in power_station_trafo. The transformer is taken as that \
+                 of a unit, without K_T, and the generator as one on its own, with K_G instead of \
+                 K_S or K_SO",
+                Listed(elements)
+            ),
             Caveat::SharedNeutralImpedance(elements) => write!(
                 f,
                 "{}: the row stands for several transformers in parallel, and rn_ohm, xn_ohm are \
@@ -427,11 +455,60 @@ fn in_groups(notes: impl Iterator<Item = (ElementRef, Note)>) -> Vec<Caveat> {
             Note::StepOfNominalVoltage => Caveat::StepOfNominalVoltage(elements),
             Note::BusesExchanged => Caveat::BusesExchanged(elements),
             Note::LineOrTransformer => Caveat::LineOrTransformer(elements),
+            Note::UnitNotNamed => Caveat::UnitsNotNamed(elements),
             Note::TapWithoutEffect { missing } => Caveat::TapWithoutEffect { elements, missing },
             Note::TableWithoutSide => Caveat::TableWithoutSide(elements),
             Note::TapOutOfRange { column } => Caveat::TapOutOfRange { elements, column },
         })
         .collect()
+}
+
+impl Caveat {
+    /// One of each kind from those about the faults that two networks were
+    /// solved for ([`ShortCircuit::inside_units`]): what is said of single
+    /// buses is said once for all of them.
+    pub fn joined(caveats: Vec<Caveat>) -> Vec<Caveat> {
+        let mut out: Vec<Caveat> = Vec::new();
+        for caveat in caveats {
+            let same_kind = out.iter_mut().any(|other| match (other, &caveat) {
+                (
+                    Caveat::PeakBelowMethodC { buses, by },
+                    Caveat::PeakBelowMethodC {
+                        buses: more,
+                        by: here,
+                    },
+                )
+                | (
+                    Caveat::ConvertersAtFullVoltage { buses, by },
+                    Caveat::ConvertersAtFullVoltage {
+                        buses: more,
+                        by: here,
+                    },
+                ) => {
+                    buses.extend(more);
+                    buses.sort_unstable();
+                    *by = by.max(*here);
+                    true
+                }
+                (
+                    Caveat::NoPeakFactor { buses, columns },
+                    Caveat::NoPeakFactor {
+                        buses: more,
+                        columns: here,
+                    },
+                ) if columns == here => {
+                    buses.extend(more);
+                    buses.sort_unstable();
+                    true
+                }
+                _ => false,
+            });
+            if !same_kind {
+                out.push(caveat);
+            }
+        }
+        out
+    }
 }
 
 impl crate::Compiled {
@@ -575,6 +652,7 @@ impl ShortCircuit {
             parts.union(branch.from, branch.to);
         }
         let asked: HashSet<usize> = self
+            .provenance
             .rows_of(buses)
             .into_iter()
             .map(|row| parts.find(row))
@@ -626,14 +704,22 @@ impl ShortCircuit {
         }
 
         if maximum {
-            let units: Vec<(ElementRef, ElementRef)> = self
-                .power_station_units(net)
-                .into_iter()
-                .filter(|&(row, _)| concerned(row))
-                .map(|(_, unit)| unit)
-                .collect();
-            if !units.is_empty() {
-                out.push(Caveat::PowerStationUnits(units));
+            type Pairs = Vec<(ElementRef, ElementRef)>;
+            for (units, caveat) in [
+                (
+                    self.power_station_units(net),
+                    Caveat::PowerStationUnits as fn(Pairs) -> Caveat,
+                ),
+                (
+                    self.units_with_another_way(net),
+                    Caveat::UnitsWithAnotherWay,
+                ),
+            ] {
+                let units = units.into_iter().filter(|&(row, _)| concerned(row));
+                let units: Pairs = units.map(|(_, unit)| unit).collect();
+                if !units.is_empty() {
+                    out.push(caveat(units));
+                }
             }
         }
 
@@ -649,9 +735,43 @@ impl ShortCircuit {
         out
     }
 
+    /// The power station units at whose busbar an external grid is, or
+    /// another transformer to a higher voltage: generator, transformer and
+    /// the row of the former.
+    fn units_with_another_way(&self, net: &Network) -> Vec<(usize, (ElementRef, ElementRef))> {
+        let open_ends = self.vn_kv.len() - self.provenance.internal_rows;
+        let mut out = Vec::new();
+        for unit in &self.units {
+            let transformer = ElementRef::new(Kind::Trafo, net.trafos.index[unit.trafo]);
+            let feeders = self.feeders.iter().flatten();
+            let fed = feeders.into_iter().any(|(row, _)| unit.rows.contains(row));
+            let leads_up = |branch: &Branch| {
+                let joined = match branch.element.kind {
+                    Kind::Trafo => branch.from.max(branch.to) < open_ends,
+                    // from its star point
+                    Kind::Trafo3w => true,
+                    _ => false,
+                };
+                let up = |here: usize, there: usize| {
+                    unit.rows.contains(&here) && self.vn_kv[there] > self.vn_kv[here]
+                };
+                let (from, to) = (branch.from, branch.to);
+                joined && branch.element != transformer && (up(from, to) || up(to, from))
+            };
+            if fed || self.branches.iter().any(leads_up) {
+                let (i, _) = unit.generators[0];
+                let generator = ElementRef::new(Kind::Gen, net.gens.index[i]);
+                out.push((unit.rows[0], (generator, transformer)));
+            }
+        }
+        out
+    }
+
     /// The generators that one transformer joins to the network, at its
     /// low-voltage side, and nothing else but transformers for their own
-    /// needs; each with that transformer and the row it is at. A busbar with
+    /// needs, and that are not named as power station units; each with that
+    /// transformer and the row it is at. Not those whose transformer is
+    /// marked, of which there is a note. A busbar with
     /// another source or another way to one, or that feeds more than a
     /// unit's own needs, also through transformers, is that of a station
     /// and its transformer one of the network.
@@ -718,8 +838,12 @@ impl ShortCircuit {
             }
             false
         };
+        let named = |i: usize| {
+            let mut units = self.units.iter().flat_map(|unit| &unit.generators);
+            units.any(|&(other, _)| other == i)
+        };
         let unit = |(i, generator): (usize, &Option<(usize, f64)>)| {
-            let (row, _) = (*generator)?;
+            let (row, _) = (*generator).filter(|_| !named(i))?;
             // all that is at the busbar are two-winding transformers, and
             // one of them has its low-voltage side there
             let mut step_up = None;
@@ -742,7 +866,9 @@ impl ShortCircuit {
             });
             let joined = !station && search(network, k, &mut |there| sources[there] > 0);
             let generator = ElementRef::new(Kind::Gen, net.gens.index[i]);
-            joined.then_some((row, (generator, self.branches[k].element)))
+            let transformer = self.branches[k].element;
+            let said = self.notes.contains(&(transformer, Note::UnitNotNamed));
+            (joined && !said).then_some((row, (generator, transformer)))
         };
         self.generators
             .iter()
@@ -869,6 +995,8 @@ impl SequenceNetworks {
             parts.union(branch.from, branch.to);
         }
         let asked: HashSet<usize> = self
+            .positive
+            .provenance
             .rows_of(buses)
             .into_iter()
             .map(|row| parts.find(row))
@@ -984,6 +1112,43 @@ mod tests {
         // one more than is shown is named rather than counted
         assert!(rows(6).starts_with("at buses 0, 1, 2, 3, 4 and 5 the"));
         assert!(rows(7).starts_with("at buses 0, 1, 2, 3, 4 and 2 more the"));
+    }
+
+    #[test]
+    fn what_is_said_of_buses_in_two_networks_is_said_once() {
+        let low = |buses: &[i64], by: f64| Caveat::PeakBelowMethodC {
+            buses: buses.to_vec(),
+            by,
+        };
+        let full = |buses: &[i64], by: f64| Caveat::ConvertersAtFullVoltage {
+            buses: buses.to_vec(),
+            by,
+        };
+        let undefined = |buses: &[i64], columns: &'static [&'static str]| Caveat::NoPeakFactor {
+            buses: buses.to_vec(),
+            columns,
+        };
+        let left_out = || Caveat::SourcesLeftOut(vec![ElementRef::new(Kind::Storage, 0)]);
+        let joined = Caveat::joined(vec![
+            left_out(),
+            low(&[4, 7], 0.02),
+            undefined(&[3], &["ip_ka"]),
+            full(&[0], 0.3),
+            low(&[5], 0.04),
+            undefined(&[1], &["ip_ka"]),
+            undefined(&[2], &["ith_ka"]),
+            full(&[6], 0.1),
+        ]);
+        assert_eq!(
+            joined,
+            [
+                left_out(),
+                low(&[4, 5, 7], 0.04),
+                undefined(&[1, 3], &["ip_ka"]),
+                full(&[0, 6], 0.3),
+                undefined(&[2], &["ith_ka"]),
+            ]
+        );
     }
 
     #[test]

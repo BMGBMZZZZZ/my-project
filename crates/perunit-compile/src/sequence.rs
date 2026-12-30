@@ -285,7 +285,35 @@ pub fn compile_sequence_for(
     options: &ShortCircuitOptions,
     faults: ZeroSequence<'_>,
 ) -> Result<SequenceNetworks, CompileError> {
-    let positive = compile_short_circuit(net, options)?;
+    around(net, compile_short_circuit(net, options)?, faults)
+}
+
+impl SequenceNetworks {
+    /// The networks for faults at those of `buses` that are inside of a power
+    /// station unit: see [`ShortCircuit::inside_units`]. `faults` is what this
+    /// one was compiled for.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`compile_sequence_for`] about the zero sequence.
+    pub fn inside_units(
+        &self,
+        net: &Network,
+        buses: &[i64],
+        faults: ZeroSequence<'_>,
+    ) -> Result<Vec<Self>, CompileError> {
+        let networks = self.positive.inside_units(net, buses).into_iter();
+        networks.map(|inside| around(net, inside, faults)).collect()
+    }
+}
+
+/// The sequence networks with this one as that of the positive sequence.
+fn around(
+    net: &Network,
+    positive: ShortCircuit,
+    faults: ZeroSequence<'_>,
+) -> Result<SequenceNetworks, CompileError> {
+    let fault = positive.options.fault;
     let base = Base {
         provenance: &positive.provenance,
         branches: &positive.branches,
@@ -293,8 +321,9 @@ pub fn compile_sequence_for(
         vn_kv: &positive.vn_kv,
         feeders: &positive.feeders,
         generators: &positive.generators,
-        maximum: options.fault.maximum,
-        by_the_standard: Some(options.fault),
+        trafo_factors: &positive.trafo_factors,
+        maximum: fault.maximum,
+        by_the_standard: Some(fault),
     };
     check_vector_groups(net, &base)?;
     let zero = zero_network(net, &base, faults)?;
@@ -340,6 +369,8 @@ pub(crate) struct Base<'a> {
     /// For every generator that takes part, its row and the factor on its
     /// own impedance.
     pub(crate) generators: &'a [Option<(usize, f64)>],
+    /// For every two-winding transformer the factor on its own impedance.
+    pub(crate) trafo_factors: &'a [f64],
     /// Whether the data of the feeders for the highest currents are read.
     pub(crate) maximum: bool,
     /// Set where the impedances are those of IEC 60909: hot conductors for
@@ -1291,10 +1322,9 @@ fn zero_trafo(
         0.0
     };
     let (vn_hv_bus, vn_lv_bus) = (base.vn_kv[branch.from], base.vn_kv[branch.to]);
-    // K_T of the rated positive-sequence values, as for the other sequences.
-    let factor = base.by_the_standard.map_or(1.0, |fault| {
-        fault.transformer_correction(t.vk_percent[i], t.vkr_percent[i], vn_lv_bus.min(vn_hv_bus))
-    });
+    // The factor of the other sequences. What lies between the neutral and
+    // earth is not corrected.
+    let factor = base.trafo_factors[i];
     let parameters = ZeroTrafoParameters {
         sn_mva: t.sn_mva[i],
         // where the tap changers are read, at their position

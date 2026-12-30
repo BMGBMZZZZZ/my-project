@@ -493,19 +493,36 @@ fn run_short_circuit<'py>(
     let (tables, caveats) = py.detach(|| {
         let compiled = compile_short_circuit(&net, &options)?;
         let mut caveats = compiled.caveats(&net, &buses);
-        let study = solve_faults::<DefaultLu>(&compiled.problem, &compiled.rows_of(&buses))
-            .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
-        caveats.extend(compiled.peak_caveats(&buses, &study, net.f_hz));
-        let mut tables = vec![compiled.bus_results(&net, &buses, &study)];
-        caveats.extend(compiled.breaking_caveats(&tables[0]));
-        if branch_results {
-            let flows = compiled.branch_results(&net, &study);
-            tables.extend([flows.lines, flows.trafos, flows.trafo3ws]);
-            tables.extend(flows.sources.into_tables());
+        let inside_units = compiled.inside_units(&net, &buses);
+        let mut tables = Vec::new();
+        for network in std::iter::once(&compiled).chain(&inside_units) {
+            let study = solve_faults::<DefaultLu>(&network.problem, &network.rows_of(&buses))
+                .map_err(|err| RunError::Solver(err.message(|row| network.name_of_row(row))))?;
+            caveats.extend(network.peak_caveats(&buses, &study, net.f_hz));
+            let mut found = vec![network.bus_results(&net, &buses, &study)];
+            if branch_results {
+                let flows = network.branch_results(&net, &study);
+                found.extend([flows.lines, flows.trafos, flows.trafo3ws]);
+                found.extend(flows.sources.into_tables());
+            }
+            complete(&mut tables, found);
         }
-        Ok::<_, RunError>((tables, caveats))
+        caveats.extend(compiled.breaking_caveats(&tables[0]));
+        Ok::<_, RunError>((tables, Caveat::joined(caveats)))
     })?;
     Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))
+}
+
+/// Completes the `tables` of a calculation with those `found` in another
+/// network, for the faults that are inside of a power station unit.
+fn complete(tables: &mut Vec<ResultTable>, found: Vec<ResultTable>) {
+    if tables.is_empty() {
+        *tables = found;
+        return;
+    }
+    for (table, other) in tables.iter_mut().zip(&found) {
+        table.complete_with(other);
+    }
 }
 
 fn in_words(caveats: &[Caveat]) -> Vec<String> {
@@ -637,22 +654,27 @@ fn run_unbalanced_short_circuit<'py>(
         };
         let compiled = compile_sequence_for(&net, &options, zero)?;
         let mut caveats = compiled.caveats(&net, &buses);
-        let rows = compiled.rows_of(&buses);
-        let study =
-            solve_unbalanced::<DefaultLu>(&compiled.problem(), kind, &rows).map_err(|err| {
-                RunError::Solver(err.message(|row| compiled.positive.name_of_row(row)))
-            })?;
-        caveats.extend(compiled.converter_caveats(&buses, &study));
-        caveats.extend(compiled.peak_caveats(&buses, &study, net.f_hz));
-        let mut tables = vec![compiled.bus_results(&net, &buses, kind, &study)];
-        caveats.extend(compiled.positive.breaking_caveats(&tables[0]));
-        if branch_results {
-            let flows = compiled.branch_results(&net, &study);
-            tables.extend([flows.lines, flows.trafos, flows.trafo3ws]);
-            tables.extend(flows.sources.into_tables());
-            tables.extend([flows.earthings, flows.voltages]);
+        let inside_units = compiled.inside_units(&net, &buses, zero)?;
+        let mut tables = Vec::new();
+        for network in std::iter::once(&compiled).chain(&inside_units) {
+            let rows = network.rows_of(&buses);
+            let study =
+                solve_unbalanced::<DefaultLu>(&network.problem(), kind, &rows).map_err(|err| {
+                    RunError::Solver(err.message(|row| network.positive.name_of_row(row)))
+                })?;
+            caveats.extend(network.converter_caveats(&buses, &study));
+            caveats.extend(network.peak_caveats(&buses, &study, net.f_hz));
+            let mut found = vec![network.bus_results(&net, &buses, kind, &study)];
+            if branch_results {
+                let flows = network.branch_results(&net, &study);
+                found.extend([flows.lines, flows.trafos, flows.trafo3ws]);
+                found.extend(flows.sources.into_tables());
+                found.extend([flows.earthings, flows.voltages]);
+            }
+            complete(&mut tables, found);
         }
-        Ok::<_, RunError>((tables, caveats))
+        caveats.extend(compiled.positive.breaking_caveats(&tables[0]));
+        Ok::<_, RunError>((tables, Caveat::joined(caveats)))
     })?;
     Ok((fault_tables_to_python(py, &tables)?, in_words(&caveats)))
 }

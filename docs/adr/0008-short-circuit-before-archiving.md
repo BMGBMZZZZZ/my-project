@@ -142,3 +142,26 @@ network of IEC TR 60909-4 in the tests of pandapower.
 - The factors rest on what others quote, one of them on memory alone:
   [M2S.md](../reports/M2S.md#breaking-current) says which.
 - Still out of scope: the steady-state current `Ik`, ANSI/IEEE C37.010.
+
+## Amendment (2026-12-30): power station units
+
+`K_S` and `K_SO` were out of scope, and a network with a unit was refused or, if
+the unit was not named, calculated with `K_G` and `K_T` under a warning. Whoever
+connects a generator through its own transformer needs them: the factors move the
+current by up to a sixth, and the highest current at the generator, which its circuit
+breaker is chosen for, has another voltage and other impedances than the network
+around it.
+
+- The columns are pandapower's; the name in `gen.power_station_trafo` alone makes
+  the unit. Where pandapower goes on in silence with factors that contradict each
+  other, or stops, perunit follows what a unit is or refuses by name: differences
+  29 to 35 of [M2S.md](../reports/M2S.md#where-perunit-differs-from-pandapower-on-purpose).
+- A fault at the generator sees other impedances than one elsewhere. Every unit
+  with such a fault has a network of its own beside the common one: one more
+  problem of the same kind for the solver, which knows nothing of it, and not a
+  switch in the numeric contract.
+- What rests on quotations and what is a conclusion (`c_max` of the high-voltage
+  side; `K_S` at the busbar of the auxiliaries) is in
+  [M2S.md](../reports/M2S.md#power-station-units).
+- Still out of scope: a transformer with three windings as that of a unit, the
+  steady-state current `Ik`, ANSI/IEEE C37.010.

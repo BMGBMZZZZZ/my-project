@@ -69,7 +69,10 @@ On 2026-12-30, in `calc_sc` ([ADR-0008](adr/0008-short-circuit-before-archiving.
 second amendment): what every source feeds into a fault
 ([M2S](reports/M2S.md), difference 27), the symmetrical breaking current and
 the d.c. component when the contacts part
-([Breaking current](reports/M2S.md#breaking-current)). Open: the factors
+([Breaking current](reports/M2S.md#breaking-current)); and, by the third
+amendment, power station units, whose breaker at the generator has the
+currents of generator and network apart
+([Power station units](reports/M2S.md#power-station-units)). Open: the factors
 against the text of the standard, `q` for 0.25 s first.
 
 ## Kernel line: faults from an operating point (K4)
@@ -202,7 +205,7 @@ Decided 2026-12-01: short circuit now, then the archive. Work is on
 | # | Package | State |
 |---|---|---|
 | 1 | Model and reader: the columns short circuit needs (`s_sc_max_mva`, `rx_max`, `xdss_pu`, `k`, `lrc_pu`, `endtemp_degree`, ...); networks built for the purpose, with pandapower's results |**done** |
-| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current |**done** (`compile_short_circuit`); power station units refused |
+| 2 | Compile: the network as admittances for a fault, with voltage factors, the correction factors `K_T` and `K_G`, and what feeds the fault as an impedance or as a current |**done** (`compile_short_circuit`); power station units since 2026-12-30 |
 | 3 | Solve: a complex solve on the real LU backends; equivalent impedance and `I"k` at every bus; `perunit.calc_sc` writing `res_bus_sc` |**done** (`solve_faults`, `perunit.calc_sc`) |
 | 4 | `ip` (method C, radial, method B without the search for paths) and `Ith` |**done**; method B with `topology="auto"` refused |
 | 5 | Converters as current sources; asynchronous machines; the minimum case |**done** |

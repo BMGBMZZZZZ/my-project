@@ -595,8 +595,7 @@ def test_what_is_missing_or_not_modelled_is_named():
     refused(lambda net: pp.create_sgen(net, 3, 1.0), r"sgen\[0\]\.sn_mva has no usable value")
     refused(lambda net: pp.create_sgen(net, 3, 1.0, sn_mva=2.0), r"sgen\[0\]\.k has no usable value")
     refused(lambda net: (converter(net), net.sgen.__setitem__("generator_type", "synchronous")), r"sgen\[0\]\.generator_type has to be")
-    refused(lambda net: gen(net, power_station_trafo=0), r"gen\[0\] uses a power station unit")
-    refused(lambda net: net.trafo.__setitem__("power_station_unit", True), r"trafo\[0\] uses a power station unit")
+    refused(lambda net: gen(net, power_station_trafo=1), r"gen\[0\]\.power_station_trafo names a transformer whose low-voltage side is not at")
     refused(lambda net: pp.create_dcline(net, 3, 6, 1.0, 1.0, 0.1, 1.0, 1.0), r"dcline\[0\] uses a DC line")
     # what is not needed is not asked for: no minimum data for the highest currents, no motor data for the lowest
     net = grid()

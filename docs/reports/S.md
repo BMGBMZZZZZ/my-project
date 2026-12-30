@@ -199,9 +199,8 @@ the sources are not in pandapower.
   an earthing; the residual current then depends on a difference of two
   large numbers and on losses and harmonics that the data do not hold.
 - **Faults elsewhere than at a bus, simultaneous faults, open conductors.**
-- **Power station units**: as in M2S. The breaking current of an unbalanced
-  fault is its initial one, by the standard
-  ([M2S](M2S.md#breaking-current)).
+- **The decay of generators**: the breaking current of an unbalanced fault is
+  its initial one, by the standard ([M2S](M2S.md#breaking-current)).
 
 ## Limits of the method, whatever the implementation
 
@@ -259,7 +258,8 @@ drawn with the network.
 | `"2ph-g"`: currents of the three lines, current into earth | the formulas of symmetrical components in the test, fed with the impedances of the `"1ph"` result and the source voltage of the `"2ph"` result; `I"kE2E = sqrt(3) c Un / abs(Z1 + 2 Z0)` | 60 random, every bus | equal to 1e-9 |
 | A row of `earthing` at a bus | pandapower with a YNd transformer to an empty bus in its place | 40 random, both cases | equal to 1e-8 |
 | Three-winding transformers, `ikss_ka` of `"1ph"` | PowerFactory's values in pandapower's test suite: the high-voltage network of IEC TR 60909-4 without its power station units | four networks (`YNyd`; `Yynd` with `YNyd`; two `YNynd`, highest and lowest currents), four buses each | within 1.1e-4 kA, half of which is their rounding; the lowest with `kt_at_min=True` |
-| the same, with reactors: every column of `res_bus_sc` pandapower has | pandapower, 13 vector groups | 60 random in the test suite, 300 in a run for this report | equal to 1e-8 (2e-11 in the run) |
+| Power station units (2026-12-30), `ikss_ka` of `"1ph"`: a unit alone, with a feeder, in the high-voltage network of IEC TR 60909-4 as a unit, as generator and transformer, and without the generator | values in pandapower's test suite, PowerFactory's and those of an example in IEC TR 60909-4:2021 (4.4.2) | five networks, 14 buses | within 7e-5 kA, 1e-5 where more decimals are given |
+| Three-winding transformers with reactors: every column of `res_bus_sc` pandapower has | pandapower, 13 vector groups | 60 random in the test suite, 300 in a run for this report | equal to 1e-8 (2e-11 in the run) |
 | Currents of the three lines at the three ends, `res_earthing_sc`; neutrals earthed directly, through an impedance, not at all | the coils on the core: ampere-turns per limb and Kirchhoff's current law at the terminals (`python/tests/windings.py`), with Kirchhoff's law at every bus | all 27 combinations of windings and random clock numbers, 5 791 faults of the three kinds in a run for this report | 8e-9, the accuracy of that calculation |
 | the same with tap changers and converters, by `calc_fault` | the same, and the branch law of every other element | 24 random in the test suite | 1e-6 |
 | The division of an earth-fault current between a neutral resistor and the capacitance of a cable; `res_earthing_sc` | hand calculation | a 35 kV station, 6 ohm earthing transformer with 50.5 ohm | equal to 1e-9 |
@@ -301,7 +301,10 @@ Of the 4 968 rows 176 have no current, in PowerFactory and here.
   of the station for one. It is none: load, motor and generator are at the
   same 10 kV bus. For the lowest currents that errs on the unsafe side, 10.30
   instead of 9.81 kA. And the type of the generator has no negative-sequence
-  resistance (`r2sy = 0`), which the study did not mean.
+  resistance (`r2sy = 0`), which the study did not mean. Since 2026-12-30
+  perunit has power station units too, for generators that name their
+  transformer ([M2S](M2S.md#power-station-units)): with these named it gives
+  PowerFactory's three-phase currents as they are, within 1e-7.
 - **The peak currents that differ** are at a 35 kV bus of the converter
   station whose sister bus is lost, lowest currents, faults to earth.
   PowerFactory adds the peaks of the branches there, those of the lines'
@@ -474,8 +477,8 @@ Found, and left:
 - **The text of the standard** for the points above. GB/T 15544.1-2023 is a
   modified and not an identical adoption of IEC 60909-0:2016 (catalogue entry;
   see [M2S](M2S.md#open-against-the-standard), editions).
-- **What comes next in this line**, if anything: power station units (they
-  stand between perunit and the whole network of IEC TR 60909-4); the
-  coupling of parallel lines. Three-winding transformers in the zero
-  sequence, what converters feed into the negative sequence and faults fed by
-  converters alone ([K4](K4.md)) came on 2026-12-29.
+- **What comes next in this line**, if anything: the coupling of parallel
+  lines. Three-winding transformers in the zero sequence, what converters feed
+  into the negative sequence and faults fed by converters alone ([K4](K4.md))
+  came on 2026-12-29, power station units
+  ([M2S](M2S.md#power-station-units)) on 2026-12-30.

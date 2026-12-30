@@ -289,6 +289,13 @@ table! {
         /// Short circuit: whether the transformer forms a power station
         /// unit with a generator.
         power_station_unit: Bool = Fill::Bool(false),
+        /// Short circuit, of the transformer of a power station unit: whether
+        /// it has an on-load tap changer.
+        oltc: Bool = Fill::Bool(false),
+        /// Short circuit, of the transformer of a power station unit without
+        /// an on-load tap changer: the range of its off-load one in percent
+        /// if one of the taps is in permanent use; NaN if none is.
+        pt_percent: Float = Fill::Float(f64::NAN),
         /// Zero sequence: the vector group without its clock number
         /// (`"Dyn"`, `"YNd"`, `"YNyn"`, ...); a neutral named `N` or `n` is
         /// earthed. None if not given.

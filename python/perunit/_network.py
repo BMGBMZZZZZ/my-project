@@ -916,7 +916,13 @@ def calc_sc(
     converters (the default) as sources of the current ``k`` times their
     rated current. Motors, asynchronous generators and converters count for
     the highest currents only, and so do the correction factors ``K_G`` of
-    generators and ``K_T`` of transformers (see ``kt_at_min``). Loads,
+    generators and ``K_T`` of transformers (see ``kt_at_min``). A generator
+    that names its transformer in ``power_station_trafo`` forms a power
+    station unit with it, and the two have the factor ``K_S`` or ``K_SO``,
+    by ``oltc`` and ``pt_percent`` of the transformer and ``pg_percent`` of
+    the generator; for a fault at the voltage of the generator that is
+    ``K_G,S`` or ``K_G,SO``, and the source has the rated voltage of the
+    generator, for the lowest currents too. Loads,
     shunts, line capacitances and wards are left out, as the standard
     prescribes for the positive-sequence system, and what impedances have
     to earth with them; one that stands for a transformer (the pi section
@@ -928,9 +934,10 @@ def calc_sc(
     extended wards and static generators that are neither a source of
     current nor asynchronous can feed a fault and are left out (enter a
     storage as a static generator with ``sn_mva``, ``k`` and
-    ``current_source=True`` to have it counted), and a generator that one
-    transformer joins to the network, a power station unit in all but name,
-    is corrected with ``K_G`` and ``K_T`` instead of ``K_S`` or ``K_SO``.
+    ``current_source=True`` to have it counted); a generator that one
+    transformer joins to the network and that does not name it is corrected
+    with ``K_G``, and the transformer with ``K_T``; and one that names it has
+    another way to the network besides.
     For either case: a part of the network that only converters or motors
     supply has no source the method can calculate with, and its results are
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
@@ -1159,9 +1166,11 @@ def calc_sc(
     fault with earth that reaches one is refused, any other fault is
     calculated.
 
-    Not modelled, refused: power station units; the superposition method
+    Not modelled, refused: the superposition method
     (``use_pre_fault_voltage``), which is what :func:`perunit.calc_fault`
-    does; method B with ``topology="auto"``, which needs a search of paths.
+    does; method B with ``topology="auto"``, which needs a search of paths;
+    and beside a generator with a ``power_station_trafo`` another one at its
+    busbar that is not of the same unit.
 
     Differences from pandapower are listed in ``docs/reports/M2S.md``, for
     unbalanced faults in ``docs/reports/S.md``.

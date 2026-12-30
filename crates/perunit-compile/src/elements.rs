@@ -166,6 +166,10 @@ pub(crate) struct Rows<'a> {
     /// Set when the network is compiled for a fault: branches are then the
     /// impedances IEC 60909 prescribes.
     pub fault: Option<crate::short_circuit::Fault>,
+    /// For a fault, the correction factor of every transformer by table
+    /// position: from the beginning for those of power station units, and
+    /// `K_T` for the others once they are compiled.
+    pub trafo_factors: Vec<Option<f64>>,
     /// With [`LoadShares::PerBus`](crate::LoadShares::PerBus): for every row
     /// with loads, the sum of their shares (constant current of P and of Q,
     /// constant impedance of P and of Q) and their number.
@@ -202,6 +206,9 @@ pub(crate) enum Note {
     /// An impedance element whose legs a fault leaves out, and that could be
     /// a transformer.
     LineOrTransformer,
+    /// A transformer that is marked as that of a power station unit, but that
+    /// the generator at its low-voltage side does not name.
+    UnitNotNamed,
     /// A tap changer that is away from its neutral position and changes
     /// nothing, for want of a value.
     TapWithoutEffect {
@@ -593,14 +600,8 @@ pub(crate) fn trafo(
         no_load_current: rows.no_load_current,
     };
     if let Some(fault) = rows.fault {
-        if t.power_station_unit[i] {
-            return Err(CompileError::Unsupported {
-                element,
-                what: "a power station unit (power_station_unit) in a short-circuit calculation",
-            });
-        }
-        // K_T for the highest currents
-        let factor = fault.transformer_correction(vk, vkr, vn_lv_bus.min(vn_hv_bus));
+        let k_t = || fault.transformer_correction(vk, vkr, vn_lv_bus.min(vn_hv_bus));
+        let factor = *rows.trafo_factors[i].get_or_insert_with(k_t);
         parameters.vk_percent *= factor;
         parameters.vkr_percent *= factor;
     }

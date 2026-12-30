@@ -87,6 +87,7 @@ use crate::breaking::{Breaking, Left, Machine, Opening, dc_frequency_ratio};
 use crate::elements::{self, Branch, active, finite};
 use crate::sequence::leave_out_vector_groups;
 use crate::topology::UnionFind;
+use crate::units::{self, Unit};
 use crate::{CompileError, Provenance, assemble, topology};
 
 /// What a short-circuit calculation is asked for.
@@ -183,6 +184,13 @@ impl Currents {
 }
 
 /// A network compiled for three-phase faults.
+///
+/// For the highest currents a power station unit has other impedances for a
+/// fault at the voltage of its generator than for one elsewhere
+/// (IEC 60909-0:2016, 7.2.2 and 7.2.3), which one network cannot have. This
+/// one is for the faults elsewhere, and
+/// [`inside_units`](Self::inside_units) gives those for the others;
+/// [`rows_of`](Self::rows_of) hands out the rows that a network is for.
 #[derive(Debug, Clone)]
 pub struct ShortCircuit {
     /// The numeric problem.
@@ -211,8 +219,18 @@ pub struct ShortCircuit {
     /// row and its positive-sequence impedance, per unit.
     pub(crate) feeders: Vec<Option<(usize, Complex64)>>,
     /// For every generator that feeds a fault, by table position: its row
-    /// and its correction factor `K_G`, 1 for the lowest currents.
+    /// and its correction factor, `K_G` or that of its power station unit, 1
+    /// for the lowest currents.
     pub(crate) generators: Vec<Option<(usize, f64)>>,
+    /// The correction factor of every two-winding transformer by table
+    /// position: `K_T` or that of its power station unit, and 1 for one that
+    /// takes no part.
+    pub(crate) trafo_factors: Vec<f64>,
+    /// The power station units in operation.
+    pub(crate) units: Vec<Unit>,
+    /// Which of the units this network has the impedances for a fault inside
+    /// of; `None` for faults outside of all.
+    pub(crate) inside: Option<usize>,
     /// What is worth a word about single elements.
     pub(crate) notes: Vec<(ElementRef, elements::Note)>,
     /// The buses in service that nothing the method knows as a source of
@@ -329,6 +347,39 @@ pub(crate) fn synchronous(net: &Network, i: usize) -> Result<Synchronous, Compil
     })
 }
 
+/// `sin phi` of the rated power of the generator at table position `i`.
+pub(crate) fn sin_phi(net: &Network, i: usize) -> Result<f64, CompileError> {
+    let t = &net.gens;
+    let element = ElementRef::new(Kind::Gen, t.index[i]);
+    let cos_phi = finite(t.cos_phi[i], element, "cos_phi")?;
+    if !(0.0..=1.0).contains(&cos_phi) {
+        return Err(CompileError::BadValue {
+            element,
+            column: "cos_phi",
+            problem: "has to be between 0 and 1",
+        });
+    }
+    Ok((1.0 - cos_phi * cos_phi).sqrt())
+}
+
+/// The range `p_G` of the voltage regulation of the generator at table
+/// position `i`; none where it is not given.
+pub(crate) fn regulation(net: &Network, i: usize) -> Result<f64, CompileError> {
+    let t = &net.gens;
+    if t.pg_percent[i].is_nan() {
+        return Ok(0.0);
+    }
+    let regulation = t.pg_percent[i] / 100.0;
+    if !(regulation.is_finite() && regulation > -1.0) {
+        return Err(CompileError::BadValue {
+            element: ElementRef::new(Kind::Gen, t.index[i]),
+            column: "pg_percent",
+            problem: "has to be a range of the voltage regulation, above -100",
+        });
+    }
+    Ok(regulation)
+}
+
 /// The impedance of the motor at table position `i`, per unit, at a bus of
 /// `vn_kv`: `Z_M = Un^2 / (I_LR/I_r S_r)` (IEC 60909-0, equation 26).
 pub(crate) fn motor(net: &Network, i: usize, vn_kv: f64) -> Result<Complex64, CompileError> {
@@ -431,16 +482,18 @@ pub(crate) fn asynchronous(net: &Network, i: usize, vn_kv: f64) -> Result<Comple
 /// the highest currents only; full-size converters as sources of current,
 /// also for the highest currents only. The correction factors `K_G` and
 /// `K_T` are those of the highest currents, and 1 for the lowest (`K_T`
-/// unless asked for). Loads, shunts, the capacitances of lines, the magnetising
+/// unless asked for); a generator and a transformer that form a power station
+/// unit (`gen.power_station_trafo`) have `K_S` or `K_SO` instead. Loads,
+/// shunts, the capacitances of lines, the magnetising
 /// branches of transformers and ward equivalents are left out: the standard
 /// neglects them in the positive-sequence system. Every generator supplies
 /// the part of the network it is in.
 ///
 /// # Errors
 ///
-/// Data that is missing for a source in service, named; a power station
-/// unit; whatever [`compile`](crate::compile) reports for the network
-/// itself.
+/// Data that is missing for a source in service, named; a power station unit
+/// whose generator and transformer do not belong together; whatever
+/// [`compile`](crate::compile) reports for the network itself.
 pub fn compile_short_circuit(
     net: &Network,
     options: &ShortCircuitOptions,
@@ -485,6 +538,21 @@ pub fn compile_short_circuit(
         .iter()
         .map(|bus| net.buses.vn_kv[position_of_bus[bus]])
         .collect();
+    // The transformer of a power station unit is corrected with its generator,
+    // and not at all where that is not in operation.
+    let units = units::units(net, &topology, &fault)?;
+    let of_a_unit = units::unit_transformers(net);
+    let mut trafo_factors: Vec<Option<f64>> = of_a_unit
+        .iter()
+        .map(|&it_is| it_is.then_some(1.0))
+        .collect();
+    let mut generator_factors = vec![None; net.gens.len()];
+    for unit in &units {
+        trafo_factors[unit.trafo] = Some(unit.whole);
+        for &(generator, _) in &unit.generators {
+            generator_factors[generator] = Some(unit.whole);
+        }
+    }
     // tap changers and shunts are not read for a fault
     let mut rows = elements::Rows {
         net,
@@ -498,10 +566,19 @@ pub fn compile_short_circuit(
         load_shares: crate::LoadShares::default(),
         enforce_q_limits: false,
         fault: Some(fault),
+        trafo_factors,
         notes: Vec::new(),
     };
     let assembled = assemble(net, &topology, &mut rows)?;
-    let notes = std::mem::take(&mut rows.notes);
+    let mut notes = std::mem::take(&mut rows.notes);
+    let trafo_factors = std::mem::take(&mut rows.trafo_factors);
+    if fault.maximum {
+        let not_named = units::marked_and_not_named(net, &topology);
+        notes.extend(not_named.into_iter().map(|k| {
+            let element = ElementRef::new(Kind::Trafo, net.trafos.index[k]);
+            (element, elements::Note::UnitNotNamed)
+        }));
+    }
     let trafo3w_parts: Vec<_> = assembled
         .trafo3w_parts
         .iter()
@@ -537,7 +614,8 @@ pub fn compile_short_circuit(
         });
     }
 
-    // Synchronous generators: Z_GK = K_G (R_G + j X"d) (equations 17, 18).
+    // Synchronous generators: Z_GK = K_G (R_G + j X"d) (equations 17, 18), or
+    // with the factor of their power station unit.
     for i in 0..net.gens.len() {
         let t = &net.gens;
         let element = ElementRef::new(Kind::Gen, t.index[i]);
@@ -545,40 +623,16 @@ pub fn compile_short_circuit(
         let Some(row) = active(&mut rows, element, t.in_service[i], row, t.bus[i]) else {
             continue;
         };
-        if !t.power_station_trafo[i].is_nan() {
-            return Err(CompileError::Unsupported {
-                element,
-                what: "a power station unit (power_station_trafo) in a short-circuit calculation",
-            });
-        }
         let machine = synchronous(net, i)?;
         // K_G is for the highest currents; for the lowest it is 1.
-        let k_g = if fault.maximum {
-            let cos_phi = finite(t.cos_phi[i], element, "cos_phi")?;
-            if !(0.0..=1.0).contains(&cos_phi) {
-                return Err(CompileError::BadValue {
-                    element,
-                    column: "cos_phi",
-                    problem: "has to be between 0 and 1",
-                });
+        let factor = match generator_factors[i] {
+            Some(of_the_unit) => of_the_unit,
+            None if fault.maximum => {
+                let (sin_phi, regulation) = (sin_phi(net, i)?, regulation(net, i)?);
+                vn / (machine.rated_kv * (1.0 + regulation)) * fault.c_max(vn)
+                    / (1.0 + machine.xdss_pu * sin_phi)
             }
-            let regulation = if t.pg_percent[i].is_nan() {
-                0.0
-            } else {
-                t.pg_percent[i] / 100.0
-            };
-            if !(regulation.is_finite() && regulation > -1.0) {
-                return Err(CompileError::BadValue {
-                    element,
-                    column: "pg_percent",
-                    problem: "has to be a range of the voltage regulation, above -100",
-                });
-            }
-            let sin_phi = (1.0 - cos_phi * cos_phi).sqrt();
-            vn / (machine.rated_kv * (1.0 + regulation)) * fault.c_max(vn)
-                / (1.0 + machine.xdss_pu * sin_phi)
-        } else {
-            1.0
+            None => 1.0,
         };
         // The fictitious resistance for the peak current (6.6.1).
         let x_ohm = machine.z_ohm.im;
@@ -589,8 +643,8 @@ pub fn compile_short_circuit(
         } else {
             0.05
         } * x_ohm;
-        let per_unit = k_g * sn / (vn * vn);
-        generators[i] = Some((row, k_g));
+        let per_unit = factor * sn / (vn * vn);
+        generators[i] = Some((row, factor));
         rows.provenance.at_row[row].push(element);
         feeds.push(Feed {
             element,
@@ -727,24 +781,8 @@ pub fn compile_short_circuit(
             });
         }
     }
-    // The network as it is, and at the equivalent frequencies of method C:
-    // for the peak current first, for the d.c. component last. The latter
-    // takes the resistance that the armature of a generator has.
-    let mut equivalent_frequencies = Vec::new();
-    if options.currents.need_peak_factor() {
-        let of = |feed: &Feed| feed.for_peak.unwrap_or(feed.z);
-        equivalent_frequencies.push(EquivalentFrequency {
-            ratio: PEAK_FREQUENCY_RATIO,
-            ybus: matrix_at(&branches, &feeds, of, n, PEAK_FREQUENCY_RATIO),
-        });
-    }
-    if let Some(breaking) = options.currents.breaking {
-        let ratio = dc_frequency_ratio(net.f_hz * breaking.delay_s);
-        equivalent_frequencies.push(EquivalentFrequency {
-            ratio,
-            ybus: matrix_at(&branches, &feeds, |feed| feed.z, n, ratio),
-        });
-    }
+    let (ybus, equivalent_frequencies) =
+        matrices(&branches, &feeds, n, &options.currents, net.f_hz);
     let observed = if options.flows {
         (0..n).collect()
     } else if options.currents.breaking.is_some() {
@@ -756,11 +794,19 @@ pub fn compile_short_circuit(
         Vec::new()
     };
     let fault_z = Complex64::new(options.r_fault_ohm, options.x_fault_ohm);
+    // The equivalent voltage source is c Un / sqrt(3), and at the voltage of a
+    // unit's generator c UrG / sqrt(3).
+    let mut voltage_factor: Vec<f64> = vn_kv.iter().map(|&vn| fault.c(vn)).collect();
+    for unit in &units {
+        for &row in &unit.rows {
+            voltage_factor[row] *= unit.rated_kv / vn_kv[row];
+        }
+    }
     let problem = FaultProblem {
         base_mva: sn,
-        ybus: matrix(&branches, &feeds, n),
+        ybus,
         equivalent_frequencies,
-        voltage_factor: vn_kv.iter().map(|&vn| fault.c(vn)).collect(),
+        voltage_factor,
         fault_impedance: vn_kv.iter().map(|&vn| fault_z * sn / (vn * vn)).collect(),
         current_sources,
         observed,
@@ -777,6 +823,11 @@ pub fn compile_short_circuit(
         converters,
         feeders,
         generators,
+        trafo_factors: (trafo_factors.into_iter())
+            .map(|factor| factor.unwrap_or(1.0))
+            .collect(),
+        units,
+        inside: None,
         notes,
         unsupplied: topology.unsupplied,
     })
@@ -785,6 +836,35 @@ pub fn compile_short_circuit(
 /// `fc / f` of method C for the peak current: 20 Hz at 50 Hz, 24 Hz at 60 Hz
 /// (IEC 60909-0, 8.1.2).
 const PEAK_FREQUENCY_RATIO: f64 = 0.4;
+
+/// The admittance matrix of `n` rows, and those at the equivalent frequencies
+/// of method C that `currents` need: for the peak current first, for the d.c.
+/// component last. The latter takes the resistance that the armature of a
+/// generator has.
+fn matrices(
+    branches: &[Branch],
+    feeds: &[Feed],
+    n: usize,
+    currents: &Currents,
+    f_hz: f64,
+) -> (CscMatrix<Complex64>, Vec<EquivalentFrequency>) {
+    let mut equivalent_frequencies = Vec::new();
+    if currents.need_peak_factor() {
+        let of = |feed: &Feed| feed.for_peak.unwrap_or(feed.z);
+        equivalent_frequencies.push(EquivalentFrequency {
+            ratio: PEAK_FREQUENCY_RATIO,
+            ybus: matrix_at(branches, feeds, of, n, PEAK_FREQUENCY_RATIO),
+        });
+    }
+    if let Some(breaking) = currents.breaking {
+        let ratio = dc_frequency_ratio(f_hz * breaking.delay_s);
+        equivalent_frequencies.push(EquivalentFrequency {
+            ratio,
+            ybus: matrix_at(branches, feeds, |feed| feed.z, n, ratio),
+        });
+    }
+    (matrix(branches, feeds, n), equivalent_frequencies)
+}
 
 /// The admittance matrix of `n` rows.
 fn matrix(branches: &[Branch], feeds: &[Feed], n: usize) -> CscMatrix<Complex64> {
@@ -846,9 +926,67 @@ impl ShortCircuit {
     }
 
     /// The rows to fault for results at `buses`, each once, in ascending
-    /// order. Buses without a row (out of service, not supplied) have none.
+    /// order. Buses without a row (out of service, not supplied) have none,
+    /// and neither have those whose faults are for another of the networks
+    /// that [`inside_units`](Self::inside_units) speaks of.
     pub fn rows_of(&self, buses: &[i64]) -> Vec<usize> {
-        self.provenance.rows_of(buses)
+        let mut rows = self.provenance.rows_of(buses);
+        rows.retain(|&row| self.unit_at(row) == self.inside);
+        rows
+    }
+
+    /// The power station unit that a fault at `row` is inside of, if the
+    /// network for it is not that for faults elsewhere. For the lowest
+    /// currents it is: every factor is 1.
+    fn unit_at(&self, row: usize) -> Option<usize> {
+        let mut units = self.units.iter();
+        let maximum = self.options.fault.maximum;
+        units.position(|unit| maximum && unit.rows.contains(&row))
+    }
+
+    /// The networks for faults at those of `buses` that are inside of a power
+    /// station unit, at the voltage of its generator: one for every such
+    /// unit, in which the generator has the factor `K_G,S` or `K_G,SO` and
+    /// the transformer none. Empty for the lowest currents, whose factors are
+    /// 1 wherever the fault is.
+    pub fn inside_units(&self, net: &Network, buses: &[i64]) -> Vec<ShortCircuit> {
+        let rows = self.provenance.rows_of(buses);
+        let mut units: Vec<usize> = rows.iter().filter_map(|&row| self.unit_at(row)).collect();
+        units.sort_unstable();
+        units.dedup();
+        units.into_iter().map(|u| self.inside_of(net, u)).collect()
+    }
+
+    /// The network for faults inside of the unit `u`, from the one for faults
+    /// elsewhere.
+    fn inside_of(&self, net: &Network, u: usize) -> ShortCircuit {
+        let unit = &self.units[u];
+        let mut out = self.clone();
+        out.inside = Some(u);
+        for &(i, inside) in &unit.generators {
+            let ratio = inside / unit.whole;
+            let own = |feed: &&mut Feed| feed.element.kind == Kind::Gen && feed.position == i;
+            for feed in out.feeds.iter_mut().filter(own) {
+                feed.z *= ratio;
+                feed.for_peak = feed.for_peak.map(|z| z * ratio);
+                out.generators[i] = Some((feed.row, inside));
+            }
+        }
+        let transformer = ElementRef::new(Kind::Trafo, net.trafos.index[unit.trafo]);
+        let own = |branch: &&mut Branch| branch.element == transformer;
+        for branch in out.branches.iter_mut().filter(own) {
+            branch.y = branch.y.map(|y| y * unit.whole);
+            branch.x /= unit.whole;
+        }
+        out.trafo_factors[unit.trafo] = 1.0;
+        (out.problem.ybus, out.problem.equivalent_frequencies) = matrices(
+            &out.branches,
+            &out.feeds,
+            out.vn_kv.len(),
+            &self.options.currents,
+            net.f_hz,
+        );
+        out
     }
 
     /// `res_bus_sc`, pandapower's table of fault currents, for `buses`:

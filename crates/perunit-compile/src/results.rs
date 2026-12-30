@@ -197,6 +197,32 @@ impl ResultTable {
         }
     }
 
+    /// Takes over from `other`, the same table from another network, the rows
+    /// that hold a value there and none here
+    /// ([`ShortCircuit::inside_units`](crate::short_circuit::ShortCircuit::inside_units)).
+    ///
+    /// # Panics
+    ///
+    /// Panics if the two have other rows or other columns.
+    pub fn complete_with(&mut self, other: &ResultTable) {
+        assert_eq!(self.index, other.index, "tables of the same elements");
+        assert!(
+            self.column_names().eq(other.column_names()),
+            "tables of the same quantities"
+        );
+        let holds = |table: &ResultTable, row: usize| {
+            let mut columns = table.columns.iter();
+            columns.any(|(_, values)| !values[row].is_nan())
+        };
+        for row in 0..self.len() {
+            if !holds(self, row) && holds(other, row) {
+                for ((_, here), (_, there)) in self.columns.iter_mut().zip(&other.columns) {
+                    here[row] = there[row];
+                }
+            }
+        }
+    }
+
     /// The values of a column, or `None` if the table has none of that name.
     pub fn column(&self, name: &str) -> Option<&[f64]> {
         self.columns
