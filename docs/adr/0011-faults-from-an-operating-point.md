@@ -139,8 +139,9 @@ in `perunit-solve`), and one far from the fault does not reach its limit.
   the current-dependent action of phase-locked loops, transformers that
   saturate, single-phase converters; extended wards and DC lines are refused.
 - The effort of one fault grows with the cube of the number of converters in
-  its part of the network: 3.5 ms with 52 of them in a network of 1354 buses,
-  12 ms with 100, far more with thousands (measured after amendment 1).
+  its part of the network, but for grid-forming ones below their limit: 4 ms
+  with 52 of them in a network of 1354 buses, 14 ms with 100, far more with
+  thousands (measured after amendment 1).
 - `calc_sc` does not read the table and gives the same results with it
   (ADR-0010).
 
@@ -176,10 +177,18 @@ synchronism in five, though a state exists in all of them. Decided:
 - The currents of the others are named in a warning, not in a table: they
   are no result to rely on, since the search does not find every one
   ([K4](../reports/K4.md) has the counts).
+- The search begins at several voltages and does not follow the states from
+  one to the next. Its first form had no negative-sequence voltage in any
+  beginning, and in islands on cables with capacitors 1 of 140 faults with
+  grid-forming converters was given another state than the nearest; now 1 of
+  5 000. Two paths that lead to one state each were tried in its place, the
+  limits of the currents lowered little by little and the fault let grow:
+  they do not find those that were missed.
 
 The price is time. A three-phase fault in the network of 1354 buses takes
-3.5 ms with 52 converters and 12 ms with 100, where the first state found took
-0.6 and 2.6; with 100 of them, 48 of which form a grid, 23 ms instead of 2.4.
+4 ms with 52 converters and 14 ms with 100, where the first state found took
+0.6 and 2.6; with 100 of them, 48 of which form a grid, 18 ms instead of 2.4,
+and a line-to-line fault 70 ms where these carry negative-sequence current.
 
 The same review found gaps in what happens below `vm_block_pu`. Decided:
 

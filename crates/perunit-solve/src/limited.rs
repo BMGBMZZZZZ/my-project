@@ -102,6 +102,9 @@ struct Placed<'a> {
     turn: Complex64,
     /// Whether it carries no negative-sequence current in this fault.
     balanced: bool,
+    /// The largest current of a line: that of the source, but where the
+    /// search tries what the network does without the limit.
+    limit: f64,
     blocked: bool,
     /// Whether it has stopped for want of a state in which it runs.
     out_of_step: bool,
@@ -165,7 +168,7 @@ impl Placed<'_> {
     /// at the limit.
     fn room<const N: usize>(&self, i1: Phasor<N>, i2: Phasor<N>, along: Phasor<N>) -> Real<N> {
         let none = Phasor::constant(Complex64::ZERO);
-        let limit = Real::constant(self.source.limit * self.source.limit);
+        let limit = Real::constant(self.limit * self.limit);
         // A line at the limit leaves nothing, and not the root of the
         // rounding of its current, which is eight digits larger.
         let nothing = 16.0 * f64::EPSILON * limit.x;
@@ -197,7 +200,7 @@ impl Placed<'_> {
                 limited: false,
             };
         }
-        let limit = self.source.limit;
+        let limit = self.limit;
         let (v1, v2) = (Phasor::voltage(v[0], 0), Phasor::voltage(v[1], 1));
         let (i1, i2, limited) = match self.source.law {
             SourceLaw::VoltageBehindImpedance { y1, y2 } => {
@@ -279,10 +282,10 @@ impl Placed<'_> {
         i2: Phasor<N>,
     ) -> (Phasor<N>, Phasor<N>, bool) {
         let largest = self.largest(i1, i2);
-        if largest.x <= self.source.limit {
+        if largest.x <= self.limit {
             return (i1, i2, false);
         }
-        let share = largest.recip() * self.source.limit;
+        let share = largest.recip() * self.limit;
         (i1 * share, i2 * share, true)
     }
 }
@@ -456,6 +459,7 @@ fn parts(y: &CscMatrix<Complex64>) -> Vec<usize> {
 }
 
 /// The dense system of one fault.
+#[derive(Clone)]
 struct Reduced<'a> {
     sources: Vec<Placed<'a>>,
     /// Whether the negative sequence at the sources is part of it.
@@ -481,10 +485,9 @@ struct State {
 }
 
 impl State {
-    fn is_near(&self, v: &[[Complex64; 2]], within: f64) -> bool {
+    fn is_near(&self, v: &[[Complex64; 2]]) -> bool {
         let both = self.v.iter().flatten().zip(v.iter().flatten());
-        both.map(|(a, b)| (a - b).norm())
-            .all(|apart| apart <= within)
+        both.map(|(a, b)| (a - b).norm()).all(|apart| apart <= 1e-4)
     }
 }
 
@@ -511,8 +514,6 @@ struct Bare {
 enum Settling {
     /// Half of the way at every step.
     Together,
-    /// The same, until nothing moves any more.
-    ToTheEnd,
     /// The angles all of the way, the magnitudes a twentieth of it. From
     /// magnitudes above those of all states it ends at the highest one, from
     /// magnitudes below at the lowest, where larger steps can pass them.
@@ -524,17 +525,15 @@ struct Search<'a> {
     reduced: &'a Reduced<'a>,
     options: &'a LimitedOptions,
     states: Vec<State>,
+    /// The sign of the determinant of each, see [`Reduced::sign`].
+    signs: Vec<f64>,
     /// Where the first attempt ended that found none.
     nowhere: Option<State>,
     iterations: usize,
 }
 
 impl Search<'_> {
-    fn knows(&self, v: &[[Complex64; 2]], within: f64) -> bool {
-        self.states.iter().any(|state| state.is_near(v, within))
-    }
-
-    /// Newton iterations from `v`, unless a state found before is there.
+    /// Newton iterations from `v`, to a state that is new.
     fn begin_at(&mut self, mut v: Vec<[Complex64; 2]>) {
         if !self.reduced.coupled {
             // the voltages of the negative sequence do not count
@@ -542,14 +541,14 @@ impl Search<'_> {
                 v[1] = linear[1];
             }
         }
-        if self.knows(&v, 1e-4) {
-            return;
-        }
-        let (state, converged) = self.reduced.iterate(v, self.options, &mut self.iterations);
-        if !converged {
-            self.nowhere.get_or_insert(state);
-        } else if !self.knows(&state.v, 1e-6) {
+        let known = &self.states;
+        let (state, converged) =
+            (self.reduced).iterate(v, self.options, known, &mut self.iterations);
+        if converged {
+            self.signs.push(self.reduced.sign(&state));
             self.states.push(state);
+        } else {
+            self.nowhere.get_or_insert(state);
         }
     }
 
@@ -596,18 +595,27 @@ impl Reduced<'_> {
         0..self.per_source() / 2
     }
 
-    /// The voltages that currents on top of the linear network make.
-    fn voltages(&self, extra: &[[Complex64; 2]]) -> Vec<[Complex64; 2]> {
-        let mut voltages = self.linear.clone();
+    /// Adds to voltages what currents at the sources do to them.
+    fn add_effect(&self, i: &[[Complex64; 2]], v: &mut [[Complex64; 2]]) {
+        // most sources that hold a voltage are below their limit
+        let fed: Vec<usize> = (0..i.len())
+            .filter(|&k| i[k] != [Complex64::ZERO; 2])
+            .collect();
         for to in self.sequences() {
             for from in self.sequences() {
-                let rows = self.transfer[to][from].chunks_exact(extra.len().max(1));
-                for (v, row) in voltages.iter_mut().zip(rows) {
-                    let sum = row.iter().zip(extra).map(|(w, extra)| w * extra[from]);
+                let rows = self.transfer[to][from].chunks_exact(i.len().max(1));
+                for (v, row) in v.iter_mut().zip(rows) {
+                    let sum = fed.iter().map(|&k| row[k] * i[k][from]);
                     v[to] += sum.sum::<Complex64>();
                 }
             }
         }
+    }
+
+    /// The voltages that currents on top of the linear network make.
+    fn voltages(&self, extra: &[[Complex64; 2]]) -> Vec<[Complex64; 2]> {
+        let mut voltages = self.linear.clone();
+        self.add_effect(extra, &mut voltages);
         voltages
     }
 
@@ -629,22 +637,30 @@ impl Reduced<'_> {
             .collect()
     }
 
-    /// The Jacobian of the mismatch: one minus the transfer times the
-    /// slopes, in rows.
-    fn jacobian(&self, extra: &Extra) -> Vec<f64> {
+    /// The sources whose current depends on the voltage in another way than
+    /// in the linear network.
+    fn active(extra: &Extra) -> Vec<usize> {
+        let depends = |k: &usize| extra[*k].1.iter().flatten().any(|slope| *slope != 0.0);
+        (0..extra.len()).filter(depends).collect()
+    }
+
+    /// The Jacobian of the mismatch, one minus the transfer times the slopes,
+    /// in rows: that part of it which belongs to the voltages at the active
+    /// sources. In the columns of the others it is the identity.
+    fn jacobian(&self, extra: &Extra, active: &[usize]) -> Vec<f64> {
         let m = self.sources.len();
         let k = self.per_source();
-        let n = k * m;
+        let n = k * active.len();
         let mut matrix = vec![0.0; n * n];
-        for row in 0..m {
-            for col in 0..m {
-                let slope = &extra[col].1;
+        for (row, &to) in active.iter().enumerate() {
+            for (col, &from) in active.iter().enumerate() {
+                let slope = &extra[from].1;
                 for a in 0..k {
                     let (part, sequence) = (a % 2, a / 2);
                     for b in 0..k {
                         let mut value = 0.0;
                         for other in 0..k / 2 {
-                            let z = self.transfer[sequence][other][row * m + col];
+                            let z = self.transfer[sequence][other][to * m + from];
                             let (re, im) = (slope[2 * other][b], slope[2 * other + 1][b]);
                             value += if part == 0 {
                                 z.re * re - z.im * im
@@ -663,15 +679,42 @@ impl Reduced<'_> {
         matrix
     }
 
+    /// How a Newton iteration changes the voltages; `None` if the Jacobian is
+    /// singular.
+    fn step(&self, extra: &Extra, mismatch: &[[Complex64; 2]]) -> Option<Vec<[Complex64; 2]>> {
+        let k = self.per_source();
+        let active = Self::active(extra);
+        let parts = |z: &[Complex64; 2]| [-z[0].re, -z[0].im, -z[1].re, -z[1].im];
+        let mut changes: Vec<f64> = (active.iter())
+            .flat_map(|&s| parts(&mismatch[s]).into_iter().take(k))
+            .collect();
+        solve_dense(&mut self.jacobian(extra, &active), &mut changes)?;
+        // the rest follows from what the currents of these change by
+        let mut currents = vec![[Complex64::ZERO; 2]; self.sources.len()];
+        for (&s, changes) in active.iter().zip(changes.chunks_exact(k)) {
+            let of = |row: usize| -> f64 {
+                let slopes = extra[s].1[row].iter();
+                slopes
+                    .zip(changes)
+                    .map(|(slope, change)| slope * change)
+                    .sum()
+            };
+            currents[s] = [0, 2].map(|row| Complex64::new(of(row), of(row + 1)));
+        }
+        let mut step: Vec<_> = mismatch.iter().map(|z| z.map(|z| -z)).collect();
+        self.add_effect(&currents, &mut step);
+        Some(step)
+    }
+
     /// One Newton iteration after the other, from `v`: where they end, and
-    /// whether that is a state.
+    /// whether that is a state other than the known ones.
     fn iterate(
         &self,
         mut v: Vec<[Complex64; 2]>,
         options: &LimitedOptions,
+        known: &[State],
         spent: &mut usize,
     ) -> (State, bool) {
-        let k = self.per_source();
         let square = |mismatch: &[[Complex64; 2]]| -> f64 {
             mismatch.iter().flatten().map(|z| z.norm_sqr()).sum()
         };
@@ -679,31 +722,20 @@ impl Reduced<'_> {
         let mut mismatch = self.mismatch(&v, &extra);
         for iteration in 0.. {
             let worst = largest(mismatch.iter().flatten().map(|z| z.norm()));
-            let converged = worst <= options.tolerance;
+            let seen = known.iter().any(|state| state.is_near(&v));
+            let converged = !seen && worst <= options.tolerance;
             let ended = |v| (State { v, mismatch: worst }, converged);
-            if converged || iteration == options.max_iterations || !worst.is_finite() {
+            if seen || converged || iteration == options.max_iterations || !worst.is_finite() {
                 return ended(v);
             }
-            let mut step: Vec<f64> = mismatch
-                .iter()
-                .flat_map(|z| [-z[0].re, -z[0].im, -z[1].re, -z[1].im].into_iter().take(k))
-                .collect();
-            if solve_dense(&mut self.jacobian(&extra), &mut step).is_none() {
+            let Some(step) = self.step(&extra, &mismatch) else {
                 return ended(v);
-            }
+            };
             let before = square(&mismatch);
             let mut length = 1.0;
             let accepted = loop {
-                let trial: Vec<[Complex64; 2]> = v
-                    .iter()
-                    .enumerate()
-                    .map(|(row, v)| {
-                        let d = |a: usize| if a < k { step[row * k + a] } else { 0.0 };
-                        [
-                            v[0] + Complex64::new(d(0), d(1)) * length,
-                            v[1] + Complex64::new(d(2), d(3)) * length,
-                        ]
-                    })
+                let trial: Vec<[Complex64; 2]> = (v.iter().zip(&step))
+                    .map(|(v, step)| [v[0] + step[0] * length, v[1] + step[1] * length])
                     .collect();
                 let next = self.extra(&trial);
                 let next_mismatch = self.mismatch(&trial, &next);
@@ -732,7 +764,6 @@ impl Reduced<'_> {
         let steps = match how {
             Settling::Together => 60,
             Settling::AngleFirst => 400,
-            Settling::ToTheEnd => 2000,
         };
         for _ in 0..steps {
             let made = self.voltages(&self.on_top(v));
@@ -749,8 +780,7 @@ impl Reduced<'_> {
                 *v = next;
                 step
             }));
-            if !step.is_finite() || step < 1e-5 || known.iter().any(|state| state.is_near(v, 1e-4))
-            {
+            if !step.is_finite() || step < 1e-5 || known.iter().any(|state| state.is_near(v)) {
                 return;
             }
         }
@@ -941,7 +971,7 @@ impl Reduced<'_> {
         };
         while let Some(k) = (0..m).filter(|&k| runs[k]).find(|&k| {
             let others = (0..m).filter(|&j| runs[j]);
-            let added = others.map(|j| bare.per_current[k * m + j] * self.sources[j].source.limit);
+            let added = others.map(|j| bare.per_current[k * m + j] * self.sources[j].limit);
             let highest = bare.open[k] + added.sum::<f64>();
             highest * (1.0 + 1e-6) < self.sources[k].source.blocks_below
         }) {
@@ -970,14 +1000,30 @@ impl Reduced<'_> {
             .sum()
     }
 
-    /// Whether controls that let every current follow what the law asks for
-    /// at the voltage of the moment could stay in a state, as far as the sign
-    /// of a determinant says: it changes where two states merge and vanish,
-    /// so that every other one of the states on a line cannot be held.
-    fn could_be_held(&self, state: &State) -> bool {
-        let mut matrix = self.jacobian(&self.extra(&state.v));
-        let mut none = vec![0.0; self.per_source() * self.sources.len()];
-        solve_dense(&mut matrix, &mut none) == Some(1.0)
+    /// The sign of the determinant of the Jacobian in a state. Controls that
+    /// let every current follow what the law asks for at the voltage of the
+    /// moment could stay in the state only if it is positive, which says
+    /// nothing about their oscillations: it changes where two states merge
+    /// and vanish, so that every other one of the states on a line cannot be
+    /// held.
+    fn sign(&self, state: &State) -> f64 {
+        let extra = self.extra(&state.v);
+        let active = Self::active(&extra);
+        let mut none = vec![0.0; self.per_source() * active.len()];
+        solve_dense(&mut self.jacobian(&extra, &active), &mut none).unwrap_or(0.0)
+    }
+
+    /// Whether a state is missing for certain: there is none so far that is
+    /// not absurd, or the signs add up to less than one. Over all states
+    /// they make one, since the mismatch changes continuously with the
+    /// voltages and is that of a linear network where they are so large that
+    /// limited currents hardly count: that is the degree of such a map. A
+    /// current with the angle of the voltage jumps where there is no
+    /// voltage, and with one the sum can be less.
+    fn lacks_a_state(&self, found: &Search<'_>) -> bool {
+        found.states.iter().all(|state| self.is_absurd(state))
+            || found.signs.iter().sum::<f64>() < 1.0
+                && !self.sources.iter().any(Placed::follows_the_angle)
     }
 
     /// Looks for the states of the network during the fault.
@@ -986,20 +1032,25 @@ impl Reduced<'_> {
             reduced: self,
             options,
             states: Vec::new(),
+            signs: Vec::new(),
             nowhere: None,
             iterations: 0,
         };
         self.search(&mut search);
         *iterations += search.iterations;
         let Search {
-            states, nowhere, ..
+            states,
+            signs,
+            nowhere,
+            ..
         } = search;
         // an absurd one only if there is no other, and one that no control
         // could stay in only if there is none that it could
         let mut ranked: Vec<_> = states
             .into_iter()
-            .map(|state| {
-                let rank = (self.is_absurd(&state), !self.could_be_held(&state));
+            .zip(signs)
+            .map(|(state, sign)| {
+                let rank = (self.is_absurd(&state), sign <= 0.0);
                 (rank, self.away(&state), state)
             })
             .collect();
@@ -1026,14 +1077,21 @@ impl Reduced<'_> {
     /// one, the one of the linear network if that is a state, and otherwise
     /// those that several beginnings lead to.
     ///
-    /// Which beginnings it takes was found by trying, in random networks on
-    /// long lines. With one source, where all states follow from one
-    /// equation, the state nearest to the voltages before the fault was found
-    /// in all of 120,000 faults, and a second one that could be held as well
-    /// wherever there is one. With up to four sources of every kind, against
-    /// 40 random beginnings each, 7 of 100,000 faults were given another
-    /// state or none, in islands on cables with little load 51 of 60,000,
-    /// and a second one was found in 83 % of the faults that have it.
+    /// Which beginnings it takes was found by trying, in random networks. How
+    /// often they miss the state nearest to the voltages before the fault was
+    /// then counted in others. For one source that follows the voltage, on
+    /// lines of any use, all states follow from one equation: it was found in
+    /// all of 120,000 faults. Elsewhere the reference was what 40 random
+    /// beginnings lead to, by Newton iterations at once and after settling.
+    /// Of the faults that needed a search another state or none was the
+    /// result in 5 of 26,600 in islands on short cables with capacitors, with
+    /// two to four sources that hold a voltage; in 18 of 43,700 with sources
+    /// that follow it among them; in 14 of 42,200 in islands on long lines
+    /// with capacitances; and in 4 of 53,900 beside a grid. For one source
+    /// that follows on lines too long to be of use, up to two per unit, it
+    /// was none of 30,000 with the angle of the voltage before the fault, and
+    /// 78 of 30,000 with that of the voltage during it. Of the faults that
+    /// have a second state which could be held as well, 95 % were given it.
     fn search(&self, search: &mut Search<'_>) {
         if self.sources.iter().all(|source| source.blocked) {
             // Where nothing else holds the voltages every one solves the
@@ -1047,53 +1105,125 @@ impl Reduced<'_> {
                 return;
             }
         }
-        let none = Complex64::ZERO;
-        let before = |share: Complex64| -> Vec<[Complex64; 2]> {
-            let of = |source: &Placed| [source.before * share, none];
-            self.sources.iter().map(of).collect()
-        };
-        // the sources that follow the voltage at their limit, at an angle
-        // against the voltage before the fault
-        let at_limit = |angle: Complex64| {
-            let extra = self.sources.iter().map(|source| match source.source.law {
-                SourceLaw::VoltageBehindImpedance { .. } => [none; 2],
-                SourceLaw::VoltageSupport { active_power, .. } => {
-                    let i = if source.blocked {
-                        none
-                    } else if angle.re > 0.0 {
-                        angle * 1.0_f64.copysign(active_power)
-                    } else {
-                        angle
-                    };
-                    let i = source.direction * i * source.source.limit;
-                    [i - source.source.before, none]
-                }
-            });
-            self.voltages(&extra.collect::<Vec<_>>())
-        };
+        let (none, one) = (Complex64::ZERO, Complex64::ONE);
         // from above and from below
-        search.begin_settled(before(1.0.into()), Settling::AngleFirst);
-        search.begin_settled(before(0.1.into()), Settling::AngleFirst);
-        search.begin_settled(self.linear.clone(), Settling::Together);
-        for angle in [none, -Complex64::I, Complex64::ONE] {
-            search.begin_settled(at_limit(angle), Settling::Together);
-        }
+        search.begin_settled(self.beginning(one, none), Settling::AngleFirst);
+        search.begin_settled(self.beginning(0.1 * one, none), Settling::AngleFirst);
         if !self.sources.iter().any(Placed::holds) {
-            // a state that is about to merge with another one is slow to reach
-            if search.states.is_empty() {
-                search.begin_settled(self.linear.clone(), Settling::ToTheEnd);
+            search.begin_settled(self.linear.clone(), Settling::Together);
+            for angle in [none, -Complex64::I, one] {
+                search.begin_settled(self.at_the_limit(angle), Settling::Together);
             }
             return;
         }
-        // settling runs away from the states of sources that hold a voltage in
-        // a capacitive network
-        for (size, turn) in [(0.6, 0.0), (0.2, 0.0), (1.0, 1.0), (1.0, -1.0)] {
-            search.begin_at(before(Complex64::from_polar(size, turn)));
+        // Settling runs away from the states of sources that hold a voltage in
+        // a capacitive network, and a voltage of the negative sequence in the
+        // wrong direction leads away from them as well.
+        let one_by_one = self.one_limit_after_the_other(search.options, &mut search.iterations);
+        search.begin_at(one_by_one);
+        let directions = [one, Complex64::I, -one, -Complex64::I];
+        for direction in &directions[..if self.coupled { 4 } else { 1 }] {
+            search.begin_at(self.beginning(one, 0.8 * direction));
         }
-        if search.states.iter().all(|state| self.is_absurd(state)) {
+        for (size, turn, negative) in [
+            (1.0, 1.5, none),
+            (1.0, -1.5, none),
+            (0.2, 0.0, none),
+            (1.0, 1.0, 0.5 * one),
+            (0.5, -1.0, -0.5 * Complex64::I),
+        ] {
+            search.begin_at(self.beginning(Complex64::from_polar(size, turn), negative));
+        }
+        let denser = [
+            none,
+            0.5 * one,
+            0.5 * Complex64::I,
+            -0.5 * one,
+            -0.5 * Complex64::I,
+        ];
+        for &negative in &denser[..if self.coupled { 5 } else { 1 }] {
             for size in [1.0, 0.8, 0.6, 0.4, 0.2] {
                 for turn in [0.0, 0.6, -0.6, 1.2, -1.2] {
-                    search.begin_at(before(Complex64::from_polar(size, turn)));
+                    if !self.lacks_a_state(search) {
+                        return;
+                    }
+                    search.begin_at(self.beginning(Complex64::from_polar(size, turn), negative));
+                }
+            }
+        }
+    }
+
+    /// The voltages before the fault, times `positive`, and with `negative`
+    /// those of the negative sequence, which has the direction of that of the
+    /// linear network if it is a positive number.
+    fn beginning(&self, positive: Complex64, negative: Complex64) -> Vec<[Complex64; 2]> {
+        let both = self.sources.iter().zip(&self.linear);
+        both.map(|(source, linear)| {
+            let size = linear[1].norm();
+            let along = if size > 1e-9 {
+                linear[1] / size
+            } else {
+                Complex64::ONE
+            };
+            [source.before * positive, along * negative]
+        })
+        .collect()
+    }
+
+    /// The voltages with the sources that follow the voltage at their limit,
+    /// at an angle against the voltage before the fault.
+    fn at_the_limit(&self, angle: Complex64) -> Vec<[Complex64; 2]> {
+        let none = Complex64::ZERO;
+        let extra = self.sources.iter().map(|source| match source.source.law {
+            SourceLaw::VoltageBehindImpedance { .. } => [none; 2],
+            SourceLaw::VoltageSupport { active_power, .. } => {
+                let i = if source.blocked {
+                    none
+                } else if angle.re > 0.0 {
+                    angle * 1.0_f64.copysign(active_power)
+                } else {
+                    angle
+                };
+                let i = source.direction * i * source.limit;
+                [i - source.source.before, none]
+            }
+        });
+        self.voltages(&extra.collect::<Vec<_>>())
+    }
+
+    /// The voltages the network gets to if the limits of the sources that
+    /// hold one come into force one after the other: always those that are
+    /// exceeded most, or at least half as much.
+    fn one_limit_after_the_other(
+        &self,
+        options: &LimitedOptions,
+        spent: &mut usize,
+    ) -> Vec<[Complex64; 2]> {
+        let mut network = self.clone();
+        for source in network.sources.iter_mut().filter(|source| source.holds()) {
+            source.limit = f64::INFINITY;
+        }
+        let mut v = self.linear.clone();
+        loop {
+            network.settle(&mut v, Settling::Together, &[]);
+            v = network.iterate(v, options, &[], spent).0.v;
+            let both = network.sources.iter().zip(&v);
+            let excess: Vec<f64> = both
+                .map(|(source, &v)| {
+                    if source.limit.is_finite() {
+                        0.0
+                    } else {
+                        source.respond::<0>(v).largest / source.source.limit - 1.0
+                    }
+                })
+                .collect();
+            let most = largest(excess.iter().copied());
+            if most.is_nan() || most < 1e-9 {
+                return v;
+            }
+            for (source, excess) in network.sources.iter_mut().zip(excess) {
+                if excess >= 0.5 * most {
+                    source.limit = source.source.limit;
                 }
             }
         }
@@ -1479,6 +1609,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
                 turn: Complex64::from_polar(1.0, problem.shift[source.row] - problem.shift[row]),
                 balanced: seen.kind == FaultKind::ThreePhase
                     || self.from_source_negative[s].is_none(),
+                limit: source.limit,
                 blocked: false,
                 out_of_step: false,
             }
@@ -2067,6 +2198,7 @@ mod tests {
             };
             let placed = Placed {
                 source: &source,
+                limit,
                 before: Complex64::ONE,
                 held: c(1.02, 0.1),
                 direction: Complex64::from_polar(1.0, 0.1),
@@ -2454,7 +2586,7 @@ mod tests {
                 earth.push((row, c(0.0, numbers.between(0.0, 0.15))));
             }
         }
-        let mut sources: Vec<LimitedSource> = (0..1 + numbers.below(4))
+        let sources: Vec<LimitedSource> = (0..1 + numbers.below(4))
             .map(|k| {
                 let first = island && k == 0;
                 let size = numbers.between(0.2, 1.5);
@@ -2490,16 +2622,85 @@ mod tests {
                 }
             })
             .collect();
-        // The voltages before the fault: of the grid or of the first source,
-        // which holds one per unit at row 0, and of the other currents.
         let grid = c(numbers.between(0.0, 0.05), numbers.between(0.01, 0.3)).inv();
-        let holding = if island { c(1e6, 0.0) } else { grid };
+        at_its_state(
+            numbers,
+            &branches,
+            earth,
+            (!island).then_some(grid),
+            sources,
+        )
+    }
+
+    /// An island of short cables with capacitors and little load, and two to
+    /// four sources, of which the first holds the voltage.
+    fn compensated_island(numbers: &mut Numbers, forming: f64) -> LimitedFaultProblem {
+        let n = 2 + numbers.below(3);
+        let (mut branches, mut earth) = (Vec::new(), Vec::new());
+        for row in 0..n {
+            if row > 0 {
+                // of 10 kV, per unit of 10 MVA
+                let (from, km) = (numbers.below(row), numbers.between(1.0, 20.0));
+                branches.push((from, row, c(0.012, 0.012) * km));
+                let half = c(0.0, 0.0004 * km);
+                earth.extend([(from, half), (row, half)]);
+            }
+            if numbers.next() < 0.5 {
+                earth.push((row, c(numbers.between(0.0, 0.45).powi(2), 0.0)));
+            }
+            if numbers.next() < 0.5 {
+                earth.push((row, c(0.0, numbers.between(0.0, 1.0))));
+            }
+        }
+        let sources = (0..2 + numbers.below(3)).map(|k| {
+            let size = [0.1, 0.2, 0.5, 1.0][numbers.below(4)];
+            let y1 = c(0.0, numbers.between(0.1, 0.2)).inv() * size;
+            let mut y2 = c(0.0, numbers.between(0.1, 0.3)).inv() * size;
+            if numbers.next() < 0.5 {
+                y2 = Complex64::ZERO;
+            }
+            let law = if k == 0 || numbers.next() < forming {
+                SourceLaw::VoltageBehindImpedance { y1, y2 }
+            } else {
+                SourceLaw::VoltageSupport {
+                    reactive_current: 0.0,
+                    gain: numbers.between(0.0, 6.0) * size,
+                    support_below: 0.9,
+                    active_power: 0.0,
+                    angle: AngleReference::Before,
+                    y2,
+                }
+            };
+            LimitedSource {
+                row: if k == 0 { 0 } else { numbers.below(n) },
+                before: c(numbers.between(0.0, 0.5), 0.0) * size,
+                limit: numbers.between(1.1, 1.5) * size,
+                blocks_below: 0.0,
+                law,
+            }
+        });
+        let sources = sources.collect();
+        at_its_state(numbers, &branches, earth, None, sources)
+    }
+
+    /// A network with what its sources need of the state before the fault, for
+    /// the currents given and one per unit held at row 0: by a grid, or by the
+    /// first source, which then feeds in what the others leave.
+    fn at_its_state(
+        numbers: &mut Numbers,
+        branches: &[(usize, usize, Complex64)],
+        mut earth: Vec<(usize, Complex64)>,
+        grid: Option<Complex64>,
+        mut sources: Vec<LimitedSource>,
+    ) -> LimitedFaultProblem {
+        let n = branches.len() + 1;
+        let holding = grid.unwrap_or(c(1e6, 0.0));
         let mut held = earth.clone();
         held.push((0, holding));
-        let mut lu = ComplexLu::<DefaultLu>::new(&matrix(n, &branches, &held)).unwrap();
+        let mut lu = ComplexLu::<DefaultLu>::new(&matrix(n, branches, &held)).unwrap();
         let mut before: Vec<Complex64> = lu.inverse_column(0).unwrap();
         before.iter_mut().for_each(|v| *v *= holding);
-        for source in &sources[usize::from(island)..] {
+        for source in &sources[usize::from(grid.is_none())..] {
             for (v, z) in before
                 .iter_mut()
                 .zip(lu.inverse_column(source.row).unwrap())
@@ -2507,14 +2708,14 @@ mod tests {
                 *v += z * source.before;
             }
         }
-        if island {
+        if let Some(grid) = grid {
+            earth.push((0, grid));
+        } else {
             let others = sources[1..].iter().filter(|source| source.row == 0);
             let others: Complex64 = others.map(|source| source.before).sum();
             let mut into = vec![Complex64::ZERO; n];
-            matrix(n, &branches, &earth).mul_vec_into(&before, &mut into);
+            matrix(n, branches, &earth).mul_vec_into(&before, &mut into);
             sources[0].before = into[0] - others;
-        } else {
-            earth.push((0, grid));
         }
         for source in &mut sources {
             let v = before[source.row];
@@ -2532,7 +2733,7 @@ mod tests {
                 *support_below = support_below.min(v.norm());
             }
         }
-        let y1 = matrix(n, &branches, &earth);
+        let y1 = matrix(n, branches, &earth);
         let zero: Vec<_> = branches.iter().map(|&(f, t, z)| (f, t, z * 3.0)).collect();
         let neutral = c(numbers.between(0.0, 2.0), 0.1).inv();
         LimitedFaultProblem {
@@ -2549,21 +2750,58 @@ mod tests {
         }
     }
 
+    /// Networks with several sources: beside a grid and as islands, with
+    /// sources of either kind.
+    const FAMILIES: [fn(&mut Numbers) -> LimitedFaultProblem; 6] = [
+        |numbers| weak_network(numbers, false, 0.0, 1.0),
+        |numbers| weak_network(numbers, false, 0.5, 0.5),
+        |numbers| weak_network(numbers, true, 0.5, 0.0),
+        |numbers| weak_network(numbers, true, 1.0, 0.0),
+        |numbers| compensated_island(numbers, 0.4),
+        |numbers| compensated_island(numbers, 1.0),
+    ];
+
+    /// The states that could be held which Newton iterations lead to from
+    /// random voltages, and from where these settle: how far each is from the
+    /// voltages before the fault.
+    fn from_random_voltages(reduced: &Reduced, numbers: &mut Numbers, times: usize) -> Vec<f64> {
+        let mut search = Search {
+            reduced,
+            options: &LimitedOptions::default(),
+            states: Vec::new(),
+            signs: Vec::new(),
+            nowhere: None,
+            iterations: 0,
+        };
+        for _ in 0..times {
+            let common = numbers.between(0.0, 1.3);
+            let mut any = |source: &Placed| {
+                let size = common * numbers.between(0.7, 1.0);
+                let turned =
+                    source.direction * Complex64::from_polar(size, numbers.between(-1.5, 1.5));
+                let negative = numbers.between(0.0, 0.7);
+                let negative = Complex64::from_polar(negative, numbers.between(-3.2, 3.2));
+                [turned, negative]
+            };
+            let v: Vec<_> = reduced.sources.iter().map(&mut any).collect();
+            search.begin_at(v.clone());
+            search.begin_settled(v, Settling::Together);
+        }
+        let held = |state: &&State| !reduced.is_absurd(state) && reduced.sign(state) > 0.0;
+        let held = search.states.iter().filter(held);
+        held.map(|state| reduced.away(state)).collect()
+    }
+
     /// The same for several sources of either kind and every kind of fault,
     /// with what Newton iterations find from many random voltages in place of
     /// all states.
     #[test]
     fn of_the_states_of_several_sources_the_nearest_is_found() {
-        let mut numbers = Numbers(41);
-        for (island, forming, during) in [
-            (false, 0.0, 1.0),
-            (false, 0.5, 0.5),
-            (true, 0.5, 0.0),
-            (true, 1.0, 0.0),
-        ] {
+        let mut numbers = Numbers(44);
+        for network in FAMILIES {
             let mut done = 0;
             while done < 60 {
-                let problem = weak_network(&mut numbers, island, forming, during);
+                let problem = network(&mut numbers);
                 let usual = |v: &Complex64| (0.9..1.12).contains(&v.norm());
                 if !problem.before.iter().all(usual) {
                     continue;
@@ -2584,39 +2822,66 @@ mod tests {
                     if reduced.stays_linear() {
                         continue;
                     }
-                    let mut search = Search {
-                        reduced: &reduced,
-                        options: &options,
-                        states: Vec::new(),
-                        nowhere: None,
-                        iterations: 0,
-                    };
-                    for _ in 0..10 {
-                        let common = numbers.between(0.0, 1.3);
-                        let mut any = |source: &Placed| {
-                            let size = common * numbers.between(0.7, 1.0);
-                            let turned = source.direction
-                                * Complex64::from_polar(size, numbers.between(-1.5, 1.5));
-                            let negative = numbers.between(0.0, 0.7);
-                            let negative =
-                                Complex64::from_polar(negative, numbers.between(-3.2, 3.2));
-                            [turned, negative]
-                        };
-                        let v: Vec<_> = reduced.sources.iter().map(&mut any).collect();
-                        search.begin_at(v.clone());
-                        search.begin_settled(v, Settling::Together);
-                    }
-                    let held =
-                        |state: &&State| !reduced.is_absurd(state) && reduced.could_be_held(state);
-                    let held = search.states.iter().filter(held);
-                    let nearest = held.map(|state| reduced.away(state)).reduce(f64::min);
-                    if let Some(nearest) = nearest {
+                    let held = from_random_voltages(&reduced, &mut numbers, 10);
+                    if let Some(nearest) = held.into_iter().reduce(f64::min) {
                         let v = seen.sources.iter().map(|&s| fault.sources[s].v).collect();
                         let found = reduced.away(&State { v, mismatch: 0.0 });
                         assert!(fault.converged && found < nearest + 1e-6, "{fault:?}");
                     }
                 }
             }
+        }
+    }
+
+    /// Faults picked from 73,658 because one part of the search alone leads
+    /// to the state that is wanted, or to another one that could be held.
+    #[test]
+    fn no_part_of_the_search_is_to_spare() {
+        for (family, seed, kind, row) in [
+            // the network settles from above, slowly enough
+            (0, 92, 3, 0),
+            // from the limit of the sources that follow the voltage
+            (0, 1253, 3, 0),
+            // the limits come into force one after the other
+            (4, 400, 2, 1),
+            // from below, and with voltages of the negative sequence in the
+            // direction of those of the linear network and in others
+            (4, 1320, 1, 0),
+            // two states are only a few thousandths apart
+            (4, 1294, 1, 2),
+            // from angles far from those before the fault
+            (4, 266, 1, 2),
+            // a whole step of Newton's method goes too far
+            (5, 1366, 1, 0),
+            // a state is missing until there is one that is not absurd
+            (5, 1466, 3, 1),
+            // or as long as the signs do not add up to one
+            (4, 1366, 2, 0),
+            // the voltages nearest to those before the fault are absurd
+            (5, 245, 2, 1),
+            // two attempts end in the same state
+            (4, 1822, 2, 1),
+            // there is no certificate that says there is one state only, in a
+            // network without a negative sequence and in one with it
+            (5, 1569, 0, 0),
+            (5, 17, 2, 2),
+            // the linear network is nearly a state
+            (4, 555, 1, 0),
+        ] {
+            let problem = FAMILIES[family](&mut Numbers(seed));
+            let mut solver = LimitedFaultSolver::<DefaultLu>::new(&problem).unwrap();
+            let options = LimitedOptions::default();
+            let fault = solver.solve(KINDS[kind], row, &options).unwrap();
+            assert!(fault.converged, "{family} {seed}");
+            check(&problem, &fault);
+            let seen = solver.seen(KINDS[kind], row).unwrap();
+            let reduced = solver.reduced(&seen);
+            let held = from_random_voltages(&reduced, &mut Numbers(seed), 400);
+            let v = seen.sources.iter().map(|&s| fault.sources[s].v).collect();
+            let found = reduced.away(&State { v, mismatch: 0.0 });
+            let nearest = held.iter().copied().reduce(f64::min).unwrap();
+            assert!((found - nearest).abs() < 1e-6, "{family} {seed}: {held:?}");
+            assert_eq!(fault.others.len() + 1, held.len(), "{family} {seed}");
         }
     }
 

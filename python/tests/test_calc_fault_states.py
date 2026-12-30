@@ -99,6 +99,8 @@ def all_states(z1, z2, p_mw, q_mvar, k_factor, k, r_ohm, angle_reference):
         (11 + 8j, 8 + 4j, 4, -3, 4, 1.0, 5, "prefault", 0.8548, 0.8264),
         (7 + 6j, 11 + 0j, 2, -3, 3, 1.0, 2, "prefault", 1.3016, 1.2655),
         (12 + 10j, 9 + 0j, 2, -1, 6, 1.0, 10, "prefault", 0.6381, 0.6244),
+        # as phasors the lower one, at 0.11 instead of 0.45 p.u., is nearer to that before
+        (6 + 19j, 6 + 0j, 1, -1, 2, 1.2, 10, "terminal", 0.5022, 0.2435),
     ],
 )
 def test_of_several_states_the_nearest_to_that_before_the_fault_is_given_and_the_others_are_named(
@@ -124,6 +126,28 @@ def test_of_several_states_the_nearest_to_that_before_the_fault_is_given_and_the
     else:
         currents = " or ".join(f"{current:.4g}" for current in [ka, *others]).replace(" or", " kA or", 1)
         assert len(said) == 1 and f"bus 1 ({currents})" in said[0], (currents, said)
+
+
+@pytest.mark.parametrize(
+    "z1, z2, p_mw, q_mvar, k_factor, k, r_ohm",
+    [
+        (2 + 3j, 4 + 14j, 6, -2, 8, 1.0, 0.42372),
+        (1 + 2j, 11 + 9j, 3, -3, 6, 1.1, 0.883),
+        (1 + 4j, 11 + 14j, 1, -1, 10, 1.1, 1.62),
+    ],
+)
+def test_two_states_that_are_about_to_merge_are_no_reason_for_no_result(z1, z2, p_mw, q_mvar, k_factor, k, r_ohm):
+    """A little less resistance in the fault, and there is no state. Here
+    there are two that are less than a hundredth apart, and whatever leads to
+    them is slow."""
+    states, before = all_states(z1, z2, p_mw, q_mvar, k_factor, k, r_ohm, "terminal")
+    assert len(states) == 2 and 1e-3 < states[1][0] - states[0][0] < 1e-2
+    assert all_states(z1, z2, p_mw, q_mvar, k_factor, k, 0.99 * r_ohm, "terminal")[0] == []
+    net = behind_two_lines(z1, z2, p_mw, q_mvar, k_factor=k_factor, k=k, angle_reference="terminal")
+    assert told(net, 1, r_fault_ohm=r_ohm, tolerance_mva=1e-10) == []
+    assert net.res_bus_fault.converged[1] == 1
+    # the grid of the test is not quite as stiff as that of the formula
+    assert net.res_converter_fault.vm_1_pu[0] == pytest.approx(states[1][0], abs=1e-4)
 
 
 # --------------------------------------------- a converter with a capacitor
@@ -196,8 +220,8 @@ def cable_with_two_converters(km, load_mw, b, **of_a):
         pp.create_load(net, 0, load_mw)
     rating = {key: b.pop(key) for key in ("p_mw", "sn_mva")}
     pp.create_sgen(net, 1, **rating)
-    perunit.create_converter(net, 0, "ext_grid", control="grid_forming", x1_pu=0.1, **of_a)
-    perunit.create_converter(net, 0, k=1.1, **b)
+    perunit.create_converter(net, 0, "ext_grid", control="grid_forming", **{"x1_pu": 0.1, **of_a})
+    perunit.create_converter(net, 0, **{"k": 1.1, **b})
     return net
 
 
@@ -231,6 +255,128 @@ def test_two_converters_on_a_cable_stay_near_the_nominal_voltage():
     assert net.res_converter_fault[["vm_1_pu", "vm_2_pu"]].max(axis=None) < 1.0
     what, off = check(net, 1, "2ph-g", "max").worst()
     assert off < 1e-6, (what, off)
+
+
+NONE = float("nan")
+
+
+def every_state(net, bus, r_ohm):
+    """Every state of a cable with two converters that hold a voltage, in a
+    line-to-line fault at one end, that Newton iterations find from 200 random
+    voltages at once. These are the equations of the two buses in both
+    sequences and that of the fault, per unit of 10 kV and 1 MVA, with slopes
+    from differences. Of each state: the magnitudes at the converters in the
+    positive sequence, the largest one of both sequences, the current of the
+    fault in kA, whether controls could hold it, whether a current is limited."""
+    line, of = net.line.loc[0], net.converter
+    before = (net.res_bus.vm_pu * np.exp(1j * np.radians(net.res_bus.va_degree))).to_numpy()
+    z = complex(line.r_ohm_per_km, line.x_ohm_per_km) * line.length_km / 100.0
+    charging = 0.5j * 100.0 * math.pi * line.c_nf_per_km * 1e-9 * line.length_km * 100.0
+    y = np.array([[1.0 / z + charging, -1.0 / z], [-1.0 / z, 1.0 / z + charging]])
+    y += np.diag([net.load.p_mw.sum() / abs(before[0]) ** 2, -1j * net.shunt.q_mvar.sum()])
+    # unknown are V1 and V2 at both and the current I of the fault, which
+    # leaves the one sequence and enters the other: V1 - V2 = 2 r I
+    whole = np.zeros((5, 5), complex)
+    whole[:2, :2] = whole[2:4, 2:4] = y
+    whole[bus, 4] = whole[4, bus] = 1.0
+    whole[2 + bus, 4] = whole[4, 2 + bus] = -1.0
+    whole[4, 4] = -2.0 * r_ohm / 100.0
+    of_currents = np.linalg.inv(whole)[:, :4]
+    rated = of.sn_mva.fillna(net.sgen.sn_mva[0]).to_numpy()
+    y1, y2 = (-1j * rated / x.fillna(math.inf).to_numpy() for x in (of.x1_pu, of.x2_pu))
+    fed = [complex(net[table].p_mw[0], net[table].q_mvar[0]) for table in ("res_ext_grid", "res_sgen")]
+    held = before + np.conj(fed / before) / y1
+
+    def currents(v):
+        """Both sequences smaller by one factor where a line is above the limit."""
+        i1, i2 = (held - v[..., :2]) * y1, -v[..., 2:] * y2
+        turned = [np.exp(2j * np.pi * n / 3.0) for n in range(3)]
+        largest = np.max([abs(i1 * a + i2 / a) for a in turned], axis=0)
+        share = np.minimum(1.0, of.k.to_numpy() * rated / np.maximum(largest, 1e-9))
+        return np.concatenate([i1 * share, i2 * share], axis=-1), (share < 1.0).any(axis=-1)
+
+    def left(x):
+        v = x[..., :4] + 1j * x[..., 4:]
+        v = v - currents(v)[0] @ of_currents[:4].T
+        return np.concatenate([v.real, v.imag], axis=-1)
+
+    def slopes(x, h=1e-7):
+        return np.stack([(left(x + h * unit) - left(x - h * unit)) / (2.0 * h) for unit in np.eye(8)], axis=-1)
+
+    many, rng = 200, np.random.default_rng(1)
+    v = rng.uniform(0.0, 1.0, (many, 4)) * np.exp(1j * rng.uniform(-np.pi, np.pi, (many, 4)))
+    v[::2], v[1::2] = 2.0 * v[::2], np.append(before, [0.0, 0.0]) + 0.1 * v[1::2]
+    x = np.concatenate([v.real, v.imag], axis=-1)
+    for _ in range(60):
+        off, length = np.linalg.norm(left(x), axis=-1), np.ones(many)
+        step = np.linalg.solve(slopes(x) + 1e-13 * np.eye(8), -left(x)[..., None])[..., 0]
+        for _ in range(12):
+            after = np.linalg.norm(left(x + length[:, None] * step), axis=-1)
+            nearer = after < (1.0 - 1e-4 * length) * off
+            length[~nearer] /= 2.0
+        x[nearer] += (length[:, None] * step)[nearer]
+    states = []
+    for one in x[np.linalg.norm(left(x), axis=-1) < 1e-9]:
+        if all(np.linalg.norm(one - other[0]) > 1e-5 for other in states):
+            v = one[:4] + 1j * one[4:]
+            i, limited = currents(v)
+            # sqrt(3) I in lines b and c, of a current of 1 / (10 sqrt(3)) kA
+            ka = abs(of_currents[4] @ i) / 10.0
+            states.append((one, abs(v[:2]), abs(v).max(), ka, np.linalg.det(slopes(one)) > 0.0, limited))
+    return [state[1:] for state in states]
+
+
+@pytest.mark.parametrize(
+    "km, load_mw, capacitor_mvar, first, second, bus, r_ohm, ka, other",
+    [
+        # sn_mva, k, x1_pu and x2_pu of the two, for the second one after p_mw
+        # two states: the one nearer to the voltages before the fault, be its voltage the higher or the lower one
+        (1.0, 0.05, 2.0, (2.0, 1.2, 0.15, NONE), (0.0, 2.0, 1.2, 0.1, 0.2), 1, 5.0, 0.03794, 0.1876),
+        (1.0, 0.2, 2.0, (2.0, 1.1, 0.2, 0.1), (0.0, 2.0, 1.2, 0.1, 0.1), 0, 60.0, 0.08422, 0.02751),
+        (1.0, 0.0, 3.0, (5.0, 1.1, 0.15, 0.1), (0.5, 1.0, 1.2, 0.2, 0.2), 1, 0.0, 0.04501, 0.3597),
+        (20.0, 0.05, 0.0, (1.0, 1.2, 0.15, 0.1), (1.0, 1.0, 1.2, 0.1, NONE), 1, 60.0, 0.08052, 0.08191),
+        (10.0, 0.2, 2.0, (2.0, 1.5, 0.2, 0.1), (0.5, 2.0, 1.5, 0.1, 0.1), 0, 20.0, 0.23989, 0.03204),
+        (1.0, 0.0, 3.0, (5.0, 1.1, 0.15, NONE), (0.0, 1.0, 1.1, 0.1, 0.1), 1, 20.0, 0.15141, 0.2568),
+        (2.0, 0.0, 3.0, (5.0, 1.1, 0.2, NONE), (1.0, 1.0, 1.2, 0.1, 0.1), 1, 20.0, 0.15767, 0.2589),
+        # of the other state nothing is said, with 1.6 to 3.8 times the voltage
+        (2.0, 0.2, 3.0, (10.0, 1.2, 0.1, NONE), (1.0, 5.0, 1.1, 0.2, 0.2), 1, 5.0, 0.23697, None),
+        (10.0, 0.0, 2.0, (2.0, 1.1, 0.1, 0.1), (0.5, 5.0, 1.2, 0.1, 0.2), 0, 0.0, 0.45921, None),
+        (1.0, 0.0, 3.0, (10.0, 1.2, 0.2, NONE), (1.0, 1.0, 1.1, 0.2, 0.1), 1, 60.0, 0.07109, None),
+        (5.0, 0.0, 3.0, (10.0, 1.1, 0.2, NONE), (0.5, 1.0, 1.2, 0.2, 0.1), 1, 60.0, 0.06986, None),
+        (20.0, 0.5, 3.0, (5.0, 1.1, 0.2, NONE), (0.5, 1.0, 1.1, 0.1, 0.1), 0, 60.0, 0.06007, None),
+        (2.0, 0.5, 3.0, (5.0, 1.2, 0.1, NONE), (0.5, 1.0, 1.2, 0.15, 0.1), 0, 20.0, 0.12116, None),
+        (5.0, 0.0, 2.0, (2.0, 1.5, 0.15, NONE), (0.5, 1.0, 1.5, 0.2, 0.1), 1, 60.0, 0.04353, None),
+        (20.0, 0.2, 3.0, (5.0, 1.2, 0.1, NONE), (0.5, 1.0, 1.1, 0.1, 0.1), 0, 60.0, 0.06534, None),
+        (20.0, 0.0, 3.0, (5.0, 1.5, 0.1, NONE), (0.5, 1.0, 1.5, 0.15, 0.1), 0, 60.0, 0.06431, None),
+        # one state only
+        (10.0, 0.0, 2.0, (10.0, 1.5, 0.1, NONE), (1.0, 1.0, 1.2, 0.2, 0.1), 0, 60.0, 0.05251, None),
+        # no limit is reached, and what else would be a state at one is not named
+        (2.0, 1.0, 1.0, (2.0, 1.2, 0.2, NONE), (0.0, 1.0, 1.2, 0.15, NONE), 0, 0.5, 0.14999, None),
+        (10.0, 0.5, 3.0, (5.0, 1.2, 0.1, NONE), (0.0, 2.0, 1.5, 0.1, NONE), 1, 0.0, 0.3448, None),
+    ],
+)
+def test_of_the_states_of_two_converters_that_hold_a_voltage_the_nearest_is_given(
+    km, load_mw, capacitor_mvar, first, second, bus, r_ohm, ka, other
+):
+    names = ("p_mw", "sn_mva", "k", "x1_pu", "x2_pu")
+    b = dict(zip(names, second), control="grid_forming")
+    net = cable_with_two_converters(km, load_mw, b, **dict(zip(names[1:], first)))
+    pp.create_shunt(net, 1, q_mvar=-capacitor_mvar)
+    said = told(net, bus, fault="2ph", r_fault_ohm=r_ohm, tolerance_mva=1e-10)
+    before = net.res_bus.vm_pu.to_numpy()
+    states = sorted(every_state(net, bus, r_ohm), key=lambda state: np.sum((state[0] - before) ** 2))
+    # nothing drives a network to a limit that is none without it
+    free = [state for state in states if not state[4]]
+    (vm_1_pu, _, current, *_), *others = free or [state for state in states if state[3] and state[1] < 1.5]
+    assert current == pytest.approx(ka, abs=1e-5)
+    assert net.res_converter_fault.vm_1_pu.to_numpy() == pytest.approx(vm_1_pu, rel=1e-6)
+    assert net.res_bus_fault.ikss_ka[bus] == pytest.approx(current, rel=1e-6)
+    named = [text for text in said if "more than one state of the network" in text]
+    if other is None:
+        assert others == [] and named == []
+    else:
+        assert others[0][2] == pytest.approx(other, abs=1e-4)
+        assert len(named) == 1 and f"bus {bus} ({ka:.4g} kA or {other:.4g})" in named[0]
 
 
 def test_a_voltage_that_no_converter_has_is_a_warning():
