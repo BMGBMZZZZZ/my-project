@@ -9,11 +9,67 @@
 use std::collections::HashMap;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
-use perunit_numeric::BusType;
+use perunit_numeric::{BusType, LARGEST_ROUNDING};
 
-use crate::results::{ResultTable, Results};
+use crate::results::{ResultTable, Results, nominal_voltages};
 use crate::short_circuit::larger;
-use crate::{Branch, Compiled};
+use crate::{Branch, CompileError, Compiled};
+
+impl Compiled {
+    /// Checks that the `angles` that solve [`dc_problem`](Self::dc_problem)
+    /// tell what flows.
+    ///
+    /// What flows over a branch is the difference of two angles over its
+    /// reactance, and each angle is known to 1e-16 of itself. Over 1e-14 ohm
+    /// at 110 kV megawatts are made of that, and what the other branches at
+    /// its buses carry makes up for them.
+    ///
+    /// # Errors
+    ///
+    /// A reactance for which that can be more than a thousandth of what goes
+    /// through one of its buses, if it is worth a word: 100 W, as in an AC
+    /// power flow, and at 110 kV a kilowatt, at 380 kV 14 of them.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `angles` does not have one entry per row of the problem, or
+    /// if `net` is not the network the problem was compiled from.
+    pub fn check_dc(&self, net: &Network, angles: &[f64]) -> Result<(), CompileError> {
+        /// In MW, and in MW for the square of a kV.
+        const LEAST: [f64; 2] = [1e-4, 1e-7];
+        let n = self.problem.n_bus();
+        assert_eq!(angles.len(), n, "one angle per row of the problem");
+        let vn_of = nominal_voltages(net);
+        let least = |row: usize| {
+            let vn_kv = vn_of[&self.provenance.bus_of_row[row]];
+            f64::max(LEAST[0], LEAST[1] * vn_kv * vn_kv)
+        };
+        let per_radian =
+            |branch: &Branch| (self.problem.base_mva / (branch.x * branch.ratio)).abs();
+        let (mut rounding, mut through) = (vec![0.0; n], vec![0.0; n]);
+        // the angle of one row less itself is nothing without any rounding
+        for branch in (self.branches.iter()).filter(|branch| branch.from != branch.to) {
+            let [from, to] = [angles[branch.from], angles[branch.to]];
+            let all = from.abs() + to.abs() + branch.shift.abs();
+            for row in [branch.from, branch.to] {
+                rounding[row] += 2.0 * f64::EPSILON * per_radian(branch) * all;
+                through[row] += 0.5 * per_radian(branch) * (from - to - branch.shift).abs();
+            }
+        }
+        // "all below", which a NaN is not
+        let sound =
+            |row: usize| rounding[row] <= f64::max(least(row), LARGEST_ROUNDING * through[row]);
+        let smallest = (self.branches.iter())
+            .filter(|branch| !sound(branch.from) || !sound(branch.to))
+            .max_by(|a, b| per_radian(a).total_cmp(&per_radian(b)));
+        match smallest {
+            Some(branch) => Err(CompileError::NextToNoReactance {
+                element: branch.element,
+            }),
+            None => Ok(()),
+        }
+    }
+}
 
 /// Writes the result tables for the angles (radians, one per row) that
 /// solve [`Compiled::dc_problem`].
@@ -30,13 +86,7 @@ pub fn dc_results(net: &Network, compiled: &Compiled, angles: &[f64]) -> Results
     let sqrt3 = 3.0_f64.sqrt();
     let row_of = |bus: i64| compiled.provenance.row_of_bus(bus);
     let vm: Vec<f64> = compiled.problem.v_start.iter().map(|v| v.norm()).collect();
-    let vn_of: HashMap<i64, f64> = net
-        .buses
-        .index
-        .iter()
-        .copied()
-        .zip(net.buses.vn_kv.iter().copied())
-        .collect();
+    let vn_of = nominal_voltages(net);
 
     // Active power into every branch at its from-side, in MW; none leaves on the way.
     let flow = |branch: &Branch| {

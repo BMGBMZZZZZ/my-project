@@ -453,7 +453,10 @@ def rundcpp(net: Any, *, negative_i0: str = "capacitive", **pandapower_options: 
     ValueError
         An option has a value that is not offered.
     NetworkError
-        The network cannot be turned into a power-flow problem.
+        The network cannot be turned into a power-flow problem, or it has a
+        reactance as good as zero, beside which the flows would be the
+        rounding of double precision: for example below 1e-12 ohm at 110 kV.
+        A closed switch without ``z_ohm`` joins two buses.
     SolverError
         A part of the network has no path of finite reactance to a
         reference bus. pandapower's ``LoadflowNotConverged`` too if

@@ -308,6 +308,12 @@ impl Results {
     }
 }
 
+/// The nominal voltage in kV of every bus by its label.
+pub(crate) fn nominal_voltages(net: &Network) -> HashMap<i64, f64> {
+    let of_bus = |(&bus, &vn_kv): (&i64, &f64)| (bus, vn_kv);
+    (net.buses.index.iter().zip(&net.buses.vn_kv).map(of_bus)).collect()
+}
+
 /// Writes the result tables for the voltages `v` of the compiled problem.
 ///
 /// # Panics
@@ -319,13 +325,7 @@ pub fn results(net: &Network, compiled: &Compiled, v: &[Complex64]) -> Results {
     assert_eq!(v.len(), n, "one voltage per row of the problem");
     let sn = net.sn_mva;
     let row_of = |bus: i64| compiled.provenance.row_of_bus(bus);
-    let vn_of: HashMap<i64, f64> = net
-        .buses
-        .index
-        .iter()
-        .copied()
-        .zip(net.buses.vn_kv.iter().copied())
-        .collect();
+    let vn_of = nominal_voltages(net);
 
     // What the bus elements feed into the network at every row, in MVA.
     let mut current = vec![Complex64::ZERO; n];

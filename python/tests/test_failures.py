@@ -198,7 +198,7 @@ def with_a_joint(x_ohm, vn_kv):
 
 
 @pytest.mark.parametrize("vn_kv", [110.0, 10.0, 0.4])
-@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g", None])
 def test_beside_an_impedance_as_good_as_zero_a_result_is_right_or_refused(vn_kv, fault):
     """In the matrix the impedance stands beside those of the lines, and
     from 1e-13 ohm on the rounding of the sum was a line of its own: 1e-14 ohm

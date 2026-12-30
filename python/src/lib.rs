@@ -446,8 +446,13 @@ fn run_dc<'py>(
     };
     let (tables, caveats) = py.detach(|| {
         let compiled = compile_with(&net, &options)?;
-        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?)
-            .map_err(|err| RunError::Solver(err.message(|row| compiled.name_of_row(row))))?;
+        let angles = solve_dc::<DefaultLu>(&compiled.dc_problem()?).or_else(|err| {
+            // a reactance as good as zero makes the matrix singular as well
+            compiled.check_dc(&net, &vec![1.0; compiled.problem.n_bus()])?;
+            let message = err.message(|row| compiled.name_of_row(row));
+            Err(RunError::Solver(message))
+        })?;
+        compiled.check_dc(&net, &angles)?;
         Ok::<_, RunError>((dc_results(&net, &compiled, &angles), compiled.dc_caveats()))
     })?;
     Ok((tables_to_python(py, Some(&tables))?, in_words(&caveats)))

@@ -61,6 +61,12 @@ pub enum CompileError {
         /// The calculation: a DC power flow, the fast-decoupled method.
         method: &'static str,
     },
+    /// A branch has so little reactance that what a DC power flow finds
+    /// beside it is rounding.
+    NextToNoReactance {
+        /// The line or transformer.
+        element: ElementRef,
+    },
     /// The element uses something perunit does not model yet.
     Unsupported {
         /// The element.
@@ -169,6 +175,14 @@ impl fmt::Display for CompileError {
                 write!(
                     f,
                     "{element} has no series reactance, which {method} divides by"
+                )
+            }
+            CompileError::NextToNoReactance { element } => {
+                write!(
+                    f,
+                    "the reactance of {element} is as good as zero: beside it the flows of a DC \
+                     power flow are the rounding of double precision. Join what it connects (a \
+                     switch with z_ohm = 0) or enter a larger one"
                 )
             }
             CompileError::Unsupported { element, what } => {
