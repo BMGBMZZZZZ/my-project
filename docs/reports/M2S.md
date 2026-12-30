@@ -508,12 +508,13 @@ a source has of a fault beside others has a d.c. component of several parts, eac
 with a time constant of its own: some of it stays when the rest is gone, and where
 other sources hold the voltage on its way at another angle it can grow at first, to
 1.8 times the alternating current in one of the tests. So its course is solved for,
-from the impedances at 14 complex frequencies for the peak and 19 for the heat
+from the impedances at 22 complex frequencies for the peak and 19 for the heat
 (J. A. C. Weideman and L. N. Trefethen, Parabolic and hyperbolic contours for
 computing the Bromwich integral, Mathematics of Computation 76, 2007, 1341-1356,
 doi:10.1090/S0025-5718-07-01945-X), with the fictitious resistances of the
-generators. No exponential in it is off by more than 1.5e-4. A source alone has the
-standard's formulas by this. A peak or a heat that no loop has, because the d.c.
+generators. No exponential in it is off by more than 1.6e-4. The peak is looked for
+from 1/256 of a period on: that of a source behind a cable of much resistance can
+be over within a millisecond. A source alone has the standard's formulas by this. A peak or a heat that no loop has, because the d.c.
 component is above the alternating current for long, is its own factor, and
 `kappa` and `m` are above 2. Neither `topology` nor `kappa_method` has a say in it;
 they are about the fault.
@@ -546,6 +547,15 @@ element. One instant does not tell the heat: two feeders of the review had
 2.25 instead of 3.49 kA and 2.26 instead of 1.83 kA for a fault of 0.1 s. And an
 element without resistance anywhere, in a dead end or in an island of its own,
 made it `sqrt(3) I"k` for every source and any duration.
+
+Until the review of that repair the search for the peak began an eighth of a period
+after the fault. That is too late for what a ring of thin cables gives on its longer
+way: of 4,000 sources in 2,000 random rings of two feeders, with cables of `R/X` from
+0.1 to 20, 307 had a peak too low by more than 1 %, by 80 % at worst. Most of them had
+a small share of the fault; of the 2,088 with more than half of it 10 were too low, by
+18 % at worst. Two feeders of 16 MVA at 0.4 kV with 200 m of 16 mm2 copper between
+them, and the fault behind another 100 m at the first: 0.145 instead of 0.343 kA from
+the second. The peak of the fault itself does not go by this search.
 
 Two limits:
 

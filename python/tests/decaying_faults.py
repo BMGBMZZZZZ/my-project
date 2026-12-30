@@ -90,8 +90,8 @@ def dc_left(lam, part, turned):
 
 def highest_peak(lam, part, turns=20):
     """The highest peak of a current within ``turns`` turns of the network, at the worst instant for a fault to begin, as a
-    multiple of the peak of its alternating part."""
-    turned = np.linspace(0.0, 2.0 * math.pi * turns, 400 * turns + 1)
+    multiple of the peak of its alternating part. It can be over within a hundredth of the first turn."""
+    turned = 2.0 * math.pi * np.concatenate([np.geomspace(1e-5, 0.125, 600), np.linspace(0.125, turns, math.ceil(400 * turns))])
     course = np.exp(1j * turned) * part.sum() - np.exp(-np.outer(turned, lam)) @ part
     return np.abs(course).max() / abs(part.sum())
 

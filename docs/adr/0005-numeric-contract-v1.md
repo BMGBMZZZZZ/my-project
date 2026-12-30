@@ -262,8 +262,8 @@ amendment 7 this replaces the second point:
 Every other frequency costs a factorization, and a solution per fault. `I"k` alone
 has none, the peak and the thermal equivalent current one, the breaking current
 four more. With a fault at every one of 9,241 buses (case9241pegase) that is 5 s,
-11 s and 35 s. For one fault with the currents of the sources there are 34 more,
-for the whole course of the d.c. component of every source, and 71 beside a phase
+11 s and 35 s. For one fault with the currents of the sources there are 42 more,
+for the whole course of the d.c. component of every source, and 87 beside a phase
 shifter, where the conjugate frequencies count too. One of these 9,241 buses then
 takes 1.3 s, and 0.3 s for `I"k` alone; one of case118 10 ms and 4 ms. The matrices
 have one pattern, which is analysed once, and are factorized one after the other, so

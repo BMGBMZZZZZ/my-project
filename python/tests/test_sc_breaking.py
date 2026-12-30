@@ -12,7 +12,7 @@ import warnings
 import numpy as np
 import pandapower as pp
 import pytest
-from decaying_faults import ByHand, dc_left, factors, kappa, mu, q, split, transient
+from decaying_faults import ByHand, dc_left, factors, highest_peak, kappa, mu, q, split, transient
 from pi_section import pi_section
 
 import perunit
@@ -547,6 +547,42 @@ def test_the_heat_of_a_source_whose_dc_component_has_two_parts(station, ikss, ex
         assert row.ikss_ka == pytest.approx(ikss, abs=5e-5)
         assert hand.exact_peaks(2, tk_s)[1]["ext_grid", 0][1] * ikss == pytest.approx(ith, abs=2e-4)
         assert -0.005 < row.ith_ka / ith - 1.0 < 0.02
+
+
+@pytest.mark.parametrize(
+    "tie, ip",
+    [(4.43 + 1.0j, (0.3224, 3.6042)), (8.68 + 1.2j, (0.1467, 1.9754)), (7.6 + 0.53j, (0.2600, 2.2757))],
+    ids=["70 mm2 of aluminium", "35 mm2 of aluminium", "R/X of 14"],
+)
+def test_the_peak_of_a_source_that_is_over_in_a_millisecond(tie, ip):
+    """Two feeders of 300 MVA in a ring of cable, 10 km of it between them and 5 km to the fault. At first the inductances
+    share out the current of the fault, and soon the resistances do: the feeder behind the long cable has its peak after 1.2,
+    0.7 and 0.5 ms, the other one after 6. The exact values are from the two loops in steps of 1 us."""
+    net = two_feeders((300.0, 0.1), tie, tie / 2.0)
+    perunit.calc_sc(net, bus=2, ip=True, branch_results=True)
+    rows = net.res_ext_grid_sc
+    exact = ByHand(net).exact_peaks(2, 0.1)[1]
+    for k in (0, 1):
+        assert SQRT2 * exact["ext_grid", k][0] * rows.ikss_ka[k] == pytest.approx(ip[k], abs=1.5e-4)
+        assert -0.005 < rows.ip_ka[k] / ip[k] - 1.0 < 0.02
+
+
+def test_the_peaks_of_two_feeders_in_a_ring_of_any_cable():
+    rng = np.random.default_rng(0)
+    early, errors = 0, []
+    for _ in range(60):
+        cable = lambda: complex(1.0, 1.0 / 10.0 ** rng.uniform(-1.0, 1.3)) * 10.0 ** rng.uniform(-1.0, 1.0)  # noqa: E731
+        net = two_feeders((10.0 ** rng.uniform(2.0, 3.0), 10.0 ** rng.uniform(-2.0, 0.0)), cable(), cable())
+        hand = ByHand(net)
+        perunit.calc_sc(net, bus=2, ip=True, branch_results=True)
+        lam, _, parts = hand.transient(2, for_peak=True)
+        for k, row in net.res_ext_grid_sc.iterrows():
+            peak = highest_peak(lam, parts["ext_grid", k])
+            early += highest_peak(lam, parts["ext_grid", k], turns=1 / 8) > 0.999 * peak
+            errors.append(row.ip_ka / (SQRT2 * peak * row.ikss_ka) - 1.0)
+    # a good part of them has its peak within the first eighth of a turn
+    assert early >= 5, early
+    assert -0.01 < min(errors) and max(errors) < 0.025
 
 
 @pytest.mark.parametrize("what", ["an island", "a dead end", "an idle transformer"])

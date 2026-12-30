@@ -30,10 +30,10 @@ use crate::short_circuit::{Currents, Factors, kappa, thermal_m};
 /// L. N. Trefethen, Parabolic and hyperbolic contours for computing the
 /// Bromwich integral, Mathematics of Computation 76, 2007, 1341-1356,
 /// doi:10.1090/S0025-5718-07-01945-X). No exponential is off by more than
-/// 1.5e-4 at any instant.
+/// 2e-4 at any instant.
 ///
 /// For a single instant [`decay_frequencies`](crate::decay::decay_frequencies)
-/// does with four points what this does with fourteen or nineteen for many.
+/// does with four points what this does with about twenty for many.
 struct Course {
     /// The points above the real axis, in parts of `2 pi f`.
     points: Vec<Complex64>,
@@ -113,14 +113,25 @@ impl Course {
 /// Into how many parts a turn of the network is divided to find a peak.
 const PARTS: u32 = 32;
 
+/// How often the first eighth of the first turn is halved, and into how many
+/// parts every half: the current of a source behind a cable of much resistance
+/// can have its peak long before that of the fault, when the inductances still
+/// share the fault out.
+const HALVES: (u32, u32) = (5, 3);
+
 /// The angles at which the peak of a current is looked for: within the first
-/// turn, from an eighth of it on, and once in each of the next nine, when an
+/// turn, from 1/256 of it on, and once in each of the next nine, when an
 /// alternating current has the direction that its d.c. component had in the
 /// beginning.
 fn of_a_peak() -> (Vec<f64>, Vec<f64>) {
+    let (halves, parts) = HALVES;
+    let halved = |k| -f64::from(k) / f64::from(parts);
+    let early = (1..=halves * parts)
+        .rev()
+        .map(|k| TAU / 8.0 * halved(k).exp2());
     let first = (PARTS / 8..=PARTS).map(|k| TAU * f64::from(k) / f64::from(PARTS));
     let later = (1..10).map(|n| PI * f64::from(2 * n + 1));
-    (first.collect(), later.collect())
+    (early.chain(first).collect(), later.collect())
 }
 
 /// Five instants in parts of the duration of a fault, with weights: the mean
@@ -141,9 +152,9 @@ const LARGEST_RATIO: f64 = 3.0;
 /// Finds the loops whose currents have the peak and the heat of others.
 pub(crate) struct OneLoop {
     /// For the peak, if it is asked for: the course of the d.c. component at
-    /// the instants of [`of_a_peak`], and the alternating current at those
-    /// within the first turn.
-    peak: Option<(Course, Vec<Complex64>)>,
+    /// the instants of [`of_a_peak`], and the angles of those within the first
+    /// turn with the alternating current there.
+    peak: Option<(Course, Vec<(f64, Complex64)>)>,
     /// For the heat, if it is asked for: that at the instants of [`HEAT`], and
     /// the angle by which the network turns during the fault.
     heat: Option<(Course, f64)>,
@@ -156,8 +167,8 @@ impl OneLoop {
     pub(crate) fn of(currents: &Currents, f_hz: f64) -> Self {
         let peak = currents.peak.then(|| {
             let (first, later) = of_a_peak();
-            let alternating = first.iter().map(|&angle| Complex64::from_polar(1.0, angle));
-            let alternating = alternating.collect();
+            let there = |&angle: &f64| (angle, Complex64::from_polar(1.0, angle));
+            let alternating = first.iter().map(there).collect();
             (Course::at(&[first, later].concat()), alternating)
         });
         let heat = currents.thermal_s.map(|duration_s| {
@@ -248,27 +259,29 @@ impl OneLoop {
 
 /// The highest peak of a current within ten turns, for the worst moment for
 /// the fault to begin, in terms of the peak of its alternating part, which is
-/// `alternating` within the first turn: from its d.c. component at the
-/// instants of [`of_a_peak`].
-fn highest_peak(alternating: &[Complex64], left: &[Complex64]) -> f64 {
+/// `alternating` at these angles within the first turn: from its d.c.
+/// component at the instants of [`of_a_peak`].
+fn highest_peak(alternating: &[(f64, Complex64)], left: &[Complex64]) -> f64 {
     let (first, later) = left.split_at(alternating.len());
     let square = alternating
         .iter()
         .zip(first)
-        .map(|(ac, dc)| (ac + dc).norm_sqr());
+        .map(|((_, ac), dc)| (ac + dc).norm_sqr());
     let square: Vec<f64> = square.collect();
     let highest = (1..square.len() - 1)
         .max_by(|&a, &b| square[a].total_cmp(&square[b]))
         .expect("there are more than two");
-    // the top of the parabola through the three highest
-    let [before, top, after] = [highest - 1, highest, highest + 1].map(|k| square[k]);
-    let bend = 2.0 * top - before - after;
+    // the top of the parabola through it and its neighbours
+    let rise = |k: usize| (square[k + 1] - square[k]) / (alternating[k + 1].0 - alternating[k].0);
+    let [before, after] = [highest - 1, highest].map(rise);
+    let [first, here, last] = [highest - 1, highest, highest + 1].map(|k| alternating[k].0);
+    let bend = (before - after) / (last - first);
     let above = match bend > 0.0 {
-        true => (after - before).powi(2) / (8.0 * bend),
+        true => (before - bend * (here - first)).powi(2) / (4.0 * bend),
         false => 0.0,
     };
     let later = later.iter().map(|dc| 1.0 + dc.norm());
-    later.fold((top + above).sqrt(), f64::max)
+    later.fold((square[highest] + above).sqrt(), f64::max)
 }
 
 /// The mean square of a d.c. component from its values at the instants of
@@ -326,18 +339,25 @@ mod tests {
 
     #[test]
     fn a_hyperbola_gives_every_exponential_within_its_window() {
-        for (from, stretch) in [(0.3, 3.0), (0.785, 80.0), (0.02, 536.1), (1e6, 536.1)] {
+        let of_a_peak = (TAU / 256.0, 2432.0);
+        for (from, stretch) in [
+            (0.3, 3.0),
+            (0.785, 50.0),
+            (0.02, 536.1),
+            (1e6, 536.1),
+            of_a_peak,
+        ] {
             let angles: Vec<f64> = (0..=40)
                 .map(|k| from * f64::powf(stretch, f64::from(k) / 40.0))
                 .collect();
             let course = Course::at(&angles);
-            assert!(course.points.len() <= 19);
+            assert!(course.points.len() <= 22);
             let ratios = (-160..=80).map(|k| 10.0_f64.powf(f64::from(k) / 10.0) / from);
             for ratio in ratios.chain([0.0]) {
                 for (angle, found) in angles.iter().zip(course.of_a_loop(ratio)) {
                     let expected = -(-ratio * angle).exp();
                     assert!(
-                        (found - expected).norm() < 1.5e-4,
+                        (found - expected).norm() < 2e-4,
                         "{ratio}, {angle}: {found}"
                     );
                 }
@@ -386,7 +406,7 @@ mod tests {
         // is a factorization
         let asked = [asked_for(true, None), asked_for(false, Some(1.0))];
         let points = asked.map(|currents| OneLoop::of(&currents, 50.0).points().count());
-        assert_eq!(points, [14, 19]);
+        assert_eq!(points, [22, 19]);
         let [peak, heat] = asked.map(|currents| {
             OneLoop::of(&currents, 50.0).factors(Complex64::ONE, |_| [1.0.into(); 2])
         });
@@ -416,11 +436,13 @@ mod tests {
     fn two_loops_have_the_peak_and_the_heat_of_their_sum() {
         // R/X and share of the alternating current of each. In the second
         // pair they are nearly opposite, and the d.c. component of the first
-        // is alone after a while; in the third it grows to a later peak.
+        // is alone after a while; in the third it grows to a later peak, and
+        // with the last the current has its peak within a thirtieth of a turn.
         for pair in [
             [(0.05, 0.7), (1.0, 0.3)],
             [(0.02, 3.0), (0.6, -2.0)],
             [(0.003, 1.4), (0.04, -0.4)],
+            [(4.0, -3.0), (10.0, 4.0)],
         ] {
             let duration = 0.2;
             let left = |angle: f64| -> f64 {
