@@ -203,17 +203,24 @@ Found by the audit of 2026-12-29 and added to this list:
     6.7 % less). The legs of a pi section that stands for a transformer are
     not to earth but its ratio, and that stays, as does its angle; the
     MATPOWER reader writes such elements. They are told apart by the
-    admittances: for a ratio `t` at the from-side `Ytt / Yff` is `t²`, real
-    and positive, and the transfer admittances of the two directions have
-    one magnitude (until 2026-12-29 by the signs of the legs: a cable with a
-    reactor at one end kept its charging, up to 8.8 % in `I"k`). **One case
-    stays ambiguous**: without resistance and angle any two legs fulfil this.
-    Two inductive or two capacitive ones are then taken for a line's, an
+    admittances: for a ratio `t` at the from-side `Ytt / Yff` is `t²`. An
+    element is a transformer if this ratio and its angle leave less to earth
+    than a plain impedance does; one without an angle only if its legs also
+    have the conductances that the ratio gives them, which a line's do not.
+    No values have to be equal for that, so that those of a table with few
+    digits will do. (Until 2026-12-29 the signs of the legs decided: a cable
+    with a reactor at one end kept its charging, up to 8.8 % in `I"k`. For a
+    day the quotient had to be real to nine digits: a 110/20 kV transformer of
+    25 MVA that turns by 150 degrees gave 7.053 instead of 6.142 kA behind
+    3000 MVA if it was written with nine digits or as `float32`.) **One case
+    stays ambiguous**: without resistance there are no such conductances.
+    Two inductive or two capacitive legs are then taken for a line's, an
     inductive and a capacitive one for a ratio. A transformer with so much
     charging that it hides the ratio is taken for a line: at 110 kV behind
     500 MVA, with a ratio of 0.98, 0.1 p.u. of reactance and 0.41 p.u. of
     charging on 100 MVA, 1.8175 kA where 1.7563 flow. `calc_sc` warns of such an
-    element. Method C scales the reactance of such a transformer as a whole;
+    element, and of one whose conductances are only part of what its ratio
+    needs. Method C scales the reactance of such a transformer as a whole;
     pandapower scales the middle of the pi section and leaves its legs (0.3 %
     in `ip` at a ratio of 0.95 in the test network).
 
@@ -530,7 +537,7 @@ No number changes.
 | `parallel` above 1 with `rn_ohm` or `xn_ohm`, line-to-earth faults | one impedance for all neutrals, as in pandapower |
 | Converters raise the current of an unbalanced fault by more than 5 % although the positive-sequence voltage, with what they feed in, is no lower than before the fault (a neutral earthed through a resistor or a coil, or isolated; converters that are strong against the network) | they are counted with `k In`, which they feed when the voltage falls: 0.40 kA become 1.22 kA behind 50.5 ohm at 35 kV in the study's off-grid mode ([S](S.md#limits-of-the-method-whatever-the-implementation)) |
 | Transformers in a loop whose vector groups do not add up, three-phase faults | the fault leaves them out and is calculated as if they did; in operation they drive a current around the loop. An unbalanced fault is refused |
-| An impedance element without resistance that can be a line or a transformer off its nominal ratio; also in a DC power flow | it is taken for a line (difference 22) |
+| An impedance element that can be a line or a transformer off its nominal ratio, for want of a resistance or because the conductances of its legs are only part of what its ratio needs; also in a DC power flow | it is taken for what it is nearer to, without resistance for a line (difference 22) |
 | The rated voltages of a transformer fit its buses better with two of them exchanged; also in a power flow | it is calculated as it stands, connected the wrong way round |
 | A line or a switch joins two nominal voltages less than 10 % apart; also in a power flow | voltages in per unit pass unchanged, as through a transformer |
 
@@ -581,6 +588,7 @@ No number changes.
 | 300 random networks, `res_bus_sc` | pandapower | no difference (since 2026-12-29: with the networks written for the same reading of the lowest currents, see the summary) |
 | 400 random networks, branch tables for one fault | pandapower | 338 equal, 62 on which pandapower fails |
 | 132 random networks in which transformers are written as impedance elements, in either direction, some beside another transformer (2026-12-29) | the same networks with transformers, every column of a three-phase and a line-to-line fault | equal, 2e-12 |
+| 120 random meshed networks of two voltage levels in which transformers are written as impedance elements with 5, 6, 8, 9 and 10 digits and as `float32` (2026-12-30) | the same networks with transformers, `I"k` at every bus | equal within what the digits allow: 1e-7 with ten digits, 1e-3 with six, 1e-2 with five |
 | 105 random networks with impedance elements of any angle in loops with transformers (2026-12-29) | `calc_fault` of the network without load, which has every angle in its matrices | equal, 1e-14 |
 | Network of IEC TR 60909-4 without generators, `I"k` and `ip` by method C at five buses | values from PowerFactory, as given in pandapower's test file | largest difference 9e-5 kA in 40 kA |
 | The feeder alone | its own short-circuit power | exact |

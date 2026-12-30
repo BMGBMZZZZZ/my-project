@@ -83,9 +83,9 @@ pub enum Caveat {
     /// For a DC power flow: impedances that differ in their two directions, of
     /// which it takes one.
     OneReactance(Vec<ElementRef>),
-    /// Impedances taken for lines that could as well be transformers off
-    /// their nominal ratio, where the difference counts: for a fault and in a
-    /// DC power flow.
+    /// Impedances that could be lines as well as transformers off their
+    /// nominal ratio, where the difference counts: for a fault and in a DC
+    /// power flow.
     LineOrTransformer(Vec<ElementRef>),
     /// Transformers whose tap changer is outside of the range their table
     /// gives for it.
@@ -330,9 +330,10 @@ impl fmt::Display for Caveat {
             ),
             Caveat::LineOrTransformer(elements) => write!(
                 f,
-                "{}: without resistance, a line whose legs (bf_pu, bt_pu) differ and a transformer \
-                 off its nominal ratio have the same values. It is taken for a line, and there is \
-                 no ratio in the results. Enter a transformer as one",
+                "{}: can be a line whose legs (bf_pu, bt_pu) differ or a transformer off its nominal \
+                 ratio, whose legs have conductances as well (gf_pu, gt_pu). Without resistance \
+                 there are none, and it is taken for a line; what has half of them or more is \
+                 taken for a transformer. Enter a transformer as one",
                 Listed(elements)
             ),
             Caveat::TapOutOfRange { elements, column } => {

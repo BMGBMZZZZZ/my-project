@@ -9,7 +9,7 @@ import warnings
 import numpy as np
 import pandas as pd
 import pytest
-from pi_section import pi_section
+from pi_section import pi_section, rounded
 
 import perunit
 
@@ -2009,6 +2009,16 @@ def test_an_impedance_that_stands_for_a_transformer_is_one_in_every_power_flow(r
         for table in ("res_bus", "res_line", "res_ext_grid"):
             assert np.allclose(net[table], section[table], rtol=1e-6, atol=1e-6, equal_nan=True), (options, table)
         assert section.res_impedance.p_from_mw[0] == pytest.approx(net.res_trafo.p_hv_mw[0], rel=1e-7)
+        # With the digits of a table too. Taken for a line, as an element of 150 degrees with seven digits once was, it
+        # starts Newton's method half a turn off, which does not converge then
+        few = rounded(section, "7 digits")
+        if options is None:
+            perunit.rundcpp(few)
+        else:
+            perunit.runpp(few, **options)
+        assert np.allclose(few.res_bus.vm_pu, net.res_bus.vm_pu, rtol=1e-5, equal_nan=True), options
+        apart = few.res_bus.va_degree - net.res_bus.va_degree  # half a turn has two names
+        assert np.allclose(apart - 360.0 * np.round(apart / 360.0), 0.0, atol=1e-4), options
 
 
 def test_the_fast_decoupled_method_takes_both_directions_of_an_impedance():

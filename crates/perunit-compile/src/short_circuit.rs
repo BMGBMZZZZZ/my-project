@@ -1251,7 +1251,8 @@ impl ShortCircuit {
     /// do not multiply to one, or a phase shifter turns the voltage in it, a
     /// current flows in it without any load, and it depends on what the
     /// method leaves out: the part of the network with the fault holds NaN
-    /// then. So does another part whose transformers are off their nominal
+    /// then. (Not for a ten-thousandth, which is what is left of a ratio
+    /// written into an impedance element with five digits.) So does another part whose transformers are off their nominal
     /// ratio, since nothing says what its voltage is.
     pub(crate) fn voltages_without_load(&self, row: usize) -> Vec<Complex64> {
         const UNKNOWN: Complex64 = Complex64::new(f64::NAN, f64::NAN);
@@ -1304,7 +1305,7 @@ impl ShortCircuit {
                         part.push(there);
                     }
                     // not so if either is NaN
-                    consistent &= (voltages[there] - voltage).norm() <= 1e-6 * voltage.norm();
+                    consistent &= (voltages[there] - voltage).norm() <= 1e-4 * voltage.norm();
                 }
             }
             if !consistent {

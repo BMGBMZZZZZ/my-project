@@ -16,7 +16,7 @@ import pandapower as pp
 import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
-from pi_section import pi_section
+from pi_section import pi_section, rounded
 
 import perunit
 
@@ -918,7 +918,7 @@ LEGS = {
 @pytest.mark.parametrize("legs", list(LEGS))
 def test_what_an_impedance_element_has_to_earth_is_left_out(legs):
     """Reactors and capacitances are no part of a fault, neither as net.shunt nor as legs of an element."""
-    for resistance in (0.02, 0.0):
+    for resistance in (0.02, 1e-6, 1e-9, 3e-10, 0.0):
         net = station()
         far = pp.create_bus(net, 10.0)
         pp.create_impedance(net, 0, far, resistance, 0.1, 20.0)
@@ -963,6 +963,53 @@ def test_a_pi_section_that_stands_for_a_transformer_is_one(r, x, charging, ratio
                 if column.endswith("_degree"):  # a current that is zero has none
                     continue
                 assert np.allclose(lines[column], expected[column], rtol=1e-9, atol=1e-9, equal_nan=True), (fault, bus, column)
+
+
+FEW_DIGITS = {"10 digits": 1e-8, "9 digits": 1e-7, "float32": 1e-6, "7 digits": 1e-5, "6 digits": 1e-4, "5 digits": 1e-3, "4 digits": 1e-2}
+
+
+@pytest.mark.parametrize("how", [*FEW_DIGITS, "5 decimals"])
+@pytest.mark.parametrize("ratio, shift, expected", [(1.0, 150.0, 6.1417), (1.0, 30.0, 6.1417), (1.05, 0.0, 6.1824), (0.95, 0.0, 6.0951)])
+def test_a_transformer_written_as_an_impedance_element_is_one_with_few_digits_too(ratio, shift, expected, how):
+    """110/20 kV, 25 MVA, z = 0.005 + j0.12, behind 3000 MVA with R/X = 0.1, written as an impedance element.
+
+    On 100 MVA the fault at 20 kV sees 1.1 * 100/3000 at the angle of R/X = 0.1 over the square of the ratio, and
+    4 * (0.005 + j0.12). The values of the element are the ones of a table: a digit less moves the result by about as
+    much. When ratio and angle were read from values that agree to nine digits only, nine digits gave 7.053 kA with 150
+    degrees, 6.185 with 30, 5.869 with a ratio of 1.05 and 6.441 with one of 0.95.
+    """
+    net = station(110.0, 3000.0, 0.1)
+    low = pp.create_bus(net, 20.0)
+    pi_section(net, 0, low, 0.005, 0.12, 0.0, ratio, shift, 25.0)
+    by_hand = 1.1 * 100.0 / (SQRT3 * 20.0) / abs(split(1.1 * 100.0 / 3000.0, 0.1) / ratio**2 + 4.0 * (0.005 + 0.12j))
+    assert by_hand == pytest.approx(expected, abs=5e-5)
+    net = rounded(net, how)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert results(net).ikss_ka[low] == pytest.approx(by_hand, rel=FEW_DIGITS.get(how, 1e-3))
+        assert results(net, fault="2ph").ikss_ka[low] == pytest.approx(SQRT3 / 2.0 * by_hand, rel=FEW_DIGITS.get(how, 1e-3))
+
+
+@pytest.mark.parametrize("how", ["9 digits", "float32", "6 digits", "5 digits"])
+@pytest.mark.parametrize("shift", [30.0, 150.0, 330.0])
+def test_a_transformer_and_an_impedance_element_with_few_digits_turn_alike(shift, how):
+    """The two ways of the next test, 2.18767 kA: the angles agree as far as the digits of the element go. With the
+    ratio and the angle lost, six digits gave 2.2141 kA for 30 degrees and 1.8732 for 150, and a warning that the
+    phase shifts of the two do not add up; a line-to-line fault was refused."""
+    net = station(110.0, 500.0, 0.1)
+    far = pp.create_bus(net, 110.0)
+    line(net, far, pp.create_bus(net, 110.0), 0.1, 0.4)
+    z = 0.002 + 0.08j
+    pp.create_transformer_from_parameters(net, 0, far, 100.0, 110.0, 110.0, 0.2, 100.0 * abs(z), 0.0, 0.0, shift_degree=shift)
+    pi_section(net, 0, far, z.real, z.imag, 0.0, 1.0, shift, 100.0)
+    net = rounded(net, how)
+    options = dict(case="min", ip=True, branch_results=True, bus=far)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert results(net, **options).ikss_ka[far] == pytest.approx(2.18767, rel=max(FEW_DIGITS[how], 3e-6))
+        assert results(net, fault="2ph", **options).ikss_ka[far] == pytest.approx(SQRT3 / 2.0 * 2.18767, rel=max(FEW_DIGITS[how], 3e-6))
+        # the voltages without load are known: no current worth a word flows in the loop
+        assert results(net, "res_trafo_sc", **options).vm_hv_pu.notna().all()
 
 
 @pytest.mark.parametrize("reverse", [False, True])
@@ -1063,7 +1110,7 @@ def test_what_can_be_a_line_or_a_transformer_is_said_where_it_matters():
     net = network(0.0)
     assert net.impedance.bf_pu[0] > 0.0 and net.impedance.bt_pu[0] > 0.0
     for calculate in (perunit.calc_sc, perunit.rundcpp):
-        with pytest.warns(UserWarning, match=r"impedance\[0\]: without resistance, a line .* and a transformer .* taken for a line"):
+        with pytest.warns(UserWarning, match=r"impedance\[0\]: can be a line .* or a transformer .* taken for a line"):
             calculate(net)
     with warnings.catch_warnings():
         warnings.simplefilter("error")

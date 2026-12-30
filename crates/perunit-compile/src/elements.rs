@@ -96,63 +96,130 @@ impl Branch {
     }
 }
 
-/// The ratio and the angle in radians, at the from-side, of the transformer
-/// that the two-port `y` of an impedance element stands for, if it does.
+/// What the two-port of an impedance element stands for.
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Reading {
+    /// The ratio and the angle in radians, at the from-side, of a
+    /// transformer; `None` for a line.
+    tap: Option<(f64, f64)>,
+    /// Whether it could as well be the other of the two, with a ratio that
+    /// would change a result by a thousandth.
+    unclear: bool,
+}
+
+/// An angle in radians up to which the two directions of an impedance element
+/// are taken for equal.
+const NO_ANGLE: f64 = 1e-6;
+
+/// The share of the resistance in an impedance up to which it is taken for
+/// none.
+const NO_RESISTANCE: f64 = 1e-10;
+
+/// Reads the two-port `y` of an impedance element: whether it stands for a
+/// transformer, and for which one.
 ///
 /// A transformer of the ratio `t` and the angle `s` before an admittance `ys`
 /// with an admittance `l` to earth at either end is
 /// `(ys + l) / t^2`, `-ys e^(js) / t`, `-ys e^(-js) / t`, `ys + l`: that is how a
 /// branch of a MATPOWER case is written. `t^2` is the last over the first
-/// whatever `l` is, and a line, which has neither ratio nor angle, is not
-/// taken for one: with a resistance the quotient is real only if its two
-/// admittances to earth are the same. Without resistance it is always real;
-/// legs of the same kind are then those of a line, legs of which one is
-/// inductive and one capacitive those of a transformer
-/// ([`line_or_transformer`]).
-fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
-    let ratio = possible_ratio(y)?;
+/// whatever `l` is. The values come from tables, often with few digits, so that
+/// nothing here asks for equality:
+///
+/// - It is a transformer only if that leaves less to earth at its ends than a
+///   plain impedance does. What differs by direction and has nothing to earth,
+///   as in a reduced network, stays as it is given.
+/// - The angle is in the two admittances between the ends. An element with
+///   one is no line, and has the ratio that `t^2` gives.
+/// - Without an angle, a line whose admittances to earth differ has a `t` that
+///   is not 1 as well. Its admittances are susceptances, whereas a ratio changes
+///   the conductances to earth too, and makes one of them negative: as a
+///   multiple of the difference that the ratio alone makes between the two
+///   ends, theirs is 1 for a transformer and 0 for a line. Of conductances of
+///   which none is negative, as a line with losses at its ends has them and a
+///   transformer whose core takes more than its ratio gives, only just this
+///   difference is a ratio.
+/// - Without resistance nothing tells the two apart but the signs: legs of the
+///   same kind are then those of a line, legs of which one is inductive and one
+///   capacitive those of a transformer.
+fn read_two_port(y: [Complex64; 4]) -> Reading {
+    const LINE: Reading = Reading {
+        tap: None,
+        unclear: false,
+    };
+    let [ff, ft, tf, tt] = y;
+    let square = tt / ff;
+    if !(square.re > 0.0 && square.norm().is_finite()) {
+        return LINE;
+    }
+    let ratio = square.norm().sqrt();
     // the square root that lies on the side of the last entry
-    let root = (y[1] * y[2]).sqrt() * ratio;
-    let series = if (root * y[3].conj()).re >= 0.0 {
+    let root = (ft * tf).sqrt();
+    let series = if (root * tt.conj()).re >= 0.0 {
         root
     } else {
         -root
     };
-    let shift = (-y[1] * ratio / series).arg();
-    let turns = shift.abs() > SAME;
-    if (ratio - 1.0).abs() <= SAME && !turns {
-        return None;
+    let shift = (-ft / series).arg();
+    let turns = shift.abs() > NO_ANGLE;
+    let off = (ratio - 1.0).abs();
+    if off <= SAME && !turns {
+        return LINE;
     }
-    let lossless = series.re.abs() <= SAME * series.norm();
-    let legs = [y[0] + y[1], y[3] + y[2]];
-    if lossless && !turns && legs[0].im * legs[1].im >= 0.0 {
-        return None;
+    let to_earth = |ratio: f64, shift: f64| {
+        let tap = Complex64::from_polar(ratio, shift);
+        [ff + ft * tap.conj() / (ratio * ratio), tt + tf * tap]
+    };
+    let size = |legs: [Complex64; 2]| legs[0].norm_sqr() + legs[1].norm_sqr();
+    let legs = to_earth(1.0, 0.0);
+    let (as_given, left) = (size(legs), size(to_earth(ratio, shift)));
+    // by how much its two directions differ in size, which no transformer does
+    let unlike = (ft.norm() / tf.norm()).ln().abs();
+    if !(left < as_given && (unlike <= 0.02 * ratio.ln().hypot(shift) || left < as_given / 4.0)) {
+        return LINE;
     }
-    Some((ratio, shift))
+    if turns {
+        return Reading {
+            tap: Some((ratio, shift)),
+            unclear: false,
+        };
+    }
+    let (is_ratio, unclear) = if series.re.abs() <= NO_RESISTANCE * series.norm() {
+        let is_ratio = legs[0].im * legs[1].im < 0.0;
+        (is_ratio, !is_ratio)
+    } else {
+        let square = ratio * ratio;
+        let of_a_ratio = (legs[1] - legs[0] * square).re / (series.re * (square - 1.0));
+        let from_one = (of_a_ratio - 1.0).abs();
+        if legs.iter().any(|leg| leg.re < 0.0) {
+            let clear = of_a_ratio <= 0.1 || from_one <= 0.1 || from_one >= 1.0;
+            (from_one <= 0.5, !clear)
+        } else {
+            (from_one <= 0.02, false)
+        }
+    };
+    Reading {
+        tap: is_ratio.then_some((ratio, 0.0)),
+        unclear: unclear && off > 1e-3,
+    }
 }
 
-/// The ratio of the transformer that the two-port `y` could stand for, going
-/// by its magnitudes.
-fn possible_ratio(y: [Complex64; 4]) -> Option<f64> {
-    let square = y[3] / y[0];
-    let possible = square.re.is_finite()
-        && square.re > 0.0
-        && square.im.abs() <= SAME * square.re
-        && (y[1].norm() - y[2].norm()).abs() <= SAME * y[1].norm();
-    possible.then(|| square.re.sqrt())
+/// The ratio and the angle in radians, at the from-side, of the transformer
+/// that the two-port `y` of an impedance element stands for, if it does
+/// ([`read_two_port`]).
+fn transformer_of(y: [Complex64; 4]) -> Option<(f64, f64)> {
+    read_two_port(y).tap
+}
+
+/// Whether nothing tells if the two-port `y` of an impedance element is that of
+/// a line or that of a transformer off its nominal ratio, where the ratio
+/// would change a result by a thousandth. The charging of a transformer in a
+/// MATPOWER case can outweigh what its ratio makes of the legs.
+pub(crate) fn line_or_transformer(y: [Complex64; 4]) -> bool {
+    read_two_port(y).unclear
 }
 
 /// What is less than this in an impedance element is rounding.
 const SAME: f64 = 1e-9;
-
-/// Whether the two-port `y` of an impedance element is taken for that of a
-/// line and could as well be that of a transformer, with a ratio that would
-/// change a result by a thousandth: without resistance both have the same
-/// values. The charging of a transformer in a MATPOWER case can outweigh
-/// what its ratio makes of the legs.
-pub(crate) fn line_or_transformer(y: [Complex64; 4]) -> bool {
-    possible_ratio(y).is_some_and(|ratio| (ratio - 1.0).abs() > 1e-3) && transformer_of(y).is_none()
-}
 
 /// The network and where its buses went.
 pub(crate) struct Rows<'a> {
@@ -204,7 +271,7 @@ pub(crate) enum Note {
     /// them exchanged.
     BusesExchanged,
     /// An impedance element whose legs a fault leaves out, and that could be
-    /// a transformer.
+    /// a line as well as a transformer.
     LineOrTransformer,
     /// A transformer that is marked as that of a power station unit, but that
     /// the generator at its low-voltage side does not name.
@@ -1831,6 +1898,110 @@ mod tests {
         Complex64::new(re, im)
     }
 
+    /// The two-port `y` as an impedance element has it: each impedance and each
+    /// leg with as many digits as `round` leaves it.
+    fn as_in_a_table(y: [Complex64; 4], round: impl Fn(f64) -> f64) -> [Complex64; 4] {
+        let round = |value: Complex64| c(round(value.re), round(value.im));
+        let series = [y[1], y[2]].map(|between| round(-between.inv()).inv());
+        let legs = [round(y[0] + y[1]), round(y[3] + y[2])];
+        [
+            series[0] + legs[0],
+            -series[0],
+            -series[1],
+            series[1] + legs[1],
+        ]
+    }
+
+    #[test]
+    fn few_digits_make_a_transformer_no_line() {
+        let digits =
+            |n: usize| move |value: f64| -> f64 { format!("{value:.*e}", n - 1).parse().unwrap() };
+        let decimals = |n: i32| move |value: f64| (value * 10f64.powi(n)).round() / 10f64.powi(n);
+        // little resistance, much of it, none; with nothing to earth, the
+        // charging of a cable, and the core of a transformer
+        for z in [c(0.002, 0.08), c(0.1, 0.12), c(0.0, 0.05), c(0.004, 0.3)] {
+            for leg in [Complex64::ZERO, c(0.0, 0.002), c(0.001, -0.004)] {
+                for ratio in [0.9, 0.975, 1.0, 1.0125, 1.1] {
+                    for degrees in [0.0, 30.0, -5.0, 150.0, 180.0] {
+                        if ratio == 1.0 && degrees == 0.0 {
+                            continue;
+                        }
+                        let y = pi(z.inv(), leg, ratio, degrees);
+                        let close = |y: [Complex64; 4], within: f64| {
+                            let (t, s) = transformer_of(y)
+                                .unwrap_or_else(|| panic!("{z} {leg} {ratio} {degrees} {within}"));
+                            let turn = Complex64::from_polar(t / ratio, s - degrees.to_radians());
+                            assert!((turn - 1.0).norm() < within, "{ratio} {degrees}: {t} {s}");
+                            assert!(!line_or_transformer(y));
+                        };
+                        close(as_in_a_table(y, |value| value), 1e-14);
+                        close(as_in_a_table(y, |value| f64::from(value as f32)), 1e-6);
+                        for (n, within) in [(9, 1e-7), (7, 1e-5), (6, 1e-4), (5, 1e-3), (4, 1e-2)] {
+                            close(as_in_a_table(y, digits(n)), within);
+                        }
+                        close(as_in_a_table(y, decimals(5)), 2e-3);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn little_resistance_makes_a_line_no_transformer() {
+        // a cable with a reactor at one end, and one with the same charging at
+        // both: whatever the resistance, as long as there is one
+        for r in [1e-9, 3e-9, 1e-6, 1e-3, 0.05] {
+            for (from, to) in [(0.3, -0.2), (0.5, 0.0), (0.3, 0.1), (-0.1, -0.2)] {
+                let y = legs(c(r, 0.1).inv(), c(0.0, from), c(0.0, to));
+                assert_eq!(transformer_of(y), None, "{r} {from} {to}");
+                assert!(!line_or_transformer(y), "{r} {from} {to}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_transformer_between_two_cables_is_one() {
+        // what is left of the three without the buses between them: its ratio
+        // moves by what the charging lifts the voltage, 1e-4 here
+        let cable = |z: Complex64, half: f64| legs(z.inv(), c(0.0, half), c(0.0, half));
+        let join = |a: [Complex64; 4], b: [Complex64; 4]| {
+            let between = (a[3] + b[0]).inv();
+            [
+                a[0] - a[1] * between * a[2],
+                -a[1] * between * b[1],
+                -b[2] * between * a[2],
+                b[3] - b[2] * between * b[1],
+            ]
+        };
+        for (ratio, degrees) in [(1.05, 0.0), (0.95, 0.0), (1.0, 150.0), (1.025, -30.0)] {
+            let transformer = pi(c(0.004, 0.1).inv(), c(0.001, -0.002), ratio, degrees);
+            let first = join(cable(c(0.01, 0.02), 0.002), transformer);
+            let y = join(first, cable(c(0.03, 0.04), 0.003));
+            let (t, s) = transformer_of(y).unwrap();
+            assert!((t - ratio).abs() < 1e-3, "{ratio}: {t}");
+            assert!(
+                (s - f64::to_radians(degrees)).abs() < 1e-3,
+                "{degrees}: {s}"
+            );
+        }
+    }
+
+    #[test]
+    fn what_is_between_a_line_and_a_transformer_is_told() {
+        // half of what a ratio of 1.05 does to the conductances of the legs
+        let y = c(1.0, -9.0);
+        let ratio = |t: f64| [y * (1.0 / t - 1.0), y * (t - 1.0)];
+        let [from, to] = ratio(1.05);
+        let half = |part: f64| {
+            let leg = |leg: Complex64| c(part * leg.re, leg.im);
+            legs(y, leg(from), leg(to))
+        };
+        assert!(transformer_of(half(1.0)).is_some() && !line_or_transformer(half(1.0)));
+        assert!(transformer_of(half(0.7)).is_some() && line_or_transformer(half(0.7)));
+        assert!(transformer_of(half(0.3)).is_none() && line_or_transformer(half(0.3)));
+        assert!(transformer_of(half(0.0)).is_none() && !line_or_transformer(half(0.0)));
+    }
+
     #[test]
     fn ratio_and_angle_are_read_from_a_pi_section() {
         for ys in [c(1.0, -9.0), c(0.0, -10.0), c(-0.2, 12.0), c(30.0, -20.0)] {
@@ -1866,6 +2037,7 @@ mod tests {
             (c(0.01, 0.05), c(0.02, -0.03)),
         ] {
             assert_eq!(transformer_of(legs(y, from, to)), None);
+            assert!(!line_or_transformer(legs(y, from, to)));
         }
         // without resistance only the sign tells the two apart
         let y = c(0.0, -10.0);
