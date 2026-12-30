@@ -95,7 +95,10 @@ How the zero sequence is modelled:
   delta joins the star point to earth, being closed in itself, also when its
   terminals are open or its bus is out of service; an isolated star is open.
   With one earthed star and nothing to return through it is open altogether
-  and no data are asked for. Two earthed stars whose clock numbers differ by
+  and no data are asked for. Where two of the windings carry zero-sequence
+  current and the third is an isolated star, only the values of these two are:
+  there is no test for the others, and no result depends on them (since
+  2026-12-30). Two earthed stars whose clock numbers differ by
   2, 6 or 10 hours are wound against each other and turn the zero sequence.
   `K_T` is that of each pair of windings, from its positive-sequence values.
   Three times what `earthing` has between a neutral and earth is in series

@@ -1294,6 +1294,13 @@ fn zero_trafo3w(
         return Ok([ZeroWinding::Open; 3]);
     }
 
+    // Two windings that carry zero-sequence current have one short-circuit
+    // voltage. For the third there is none to be measured; whatever is put in
+    // its place, the two branches add up to that of the two.
+    const PAIRS: [[usize; 2]; 3] = [[0, 1], [1, 2], [0, 2]];
+    let sn_mva = [t.sn_hv_mva[i], t.sn_mv_mva[i], t.sn_lv_mva[i]];
+    let carries = windings.map(|winding| winding != Connection::Isolated);
+    let measured = PAIRS.map(|[a, b]| carries[a] && carries[b]);
     let values = || -> Result<([f64; 3], [f64; 3]), CompileError> {
         let vk0 = [
             (t.vk0_hv_percent[i], "vk0_hv_percent"),
@@ -1306,7 +1313,7 @@ fn zero_trafo3w(
             (t.vkr0_lv_percent[i], "vkr0_lv_percent"),
         ];
         let (mut z, mut r) = ([0.0; 3], [0.0; 3]);
-        for k in 0..3 {
+        for k in (0..3).filter(|&k| measured[k]) {
             let ((vk0, column), (vkr0, resistive)) = (vk0[k], vkr0[k]);
             z[k] = finite(vk0, element, column)?;
             r[k] = finite(vkr0, element, resistive)?;
@@ -1329,14 +1336,22 @@ fn zero_trafo3w(
             // K_T of the rated positive-sequence values of every pair of
             // windings, as for the other sequences
             let pairs = [
-                (t.vk_hv_percent[i], t.vkr_hv_percent[i], [0, 1]),
-                (t.vk_mv_percent[i], t.vkr_mv_percent[i], [1, 2]),
-                (t.vk_lv_percent[i], t.vkr_lv_percent[i], [0, 2]),
+                (t.vk_hv_percent[i], t.vkr_hv_percent[i]),
+                (t.vk_mv_percent[i], t.vkr_mv_percent[i]),
+                (t.vk_lv_percent[i], t.vkr_lv_percent[i]),
             ];
-            for (k, (vk, vkr, [a, b])) in pairs.into_iter().enumerate() {
+            for (k, ((vk, vkr), [a, b])) in pairs.into_iter().zip(PAIRS).enumerate() {
                 let factor = fault.transformer_correction(vk, vkr, vn_bus_kv[a].min(vn_bus_kv[b]));
                 z[k] *= factor;
                 r[k] *= factor;
+            }
+        }
+        // the same impedance between the third and either of the two
+        let power = PAIRS.map(|[a, b]| sn_mva[a].min(sn_mva[b]));
+        if let Some(of) = measured.iter().position(|&measured| measured) {
+            for k in (0..3).filter(|&k| !measured[k]) {
+                let scale = power[k] / power[of];
+                (z[k], r[k]) = (z[of] * scale, r[of] * scale);
             }
         }
         Ok((z, r))
@@ -1352,7 +1367,7 @@ fn zero_trafo3w(
         .find(|&k| windings[k] == Connection::StarEarthed)
         .map_or(0, |k| hours[k]);
     let parameters = ZeroTrafo3wParameters {
-        sn_mva: [t.sn_hv_mva[i], t.sn_mv_mva[i], t.sn_lv_mva[i]],
+        sn_mva,
         vn_kv: [t.vn_hv_kv[i], t.vn_mv_kv[i], t.vn_lv_kv[i]],
         vk0_percent,
         vkr0_percent,

@@ -638,11 +638,30 @@ pub fn trafo3w<T: Real>(p: &Trafo3wParameters<T>, at: &Trafo3wSetting) -> [Trafo
     })
 }
 
+/// The least short-circuit voltage of a branch of the star of three windings,
+/// in percent, if its winding is rated `sn_mva`.
+///
+/// Where one winding lies between the two others the short-circuit voltages
+/// of its pairs add up to that of the third, as 10.5 and 6.5 to 17 %: its
+/// branch has no impedance, or what rounding leaves of the difference, and
+/// the star point is at its terminal. With this reactance instead it stays a
+/// point of its own. That is too small to matter: a millionth of what
+/// 1000 MVA have between two windings, and less for a smaller transformer.
+/// And it is large enough for the power that goes through it to be known,
+/// for with a short-circuit power of 1e10 MVA rounding hides some 10 W of it;
+/// with ten times that a power flow does not get to the 100 W that
+/// `perunit_solve` leaves to rounding.
+fn least_star_percent(sn_mva: f64) -> f64 {
+    (sn_mva / 1e10 * 100.0).max(1e-6)
+}
+
 /// The star that three windings are, from the short-circuit voltages
 /// between their pairs (high to medium, medium to low, high to low), each
 /// referred to the smaller rated power of its pair: for every winding its
 /// `vk_percent`, with the sign of its reactance, and its `vkr_percent`, both
-/// referred to its own rated power.
+/// referred to its own rated power. One of the three branches has at least
+/// [`least_star_percent`]; two that have less are zero, for then there is
+/// nothing between two windings.
 fn star_of_three<T: Real>(sn: [T; 3], vk_percent: [T; 3], vkr_percent: [T; 3]) -> [(T, T); 3] {
     let c = T::constant;
     let smaller = |a: T, b: T| if a.value() <= b.value() { a } else { b };
@@ -671,7 +690,14 @@ fn star_of_three<T: Real>(sn: [T; 3], vk_percent: [T; 3], vkr_percent: [T; 3]) -
     let vkr = between(vkr_percent);
     let vki = [0, 1, 2].map(|k| (vk[k] * vk[k] - vkr[k] * vkr[k]).sqrt_or_zero());
     let (vkr, vki) = (split(vkr), split(vki));
+    let least = sn.map(|sn| least_star_percent(sn.value()));
+    let nothing =
+        [0, 1, 2].map(|k| vkr[k].value().abs() < least[k] && vki[k].value().abs() < least[k]);
+    let alone = nothing.iter().filter(|&&nothing| nothing).count() == 1;
     [0, 1, 2].map(|k| {
+        if nothing[k] {
+            return (c(if alone { least[k] } else { 0.0 }), c(0.0));
+        }
         // the sign of the reactance travels in the sign of vk
         let magnitude = (vki[k] * vki[k] + vkr[k] * vkr[k]).sqrt_or_zero();
         let vk_percent = if vki[k].value() < 0.0 {
@@ -687,6 +713,35 @@ fn star_of_three<T: Real>(sn: [T; 3], vk_percent: [T; 3], vkr_percent: [T; 3]) -
 mod tests {
     use super::*;
     use crate::scalar::Dual;
+
+    #[test]
+    fn a_winding_between_the_two_others_keeps_a_branch_of_its_own() {
+        let star = |sn: [f64; 3], vk: [f64; 3], vkr: [f64; 3]| star_of_three(sn, vk, vkr);
+        let none = [0.0; 3];
+        // 10.5 and 6.5 make 17 %
+        let [hv, mv, lv] = star([50.0; 3], [10.5, 6.5, 17.0], none);
+        assert_eq!((hv, mv, lv), ((10.5, 0.0), (1e-6, 0.0), (6.5, 0.0)));
+        // what rounding leaves of it, on the ratings of its pairs
+        let [hv, mv, lv] = star([1000.0, 1000.0, 300.0], [14.0, 10.2, 14.4], none);
+        assert!((mv.0 - 1e-5).abs() < 1e-18 && mv.1 == 0.0);
+        assert!((hv.0 - 14.0).abs() < 1e-12 && (lv.0 - 10.2).abs() < 1e-12);
+        // of either sign, and whatever small number a table has
+        for off in [2e-7, -2e-7] {
+            assert_eq!(
+                star([50.0; 3], [10.5, 6.5 + off, 17.0], none)[1],
+                (1e-6, 0.0)
+            );
+        }
+        // what is there stays: a resistance alone, and a negative reactance
+        let [_, mv, _] = star([50.0; 3], [10.5, 6.5, 17.0], [0.5, 0.5, 0.5]);
+        assert!(mv.0 < 0.0 && (mv.1 - 0.25).abs() < 1e-15);
+        assert!((star([50.0; 3], [10.5, 6.5, 17.5], none)[1].0 + 0.25).abs() < 1e-15);
+        // without an impedance between two windings there is no star
+        for vk in [[0.0, 6.5, 6.5], [0.0; 3]] {
+            let star = star([50.0; 3], vk, none);
+            assert_eq!((star[0], star[1]), ((0.0, 0.0), (0.0, 0.0)));
+        }
+    }
 
     /// Derivatives from dual numbers against central differences, for every
     /// output and every parameter of a model.

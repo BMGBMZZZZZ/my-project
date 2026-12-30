@@ -292,6 +292,125 @@ def test_the_zero_sequence_impedances_of_a_substation_by_hand():
     assert complex(net.res_bus_sc.rk0_ohm[1], net.res_bus_sc.xk0_ohm[1]) == pytest.approx(expected, rel=1e-12)
 
 
+# rated powers in MVA and short-circuit voltages of the pairs (high to medium,
+# medium to low, high to low voltage), of which one is the sum of the others
+IN_A_ROW = [
+    ((50.0, 50.0, 50.0), (10.5, 6.5, 17.0)),
+    ((50.0, 50.0, 50.0), (17.0, 6.5, 10.5)),
+    ((50.0, 50.0, 50.0), (14.0, 23.0, 9.0)),
+    ((180.0, 180.0, 90.0), (14.0, 4.5, 11.5)),
+    ((1000.0, 1000.0, 300.0), (14.0, 10.2, 14.4)),
+    ((63.0, 63.0, 31.5), (10.4, 3.3, 8.5)),
+]
+
+
+def three_in_a_row(sn, vk, sn_mva=100.0, vkr=(0.0, 0.0, 0.0), group="YNynd"):
+    net = pp.create_empty_network(sn_mva=sn_mva)
+    buses = [pp.create_bus(net, kv) for kv in KV]
+    pp.create_ext_grid(
+        net, buses[0], s_sc_max_mva=3000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1, s_sc_min_mva=2000.0, rx_min=0.1,
+        x0x_min=1.0, r0x0_min=0.1,
+    )  # fmt: skip
+    data = {f"{of}_{side}_percent": value for of, values in (("vk", vk), ("vk0", vk), ("vkr", vkr), ("vkr0", vkr)) for side, value in zip(SIDES, values)}
+    pp.create_transformer3w_from_parameters(
+        net, *buses, *KV, *sn, pfe_kw=0.0, i0_percent=0.0, shift_mv_degree=0.0, shift_lv_degree=330.0, vector_group=group, **data,
+    )  # fmt: skip
+    return net
+
+
+@pytest.mark.parametrize(("sn", "vk"), IN_A_ROW)
+def test_one_branch_of_the_star_may_have_no_impedance(sn, vk):
+    """One winding of many transformers lies between the two others, so that
+    the short-circuit voltages of its pairs add up to the third. With 10.5,
+    6.5 and 17 % its branch of the star is exactly zero, and what other values
+    leave of it is rounding."""
+    # what stands for nothing is a millionth of the impedances of 1000 MVA, less for less
+    small = 3e-7 * max(1.0, sn[0] / 100.0)
+    net = three_in_a_row(sn, vk)
+    feeder = complex(0.1, 1.0) / np.sqrt(1.01) * KV[0] ** 2 / 2000.0
+    quiet(net, case="min")
+    behind = [feeder] + [
+        feeder + 1j * vk[k] / 100.0 * KV[0] ** 2 / min(sn[0], sn[other]) for k, other in ((0, 1), (2, 2))
+    ]
+    expected = [KV[0] ** 2 / ROOT3 / kv / abs(z) for z, kv in zip(behind, KV)]
+    assert net.res_bus_sc.ikss_ka.to_numpy() == pytest.approx(expected, rel=small)
+    for case, bus, fault in itertools.product(("min", "max"), range(3), ("1ph", "2ph", "2ph-g")):
+        assert furthest(net, ("yn", "yn", "d"), [0, 11], bus, fault, case) < small, (case, bus, fault)
+    # the same from two transformers that meet at the bus of that winding
+    between = {(a, b): value / min(sn[a], sn[b]) for (a, b), value in zip(((0, 1), (1, 2), (0, 2)), vk)}
+    k = {(1, 2): 0, (0, 2): 1, (0, 1): 2}[max(between, key=between.get)]
+    for sn_mva in (1.0, 100.0):
+        net = three_in_a_row(sn, vk, sn_mva)
+        two = copy.deepcopy(net)
+        two.trafo3w["in_service"] = False
+        turn = {(0, 1): 0.0, (1, 2): 330.0, (0, 2): 330.0}
+        for pair, value in zip(((0, 1), (1, 2), (0, 2)), vk):
+            if k in pair:
+                a, b = pair
+                pp.create_transformer_from_parameters(two, a, b, min(sn[a], sn[b]), KV[a], KV[b], 0.0, value, 0.0, 0.0, shift_degree=turn[pair])
+        for n in (net, two):
+            pp.create_load(n, 1, 0.5 * sn[1], 0.1 * sn[1])
+            pp.create_load(n, 2, 0.3 * sn[2], -0.1 * sn[2])
+        for algorithm in ("nr", "fdbx"):
+            for n in (net, two):
+                perunit.runpp(n, algorithm=algorithm)
+            assert net.res_bus.vm_pu.to_numpy() == pytest.approx(two.res_bus.vm_pu.to_numpy(), abs=small)
+            assert net.res_bus.va_degree.to_numpy() == pytest.approx(two.res_bus.va_degree.to_numpy(), abs=60 * small)
+        for n in (net, two):
+            perunit.rundcpp(n)
+        assert net.res_bus.va_degree.to_numpy() == pytest.approx(two.res_bus.va_degree.to_numpy(), abs=60 * small)
+        for n in (net, two):
+            perunit.calc_fault(n, 2, fault="2ph")
+        assert net.res_bus_fault.ikss_ka[2] == pytest.approx(two.res_bus_fault.ikss_ka[2], rel=small)
+
+
+def test_two_windings_without_an_impedance_between_them_are_refused():
+    # two branches of the star are zero, exactly or but for rounding
+    for sn, vk in (((50.0,) * 3, (0.0, 6.5, 6.5)), ((180.0, 180.0, 90.0), (0.0, 4.6, 4.6)), ((63.0, 40.0, 31.5), (0.0, 4.7, 4.7))):
+        net = three_in_a_row(sn, vk)
+        for solve in (perunit.runpp, perunit.calc_sc):
+            with pytest.raises(perunit.NetworkError, match=r"trafo3w\[0\] has no series impedance"):
+                solve(net)
+
+
+@pytest.mark.parametrize("group", ["YNyd", "YNdy", "YNyny", "YNyyn", "Yynd", "Yynyn", "Ydyn", "Dyny", "Dyyn", "YNynd"])
+def test_only_what_can_be_measured_is_asked_for(group):
+    """Of two windings that carry zero-sequence current there is one
+    zero-sequence test, and no result depends on values for the others."""
+    letters = [letter for letter in ("yn", "y", "d")]
+    windings, rest = [], group.lower()
+    while rest:
+        letter = next(one for one in letters if rest.startswith(one))
+        windings.append(letter)
+        rest = rest[len(letter) :]
+    carries = [w != "y" for w in windings]
+    odd = [(w == "d") != (windings[0] == "d") for w in windings]
+    for vkr0 in (0.0, 0.4):
+        net = three_in_a_row((63.0, 40.0, 31.5), (11.0, 5.0, 9.0), group=group)
+        net.trafo3w["shift_mv_degree"], net.trafo3w["shift_lv_degree"] = (30.0 * one for one in odd[1:])
+        pp.create_ext_grid(net, 1, s_sc_max_mva=400.0, rx_max=0.1, x0x_max=2.0, r0x0_max=0.1)
+        for side in SIDES:
+            net.trafo3w[f"vkr0_{side}_percent"] = vkr0
+        given = {}
+        for bus, fault in itertools.product(range(3), ("1ph", "2ph-g")):
+            quiet(net, bus, fault=fault, branch_results=True)
+            given[bus, fault] = {name: net[name].copy() for name in ("res_bus_sc", "res_trafo3w_sc", "res_bus_v_sc")}
+        for side, (a, b) in zip(SIDES, ((0, 1), (1, 2), (0, 2))):
+            if not (carries[a] and carries[b]):
+                net.trafo3w[[f"vk0_{side}_percent", f"vkr0_{side}_percent"]] = np.nan
+        for (bus, fault), tables in given.items():
+            quiet(net, bus, fault=fault, branch_results=True)
+            for name, table in tables.items():
+                assert np.allclose(net[name], table, rtol=1e-9, atol=1e-9, equal_nan=True), (bus, fault, name)
+        # the pair that does carry is needed
+        for side, (a, b) in zip(SIDES, ((0, 1), (1, 2), (0, 2))):
+            if carries[a] and carries[b]:
+                without = copy.deepcopy(net)
+                without.trafo3w[f"vk0_{side}_percent"] = np.nan
+                with pytest.raises(perunit.NetworkError, match=f"vk0_{side}_percent"):
+                    quiet(without, windings.index("yn"), fault="1ph")
+
+
 @pytest.mark.parametrize("why", ["the bus is out of service", "the switch is open"])
 def test_a_delta_that_supplies_nothing_carries_zero_sequence_current_all_the_same(why):
     net = substation()
@@ -308,7 +427,7 @@ def test_a_delta_that_supplies_nothing_carries_zero_sequence_current_all_the_sam
     for column in ("vk0_hv_percent", "vk0_mv_percent", "vk0_lv_percent"):
         net.trafo3w[column] = np.nan
     quiet(net, 0, fault="1ph")
-    with pytest.raises(perunit.NetworkError, match=r"trafo3w\[0\].*vk0_hv_percent"):
+    with pytest.raises(perunit.NetworkError, match=r"trafo3w\[0\].*vk0_mv_percent"):
         perunit.calc_sc(net, 1, fault="1ph")
 
 
@@ -487,8 +606,6 @@ def test_what_cannot_be_calculated_is_refused_by_name():
         ({"vkr0_lv_percent": np.nan}, "vkr0_lv_percent"),
         ({"vk0_hv_percent": 0.0}, "vk0_hv_percent.*positive"),
         ({"vkr0_hv_percent": 12.0}, "vkr0_hv_percent.*between zero"),
-        # the medium-voltage branch of the star comes out as nothing at all
-        ({"vk0_hv_percent": 10.0, "vk0_mv_percent": 6.0, "vk0_lv_percent": 16.0}, "no series impedance"),
     ):
         net = substation()
         for column, value in changes.items():

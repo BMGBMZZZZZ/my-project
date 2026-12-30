@@ -980,7 +980,7 @@ def calc_sc(
     ``mag0_rx``, ``si0_hv_partial``, ``rn_ohm``, ``xn_ohm`` of the
     transformers, ``vector_group``, ``vk0_hv_percent``, ``vkr0_hv_percent``
     and those of the two other pairs (``_mv_``, ``_lv_``) of three-winding
-    transformers, ``rft0_pu``, ``xft0_pu``, .. of impedances,
+    transformers (of a pair with an isolated star none), ``rft0_pu``, ``xft0_pu``, .. of impedances,
     ``x0x_max``, ``r0x0_max`` (or ``_min``) of the external
     grids, where an infinite ``x0x`` is an isolated neutral (JSON files of
     pandapower do not keep it: set it again after loading one), and the

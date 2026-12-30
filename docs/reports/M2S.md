@@ -311,6 +311,9 @@ numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
 35. **Another generator at the busbar of a unit is refused**, unless it names the
     same transformer and has the same factors; pandapower gives it the factor
     of the unit without a word.
+36. **A three-winding transformer one of whose windings lies between the two
+    others is calculated**, as in a power flow ([M2](M2.md#behaviour-of-pandapower-found-in-m2),
+    difference 31), in all three sequences.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
