@@ -1,13 +1,15 @@
 //! Reaching a solution by raising the load: a continuation in the load level.
 //!
 //! All scheduled injections are scaled by a level between 0 and 1. At level
-//! 0 nothing is injected and the network is easy to solve; each solution is
+//! 0 nothing is injected and the network is easy to solve: it is linear, but
+//! for the angles of the buses that hold a voltage magnitude. Each solution is
 //! the start of the next level. Where a direct solve fails for want of a
 //! good start this arrives; where the network has no solution at full load
 //! it tells how far it has one.
 
-use perunit_numeric::{Complex64, PfProblem};
+use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem};
 
+use crate::fault::ComplexLu;
 use crate::linear::SparseLu;
 use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
 
@@ -49,9 +51,39 @@ fn at_level(problem: &PfProblem, level: f64, start: &[Complex64]) -> PfProblem {
     scaled
 }
 
+/// The voltages of `problem` if nothing is injected and the buses that hold a
+/// voltage magnitude have the voltages of the start: the solution of a linear
+/// network. `None` if it has none.
+fn without_injections<L: SparseLu>(problem: &PfProblem) -> Option<Vec<Complex64>> {
+    let (ybus, n) = (&problem.ybus, problem.n_bus());
+    let holds = |row: usize| problem.bus_types[row] != BusType::Pq;
+    let mut entries = Vec::with_capacity(ybus.nnz());
+    for column in 0..n {
+        for p in ybus.col_range(column) {
+            let row = ybus.row_idx()[p];
+            if !holds(row) {
+                entries.push((row, column, ybus.values()[p]));
+            }
+        }
+        if holds(column) {
+            entries.push((column, column, Complex64::ONE));
+        }
+    }
+    let start = problem.v_start.iter().enumerate();
+    let mut v: Vec<Complex64> = start
+        .map(|(row, &v)| if holds(row) { v } else { Complex64::ZERO })
+        .collect();
+    let mut lu: ComplexLu<L> = ComplexLu::new(&CscMatrix::from_triplets(n, n, &entries)).ok()?;
+    lu.solve_in_place(&mut v).ok()?;
+    PfProblem::first_invalid_voltage(&v).is_none().then_some(v)
+}
+
 /// Solves `problem` by raising its scheduled injections from nothing to
 /// their full value, each level starting from the solution of the one
 /// before.
+///
+/// If the network without injections is not solved from the start of the
+/// problem, it is from the voltages of a linear network.
 ///
 /// The step in the level starts at a quarter, is halved after a level that
 /// could not be solved and doubled after one that could; below `1/1024` the
@@ -68,13 +100,22 @@ pub fn solve_by_continuation<L: SparseLu>(
     options: &NewtonOptions,
 ) -> Result<Continuation, NewtonError> {
     let mut solver: NewtonSolver<L> = NewtonSolver::new(problem)?;
-    let first = at_level(problem, 0.0, &problem.v_start);
-    let report = solver.solve_damped(&first, options)?;
+    let mut first = at_level(problem, 0.0, &problem.v_start);
+    let mut report = solver.solve_damped(&first, options)?;
+    let (mut solves, mut iterations) = (1, report.iterations);
+    if !report.converged
+        && let Some(start) = without_injections::<L>(&first)
+    {
+        first.v_start = start;
+        report = solver.solve_damped(&first, options)?;
+        solves += 1;
+        iterations += report.iterations;
+    }
     let mut out = Continuation {
         level: 0.0,
         voltages: solver.voltages().to_vec(),
-        solves: 1,
-        iterations: report.iterations,
+        solves,
+        iterations,
         mismatch_pu: report.mismatch_pu,
     };
     if !report.converged {
@@ -129,6 +170,26 @@ mod tests {
             v_start: vec![Complex64::ONE; 2],
             i_sched: Vec::new(),
         }
+    }
+
+    #[test]
+    fn a_voltage_the_other_way_round_is_found_without_injections() {
+        // Beyond its resonance the open end of a line has the voltage the
+        // other way round: 0.1 p.u. in series and 30 p.u. to earth leave
+        // -10 / (30 - 10) of the source's. From 1 p.u. Newton's method ends at
+        // no voltage there, where no power is missing either.
+        let ys = Complex64::new(0.0, -10.0);
+        let shunt = Complex64::new(0.0, 30.0);
+        let entries = [(0, 0, ys), (1, 0, -ys), (0, 1, -ys), (1, 1, ys + shunt)];
+        let mut problem = feeder(0.0);
+        problem.ybus = CscMatrix::from_triplets(2, 2, &entries);
+        let options = NewtonOptions::default();
+        let mut solver: NewtonSolver<DefaultLu> = NewtonSolver::new(&problem).unwrap();
+        assert!(!solver.solve_damped(&problem, &options).unwrap().converged);
+        let reached = solve_by_continuation::<DefaultLu>(&problem, &options).unwrap();
+        assert!(reached.reached(), "{reached:?}");
+        assert!((reached.voltages[1] + 0.5).norm() < 1e-9, "{reached:?}");
+        assert_eq!(reached.solves, 5); // twice without injections, then at 0.25, 0.75 and 1
     }
 
     #[test]

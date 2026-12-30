@@ -62,10 +62,10 @@ PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; l
 controlled
 ```
 
-(pandapower's `mv_oberrhein` with the load at bus 8 entered in kW instead of
-MW). It names one bus or two. With one gross error put into a library network,
-one of them belonged to the element with the error in 315 of the 321 networks
-that were not solved
+(pandapower's `mv_oberrhein` with the load at bus 8 entered in kW and kvar
+instead of MW and Mvar). It names one bus or two. With one gross error at a
+time put into six library networks, one of them belonged to the element with
+the error in 623 of 637 cases
 ([M2 report](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)).
 
 Short circuits in the same way:

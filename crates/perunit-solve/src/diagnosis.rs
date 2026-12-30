@@ -25,7 +25,8 @@ const STEPS: usize = 40;
 pub struct Miss {
     /// Position of the bus.
     pub bus: usize,
-    /// The larger of its active and reactive mismatch, per unit.
+    /// The larger of its active and reactive mismatch, per unit, as in
+    /// [`NewtonReport::mismatch_pu`](crate::newton::NewtonReport::mismatch_pu).
     pub mismatch_pu: f64,
 }
 
@@ -72,18 +73,12 @@ pub fn diagnose<L: SparseLu>(problem: &PfProblem, options: &NewtonOptions) -> Op
     })
 }
 
-/// The mismatch at a bus at the solver's voltages.
-fn miss_at<L: SparseLu>(solver: &NewtonSolver<L>, bus: usize) -> f64 {
-    let at = |unknown: Option<usize>| unknown.map_or(0.0, |k| solver.mismatch()[k].abs());
-    at(solver.angle_unknown(bus)).max(at(solver.magnitude_unknown(bus)))
-}
-
 fn largest<L: SparseLu>(solver: &NewtonSolver<L>) -> Option<Miss> {
     (0..solver.voltages().len())
         .filter(|&bus| solver.angle_unknown(bus).is_some())
         .map(|bus| Miss {
             bus,
-            mismatch_pu: miss_at(solver, bus),
+            mismatch_pu: solver.missing(bus),
         })
         .max_by(|a, b| a.mismatch_pu.total_cmp(&b.mismatch_pu))
 }

@@ -29,6 +29,14 @@ use crate::linear::DefaultLu;
 
 const NONE: usize = usize::MAX;
 
+/// The voltage magnitude below which the balance of the currents counts, per
+/// unit: see [`NewtonReport::mismatch_pu`].
+const LOW_PU: f64 = 0.5;
+
+/// The least voltage magnitude an iteration goes to, per unit. No network
+/// has one, and the next step is still computed to some digits there.
+const LEAST_PU: f64 = 1e-12;
+
 /// Stopping criteria of the Newton iteration.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct NewtonOptions {
@@ -68,6 +76,12 @@ pub struct NewtonReport {
     /// Number of Newton steps taken.
     pub iterations: usize,
     /// Infinity norm of the power mismatch at the final voltages, per-unit.
+    ///
+    /// Where the voltage is below half the nominal one it is what is missing
+    /// of the current: the mismatch divided by the voltage. At a bus without
+    /// a voltage no power is missing, whatever current flows there, and an
+    /// iteration can end at one that is no solution. With loads that take
+    /// more of a constant current than the network can bring it does.
     pub mismatch_pu: f64,
 }
 
@@ -629,7 +643,8 @@ impl<L: SparseLu> NewtonSolver<L> {
     }
 
     /// Infinity norm of the mismatch before the first step and after each
-    /// step of the last [`Self::solve`], per-unit.
+    /// step of the last [`Self::solve`], per-unit, as in
+    /// [`NewtonReport::mismatch_pu`].
     pub fn mismatch_history(&self) -> &[f64] {
         &self.inner.history
     }
@@ -640,6 +655,13 @@ impl<L: SparseLu> NewtonSolver<L> {
     /// [`Self::magnitude_unknown`] give a bus's position in either part.
     pub fn mismatch(&self) -> &[f64] {
         &self.inner.mismatch
+    }
+
+    /// What is missing at `bus` at the current voltages, per-unit, of the
+    /// larger of its active and reactive power or, where the voltage is low,
+    /// current: [`NewtonReport::mismatch_pu`] is the largest.
+    pub(crate) fn missing(&self, bus: usize) -> f64 {
+        self.inner.missing(bus)
     }
 
     /// The Jacobian, if it has been filled since the last [`Self::solve`]
@@ -688,6 +710,16 @@ impl<L: SparseLu> NewtonSolver<L> {
     }
 }
 
+/// The larger of two numbers, and a NaN if either is one, which `f64::max`
+/// passes over.
+fn larger(a: f64, b: f64) -> f64 {
+    if a.is_nan() || b.is_nan() {
+        f64::NAN
+    } else {
+        a.max(b)
+    }
+}
+
 impl<L: SparseLu> Inner<L> {
     fn check_structure(&self, problem: &PfProblem) -> Result<(), NewtonError> {
         problem.validate()?;
@@ -709,7 +741,7 @@ impl<L: SparseLu> Inner<L> {
     }
 
     /// Computes bus currents, bus powers and the mismatch vector at the
-    /// current voltages. Returns the infinity norm of the mismatch.
+    /// current voltages. Returns [`NewtonReport::mismatch_pu`].
     fn evaluate(&mut self, problem: &PfProblem) -> f64 {
         let ybus = &problem.ybus;
         let (rows, y) = (ybus.row_idx(), ybus.values());
@@ -739,14 +771,23 @@ impl<L: SparseLu> Inner<L> {
                 self.mismatch[self.n_theta + vm] = s.im - scheduled.im;
             }
         }
-        // `f64::max` skips NaN, so a NaN mismatch has to be carried explicitly.
-        self.mismatch.iter().fold(0.0f64, |norm, &f| {
-            if norm.is_nan() || f.is_nan() {
-                f64::NAN
-            } else {
-                norm.max(f.abs())
-            }
-        })
+        (0..self.v.len()).fold(0.0, |norm, bus| larger(norm, self.missing(bus)))
+    }
+
+    /// The larger of the mismatches of the active and the reactive power at a
+    /// bus.
+    fn power_missing(&self, bus: usize) -> f64 {
+        let at = |equation: usize| self.mismatch[equation].abs();
+        let of = |unknown: usize| Some(unknown).filter(|&k| k != NONE);
+        let p = of(self.theta_idx[bus]).map_or(0.0, at);
+        let q = of(self.vm_idx[bus]).map_or(0.0, |k| at(self.n_theta + k));
+        larger(p, q)
+    }
+
+    /// See [`NewtonReport::mismatch_pu`].
+    fn missing(&self, bus: usize) -> f64 {
+        let (power, vm) = (self.power_missing(bus), self.vm[bus]);
+        if vm < LOW_PU { power / vm } else { power }
     }
 
     /// Whether the equations hold at the current voltages: the largest
@@ -760,19 +801,18 @@ impl<L: SparseLu> Inner<L> {
     /// Whether rounding explains what is left of the mismatch above the
     /// tolerance, for an iteration that brings it down no further.
     fn is_rounding(&mut self, problem: &PfProblem, tolerance: f64) -> bool {
-        let at = |equation: usize| self.mismatch[equation].abs();
-        let left = |bus: usize| {
-            let p = Some(self.theta_idx[bus])
-                .filter(|&k| k != NONE)
-                .map_or(0.0, at);
-            let q = Some(self.vm_idx[bus])
-                .filter(|&k| k != NONE)
-                .map_or(0.0, |k| at(self.n_theta + k));
-            let left = p.max(q);
-            if left < tolerance { 0.0 } else { left }
-        };
+        let left: Vec<f64> = (0..self.v.len())
+            .map(|bus| {
+                if self.missing(bus) < tolerance {
+                    0.0
+                } else {
+                    self.power_missing(bus)
+                }
+            })
+            .collect();
         let largest = LARGEST_MVA / problem.base_mva;
-        self.round_off.explains(problem, &self.v, left, largest)
+        self.round_off
+            .explains(problem, &self.v, |bus| left[bus], largest)
     }
 
     /// The error for a failure of the linear solver, with the bus the column
@@ -913,6 +953,11 @@ impl<L: SparseLu> Inner<L> {
                 if self.vm[bus] < 0.0 {
                     self.vm[bus] = -self.vm[bus];
                     self.va[bus] += std::f64::consts::PI;
+                }
+                // An iteration without a solution can end at a bus without a
+                // voltage. There is no Jacobian there. (A NaN stays one.)
+                if self.vm[bus] < LEAST_PU {
+                    self.vm[bus] = LEAST_PU;
                 }
             }
             let (sin, cos) = self.va[bus].sin_cos();
@@ -1411,6 +1456,51 @@ mod tests {
              voltage at busbar 10"
         );
         assert!(solver.linear_solver_mut().is_none());
+    }
+
+    /// A source of 1 p.u. that feeds a load of a constant current over a
+    /// resistance of 1 p.u.
+    fn constant_current(current: f64) -> PfProblem {
+        PfProblem {
+            i_sched: vec![Complex64::ZERO, Complex64::new(-current, 0.0)],
+            base_mva: 100.0,
+            ybus: ybus(2, &[(0, 1, y(1.0, 0.0), 0.0)]),
+            bus_types: vec![BusType::Ref, BusType::Pq],
+            s_sched: vec![Complex64::ZERO; 2],
+            v_start: vec![Complex64::ONE; 2],
+        }
+    }
+
+    #[test]
+    fn a_bus_whose_voltage_goes_to_nothing_is_not_solved() {
+        type Solve = fn(
+            &mut NewtonSolver<Lu>,
+            &PfProblem,
+            &NewtonOptions,
+        ) -> Result<NewtonReport, NewtonError>;
+        for solve in [NewtonSolver::solve as Solve, NewtonSolver::solve_damped] {
+            // 0.8 p.u. of current leave 0.2 p.u. of the voltage. More than
+            // 1 p.u. cannot flow. Yet the less voltage there is the less power
+            // is missing, and an iteration goes there.
+            for (current, vm, missing) in [(0.8, 0.2, 0.0), (1.2, 0.0, 0.2), (3.0, 0.0, 2.0)] {
+                for max_iterations in [10, 11, 12, 40, 1000] {
+                    let problem = constant_current(current);
+                    let options = NewtonOptions {
+                        max_iterations,
+                        ..NewtonOptions::default()
+                    };
+                    let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+                    let report = solve(&mut solver, &problem, &options).unwrap();
+                    assert_eq!(report.converged, missing == 0.0, "{current} {report:?}");
+                    let found = solver.voltages()[1].norm();
+                    assert!((found - vm).abs() < 1e-5, "{current} {found} {report:?}");
+                    let left = report.mismatch_pu;
+                    assert!((left - missing).abs() < 1e-5, "{current} {report:?}");
+                    // another solve can start there
+                    assert_eq!(PfProblem::first_invalid_voltage(solver.voltages()), None);
+                }
+            }
+        }
     }
 
     #[test]

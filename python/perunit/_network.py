@@ -28,7 +28,9 @@ class PowerFlowNotConverged(SolverError):
         or a continuation.
     mismatch_pu : float or None
         The largest power mismatch it left, per unit of ``net.sn_mva``;
-        infinite where it diverged.
+        infinite where it diverged. At a bus below half its nominal voltage
+        it is what is missing of the current: without a voltage no power is
+        missing.
     buses : tuple of int
         Labels of the buses to look at first: where the mismatch stays
         largest when every step is controlled, and where it is largest at the
@@ -147,10 +149,12 @@ def runpp(
         rated current. A ``UserWarning`` tells of a solution like that.
     tolerance_mva
         Stop when the largest power mismatch, in per-unit of ``net.sn_mva``,
-        is below this. pandapower applies the number in the same way. Next to
-        a very small impedance (0.1 milliohm of a coupler at 380 kV, on a
-        base of 1 MVA) no voltages in double precision bring the mismatch
-        below 1e-8: what is left at a bus then counts as nothing if rounding
+        is below this; at a bus below half its nominal voltage that is what
+        is missing of the current, since without a voltage no power can be.
+        pandapower applies the number to the powers everywhere. Next to a
+        very small impedance (0.1 milliohm of a coupler at 380 kV, on a base
+        of 1 MVA) no voltages in double precision bring the mismatch below
+        1e-8: what is left at a bus then counts as nothing if rounding
         explains it and it is below 100 W. pandapower reports such a network
         as not converged.
     max_iteration
@@ -400,10 +404,16 @@ def _not_converged(
     elif stuck is not None:
         name, bus, most = stuck
         buses = (bus,)
-        text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
-        if start is not None and start[0] != name:
-            buses += (start[1],) if start[1] != bus else ()
-            text += f", and at {start[0]}, where it is largest at the start"
+        if out["voltage_is_gone"]:
+            text += (
+                f"; the voltage at {name} goes to nothing: its loads take more of a constant current than the network "
+                "can bring there"
+            )
+        else:
+            text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
+            if start is not None and start[0] != name:
+                buses += (start[1],) if start[1] != bus else ()
+                text += f", and at {start[0]}, where it is largest at the start"
     return PowerFlowNotConverged(
         text,
         iterations=iterations,

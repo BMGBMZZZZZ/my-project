@@ -231,6 +231,38 @@ def test_beside_an_impedance_as_good_as_zero_a_result_is_right_or_refused(vn_kv,
     assert refused == list(range(refused[0], 21)) and 10 < refused[0] < 14
 
 
+@pytest.mark.parametrize("how", [{"init": "flat"}, {"init": "dc"}, {"algorithm": "nr_damped"}, {"algorithm": "fdbx"}])
+def test_a_load_that_takes_more_current_than_the_network_can_bring_has_no_solution(how):
+    # 0.64 + j0.04 ohm at 0.4 kV bring 0.36 kA to a short circuit at their end.
+    # A load of 0.3 MW with a constant current takes 0.435 kA whatever the
+    # voltage. With none at all no power is missing, and an iteration goes there.
+    def feeder(p_mw):
+        net = pp.create_empty_network(sn_mva=1.0)
+        source, end = (pp.create_bus(net, 0.4, index=index) for index in (3, 7))
+        pp.create_ext_grid(net, source)
+        pp.create_line_from_parameters(net, source, end, 1.0, 0.64, 0.04, 0.0, 1.0)
+        pp.create_load(net, end, p_mw, 0.1 * p_mw, const_i_p_percent=100.0, const_i_q_percent=100.0)
+        return net
+
+    net = feeder(0.3)
+    with pytest.raises(perunit.PowerFlowNotConverged, match="the voltage at bus 7 goes to nothing") as failed:
+        perunit.runpp(net, voltage_dependent_loads="per_load", **how)
+    assert failed.value.buses == (7,)
+    # the current that is missing, of 1 MVA: 0.435 kA less the 0.36 that flow
+    if how.get("algorithm") != "fdbx":
+        base_ka = 1.0 / (math.sqrt(3) * 0.4)
+        missing = 0.3 * abs(1 + 0.1j) - 0.4 / math.sqrt(3) / abs(0.64 + 0.04j) / base_ka
+        assert failed.value.mismatch_pu == pytest.approx(missing, rel=0.1)
+
+    if how.get("algorithm") == "fdbx":
+        return  # which does not converge on a line with that much resistance
+    # what can flow does, at a voltage that is worth a word
+    net = feeder(0.15)
+    with pytest.warns(UserWarning, match="at bus 7 the voltage is below half the nominal one"):
+        perunit.runpp(net, voltage_dependent_loads="per_load", **how)
+    assert net.res_line.i_to_ka[0] == pytest.approx(0.15 * abs(1 + 0.1j) / (math.sqrt(3) * 0.4), rel=1e-6)
+
+
 @pytest.mark.parametrize("vn_kv", [110.0, 10.0, 0.4])
 @pytest.mark.parametrize("init", ["dc", "flat"])
 def test_a_power_flow_beside_an_impedance_as_good_as_zero_is_right_or_says_so(vn_kv, init):

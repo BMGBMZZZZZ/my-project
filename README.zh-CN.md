@@ -46,8 +46,8 @@ PowerFlowNotConverged: the power flow did not converge within 10 Newton steps; l
 controlled
 ```
 
-（pandapower 的 `mv_oberrhein` 网络，母线 8 上的负荷把 MW 填成了 kW。）报错会指出一条或两条母线。
-在库网络里每次植入一处粗大误差，321 个因此不收敛的网络中有 315 个，报出的母线之一就属于出错的元件
+（pandapower 的 `mv_oberrhein` 网络，母线 8 上的负荷把 MW、Mvar 填成了 kW、kvar。）报错会指出一条或两条母线。
+在六个库网络里每次植入一处粗大误差，637 例点名了母线的报错中有 623 例，报出的母线之一就属于出错的元件
 （[M2 报告](docs/reports/M2.md#behaviour-of-pandapower-found-in-m2)）。
 
 短路计算用法相同：

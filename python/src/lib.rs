@@ -893,6 +893,14 @@ fn run_network<'py>(
             if found.solved_in.is_none() {
                 run.as_good_as_zero = as_good_as_zero(&compiled, &found.voltages);
             }
+            // what a constant current takes goes down with the voltage, to
+            // nothing if the network cannot bring it
+            let is_gone = |miss: &Miss| {
+                let per_volt = compiled.problem.i_sched.get(miss.bus);
+                found.voltages[miss.bus].norm() < 1e-6
+                    && per_volt.is_some_and(|&per_volt| per_volt != Complex64::ZERO)
+            };
+            run.voltage_is_gone = found.stuck_at.as_ref().is_some_and(is_gone);
             run.stuck_at = found.stuck_at.map(named);
             run.at_start = found.at_start.map(named);
         }
@@ -909,6 +917,7 @@ fn run_network<'py>(
     out.set_item("solved_in", run.solved_in)?;
     out.set_item("at_another_state", run.at_another_state)?;
     out.set_item("as_good_as_zero", run.as_good_as_zero)?;
+    out.set_item("voltage_is_gone", run.voltage_is_gone)?;
     out.set_item("stuck_at", run.stuck_at)?;
     out.set_item("at_start", run.at_start)?;
     out.set_item("caveats", in_words(&run.caveats))?;
@@ -998,11 +1007,13 @@ struct Run {
     /// For a run that did not converge, what an iteration with step control
     /// makes of the network with every voltage held: the steps to a
     /// solution, whether that is one at which no network is operated, and
-    /// where the mismatch is largest: name, label of the bus, mismatch.
+    /// where the mismatch is largest: name, label of the bus, mismatch. And
+    /// whether the voltage has gone there, at a load with a constant current.
     solved_in: Option<usize>,
     at_another_state: bool,
     stuck_at: Option<(String, i64, f64)>,
     at_start: Option<(String, i64, f64)>,
+    voltage_is_gone: bool,
     /// What there is to say of an impedance that is as good as zero, and the
     /// bus it is at.
     as_good_as_zero: Option<(String, i64)>,
