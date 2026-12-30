@@ -200,6 +200,38 @@ def with_a_joint(x_ohm, vn_kv):
     return net
 
 
+@pytest.mark.parametrize("ohm", [1e-10, 1e-13, 1e-15, 1e-18, 1e-30, 1e-100])
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_an_impedance_as_good_as_zero_is_nothing_to_a_fault_in_another_part_of_the_network(ohm, fault):
+    """However small it is: from about 1e-15 ohm on the matrix as a whole is singular. A fault that sees it is refused, and
+    the message says where it is; one in a part of the network without it is calculated as if that other part were sound."""
+
+    def two_parts(joint):
+        net = pp.create_empty_network(sn_mva=1.0)
+        here, there, a, b, c = pp.create_buses(net, 5, 110.0)
+        for bus in (here, a):
+            pp.create_ext_grid(net, bus, s_sc_max_mva=1000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+        for ends, km, z in (((here, there), 10.0, (0.1, 0.4)), ((b, c), 10.0, (0.1, 0.4)), ((a, b), 1.0, (0.1 * joint, joint))):
+            zero = dict(r0_ohm_per_km=3.0 * z[0], x0_ohm_per_km=3.0 * z[1], c0_nf_per_km=0.0, max_i_ka=1.0)
+            pp.create_line_from_parameters(net, *ends, km, *z, 0.0, **zero)
+        return net
+
+    options = dict(fault=fault, branch_results=True)
+    if fault == "3ph":
+        options |= dict(ip=True, ith=True, tk_s=1.0, ib=True, tmin_s=0.1)
+    net, sound = two_parts(ohm), two_parts(4.0)
+    for each in (net, sound):
+        perunit.calc_sc(each, bus=1, **options)
+    for table in ("res_bus_sc", "res_ext_grid_sc", "res_line_sc"):
+        found, expected = net[table], sound[table]
+        assert len(found) == len(expected) and np.allclose(found, expected, rtol=1e-12, atol=1e-12, equal_nan=True), table
+    if ohm > 1e-11:
+        perunit.calc_sc(net, bus=4, **options)
+    else:
+        with pytest.raises(perunit.SolverError, match="an impedance at bus [23] is as good as zero"):
+            perunit.calc_sc(net, bus=4, **options)
+
+
 @pytest.mark.parametrize("vn_kv", [110.0, 10.0, 0.4])
 @pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g", None])
 def test_beside_an_impedance_as_good_as_zero_a_result_is_right_or_refused(vn_kv, fault):

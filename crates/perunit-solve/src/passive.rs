@@ -47,6 +47,10 @@ impl<L: SparseLu> Factorized<L> {
 
     /// The same with the analysis that was made for `before`, a matrix with the
     /// same pattern.
+    ///
+    /// An impedance that is far too small makes the matrix singular as a whole.
+    /// With the shunts that rounding amounts to it is not, and the part of the
+    /// network with the impedance is spoilt like that with a larger one.
     pub(crate) fn after(
         before: Option<Self>,
         matrix: &CscMatrix<Complex64>,
@@ -65,24 +69,14 @@ impl<L: SparseLu> Factorized<L> {
             Some(Self { mut lu, .. }) => lu.factorize(matrix).map(|()| lu),
             None => ComplexLu::new(matrix),
         };
-        let lu = lu.map_err(|source| {
-            // It is singular where the elimination ends, which may be anywhere in
-            // the part of the network that the impedance is in.
-            let part = parts(matrix);
-            let there = |&row: &usize| match source {
-                LinearError::Singular { column } => {
-                    shunts[row] > 0.0 && column.is_none_or(|column| part[row] == part[column])
-                }
-                _ => false,
-            };
-            let largest = |&a: &usize, &b: &usize| shunts[a].total_cmp(&shunts[b]);
-            match (0..shunts.len()).filter(there).max_by(largest) {
-                Some(row) => FaultError::AsGoodAsZero { row },
-                None => FaultError::Singular(source),
+        let lu = match lu {
+            Err(LinearError::Singular { .. }) if any => {
+                ComplexLu::new(&with_shunts(matrix, &mut shunts))
             }
-        })?;
+            other => other,
+        };
         let mut new = Self {
-            lu,
+            lu: lu.map_err(FaultError::Singular)?,
             spoilt: Vec::new(),
             exact: None,
         };
@@ -121,13 +115,7 @@ impl<L: SparseLu> Factorized<L> {
         let lu = match ComplexLu::new(&network.y) {
             // A loss that is no less than what rounding does makes it regular.
             Err(LinearError::Singular { .. }) => {
-                let mut entries: Vec<_> = network.y.entries().collect();
-                for (row, shunt) in shunts.iter_mut().enumerate() {
-                    entries.push((row, row, (*shunt).into()));
-                    *shunt *= 2.0;
-                }
-                let n = shunts.len();
-                ComplexLu::new(&CscMatrix::from_triplets(n, n, &entries))
+                ComplexLu::new(&with_shunts(&network.y, &mut shunts))
             }
             other => other,
         };
@@ -280,6 +268,19 @@ fn shunts_of_rounding(matrix: &CscMatrix<Complex64>) -> Vec<f64> {
         shunts[row] += 2.0 * f64::EPSILON * y.norm();
     }
     shunts
+}
+
+/// The matrix with the shunts of its rounding in it. That there may be as much
+/// again is what the `shunts` say then.
+fn with_shunts(matrix: &CscMatrix<Complex64>, shunts: &mut [f64]) -> CscMatrix<Complex64> {
+    let mut entries: Vec<_> = matrix.entries().collect();
+    for (row, shunt) in shunts.iter_mut().enumerate() {
+        if *shunt > 0.0 {
+            entries.push((row, row, (*shunt).into()));
+        }
+        *shunt *= 2.0;
+    }
+    CscMatrix::from_triplets(shunts.len(), shunts.len(), &entries)
 }
 
 /// For every row of a part of the network in which one is not `fine` the one

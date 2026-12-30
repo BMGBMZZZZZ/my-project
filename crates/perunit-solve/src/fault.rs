@@ -724,6 +724,50 @@ mod tests {
     }
 
     #[test]
+    fn next_to_no_impedance_is_nothing_to_another_part_of_the_network() {
+        let (grid, line) = (Complex64::new(1.0, 10.0), Complex64::new(0.1, 0.4));
+        let with = |joint: Complex64| {
+            // rows 0 and 1, and 2 to 4 with the joint
+            let of_two = [(0, None, grid), (1, Some(0), line)];
+            let of_three = [(2, None, grid), (3, Some(2), joint), (4, Some(3), line)];
+            let mut problem = passive(5, &[&of_two[..], &of_three].concat());
+            problem.current_sources = vec![CurrentSource {
+                row: 4,
+                magnitude: 0.1,
+                angle: None,
+            }];
+            problem.other_frequencies = vec![
+                OtherFrequency {
+                    ratio: 0.4.into(),
+                    ybus: problem.ybus.clone(),
+                };
+                3
+            ];
+            problem
+        };
+        let solved = |joint, row| solve_faults::<DefaultLu>(&with(joint), &[row]);
+        for exponent in [14, 16, 18, 30, 100] {
+            // from about 1e-16 on the matrix is singular
+            let joint = Complex64::new(0.1, 1.0) * 10f64.powi(-exponent);
+            for row in 0..2 {
+                let (found, expected) = (solved(joint, row).unwrap(), solved(line, row).unwrap());
+                assert_eq!(found.faults, expected.faults);
+            }
+            for row in 2..5 {
+                let err = solved(joint, row).unwrap_err();
+                assert!(
+                    matches!(err, FaultError::AsGoodAsZero { row: 2 | 3 }),
+                    "{err}"
+                );
+            }
+        }
+        // what makes a matrix singular without an impedance like that stays an error
+        let mut problem = with(line);
+        problem.ybus = CscMatrix::from_triplets(2, 2, &[(0, 0, ZQ.inv())]);
+        assert!(solve_faults::<DefaultLu>(&problem, &[0]).is_err());
+    }
+
+    #[test]
     fn a_current_source_feeds_the_fault_at_its_own_row_in_full() {
         let (zq, zl) = (Complex64::new(0.002, 0.02), Complex64::new(0.05, 0.04));
         let mut problem = feeder(zq, zl, 0.4);
