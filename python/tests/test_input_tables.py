@@ -339,8 +339,9 @@ def test_the_reactance_of_an_earthing_is_never_taken_as_zero():
 
 
 @pytest.mark.parametrize("calculate", [perunit.calc_sc, perunit.calc_fault])
-def test_a_machine_without_a_zero_sequence_impedance_is_worth_a_word(calculate):
-    """``create_earthing`` used to fill in 0 for what was not given, and files that were written then have it still."""
+def test_a_machine_without_a_zero_sequence_reactance_is_worth_a_word(calculate):
+    """``create_earthing`` used to fill in 0 for what was not given, and files that were written then have it still. A
+    resistance beside it does not make it one that a machine has."""
     net = pp.create_empty_network()
     a, b, c = (pp.create_bus(net, 10.0) for _ in range(3))
     pp.create_gen(net, a, 1.0, slack=True, sn_mva=10.0, vn_kv=10.5, xdss_pu=0.15, rdss_ohm=0.08, cos_phi=0.8)
@@ -355,14 +356,16 @@ def test_a_machine_without_a_zero_sequence_impedance_is_worth_a_word(calculate):
         with warnings.catch_warnings(record=True) as record:
             warnings.simplefilter("always")
             calculate(net, bus, fault=fault)
-        return [text for text in (str(warning.message) for warning in record) if "r0_ohm" in text]
+        return [text for text in (str(warning.message) for warning in record) if "x0_ohm" in text]
 
-    for fault in ("1ph", "2ph-g"):
-        (message,) = told(a, fault)
-        assert message.startswith("earthing[0]: ") and "x0_ohm" in message
-        # where its zero sequence plays no part, and for the earthing
-        # transformer there, whose coil or resistor may be all there is to it
-        assert told(b, fault) == []
+    for r0_ohm in (0.0, 1e-6, 0.08):
+        net.earthing.loc[0, "r0_ohm"] = r0_ohm
+        for fault in ("1ph", "2ph-g"):
+            (message,) = told(a, fault)
+            assert message.startswith("earthing[0]: the zero-sequence reactance of the generator itself is given as zero (x0_ohm)")
+            # where its zero sequence plays no part, and for the earthing
+            # transformer there, whose coil or resistor may be all there is to it
+            assert told(b, fault) == []
     assert told(a, "2ph") == told(a, "3ph") == []
     net.earthing.loc[0, "closed"] = False
     assert told(a, "1ph") == []

@@ -1010,7 +1010,7 @@ pub(crate) fn zero_network(
             },
         };
         let element = path.element;
-        if path.generator.is_some() && path.z0_ohm == Complex64::ZERO {
+        if path.generator.is_some() && path.z0_ohm.im == 0.0 {
             neutral_only.push((row, element));
         }
         let vn = base.vn_kv[row];

@@ -55,7 +55,7 @@ pub enum Caveat {
     /// delta winding, in the zero sequence of a fault with earth: what their
     /// core lets through is left out.
     CoreLeftOut(Vec<ElementRef>),
-    /// Rows of `net.earthing` that give the zero-sequence impedance of a
+    /// Rows of `net.earthing` that give the zero-sequence reactance of a
     /// generator as zero, in a fault with earth that it feeds.
     MachineWithoutZeroSequence(Vec<ElementRef>),
     /// Lines and switches whose two buses differ in their nominal voltage, by
@@ -456,10 +456,9 @@ impl fmt::Display for Caveat {
             ),
             Caveat::MachineWithoutZeroSequence(elements) => write!(
                 f,
-                "{}: the zero-sequence impedance of the generator itself is given as zero (r0_ohm, \
-                 x0_ohm), and only what lies between its neutral and earth limits the current. No \
-                 machine has none; enter x0_ohm. Tables that an earlier version of perunit made \
-                 hold 0 where no value was given",
+                "{}: the zero-sequence reactance of the generator itself is given as zero (x0_ohm), \
+                 so that it does not limit the current. No machine has none; enter it. Tables that \
+                 an earlier version of perunit made hold 0 where no value was given",
                 Listed(elements)
             ),
             Caveat::StepOfNominalVoltage(elements) => write!(

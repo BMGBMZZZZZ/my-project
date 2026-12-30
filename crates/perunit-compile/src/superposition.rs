@@ -137,7 +137,7 @@ pub struct Superposition<'a> {
     without_core: Vec<ElementRef>,
     /// Transformers whose neutrals share an impedance.
     shared_neutral: Vec<ElementRef>,
-    /// Earthings of generators without a zero-sequence impedance.
+    /// Earthings of generators without a zero-sequence reactance.
     neutral_only: Vec<ElementRef>,
     /// Loads that feed in.
     feeding_loads: Vec<ElementRef>,
