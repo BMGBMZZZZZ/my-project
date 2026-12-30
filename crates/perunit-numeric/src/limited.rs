@@ -176,8 +176,9 @@ pub struct LimitedFault {
     pub if_one_stays: Vec<[Complex64; 3]>,
     /// The voltages during the fault at every row, in the zero, the
     /// positive and the negative sequence, per unit. Where the current of a
-    /// sequence has no way back its voltage is not determined, and the
-    /// entry is zero without meaning it.
+    /// sequence has no way back it is not the network that determines its
+    /// voltage but the fault alone, by what it joins, and the entry is zero
+    /// without meaning it.
     pub v: [Vec<Complex64>; 3],
     /// Every source, in the order of the problem.
     pub sources: Vec<SourceState>,
