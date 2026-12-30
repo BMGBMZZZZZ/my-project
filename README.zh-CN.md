@@ -34,7 +34,7 @@ pu.runpp(net)        # 与 pandapower.runpp 一样填充 net.res_bus、net.res_l
 `i0_percent`（按容性处理；pandapower 丢掉符号）和电压相关负荷（每个负荷用自己的 ZIP 份额；
 pandapower 按母线取平均）。case118 含这样的变压器，所以上面的调用得到的电压与 pandapower
 不同，最大相差 0.014 p.u.。传入 `negative_i0="pandapower", voltage_dependent_loads="pandapower"`
-后，pandapower 网络库 57 个网络中有 56 个的所有结果表每一列都与 pandapower 一致，最大偏差 8e-8
+后，pandapower 网络库 57 个网络中有 56 个的所有结果表每一列都与 pandapower 一致，最大偏差 1.3e-7
 （见 [M2 报告](docs/reports/M2.md)，其中也列出了两者仍然不同的情形）。尚未建模的内容不会被悄悄忽略，
 而是点名拒绝：`NetworkError: the network has elements that perunit does not model yet:
 svc (1 row)`、`load[3].p_mw has no usable value`、

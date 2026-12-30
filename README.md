@@ -48,7 +48,7 @@ per bus). case118 has such transformers, so the call above gives other
 voltages than pandapower's, by up to 0.014 p.u. With
 `negative_i0="pandapower", voltage_dependent_loads="pandapower"` every
 column of every result table equals pandapower's on 56 of 57 networks of
-its library, the largest difference being 8e-8
+its library, the largest difference being 1.3e-7
 ([M2 report](docs/reports/M2.md), which also lists where the two still
 differ). What `runpp` does not model yet it refuses
 by name instead of leaving out: `NetworkError: the network has elements that
