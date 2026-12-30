@@ -156,9 +156,14 @@ pub enum Caveat {
         /// The delay in seconds.
         delay_s: f64,
     },
-    /// Buses without an external grid or a slack generator to set an
-    /// operating point.
-    WithoutReference(Vec<i64>),
+    /// Buses that no external grid and no slack generator supplies, but
+    /// something else that could feed a fault: they have no operating point.
+    WithoutReference {
+        /// The buses.
+        buses: Vec<i64>,
+        /// What could feed a fault in their part of the network.
+        sources: Vec<ElementRef>,
+    },
     /// Buses where the faults have no solution that was found, with the
     /// limits of the converters.
     NoStateFound(Vec<i64>),
@@ -489,13 +494,17 @@ impl fmt::Display for Caveat {
                     Listed(&sources)
                 )
             }
-            Caveat::WithoutReference(at) => write!(
+            Caveat::WithoutReference {
+                buses: at,
+                sources: there,
+            } => write!(
                 f,
                 "at {} the results are NaN, which does not mean that no current flows: no \
-                 external grid and no slack generator supplies this part of the network, so that \
-                 it has no operating point. In an island enter one grid-forming converter as an \
-                 external grid or as a generator with slack = True",
-                buses(at)
+                 external grid and no slack generator supplies this part of the network, only {}, \
+                 so that it has no operating point. In an island enter one grid-forming converter \
+                 as an external grid or as a generator with slack = True",
+                buses(at),
+                Listed(there)
             ),
             Caveat::NoStateFound(at) => write!(
                 f,
@@ -824,6 +833,60 @@ fn other_sources(net: &Network) -> Vec<OtherSource> {
     out
 }
 
+/// What could feed a fault in a network without a voltage source, had it an
+/// operating point: generators that are not the slack, static generators,
+/// storages, and loads and wards that feed in, each with its bus. Motors do
+/// not turn there.
+pub(crate) fn sources_without_a_reference(net: &Network) -> Vec<(ElementRef, i64)> {
+    let mut out = Vec::new();
+    let mut add = |kind, index: &[i64], buses: &[i64], counts: &dyn Fn(usize) -> bool| {
+        let rows = (0..index.len()).filter(|&i| counts(i));
+        out.extend(rows.map(|i| (ElementRef::new(kind, index[i]), buses[i])));
+    };
+    let t = &net.gens;
+    add(Kind::Gen, &t.index, &t.bus, &|i| t.in_service[i]);
+    let t = &net.sgens;
+    add(Kind::Sgen, &t.index, &t.bus, &|i| t.in_service[i]);
+    let t = &net.storages;
+    add(Kind::Storage, &t.index, &t.bus, &|i| t.in_service[i]);
+    let t = &net.loads;
+    let feeds_in = |i: usize| t.in_service[i] && t.p_mw[i] * t.scaling[i] < 0.0;
+    add(Kind::Load, &t.index, &t.bus, &feeds_in);
+    let t = &net.wards;
+    let feeds_in = |i: usize| t.in_service[i] && t.ps_mw[i] + t.pz_mw[i] < 0.0;
+    add(Kind::Ward, &t.index, &t.bus, &feeds_in);
+    out
+}
+
+/// The parts of the network that nothing supplies but `sources` are in: the
+/// buses of each, of those asked for and in that order, and the sources.
+pub(crate) fn parts_with_a_source(
+    unsupplied: &HashMap<i64, usize>,
+    buses: &[i64],
+    sources: impl IntoIterator<Item = (ElementRef, i64)>,
+) -> Vec<(Vec<i64>, Vec<ElementRef>)> {
+    let mut position: HashMap<usize, usize> = HashMap::new();
+    let mut parts: Vec<(Vec<i64>, Vec<ElementRef>)> = Vec::new();
+    for &bus in buses {
+        let Some(&part) = unsupplied.get(&bus) else {
+            continue;
+        };
+        let k = *position.entry(part).or_insert_with(|| {
+            parts.push((Vec::new(), Vec::new()));
+            parts.len() - 1
+        });
+        parts[k].0.push(bus);
+    }
+    for (element, bus) in sources {
+        let part = unsupplied.get(&bus);
+        if let Some(&k) = part.and_then(|part| position.get(part)) {
+            parts[k].1.push(element);
+        }
+    }
+    parts.retain(|(_, sources)| !sources.is_empty());
+    parts
+}
+
 impl ShortCircuit {
     /// What whoever reads the currents of faults at `buses` has to know, as
     /// far as it concerns the parts of the network these buses are in.
@@ -859,30 +922,13 @@ impl ShortCircuit {
             }
         }
 
-        // Every part on its own, in the order of the buses asked for.
-        let mut position: HashMap<usize, usize> = HashMap::new();
-        let mut parts_of_it: Vec<(Vec<i64>, Vec<ElementRef>)> = Vec::new();
-        for &bus in buses {
-            let Some(&part) = self.unsupplied.get(&bus) else {
-                continue;
-            };
-            let k = *position.entry(part).or_insert_with(|| {
-                parts_of_it.push((Vec::new(), Vec::new()));
-                parts_of_it.len() - 1
-            });
-            parts_of_it[k].0.push(bus);
-        }
-        for source in &others {
-            let part = self.unsupplied.get(&source.bus);
-            if let Some(&k) = part.and_then(|part| position.get(part)) {
-                parts_of_it[k].1.push(source.element);
-            }
-        }
-        for (buses, sources) in parts_of_it {
-            if !sources.is_empty() {
-                out.push(Caveat::WithoutVoltageSource { buses, sources });
-            }
-        }
+        let sources = others.iter().map(|source| (source.element, source.bus));
+        let parts_of_it = parts_with_a_source(&self.unsupplied, buses, sources);
+        out.extend(
+            parts_of_it
+                .into_iter()
+                .map(|(buses, sources)| Caveat::WithoutVoltageSource { buses, sources }),
+        );
 
         if maximum {
             type Pairs = Vec<(ElementRef, ElementRef)>;

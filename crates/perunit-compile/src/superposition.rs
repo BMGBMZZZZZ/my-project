@@ -46,7 +46,9 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState, phases,
 };
 
-use crate::caveat::{StatesOfFault, of_the_zero_sequence};
+use crate::caveat::{
+    StatesOfFault, of_the_zero_sequence, parts_with_a_source, sources_without_a_reference,
+};
 use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
@@ -1187,16 +1189,20 @@ impl Superposition<'_> {
         let which = |wanted: &dyn Fn(i64) -> bool| -> Vec<i64> {
             buses.iter().copied().filter(|&bus| wanted(bus)).collect()
         };
-        let mut out = Vec::new();
+        let without_a_reference = parts_with_a_source(
+            &self.compiled.unsupplied,
+            buses,
+            sources_without_a_reference(self.net),
+        );
+        let mut out: Vec<Caveat> = without_a_reference
+            .into_iter()
+            .map(|(buses, sources)| Caveat::WithoutReference { buses, sources })
+            .collect();
         let mut add = |buses: Vec<i64>, caveat: fn(Vec<i64>) -> Caveat| {
             if !buses.is_empty() {
                 out.push(caveat(buses));
             }
         };
-        add(
-            which(&|bus| self.compiled.unsupplied.contains_key(&bus)),
-            Caveat::WithoutReference,
-        );
         add(
             which(&|bus| {
                 row_of(bus)

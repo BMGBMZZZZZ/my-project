@@ -709,6 +709,41 @@ def test_warnings_of_what_a_result_rests_on():
     assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True]
 
 
+def test_a_part_of_the_network_that_nothing_can_feed_needs_no_warning():
+    """An island on a battery with its feeder open: behind the switch there is
+    a substation without voltage. That no current flows there is no news;
+    where a converter could feed one it is, and the converter is named."""
+    net = one_converter(k=1.5)
+    hv, lv, beside = pp.create_bus(net, 110.0), pp.create_bus(net, 0.4), pp.create_bus(net, 10.0)
+    pp.create_ext_grid(net, hv, s_sc_max_mva=1000.0, rx_max=0.1, in_service=False)
+    pp.create_load(net, hv, 1.0)
+    pp.create_motor(net, lv, 0.1, 0.9, vn_kv=0.4, lrc_pu=5.0, rx=0.1)
+    storage = pp.create_storage(net, beside, 0.0, 1.0, sn_mva=2.0, in_service=False)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_fault(net)
+    assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True, True, True]
+
+    def told():
+        with warnings.catch_warnings(record=True) as record:
+            warnings.simplefilter("always")
+            perunit.calc_fault(net)
+        assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True, True, True]
+        return [str(warning.message) for warning in record]
+
+    net.storage["in_service"] = True
+    perunit.create_converter(net, storage, "storage", control="grid_forming", k=1.5, x1_pu=0.1)
+    (message,) = told()
+    assert message.startswith("at bus 4 the results are NaN") and "only storage[0]" in message
+    # every part has a warning of its own; a load that feeds in stands for a source
+    pp.create_gen(net, hv, 1.0, vn_kv=110.0, xdss_pu=0.2, rdss_ohm=0.0, cos_phi=0.8, sn_mva=5.0)
+    pp.create_load(net, lv, -0.05)
+    at_hv, at_lv, at_the_storage = told()
+    assert at_hv.startswith("at bus 2 the") and "only gen[0]" in at_hv
+    assert at_lv.startswith("at bus 3 the") and "only load[2]" in at_lv
+    assert at_the_storage == message
+
+
 def test_the_tables_of_the_power_flow_are_those_of_runpp():
     net = grid_with_a_plant(k_factor=2.0)
     alone = copy.deepcopy(net)
