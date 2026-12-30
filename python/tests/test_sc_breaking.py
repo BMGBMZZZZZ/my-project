@@ -679,6 +679,24 @@ def test_a_current_without_zeros_is_named():
     assert 1.1 * got.ib_ka[0] < got.idc_ka[0] < 0.95 * SQRT2 * got.ib_ka[0]
 
 
+@pytest.mark.parametrize("x_ohm", [1e-6, 1e-8, 1e-10, 1e-11])
+def test_without_resistance_nothing_decays_beside_a_short_connection_either(x_ohm):
+    """What rounding leaves of a resistance of nothing is negative every other time, and beside a
+    connection of 1e-8 ohm it is more than the last digits."""
+    net = pp.create_empty_network()
+    buses = [pp.create_bus(net, 10.0) for _ in range(3)]
+    for bus, s_sc_mva in ((buses[0], 500.0), (buses[2], 100.0)):
+        feeder(s_sc_mva, rx=0.0)(net, bus)
+    line(net, buses[0], buses[1], r=0.0, x=x_ohm)
+    line(net, buses[1], buses[2], r=0.0, x=0.4)
+    with warnings.catch_warnings():
+        # that the current has no zeros is said, and nothing else
+        warnings.filterwarnings("ignore", message=".*no zero")
+        found = table(net, ip=True)
+    assert found.idc_ka.to_numpy() == pytest.approx(SQRT2 * found.ikss_ka.to_numpy(), rel=1e-3)
+    assert found.ip_ka.to_numpy() == pytest.approx(2.0 * SQRT2 * found.ikss_ka.to_numpy(), rel=1e-12)
+
+
 def test_a_negative_resistance_leaves_no_dc_component():
     net = bus_with(feeder(rx=0.0))
     far = pp.create_bus(net, 10.0)

@@ -321,6 +321,23 @@ numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
 36. **A three-winding transformer one of whose windings lies between the two
     others is calculated**, as in a power flow ([M2](M2.md#behaviour-of-pandapower-found-in-m2),
     difference 31), in all three sequences.
+37. **An impedance as good as zero is refused** where the rounding of double
+    precision beside it would decide the current, in any of the three
+    sequences. The matrix holds the sum of the admittances at a bus to 1e-16 of
+    itself, and that is what the lines there amount to beside 1e-14 ohm. 5 km
+    and 3 km of line at 110 kV joined by such an impedance in place of a closed
+    switch, a fault between them, in kA (`perunit` as it was until 2026-12-30):
+
+    | | switch | 1e-10 ohm | 1e-12 | 1e-13 | 1e-14 | 1e-15 | 1e-18 |
+    |---|---|---|---|---|---|---|---|
+    | pandapower | 4.5503 | 4.5503 | 4.5496 | 4.5611 | 4.1944 | 7.1360 | 28.3621 |
+    | perunit, before | 4.5503 | 4.5504 | 4.5548 | 4.5433 | 3.9019 | 5.3680 | 30.1348 |
+    | perunit | 4.5503 | 4.5504 | refused | refused | refused | refused | refused |
+
+    Refused is what can be off by more than a thousandth: an impedance below
+    about 2e-12 of the one that the fault sees, 3e-11 ohm here, and larger ones
+    where many are in a row. The message names a bus at it. A closed switch
+    without `z_ohm`, which joins its buses, is what is meant.
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a

@@ -11,7 +11,7 @@
 
 use std::f64::consts::PI;
 
-use perunit_numeric::{Complex64, FaultProblem, at_frequency, r_over_x};
+use perunit_numeric::{Complex64, FaultProblem, LARGEST_ROUNDING, at_frequency, r_over_x};
 
 use crate::shares::Seen;
 
@@ -83,9 +83,10 @@ fn remains(now: Complex64, angle: f64, then: impl Fn(usize) -> [Complex64; 2]) -
 /// Whether a network of resistances and inductances can have the impedance
 /// `z` at the complex frequency of `pole`: its angle is between nothing and
 /// that of the frequency, as at the frequency of the network it is between
-/// nothing and a right one.
+/// nothing and a right one. Without any resistance, or any inductance, it is
+/// at an edge, on either side of which rounding may put it.
 fn has_a_decay(z: Complex64, pole: Complex64) -> bool {
-    let rounding = 1e-9 * z.norm();
+    let rounding = LARGEST_ROUNDING * z.norm();
     z.im >= -rounding && (z * pole.conj()).im <= rounding * pole.norm()
 }
 

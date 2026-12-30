@@ -15,7 +15,8 @@ use std::fmt;
 
 use perunit_numeric::{
     AtOtherFrequency, Complex64, CscMatrix, FaultCurrent, FaultKind, FaultProblem, FaultStudy,
-    SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy, at_frequency,
+    LARGEST_ROUNDING, SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy,
+    at_frequency,
 };
 
 use crate::linear::{LinearError, Pattern, SparseLu};
@@ -39,6 +40,12 @@ pub enum FaultError {
     /// to any source's impedance, or its admittances cancel. The column of a
     /// [`LinearError::Singular`] is a row of the problem in that part.
     Singular(LinearError),
+    /// An impedance is so small beside the others that rounding decides what
+    /// a fault draws.
+    AsGoodAsZero {
+        /// A row it is connected to.
+        row: usize,
+    },
     /// The impedances a fault sees cancel, as an inductance and a
     /// capacitance in resonance do.
     Unlimited {
@@ -67,6 +74,12 @@ impl FaultError {
             FaultError::Singular(source) => {
                 format!("the network cannot be solved for a fault: {source}")
             }
+            FaultError::AsGoodAsZero { row } => format!(
+                "an impedance at {} is as good as zero: beside it the rounding of double precision \
+                 decides what a fault draws. Join what it connects (a switch with z_ohm = 0) or \
+                 enter a larger one",
+                name(*row)
+            ),
             FaultError::Unlimited { row } => format!(
                 "nothing limits the current of a fault at {}: the impedances it sees cancel, as an \
                  inductance and a capacitance in resonance do",
@@ -91,16 +104,115 @@ impl std::error::Error for FaultError {
     }
 }
 
-/// The error of a singular matrix that holds some rows of a problem only,
-/// `rows` saying which row of the problem is which of the matrix: with the
-/// row of the problem.
-pub(crate) fn singular_in_part(source: LinearError, rows: &[Option<usize>]) -> FaultError {
-    FaultError::Singular(match source {
-        LinearError::Singular { column } => LinearError::Singular {
-            column: column.and_then(|column| rows.iter().position(|&row| row == Some(column))),
+/// The error of a matrix that holds some rows of a problem only, `rows`
+/// saying which row of the problem is which of the matrix: with the row of
+/// the problem.
+pub(crate) fn in_part(err: FaultError, rows: &[Option<usize>]) -> FaultError {
+    let of_the_problem = |row: usize| rows.iter().position(|&there| there == Some(row));
+    match err {
+        FaultError::Singular(LinearError::Singular { column }) => {
+            FaultError::Singular(LinearError::Singular {
+                column: column.and_then(of_the_problem),
+            })
+        }
+        FaultError::AsGoodAsZero { row } => FaultError::AsGoodAsZero {
+            row: of_the_problem(row).expect("every row of the matrix is one of the problem"),
         },
         other => other,
+    }
+}
+
+/// The matrix of a network factorized, if the impedances that follow from it
+/// are any good.
+///
+/// A diagonal entry is the sum of the admittances at a row, and double
+/// precision holds no more than 1e-16 of it. Beside an impedance of next to
+/// nothing that is what the others amount to: 3 MVA at 110 kV for one of
+/// 1e-12 ohm. The network that is solved is another one then, with a shunt
+/// of that size at the row. What such shunts at all rows change of the
+/// voltages, `x` with `Y x = shunts` where the voltage is one, is the share
+/// by which the impedances are off: no more than [`LARGEST_ROUNDING`], or
+/// the network is refused.
+///
+/// With `4 eps` of its diagonal entry as the shunt of a row, the error in
+/// 12 779 random networks with up to 380 such impedances, in chains, stars
+/// and meshes, was a twentieth of that share in the median and 0.72 of it at
+/// the most.
+///
+/// The usual impedances are so far from all this that one solve more would
+/// be a waste. It is made if a shunt is worth a volt-ampere.
+pub(crate) fn factorized<L: SparseLu>(
+    matrix: &CscMatrix<Complex64>,
+    base_mva: f64,
+) -> Result<ComplexLu<L>, FaultError> {
+    /// What a shunt may take at the nominal voltage in any network, in MVA.
+    const LEAST_MVA: f64 = 1e-6;
+    let mut shunts = vec![0.0; matrix.nrows()];
+    // beside the diagonal entry stand as large ones for the same branches
+    for (&row, y) in matrix.row_idx().iter().zip(matrix.values()) {
+        shunts[row] += 2.0 * f64::EPSILON * y.norm();
+    }
+    for shunt in &mut shunts {
+        if *shunt * base_mva < LEAST_MVA {
+            *shunt = 0.0;
+        }
+    }
+    let with_shunt: Vec<usize> = (0..shunts.len()).filter(|&row| shunts[row] > 0.0).collect();
+    let mut lu = ComplexLu::new(matrix).map_err(|source| {
+        // It is singular where the elimination ends, which may be anywhere in
+        // the part of the network that the impedance is in.
+        let part = parts(matrix);
+        let there = |row: &&usize| match source {
+            LinearError::Singular { column } => {
+                column.is_none_or(|column| part[**row] == part[column])
+            }
+            _ => false,
+        };
+        let largest = |a: &&usize, b: &&usize| shunts[**a].total_cmp(&shunts[**b]);
+        match with_shunt.iter().filter(there).max_by(largest) {
+            Some(&row) => FaultError::AsGoodAsZero { row },
+            None => FaultError::Singular(source),
+        }
+    })?;
+    if with_shunt.is_empty() {
+        return Ok(lu);
+    }
+    let mut change: Vec<Complex64> = shunts.iter().map(|&shunt| shunt.into()).collect();
+    lu.solve_in_place(&mut change)
+        .map_err(FaultError::Singular)?;
+    // "all below", which a NaN is not
+    if change.iter().all(|x| x.norm() <= LARGEST_ROUNDING) {
+        return Ok(lu);
+    }
+    // where a large shunt meets a network that it changes
+    let blame = |row: usize| shunts[row] * change[row].norm();
+    let row = (with_shunt.into_iter()).max_by(|&a, &b| blame(a).total_cmp(&blame(b)));
+    Err(FaultError::AsGoodAsZero {
+        row: row.expect("there is a shunt"),
     })
+}
+
+/// The part of the network every row is in, as the smallest row of it.
+pub(crate) fn parts(y: &CscMatrix<Complex64>) -> Vec<usize> {
+    let n = y.ncols();
+    let mut part: Vec<usize> = (0..n).collect();
+    fn find(part: &mut [usize], mut x: usize) -> usize {
+        while part[x] != x {
+            part[x] = part[part[x]];
+            x = part[x];
+        }
+        x
+    }
+    for col in 0..n {
+        for p in y.col_range(col) {
+            let row = y.row_idx()[p];
+            if row != col && y.values()[p] != Complex64::ZERO {
+                let (a, b) = (find(&mut part, row), find(&mut part, col));
+                part[a.max(b)] = a.min(b);
+            }
+        }
+    }
+    (0..n).map(|row| find(&mut part, row)).collect()
 }
 
 /// The inverse of the sum of what limits a current; `None` where the terms
@@ -122,11 +234,12 @@ pub(crate) fn inverse_sum<const N: usize>(terms: [Complex64; N]) -> Option<Compl
 /// rounding.
 pub(crate) fn zero_sequence_lu<L: SparseLu>(
     y0: &CscMatrix<Complex64>,
-) -> Result<ComplexLu<L>, LinearError> {
+    base_mva: f64,
+) -> Result<ComplexLu<L>, FaultError> {
     /// The loss, as a share of what is on the diagonal.
     const LOSS: f64 = 1e-14;
-    match ComplexLu::new(y0) {
-        Err(LinearError::Singular { .. }) => {
+    match factorized(y0, base_mva) {
+        Err(FaultError::Singular(LinearError::Singular { .. })) => {
             let mut triplets = Vec::with_capacity(y0.nnz() + y0.ncols());
             for col in 0..y0.ncols() {
                 for at in y0.col_range(col) {
@@ -135,7 +248,8 @@ pub(crate) fn zero_sequence_lu<L: SparseLu>(
                     triplets.push((row, col, y + loss));
                 }
             }
-            ComplexLu::new(&CscMatrix::from_triplets(y0.nrows(), y0.ncols(), &triplets))
+            let lossy = CscMatrix::from_triplets(y0.nrows(), y0.ncols(), &triplets);
+            factorized(&lossy, base_mva)
         }
         other => other,
     }
@@ -296,12 +410,11 @@ impl<'a, L: SparseLu> Networks<'a, L> {
         }
         Ok(Self {
             problem,
-            lu: ComplexLu::new(&problem.ybus).map_err(FaultError::Singular)?,
+            lu: factorized(&problem.ybus, problem.base_mva)?,
             other: other
                 .iter()
-                .map(|other| ComplexLu::new(&other.ybus))
-                .collect::<Result<_, _>>()
-                .map_err(FaultError::Singular)?,
+                .map(|other| factorized(&other.ybus, problem.base_mva))
+                .collect::<Result<_, _>>()?,
             column: vec![Complex64::ZERO; n],
         })
     }
@@ -368,7 +481,8 @@ fn entries(column: &[Complex64], observed: &[usize]) -> Vec<Complex64> {
 /// # Errors
 ///
 /// A problem that is not well formed, a row that does not exist, a singular
-/// matrix, or a fault whose current nothing limits.
+/// matrix, an impedance that is as good as zero, or a fault whose current
+/// nothing limits.
 pub fn solve_faults<L: SparseLu>(
     problem: &FaultProblem,
     rows: &[usize],
@@ -419,7 +533,8 @@ pub fn solve_faults<L: SparseLu>(
 /// # Errors
 ///
 /// A problem that is not well formed, a row that does not exist, a singular
-/// matrix, or a fault whose current nothing limits.
+/// matrix, an impedance that is as good as zero, or a fault whose current
+/// nothing limits.
 pub fn solve_unbalanced<L: SparseLu>(
     problem: &SequenceFaultProblem,
     kind: FaultKind,
@@ -451,14 +566,12 @@ pub fn solve_unbalanced<L: SparseLu>(
     }
     let mut networks: Networks<'_, L> = Networks::new(positive, rows)?;
     let singular = FaultError::Singular;
-    let mut lu2: ComplexLu<L> = ComplexLu::new(&problem.y2).map_err(singular)?;
+    let mut lu2: ComplexLu<L> = factorized(&problem.y2, positive.base_mva)?;
     let mut lu0: Option<ComplexLu<L>> = if m == 0 {
         None
     } else {
-        Some(
-            zero_sequence_lu(&problem.y0)
-                .map_err(|source| singular_in_part(source, &problem.zero_row))?,
-        )
+        let lu0 = zero_sequence_lu(&problem.y0, positive.base_mva);
+        Some(lu0.map_err(|err| in_part(err, &problem.zero_row))?)
     };
     let sources = networks.what_sources_raise()?;
 
@@ -587,6 +700,186 @@ mod tests {
         problem.fault_impedance[1] = Complex64::new(0.01, 0.0);
         let study = solve_faults::<DefaultLu>(&problem, &[1]).unwrap();
         assert!((study.faults[0].impedance - (zq + zl + 0.01)).norm() < 1e-15);
+    }
+
+    /// Impedances in ohm at 110 kV between two rows, or from one to earth.
+    fn passive(n: usize, impedances: &[(usize, Option<usize>, Complex64)]) -> FaultProblem {
+        let mut entries = Vec::new();
+        for &(a, b, z_ohm) in impedances {
+            let y = 12_100.0 / z_ohm;
+            entries.push((a, a, y));
+            if let Some(b) = b {
+                entries.extend([(b, b, y), (a, b, -y), (b, a, -y)]);
+            }
+        }
+        FaultProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(n, n, &entries),
+            other_frequencies: Vec::new(),
+            voltage_factor: vec![1.1; n],
+            fault_impedance: vec![Complex64::ZERO; n],
+            current_sources: Vec::new(),
+            observed: (0..n).collect(),
+            observed_at_other_frequencies: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn beside_next_to_no_impedance_a_fault_is_right_or_refused() {
+        // Lines at random, and joints of next to no impedance: right is what
+        // comes out with the rows that they join as one.
+        let mut state = 5u64;
+        let mut random = || {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) as f64 / (1u64 << 31) as f64
+        };
+        let grid = Complex64::new(1.0, 10.0);
+        let (mut right, mut refused, mut worst) = (0, 0, 0.0f64);
+        for round in 0..3000 {
+            let n = 3 + 10f64.powf(2.0 * random()) as usize;
+            let next_to_nothing = 10f64.powf(-6.0 - 12.0 * random());
+            let share = 0.2 + 0.8 * random();
+            let mut at = vec![0];
+            let mut joints = Vec::new();
+            let (mut all, mut lines) = (vec![(0, None, grid)], vec![(0, None, grid)]);
+            for k in 1..n {
+                // in a tree, a chain or a star
+                let to = match round % 3 {
+                    0 => (random() * k as f64) as usize,
+                    1 => k - 1,
+                    _ => usize::from(k > 1),
+                };
+                let angle = 1.57 * random();
+                if k > 1 && random() < share {
+                    let z = Complex64::from_polar(next_to_nothing * (0.3 + random()), angle);
+                    all.push((k, Some(to), z));
+                    joints.extend([k, to]);
+                    at.push(at[to]);
+                } else {
+                    let z = Complex64::from_polar(10f64.powf(3.0 * random() - 2.0), angle);
+                    let new = at.iter().max().unwrap() + 1;
+                    all.push((k, Some(to), z));
+                    lines.push((new, Some(at[to]), z));
+                    at.push(new);
+                }
+            }
+            for _ in 0..n / 2 {
+                let [a, b] = [(); 2].map(|()| (random() * n as f64) as usize);
+                let z = Complex64::from_polar(10f64.powf(3.0 * random() - 2.0), 1.57 * random());
+                if at[a] != at[b] {
+                    all.push((a, Some(b), z));
+                    lines.push((at[a], Some(at[b]), z));
+                }
+            }
+            let rows: Vec<usize> = (0..n).collect();
+            let joined = passive(at.iter().max().unwrap() + 1, &lines);
+            let joined = solve_faults::<DefaultLu>(&joined, &at).unwrap();
+            match solve_faults::<DefaultLu>(&passive(n, &all), &rows) {
+                Ok(study) => {
+                    right += 1;
+                    for (fault, expected) in study.faults.iter().zip(&joined.faults) {
+                        for (row, z) in fault.transfer.iter().enumerate() {
+                            let off = (z - expected.transfer[at[row]]).norm();
+                            worst = worst.max(off / expected.impedance.norm());
+                        }
+                    }
+                }
+                Err(FaultError::AsGoodAsZero { row }) => {
+                    refused += 1;
+                    assert!(
+                        joints.contains(&row) && next_to_nothing < 1e-8,
+                        "{next_to_nothing}"
+                    );
+                }
+                Err(other) => panic!("{other}"),
+            }
+        }
+        assert!(right > 1000 && refused > 1000, "{right}, {refused}");
+        assert!((1e-5..LARGEST_ROUNDING).contains(&worst), "{worst}");
+    }
+
+    #[test]
+    fn a_large_or_a_small_admittance_that_does_no_harm_is_not_refused() {
+        let line = Complex64::new(0.1, 0.4);
+        // a grid as strong as can be, and a part of the network that hangs
+        // on next to no admittance
+        let grid = Complex64::new(0.0, 1e-13);
+        let hardly = Complex64::new(1e13, 0.0);
+        let problem = passive(
+            4,
+            &[
+                (0, None, grid),
+                (1, Some(0), line),
+                (2, Some(1), hardly),
+                (3, Some(2), line),
+            ],
+        );
+        let study = solve_faults::<DefaultLu>(&problem, &[0, 1, 2, 3]).unwrap();
+        for (fault, z_ohm) in study.faults.iter().zip([grid, line, hardly, hardly]) {
+            let off = fault.impedance * 12_100.0 - z_ohm;
+            assert!(off.norm() < 0.05 * z_ohm.norm(), "{fault:?}");
+        }
+        // next to no capacitance against earth in the zero sequence
+        let positive = passive(
+            2,
+            &[(0, None, Complex64::new(1.0, 10.0)), (1, Some(0), line)],
+        );
+        let capacitance = Complex64::new(0.0, -1e15);
+        let zero = passive(2, &[(0, Some(1), line), (1, None, capacitance)]);
+        let problem = SequenceFaultProblem {
+            y2: positive.ybus.clone(),
+            positive,
+            y0: zero.ybus,
+            zero_row: vec![Some(0), Some(1)],
+        };
+        let study = solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[1]).unwrap();
+        assert!(study.faults[0].earth_current().norm() < 1e-9);
+        assert!((study.faults[0].transfer[0][1] * study.faults[0].i[0] - 1.1).norm() < 1e-9);
+    }
+
+    #[test]
+    fn next_to_no_impedance_is_found_in_every_network() {
+        let (grid, line) = (Complex64::new(1.0, 10.0), Complex64::new(0.1, 0.4));
+        let next_to_nothing = Complex64::new(0.0, 1e-14);
+        let with = |joint: Complex64| {
+            passive(
+                3,
+                &[(0, None, grid), (1, Some(0), line), (2, Some(1), joint)],
+            )
+        };
+        let solved = |[zero, positive, negative]: [Complex64; 3]| {
+            let problem = SequenceFaultProblem {
+                positive: with(positive),
+                y2: with(negative).ybus,
+                // the first row has no place in the zero sequence
+                y0: passive(2, &[(0, None, grid), (1, Some(0), zero)]).ybus,
+                zero_row: vec![None, Some(0), Some(1)],
+            };
+            solve_unbalanced::<DefaultLu>(&problem, FaultKind::LineToEarth, &[1])
+        };
+        assert!(solved([line; 3]).is_ok());
+        for sequence in 0..3 {
+            let mut joints = [line; 3];
+            joints[sequence] = next_to_nothing;
+            let err = solved(joints).unwrap_err();
+            assert!(matches!(err, FaultError::AsGoodAsZero { row: 1 | 2 }));
+        }
+        // and at another frequency, where it alone is that small
+        let mut problem = with(line);
+        problem.other_frequencies.push(OtherFrequency {
+            ratio: 0.4.into(),
+            ybus: with(next_to_nothing).ybus,
+        });
+        let err = solve_faults::<DefaultLu>(&problem, &[0]).unwrap_err();
+        assert!(matches!(err, FaultError::AsGoodAsZero { row: 1 | 2 }));
+        assert_eq!(
+            FaultError::AsGoodAsZero { row: 2 }.to_string(),
+            "an impedance at row 2 is as good as zero: beside it the rounding of double precision \
+             decides what a fault draws. Join what it connects (a switch with z_ohm = 0) or enter \
+             a larger one"
+        );
     }
 
     #[test]

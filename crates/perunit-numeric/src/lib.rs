@@ -28,8 +28,8 @@ pub use dc::DcProblem;
 pub use decoupled::DecoupledMatrices;
 pub use fault::{
     AtOtherFrequency, CurrentSource, FaultCurrent, FaultKind, FaultProblem, FaultStudy,
-    OtherFrequency, SequenceFaultProblem, SourceVoltages, UnbalancedFault, UnbalancedStudy,
-    at_frequency, phases, r_over_x,
+    LARGEST_ROUNDING, OtherFrequency, SequenceFaultProblem, SourceVoltages, UnbalancedFault,
+    UnbalancedStudy, at_frequency, phases, r_over_x,
 };
 pub use limited::{
     AngleReference, LimitedFault, LimitedFaultProblem, LimitedSource, SequenceMatrix, SourceLaw,

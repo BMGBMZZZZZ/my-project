@@ -277,15 +277,24 @@ pub fn at_frequency(z: Complex64, ratio: Complex64) -> Complex64 {
     z.re + Complex64::I * z.im * ratio
 }
 
+/// The share of an impedance of a network that rounding may make up.
+///
+/// On the diagonal of an admittance matrix stands the sum of what is
+/// connected to a row, known to about 1e-16 of itself. Beside an impedance
+/// of next to nothing what the others add to it is lost in that. Solvers
+/// refuse a network in which this comes to more than a thousandth, and a
+/// part of an impedance that is no larger may be nothing.
+pub const LARGEST_ROUNDING: f64 = 1e-3;
+
 /// `R/X` of an impedance of resistances and inductances, from which the
 /// factor of the peak current follows; infinite for a pure resistance.
 ///
-/// NaN where either part is negative by more than rounding leaves: behind a
-/// series capacitor that outweighs the inductances, or a negative
-/// resistance of a network equivalent, the current has no decaying
-/// component such as that factor describes.
+/// NaN where either part is negative by more than rounding may leave
+/// ([`LARGEST_ROUNDING`]): behind a series capacitor that outweighs the
+/// inductances, or a negative resistance of a network equivalent, the
+/// current has no decaying component such as that factor describes.
 pub fn r_over_x(z: Complex64) -> f64 {
-    let rounding = -1e-9 * z.norm();
+    let rounding = -LARGEST_ROUNDING * z.norm();
     if z.re >= rounding && z.im >= rounding {
         z.re.max(0.0) / z.im.max(0.0)
     } else {
@@ -313,12 +322,21 @@ mod tests {
             (ratio(1.0, 4.0), ratio(0.0, 2.0), ratio(3.0, 0.0)),
             (0.25, 0.0, f64::INFINITY)
         );
-        // what is left of nothing after a factorization is nothing
-        assert_eq!(
-            (ratio(-1e-15, 1.0), ratio(1.0, -1e-15)),
-            (0.0, f64::INFINITY)
-        );
-        for (re, im) in [(-0.1, 1.0), (0.1, -1.0), (0.0, 0.0), (f64::NAN, 1.0)] {
+        // what is left of nothing after a factorization is nothing, also
+        // beside an impedance that is all but too small
+        for nothing in [-1e-15, -1e-6, -9e-4] {
+            assert_eq!(
+                (ratio(nothing, 1.0), ratio(1.0, nothing)),
+                (0.0, f64::INFINITY)
+            );
+        }
+        for (re, im) in [
+            (-0.1, 1.0),
+            (-2e-3, 1.0),
+            (0.1, -1.0),
+            (0.0, 0.0),
+            (f64::NAN, 1.0),
+        ] {
             assert!(ratio(re, im).is_nan(), "{re} {im}");
         }
     }

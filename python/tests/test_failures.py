@@ -3,6 +3,7 @@
 import copy
 import math
 import pickle
+import re
 import warnings
 
 import numpy as np
@@ -175,6 +176,56 @@ def test_an_impedance_as_good_as_zero_is_named():
     perunit.runpp(net)
     net.switch["z_ohm"] = 1e-9
     perunit.runpp(net, tolerance_mva=1.0)
+
+
+def with_a_joint(x_ohm, vn_kv):
+    """A grid, 5 km of line, a joint of ``x_ohm`` or for none a closed switch, 3 km of line, a load."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    for label in (10, 20, 30, 40):
+        pp.create_bus(net, vn_kv, index=label)
+    pp.create_ext_grid(net, 10, s_sc_max_mva=1000.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    earth = dict(c_nf_per_km=0.0, c0_nf_per_km=0.0, max_i_ka=1.0)
+    for ends, km in (((10, 20), 5.0), ((30, 40), 3.0)):
+        line = dict(r_ohm_per_km=0.1, x_ohm_per_km=0.4, r0_ohm_per_km=0.3, x0_ohm_per_km=1.2)
+        pp.create_line_from_parameters(net, *ends, km, **line, **earth)
+    if x_ohm is None:
+        pp.create_switch(net, 20, 30, "b")
+    else:
+        joint = dict(r_ohm_per_km=0.0, x_ohm_per_km=x_ohm, r0_ohm_per_km=0.0, x0_ohm_per_km=x_ohm)
+        pp.create_line_from_parameters(net, 20, 30, 1.0, **joint, **earth)
+    pp.create_load(net, 40, {110.0: 10.0, 10.0: 1.0, 0.4: 0.02}[vn_kv])
+    return net
+
+
+@pytest.mark.parametrize("vn_kv", [110.0, 10.0, 0.4])
+@pytest.mark.parametrize("fault", ["3ph", "1ph", "2ph", "2ph-g"])
+def test_beside_an_impedance_as_good_as_zero_a_result_is_right_or_refused(vn_kv, fault):
+    """In the matrix the impedance stands beside those of the lines, and
+    from 1e-13 ohm on the rounding of the sum was a line of its own: 1e-14 ohm
+    made 3.90 and 1e-18 ohm 30.1 kA of 4.55, and 9.85 of 10 MW."""
+
+    def results(x_ohm):
+        net = with_a_joint(x_ohm, vn_kv)
+        if fault is None:
+            perunit.rundcpp(net)
+            return net.res_line.p_from_mw.to_numpy() / net.load.p_mw[0]
+        perunit.calc_sc(net, fault=fault)
+        return net.res_bus_sc.ikss_ka.to_numpy()
+
+    right, refused = results(None), []
+    for exponent in range(4, 21):
+        try:
+            result = results(10.0**-exponent)
+        except (perunit.SolverError, perunit.NetworkError) as error:
+            refused.append(exponent)
+            assert "as good as zero" in str(error) and "a switch with z_ohm = 0" in str(error)
+            assert re.search("line.2]" if fault is None else "bus [23]0", str(error))
+        else:
+            # over the joint flows what flows over the lines
+            expected = np.append(right, right[0]) if fault is None else right
+            assert result == pytest.approx(expected, rel=1e-3)
+    # none is refused that is not, and from the first on all are
+    assert refused == list(range(refused[0], 21)) and 10 < refused[0] < 14
 
 
 def test_what_is_worth_a_word_about_the_data_is_said_before_the_failure():

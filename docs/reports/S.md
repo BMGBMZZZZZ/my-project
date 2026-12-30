@@ -172,7 +172,8 @@ the test suite pins 30 of them.
 | 12 | A two-winding transformer with an earthed star at a bus in service joins it to earth also when its other bus is out of service (added 2026-12-30). pandapower takes such a transformer out of all three sequences; the same one with that end opened by a switch it keeps | a delta is closed in itself and a core is a core, whatever is done at the other terminals. For three windings both programs have it so | none: the random networks have no such bus | 20/0.4 kV, 0.63 MVA, YNd, behind 1 km of line and 200 MVA: `"1ph"` at its high-voltage bus 3.279 against 2.944 kA, 0.10; pandapower gives 3.279 with the end opened by a switch |
 
 The differences of the positive sequence are those of
-[M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose).
+[M2S](M2S.md#where-perunit-differs-from-pandapower-on-purpose). Its last one, on
+impedances as good as zero, holds for each of the three sequences.
 
 Not a difference in a result, but in what is offered: `fault="2ph-g"`,
 `res_earthing_sc`, `res_bus_v_sc`, the `earthing` table and the currents of

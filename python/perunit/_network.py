@@ -1218,8 +1218,11 @@ def calc_sc(
     SolverError
         The impedances cancel, as an inductance and a capacitance in
         resonance do: those a fault sees, so that nothing limits its current,
-        or some in the network, so that nothing determines a voltage. The
-        message names the bus.
+        or some in the network, so that nothing determines a voltage. Or one
+        is as good as zero, below about 2e-12 of what the fault sees, so that
+        the rounding of double precision beside it decides the current; a
+        closed switch without ``z_ohm`` joins two buses. The message names the
+        bus.
     """
     import pandas as pd
 
@@ -1448,7 +1451,7 @@ def calc_fault(
         The message names the element. In the second case the tables of the
         power flow are written.
     PowerFlowNotConverged, SolverError
-        As for :func:`runpp`.
+        As for :func:`runpp`, and for the fault as for :func:`calc_sc`.
     """
     import pandas as pd
 

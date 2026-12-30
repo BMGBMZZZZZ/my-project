@@ -48,7 +48,9 @@ use perunit_numeric::{
     LimitedSource, SequenceMatrix, SourceLaw, SourceState,
 };
 
-use crate::fault::{ComplexLu, FaultError, inverse_sum, singular_in_part, zero_sequence_lu};
+use crate::fault::{
+    ComplexLu, FaultError, factorized, in_part, inverse_sum, parts, zero_sequence_lu,
+};
 use crate::linear::SparseLu;
 use crate::slope::{Phasor, Real};
 
@@ -444,29 +446,6 @@ fn solve_for_many(a: &mut [Complex64], b: &mut [Complex64], n: usize) -> Option<
         }
     }
     Some(())
-}
-
-/// The part of the network every row is in, as the smallest row of it.
-fn parts(y: &CscMatrix<Complex64>) -> Vec<usize> {
-    let n = y.ncols();
-    let mut part: Vec<usize> = (0..n).collect();
-    fn find(part: &mut [usize], mut x: usize) -> usize {
-        while part[x] != x {
-            part[x] = part[part[x]];
-            x = part[x];
-        }
-        x
-    }
-    for col in 0..n {
-        for p in y.col_range(col) {
-            let row = y.row_idx()[p];
-            if row != col && y.values()[p] != Complex64::ZERO {
-                let (a, b) = (find(&mut part, row), find(&mut part, col));
-                part[a.max(b)] = a.min(b);
-            }
-        }
-    }
-    (0..n).map(|row| find(&mut part, row)).collect()
 }
 
 /// The dense system of one fault.
@@ -1291,8 +1270,9 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
     ///
     /// # Errors
     ///
-    /// A problem that is not well formed, or a singular matrix: a part of
-    /// the network in which nothing holds the voltage.
+    /// A problem that is not well formed, a singular matrix, which is that
+    /// of a part of the network in which nothing holds the voltage, or an
+    /// impedance that is as good as zero.
     pub fn new(problem: &'a LimitedFaultProblem) -> Result<Self, FaultError> {
         let n = problem.n_bus();
         let square = |matrix: &CscMatrix<Complex64>, size: usize| {
@@ -1399,20 +1379,19 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             CscMatrix::from_triplets(y.nrows(), y.ncols(), &triplets)
         };
         let rows0 = &problem.zero.row;
-        let mut positive =
-            ComplexLu::<L>::new(&with_sources(&problem.y1, 0)).map_err(FaultError::Singular)?;
+        let base_mva = problem.base_mva;
+        let mut positive = factorized::<L>(&with_sources(&problem.y1, 0), base_mva)?;
         let mut negative = match problem.negative.y.nrows() {
             0 => None,
             _ => Some(
-                ComplexLu::<L>::new(&with_sources(&problem.negative.y, 1))
-                    .map_err(|source| singular_in_part(source, row2))?,
+                factorized::<L>(&with_sources(&problem.negative.y, 1), base_mva)
+                    .map_err(|err| in_part(err, row2))?,
             ),
         };
         let zero = match problem.zero.y.nrows() {
             0 => None,
             _ => Some(
-                zero_sequence_lu(&problem.zero.y)
-                    .map_err(|source| singular_in_part(source, rows0))?,
+                zero_sequence_lu(&problem.zero.y, base_mva).map_err(|err| in_part(err, rows0))?,
             ),
         };
         let mut from_source = Vec::with_capacity(problem.sources.len());
@@ -1768,7 +1747,7 @@ fn column_of<L: SparseLu>(
     let reduced = sequence.row[row].expect("the caller has checked that the row is in the matrix");
     let column = lu
         .inverse_column(reduced)
-        .map_err(|source| singular_in_part(source, &sequence.row))?;
+        .map_err(|source| in_part(FaultError::Singular(source), &sequence.row))?;
     Ok(sequence
         .row
         .iter()
