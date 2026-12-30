@@ -137,6 +137,12 @@ const FALLS_PU: f64 = 0.01;
 /// lose in its branches.
 const MUCH_LOST: f64 = 0.1;
 
+/// Of how many machines at most it is asked whether their voltages rise with
+/// their reactive power. Every one takes a solution of the linear equations,
+/// so that all the thousands of a large network would take longer than its
+/// power flow.
+const MOST_SLOPES: usize = 300;
+
 /// How often in a row a change of all rows that are astray may leave no fewer
 /// astray than the best state so far, before single rows are changed.
 const PATIENCE: usize = 3;
@@ -207,8 +213,9 @@ const WITHOUT_PROGRESS: usize = 30;
 /// positive definite. If it is not, the search goes on with those at which the
 /// voltage falls: they hold it, or begin again with the least that they can
 /// feed in. Where more than a tenth of the real power is lost the voltages at
-/// all machines have to rise so. A power flow whose voltages can all be held
-/// within the limits is its own result, whatever they do.
+/// all machines have to rise so; of more than 300 machines that is asked of
+/// the 300 furthest from their setpoints. A power flow whose voltages can all
+/// be held within the limits is its own result, whatever they do.
 ///
 /// If no state is found that meets the conditions at every row and is normal,
 /// the result is one in which no row is beyond a limit: one that is normal if
@@ -768,6 +775,12 @@ impl Solves<'_> {
         }
         if !self.loses_much(&state.solution) {
             rows.retain(at_a_limit);
+        }
+        if rows.len() > MOST_SLOPES {
+            let setpoint = |row: usize| self.problem.v_start[row].norm();
+            let off_by = |&row: &usize| (state.solution.voltages[row].norm() - setpoint(row)).abs();
+            rows.sort_by(|a, b| off_by(b).total_cmp(&off_by(a)));
+            rows.truncate(MOST_SLOPES);
         }
         let slopes = self.slopes::<L>(state, &rows);
         let Some(slopes) = slopes.filter(|slopes| !is_positive_definite(slopes)) else {
@@ -2118,6 +2131,88 @@ mod tests {
             &[1.0, 1.0073, 0.9552, 0.9426, 1.0186, 1.02],
             &[2],
         );
+    }
+
+    /// Networks beside each other, with nothing between them.
+    fn beside_each_other(
+        parts: &[(PfProblem, Vec<Option<(f64, f64)>>)],
+    ) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+        let n = parts.iter().map(|(part, _)| part.n_bus()).sum();
+        let mut entries = Vec::new();
+        let mut before = 0;
+        for (PfProblem { ybus, .. }, limits) in parts {
+            for column in 0..limits.len() {
+                let of_column = ybus.col_range(column);
+                entries.extend(of_column.map(|p| {
+                    let row = before + ybus.row_idx()[p];
+                    (row, before + column, ybus.values()[p])
+                }));
+            }
+            before += limits.len();
+        }
+        let problem = PfProblem {
+            base_mva: parts[0].0.base_mva,
+            ybus: CscMatrix::from_triplets(n, n, &entries),
+            bus_types: parts
+                .iter()
+                .flat_map(|(p, _)| p.bus_types.clone())
+                .collect(),
+            s_sched: parts.iter().flat_map(|(p, _)| p.s_sched.clone()).collect(),
+            v_start: parts.iter().flat_map(|(p, _)| p.v_start.clone()).collect(),
+            i_sched: Vec::new(),
+        };
+        let limits = parts.iter().flat_map(|(_, limits)| limits.clone());
+        (problem, limits.collect())
+    }
+
+    #[test]
+    fn the_one_machine_on_the_wrong_side_is_found_among_hundreds_at_their_limit() {
+        // The first feeder of the test before this one, between others whose
+        // machine is at its highest too and a little below its setpoint, as
+        // it should be. Only so many are looked at, the furthest off first.
+        let load = Complex64::new;
+        let low = (0.4, 0.63, Complex64::new(0.011, 0.058_983_05));
+        let usual = radial(
+            low,
+            &[(
+                cable(0.2, 0.125, 0.08),
+                load(0.1, 0.04),
+                Some(([0.0, 1.0], (-0.02, 0.02))),
+            )],
+        );
+        let hard = radial(
+            low,
+            &[
+                (cable(0.482, 0.64, 0.08), load(0.0969, 0.0388), None),
+                (cable(0.442, 0.125, 0.08), load(0.0032, 0.0013), None),
+                (
+                    cable(0.344, 0.2, 0.08),
+                    load(0.0, 0.0),
+                    Some(([0.0783, 1.05], (-0.1338, 0.1338))),
+                ),
+                (
+                    cable(0.2, 0.125, 0.08),
+                    load(0.0, 0.0),
+                    Some(([0.0, 1.02], (-0.1021, 0.1021))),
+                ),
+            ],
+        );
+        let mut parts = vec![usual; MOST_SLOPES + 50];
+        parts.insert(MOST_SLOPES + 10, hard);
+        let (problem, limits) = beside_each_other(&parts);
+        let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+        assert!(solved.report.converged && solved.against_setpoint.is_empty());
+        assert_eq!(solved.limited.len(), parts.len());
+        let first = 3 * (MOST_SLOPES + 10);
+        let there = &solved.voltages[first..first + 6];
+        for (v, expected) in there
+            .iter()
+            .zip([1.0, 1.0014, 0.9447, 0.9833, 1.0267, 1.02])
+        {
+            assert!((v.norm() - expected).abs() < 1e-4, "{there:.4?}");
+        }
+        assert!((solved.voltages[2].norm() - 1.0).abs() < 0.03);
+        assert!(solved.voltages[2].norm() < 1.0);
     }
 
     #[test]
