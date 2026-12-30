@@ -892,8 +892,9 @@ table! {
         /// transformer or of the generator itself; zero for a neutral of a
         /// three-winding transformer, whose own is in its table.
         r0_ohm: Float = Fill::Float(0.0),
-        /// Zero-sequence reactance per phase in ohm, likewise.
-        x0_ohm: Float = Fill::Float(0.0),
+        /// Zero-sequence reactance per phase in ohm, likewise. It has to be
+        /// given for a bus and for a generator: NaN is an error there.
+        x0_ohm: Float = Fill::Float(f64::NAN),
         /// Resistance between the neutral and earth in ohm.
         rn_ohm: Float = Fill::Float(0.0),
         /// Reactance between the neutral and earth in ohm.

@@ -676,7 +676,7 @@ def with_a_tuned_coil(km, tuned=1.0, r0_ohm_per_km=0.0):
     )  # fmt: skip
     half = 2j * math.pi * 50 * 250e-9 * km / 2
     xn = tuned / (3 * (half + 1 / (0.4j * km + 1 / half)).imag)  # a pi section, open at its far end
-    perunit.create_earthing(net, b[0], xn_ohm=xn)
+    perunit.create_earthing(net, b[0], x0_ohm=0.0, xn_ohm=xn)
     return net, b, xn
 
 

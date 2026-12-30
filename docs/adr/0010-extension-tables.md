@@ -87,7 +87,7 @@ The first such table is `earthing`:
 |---|---|
 | `element_type`, `element` | `"bus"`: an earthing transformer at that bus. `"gen"`: the neutral of that generator. (`"trafo3w"`: amendment 1) |
 | `vn_kv` | nominal voltage of its bus, to notice a renumbering (see Consequences); not checked if it is not given (added 2026-12-29) |
-| `r0_ohm`, `x0_ohm` | zero-sequence impedance per phase, of the earthing transformer or of the generator itself |
+| `r0_ohm`, `x0_ohm` | zero-sequence impedance per phase, of the earthing transformer or of the generator itself. `x0_ohm` has to be given (since 2026-12-30: left out it counted as zero, and the current of an earth fault came out too high without a word, by 14.5 % for a 10 MVA generator with 1 ohm at its neutral); `r0_ohm` is zero if left out |
 | `rn_ohm`, `xn_ohm` | impedance between the neutral and earth |
 | `closed` | the disconnector: the switching state, which an interlock may change with the mode of operation |
 | `in_service` | whether it is in service |
@@ -152,7 +152,7 @@ above that is what a table of perunit's own is for.
 | `side` | which one: `"hv"`, `"mv"` or `"lv"`; not for the other kinds of row |
 | `rn_ohm`, `xn_ohm` | impedance between the neutral and earth, counted three times in series with that winding, without `K_T`; both zero: earthed directly |
 | `closed`, `in_service` | the disconnector of the neutral; a neutral that has rows of which none is in effect is isolated |
-| `r0_ohm`, `x0_ohm` | have to be zero: the impedance of the winding is in `trafo3w` |
+| `r0_ohm`, `x0_ohm` | have to be zero or not given: the impedance of the winding is in `trafo3w` |
 
 - **Without a row nothing changes**: the neutral is what the group says, as
   in pandapower. That is unlike a generator, whose neutral is isolated

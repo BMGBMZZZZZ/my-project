@@ -421,7 +421,7 @@ def test_a_voltage_that_no_converter_has_is_a_warning():
     pp.create_ext_grid(net, bus)
     pp.create_shunt(net, bus, q_mvar=-2.0)
     perunit.create_converter(net, 0, "ext_grid", control="grid_forming", sn_mva=5.0, k=1.2, x1_pu=0.1)
-    perunit.create_earthing(net, bus, xn_ohm=15.0)
+    perunit.create_earthing(net, bus, x0_ohm=0.0, xn_ohm=15.0)
     said = told(net, bus, fault="1ph")
     assert net.res_bus_fault.converged[bus] == 1
     highest = net.res_converter_fault.vm_2_pu[0]

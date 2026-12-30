@@ -310,6 +310,34 @@ def test_an_earthing_is_created_as_it_is_read():
     assert perunit.create_earthing(net, 2, x0_ohm=6.0) == 8
 
 
+def test_the_reactance_of_an_earthing_is_never_taken_as_zero():
+    """One left out would make the current of an earth fault too high without
+    a word: that of this generator, with 1 ohm at its neutral, by 14.5 %."""
+    net = pp.create_empty_network()
+    bus = pp.create_bus(net, 10.0)
+    pp.create_gen(net, bus, 1.0, slack=True, sn_mva=10.0, vn_kv=10.5, xdss_pu=0.15, rdss_ohm=0.08, cos_phi=0.8)
+    for element_type, whose in (("gen", "the generator"), ("bus", "the earthing transformer")):
+        with pytest.raises(ValueError, match=f"x0_ohm has to be given: the zero-sequence reactance per phase of {whose}"):
+            perunit.create_earthing(net, 0, element_type, rn_ohm=1.0)
+    assert "earthing" not in net
+    ka = {}
+    for x0_ohm in (0.9, 0.0):  # zero, if somebody says so
+        net.pop("earthing", None)
+        perunit.create_earthing(net, 0, "gen", x0_ohm=x0_ohm, rn_ohm=1.0)
+        ka[x0_ohm] = earth_fault_ka(net, bus)
+    assert ka[0.0] / ka[0.9] == pytest.approx(1.145, abs=1e-3)
+    # rows written by hand
+    for left_out in (net.earthing.drop(columns="x0_ohm"), net.earthing.assign(x0_ohm=np.nan)):
+        net["earthing"] = left_out
+        for function in (perunit.calc_sc, perunit.calc_fault):
+            with pytest.raises(perunit.NetworkError, match=r"earthing\[0\]\.x0_ohm has no usable value"):
+                function(net, bus, fault="1ph")
+            function(net, bus, fault="3ph")
+        # one that is not in effect needs none
+        net["earthing"] = left_out.assign(closed=False)
+        perunit.calc_sc(net, bus, fault="1ph")
+
+
 def test_an_earthing_that_cannot_be_is_refused_where_it_is_created():
     net = station()
     before = net.earthing.copy()

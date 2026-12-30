@@ -62,7 +62,7 @@ def create_earthing(
     element_type: str = "bus",
     *,
     r0_ohm: float = 0.0,
-    x0_ohm: float = 0.0,
+    x0_ohm: float | None = None,
     rn_ohm: float = 0.0,
     xn_ohm: float = 0.0,
     closed: bool = True,
@@ -124,8 +124,10 @@ def create_earthing(
         neutral of that three-winding transformer.
     r0_ohm, x0_ohm
         Zero-sequence impedance per phase in ohm, of the earthing
-        transformer or of the generator itself. Not for a neutral of a
-        three-winding transformer: ``net.trafo3w`` has it.
+        transformer or of the generator itself. The reactance has to be
+        given, since it limits the current of an earth fault; 0 leaves it
+        out. Not for a neutral of a three-winding transformer:
+        ``net.trafo3w`` has it.
     rn_ohm, xn_ohm
         Impedance between the neutral and earth in ohm; counted three times
         per phase.
@@ -149,15 +151,20 @@ def create_earthing(
     Raises
     ------
     ValueError
-        No such bus, generator or transformer, a row label that is taken or
-        no integer, a value that is not a number, a flag that is neither
-        ``True`` nor ``False``, a side where there is none or none where one
-        is needed.
+        No such bus, generator or transformer, no ``x0_ohm`` for one of the
+        first two, a row label that is taken or no integer, a value that is
+        not a number, a flag that is neither ``True`` nor ``False``, a side
+        where there is none or none where one is needed.
     """
     if element_type not in ("bus", "gen", "trafo3w"):
         raise ValueError(f'element_type has to be "bus", "gen" or "trafo3w", not {element_type!r}')
     if _label("element", element) not in net[element_type].index:
         raise ValueError(f"there is no {element_type} {element}")
+    if x0_ohm is None:
+        if element_type != "trafo3w":
+            of = {"bus": "the earthing transformer", "gen": "the generator"}[element_type]
+            raise ValueError(f"x0_ohm has to be given: the zero-sequence reactance per phase of {of} in ohm, 0 to leave it out")
+        x0_ohm = 0.0
     ohms = {"r0_ohm": r0_ohm, "x0_ohm": x0_ohm, "rn_ohm": rn_ohm, "xn_ohm": xn_ohm}
     for column, value in ohms.items():
         if not math.isfinite(_number(column, value)):

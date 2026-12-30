@@ -583,6 +583,14 @@ def test_a_row_for_a_neutral_that_cannot_be_is_refused():
         with pytest.raises(perunit.NetworkError, match=rf"earthing\[0\]\.{message}"):
             perunit.calc_sc(net, 1, fault="1ph")
         perunit.calc_sc(net, 1, fault="3ph")
+    # the impedances of the windings are in net.trafo3w, and nothing is missing without the columns
+    net = substation()
+    perunit.create_earthing(net, 0, "trafo3w", side="mv", rn_ohm=20.0)
+    quiet(net, 1, fault="1ph")
+    ka = net.res_bus_sc.ikss_ka[1]
+    net["earthing"] = net.earthing.drop(columns=["r0_ohm", "x0_ohm"])
+    quiet(net, 1, fault="1ph")
+    assert net.res_bus_sc.ikss_ka[1] == ka
     # two rows in effect for one neutral; with one of them open the other counts
     net = substation()
     for ohm in (20.0, 30.0):

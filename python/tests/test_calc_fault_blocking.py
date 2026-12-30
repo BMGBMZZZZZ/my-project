@@ -261,7 +261,7 @@ def test_an_island_whose_converters_have_all_stopped_is_dead(fault, load_mw):
     pp.create_line_from_parameters(
         net, 0, 1, 1.0, 0.3, 0.3, 0.0, 1.0, r0_ohm_per_km=1.0, x0_ohm_per_km=1.0, c0_nf_per_km=0.0
     )
-    perunit.create_earthing(net, 0, rn_ohm=1.0)
+    perunit.create_earthing(net, 0, x0_ohm=0.0, rn_ohm=1.0)
     if load_mw:
         pp.create_load(net, 1, load_mw)
     perunit.create_converter(

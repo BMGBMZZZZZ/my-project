@@ -60,7 +60,7 @@ def one_converter(k, x2_pu=math.nan, load=True, r0_ohm=None):
         pp.create_load(net, a, LOAD_MVA.real, LOAD_MVA.imag)
     perunit.create_converter(net, 0, "ext_grid", control="grid_forming", k=k, sn_mva=RATED_MVA, x1_pu=0.1, x2_pu=x2_pu)
     if r0_ohm is not None:
-        perunit.create_earthing(net, a, rn_ohm=r0_ohm / 3.0)
+        perunit.create_earthing(net, a, x0_ohm=0.0, rn_ohm=r0_ohm / 3.0)
     return net
 
 

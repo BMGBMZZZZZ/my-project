@@ -237,7 +237,7 @@ pub fn read(net: &Network) -> Result<Earthings, CompileError> {
                 error,
             });
         };
-        let [z0_ohm, zn_ohm] = match impedances(t, i, element) {
+        let [z0_ohm, zn_ohm] = match impedances(t, i, element, neutral.is_some()) {
             Ok(impedances) => impedances,
             Err(error) => {
                 unusable(error);
@@ -294,15 +294,22 @@ pub fn read(net: &Network) -> Result<Earthings, CompileError> {
     Ok(out)
 }
 
-/// `Z0` and `ZN` of the row at position `i` in ohm.
+/// `Z0` and `ZN` of the row at position `i` in ohm. The first is nothing for
+/// a neutral of a three-winding transformer, whose windings have theirs in
+/// `net.trafo3w`.
 fn impedances(
     t: &perunit_model::Earthing,
     i: usize,
     element: ElementRef,
+    of_a_neutral: bool,
 ) -> Result<[Complex64; 2], CompileError> {
+    let x0_ohm = match t.x0_ohm[i] {
+        x0_ohm if x0_ohm.is_nan() && of_a_neutral => 0.0,
+        x0_ohm => x0_ohm,
+    };
     for (column, value, signed) in [
         ("r0_ohm", t.r0_ohm[i], false),
-        ("x0_ohm", t.x0_ohm[i], true),
+        ("x0_ohm", x0_ohm, true),
         ("rn_ohm", t.rn_ohm[i], false),
         ("xn_ohm", t.xn_ohm[i], true),
     ] {
@@ -318,7 +325,7 @@ fn impedances(
         }
     }
     Ok([
-        Complex64::new(t.r0_ohm[i], t.x0_ohm[i]),
+        Complex64::new(t.r0_ohm[i], x0_ohm),
         Complex64::new(t.rn_ohm[i], t.xn_ohm[i]),
     ])
 }
@@ -428,6 +435,12 @@ mod tests {
         assert_eq!(paths[0].bus, 3);
         assert_eq!(paths[0].generator.unwrap().to_string(), "gen[4]");
         assert_eq!(paths[0].z_ohm(), Complex64::new(45.0, 0.8));
+        // a reactance that is not given is not one of zero
+        let given = std::mem::take(&mut net.earthings.x0_ohm);
+        net.earthings = filled(net.earthings);
+        let missing = earth_paths(&net).unwrap_err().to_string();
+        assert_eq!(missing, "earthing[0].x0_ohm has no usable value");
+        net.earthings.x0_ohm = given;
 
         net.gens.in_service[0] = false;
         assert!(earth_paths(&net).unwrap().is_empty());
@@ -437,6 +450,7 @@ mod tests {
             index: vec![0, 1],
             element_type: vec![Some("gen".into()), Some("gen".into())],
             element: vec![4, 4],
+            x0_ohm: vec![0.8, 0.8],
             rn_ohm: vec![15.0, 15.0],
             ..Earthing::default()
         });
