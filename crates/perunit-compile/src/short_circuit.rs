@@ -90,7 +90,7 @@ use crate::elements::{self, Branch, active, finite};
 use crate::sequence::leave_out_vector_groups;
 use crate::shares::{Course, Seen, Shares};
 use crate::topology::Joints;
-use crate::units::{self, Unit};
+use crate::units::{self, AtRest, Unit};
 use crate::without_load::WithoutLoad;
 use crate::{CompileError, Provenance, assemble, topology};
 
@@ -260,6 +260,8 @@ pub struct ShortCircuit {
     pub(crate) trafo_factors: Vec<f64>,
     /// The power station units in operation.
     pub(crate) units: Vec<Unit>,
+    /// The transformers of units whose generators are not in operation.
+    pub(crate) at_rest: Vec<AtRest>,
     /// Which of the units this network has the impedances for a fault inside
     /// of; `None` for faults outside of all.
     pub(crate) inside: Option<usize>,
@@ -582,6 +584,7 @@ pub fn compile_short_circuit(
     // The transformer of a power station unit is corrected with its generator,
     // and not at all where that is not in operation.
     let units = units::units(net, &topology, &fault)?;
+    let at_rest = units::at_rest(net, &topology, &units);
     let of_a_unit = units::unit_transformers(net);
     let mut trafo_factors: Vec<Option<f64>> = of_a_unit
         .iter()
@@ -616,7 +619,7 @@ pub fn compile_short_circuit(
     let hanging = std::mem::take(&mut rows.hanging);
     let trafo_factors = std::mem::take(&mut rows.trafo_factors);
     if fault.maximum {
-        let not_named = units::marked_and_not_named(net, &topology);
+        let not_named = units::not_named(net, &topology);
         notes.extend(not_named.into_iter().map(|k| {
             let element = ElementRef::new(Kind::Trafo, net.trafos.index[k]);
             (element, elements::Note::UnitNotNamed)
@@ -875,6 +878,7 @@ pub fn compile_short_circuit(
             .map(|factor| factor.unwrap_or(1.0))
             .collect(),
         units,
+        at_rest,
         inside: None,
         notes,
         hanging,

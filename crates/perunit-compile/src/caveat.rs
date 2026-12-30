@@ -37,10 +37,13 @@ pub enum Caveat {
     /// generator and a network transformer.
     PowerStationUnits(Vec<(ElementRef, ElementRef)>),
     /// Generators, each with the transformer it names as that of its power
-    /// station unit, that have another way to the network besides.
+    /// station unit, where an external grid or another transformer to a higher
+    /// voltage is at the busbar of the two. The generator need not be in
+    /// operation: its transformer has no `K_T` either way.
     UnitsWithAnotherWay(Vec<(ElementRef, ElementRef)>),
-    /// Transformers that are marked as those of power station units, but that
-    /// the generators at their low-voltage side do not name.
+    /// Transformers that are taken for those of power station units, being
+    /// marked as such or named by a generator that is not in operation, and
+    /// that a generator in service at their low-voltage side does not name.
     UnitsNotNamed(Vec<ElementRef>),
     /// Rows that stand for several transformers in parallel, with one
     /// impedance between neutral and earth.
@@ -262,20 +265,22 @@ impl fmt::Display for Caveat {
                 let pairs: Vec<Pair<'_>> = pairs.iter().map(Pair).collect();
                 write!(
                     f,
-                    "{}: corrected as a power station unit (K_S, K_SO), which has no way to the \
-                     network but its transformer. Here an external grid or another transformer to a \
-                     higher voltage is at the same busbar. If that is a busbar of the network, \
-                     leave power_station_trafo of its generators empty; equal transformers in \
-                     parallel are one row with parallel above 1",
+                    "{}: taken for a power station unit, which has no way to the network but its \
+                     transformer. The two are corrected together (K_S, K_SO), and the transformer \
+                     has no factor while the generator is not in operation. Here an external grid or \
+                     another transformer to a higher voltage is at the same busbar. If that is a \
+                     busbar of the network, leave power_station_trafo of its generators empty; equal \
+                     transformers in parallel are one row with parallel above 1",
                     Listed(&pairs)
                 )
             }
             Caveat::UnitsNotNamed(elements) => write!(
                 f,
-                "{}: power_station_unit is set, and the generator at the low-voltage side does \
-                 not name the transformer in power_station_trafo. The transformer is taken as that \
-                 of a unit, without K_T, and the generator as one on its own, with K_G instead of \
-                 K_S or K_SO",
+                "{}: taken for the transformer of a power station unit, without K_T, since \
+                 power_station_unit is set or a generator names it that is not in operation with it. \
+                 The generator in service at the low-voltage side does not name it in \
+                 power_station_trafo and is corrected as one on its own, with K_G instead of K_S or \
+                 K_SO",
                 Listed(elements)
             ),
             Caveat::SharedNeutralImpedance(elements) => write!(
@@ -786,15 +791,19 @@ impl ShortCircuit {
     }
 
     /// The power station units at whose busbar an external grid is, or
-    /// another transformer to a higher voltage: generator, transformer and
-    /// the row of the former.
+    /// another transformer to a higher voltage, those whose generator is not in
+    /// operation too: generator, transformer and a row at their voltage.
     fn units_with_another_way(&self, net: &Network) -> Vec<(usize, (ElementRef, ElementRef))> {
         let open_ends = self.vn_kv.len() - self.provenance.internal_rows;
+        let units = self.units.iter();
+        let units = units.map(|unit| (unit.trafo, unit.generators[0].0, &unit.rows));
+        let at_rest = self.at_rest.iter();
+        let at_rest = at_rest.map(|unit| (unit.trafo, unit.generator, &unit.rows));
         let mut out = Vec::new();
-        for unit in &self.units {
-            let transformer = ElementRef::new(Kind::Trafo, net.trafos.index[unit.trafo]);
+        for (trafo, generator, rows) in units.chain(at_rest) {
+            let transformer = ElementRef::new(Kind::Trafo, net.trafos.index[trafo]);
             let feeders = self.feeders.iter().flatten();
-            let fed = feeders.into_iter().any(|(row, _)| unit.rows.contains(row));
+            let fed = feeders.into_iter().any(|(row, _)| rows.contains(row));
             let leads_up = |branch: &Branch| {
                 let joined = match branch.element.kind {
                     Kind::Trafo => branch.from.max(branch.to) < open_ends,
@@ -803,15 +812,14 @@ impl ShortCircuit {
                     _ => false,
                 };
                 let up = |here: usize, there: usize| {
-                    unit.rows.contains(&here) && self.vn_kv[there] > self.vn_kv[here]
+                    rows.contains(&here) && self.vn_kv[there] > self.vn_kv[here]
                 };
                 let (from, to) = (branch.from, branch.to);
                 joined && branch.element != transformer && (up(from, to) || up(to, from))
             };
             if fed || self.branches.iter().any(leads_up) {
-                let (i, _) = unit.generators[0];
-                let generator = ElementRef::new(Kind::Gen, net.gens.index[i]);
-                out.push((unit.rows[0], (generator, transformer)));
+                let generator = ElementRef::new(Kind::Gen, net.gens.index[generator]);
+                out.push((rows[0], (generator, transformer)));
             }
         }
         out

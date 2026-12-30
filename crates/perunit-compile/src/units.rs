@@ -35,11 +35,12 @@
 //! station units") says where the factors come from and what they were checked
 //! against.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
 use perunit_model::{ElementRef, Kind, Network, Table};
 
-use crate::short_circuit::{Fault, regulation, sin_phi, synchronous};
+use crate::elements::{RESISTANCE_ABOVE_IMPEDANCE, impedance_is_a_transformer};
+use crate::short_circuit::{Fault, not_negative, positive, regulation, sin_phi, synchronous};
 use crate::topology::{Ends, Topology, UnionFind};
 use crate::{CompileError, Dropped};
 
@@ -65,6 +66,18 @@ pub(crate) struct Unit {
     pub(crate) rated_kv: f64,
 }
 
+/// A transformer that is taken for that of a power station unit although no
+/// generator that names it is in operation, and is in operation itself.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct AtRest {
+    /// Its position in its table.
+    pub(crate) trafo: usize,
+    /// The position of the first generator that names it.
+    pub(crate) generator: usize,
+    /// The rows at the voltage of its low-voltage side.
+    pub(crate) rows: Vec<usize>,
+}
+
 /// The buses of a network by label.
 struct Buses<'a> {
     net: &'a Network,
@@ -81,11 +94,12 @@ impl<'a> Buses<'a> {
         self.net.buses.vn_kv[self.position[&bus]]
     }
 
-    /// Whether the impedance element at position `i` is between two buses of
-    /// one nominal voltage: a reactor, and no transformer.
+    /// Whether the impedance element at position `i` is a reactor, and stands
+    /// for no transformer.
     fn is_reactor(&self, i: usize) -> bool {
         let t = &self.net.impedances;
-        self.vn_kv(t.from_bus[i]) == self.vn_kv(t.to_bus[i])
+        let nominal_kv = [t.from_bus[i], t.to_bus[i]].map(|bus| self.vn_kv(bus));
+        !impedance_is_a_transformer(self.net, i, nominal_kv)
     }
 
     /// Which buses, by position, are one voltage level when every switch is
@@ -160,50 +174,101 @@ fn named(
 /// not one of the network and has no `K_T`.
 pub(crate) fn unit_transformers(net: &Network) -> Vec<bool> {
     let mut of_a_unit = net.trafos.power_station_unit.clone();
-    for k in named_by_any(net) {
+    for &k in named_by_any(net).keys() {
         of_a_unit[k] = true;
     }
     of_a_unit
 }
 
-/// The positions of the transformers that are marked as those of power
-/// station units and that no generator names, although one in service is at
-/// their low-voltage side. One without a generator there is that of another
-/// kind of unit, with wind turbines or photovoltaics.
-pub(crate) fn marked_and_not_named(net: &Network, topology: &Topology) -> Vec<usize> {
-    let named: HashSet<usize> = named_by_any(net).collect();
-    let mut out: Vec<usize> = (0..net.trafos.len())
-        .filter(|k| net.trafos.power_station_unit[*k] && !named.contains(k))
-        .collect();
-    if out.is_empty() {
+/// The transformers that generators name, by their positions, each with the
+/// first of these generators, in service or not.
+///
+/// A generator that is out of service, or at a bus that is, may name a
+/// transformer that cannot be its own, since no line, switch or reactor could
+/// join the two. That is refused as soon as it is in operation
+/// ([`units`]) and does not count before.
+fn named_by_any(net: &Network) -> BTreeMap<usize, usize> {
+    let mut out = BTreeMap::new();
+    if net
+        .gens
+        .power_station_trafo
+        .iter()
+        .all(|name| name.is_nan())
+    {
         return out;
+    }
+    let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
+    let buses = Buses::of(net);
+    let mut levels = buses.levels();
+    for i in 0..net.gens.len() {
+        let Ok(Some(k)) = named(net, i, &trafos) else {
+            continue;
+        };
+        let [own, low] = [net.gens.bus[i], net.trafos.lv_bus[k]].map(|bus| buses.position[&bus]);
+        if levels.find(own) == levels.find(low) {
+            out.entry(k).or_insert(i);
+        }
+    }
+    out
+}
+
+/// The positions of the transformers that are those of power station units
+/// and have a generator in service at their low-voltage side that does not
+/// name them. One without a generator there is that of another kind of unit,
+/// with wind turbines or photovoltaics, or its generator stands still.
+pub(crate) fn not_named(net: &Network, topology: &Topology) -> Vec<usize> {
+    let of_a_unit = unit_transformers(net);
+    if !of_a_unit.contains(&true) {
+        return Vec::new();
     }
     let mut level = levels_in_operation(&Buses::of(net), topology);
     let t = &net.gens;
-    let generators: HashSet<usize> = (0..t.len())
-        .filter(|&i| t.in_service[i])
-        .filter_map(|i| topology.row_of_bus.get(&t.bus[i]))
-        .map(|&row| level.find(row))
-        .collect();
+    // the levels with generators in service, and what these name
+    let mut generators: HashMap<usize, Vec<f64>> = HashMap::new();
+    for i in (0..t.len()).filter(|&i| t.in_service[i]) {
+        if let Some(&row) = topology.row_of_bus.get(&t.bus[i]) {
+            let here = generators.entry(level.find(row)).or_default();
+            here.push(t.power_station_trafo[i]);
+        }
+    }
+    let mut out: Vec<usize> = (0..of_a_unit.len()).filter(|&k| of_a_unit[k]).collect();
     out.retain(|&k| {
-        topology.trafos[k].rows[1].is_some_and(|low| generators.contains(&level.find(low)))
+        let names = topology.trafos[k].rows[1].and_then(|low| generators.get(&level.find(low)));
+        // a generator that names none has NaN there
+        names.is_some_and(|names| names.iter().any(|&name| name != net.trafos.index[k] as f64))
     });
     out
 }
 
-/// The positions of the transformers that generators name, in service or not.
-fn named_by_any(net: &Network) -> impl Iterator<Item = usize> + '_ {
-    let trafos: HashMap<i64, usize> = net.trafos.index.iter().copied().zip(0..).collect();
-    (0..net.gens.len()).filter_map(move |i| named(net, i, &trafos).ok().flatten())
+/// The transformers in operation that generators name none of which is in
+/// operation with them: those of no one of the `units`.
+pub(crate) fn at_rest(net: &Network, topology: &Topology, units: &[Unit]) -> Vec<AtRest> {
+    let mut named = named_by_any(net);
+    named.retain(|&k, _| topology.trafos[k].kept && units.iter().all(|unit| unit.trafo != k));
+    if named.is_empty() {
+        return Vec::new();
+    }
+    let mut level = levels_in_operation(&Buses::of(net), topology);
+    let rest = named.into_iter().filter_map(|(trafo, generator)| {
+        let here = level.find(topology.trafos[trafo].rows[1]?);
+        Some(AtRest {
+            trafo,
+            generator,
+            rows: (0..topology.bus_of_row.len())
+                .filter(|&row| level.find(row) == here)
+                .collect(),
+        })
+    });
+    rest.collect()
 }
 
 /// The factor for faults elsewhere and that for faults at the voltage of the
 /// generator, of the unit that the generator at position `i` forms with the
 /// transformer at position `k`.
 ///
-/// What is wrong with a value of the transformer that every calculation reads
-/// is reported where the transformer is compiled; the factor is no number
-/// then.
+/// It goes by the data of the transformer also where that carries nothing,
+/// since its high-voltage side ends at a bus out of service, and is not
+/// compiled.
 fn factors(
     buses: &Buses<'_>,
     i: usize,
@@ -215,14 +280,25 @@ fn factors(
     }
     let net = buses.net;
     let machine = synchronous(net, i)?;
-    let (sin_phi, regulation) = (sin_phi(net, i)?, regulation(net, i)?);
+    let sin_phi = sin_phi(net, i)?;
     let own = 1.0 + machine.xdss_pu * sin_phi;
     let t = &net.trafos;
+    let transformer = ElementRef::new(Kind::Trafo, t.index[k]);
     let (vn_hv, vn_lv) = (buses.vn_kv(t.hv_bus[k]), buses.vn_kv(net.gens.bus[i]));
-    let ratio = vn_hv / machine.rated_kv * t.vn_lv_kv[k] / t.vn_hv_kv[k];
+    let ratio = vn_hv / machine.rated_kv * positive(t.vn_lv_kv[k], transformer, "vn_lv_kv")?
+        / positive(t.vn_hv_kv[k], transformer, "vn_hv_kv")?;
     let (c_hv, c_lv) = (fault.c_max(vn_hv), fault.c_max(vn_lv));
     if t.oltc[k] {
-        let x_t = (t.vk_percent[k].powi(2) - t.vkr_percent[k].powi(2)).sqrt() / 100.0;
+        let vk = positive(t.vk_percent[k], transformer, "vk_percent")?;
+        let vkr = not_negative(t.vkr_percent[k], transformer, "vkr_percent")?;
+        if vkr > vk {
+            return Err(CompileError::BadValue {
+                element: transformer,
+                column: "vkr_percent",
+                problem: RESISTANCE_ABOVE_IMPEDANCE,
+            });
+        }
+        let x_t = (vk * vk - vkr * vkr).sqrt() / 100.0;
         let whole = ratio * ratio * c_hv / (1.0 + (machine.xdss_pu - x_t).abs() * sin_phi);
         return Ok((whole, c_lv / own));
     }
@@ -233,12 +309,12 @@ fn factors(
     };
     if taps.abs() >= 1.0 {
         return Err(CompileError::BadValue {
-            element: ElementRef::new(Kind::Trafo, t.index[k]),
+            element: transformer,
             column: "pt_percent",
             problem: "has to be the range of an off-load tap changer, between -100 and 100",
         });
     }
-    let regulated = 1.0 + regulation;
+    let regulated = 1.0 + regulation(net, i)?;
     let whole = ratio / regulated * (1.0 - taps) * c_hv / own;
     Ok((whole, c_lv / regulated / own))
 }
@@ -510,8 +586,7 @@ mod tests {
 
     #[test]
     fn a_name_that_was_forgotten() {
-        let forgotten =
-            |net: &Network| marked_and_not_named(net, &topology(net, true).unwrap()).len();
+        let forgotten = |net: &Network| not_named(net, &topology(net, true).unwrap()).len();
         let mut net = station();
         net.trafos.power_station_unit = vec![true];
         assert_eq!(forgotten(&net), 0);

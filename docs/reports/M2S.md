@@ -553,7 +553,9 @@ its generator has one more network, compiled and factorized with the others. The
 results are in one table all the same.
 
 **What belongs to a unit.** Every bus that lines, reactors and closed switches
-join to the generator is at its voltage. Several equal generators on one transformer
+join to the generator is at its voltage. An impedance element is a reactor if it lies
+between two buses of one nominal voltage and has neither a ratio nor an angle; with
+one of these it stands for a transformer. Several equal generators on one transformer
 are one unit if each names it; with other values per unit, or another rated
 voltage, they have no factor in common and are refused, and so is a generator at
 that busbar that belongs to no unit. A generator whose transformer is out of
@@ -561,6 +563,11 @@ service or parted from it is one on its own, with `K_G`; one whose transformer i
 open at the network runs on its auxiliaries, at its rated voltage, and stays what it
 is. The transformer has no `K_T` in any of these cases: it does not become one of
 the network when its generator stops.
+
+A generator in operation that names a transformer it cannot belong to, since its bus
+is not at the voltage of the low-voltage side, is refused. One that is out of service
+is not, and its name counts for nothing: the transformer stays one of the network,
+with `K_T`.
 
 A circuit breaker at the generator carries the current of the generator or that of
 the network, not their sum: with `bus` at the generator and `branch_results=True`
@@ -617,8 +624,8 @@ No number changes.
 | Highest currents, and a storage, an extended ward or a static generator that is neither a source of current nor asynchronous is in service | they feed a fault and are left out: a battery of 22 MVA with `k = 1.2` is 1.45 kA at 10.5 kV |
 | Only converters or motors supply a part of the network | the method has no source of voltage there; the results are NaN and not zero |
 | Highest currents, and a transformer is the only way from a generator at its low-voltage side to the other sources, with no other source on this side and no consumption above a tenth of the generator's rating, transformers for own needs and what is behind them included | a power station unit in all but name. `K_G` and `K_T` apply and not `K_S`, `K_SO`. What the unit feeds is then, for usual data of a 100 MVA unit at 110 kV, 17 % lower to 14 % higher than with `K_S` and 11 % lower to 7 % higher than with `K_SO`; for a diesel set behind 0.4/10.5 kV 1 to 8 % lower. The name of the transformer in `gen.power_station_trafo` makes it a [unit](#power-station-units) |
-| Highest currents, and a named unit has an external grid or another transformer to a higher voltage at its busbar | the factors are those of a generator with no other way to the network |
-| Highest currents, and a transformer is marked with `power_station_unit` beside a generator that does not name it | the transformer has no `K_T`, and the generator `K_G` |
+| Highest currents, and a unit has an external grid or another transformer to a higher voltage at its busbar, also while its generator is out of service | the factors are those of a generator with no other way to the network. Two transformers of 40 MVA, 115/10.5 kV, that feed one busbar of the network have 34.25 instead of 34.64 kA there when a generator that is out of service names one of them, for want of `K_T` |
+| Highest currents, and a transformer is taken for that of a unit, being marked with `power_station_unit` or named by a generator that is not in operation, beside a generator in service that does not name it | the transformer has no `K_T`, and the generator `K_G` |
 | `topology="radial"` gives a peak factor more than 1 % below that of method C | `R/X` at the fault holds for one path from one source. With a grid of 300 MVA at 10 kV and a generator of 10 MVA behind 5 km of cable `ip` is 4 % too low at the bus of the grid and 22 % at that of the generator |
 | The impedance at a bus has a negative resistance or reactance | the decay of the d.c. component is not defined; what is asked for of `ip`, `Ith` and `idc` is NaN where it needs it, and named; `I"k` and `Ib` stay |
 | The d.c. component is above the peak of the symmetrical current when the breaker opens, of a fault or of what one source feeds in | the current has no zero to be interrupted at ([Breaking current](#breaking-current)). Sources at the faulted bus are looked at always, others with `branch_results`, and none whose d.c. component is below a hundredth of its first peak |

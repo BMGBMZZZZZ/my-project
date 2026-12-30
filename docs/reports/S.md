@@ -337,8 +337,13 @@ Of the 4 968 rows 176 have no current, in PowerFactory and here.
   instead of 9.81 kA. And the type of the generator has no negative-sequence
   resistance (`r2sy = 0`), which the study did not mean. Since 2026-12-30
   perunit has power station units too, for generators that name their
-  transformer ([M2S](M2S.md#power-station-units)): with these named it gives
-  PowerFactory's three-phase currents as they are, within 1e-7.
+  transformer ([M2S](M2S.md#power-station-units)). With these named `I"k` of
+  the three-phase faults is PowerFactory's as it is within 1e-7, for the lowest
+  currents everywhere and for the highest at the generators. The highest
+  elsewhere are up to 0.4 % above, since PowerFactory relates the reactance of
+  the transformer in `K_S` to the rating of the generator; with that taken over
+  they are within 1e-7 too. `ip` differs by 0.02 % where nothing but a generator
+  and motors feed a fault, for which PowerFactory adds their peaks.
 - **The peak currents that differ** are at a 35 kV bus of the converter
   station whose sister bus is lost, lowest currents, faults to earth.
   PowerFactory adds the peaks of the branches there, those of the lines'
@@ -360,10 +365,12 @@ Of the 4 968 rows 176 have no current, in PowerFactory and here.
 
 What the evidence does not cover:
 
-- **The standard's own examples.** pandapower's test suite holds
-  PowerFactory's values for the network of IEC TR 60909-4 with unbalanced
-  faults. Its high-voltage part is compared above; the whole has power
-  station units, which perunit refuses.
+- **The standard's own examples.** Of the network of IEC TR 60909-4 the
+  high-voltage part is compared above for faults with earth, since 2026-12-30
+  with one of its power station units as well. The whole, with two units and the
+  busbars at medium voltage, is compared for three-phase and line-to-line faults
+  only ([M2S](M2S.md#power-station-units)): there are no values for a fault with
+  earth in it that could be used.
 - **Three-winding transformers against a measurement or a second program
   with neutral impedances or tap changers**: the coils on the core are a
   calculation by the author of the code.

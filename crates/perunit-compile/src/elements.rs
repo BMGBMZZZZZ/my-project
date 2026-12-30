@@ -433,6 +433,11 @@ impl Rows<'_> {
     }
 }
 
+/// What is wrong with a transformer whose `vkr_percent` is above its
+/// `vk_percent`.
+pub(crate) const RESISTANCE_ABOVE_IMPEDANCE: &str =
+    "exceeds vk_percent: the resistive part of an impedance cannot exceed the impedance";
+
 pub(crate) fn finite(
     value: f64,
     element: ElementRef,
@@ -692,7 +697,7 @@ fn trafo_model(rows: &mut Rows<'_>, i: usize) -> Result<(TrafoModel<f64>, f64), 
         return Err(CompileError::BadValue {
             element,
             column: "vkr_percent",
-            problem: "exceeds vk_percent: the resistive part of an impedance cannot exceed the impedance",
+            problem: RESISTANCE_ABOVE_IMPEDANCE,
         });
     }
     let mut parameters = TrafoParameters {
@@ -1433,30 +1438,7 @@ pub(crate) fn impedance(
     // the currents of the results are in kA
     rows.bus(element, "from_bus", t.from_bus[i])?;
     rows.bus(element, "to_bus", t.to_bus[i])?;
-    let sn = finite(t.sn_mva[i], element, "sn_mva")?;
-    if sn <= 0.0 {
-        return Err(CompileError::BadValue {
-            element,
-            column: "sn_mva",
-            problem: "has to be positive",
-        });
-    }
-    let parameters = ImpedanceParameters {
-        rft_pu: finite(t.rft_pu[i], element, "rft_pu")?,
-        xft_pu: finite(t.xft_pu[i], element, "xft_pu")?,
-        rtf_pu: finite(t.rtf_pu[i], element, "rtf_pu")?,
-        xtf_pu: finite(t.xtf_pu[i], element, "xtf_pu")?,
-        gf_pu: finite(t.gf_pu[i], element, "gf_pu")?,
-        bf_pu: finite(t.bf_pu[i], element, "bf_pu")?,
-        gt_pu: finite(t.gt_pu[i], element, "gt_pu")?,
-        bt_pu: finite(t.bt_pu[i], element, "bt_pu")?,
-        sn_mva: sn,
-    };
-    if (parameters.rft_pu == 0.0 && parameters.xft_pu == 0.0)
-        || (parameters.rtf_pu == 0.0 && parameters.xtf_pu == 0.0)
-    {
-        return Err(CompileError::ZeroImpedance { element });
-    }
+    let parameters = impedance_parameters(rows.net, i)?;
     let (y, z) = models::impedance(&parameters, rows.net.sn_mva);
     let mut branch = Branch {
         element,
@@ -1484,6 +1466,50 @@ pub(crate) fn impedance(
         branch.y[3] = to;
     }
     Ok(Some(branch))
+}
+
+/// The values of the impedance element at table position `i`.
+fn impedance_parameters(net: &Network, i: usize) -> Result<ImpedanceParameters<f64>, CompileError> {
+    let t = &net.impedances;
+    let element = ElementRef::new(Kind::Impedance, t.index[i]);
+    let sn = finite(t.sn_mva[i], element, "sn_mva")?;
+    if sn <= 0.0 {
+        return Err(CompileError::BadValue {
+            element,
+            column: "sn_mva",
+            problem: "has to be positive",
+        });
+    }
+    let parameters = ImpedanceParameters {
+        rft_pu: finite(t.rft_pu[i], element, "rft_pu")?,
+        xft_pu: finite(t.xft_pu[i], element, "xft_pu")?,
+        rtf_pu: finite(t.rtf_pu[i], element, "rtf_pu")?,
+        xtf_pu: finite(t.xtf_pu[i], element, "xtf_pu")?,
+        gf_pu: finite(t.gf_pu[i], element, "gf_pu")?,
+        bf_pu: finite(t.bf_pu[i], element, "bf_pu")?,
+        gt_pu: finite(t.gt_pu[i], element, "gt_pu")?,
+        bt_pu: finite(t.bt_pu[i], element, "bt_pu")?,
+        sn_mva: sn,
+    };
+    if (parameters.rft_pu == 0.0 && parameters.xft_pu == 0.0)
+        || (parameters.rtf_pu == 0.0 && parameters.xtf_pu == 0.0)
+    {
+        return Err(CompileError::ZeroImpedance { element });
+    }
+    Ok(parameters)
+}
+
+/// Whether the impedance element at table position `i` stands for a
+/// transformer: it has a ratio, turns the phases, or lies between two nominal
+/// voltages. One whose values are unusable is taken for none; what is wrong
+/// with it is said where it is compiled.
+pub(crate) fn impedance_is_a_transformer(net: &Network, i: usize, nominal_kv: [f64; 2]) -> bool {
+    let [from, to] = nominal_kv;
+    from != to
+        || impedance_parameters(net, i).is_ok_and(|parameters| {
+            let (y, _) = models::impedance(&parameters, net.sn_mva);
+            transformer_of(y.map(Cx::value)).is_some()
+        })
 }
 
 /// The branches of a three-winding transformer to the sides that take part,

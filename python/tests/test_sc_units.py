@@ -16,6 +16,7 @@ import pandapower.shortcircuit as sc
 import pandas as pd
 import pytest
 from decaying_faults import ByHand, unit_at
+from pi_section import pi_section
 from test_sc_breaking import SOLVED, feeder, generator, line, motor
 
 import perunit
@@ -189,6 +190,7 @@ def power_station(seed, cable=False):
 @pytest.mark.parametrize("seed", range(8))
 def test_random_stations_against_dense_matrices(seed, cable):
     net = power_station(seed, cable)
+    net.f_hz = [50.0, 60.0][seed // 4 % 2]
     tmin_s = [0.02, 0.05, 0.10, 0.25][seed % 4]
     want = [ByHand.at(net, bus).fault(bus, tmin_s) for bus in net.bus.index]
     first = math.sqrt(2.0) * np.array([fault["ikss"] for fault in want])
@@ -312,6 +314,111 @@ def test_unbalanced_faults_at_the_generator():
 
 
 # --- what is a unit -----------------------------------------------------------------------
+
+
+def of_the_station():
+    """In ohm at 10.5 kV what :func:`station` is made of: the generator, its transformer, and the feeder at 110 kV."""
+    x_q = 1.1 * 110.0**2 / 5000.0 / math.hypot(1.0, 0.1)
+    z_t = complex(0.003, math.sqrt(0.12**2 - 0.003**2)) * 10.5**2 / 120.0
+    return complex(0.003, 0.16 * 10.5**2 / 100.0), z_t, complex(0.1 * x_q, x_q) * (10.5 / 121.0) ** 2
+
+
+def parallel(a, b):
+    return a * b / (a + b)
+
+
+def test_a_fault_with_earth_at_the_generator():
+    """A diesel set of 2.5 MVA at 0.4 kV behind 0.4/11 kV, Dyn with its neutral earthed. For a fault at the generator the
+    transformer is as it is in the zero sequence too, 5.4 % with 0.8 %: 84.2396 kA."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    high, busbar = pp.create_bus(net, 10.0), pp.create_bus(net, 0.4)
+    feeder(300.0)(net, high)
+    trafo = with_transformer(net, high, busbar, 2.5, 11.0, 0.4, 6.0, 0.8, vector_group="Dyn", oltc=True)
+    generator(2.5, 0.12, 0.0006, 0.4, power_station_trafo=trafo)(net, busbar)
+    per_unit = lambda vk: complex(0.008, math.sqrt((vk / 100.0) ** 2 - 0.008**2)) * 0.4**2 / 2.5  # noqa: E731
+    x_q = 1.1 * 10.0**2 / 300.0 / math.hypot(1.0, 0.1)
+    z_g = 1.1 / (1.0 + 0.12 * 0.6) * complex(0.0006, 0.12 * 0.4**2 / 2.5)
+    z_1 = parallel(z_g, per_unit(6.0) + complex(0.1 * x_q, x_q) * (0.4 / 11.0) ** 2)
+    got = table(net, bus=busbar, fault="1ph").ikss_ka[busbar]
+    assert got == pytest.approx(SQRT3 * 1.1 * 0.4 / abs(2.0 * z_1 + per_unit(5.4)), rel=1e-12) and round(got, 4) == 84.2396
+
+
+def test_two_generators_with_one_factor_for_the_unit_and_two_inside_of_it():
+    """K_S goes by ``|x"d - xT|``: with an ``x"d`` as much above ``xT`` as the other is below, two generators on one transformer
+    have the same. At their own voltage each has its K_G,S. 155.5431 kA."""
+    z_g, z_t, z_q = of_the_station()
+    x_t = math.sqrt(0.12**2 - 0.003**2)
+    net = station(True)
+    net.gen.loc[0, "xdss_pu"] = x_t + 0.03
+    generator(100.0, x_t - 0.03, 0.003, 10.5, power_station_trafo=0)(net, 1)
+    own = [1.1 / (1.0 + xdss_pu * 0.6) * complex(0.003, xdss_pu * 10.5**2 / 100.0) for xdss_pu in (x_t + 0.03, x_t - 0.03)]
+    got = table(net)
+    z = parallel(parallel(*own), z_t + z_q)
+    assert got.ikss_ka[1] == pytest.approx(1.1 * 10.5 / SQRT3 / abs(z), rel=1e-12) and round(got.ikss_ka[1], 4) == 155.5431
+    k_s = 1.1 * (110.0 / 121.0) ** 2 / (1.0 + 0.03 * 0.6)
+    both = parallel(*(z / (1.1 / (1.0 + xdss_pu * 0.6)) for z, xdss_pu in zip(own, (x_t + 0.03, x_t - 0.03))))
+    assert got.ikss_ka[0] == pytest.approx(1.1 * 110.0 / SQRT3 / abs(parallel(z_q, k_s * (both + z_t)) * (121.0 / 10.5) ** 2), rel=1e-12)
+
+
+def test_a_switch_with_an_impedance_joins_a_generator_to_its_transformer():
+    # 10 milliohm between the busbar of the transformer and the generator, which is one voltage all the same: 87.8463 kA
+    z_g, z_t, z_q = of_the_station()
+    net = station(True)
+    terminal = pp.create_bus(net, 10.0)
+    net.gen.loc[0, "bus"] = terminal
+    pp.create_switch(net, 1, terminal, "b", z_ohm=0.01)
+    switch = 0.01 * complex(2.0, 1.0) / math.sqrt(5.0)  # R/X = 2, as in pandapower
+    k_gs = 1.1 / (1.0 + 0.16 * 0.6)
+    got = table(net).ikss_ka
+    assert got[1] == pytest.approx(1.1 * 10.5 / SQRT3 / abs(parallel(k_gs * z_g + switch, z_t + z_q)), rel=1e-12) and round(got[1], 4) == 87.8463
+    assert got[terminal] == pytest.approx(1.1 * 10.5 / SQRT3 / abs(parallel(k_gs * z_g, z_t + z_q + switch)), rel=1e-12)
+
+
+@pytest.mark.parametrize("ratio, degrees, to_kv", [(1.0, 150.0, 10.0), (1.05, 0.0, 10.0), (1.0, 0.0, 6.0)])
+def test_an_impedance_element_that_stands_for_a_transformer_ends_the_voltage_of_the_generator(ratio, degrees, to_kv):
+    """The auxiliaries behind an isolating transformer of 10/10 kV that turns the phases, behind one with a ratio of its own and
+    behind one of 10/6 kV, each written as an impedance element: a fault there is one elsewhere in the network."""
+    z_g, z_t, z_q = of_the_station()
+    r, x = 0.006, math.sqrt(0.06**2 - 0.006**2)
+    for case, c, whole in (("max", 1.1, 1.1 * (110.0 / 121.0) ** 2 / (1.0 + abs(0.16 - math.sqrt(0.12**2 - 0.003**2)) * 0.6)), ("min", 1.0, 1.0)):
+        net = station(True)
+        net.ext_grid["s_sc_min_mva"], net.ext_grid["rx_min"] = 5000.0 / 1.1, 0.1
+        own = pp.create_bus(net, to_kv)
+        pi_section(net, 1, own, r, x, 0.0, ratio, degrees, 5.0)
+        # per unit of 1 MVA, at 10 kV on one side and at to_kv on the other
+        z = parallel(whole * z_g, whole * z_t + z_q) / 10.0**2 / ratio**2 + complex(r, x) / 5.0
+        got = table(net, case=case).ikss_ka[own]
+        assert got == pytest.approx(c / (SQRT3 * to_kv * abs(z)), rel=1e-9), case
+    # a reactor is none
+    net = station(True)
+    behind = pp.create_bus(net, 10.0)
+    pi_section(net, 1, behind, r, x, 0.0, 1.0, 0.0, 5.0)
+    k_gs = 1.1 / (1.0 + 0.16 * 0.6)
+    z = parallel(k_gs * z_g, z_t + z_q) + complex(r, x) * 10.0**2 / 5.0
+    assert table(net).ikss_ka[behind] == pytest.approx(1.1 * 10.5 / SQRT3 / abs(z), rel=1e-9)
+
+
+@pytest.mark.parametrize("out", ["generator", "bus"])
+def test_a_wrong_name_on_a_generator_that_is_out_changes_nothing(out):
+    """A transformer of the network, 110/20 kV, that a generator at 6 kV names, which it cannot belong to. In service that is
+    refused; out of service the transformer stays one of the network, with K_T: 9.0 kA without it, 9.2 kA with it."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    high, middle, low = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0), pp.create_bus(net, 6.0)
+    feeder(5000.0)(net, high)
+    trafo = with_transformer(net, high, middle, 40.0, 115.0, 21.0, 12.0, 0.3)
+    with_transformer(net, high, low, 10.0, 115.0, 6.3, 10.0, 0.4)
+    generator(5.0, 0.16, 0.05, 6.3, power_station_trafo=trafo)(net, low)
+    with pytest.raises(perunit.NetworkError, match="low-voltage side is not at the voltage of the generator"):
+        table(net)
+    net.gen["in_service"], net.bus.loc[low, "in_service"] = out != "generator", out != "bus"
+    x_q = 1.1 * 110.0**2 / 5000.0 / math.hypot(1.0, 0.1)
+    x_t = math.sqrt(0.12**2 - 0.003**2)
+    k_t = 0.95 * 1.1 / (1.0 + 0.6 * x_t)
+    z = complex(0.1 * x_q, x_q) * (21.0 / 115.0) ** 2 + k_t * complex(0.003, x_t) * 21.0**2 / 40.0
+    assert table(net).ikss_ka[middle] == pytest.approx(1.1 * 20.0 / SQRT3 / abs(z), rel=1e-12)
+    # for the lowest currents too, where the factor is asked for there
+    net.ext_grid["s_sc_min_mva"], net.ext_grid["rx_min"] = 3000.0, 0.1
+    assert table(net, case="min", kt_at_min=True).ikss_ka.equals(table(without_unit(net), case="min", kt_at_min=True).ikss_ka)
 
 
 def without_unit(net):
@@ -460,10 +567,32 @@ def test_values_that_make_no_factor_are_refused():
     refused(without_changer("cos_phi", 1.2, "gen"), r"gen\[0\]\.cos_phi")
     refused(without_changer("cos_phi", math.nan, "gen"), r"gen\[0\]\.cos_phi")
     refused(without_changer("xdss_pu", math.nan, "gen"), r"gen\[0\]\.xdss_pu")
-    # a range that no factor reads
+    # ranges that no factor reads
     net = station(True)
-    net.trafo["pt_percent"] = 250.0
-    perunit.calc_sc(net)
+    net.trafo["pt_percent"], net.gen["pg_percent"] = 250.0, -100.0
+    assert table(net).equals(table(station(True)))
+
+
+@pytest.mark.parametrize("oltc", [True, False])
+@pytest.mark.parametrize("column", ["vk_percent", "vkr_percent", "vn_hv_kv", "vn_lv_kv"])
+@pytest.mark.parametrize("bus_out", [False, True])
+def test_a_missing_value_of_the_transformer_is_named(column, oltc, bus_out):
+    """Also where the transformer carries nothing, since the bus at its high-voltage side is out of service: the factors of the
+    generator go by its data all the same."""
+    net = station(oltc)
+    net.bus.loc[0, "in_service"] = not bus_out
+    net.trafo.loc[0, column] = math.nan
+    if bus_out and not oltc and column.startswith("vk"):
+        # K_SO does not go by them
+        assert table(net).ikss_ka[1] > 0.0
+    else:
+        with pytest.raises(perunit.NetworkError, match=rf"trafo\[0\]\.{column} has no usable value"):
+            table(net)
+    net.trafo.loc[0, "vk_percent"], net.trafo.loc[0, "vkr_percent"] = 12.0, 12.5
+    net.trafo.loc[0, ["vn_hv_kv", "vn_lv_kv"]] = 121.0, 10.5
+    if oltc or not bus_out:
+        with pytest.raises(perunit.NetworkError, match=r"trafo\[0\]\.vkr_percent exceeds vk_percent"):
+            table(net)
 
 
 # --- the warnings ----------------------------------------------------------------------------
@@ -474,6 +603,35 @@ def said(net, **options):
         warnings.simplefilter("always")
         perunit.calc_sc(copy.deepcopy(net), **options)
     return " | ".join(str(warning.message) for warning in caught if issubclass(warning.category, UserWarning))
+
+
+def grid_behind_a_cable(net):
+    far = pp.create_bus(net, 10.0)
+    line(net, 1, far, 1.0)
+    feeder(200.0)(net, far)
+
+
+@pytest.mark.parametrize("load", [False, True])
+@pytest.mark.parametrize("mark", [False, True])
+@pytest.mark.parametrize("how", ["out of service", "behind an open breaker"])
+def test_a_generator_beside_one_that_names_the_transformer_and_is_not_in_operation(how, mark, load):
+    """The transformer is that of a unit, whose generator stands still: it has no factor. The other generator has K_G, and that
+    it does not name the transformer is said, not that the two are corrected with K_G and K_T."""
+    net = station(True)
+    net.trafo["power_station_unit"] = [mark, False]
+    net.gen["in_service"] = how != "out of service"
+    if how == "behind an open breaker":
+        terminal = pp.create_bus(net, 10.0)
+        net.gen["bus"] = terminal
+        pp.create_switch(net, 1, terminal, "b", closed=False)
+    generator(40.0, 0.2, 0.01, 10.5)(net, 1)
+    if load:
+        pp.create_load(net, 1, 30.0)
+    z_t, z_q = of_the_station()[1:]
+    k_g = 10.0 / 10.5 * 1.1 / (1.0 + 0.2 * 0.6)
+    z = parallel(k_g * complex(0.01, 0.2 * 10.5**2 / 40.0), z_t + z_q)
+    assert quiet(net).ikss_ka[1] == pytest.approx(1.1 * 10.0 / SQRT3 / abs(z), rel=1e-12)
+    assert re.fullmatch(r"trafo\[0\]: taken for the transformer of a power station unit, without K_T, .* does not name it [^|]*", said(net, bus=1))
 
 
 def test_what_is_said_about_units():
@@ -488,14 +646,32 @@ def test_what_is_said_about_units():
         lambda net: pp.create_transformer3w_from_parameters(
             net, 0, pp.create_bus(net, 35.0), 1, 110.0, 35.0, 10.5, 60, 60, 60, 11.0, 11.0, 7.0, 0.3, 0.3, 0.3, 0.0, 0.0
         ),
+        grid_behind_a_cable,
     ):
         more = copy.deepcopy(net)
         other(more)
-        assert re.search(r"gen\[0\] with trafo\[0\]: corrected as a power station unit .* another transformer to a higher voltage", said(more)), more
+        another_way = r"gen\[0\] with trafo\[0\]: taken for a power station unit.* another transformer to a higher voltage[^|]*"
+        assert re.search(another_way, said(more)), more
+        # while the generator is out of service its transformer has no K_T either
+        more.gen["in_service"] = False
+        assert re.search(another_way, said(more)), more
+        # and with the transformer out of service there is nothing to say
+        more.trafo.loc[0, "in_service"] = False
+        assert "taken for a power station unit" not in said(more)
+    # none: a second transformer that is open at the other end, and a feeder of another part of the network
+    more = copy.deepcopy(net)
+    second = with_transformer(more, 0, 1)
+    pp.create_switch(more, 0, second, "t", closed=False)
+    assert said(more) == ""
+    feeder(200.0)(more, 1)
+    island = pp.create_bus(more, 10.0)
+    feeder(100.0)(more, island)
+    assert said(more, bus=island) == "" and re.fullmatch(another_way, said(more, bus=1))
     # a transformer that is marked, beside a generator that does not name it
+    not_named = r"trafo\[0\]: taken for the transformer of a power station unit, without K_T, .* does not name it [^|]*"
     marked = without_unit(net)
     marked.trafo["power_station_unit"] = [True, False]
-    assert re.fullmatch(r"trafo\[0\]: power_station_unit is set, and the generator at the low-voltage side does not name [^|]*", said(marked))
+    assert re.fullmatch(not_named, said(marked))
     # nothing of it for the lowest currents, which have no factors
     for case in (net, more, marked):
         case.ext_grid["s_sc_min_mva"], case.ext_grid["rx_min"] = 3000.0, 0.1

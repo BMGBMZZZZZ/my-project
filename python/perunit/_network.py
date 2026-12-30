@@ -936,8 +936,12 @@ def calc_sc(
     storage as a static generator with ``sn_mva``, ``k`` and
     ``current_source=True`` to have it counted); a generator that one
     transformer joins to the network and that does not name it is corrected
-    with ``K_G``, and the transformer with ``K_T``; and one that names it has
-    another way to the network besides.
+    with ``K_G``, and the transformer with ``K_T`` (said where no other source
+    is at that voltage, and no more consumption than a tenth of the rating of
+    the generators); one that names it, in service or not, has an external
+    grid or another transformer to a higher voltage at its busbar; and a
+    transformer taken for that of a unit has a generator beside it that does
+    not name it.
     For either case: a part of the network that only converters or motors
     supply has no source the method can calculate with, and its results are
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
