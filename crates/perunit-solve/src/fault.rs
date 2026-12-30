@@ -319,7 +319,7 @@ impl<L: SparseLu> ComplexLu<L> {
             values.extend(entries(col).map(|y| -y.im));
             values.extend(entries(col).map(|y| y.re));
         }
-        let done = self.lu.factorize(&values);
+        let done = self.lu.factorize_afresh(&values);
         done.map_err(|err| of_complex(err, self.n))
     }
 
@@ -964,6 +964,46 @@ mod tests {
         assert!((there[0].impedance - at_frequency(ZQ + ZL, 0.4.into())).norm() < 1e-14);
         assert!((there[1].impedance - ZL).norm() < 1e-14);
         assert_eq!(there[1].transfer[0], Complex64::ZERO);
+    }
+
+    #[test]
+    fn a_network_at_another_frequency_is_solved_as_if_it_were_the_only_one() {
+        // A meshed network whose branches are resistances, reactances and
+        // everything between: at one frequency the ones are large, at the next
+        // the others. Only the pattern may be taken over from one to the next.
+        let n = 40;
+        let mut branches = vec![(0, None, Complex64::new(0.1, 1.0))];
+        for k in 1..n {
+            let z = Complex64::from_polar(10f64.powi((k * 7 % 5) as i32 - 2), 0.4 * (k % 5) as f64);
+            branches.push((k, Some(k - 1), z));
+            branches.push((k, Some(k * 13 % k), z * 3.0));
+        }
+        let ratios = [
+            Complex64::new(1e-6, 0.0),
+            Complex64::new(0.0, 300.0),
+            Complex64::new(-0.2, 1e-3),
+            Complex64::new(1e4, 1e4),
+        ];
+        let at = |ratio: Complex64| {
+            let there = branches
+                .iter()
+                .map(|&(a, b, z)| (a, b, at_frequency(z, ratio)));
+            OtherFrequency {
+                ratio,
+                ybus: passive(n, &there.collect::<Vec<_>>()).ybus,
+            }
+        };
+        let mut problem = passive(n, &branches);
+        problem.observed_at_other_frequencies = (0..n).collect();
+        problem.other_frequencies = ratios.map(at).to_vec();
+        let together = solve_faults::<DefaultLu>(&problem, &[n - 1]).unwrap();
+        for (k, ratio) in ratios.into_iter().enumerate() {
+            problem.other_frequencies = vec![at(ratio)];
+            let alone = solve_faults::<DefaultLu>(&problem, &[n - 1]).unwrap();
+            let [together, alone] = [(&together, k), (&alone, 0)]
+                .map(|(study, k)| study.faults[0].at_other_frequencies[k].clone());
+            assert_eq!(together, alone, "{ratio}");
+        }
     }
 
     #[test]

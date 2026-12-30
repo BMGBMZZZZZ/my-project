@@ -213,6 +213,14 @@ impl SparseLu for KluLu {
         self.factorize_with_pivoting(values)
     }
 
+    fn factorize_afresh(&mut self, values: &[f64]) -> Result<(), LinearError> {
+        // KLU keeps to the diagonal down to a thousandth of the largest entry
+        let usual = std::mem::replace(&mut self.common.tol, 1.0);
+        let done = self.factorize_with_pivoting(values);
+        self.common.tol = usual;
+        done
+    }
+
     fn solve_in_place(&mut self, rhs: &mut [f64]) -> Result<(), LinearError> {
         self.check_rhs(rhs)?;
         // SAFETY: the factorization is live and `rhs` has `n` entries.

@@ -164,6 +164,14 @@ time (`experiments/wasm-smoke`). KLU was not tried on that target.
 - faer does not report a zero pivot; `FaerLu` scans the pivots after each
   factorization and returns `LinearError::Singular`. The same scan yields the
   pivot range, a cheap conditioning indicator that diagnostics can use.
+- **The matrices of a fault are factorized with fresh and full pivoting
+  whatever the backend** (`SparseLu::factorize_afresh`, 2026-12-30). KLU stays
+  on the diagonal down to a thousandth of the largest entry of a column, and
+  with the pivots of the matrix before. That suits the Jacobians of an
+  iteration. A network of reactances has next to nothing on the diagonal of its
+  real matrix, and at another frequency it is another matrix: beside joints of
+  next to no impedance single results with KLU were off by up to 4 % where the
+  default backend is right within 0.04 %. They now agree.
 - The trait is expected to grow in M3: a symbolic analysis shared across
   threads, several right-hand sides, and the refactorization of decision 4.
   Option E gets measured in the same round.

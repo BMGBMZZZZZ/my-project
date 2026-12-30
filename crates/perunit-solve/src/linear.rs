@@ -127,6 +127,13 @@ pub trait SparseLu: Sized {
     /// After an error the previous factorization is gone.
     fn factorize(&mut self, values: &[f64]) -> Result<(), LinearError>;
 
+    /// The same with the largest pivots that this matrix has, whatever those
+    /// of the last one were. That is for matrices that are not much alike, or
+    /// whose entries on the diagonal are not among the large ones.
+    fn factorize_afresh(&mut self, values: &[f64]) -> Result<(), LinearError> {
+        self.factorize(values)
+    }
+
     /// Solves `A x = b` in place: `rhs` holds `b` on entry and `x` on return.
     fn solve_in_place(&mut self, rhs: &mut [f64]) -> Result<(), LinearError>;
 
