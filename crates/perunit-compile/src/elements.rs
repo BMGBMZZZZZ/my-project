@@ -65,13 +65,18 @@ impl Branch {
         Complex64::from_polar(self.ratio, self.shift)
     }
 
-    /// Its two-port in the negative sequence. What consists of impedances
-    /// that are the same in both sequences and of transformers has the
-    /// transposed two-port there: an ideal transformer turns the other way,
-    /// and joining such parts keeps it so.
-    pub(crate) fn negative_sequence(&self) -> [Complex64; 4] {
+    /// It in the negative sequence. What consists of impedances that are the
+    /// same in both sequences and of transformers has the transposed two-port
+    /// there: an ideal transformer turns the other way, and joining such parts
+    /// keeps it so.
+    pub(crate) fn negative_sequence(&self) -> Self {
         let [ff, ft, tf, tt] = self.y;
-        [ff, tf, ft, tt]
+        Self {
+            y: [ff, tf, ft, tt],
+            shift: -self.shift,
+            tap_shift: -self.tap_shift,
+            ..self.clone()
+        }
     }
 
     /// What `to_earth` is where the data have it, given what the pi section

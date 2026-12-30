@@ -451,6 +451,8 @@ fn solve_for_many(a: &mut [Complex64], b: &mut [Complex64], n: usize) -> Option<
 #[derive(Clone)]
 struct Reduced<'a> {
     sources: Vec<Placed<'a>>,
+    /// Whether something else holds the voltage in this part of the network.
+    held: bool,
     /// Whether the negative sequence at the sources is part of it.
     coupled: bool,
     /// The voltages at the sources with every source as in the linear
@@ -883,6 +885,11 @@ impl Reduced<'_> {
         self.sources.iter().map(|source| source.blocked).collect()
     }
 
+    /// Whether nothing feeds this part of the network any more.
+    fn is_dead(&self) -> bool {
+        !self.held && self.sources.iter().all(|source| source.blocked)
+    }
+
     /// The sources that run and have too little voltage for it in a state.
     fn too_low(&self, state: &State) -> Vec<usize> {
         let both = self.sources.iter().zip(&state.v).enumerate();
@@ -1107,9 +1114,18 @@ impl Reduced<'_> {
     /// it was 53 of 30,000, and 37 % were given a second state.
     fn search(&self, search: &mut Search<'_>) {
         if self.sources.iter().all(|source| source.blocked) {
-            // Where nothing else holds the voltages every one solves the
-            // equations, and zero is what is left.
-            search.begin_at(vec![[Complex64::ZERO; 2]; self.sources.len()]);
+            let nothing = vec![[Complex64::ZERO; 2]; self.sources.len()];
+            if self.is_dead() {
+                // Without a load any voltage solves the equations, and with
+                // one the solution is what the power flow has left open.
+                search.states.push(State {
+                    v: nothing,
+                    mismatch: 0.0,
+                });
+                search.signs.push(1.0);
+            } else {
+                search.begin_at(nothing);
+            }
             return;
         }
         if self.stays_linear() || self.has_one_state() {
@@ -1313,6 +1329,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             || !problem.zero.fits(n)
             || problem.shift.len() != n
             || problem.fault_impedance.len() != n
+            || problem.held.len() != n
         {
             return Err(FaultError::Shape);
         }
@@ -1459,8 +1476,8 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
         let State { v, mismatch } = found.state;
 
         // The whole network from the currents of the sources.
+        let i = self.currents(&seen, &reduced, &v);
         let extra = reduced.on_top(&v);
-        let i = self.currents(&seen, &extra);
         let (z1, z2) = (&seen.z1, &seen.z2);
         let mut voltages = [
             match &seen.z0 {
@@ -1480,6 +1497,11 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
                 for (v, z) in voltages[2].iter_mut().zip(z) {
                     *v += z * extra[1];
                 }
+            }
+        }
+        if reduced.is_dead() {
+            for at in (0..n).filter(|&at| self.part[at] == self.part[row]) {
+                voltages.iter_mut().for_each(|v| v[at] = Complex64::ZERO);
             }
         }
         let mut states: Vec<SourceState> = problem
@@ -1568,7 +1590,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             let same =
                 |other: &Another| other.stopped == end.stopped && other.state.is_near(&end.state.v);
             if !ends.iter().any(same) {
-                out.push(self.currents(seen, &reduced.on_top(&end.state.v)));
+                out.push(self.currents(seen, reduced, &end.state.v));
                 ends.push(end);
             }
         }
@@ -1614,7 +1636,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             }
             let found = reduced.solve_and_stop(options, iterations, |_, _| {});
             if found.converged && !reduced.sources[k].blocked {
-                out.push(self.currents(seen, &reduced.on_top(&found.state.v)));
+                out.push(self.currents(seen, reduced, &found.state.v));
             }
         }
         reduced.sources = in_the_end;
@@ -1688,6 +1710,7 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
             linear: Vec::with_capacity(m),
             transfer: Default::default(),
             sources: seen.sources.iter().map(placed).collect(),
+            held: problem.held[row],
         };
         // what a current at a source does to the voltage at a row
         let negative = |s: usize, at: usize| match &self.from_source_negative[s] {
@@ -1723,11 +1746,14 @@ impl<'a, L: SparseLu> LimitedFaultSolver<'a, L> {
     }
 
     /// The currents into a fault, in the zero, the positive and the negative
-    /// sequence, for currents of the sources on top of the linear network.
-    fn currents(&self, seen: &Seen, extra: &[[Complex64; 2]]) -> [Complex64; 3] {
+    /// sequence, for voltages at the sources.
+    fn currents(&self, seen: &Seen, reduced: &Reduced<'_>, v: &[[Complex64; 2]]) -> [Complex64; 3] {
+        if reduced.is_dead() {
+            return [Complex64::ZERO; 3];
+        }
         let row = seen.row;
         let mut open = [self.problem.before[row], Complex64::ZERO];
-        for (&s, extra) in seen.sources.iter().zip(extra) {
+        for (&s, extra) in seen.sources.iter().zip(reduced.on_top(v)) {
             open[0] += self.from_source[s][row] * extra[0];
             if let Some(z) = &self.from_source_negative[s] {
                 open[1] += z[row] * extra[1];
@@ -1833,6 +1859,7 @@ mod tests {
                     y2: x2.map_or(Complex64::ZERO, |x| c(0.0, x).inv()),
                 },
             }],
+            held: vec![false; 2],
         }
     }
 
@@ -1998,6 +2025,7 @@ mod tests {
                 .collect(),
             fault_impedance: (0..n).map(|_| c(numbers.between(0.0, 0.05), 0.0)).collect(),
             sources,
+            held: vec![true; n],
         }
     }
 
@@ -2341,15 +2369,22 @@ mod tests {
 
     #[test]
     fn an_island_whose_source_has_stopped_is_dead() {
-        // nothing else holds its voltage: any would solve the equations
-        let mut problem = island(1.5, Some(0.2));
-        problem.sources[0].blocks_below = 0.9;
-        for kind in KINDS {
-            for row in 0..2 {
-                let fault = solved(&problem, kind, row);
-                assert!(fault.converged && fault.sources[0].blocked, "{kind:?}");
-                let all = fault.i.iter().chain(fault.v.iter().flatten());
-                assert!(all.map(|x| x.norm()).fold(0.0, f64::max) < 1e-12);
+        // nothing else holds its voltage: any would solve the equations, and
+        // with next to no load a power flow that is off by 1e-9 leaves one
+        for load in [0.0, 1e-3] {
+            let mut problem = island(1.5, Some(0.2));
+            let there = [(1, c(load, 0.0))];
+            problem.y1 = matrix(2, &[(0, 1, c(0.02, 0.08))], &there);
+            problem.before[1] += 1e-9;
+            problem.sources[0].before = c(load, 0.0);
+            problem.sources[0].blocks_below = 0.9;
+            for kind in KINDS {
+                for row in 0..2 {
+                    let fault = solved(&problem, kind, row);
+                    assert!(fault.converged && fault.sources[0].blocked, "{kind:?}");
+                    assert_eq!(fault.i, [Complex64::ZERO; 3]);
+                    assert!(fault.v.iter().flatten().all(|v| *v == Complex64::ZERO));
+                }
             }
         }
     }
@@ -2411,6 +2446,7 @@ mod tests {
         problem.before = vec![Complex64::ONE; 4];
         problem.shift = vec![0.0; 4];
         problem.fault_impedance = vec![Complex64::ZERO; 4];
+        problem.held = vec![false; 4];
         problem.sources.push(LimitedSource {
             row: 2,
             before: c(0.1, 0.0),
@@ -2420,6 +2456,13 @@ mod tests {
         assert!(fault.converged && fault.sources[0].limited);
         assert_eq!(fault.sources[1].i, [c(0.1, 0.0), Complex64::ZERO]);
         assert!((fault.v[1][3] - 1.0).norm() < 1e-12);
+        // also if there is no voltage left in the part with the fault
+        problem.sources[0].blocks_below = 0.5;
+        let fault = solved(&problem, FaultKind::ThreePhase, 1);
+        assert!(fault.converged && fault.sources[0].blocked);
+        assert_eq!(fault.v[1][..2], [Complex64::ZERO; 2]);
+        assert!((fault.v[1][3] - 1.0).norm() < 1e-12);
+        assert_eq!(fault.sources[1].i, [c(0.1, 0.0), Complex64::ZERO]);
     }
 
     #[test]
@@ -2457,6 +2500,7 @@ mod tests {
                         y2: Complex64::ZERO,
                     },
                 }],
+                held: vec![true; 2],
             };
             // a fault that draws nothing: the converter meets the machine alone
             let fault = solved(&problem, FaultKind::LineToLine, 1);
@@ -2598,6 +2642,7 @@ mod tests {
                             y2: Complex64::ZERO,
                         },
                     }],
+                    held: vec![true; 3],
                 };
                 let (vth, beside) = (r / (r + z1), z1 * r / (z1 + r));
                 let source = &problem.sources[0];
@@ -2842,6 +2887,7 @@ mod tests {
                 .map(|_| c(numbers.between(0.0, 1.0).powi(3), 0.0))
                 .collect(),
             sources,
+            held: vec![grid.is_some(); n],
         }
     }
 

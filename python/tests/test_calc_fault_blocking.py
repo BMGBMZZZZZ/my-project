@@ -15,7 +15,7 @@ import pytest
 import perunit
 
 ROOT3 = math.sqrt(3.0)
-LOADS_ONLY = "only loads and capacitances"
+LOADS_ONLY = "only loads, capacitances and the cores of transformers"
 
 
 def told(net, *args, **options):
@@ -198,6 +198,17 @@ def test_the_warning_is_about_the_faults_in_which_the_converter_has_stopped():
     assert len(said) == 1 and LOADS_ONLY in said[0] and said[0].startswith("at buses 0 and 1 no machine"), said
 
 
+@pytest.mark.parametrize("fault, vm_block_pu", [("2ph", 0.6), ("1ph", 0.75)])
+def test_without_a_load_nothing_is_drawn_after_what_carries_the_negative_sequence_has_stopped(fault, vm_block_pu):
+    net = island(0.0, vm_block_pu)
+    net.load.drop(net.load.index, inplace=True)
+    net.line.loc[:, ["r0_ohm_per_km", "x0_ohm_per_km", "c0_nf_per_km"]] = 1.0, 1.0, 0.0
+    perunit.create_earthing(net, 0, x0_ohm=5.0)
+    said = told(net, 1, fault=fault)
+    assert net.res_bus_fault.blocked[1] == 1 and net.res_bus_fault.ikss_ka[1] == 0.0
+    assert len(said) == 1 and "at bus 1 nothing carries the negative-sequence current" in said[0], said
+
+
 def told_of_all(net, fault):
     with warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
@@ -267,12 +278,14 @@ def test_an_island_whose_converters_have_all_stopped_is_dead(fault, load_mw):
     perunit.create_converter(
         net, 0, "ext_grid", control="grid_forming", sn_mva=2.0, k=1.2, x1_pu=0.1, x2_pu=0.1, vm_block_pu=0.7
     )
-    told(net, 1, fault=fault)
+    assert told(net, 1, fault=fault) == []
+    # what a power flow with a coarse tolerance leaves open is no source
+    perunit.calc_fault(net, 1, fault=fault, branch_results=True, tolerance_mva=1e-4)
     row = net.res_bus_fault.loc[1]
     assert row.converged == 1 and row.blocked == 1 and row.limited == 0
-    assert row.ikss_ka == pytest.approx(0.0, abs=1e-9)
-    assert net.res_converter_fault.vm_1_pu[0] == pytest.approx(0.0, abs=1e-9)
-    assert net.res_bus_v_fault[["vm_a_pu", "vm_b_pu", "vm_c_pu"]].max(axis=None) == pytest.approx(0.0, abs=1e-9)
+    assert row.ikss_ka == 0.0
+    assert net.res_converter_fault.vm_1_pu[0] == 0.0
+    assert (net.res_bus_v_fault[["vm_a_pu", "vm_b_pu", "vm_c_pu"]] == 0.0).all(axis=None)
     # with a threshold below what is left it runs
     net.converter["vm_block_pu"] = 0.0
     told(net, 1, fault=fault)

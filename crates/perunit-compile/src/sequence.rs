@@ -462,12 +462,10 @@ pub(crate) struct ZeroNetwork {
 }
 
 /// The admittance matrix of a sequence, of the rows that are `there`: from its
-/// branches, with the `two_port` that each has in it, and its connections to
-/// earth.
+/// branches and its connections to earth.
 pub(crate) fn sequence_matrix(
     there: impl IntoIterator<Item = bool>,
     branches: &[Branch],
-    two_port: impl Fn(&Branch) -> [Complex64; 4],
     earth: impl IntoIterator<Item = (usize, Complex64)>,
 ) -> SequenceMatrix {
     let mut to_earth = Vec::new();
@@ -487,7 +485,7 @@ pub(crate) fn sequence_matrix(
         let (Some(f), Some(t)) = (row[branch.from], row[branch.to]) else {
             continue;
         };
-        let [ff, ft, tf, tt] = two_port(branch);
+        let [ff, ft, tf, tt] = branch.y;
         entries.extend([(f, f, ff), (f, t, ft), (t, f, tf), (t, t, tt)]);
         let ends = [(f, ff, ft), (t, tt, tf)];
         for (side, (at, own, other)) in ends.into_iter().enumerate() {
@@ -601,6 +599,51 @@ pub(crate) fn check_vector_groups(
 /// What an angle in radians is without full turns.
 fn without_turns(angle: f64) -> f64 {
     angle - TAU * (angle / TAU).round()
+}
+
+/// How the current of a sequence gets back to earth through the branches.
+pub(crate) struct WaysBack {
+    /// For every row the row that stands for the part of the network it is in.
+    pub(crate) part: Vec<usize>,
+    /// For every row the best way through one of the branches of its part.
+    pub(crate) path: Vec<ZeroPath>,
+    /// For every row whether there is a loop in its part around which the
+    /// ratios of the transformers do not multiply to one. No voltage goes
+    /// without a current there, and that returns through the windings.
+    pub(crate) around_a_loop: Vec<bool>,
+    /// The voltage of every row as a multiple of the one that stands for its
+    /// part, if no current flows.
+    pub(crate) ratio: Vec<Complex64>,
+}
+
+impl WaysBack {
+    /// Through `branches` between `n` rows.
+    pub(crate) fn through(n: usize, branches: &[Branch]) -> Self {
+        let (mut angles, mut sizes) = (Joined::new(n), Joined::new(n));
+        let mut ways = Vec::with_capacity(branches.len());
+        for branch in branches {
+            let (path, ratio) = way_to_earth(branch);
+            let (angle, size) = (ratio.arg(), ratio.norm().ln());
+            let (from, to) = (branch.from, branch.to);
+            let turned = without_turns(angles.join(from, to, angle) - angle);
+            let stretched = sizes.join(from, to, size) - size;
+            ways.push((from, path, turned.hypot(stretched) > 1e-6));
+        }
+        // both have joined the same rows in the same order
+        let part: Vec<usize> = (0..n).map(|row| angles.find(row).0).collect();
+        let (mut path, mut around_a_loop) = (vec![ZeroPath::Open; n], vec![false; n]);
+        for (row, way, closed) in ways {
+            path[part[row]] = way.max(path[part[row]]);
+            around_a_loop[part[row]] |= closed;
+        }
+        let ratio = |row: usize| Complex64::from_polar(sizes.find(row).1.exp(), angles.find(row).1);
+        Self {
+            path: part.iter().map(|&part| path[part]).collect(),
+            around_a_loop: part.iter().map(|&part| around_a_loop[part]).collect(),
+            ratio: (0..n).map(ratio).collect(),
+            part,
+        }
+    }
 }
 
 /// Rows of the problem that branches join, and by how much one is ahead of
@@ -724,7 +767,7 @@ pub(crate) fn zero_network(
     let n = base.vn_kv.len();
     if !faults.with_earth {
         return Ok(ZeroNetwork {
-            matrix: sequence_matrix(vec![false; n], &[], |branch| branch.y, []),
+            matrix: sequence_matrix(vec![false; n], &[], []),
             path: vec![ZeroPath::Open; n],
             part: (0..n).collect(),
             ratio: vec![Complex64::ONE; n],
@@ -982,64 +1025,38 @@ pub(crate) fn zero_network(
     }
 
     // Which rows zero-sequence current can return from, part by part.
-    let mut part = UnionFind::new(n);
-    for branch in &zero_branches {
-        part.union(branch.from, branch.to);
-    }
-    let reached: HashSet<usize> = base
-        .provenance
-        .rows_of(faults.buses)
-        .into_iter()
-        .map(|row| part.find(row))
-        .collect();
-    let mut reaches = |rows: &[usize]| rows.iter().any(|&row| reached.contains(&part.find(row)));
+    let ways = WaysBack::through(n, &zero_branches);
+    let faulted = base.provenance.rows_of(faults.buses);
+    let reached: HashSet<usize> = faulted.iter().map(|&row| ways.part[row]).collect();
+    let reaches = |rows: &[usize]| rows.iter().any(|&row| reached.contains(&ways.part[row]));
     for (rows, err) in unknown {
         if reaches(&rows) {
             return Err(err);
         }
     }
     without_core.retain(|(rows, _)| reaches(rows));
-    let faulted = base.provenance.rows_of(faults.buses);
     let mut shared_neutral = shared_neutrals(net, &zero_branches, &earth, &faulted);
     shared_neutral.retain(|&(row, _)| reaches(&[row]));
-    let mut path_of_part = vec![ZeroPath::Open; n];
-    let (mut angles, mut sizes) = (Joined::new(n), Joined::new(n));
-    for branch in &zero_branches {
-        let (own, ratio) = way_to_earth(branch);
-        // Where the ratios around a loop do not multiply to 1 no voltage goes
-        // without a current, and that returns through the neutrals.
-        let (angle, size) = (ratio.arg(), ratio.norm().ln());
-        let (from, to) = (branch.from, branch.to);
-        let turned = without_turns(angles.join(from, to, angle) - angle);
-        let stretched = sizes.join(from, to, size) - size;
-        let path = if turned.hypot(stretched) > 1e-6 {
+    let earthed: HashSet<usize> = earth.iter().map(|shunt| ways.part[shunt.row]).collect();
+    let path = |row: usize| {
+        // what circulates in a loop returns through the neutrals
+        if ways.around_a_loop[row] || earthed.contains(&ways.part[row]) {
             ZeroPath::Earthed
         } else {
-            own
-        };
-        let so_far = &mut path_of_part[part.find(from)];
-        *so_far = path.max(*so_far);
-    }
-    for shunt in &earth {
-        path_of_part[part.find(shunt.row)] = ZeroPath::Earthed;
-    }
-    let zero_part: Vec<usize> = (0..n).map(|row| part.find(row)).collect();
-    let zero_path: Vec<ZeroPath> = zero_part.iter().map(|&root| path_of_part[root]).collect();
-    // both have joined the same rows in the same order
-    let against_its_part =
-        |row: usize| Complex64::from_polar(sizes.find(row).1.exp(), angles.find(row).1);
-    let zero_ratio: Vec<Complex64> = (0..n).map(against_its_part).collect();
+            ways.path[row]
+        }
+    };
+    let zero_path: Vec<ZeroPath> = (0..n).map(path).collect();
     let matrix = sequence_matrix(
         zero_path.iter().map(|&path| path != ZeroPath::Open),
         &zero_branches,
-        |branch| branch.y,
         earth.iter().map(|shunt| (shunt.row, shunt.y)),
     );
     Ok(ZeroNetwork {
         matrix,
         path: zero_path,
-        part: zero_part,
-        ratio: zero_ratio,
+        part: ways.part,
+        ratio: ways.ratio,
         branches: zero_branches,
         of,
         earth,
@@ -1134,9 +1151,9 @@ fn shared_neutrals(
     out
 }
 
-/// How zero-sequence current gets to earth through a branch alone; and the
-/// ratio of the voltage at its from-side to the one at its to-side at which
-/// nothing flows in it, if it is no way to earth.
+/// How the current of a sequence gets to earth through a branch alone; and
+/// the ratio of the voltage at its from-side to the one at its to-side at
+/// which nothing flows in it, if it is no way to earth.
 fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
     /// The share of what passes from one end to the other up to which what is
     /// left of an ideal transformer is rounding, and the same for an impedance
@@ -1147,11 +1164,9 @@ fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
     let [ff, ft, tf, tt] = branch.y;
     if branch.element.kind == Kind::Line {
         // the capacitance of a line is its own column, however short it is
-        let any = ff + ft != Complex64::ZERO || tt + tf != Complex64::ZERO;
-        let path = if any {
-            ZeroPath::Capacitive
-        } else {
-            ZeroPath::Open
+        let path = match branch.to_earth {
+            Some([Complex64::ZERO, Complex64::ZERO]) => ZeroPath::Open,
+            _ => ZeroPath::Capacitive,
         };
         return (path, ONE);
     }

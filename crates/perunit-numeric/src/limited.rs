@@ -153,6 +153,10 @@ pub struct LimitedFaultProblem {
     pub fault_impedance: Vec<Complex64>,
     /// The sources of limited current.
     pub sources: Vec<LimitedSource>,
+    /// For every row whether something else holds the voltage in its part of
+    /// the network, which is in the matrices: a machine or a grid. Where
+    /// nothing does, no voltage is left when the sources have stopped.
+    pub held: Vec<bool>,
 }
 
 impl LimitedFaultProblem {

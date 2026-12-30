@@ -1420,7 +1420,9 @@ def calc_fault(
         and ``c``; ``"2ph-g"``, these two and earth. The data of the zero
         sequence are those of :func:`calc_sc`. What a converter does in the
         negative sequence is ``x2_pu`` in ``net.converter``; without it no
-        negative-sequence current flows through it.
+        negative-sequence current flows through it. In an island in which
+        nothing else carries that current but loads and capacitances, or
+        nothing at all, a ``UserWarning`` says so.
     case
         ``"max"`` or ``"min"``: which data of the external grids are read
         (``s_sc_max_mva``, ``rx_max``, or their ``_min``), and whether

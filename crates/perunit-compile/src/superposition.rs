@@ -38,7 +38,7 @@
 //! The matrices hold the vector groups. Angles are those of the power flow,
 //! in the first phase of every bus.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use perunit_model::{ElementRef, Kind, Network, Table};
 use perunit_numeric::{
@@ -53,8 +53,8 @@ use crate::earthing::{EarthPath, Earthings, Place};
 use crate::elements::Branch;
 use crate::lookup::positions;
 use crate::sequence::{
-    Base, EarthShunt, UnbalancedFaults, ZeroPath, affected, check_vector_groups, sequence_matrix,
-    zero_network,
+    Base, EarthShunt, UnbalancedFaults, WaysBack, ZeroPath, affected, check_vector_groups,
+    sequence_matrix, zero_network,
 };
 use crate::sequence_results::{
     EARTHING_COLUMNS, SOURCE_COLUMNS, Sides, VOLTAGE_COLUMNS, at_the_fault, earthed_stars,
@@ -64,8 +64,6 @@ use crate::short_circuit::{
     Fault, StaticGenerator, asynchronous, feeder, motor, not_negative, positive, static_generator,
     synchronous,
 };
-use crate::topology::{Joints, UnionFind};
-use crate::without_load::WithoutLoad;
 use crate::{Caveat, CompileError, Compiled, ResultTable, Results, earthing};
 
 /// What faults from an operating point are asked for.
@@ -122,6 +120,12 @@ pub struct Superposition<'a> {
     /// For every row the row that stands for the part of the network it is
     /// in. A fault changes nothing in the others.
     part: Vec<usize>,
+    /// What returns the negative-sequence current at every row besides the
+    /// machines and the converters.
+    passive: Vec<NegativeWay>,
+    /// The negative-sequence voltage of every row as a multiple of the one
+    /// that stands for its part, if no current flows.
+    negative_ratio: Vec<Complex64>,
     zero_path: Vec<ZeroPath>,
     zero_part: Vec<usize>,
     zero_ratio: Vec<Complex64>,
@@ -135,6 +139,19 @@ pub struct Superposition<'a> {
     shared_neutral: Vec<ElementRef>,
     /// Loads that feed in.
     feeding_loads: Vec<ElementRef>,
+}
+
+/// What returns the negative-sequence current of a fault.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum NegativeWay {
+    /// Nothing: the fault draws none.
+    Nowhere,
+    /// Transformers of unlike ratio, in which it circulates.
+    Windings,
+    /// Loads, capacitances and the cores of transformers.
+    Loads,
+    /// A machine, an external grid or a converter with an impedance to it.
+    Source,
 }
 
 /// The rows of `net.converters` that are in service, by the element they
@@ -294,36 +311,6 @@ fn converter(
         blocks_below,
         law,
     })
-}
-
-/// The rows from which a negative-sequence current has a way back to
-/// earth. An admittance to earth that is lost in the rounding of the
-/// branches around it is no way.
-fn with_a_way_back(n: usize, branches: &[Branch], to_earth: &[(usize, Complex64)]) -> Vec<bool> {
-    let mut parts = UnionFind::new(n);
-    for branch in branches {
-        parts.union(branch.from, branch.to);
-    }
-    let mut series = vec![0.0_f64; n];
-    let mut earth = vec![0.0_f64; n];
-    for branch in branches {
-        let part = parts.find(branch.from);
-        let (between, to_earth) = branch.series_and_earth();
-        series[part] = between
-            .iter()
-            .map(|y| y.norm())
-            .fold(series[part], f64::max);
-        earth[part] += to_earth.iter().map(|y| y.norm()).sum::<f64>();
-    }
-    for &(row, y) in to_earth {
-        earth[parts.find(row)] += y.norm();
-    }
-    (0..n)
-        .map(|row| {
-            let part = parts.find(row);
-            earth[part] > 1e-12 * series[part]
-        })
-        .collect()
 }
 
 /// Compiles `net` at the operating point `voltages`, the solution of the
@@ -660,24 +647,37 @@ pub fn compile_superposition<'a>(
     triplets.extend(machines.iter().map(|m| (m.row, m.row, m.y[0])));
     let y1 = CscMatrix::from_triplets(n, n, &triplets);
 
-    let mut parts = UnionFind::new(n);
-    for branch in &compiled.branches {
-        parts.union(branch.from, branch.to);
-    }
-    let part: Vec<usize> = (0..n).map(|row| parts.find(row)).collect();
+    let negative_branches: Vec<Branch> = compiled
+        .branches
+        .iter()
+        .map(Branch::negative_sequence)
+        .collect();
+    let ways = WaysBack::through(n, &negative_branches);
+    let with_loads = with_one(&ways.part, loads.iter().copied());
+    let passive: Vec<NegativeWay> = (0..n)
+        .map(|row| {
+            if ways.path[row] != ZeroPath::Open || with_loads.contains(&ways.part[row]) {
+                NegativeWay::Loads
+            } else if ways.around_a_loop[row] {
+                NegativeWay::Windings
+            } else {
+                NegativeWay::Nowhere
+            }
+        })
+        .collect();
     let negative_sequence = if unbalanced {
-        let mut to_earth: Vec<(usize, Complex64)> =
-            machines.iter().map(|m| (m.row, m.y[1])).collect();
-        to_earth.extend(sources.iter().map(|s| (s.row, in_the_negative_sequence(s))));
-        to_earth.extend(&loads);
+        let of_machines = || machines.iter().map(|m| (m.row, m.y[1]));
+        let of_sources = sources.iter().map(|s| (s.row, in_the_negative_sequence(s)));
+        let with_sources = with_one(&ways.part, of_machines().chain(of_sources));
         sequence_matrix(
-            with_a_way_back(n, &compiled.branches, &to_earth),
-            &compiled.branches,
-            Branch::negative_sequence,
-            (machines.iter().map(|m| (m.row, m.y[1]))).chain(loads.iter().copied()),
+            (0..n).map(|row| {
+                passive[row] != NegativeWay::Nowhere || with_sources.contains(&ways.part[row])
+            }),
+            &negative_branches,
+            of_machines().chain(loads.iter().copied()),
         )
     } else {
-        sequence_matrix(vec![false; n], &[], |branch| branch.y, [])
+        sequence_matrix(vec![false; n], &[], [])
     };
 
     let trafo3w_parts: Vec<_> = compiled
@@ -698,7 +698,7 @@ pub fn compile_superposition<'a>(
         by_the_standard: None,
     };
     if unbalanced {
-        check_vector_groups(net, &base, &affected(&part, provenance, buses))?;
+        check_vector_groups(net, &base, &affected(&ways.part, provenance, buses))?;
     }
     let faults = UnbalancedFaults {
         buses,
@@ -707,6 +707,8 @@ pub fn compile_superposition<'a>(
     let zero = zero_network(net, &base, faults)?;
 
     let fault_z = Complex64::new(options.r_fault_ohm, options.x_fault_ohm);
+    let with_a_machine = with_one(&ways.part, machines.iter().map(|m| (m.row, m.y[0])));
+    let held = |row: usize| with_a_machine.contains(&ways.part[row]);
     let problem = LimitedFaultProblem {
         base_mva: sn,
         y1,
@@ -716,6 +718,7 @@ pub fn compile_superposition<'a>(
         shift: vec![0.0; n],
         fault_impedance: vn_kv.iter().map(|&vn| fault_z * sn / (vn * vn)).collect(),
         sources,
+        held: (0..n).map(held).collect(),
     };
     Ok(Superposition {
         net,
@@ -725,7 +728,9 @@ pub fn compile_superposition<'a>(
         vn_kv,
         machines,
         limited,
-        part,
+        part: ways.part,
+        passive,
+        negative_ratio: ways.ratio,
         zero_path: zero.path,
         zero_part: zero.part,
         zero_ratio: zero.ratio,
@@ -736,6 +741,16 @@ pub fn compile_superposition<'a>(
         shared_neutral: zero.shared_neutral,
         feeding_loads,
     })
+}
+
+/// The parts of the network in which one of the admittances is that are not
+/// zero.
+fn with_one(
+    part: &[usize],
+    admittances: impl Iterator<Item = (usize, Complex64)>,
+) -> HashSet<usize> {
+    let there = admittances.filter(|&(_, y)| y != Complex64::ZERO);
+    there.map(|(row, _)| part[row]).collect()
 }
 
 /// The admittance that a source shows to the negative sequence, zero for
@@ -818,8 +833,13 @@ impl Superposition<'_> {
             };
             let base = self.base_ka(fault.row);
             let mut values = if fault.converged {
-                let lines = phases(fault.i).map(|i| i.norm() * base);
-                let earth = 3.0 * fault.i[0].norm() * base;
+                let i = if self.can_draw(fault) {
+                    fault.i
+                } else {
+                    [Complex64::ZERO; 3]
+                };
+                let lines = phases(i).map(|i| i.norm() * base);
+                let earth = 3.0 * i[0].norm() * base;
                 vec![kind.largest(lines), lines[0], lines[1], lines[2], earth]
             } else {
                 vec![f64::NAN; 5]
@@ -861,8 +881,9 @@ impl Superposition<'_> {
     /// ([`SequenceNetworks::branch_results`](crate::sequence::SequenceNetworks::branch_results)),
     /// without a peak and a thermal equivalent current. The angles are
     /// those of the power flow. Where the zero-sequence or negative-sequence
-    /// current of the fault has no way back the voltage of that sequence is
-    /// not determined, and it and the voltages of the lines are NaN.
+    /// current has no way back the fault sets the voltage of that sequence.
+    /// A line-to-earth fault without a way for either sets the sum of the two
+    /// only: they and the voltages of the lines are NaN.
     ///
     /// `res_ext_grid_fault`, `res_gen_fault`, `res_sgen_fault`,
     /// `res_storage_fault` and `res_motor_fault` hold what every source
@@ -984,7 +1005,7 @@ impl Superposition<'_> {
                 [y[0] * f + y[1] * t, y[2] * f + y[3] * t]
             };
             let i1 = through(&branch.y, v1);
-            let i2 = through(&branch.negative_sequence(), v2);
+            let i2 = through(&branch.negative_sequence().y, v2);
             let i0 = match self.zero_of[k] {
                 Some(zero) => through(&self.zero_branches[zero].y, v0),
                 None if branch.element.kind == Kind::Trafo => {
@@ -1061,8 +1082,8 @@ impl Superposition<'_> {
         let at = fault.row;
         let mut v = fault.v.clone();
         let zero = without_zero(fault.kind) || self.zero_path[at] != ZeroPath::Open;
-        let negative =
-            fault.kind == FaultKind::ThreePhase || self.problem.negative.row[at].is_some();
+        let negative = fault.kind == FaultKind::ThreePhase
+            || self.negative_way(at, Some(fault)) != NegativeWay::Nowhere;
         if zero && negative {
             return v;
         }
@@ -1077,14 +1098,10 @@ impl Superposition<'_> {
             }
         }
         if !negative {
-            let branches = &self.compiled.branches;
-            let ends = branches.iter().map(|branch| (branch.from, branch.to));
-            let ratios = WithoutLoad::of(&Joints::of(v[2].len(), ends), branches);
             for (row, v) in v[2].iter_mut().enumerate() {
                 if self.part[row] == self.part[at] {
-                    // transformers turn it the other way
-                    let ratio = ratios.ratio(row, at).unwrap_or(UNKNOWN).conj();
-                    *v = v2.unwrap_or(UNKNOWN) * ratio;
+                    *v = v2.unwrap_or(UNKNOWN)
+                        * (self.negative_ratio[row] / self.negative_ratio[at]);
                 }
             }
         }
@@ -1210,9 +1227,27 @@ impl Superposition<'_> {
             which(&|bus| row_of(bus).is_some_and(|row| wrong(row, at_row(row))))
         };
         if self.options.kind != FaultKind::ThreePhase {
+            // a line-to-earth fault without a way to earth draws no current
+            let to_earth = self.options.kind == FaultKind::LineToEarth;
+            let draws = |row: usize| !to_earth || self.zero_path[row] != ZeroPath::Open;
+            let concerned = |draws_one: bool, way: NegativeWay| {
+                left_with(&|row, fault| {
+                    draws(row) == draws_one
+                        && self.negative_way(row, fault) == way
+                        && self.is_fed(row, fault)
+                })
+            };
             add(
-                left_with(&|row, fault| self.through_loads(row, fault)),
+                concerned(true, NegativeWay::Loads),
                 Caveat::NegativeSequenceThroughLoads,
+            );
+            add(
+                concerned(true, NegativeWay::Nowhere),
+                Caveat::NoNegativeSequence,
+            );
+            add(
+                concerned(false, NegativeWay::Nowhere),
+                Caveat::NothingButTheFault,
             );
         }
         add(
@@ -1236,13 +1271,6 @@ impl Superposition<'_> {
 }
 
 impl Superposition<'_> {
-    /// Whether there is a machine or an external grid in the part of the
-    /// network that a row is in.
-    fn has_a_machine(&self, row: usize) -> bool {
-        let part = self.part[row];
-        self.machines.iter().any(|m| self.part[m.row] == part)
-    }
-
     /// The sources of limited current that run in the part of the network
     /// that a row is in, during a fault if there is one.
     fn running<'f>(
@@ -1258,12 +1286,33 @@ impl Superposition<'_> {
             .map(|(_, source)| source)
     }
 
-    /// Whether nothing but loads and capacitances returns the
-    /// negative-sequence current of a fault at `row`.
-    fn through_loads(&self, row: usize, fault: Option<&LimitedFault>) -> bool {
+    /// Whether anything still feeds the part of the network a row is in.
+    fn is_fed(&self, row: usize, fault: Option<&LimitedFault>) -> bool {
+        self.problem.held[row] || self.running(row, fault).next().is_some()
+    }
+
+    /// Whether there is a way back for the current of a fault.
+    fn can_draw(&self, fault: &LimitedFault) -> bool {
+        let zero = self.zero_path[fault.row] != ZeroPath::Open;
+        let negative = self.negative_way(fault.row, Some(fault)) != NegativeWay::Nowhere;
+        match fault.kind {
+            FaultKind::ThreePhase => true,
+            FaultKind::LineToLine => negative,
+            FaultKind::LineToEarth => negative && zero,
+            FaultKind::LineToLineToEarth => negative || zero,
+        }
+    }
+
+    /// What returns the negative-sequence current of a fault at `row`.
+    fn negative_way(&self, row: usize, fault: Option<&LimitedFault>) -> NegativeWay {
         let mut running = self.running(row, fault);
-        !self.has_a_machine(row)
-            && !running.any(|source| in_the_negative_sequence(source) != Complex64::ZERO)
+        if self.problem.held[row]
+            || running.any(|source| in_the_negative_sequence(source) != Complex64::ZERO)
+        {
+            NegativeWay::Source
+        } else {
+            self.passive[row]
+        }
     }
 
     /// Whether sources that follow the voltage feed in where nothing holds
@@ -1272,7 +1321,7 @@ impl Superposition<'_> {
         let holds =
             |source: &LimitedSource| matches!(source.law, SourceLaw::VoltageBehindImpedance { .. });
         fault.converged
-            && !self.has_a_machine(row)
+            && !self.problem.held[row]
             && !self.running(row, Some(fault)).any(holds)
             && (self.running(row, Some(fault))).any(|source| source.limit > 0.0)
     }
@@ -1654,7 +1703,7 @@ mod tests {
             let faulted = faulted.unwrap();
             assert_eq!(faulted.problem.negative.row, [None; 3]);
             let caveats = faulted.caveats(&[2], &|_| None);
-            assert_eq!(caveats, [Caveat::NegativeSequenceThroughLoads(vec![2])]);
+            assert_eq!(caveats, [Caveat::NoNegativeSequence(vec![2])]);
         });
         // the smallest load is one
         net.loads = filled(Load {

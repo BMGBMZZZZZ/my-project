@@ -584,7 +584,7 @@ impl SequenceNetworks {
         let sequences = |k: usize, v: &[Vec<Complex64>; 3]| {
             let branch = &self.positive.branches[k];
             let i1 = through(branch, &branch.y, &v[1]);
-            let i2 = through(branch, &branch.negative_sequence(), &v[2]);
+            let i2 = through(branch, &branch.negative_sequence().y, &v[2]);
             let i0 = match self.zero_of[k].map(|zero| &self.zero_branches[zero]) {
                 Some(zero) => through(zero, &zero.y, &v[0]),
                 None if branch.element.kind == Kind::Trafo => {

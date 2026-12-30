@@ -723,7 +723,7 @@ def test_a_converter_that_follows_its_own_terminals_can_lose_synchronism():
 def test_warnings_of_what_a_result_rests_on():
     # no converter carries negative-sequence current: the load does
     net = one_converter(k=1.5)
-    with pytest.warns(UserWarning, match="only loads and capacitances"):
+    with pytest.warns(UserWarning, match="only loads, capacitances and the cores"):
         perunit.calc_fault(net, fault="2ph")
     net.converter["x2_pu"] = 0.2
     with warnings.catch_warnings():
@@ -744,6 +744,130 @@ def test_warnings_of_what_a_result_rests_on():
     with pytest.warns(UserWarning, match="at bus 2 the results are NaN.*no operating point.*slack = True"):
         perunit.calc_fault(net)
     assert net.res_bus_fault.ikss_ka.isna().tolist() == [False, False, True]
+
+
+def two_unlike_transformers(steps, joint_ohm=None):
+    """An island at 20 kV on a grid-forming converter of 2 MVA that carries no negative-sequence current,
+    and two transformers of 1 MVA in parallel to 0.4 kV, one of them ``steps`` of 2.5 % off."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 0.4)
+    source = pp.create_ext_grid(net, a)
+    perunit.create_converter(net, source, "ext_grid", control="grid_forming", k=3.0, sn_mva=2.0, x1_pu=0.1)
+    for position in (0, steps):
+        pp.create_transformer_from_parameters(
+            net, a, b, 1.0, 20.0, 0.4, 1.0, 4.0, 0.0, 0.0, shift_degree=150.0, vector_group="Dyn5",
+            vk0_percent=4.0, vkr0_percent=1.0, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5,
+            tap_side="hv", tap_neutral=0, tap_min=-4, tap_max=4, tap_pos=position, tap_step_percent=2.5,
+            tap_changer_type="Ratio", tap_step_degree=0.0,
+        )  # fmt: skip
+    return net
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph"])
+@pytest.mark.parametrize("steps", [4, 1, -2])
+def test_a_current_circulates_in_transformers_of_unlike_ratio_in_the_negative_sequence_too(steps, fault):
+    """Nothing in the island goes to earth, but with a voltage a current
+    flows around two transformers whose ratios are not the same: they are a
+    way back. By hand with two buses, per unit of 1 MVA."""
+    net = two_unlike_transformers(steps)
+    y, x1 = 100.0 / complex(1.0, math.sqrt(15.0)), 0.05j
+    two = sum(y * np.array([[1 / r**2, -1 / r], [-1 / r, 1]]) for r in (1.0, 1.0 + 0.025 * steps))
+    before = np.array([1.0, -two[1, 0] / two[1, 1]])
+    z1, z2, z0 = np.linalg.inv(two + np.diag([1 / x1, 0])), np.linalg.inv(two), 1 / y / 2
+    i = before[1] / (z1[1, 1] + z2[1, 1] + (z0 if fault == "1ph" else 0))
+    v1, v2, v0 = before - z1[:, 1] * i, z2[:, 1] * i * (-1 if fault == "1ph" else 1), -z0 * i if fault == "1ph" else 0
+    turn = np.exp(2j * np.pi / 3)
+    lines = [abs(v0 + v1[1] + v2[1]), abs(v0 + turn**2 * v1[1] + turn * v2[1]), abs(v0 + turn * v1[1] + turn**2 * v2[1])]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.calc_fault(net, 1, fault=fault, branch_results=True, tolerance_mva=1e-12)
+    factor = 3.0 if fault == "1ph" else math.sqrt(3.0)
+    assert net.res_bus_fault.ikss_ka[1] == pytest.approx(factor * abs(i) / (math.sqrt(3.0) * 0.4), rel=1e-9)
+    found = net.res_bus_v_fault
+    assert found.vm_1_pu.tolist() == pytest.approx(np.abs(v1), rel=1e-9)
+    assert found.vm_2_pu.tolist() == pytest.approx(np.abs(v2), rel=1e-9)
+    assert found.loc[1, ["vm_a_pu", "vm_b_pu", "vm_c_pu"]].tolist() == pytest.approx(lines, rel=1e-9, abs=1e-9)
+
+
+def test_without_a_way_back_a_fault_sets_the_negative_sequence_behind_like_transformers():
+    """With the same ratios nothing circulates, and the voltages are those of the ratios."""
+    net = two_unlike_transformers(0)
+    net.trafo["tap_pos"] = 2
+    with pytest.warns(UserWarning, match="at bus 1 nothing carries the negative-sequence current"):
+        perunit.calc_fault(net, 1, fault="2ph", branch_results=True, tolerance_mva=1e-12)
+    assert net.res_bus_fault.ikss_ka[1] == 0.0
+    assert net.res_bus_v_fault.vm_2_pu.tolist() == pytest.approx([1.0, 1.0 / 1.05], rel=1e-9)
+
+
+@pytest.mark.parametrize("c_nf", [0.0, 1.0])
+def test_a_few_metres_of_line_carry_what_is_left_beside_a_connection_of_next_to_no_impedance(c_nf):
+    """In an island without any load the capacitances share the voltage of an
+    earth fault between the zero and the negative sequence, however small they are."""
+    voltages = []
+    for ohm in (None, 1e-6):
+        net = one_converter(k=1.5)
+        net.load.drop(net.load.index, inplace=True)
+        net.line.loc[:, ["c_nf_per_km", "c0_nf_per_km"]] = c_nf / net.line.length_km.iloc[0], 0.5 * c_nf / net.line.length_km.iloc[0]
+        net.line.loc[:, ["r0_ohm_per_km", "x0_ohm_per_km"]] = 0.5, 1.0
+        end = pp.create_bus(net, net.bus.vn_kv[1])
+        if ohm is None:
+            pp.create_switch(net, 1, end, "b")
+        else:
+            pp.create_line_from_parameters(net, 1, end, 1.0, 0.0, ohm, 0.0, 1.0, r0_ohm_per_km=0.0, x0_ohm_per_km=ohm, c0_nf_per_km=0.0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            perunit.calc_fault(net, end, fault="1ph", branch_results=True, tolerance_mva=1e-12)
+        voltages.append(net.res_bus_v_fault.loc[end, ["vm_0_pu", "vm_1_pu", "vm_2_pu", "vm_b_pu"]].tolist())
+    assert voltages[1] == pytest.approx(voltages[0], rel=1e-6, nan_ok=True)
+    if c_nf:
+        # as 1 / c0 and 1 / c1
+        assert voltages[0][:3] == pytest.approx([2.0 / 3.0, 1.0, 1.0 / 3.0], rel=1e-3)
+    else:
+        assert np.isnan(voltages[0][0]) and voltages[0][1] == pytest.approx(1.0, rel=1e-6)
+
+
+def test_the_warnings_about_the_negative_sequence_say_what_is_so():
+    """In an island on a converter without x2_pu, at 20 kV, with no neutral earthed."""
+
+    def told(fault, load_mw=0.0, c_nf=0.0, c0_nf=0.0, earthed=False):
+        net = pp.create_empty_network(sn_mva=1.0)
+        a, b = pp.create_bus(net, 20.0), pp.create_bus(net, 20.0)
+        source = pp.create_ext_grid(net, a)
+        perunit.create_converter(net, source, "ext_grid", control="grid_forming", k=1.5, sn_mva=2.0, x1_pu=0.1)
+        pp.create_line_from_parameters(net, a, b, 5.0, 0.2, 0.3, c_nf, 1.0, r0_ohm_per_km=0.5, x0_ohm_per_km=1.0, c0_nf_per_km=c0_nf)
+        if load_mw:
+            pp.create_load(net, b, load_mw)
+        if earthed:
+            perunit.create_earthing(net, b, x0_ohm=10.0)
+        with warnings.catch_warnings(record=True) as seen:
+            warnings.simplefilter("always")
+            perunit.calc_fault(net, b, fault=fault, branch_results=True, tolerance_mva=1e-12)
+        lines = net.res_bus_v_fault.loc[b, ["vm_a_pu", "vm_b_pu", "vm_c_pu"]].tolist()
+        return [str(warning.message) for warning in seen], net.res_bus_fault.ikss_ka[b], lines
+
+    # nothing carries it, and nothing but the fault sets the voltages, if that does
+    for earthed in (False, True):
+        said, ikss_ka, lines = told("2ph", earthed=earthed)
+        assert len(said) == 1 and "at bus 1 nothing carries the negative-sequence current" in said[0]
+        assert ikss_ka == 0.0 and lines == pytest.approx([2.0, 1.0, 1.0], rel=1e-6)
+    said, ikss_ka, lines = told("1ph")
+    assert len(said) == 1 and "nor the zero-sequence current" in said[0] and "NaN" in said[0], said
+    assert ikss_ka == 0.0 and np.isnan(lines).all()
+    said, ikss_ka, lines = told("1ph", earthed=True)
+    assert len(said) == 1 and "at bus 1 nothing carries the negative-sequence current" in said[0]
+    assert ikss_ka == 0.0 and lines == pytest.approx([0.0, math.sqrt(3.0), math.sqrt(3.0)], abs=1e-6)
+    said, ikss_ka, lines = told("2ph-g", earthed=True)
+    assert len(said) == 1 and "at bus 1 nothing carries the negative-sequence current" in said[0]
+    assert ikss_ka > 0.0
+    # the load does, if the fault draws one
+    for fault, options in (("2ph", {}), ("2ph-g", {}), ("1ph", {"earthed": True}), ("1ph", {"c0_nf": 1.0})):
+        said, ikss_ka, _ = told(fault, load_mw=1.0, **options)
+        assert len(said) == 1 and "only loads, capacitances and the cores" in said[0], (fault, said)
+        assert ikss_ka > 0.0
+    for options in ({"load_mw": 1.0}, {"c_nf": 10.0}):
+        said, ikss_ka, lines = told("1ph", **options)
+        assert said == [] and ikss_ka == 0.0
+        assert lines[1:] == pytest.approx([math.sqrt(3.0)] * 2, rel=0.01)
 
 
 def test_a_part_of_the_network_that_nothing_can_feed_needs_no_warning():

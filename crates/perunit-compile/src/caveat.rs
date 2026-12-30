@@ -216,9 +216,16 @@ pub enum Caveat {
     /// terminals, of which a fault leaves nothing, each with the bus of the
     /// fault.
     NoVoltageToFollow(Vec<(ElementRef, i64)>),
-    /// Buses where only loads and capacitances return the
-    /// negative-sequence current of an unbalanced fault.
+    /// Buses where only loads, capacitances and the cores of transformers
+    /// return the negative-sequence current of an unbalanced fault.
     NegativeSequenceThroughLoads(Vec<i64>),
+    /// Buses where nothing returns the negative-sequence current of an
+    /// unbalanced fault.
+    NoNegativeSequence(Vec<i64>),
+    /// Buses where nothing returns either the negative- or the zero-sequence
+    /// current of a line-to-earth fault, so that the voltages of the two other
+    /// lines are not determined.
+    NothingButTheFault(Vec<i64>),
     /// Loads that feed in and count as an impedance in a fault.
     LoadsThatFeedIn(Vec<ElementRef>),
     /// Buses where converters count with their full short-circuit current
@@ -661,8 +668,25 @@ impl fmt::Display for Caveat {
             Caveat::NegativeSequenceThroughLoads(at) => write!(
                 f,
                 "at {} no machine, no external grid and no converter that runs and has x2_pu \
-                 carries the negative-sequence current of the fault, only loads and capacitances: \
-                 the currents and voltages of the lines depend on what these are at that moment",
+                 carries the negative-sequence current of the fault, only loads, capacitances and \
+                 the cores of transformers: the currents and voltages of the lines depend on what \
+                 these are at that moment",
+                buses(at)
+            ),
+            Caveat::NoNegativeSequence(at) => write!(
+                f,
+                "at {} nothing carries the negative-sequence current of the fault: no machine, no \
+                 external grid, no converter that runs and has x2_pu, no load, no capacitance and \
+                 no core of a transformer. It draws none, and between two lines, or from one line \
+                 to earth, no current at all",
+                buses(at)
+            ),
+            Caveat::NothingButTheFault(at) => write!(
+                f,
+                "at {} neither the negative- nor the zero-sequence current of the fault has a way \
+                 back: no machine, no external grid, no converter that runs and has x2_pu, no load, \
+                 no capacitance and no neutral that is earthed. It draws none, and nothing \
+                 determines the voltages of the two other lines, which are NaN",
                 buses(at)
             ),
             Caveat::LoadsThatFeedIn(elements) => write!(
