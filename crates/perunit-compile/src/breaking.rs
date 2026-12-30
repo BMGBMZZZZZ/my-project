@@ -199,7 +199,12 @@ impl<'a> Opening<'a> {
             network,
             breaking,
             angle,
-            decay: Decay::of(&network.problem, angle, network.places.opening?),
+            decay: Decay::of(
+                &network.problem,
+                angle,
+                network.places.opening?,
+                network.places.both,
+            ),
             without_load: WithoutLoad::of(&joints, &network.branches),
             joints,
         })

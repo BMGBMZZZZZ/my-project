@@ -128,7 +128,12 @@ impl<'a> Shares<'a> {
             .map(r_over_x)
             .filter(|ratio| !ratio.is_nan());
         let of_the_peaks = |place| {
-            let decay = Decay::of(&network.problem, HALF_A_PERIOD, place + 1);
+            let decay = Decay::of(
+                &network.problem,
+                HALF_A_PERIOD,
+                place + 1,
+                network.places.both,
+            );
             (decay, place)
         };
         Self {

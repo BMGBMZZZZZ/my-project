@@ -211,6 +211,9 @@ pub(crate) struct Places {
     /// the resistances for the peak, and after it those from which the d.c.
     /// component after half a period is solved for.
     pub(crate) half_a_period: Option<usize>,
+    /// Whether what is there for a d.c. component ([`decay_frequencies`]) is
+    /// so for the conjugate frequencies too.
+    pub both: bool,
 }
 
 /// A network compiled for three-phase faults.
@@ -916,6 +919,7 @@ fn matrices(
     // What a source feeds in is at the conjugate frequency the conjugate,
     // unless something turns the phases on its way to the fault.
     let both = options.flows && branches.iter().any(|branch| branch.shift != 0.0);
+    places.both = both;
     if currents.need_peak_factor() {
         places.peak = add(vec![PEAK_FREQUENCY_RATIO.into()], Feed::z_for_peak);
     }

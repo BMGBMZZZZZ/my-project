@@ -52,30 +52,33 @@ def kappa(r_over_x):
 
 def heat(factor, f_hz, tk_s):
     """``m``, the heat of the d.c. component within ``tk_s`` that goes with a factor of the peak current."""
-    decay = math.log(factor - 1.0) if factor > 1.0 else -math.inf
-    return (math.exp(4.0 * f_hz * tk_s * decay) - 1.0) / (2.0 * f_hz * tk_s * decay) if decay > -math.inf else 0.0
+    if factor <= 1.0:
+        return 0.0
+    decay = 2.0 * f_hz * tk_s * math.log(factor - 1.0)
+    return math.expm1(2.0 * decay) / decay if decay else 2.0
 
 
 def transient(n, ways):
     """The exact transient of a network of resistances and inductances after a voltage is put into the last of ``ways``. Each is
     ``(from, to, z, ratio)`` between two of ``n`` buses, one of them ``None`` for a way to earth, with an ideal transformer at
-    its beginning.
+    its beginning, whose ratio is complex if it turns the phases. The currents are space vectors, on which such a turn is a
+    factor at every instant.
 
     With the currents of a set of loops as unknowns the network is ``(R + s L) i = u v``; its generalized eigenvalues ``lam``
     are the reciprocals of its time constants, in parts of ``w``. The voltage ``exp(j (w t + phi))`` drives ``sum of part
     (exp(j w t) - exp(-w lam t))`` in every way: an alternating current, and what is there to decay because no current begins
     at once. Returns ``lam`` and the parts, a row for every way.
     """
-    into = np.zeros((n, len(ways)))
+    into = np.zeros((n, len(ways)), complex)
     for k, (a, b, _, ratio) in enumerate(ways):
         if a is not None:
-            into[a, k] -= 1.0 / ratio
+            into[a, k] -= 1.0 / np.conj(ratio)
         if b is not None:
             into[b, k] += 1.0
     loops = scipy.linalg.null_space(into)
-    r, x = (loops.T @ np.diag([part(z) for _, _, z, _ in ways]) @ loops for part in (np.real, np.imag))
+    r, x = (loops.conj().T @ np.diag([part(z) for _, _, z, _ in ways]) @ loops for part in (np.real, np.imag))
     lam, w = scipy.linalg.eigh(r, x)
-    return lam, (loops @ w) * (w.T @ loops[-1]) / (lam + 1j)
+    return lam, (loops @ w) * (w.conj().T @ loops[-1].conj()) / (lam + 1j)
 
 
 def dc_left(lam, part, turned):

@@ -6,12 +6,14 @@ dense matrices and the exact transient of the network, which the d.c. component 
 
 import copy
 import math
+import re
 import warnings
 
 import numpy as np
 import pandapower as pp
 import pytest
-from decaying_faults import ByHand, kappa, mu, q, split
+from decaying_faults import ByHand, dc_left, kappa, mu, q, split, transient
+from pi_section import pi_section
 
 import perunit
 
@@ -456,7 +458,8 @@ def test_unlike_transformers_elsewhere_have_no_say():
 def test_the_peak_and_the_heat_of_every_source_on_dense_matrices(seed):
     net = random_station(seed)
     hand = ByHand(net)
-    for bus, z_ohm in ((seed % len(net.bus), 0j), (0, complex(0.0, 0.0)), (len(net.bus) - 1, complex(0.05, 0.1))):
+    # the last one is the element with the lowest R/X
+    for bus, z_ohm in ((seed % len(net.bus), 0j), (0, 0j), (len(net.bus) - 1, complex(0.05, 0.1)), (0, 0.05j)):
         got = copy.deepcopy(net)
         perunit.calc_sc(got, bus=bus, ip=True, ith=True, tk_s=0.4, branch_results=True, r_fault_ohm=z_ohm.real, x_fault_ohm=z_ohm.imag)
         (factor, ith), of_sources = hand.peaks(bus, 0.4, z_ohm)
@@ -490,6 +493,64 @@ def test_the_peak_and_the_heat_of_every_source_against_the_exact_transient():
     assert within(at_the_fault, -0.01, 0.01) and within(elsewhere, -0.015, 0.17)
     assert min(of_the_fault) < -0.25 and max(of_the_fault) > 0.25
     assert within(heats, -0.02, 0.06)
+
+
+@pytest.mark.parametrize("bus", [0, 1, 2])
+@pytest.mark.parametrize("degree", [0.0, 30.0, -50.0])
+def test_the_dc_component_of_every_source_beside_a_phase_shifter(degree, bus):
+    """A feeder and a generator, a cable between them and a phase shifter beside it, a reactor behind. The angle turns what a
+    source has of a fault, so that this is not the conjugate at the conjugate frequency."""
+    net = pp.create_empty_network(sn_mva=10.0)
+    a, b, c = (pp.create_bus(net, 20.0) for _ in range(3))
+    feeder(300.0, 0.3)(net, a)
+    generator(15.0, 0.2, 0.02, 20.0)(net, b)
+    line(net, a, b, 2.0, 0.2, 0.12)
+    pi_section(net, a, b, 0.002, 0.1, 0.0, 1.0, degree, 40.0)
+    line(net, b, c, 1.0, 0.02, 0.4)
+    z_grid, z_gen = split(1.1 * 400.0 / 300.0, 0.3), 1.1 / 1.12 * complex(0.02, 0.2 * 400.0 / 15.0)
+    ways = [
+        (a, b, 2.0 * complex(0.2, 0.12), 1.0), (a, b, 10.0 * complex(0.002, 0.1), np.exp(1j * np.deg2rad(degree))),
+        (b, c, complex(0.02, 0.4), 1.0), (None, a, z_grid, 1.0), (None, b, z_gen, 1.0),
+    ]  # fmt: skip
+    fault = (bus, None, 0j, 1.0)
+    for tmin_s in (0.02, 0.06, 0.2):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            perunit.calc_sc(net, bus=bus, ib=True, tmin_s=tmin_s, branch_results=True)
+        lam, parts = transient(3, [*ways, fault])
+        for row, part in ((net.res_bus_sc.loc[bus], parts[-1]), (net.res_ext_grid_sc.loc[0], parts[-3]), (net.res_gen_sc.loc[0], parts[-2])):
+            assert row.ikss_ka == pytest.approx(1.1 * 20.0 / SQRT3 * abs(part.sum()), rel=1e-9)
+            left = SQRT2 * row.ikss_ka * dc_left(lam, part, 2.0 * math.pi * 50.0 * tmin_s)
+            assert row.idc_ka == pytest.approx(left, abs=2.0 * SOLVED * SQRT2 * net.res_bus_sc.ikss_ka[bus])
+    # the factor of the peak goes by the same half a period after the beginning, with the resistance the generator has for it
+    perunit.calc_sc(net, bus=bus, ip=True, branch_results=True)
+    ways[-1] = (None, b, complex(0.07 * z_gen.imag, z_gen.imag), 1.0)
+    lam, parts = transient(3, [*ways, fault])
+    for row, part in ((net.res_ext_grid_sc.loc[0], parts[-3]), (net.res_gen_sc.loc[0], parts[-2])):
+        r_over_x = -math.log(dc_left(lam, part, math.pi)) / math.pi
+        assert row.ip_ka == pytest.approx(SQRT2 * kappa(r_over_x) * row.ikss_ka, rel=1e-6)
+
+
+def test_a_source_at_the_fault_is_named_whether_its_current_is_written_or_not():
+    """The warning about a source at the bus of the fault goes by its d.c. component also where no currents of sources are asked
+    for. Beside it is a feeder that lets the fault have zeros, and between the bus and the fault an impedance."""
+    named = lambda found: sorted({m for w in found for m in re.findall(r"(?:gen|ext_grid)\[0\] in a fault", str(w.message))})  # noqa: E731
+    both = 0
+    for x_fault_ohm in (0.0, 0.1, 0.4, 1.0):
+        for tmin_s in (0.03, 0.05, 0.08):
+            found = []
+            for branch_results in (False, True):
+                net = bus_with(feeder(400.0, 0.4), generator(40.0, 0.15, 0.004))
+                with warnings.catch_warnings(record=True) as caught:
+                    warnings.simplefilter("always")
+                    perunit.calc_sc(net, bus=0, ib=True, tmin_s=tmin_s, x_fault_ohm=x_fault_ohm, r_fault_ohm=0.02, branch_results=branch_results)
+                found.append(named(caught))
+                if branch_results:
+                    of_generator = net.res_gen_sc.loc[0]
+                    assert (of_generator.idc_ka > SQRT2 * of_generator.ib_ka) == ("gen[0] in a fault" in named(caught))
+            assert found[0] == found[1], (x_fault_ohm, tmin_s)
+            both += len(found[0])
+    assert 3 <= both < 12
 
 
 def test_a_generator_whose_breaker_finds_no_zero_while_the_fault_has_one():
@@ -605,6 +666,12 @@ def test_a_negative_resistance_leaves_no_dc_component():
     with pytest.warns(UserWarning, match="at bus 1 .*negative resistance.*d.c. component.*idc_ka is NaN"):
         got = table(net)
     assert math.isnan(got.idc_ka[far]) and got.ib_ka[far] == got.ikss_ka[far] and got.idc_ka[0] > 0.0
+    # nor have the sources of such a fault factors of their own
+    feeder(20.0, 0.001)(net, far)
+    with pytest.warns(UserWarning, match="at bus 1 .*negative resistance.*ip_ka and ith_ka are NaN"):
+        perunit.calc_sc(net, bus=far, ip=True, ith=True, branch_results=True)
+    assert net.res_bus_sc.loc[[far], ["ip_ka", "ith_ka"]].isna().all(axis=None)
+    assert net.res_ext_grid_sc[["ip_ka", "ith_ka"]].isna().all(axis=None) and net.res_ext_grid_sc.ikss_ka.min() > 0.0
 
 
 @pytest.mark.parametrize(

@@ -100,14 +100,17 @@ pub(crate) struct Decay<'a> {
     /// Where the frequencies for this angle ([`decay_frequencies`]) begin
     /// among the others of the problem.
     first: usize,
+    /// Whether the conjugate ones are there too.
+    both: bool,
 }
 
 impl<'a> Decay<'a> {
-    pub(crate) fn of(problem: &'a FaultProblem, angle: f64, first: usize) -> Self {
+    pub(crate) fn of(problem: &'a FaultProblem, angle: f64, first: usize, both: bool) -> Self {
         Self {
             problem,
             angle,
             first,
+            both,
         }
     }
 
@@ -154,15 +157,12 @@ impl<'a> Decay<'a> {
         if now == Complex64::ZERO {
             return 0.0;
         }
-        // There are conjugate frequencies if something in the network turns
-        // the phases, and else what a source has there is the conjugate.
-        let ratio = |k: usize| self.problem.other_frequencies[k].ratio;
-        let below = self.first + POLES.len();
-        let turned = below < seen.at.len() && ratio(below) == ratio(self.first).conj();
+        // Without the conjugate frequencies nothing in the network turns the
+        // phases, and what a source has there is the conjugate.
         let left = remains(now, self.angle, |k| {
             let above = self.share_of_a_source(seen, row, own, self.first + k);
-            let below = match turned {
-                true => self.share_of_a_source(seen, row, own, below + k),
+            let below = match self.both {
+                true => self.share_of_a_source(seen, row, own, self.first + POLES.len() + k),
                 false => above.conj(),
             };
             [above, below]
