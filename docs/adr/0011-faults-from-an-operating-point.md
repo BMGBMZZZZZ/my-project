@@ -205,3 +205,14 @@ The same review found gaps in what happens below `vm_block_pu`. Decided:
   converter has stopped agrees with `net.converter`, and it is the only one.
 - An island in which nothing runs any more has no voltage, also where no
   load is left to say so.
+
+A last one is in the active current of a grid-following converter, the power
+before the fault over the voltage. With a bolted fault at the bus of a
+converter without active power, a reactive power compensator or a storage
+that is idle, both are what rounding leaves of zero, and the quotient was
+anything up to the limit: 192 of 600 such faults had a wrong current, by up
+to 37 %. Decided: the voltage counts as 0.01 p.u. at least. Generic converter
+models for studies of stability have the same bound for the same reason
+(REEC_A of WECC, by extracts of its documentation). It changes nothing for a
+converter that feeds in more than a hundredth of what its limit allows, since
+that takes the whole limit below 0.01 p.u. either way.

@@ -406,6 +406,31 @@ def test_a_voltage_that_no_converter_has_is_a_warning():
 # ----------------------------------------------- no voltage to take an angle of
 
 
+@pytest.mark.parametrize("angle_reference", ["prefault", "terminal"])
+def test_without_active_power_none_is_fed_into_a_bolted_fault(angle_reference):
+    """The active current is the active power over the voltage. Rounding
+    leaves something else than zero of both here, and their quotient can be
+    any number: it is the reactive current before the fault alone that adds
+    to the current of the grid."""
+    for z in (2 + 3.5j, 2.6 + 4.55j, 5.4 + 9.45j, 1 + 12j):
+        for q_mvar in (-3.0, -0.7, 0.5, 1.0, 4.0):
+            # before the fault, as in all_states
+            drop = z / Z_BASE * (-1j * q_mvar / 10.0)
+            before = complex(0.5 + math.sqrt(0.25 + drop.real - drop.imag**2), drop.imag)
+            reactive = q_mvar / 10.0 / abs(before)
+            current = Z_BASE / z - 1j * reactive * before / abs(before)
+            net = pp.create_empty_network(sn_mva=10.0)
+            pp.create_buses(net, 2, 20.0)
+            pp.create_ext_grid(net, 0, s_sc_max_mva=1e9, rx_max=0.1)
+            pp.create_line_from_parameters(net, 0, 1, 1.0, z.real, z.imag, 0.0, 1.0)
+            pp.create_sgen(net, 1, 0.0, q_mvar, sn_mva=10.0)
+            perunit.create_converter(net, 0, control="grid_following", k=1.5, k_factor=0.0, angle_reference=angle_reference)
+            told(net, 1, tolerance_mva=1e-10)
+            assert net.res_converter_fault.i_pu[0] == pytest.approx(abs(reactive), rel=1e-6), (z, q_mvar)
+            assert net.res_bus_fault.ikss_ka[1] == pytest.approx(RATED_KA * abs(current), rel=1e-5), (z, q_mvar)
+            assert net.res_bus_fault.limited[1] == 0
+
+
 def test_a_bolted_fault_leaves_nothing_to_follow():
     """At right angles to the voltage that a tiny resistance leaves the
     current of the converter is a leg of a triangle whose hypotenuse is that

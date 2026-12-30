@@ -122,6 +122,12 @@ struct Response<const N: usize> {
 
 const A: Complex64 = Complex64::new(-0.5, 0.866_025_403_784_438_6);
 
+/// The active current of a source that keeps its active power is this power
+/// over the voltage, which counts as this at least, per unit. Where a fault
+/// leaves no voltage next to no power is next to no current by this, and not
+/// all that the limit allows.
+const LEAST_VOLTAGE: f64 = 0.01;
+
 /// The admittances of a source in the linear network.
 fn admittances(law: &SourceLaw) -> [Complex64; 2] {
     match *law {
@@ -240,8 +246,13 @@ impl Placed<'_> {
                 if asked > 0.0 {
                     let along = direction * Complex64::from(1.0_f64.copysign(active_power));
                     let room = self.room(i1, i2, along);
-                    let active = if asked < room.x * size.x {
-                        size.recip() * asked
+                    let voltage = if size.x > LEAST_VOLTAGE {
+                        size
+                    } else {
+                        Real::constant(LEAST_VOLTAGE)
+                    };
+                    let active = if asked < room.x * voltage.x {
+                        voltage.recip() * asked
                     } else {
                         limited = true;
                         room
@@ -2075,7 +2086,7 @@ mod tests {
                     assert!((state.i[1] - i2 * share).norm() < 1e-7);
                     // as much active power as asked for, or the limit is met
                     // and with a little more of it would be exceeded
-                    let asked = active_power / v.norm();
+                    let asked = active_power / v.norm().max(0.01);
                     if (i.re - asked).abs() > within {
                         let sign = active_power.signum();
                         assert!(i.re * sign > -within && i.re * sign < asked * sign);
@@ -2262,6 +2273,35 @@ mod tests {
     }
 
     #[test]
+    fn next_to_no_power_is_next_to_no_active_current() {
+        // a source that follows the voltage beside a grid, and a bolted fault
+        // at its row: nothing is left of the voltage the power is divided by
+        let own = |active_power, angle| SourceLaw::VoltageSupport {
+            reactive_current: -0.1,
+            gain: 0.0,
+            support_below: 0.9,
+            active_power,
+            angle,
+            y2: Complex64::ZERO,
+        };
+        let mut problem = island(1.5, None);
+        problem.y1 = matrix(2, &[(0, 1, c(0.02, 0.08))], &[(1, c(0.0, -10.0))]);
+        for angle in [AngleReference::Before, AngleReference::During] {
+            // what rounding leaves of a power of zero, a thousandth of what
+            // the limit allows, and as much as leaves nothing of it
+            for (power, active) in [(0.0, 0.0), (3e-17, 3e-15), (1.5e-3, 0.15), (0.5, 1.4967)] {
+                problem.sources[0].law = own(power, angle);
+                problem.sources[0].before = c(power, 0.1);
+                let fault = solved(&problem, FaultKind::ThreePhase, 0);
+                assert!(fault.converged);
+                let state = &fault.sources[0];
+                assert!((state.i[0] - c(active, 0.1)).norm() < 1e-4, "{state:?}");
+                assert_eq!(state.limited, power > 0.1);
+            }
+        }
+    }
+
+    #[test]
     fn an_island_whose_source_has_stopped_is_dead() {
         // nothing else holds its voltage: any would solve the equations
         let mut problem = island(1.5, Some(0.2));
@@ -2416,10 +2456,8 @@ mod tests {
         };
         let q = (reactive_current + gain * (support_below - u).max(0.0)).clamp(-k, k);
         let room = (k * k - q * q).max(0.0).sqrt();
-        c(
-            (active_power.abs() / u).min(room).copysign(active_power),
-            -q,
-        ) * along
+        let active = (active_power.abs() / u.max(0.01)).min(room);
+        c(active.copysign(active_power), -q) * along
     }
 
     /// The voltages of all states of one source that follows the voltage,

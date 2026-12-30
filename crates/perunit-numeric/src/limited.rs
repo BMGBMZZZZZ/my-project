@@ -55,7 +55,8 @@ pub enum SourceLaw {
         /// The voltage below which it adds reactive current, per unit.
         support_below: f64,
         /// The active power it feeds in as far as the limit allows, per
-        /// unit; negative where it takes power.
+        /// unit; negative where it takes power. At voltages below 0.01 the
+        /// active current is that at 0.01.
         active_power: f64,
         /// The voltage that active and reactive refer to.
         angle: AngleReference,

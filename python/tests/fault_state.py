@@ -224,10 +224,11 @@ def _converter_current(net, c, before, i0, v1, v2):
         share = limit / largest(i1, i2)
         i1, i2, limited = i1 * share, i2 * share, True
     if power:
-        wanted = abs(power) / abs(v1) if abs(v1) > 0 else np.inf
+        # over a hundredth of the nominal voltage at least
+        wanted = abs(power) / max(abs(v1), 0.01 / per_unit)
         # as much as fits, found by halving
         along = direction * np.sign(power)
-        if largest(i1 + wanted * along, i2) <= limit if np.isfinite(wanted) else False:
+        if largest(i1 + wanted * along, i2) <= limit:
             i1 = i1 + wanted * along
         else:
             low, high = 0.0, 2.0 * limit

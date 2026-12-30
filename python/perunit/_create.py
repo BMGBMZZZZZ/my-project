@@ -232,7 +232,8 @@ def create_converter(
         below ``vm_support_pu``, at most the limit: the voltage support that
         grid codes ask for (``K1`` in GB/T 19964 and GB/T 44659.3, the
         k-factor of VDE-AR-N 4110 and 4120). The active current is what
-        keeps the power, within what the reactive one leaves of the limit.
+        keeps the power, within what the reactive one leaves of the limit;
+        at voltages below 0.01 per unit it is the one at 0.01.
 
     Parameters
     ----------
