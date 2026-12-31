@@ -238,10 +238,10 @@ const WITHOUT_PROGRESS: usize = 30;
 ///
 /// If no beginning leads to a state at which a network is operated, the
 /// injections are raised step by step in each of them
-/// ([`solve_by_continuation`]), and the search goes on from there. That takes
-/// many solves, so it is the last that is tried. It arrives where a load of
-/// constant current behind a long cable takes its voltage to nothing from
-/// every start.
+/// ([`solve_by_continuation`]), and the search goes on from there, until one
+/// leads to a state that no controller would leave. That takes many solves, so
+/// it is the last that is tried. It arrives where a load of constant current
+/// behind a long cable takes its voltage to nothing from every start.
 ///
 /// Near the most that lines can carry a power flow has two solutions, and a
 /// network is operated at the one with the smaller losses. So from the second
@@ -285,11 +285,11 @@ const WITHOUT_PROGRESS: usize = 30;
 /// Losses do not always tell. At the end of a line a machine can feed in the
 /// same real power at two angles, with the same voltage and other losses, and
 /// where two of them are past the top of their power-angle curves these can be
-/// the smaller ones. So a solution beyond a limit of the network is compared
-/// with the continuation too, and one with a machine past the top of its own
-/// curve ([`NewtonSolver::past_the_top`]). If the continuation comes to another
-/// one before any limit of the network, that one goes on, whatever its losses
-/// are.
+/// the smaller ones. So every solution beyond a limit of the network is
+/// compared with the continuation too, and one that no controller would leave
+/// if a machine is past the top of its own curve
+/// ([`NewtonSolver::past_the_top`]). If the continuation comes to another one
+/// before any limit of the network, that one goes on, whatever its losses are.
 ///
 /// If no state is found that meets the conditions at every row and is normal,
 /// the result is the best that the search came past in which no row is beyond a
@@ -489,9 +489,10 @@ impl Solution {
         of(self) > of(other)
     }
 
-    /// Whether it is another solution than this one.
+    /// Whether it is another solution than this one, and not the same at the
+    /// other end of the tolerance.
     fn is_not(&self, other: &Self) -> bool {
-        const APART_PU: f64 = 1e-6;
+        const APART_PU: f64 = 3e-3;
         let mut pairs = self.voltages.iter().zip(&other.voltages);
         pairs.any(|(a, b)| (a - b).norm() > APART_PU)
     }
@@ -835,9 +836,12 @@ impl<'a> Solves<'a> {
         // the best that can stand for a result
         let mut best: Option<State> = None;
         for (at, (is_raised, (all, does))) in from_a_start.chain(by_raising).enumerate() {
-            // that takes many solves
-            let is_normal = |state: &State| state.solution.is_normal();
-            if is_raised && (best.iter().chain(&self.aside)).any(is_normal) {
+            // Raising takes many solves. It is not begun if a network is
+            // operated at the best that there is, whether that suits the
+            // controllers or not, and goes on until something does.
+            let is_first = at == beginnings.len();
+            let is_enough = |state: &State| state.suits() || is_first && state.solution.is_normal();
+            if is_raised && (best.iter().chain(&self.aside)).any(is_enough) {
                 break;
             }
             if at > 0 {
@@ -935,8 +939,10 @@ impl<'a> Solves<'a> {
             let Some(state) = way.last_mut() else {
                 break best;
             };
-            let mut is_in_doubt = state.astray.is_empty()
-                && (state.solution.is_beyond || state.solution.is_past_a_top);
+            // Beyond a limit of the network it is no use to see what the
+            // machines would do.
+            let mut is_in_doubt =
+                state.solution.is_beyond || state.astray.is_empty() && state.solution.is_past_a_top;
             if state.suits() {
                 state.falling = self.falling::<L>(state);
                 is_in_doubt |= !state.falling.is_empty()
@@ -984,11 +990,9 @@ impl<'a> Solves<'a> {
     }
 
     /// Keeps a state that the search goes past, if no controller would leave
-    /// it and a network is operated at it. One beyond a limit is kept too, in
-    /// case there is no other.
+    /// it and a network is operated at it.
     fn put_aside(&mut self, state: State) {
-        let may_stand = state.suits() || state.astray.is_empty() && state.solution.is_beyond;
-        if may_stand && state.within_limits() {
+        if state.suits() && state.within_limits() {
             self.aside = better(self.aside.take(), Some(state));
         }
     }
@@ -1100,7 +1104,7 @@ impl<'a> Solves<'a> {
             (a, b) => return a.or(b),
         };
         let (better, other) = if b.is_better_than(&a) { (b, a) } else { (a, b) };
-        if other.is_not(&better) {
+        if better.loses_less_than(&other) {
             let other = self.state_with::<L>(does.to_vec(), other);
             self.put_aside(other);
         }
@@ -1149,9 +1153,10 @@ impl<'a> Solves<'a> {
     /// It can be the one with the smaller losses: along lines with much
     /// resistance the angle can be the smaller one past the top.
     fn continued<L: SparseLu>(&mut self, state: &mut State) -> Option<State> {
-        let is_past_a_top = std::mem::take(&mut state.solution.is_past_a_top);
+        // without one to compare it with, this one stays in doubt
         let solution = self.raised::<L>(&state.does)?;
         let before = &mut state.solution;
+        let is_past_a_top = std::mem::take(&mut before.is_past_a_top);
         before.is_beyond |= is_past_a_top && !solution.is_beyond && solution.is_not(before);
         let is_rather = match solution.standing().cmp(&before.standing()) {
             Ordering::Equal => solution.loses_less_than(before),
@@ -2706,6 +2711,33 @@ mod tests {
         assert!(some > 90 && past > 15, "{some} {past}");
     }
 
+    /// Machines one behind the other, beginning at 1 p.u.: the impedance to each
+    /// from the one before, its power and its setpoint, and its reactive power
+    /// from the lowest to the highest, all per unit.
+    fn in_a_row(machines: &[(Complex64, [f64; 2], (f64, f64))]) -> WithLimits {
+        let n = machines.len() + 1;
+        let mut problem = PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(n, n, &[]),
+            bus_types: vec![BusType::Pv; n],
+            s_sched: vec![Complex64::ZERO; n],
+            v_start: vec![Complex64::ONE; n],
+            i_sched: Vec::new(),
+        };
+        problem.bus_types[0] = BusType::Ref;
+        let mut limits = vec![None];
+        let mut entries = Vec::new();
+        for (from, &(z, [p, setpoint], range)) in machines.iter().enumerate() {
+            let (to, y) = (from + 1, z.inv());
+            entries.extend([(from, from, y), (to, to, y), (from, to, -y), (to, from, -y)]);
+            problem.s_sched[to].re = p;
+            problem.v_start[to].re = setpoint;
+            limits.push(Some(range));
+        }
+        problem.ybus = CscMatrix::from_triplets(n, n, &entries);
+        (problem, limits)
+    }
+
     #[test]
     fn two_machines_in_a_row_are_before_the_top_of_theirs() {
         // What the second one feeds in goes past the first one. If both are
@@ -2724,24 +2756,8 @@ mod tests {
                 let Some(before) = at([0, 0]) else {
                     continue;
                 };
-                let y = z.inv();
-                let entries = [
-                    (0, 0, y),
-                    (0, 1, -y),
-                    (1, 0, -y),
-                    (1, 1, y + y),
-                    (1, 2, -y),
-                    (2, 1, -y),
-                    (2, 2, y),
-                ];
-                let problem = PfProblem {
-                    base_mva: 1.0,
-                    ybus: CscMatrix::from_triplets(3, 3, &entries),
-                    bus_types: vec![BusType::Ref, BusType::Pv, BusType::Pv],
-                    s_sched: vec![Complex64::ZERO, p[0].into(), p[1].into()],
-                    v_start: vec![Complex64::ONE; 3],
-                    i_sched: Vec::new(),
-                };
+                let machine = |p| (z, [p, 1.0], (-9.0, 9.0));
+                let (problem, limits) = in_a_row(&p.map(machine));
                 let is = |v: &[Complex64], at: &[Complex64; 2]| {
                     (v[1] - at[0]).norm() < 1e-6 && (v[2] - at[1]).norm() < 1e-6
                 };
@@ -2750,7 +2766,6 @@ mod tests {
                     past[0] += usize::from(one.into_iter().any(|at| is(&v, &at)));
                     past[1] += usize::from(at([1, 1]).is_some_and(|at| is(&v, &at)));
                 }
-                let limits = [None, Some((-9.0, 9.0)), Some((-9.0, 9.0))];
                 let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
                 assert!(solved.report.converged && solved.limited.is_empty());
                 let v = &solved.voltages;
@@ -2759,6 +2774,35 @@ mod tests {
             }
         }
         assert!(some > 100 && past[0] > 10 && past[1] > 3, "{some} {past:?}");
+    }
+
+    #[test]
+    fn a_state_that_does_not_suit_is_before_a_limit_of_the_network_if_one_is() {
+        // 0.7 km of cable carry 1.9 MW from 0.97 p.u., and here are 2. With all
+        // the reactive power that the machine has there are two solutions, on
+        // either side of the most that the cable carries then.
+        let z = Complex64::new(0.206, 0.083) * 0.7 / 0.16;
+        let s = Complex64::new(2.0, 0.316);
+        assert!(at_the_end_of(z, 0.97, 1.89).is_some() && at_the_end_of(z, 0.97, s.re).is_none());
+        // v = |v|^2 - conj(z) s, and with b = 1/2 + Re(conj(z) s)
+        // |v|^2 = b +- sqrt(b^2 - |z s|^2)
+        let zs = z.conj() * s;
+        let b = 0.5 + zs.re;
+        let [before, past] = [1.0, -1.0].map(|sign| b + sign * (b * b - zs.norm_sqr()).sqrt() - zs);
+        assert!((before - past).norm() > 2.0);
+        let (problem, limits) = in_a_row(&[(z, [s.re, 0.97], (-0.979, s.im))]);
+        let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+        assert!(solved.report.converged && !solved.in_doubt);
+        assert_eq!(solved.against_setpoint, [1]);
+        let found = solved.voltages[1];
+        assert!(
+            (found - before).norm() < 1e-6,
+            "{found} instead of {before}"
+        );
+        // the power flow that this solves
+        let held = solved.of_problem(&problem);
+        assert_eq!(held.bus_types, [BusType::Ref, BusType::Pq]);
+        assert_eq!(held.s_sched, [Complex64::ZERO, s]);
     }
 
     /// Networks beside each other: with nothing between them, or with the
@@ -2779,6 +2823,31 @@ mod tests {
         }
         all.ybus = CscMatrix::from_triplets(limits.len(), limits.len(), &entries);
         (all, limits)
+    }
+
+    #[test]
+    fn a_part_in_doubt_is_told_of_whatever_is_beside_it() {
+        // With 86 to 99 % of the powers in this row the first line would have
+        // to carry more than it can, and nothing leads past that. A solution
+        // beyond a limit is taken where no other is found.
+        let z = Complex64::new(0.7, 0.7);
+        let row = |powers: &[f64]| {
+            let machine = |&p| (z, [p, 1.0], (-9.0, 9.0));
+            in_a_row(&powers.iter().map(machine).collect::<Vec<_>>())
+        };
+        let (fine, beyond) = (row(&[0.3]), row(&[1.95, 1.6]));
+        for (parts, in_doubt) in [
+            ([&fine, &fine], false),
+            ([&fine, &beyond], true),
+            ([&beyond, &fine], true),
+        ] {
+            for from_one_busbar in [false, true] {
+                let (problem, limits) = together(&parts.map(Clone::clone), from_one_busbar);
+                let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+                assert!(solved.report.converged && solved.limited.is_empty());
+                assert_eq!(solved.in_doubt, in_doubt);
+            }
+        }
     }
 
     /// The same network with its first row, which was a reference row, behind
