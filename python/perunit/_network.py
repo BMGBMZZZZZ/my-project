@@ -373,8 +373,8 @@ def _not_converged(
     left = f"largest mismatch {mismatch:.3g} p.u."
     if init == "continuation":
         text = (
-            "the power flow was not solved: a continuation in the load level did not get past the network without "
-            "any injections"
+            "the power flow was not solved: a continuation in the load level has nothing to begin with, neither the "
+            "network without any injections nor with a sixteenth or a quarter of them"
             if math.isnan(level)
             else "the power flow has no solution that a continuation in the load level reaches: it is solved up to "
             f"{100 * level:.1f} % of the scheduled injections and not beyond"

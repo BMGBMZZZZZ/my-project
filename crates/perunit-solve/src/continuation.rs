@@ -5,7 +5,8 @@
 //! for the angles of the buses that hold a voltage magnitude. Each solution is
 //! the start of the next level. Where a direct solve fails for want of a
 //! good start this arrives; where the network has no solution at full load
-//! it tells how far it has one.
+//! it tells how far it has one. And of two solutions it leads to the one that
+//! the network comes to when it is loaded, that with the smaller losses.
 
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem};
 
@@ -17,7 +18,7 @@ use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
 #[derive(Debug, Clone, PartialEq)]
 pub struct Continuation {
     /// The highest level, between 0 and 1, at which the power flow was
-    /// solved; NaN if it was not solved even without injections. It is the
+    /// solved; NaN if it was not solved at any to begin with. It is the
     /// level the iteration reached with the steps it was allowed: with few
     /// iterations per level it is lower than the network's limit.
     pub level: f64,
@@ -103,12 +104,52 @@ impl<L: SparseLu> Unloaded<L> {
     }
 }
 
+/// The levels of one continuation.
+struct Levels<'a, L: SparseLu> {
+    problem: &'a PfProblem,
+    options: &'a NewtonOptions,
+    solver: NewtonSolver<L>,
+    reached: Continuation,
+}
+
+impl<L: SparseLu> Levels<'_, L> {
+    /// Solves the problem at `level` from such voltages. If that is done, it
+    /// is the level reached.
+    fn solve(&mut self, level: f64, start: &[Complex64]) -> Result<bool, NewtonError> {
+        let trial = at_level(self.problem, level, start);
+        self.reached.solves += 1;
+        let report = self.solver.solve_damped(&trial, self.options)?;
+        let out = &mut self.reached;
+        out.iterations += report.iterations;
+        if report.converged {
+            out.level = level;
+            out.voltages.copy_from_slice(self.solver.voltages());
+        }
+        if report.converged || out.level.is_nan() {
+            out.mismatch_pu = report.mismatch_pu;
+        }
+        Ok(report.converged)
+    }
+
+    /// The same at a level above nothing, where a failure of the linear solver
+    /// is no error.
+    fn get_to(&mut self, level: f64, start: &[Complex64]) -> Result<bool, NewtonError> {
+        match self.solve(level, start) {
+            Err(NewtonError::Linear { .. } | NewtonError::Diverged { .. }) => Ok(false),
+            other => other,
+        }
+    }
+}
+
 /// Solves `problem` by raising its scheduled injections from nothing to
 /// their full value, each level starting from the solution of the one
 /// before.
 ///
 /// If the network without injections is not solved from the start of the
-/// problem, it is from the voltages of a linear network.
+/// problem, it is from the voltages of a linear network. It can be without a
+/// solution where the problem has one: behind much resistance some voltages
+/// can be held only with the real power that a machine feeds in. Then the
+/// first level is a sixteenth or a quarter, from the start of the problem.
 ///
 /// The step in the level starts at a quarter, is halved after a level that
 /// could not be solved and doubled after one that could; below `1/1024` the
@@ -118,59 +159,48 @@ impl<L: SparseLu> Unloaded<L> {
 /// # Errors
 ///
 /// A problem that is not well formed, or a failure of the linear solver at
-/// level 0. Failures at higher levels are not errors: they end the
-/// continuation.
+/// level 0 if no other level is there to begin with. Failures at higher levels
+/// are not errors: they end the continuation.
 pub fn solve_by_continuation<L: SparseLu>(
     problem: &PfProblem,
     options: &NewtonOptions,
 ) -> Result<Continuation, NewtonError> {
-    let mut solver: NewtonSolver<L> = NewtonSolver::new(problem)?;
-    let mut first = at_level(problem, 0.0, &problem.v_start);
-    let mut report = solver.solve_damped(&first, options)?;
-    let (mut solves, mut iterations) = (1, report.iterations);
-    if !report.converged
-        && let Some(start) = Unloaded::<L>::new(&first).and_then(|mut unloaded| unloaded.voltages())
-    {
-        first.v_start = start;
-        report = solver.solve_damped(&first, options)?;
-        solves += 1;
-        iterations += report.iterations;
-    }
-    let mut out = Continuation {
-        level: 0.0,
-        voltages: solver.voltages().to_vec(),
-        solves,
-        iterations,
-        mismatch_pu: report.mismatch_pu,
+    let mut levels = Levels::<L> {
+        problem,
+        options,
+        solver: NewtonSolver::new(problem)?,
+        reached: Continuation {
+            level: f64::NAN,
+            voltages: problem.v_start.clone(),
+            solves: 0,
+            iterations: 0,
+            mismatch_pu: f64::NAN,
+        },
     };
-    if !report.converged {
-        // not even without injections: the start is as good as any
-        out.voltages.copy_from_slice(&problem.v_start);
-        out.level = f64::NAN;
-        return Ok(out);
+    let mut first = levels.solve(0.0, &problem.v_start);
+    if matches!(first, Ok(false))
+        && let Some(start) = Unloaded::<L>::new(problem).and_then(|mut it| it.voltages())
+    {
+        first = levels.solve(0.0, &start);
     }
-    let mut step = 0.25;
-    while out.level < 1.0 && step >= 1.0 / 1024.0 {
-        let level = (out.level + step).min(1.0);
-        let trial = at_level(problem, level, &out.voltages);
-        out.solves += 1;
-        match solver.solve_damped(&trial, options) {
-            Ok(report) => {
-                out.iterations += report.iterations;
-                if report.converged {
-                    out.level = level;
-                    out.voltages.copy_from_slice(solver.voltages());
-                    out.mismatch_pu = report.mismatch_pu;
-                    step = (2.0 * step).min(1.0);
-                } else {
-                    step *= 0.5;
-                }
-            }
-            Err(NewtonError::Linear { .. } | NewtonError::Diverged { .. }) => step *= 0.5,
-            Err(other) => return Err(other),
+    for level in [0.0625, 0.25] {
+        if !matches!(first, Ok(true)) && levels.get_to(level, &problem.v_start)? {
+            first = Ok(true);
         }
     }
-    Ok(out)
+    if !first? {
+        return Ok(levels.reached);
+    }
+    let mut step = 0.25;
+    while levels.reached.level < 1.0 && step >= 1.0 / 1024.0 {
+        let level = (levels.reached.level + step).min(1.0);
+        let start = levels.reached.voltages.clone();
+        step = match levels.get_to(level, &start)? {
+            true => (2.0 * step).min(1.0),
+            false => 0.5 * step,
+        };
+    }
+    Ok(levels.reached)
 }
 
 #[cfg(all(test, any(feature = "faer", feature = "klu")))]
@@ -226,6 +256,37 @@ mod tests {
         assert!(solver.solve(&feeder(3.0), &options).unwrap().converged);
         for (a, b) in reached.voltages.iter().zip(solver.voltages()) {
             assert!((a - b).norm() < 1e-7);
+        }
+    }
+
+    #[test]
+    fn a_voltage_that_only_real_power_holds_is_reached() {
+        // A machine that holds V behind y = |y| exp(-j zeta) and 1 p.u. feeds
+        // in P = |y| (V^2 cos(zeta) - V cos(angle + zeta)): two angles, of
+        // which the larger one has the smaller losses, and none without real
+        // power if V cos(zeta) > 1. A resistance of 1 and a reactance of 0.1
+        // are such, for 1.02 p.u.
+        let (y, v, p) = (Complex64::new(1.0, 0.1).inv(), 1.02, 0.4);
+        let entries = [(0, 0, y), (1, 0, -y), (0, 1, -y), (1, 1, y)];
+        let mut problem = feeder(0.0);
+        problem.ybus = CscMatrix::from_triplets(2, 2, &entries);
+        problem.bus_types[1] = BusType::Pv;
+        problem.s_sched[1].re = p;
+        problem.v_start[1] = Complex64::new(v, 0.0);
+        let (size, zeta) = (y.norm(), -y.arg());
+        assert!(v * zeta.cos() > 1.0);
+        let angle = ((v * v * zeta.cos() - p / size) / v).acos() - zeta;
+        // as a flat start and one from a DC power flow have it, and far ahead
+        for start in [0.0, 0.04, 0.5] {
+            problem.v_start[1] = Complex64::from_polar(v, start);
+            let reached = solve_by_continuation::<DefaultLu>(&problem, &NewtonOptions::default());
+            let reached = reached.unwrap();
+            assert!(reached.reached(), "{reached:?}");
+            let found = reached.voltages[1];
+            assert!(
+                (found.arg() - angle).abs() < 1e-7,
+                "{start}: {found}, {angle}"
+            );
         }
     }
 

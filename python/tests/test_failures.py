@@ -153,7 +153,7 @@ def test_a_network_that_is_not_solved_without_injections_has_no_level():
     pp.create_shunt(net, 1, p_mw=100.0, q_mvar=0.0)
     pp.create_gen(net, 1, 0.0)
     error = failure(net, init="continuation")
-    assert "did not get past the network without any injections" in str(error) and math.isnan(error.level)
+    assert "has nothing to begin with, neither the network without any injections nor" in str(error) and math.isnan(error.level)
     # with 80 MW from the generator there is a solution, and it is found
     net.gen["p_mw"] = 80.0
     perunit.runpp(net, init="continuation")
