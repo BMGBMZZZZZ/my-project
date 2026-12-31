@@ -10,7 +10,7 @@ use faer::sparse::linalg::lu::simplicial::{self, SimplicialLu};
 use faer::sparse::{SparseColMatRef, SymbolicSparseColMat};
 use faer::{Conj, MatMut, Par};
 
-use super::{LinearError, Pattern, SparseLu, check_pattern};
+use super::{LinearError, Pattern, Pivot, SparseLu, check_pattern};
 
 /// Sparse LU in pure Rust: approximate-minimum-degree ordering of `A + Aᵀ`
 /// followed by faer's left-looking (Gilbert-Peierls) factorization with
@@ -215,6 +215,20 @@ impl SparseLu for FaerLu {
         Ok(())
     }
 
+    fn pivots(&self) -> Option<Vec<Pivot>> {
+        if !self.factorized {
+            return None;
+        }
+        let u = self.lu.u_factor_unsorted();
+        let (col_ptr, values) = (u.col_ptr(), u.val());
+        let steps = (0..self.n()).map(|step| Pivot {
+            row: self.row_perm[step],
+            column: self.col_perm[step],
+            is_negative: values[col_ptr[step + 1] - 1] < 0.0,
+        });
+        Some(steps.collect())
+    }
+
     fn factor_nnz(&self) -> Option<usize> {
         self.factorized.then(|| {
             self.lu.l_factor_unsorted().compute_nnz() + self.lu.u_factor_unsorted().compute_nnz()
@@ -267,5 +281,6 @@ mod tests {
         // L holds a unit diagonal, U the pivots: 2 + 2 entries.
         assert_eq!(lu.factor_nnz(), Some(4));
         assert_eq!(lu.pivot_range(), Some((2.0, 8.0)));
+        assert_eq!(lu.pivots().unwrap().len(), 2);
     }
 }

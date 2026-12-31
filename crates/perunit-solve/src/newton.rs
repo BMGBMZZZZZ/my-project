@@ -21,7 +21,9 @@ use std::fmt;
 
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem, ProblemError};
 
-use crate::linear::{LinearError, Pattern, SparseLu};
+use crate::beyond::Usual;
+use crate::linear::{LinearError, Pattern, SparseLu, cycles_that_turn};
+use crate::parts::joined;
 use crate::round_off::{LARGEST_MVA, RoundOff, at_the_bottom};
 
 #[cfg(any(feature = "faer", feature = "klu"))]
@@ -671,6 +673,77 @@ impl<L: SparseLu> NewtonSolver<L> {
         }
         s.linearization = Linearization::Factorized;
         Ok(())
+    }
+
+    /// Where the determinant of the Jacobian is negative: the first bus of every
+    /// part of the network whose own is, in ascending order. A part is what
+    /// hangs together without the reference buses ([`parts`](crate::parts)); it
+    /// shares no unknown with the others. [`beyond`](crate::beyond) says what
+    /// the sign is good for.
+    ///
+    /// It is that of the factorization which the linear solver holds: after
+    /// [`Self::linearize`] at the current voltages, after a solve one step
+    /// before the end. `None` if there is none, as after a solve that needed no
+    /// step, or if the linear solver does not tell its pivots. `problem` must be
+    /// the one that was solved.
+    pub fn turned(&self, problem: &PfProblem) -> Option<Vec<usize>> {
+        let s = &self.inner;
+        let is_factorized = s.linearization == Linearization::Factorized;
+        let lu = s.lu.as_ref().filter(|_| is_factorized)?;
+        let turning = cycles_that_turn(&lu.pivots()?);
+        if turning.is_empty() {
+            return Some(Vec::new());
+        }
+        let mut bus_of = vec![NONE; s.jacobian.ncols()];
+        for bus in 0..s.v.len() {
+            let unknowns = [self.angle_unknown(bus), self.magnitude_unknown(bus)];
+            for unknown in unknowns.into_iter().flatten() {
+                bus_of[unknown] = bus;
+            }
+        }
+        // whether the sign is turned an odd number of times at a bus
+        let mut is_turned = vec![false; s.v.len()];
+        for unknown in turning {
+            is_turned[bus_of[unknown]] ^= true;
+        }
+        let odd = |part: &Vec<usize>| part.iter().filter(|&&bus| is_turned[bus]).count() % 2 == 1;
+        let parts = joined(problem).into_iter().filter(odd);
+        Some(parts.map(|part| part[0]).collect())
+    }
+
+    /// The buses with a voltage that is held whose real power falls when their
+    /// angle goes ahead and nothing else changes: machines that are past the
+    /// top of their own power-angle curve, in ascending order. That is of the
+    /// last Jacobian too, and there are none without one.
+    pub fn past_the_top(&self) -> Vec<usize> {
+        let s = &self.inner;
+        if s.linearization == Linearization::Stale {
+            return Vec::new();
+        }
+        let falls = |&bus: &usize| {
+            let own = (self.angle_unknown(bus)).and_then(|k| s.jacobian.position(k, k));
+            own.is_some_and(|at| s.jacobian.values()[at] < 0.0)
+        };
+        let machines = (0..s.v.len()).filter(|&bus| s.bus_types[bus] == BusType::Pv);
+        machines.filter(falls).collect()
+    }
+
+    /// Whether what a solve ended at is worth a closer look, for it may be a
+    /// solution that the network is not operated at
+    /// ([`parts_in_doubt`](crate::beyond::parts_in_doubt)). It takes little time
+    /// to tell, from the last Jacobian and its factors.
+    pub fn is_in_doubt(&self, problem: &PfProblem) -> bool {
+        let is_turned = || self.turned(problem).is_some_and(|parts| !parts.is_empty());
+        !self.past_the_top().is_empty() || is_turned()
+    }
+
+    /// Whether what a solve ended at is [beyond](crate::beyond) a limit of the
+    /// network somewhere. That is of the last Jacobian too; if its determinant
+    /// is negative it is compared with the one without injections, which takes
+    /// about as long as two steps.
+    pub fn is_beyond_a_limit(&self, problem: &PfProblem) -> bool {
+        let turned = self.turned(problem).unwrap_or_default();
+        !Usual::default().without::<L>(turned, problem).is_empty()
     }
 
     /// Voltages of the last iterate, per-unit: the solution after a converged

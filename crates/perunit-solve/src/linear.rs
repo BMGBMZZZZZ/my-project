@@ -113,6 +113,47 @@ impl fmt::Display for LinearError {
 
 impl std::error::Error for LinearError {}
 
+/// One step of an elimination: where in the matrix its pivot was, and which
+/// sign it had.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pivot {
+    /// The row of the matrix that it was in.
+    pub row: usize,
+    /// The column.
+    pub column: usize,
+    /// Whether it was below zero.
+    pub is_negative: bool,
+}
+
+/// What a determinant has its sign from: it is the product of the pivots, one
+/// in every row and every column, with the sign of the permutation that leads
+/// from the rows to the columns. That one falls into cycles, and here is a row
+/// of each cycle that turns the sign, with the pivots in it. A matrix of
+/// blocks that share no row and no column has whole cycles in each of them.
+pub(crate) fn cycles_that_turn(pivots: &[Pivot]) -> Vec<usize> {
+    let mut of_row = vec![None; pivots.len()];
+    for pivot in pivots {
+        of_row[pivot.row] = Some(pivot);
+    }
+    let mut out = Vec::new();
+    for first in 0..of_row.len() {
+        if of_row[first].is_none() {
+            continue;
+        }
+        // a cycle of one row turns nothing by itself, and one of two does
+        let mut turns = true;
+        let mut row = first;
+        while let Some(pivot) = of_row[row].take() {
+            turns = turns == pivot.is_negative;
+            row = pivot.column;
+        }
+        if turns {
+            out.push(first);
+        }
+    }
+    out
+}
+
 /// Sparse LU factorization of real square matrices that share one pattern.
 pub trait SparseLu: Sized {
     /// Short backend name for reports and benchmarks.
@@ -139,6 +180,12 @@ pub trait SparseLu: Sized {
 
     /// Solves `Aᵀ x = b` in place with the same factors.
     fn solve_transpose_in_place(&mut self, rhs: &mut [f64]) -> Result<(), LinearError>;
+
+    /// The pivots of the current factorization, in the order of its steps.
+    /// `None` without one, and from a backend that does not tell them.
+    fn pivots(&self) -> Option<Vec<Pivot>> {
+        None
+    }
 
     /// Stored entries in `L` plus `U` of the current factorization, if the
     /// backend can tell. A measure of fill-in.
@@ -174,7 +221,7 @@ fn check_pattern(pattern: Pattern<'_>) -> Result<(), LinearError> {
 pub(crate) mod testing {
     //! Checks every backend has to pass.
 
-    use super::{LinearError, Pattern, SparseLu};
+    use super::{LinearError, Pattern, SparseLu, cycles_that_turn};
     use proptest::prelude::*;
 
     /// A square CSC matrix as plain arrays.
@@ -261,8 +308,93 @@ pub(crate) mod testing {
             .fold(0.0, f64::max)
     }
 
+    /// The determinant, by its first column.
+    fn determinant(dense: &[Vec<f64>]) -> f64 {
+        if dense.is_empty() {
+            return 1.0;
+        }
+        let without = |gone: usize| -> Vec<Vec<f64>> {
+            let kept = (0..dense.len()).filter(|&row| row != gone);
+            kept.map(|row| dense[row][1..].to_vec()).collect()
+        };
+        (0..dense.len())
+            .filter(|&row| dense[row][0] != 0.0)
+            .map(|row| {
+                let sign = if row % 2 == 0 { 1.0 } else { -1.0 };
+                sign * dense[row][0] * determinant(&without(row))
+            })
+            .sum()
+    }
+
+    /// The pivots of a backend, if it tells them, have the sign of the
+    /// determinant between them, and those of every block have that of its own.
+    fn pivots_have_the_sign<L: SparseLu>() {
+        let blocks = proptest::collection::vec(
+            proptest::collection::vec(proptest::collection::vec(-1.0f64..1.0, 4), 4),
+            1..4,
+        );
+        proptest!(|(blocks in blocks, sizes in proptest::collection::vec(1usize..5, 3),
+                    shift in 0usize..12)| {
+            // the blocks one after another, and the rows turned by some
+            let mut at = Vec::new();
+            for (which, (block, &size)) in blocks.iter().zip(&sizes).enumerate() {
+                at.extend((0..size).map(|k| (which, block, size, k)));
+            }
+            let n = at.len();
+            let row_of = |k: usize| (k + shift) % n;
+            let mut dense = vec![vec![0.0; n]; n];
+            for (i, &(a, block, _, row)) in at.iter().enumerate() {
+                for (j, &(b, _, _, column)) in at.iter().enumerate() {
+                    // some of them zero, which makes the elimination look for others
+                    if a == b && block[row][column] > -0.7 {
+                        dense[row_of(i)][j] = block[row][column];
+                    }
+                }
+            }
+            let matrix = TestMatrix::from_dense(&dense);
+            let mut lu = L::analyze(matrix.pattern()).unwrap();
+            prop_assert_eq!(lu.pivots(), None);
+            prop_assume!(determinant(&dense).abs() > 1e-9);
+            lu.factorize(&matrix.values).unwrap();
+            let Some(pivots) = lu.pivots() else {
+                return Ok(());
+            };
+            let block_of_row = |row: usize| at[(row + n - shift % n) % n].0;
+            for pivot in &pivots {
+                prop_assert_eq!(block_of_row(pivot.row), at[pivot.column].0);
+            }
+            let turns = cycles_that_turn(&pivots);
+            let is_negative = turns.len() % 2 == 1;
+            prop_assert_eq!(is_negative, determinant(&dense) < 0.0);
+        });
+        // blocks that lie on the diagonal: the sign of each is in its cycles
+        let two = |a: f64, b: f64| {
+            vec![
+                vec![a, 1.0, 0.0, 0.0],
+                vec![1.0, 0.0, 0.0, 0.0],
+                vec![0.0, 0.0, b, 0.5],
+                vec![0.0, 0.0, 0.5, 1.0],
+            ]
+        };
+        for (a, b, turned) in [(0.5, 1.0, vec![0]), (-0.5, 0.1, vec![0, 1])] {
+            let matrix = TestMatrix::from_dense(&two(a, b));
+            let mut lu = L::analyze(matrix.pattern()).unwrap();
+            lu.factorize(&matrix.values).unwrap();
+            if let Some(pivots) = lu.pivots() {
+                let mut signs = [false; 2];
+                for row in cycles_that_turn(&pivots) {
+                    signs[row / 2] ^= true;
+                }
+                let blocks: Vec<usize> = (0..2).filter(|&k| signs[k]).collect();
+                assert_eq!(blocks, turned, "{}", L::NAME);
+            }
+        }
+    }
+
     /// Runs the shared conformance checks against backend `L`.
     pub(crate) fn conformance<L: SparseLu>() {
+        pivots_have_the_sign::<L>();
+
         // A matrix that needs row pivoting: the leading diagonal entry is zero.
         let pivoting = TestMatrix::from_dense(&[
             vec![0.0, 2.0, 0.0],

@@ -9,10 +9,11 @@
 //!   iteration and reuses the symbolic factorization.
 //! * [`decoupled`] is the fast-decoupled method, [`continuation`] reaches a
 //!   solution by raising the load, [`dc`] is the DC power flow.
-//! * [`round_off`] says what double precision leaves of a mismatch, and
-//!   [`diagnosis`] where to look when a power flow is not solved. [`parts`]
-//!   takes a network apart that is several ones behind its reference buses,
-//!   and solves each.
+//! * [`round_off`] says what double precision leaves of a mismatch,
+//!   [`diagnosis`] where to look when a power flow is not solved, and
+//!   [`beyond`] whether a solution is one that its network can come to.
+//!   [`parts`] takes a network apart that is several ones behind its reference
+//!   buses, and solves each.
 //! * [`fault`] solves short circuits, three-phase and unbalanced;
 //!   [`limited`] faults from an operating point, with sources whose current
 //!   is limited.
@@ -60,6 +61,7 @@ compile_error!(
      use the default `faer` backend"
 );
 
+pub mod beyond;
 pub mod continuation;
 pub mod dc;
 pub mod decoupled;

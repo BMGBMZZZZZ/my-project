@@ -5,13 +5,14 @@
 //! statically, which is why the feature is off by default.
 #![allow(unsafe_code)]
 
+use std::ffi::c_void;
 use std::fmt;
 use std::mem::MaybeUninit;
 use std::ptr;
 
 use klu_sys::{KluCommon, KluNumeric, KluSymbolic};
 
-use super::{LinearError, Pattern, SparseLu, check_pattern};
+use super::{LinearError, Pattern, Pivot, SparseLu, check_pattern};
 
 const KLU_OK: i32 = 0;
 const KLU_SINGULAR: i32 = 1;
@@ -31,6 +32,44 @@ pub struct KluLu {
     symbolic: *mut KluSymbolic,
     numeric: *mut KluNumeric,
     factorized: bool,
+}
+
+/// What `klu_numeric` begins with in klu.h. The crate that wraps KLU leaves the
+/// struct opaque, and does not build the function that copies out of it.
+#[repr(C)]
+struct HeadOfNumeric {
+    n: i32,
+    n_blocks: i32,
+    l_nnz: i32,
+    u_nnz: i32,
+    max_l_nnz_block: i32,
+    max_u_nnz_block: i32,
+    /// The row of the matrix that every pivot is in.
+    p_num: *const i32,
+    p_inv: *const i32,
+    l_ip: *const i32,
+    u_ip: *const i32,
+    l_len: *const i32,
+    u_len: *const i32,
+    lu_bx: *const *const c_void,
+    lu_size: *const usize,
+    /// The diagonal of `U`.
+    u_diag: *const c_void,
+}
+
+/// The same for `klu_symbolic`.
+#[repr(C)]
+struct HeadOfSymbolic {
+    symmetry: f64,
+    est_flops: f64,
+    l_nnz: f64,
+    u_nnz: f64,
+    l_nnz_of_block: *const f64,
+    n: i32,
+    nnz: i32,
+    p: *const i32,
+    /// The column of the matrix that every pivot is in.
+    q: *const i32,
 }
 
 // SAFETY: the KLU objects are plain heap allocations without thread affinity
@@ -261,18 +300,46 @@ impl SparseLu for KluLu {
         }
     }
 
+    fn pivots(&self) -> Option<Vec<Pivot>> {
+        if !self.factorized {
+            return None;
+        }
+        let n = self.col_ptr.len() - 1;
+        // SAFETY: both objects are live and begin with the fields of these two
+        // structs. The arrays have `n` entries each (klu.h), those of `U` as
+        // `double` for a real matrix, and nothing writes to them meanwhile.
+        let (rows, columns, diagonal) = unsafe {
+            let numeric = &*self.numeric.cast::<HeadOfNumeric>();
+            let symbolic = &*self.symbolic.cast::<HeadOfSymbolic>();
+            (
+                std::slice::from_raw_parts(numeric.p_num, n),
+                std::slice::from_raw_parts(symbolic.q, n),
+                std::slice::from_raw_parts(numeric.u_diag.cast::<f64>(), n),
+            )
+        };
+        // the scale factors of the rows are positive
+        let steps = rows.iter().zip(columns).zip(diagonal);
+        let steps = steps.map(|((&row, &column), &value)| {
+            Some(Pivot {
+                row: usize::try_from(row).ok()?,
+                column: usize::try_from(column).ok()?,
+                is_negative: value < 0.0,
+            })
+        });
+        steps.collect()
+    }
+
     /// Entries of `L` and `U` inside the diagonal blocks. Entries in the
     /// off-diagonal blocks of the block triangular form are not counted.
     fn factor_nnz(&self) -> Option<usize> {
         if !self.factorized {
             return None;
         }
-        // SAFETY: `klu_numeric` starts with the `int` fields n, nblocks, lnz,
-        // unz (klu.h); the pointer is live and suitably aligned for `i32`.
-        let header = unsafe { &*self.numeric.cast::<[i32; 4]>() };
-        usize::try_from(header[2])
+        // SAFETY: the object is live and begins with the fields of this struct.
+        let numeric = unsafe { &*self.numeric.cast::<HeadOfNumeric>() };
+        usize::try_from(numeric.l_nnz)
             .ok()
-            .zip(usize::try_from(header[3]).ok())
+            .zip(usize::try_from(numeric.u_nnz).ok())
             .map(|(l, u)| l + u)
     }
 }
@@ -308,12 +375,13 @@ mod tests {
     }
 
     #[test]
-    fn reports_fill() {
+    fn reports_fill_and_pivots() {
         let matrix = TestMatrix::from_dense(&[vec![2.0, 1.0], vec![1.0, 8.0]]);
         let mut lu = KluLu::analyze(matrix.pattern()).unwrap();
         assert_eq!(lu.factor_nnz(), None);
         lu.factorize(&matrix.values).unwrap();
         // Dense 2 x 2: L and U each hold their diagonal plus one entry.
         assert_eq!(lu.factor_nnz(), Some(6));
+        assert_eq!(lu.pivots().unwrap().len(), 2);
     }
 }

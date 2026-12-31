@@ -22,6 +22,14 @@ pub struct Part {
 }
 
 impl Part {
+    /// A network that hangs together, as its only part.
+    pub(crate) fn whole(problem: &PfProblem) -> Self {
+        Self {
+            rows: (0..problem.n_bus()).collect(),
+            problem: problem.clone(),
+        }
+    }
+
     /// Its rows without the reference rows.
     pub fn its_own(&self) -> Vec<usize> {
         let types = self.problem.bus_types.iter();
@@ -35,6 +43,15 @@ impl Part {
     /// row of the network, or none.
     pub fn of_rows<T: Copy>(&self, whole: &[T]) -> Vec<T> {
         of_rows(whole, &self.rows)
+    }
+
+    /// Its power flow from other voltages than those of the network's start,
+    /// given for every row of the network.
+    pub fn starting_from(&self, voltages: &[Complex64]) -> PfProblem {
+        PfProblem {
+            v_start: self.of_rows(voltages),
+            ..self.problem.clone()
+        }
     }
 
     /// A matrix of the network as far as its rows go, like the admittance
@@ -88,10 +105,7 @@ pub fn solve_each_part(
     let mut each = parts(problem);
     let has_several = !each.is_empty();
     if !has_several {
-        each.push(Part {
-            rows: (0..problem.n_bus()).collect(),
-            problem: problem.clone(),
-        });
+        each.push(Part::whole(problem));
     }
     let mut voltages = problem.v_start.clone();
     let of_none = |converged| NewtonReport {
@@ -142,7 +156,7 @@ pub fn solve_each_part(
 
 /// The rows that are not reference rows, in groups that hang together without
 /// these.
-fn joined(problem: &PfProblem) -> Vec<Vec<usize>> {
+pub(crate) fn joined(problem: &PfProblem) -> Vec<Vec<usize>> {
     let ybus = &problem.ybus;
     let mut is_free: Vec<bool> = (problem.bus_types.iter())
         .map(|bus_type| *bus_type != BusType::Ref)

@@ -12,6 +12,7 @@
 
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem};
 
+use crate::beyond::Usual;
 use crate::fault::ComplexLu;
 use crate::linear::SparseLu;
 use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
@@ -32,6 +33,9 @@ pub struct Continuation {
     pub iterations: usize,
     /// Infinity norm of the mismatch at `voltages`, at that level, per unit.
     pub mismatch_pu: f64,
+    /// Whether they are [beyond](crate::beyond) a limit that lies on the way
+    /// there.
+    pub is_beyond: bool,
 }
 
 impl Continuation {
@@ -42,7 +46,7 @@ impl Continuation {
 }
 
 /// The problem with its scheduled injections at `level`.
-fn at_level(problem: &PfProblem, level: f64, start: &[Complex64]) -> PfProblem {
+pub(crate) fn at_level(problem: &PfProblem, level: f64, start: &[Complex64]) -> PfProblem {
     let mut scaled = problem.clone();
     for s in &mut scaled.s_sched {
         *s *= level;
@@ -112,6 +116,11 @@ struct Levels<'a, L: SparseLu> {
     options: &'a NewtonOptions,
     solver: NewtonSolver<L>,
     reached: Continuation,
+    /// Whether a solution beyond a limit counts.
+    goes_past_limits: bool,
+    /// Whether there was one.
+    met_a_limit: bool,
+    usual: Usual,
 }
 
 impl<L: SparseLu> Levels<'_, L> {
@@ -121,16 +130,23 @@ impl<L: SparseLu> Levels<'_, L> {
         let trial = at_level(self.problem, level, start);
         self.reached.solves += 1;
         let report = self.solver.solve_damped(&trial, self.options)?;
+        let is_beyond = report.converged && {
+            let turned = self.solver.turned(&trial).unwrap_or_default();
+            !self.usual.without::<L>(turned, &trial).is_empty()
+        };
+        self.met_a_limit |= is_beyond;
+        let is_solved = report.converged && (self.goes_past_limits || !is_beyond);
         let out = &mut self.reached;
         out.iterations += report.iterations;
-        if report.converged {
+        if is_solved {
             out.level = level;
             out.voltages.copy_from_slice(self.solver.voltages());
+            out.is_beyond = is_beyond;
         }
-        if report.converged || out.level.is_nan() {
+        if is_solved || out.level.is_nan() {
             out.mismatch_pu = report.mismatch_pu;
         }
-        Ok(report.converged)
+        Ok(is_solved)
     }
 
     /// The same at a level above nothing, where a failure of the linear solver
@@ -158,6 +174,11 @@ impl<L: SparseLu> Levels<'_, L> {
 /// continuation stops and returns the highest level it solved. Every level
 /// is solved with the damped Newton iteration and `options`.
 ///
+/// A step that is wide enough can lead past a [limit](crate::beyond) of the
+/// network, at which a machine falls out of step or a voltage collapses. What
+/// is beyond it does not count, unless nothing before it is a solution for all
+/// of the injections: then the continuation goes on past limits, and says so.
+///
 /// # Errors
 ///
 /// A problem that is not well formed, or a failure of the linear solver at
@@ -167,6 +188,40 @@ pub fn solve_by_continuation<L: SparseLu>(
     problem: &PfProblem,
     options: &NewtonOptions,
 ) -> Result<Continuation, NewtonError> {
+    let (before, met_a_limit) = raise::<L>(problem, options, false)?;
+    if before.reached() || !met_a_limit {
+        return Ok(before);
+    }
+    let (past, _) = raise::<L>(problem, options, true)?;
+    let solves = before.solves + past.solves;
+    let iterations = before.iterations + past.iterations;
+    let found = if past.reached() { past } else { before };
+    Ok(Continuation {
+        solves,
+        iterations,
+        ..found
+    })
+}
+
+/// The same, but it does not go past a limit whatever comes of it. How far it
+/// gets is how far all injections of the network can rise together.
+///
+/// # Errors
+///
+/// As for [`solve_by_continuation`].
+pub fn solve_up_to_a_limit<L: SparseLu>(
+    problem: &PfProblem,
+    options: &NewtonOptions,
+) -> Result<Continuation, NewtonError> {
+    raise::<L>(problem, options, false).map(|(reached, _)| reached)
+}
+
+/// One continuation, and whether it met a limit.
+fn raise<L: SparseLu>(
+    problem: &PfProblem,
+    options: &NewtonOptions,
+    goes_past_limits: bool,
+) -> Result<(Continuation, bool), NewtonError> {
     let mut levels = Levels::<L> {
         problem,
         options,
@@ -177,7 +232,11 @@ pub fn solve_by_continuation<L: SparseLu>(
             solves: 0,
             iterations: 0,
             mismatch_pu: f64::NAN,
+            is_beyond: false,
         },
+        goes_past_limits,
+        met_a_limit: false,
+        usual: Usual::default(),
     };
     let mut first = levels.solve(0.0, &problem.v_start);
     if matches!(first, Ok(false))
@@ -190,10 +249,7 @@ pub fn solve_by_continuation<L: SparseLu>(
             first = Ok(true);
         }
     }
-    if !first? {
-        return Ok(levels.reached);
-    }
-    let mut step = 0.25;
+    let mut step = if first? { 0.25 } else { 0.0 };
     while levels.reached.level < 1.0 && step >= 1.0 / 1024.0 {
         let level = (levels.reached.level + step).min(1.0);
         let start = levels.reached.voltages.clone();
@@ -202,7 +258,7 @@ pub fn solve_by_continuation<L: SparseLu>(
             false => 0.5 * step,
         };
     }
-    Ok(levels.reached)
+    Ok((levels.reached, levels.met_a_limit))
 }
 
 #[cfg(all(test, any(feature = "faer", feature = "klu")))]
