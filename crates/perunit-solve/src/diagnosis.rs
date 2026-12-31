@@ -60,7 +60,8 @@ pub struct Diagnosis {
     /// control stopped, per unit. At the other rows they are those of the
     /// start.
     pub voltages: Vec<Complex64>,
-    /// The bus with the largest mismatch where step control stopped.
+    /// The bus with the largest mismatch where step control stopped, which is
+    /// at the start if that overflows there: then it is not a finite number.
     pub stuck_at: Option<Miss>,
     /// The bus with the largest mismatch at the start.
     pub at_start: Option<Miss>,
@@ -117,7 +118,11 @@ fn with_step_control<L: SparseLu>(
         max_iterations: 0,
         ..*options
     };
-    solver.solve(problem, &none).ok()?;
+    match solver.solve(problem, &none) {
+        // numbers that overflow at the start are as far as it gets
+        Ok(_) | Err(NewtonError::Diverged { .. }) => {}
+        Err(_) => return None,
+    }
     let at_start = largest(&solver);
     let steps = NewtonOptions {
         max_iterations: options.max_iterations.max(STEPS),
@@ -125,7 +130,7 @@ fn with_step_control<L: SparseLu>(
     };
     let solved_in = match solver.solve_damped(problem, &steps) {
         Ok(report) => report.converged.then_some(report.iterations),
-        Err(NewtonError::Linear { .. }) => None,
+        Err(NewtonError::Linear { .. } | NewtonError::Diverged { .. }) => None,
         Err(_) => return None,
     };
     let voltages = solver.voltages().to_vec();
@@ -396,7 +401,28 @@ mod tests {
     }
 
     #[test]
-    fn a_way_that_is_recommended_solves_the_whole_network() {
+    fn what_overflows_at_the_start_is_the_hardest() {
+        // a constant power and a constant current, each of which is a number
+        let weak = Complex64::new(0.1, 0.3);
+        let mut too_much = chain(&[weak], &[1.7e308]);
+        too_much.i_sched = vec![Complex64::ZERO, Complex64::new(-1.7e308, 0.0)];
+        let overloaded = chain(&[weak], &[60.0]);
+        for (feeders, row) in [([&too_much, &overloaded], 1), ([&overloaded, &too_much], 2)] {
+            let found = of(&from_one_busbar(&feeders.map(Clone::clone)));
+            assert_eq!(found.rows, [row]);
+            for miss in [found.stuck_at, found.at_start] {
+                let bus = row;
+                let mismatch_pu = f64::INFINITY;
+                assert_eq!(miss, Some(Miss { bus, mismatch_pu }));
+            }
+            assert_eq!(found.voltages, [Complex64::ONE; 3]);
+            assert_eq!((found.solved_in, found.by_continuation), (None, false));
+            assert!(!found.out_of_reach);
+        }
+    }
+
+    #[test]
+    fn what_is_told_of_a_part_is_what_solves_it() {
         let (strong, options) = (Complex64::new(0.01, 0.03), NewtonOptions::default());
         // at the start the most is missing at the load of 11.9
         let both = from_one_busbar(&[chain(&[strong], &[11.9]), long_cable()]);

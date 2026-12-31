@@ -25,7 +25,8 @@ class PowerFlowNotConverged(SolverError):
     ----------
     iterations : int or None
         The steps it took, those of all solves together with reactive limits
-        or a continuation.
+        or a continuation. Of parts that are solved one by one it is the most
+        that one took of those that are not solved.
     mismatch_pu : float or None
         The largest power mismatch it left, per unit of ``net.sn_mva``;
         infinite where it diverged. At a bus below half its nominal voltage
@@ -40,7 +41,9 @@ class PowerFlowNotConverged(SolverError):
         is not solved, one that shares nothing but buses of external grids
         with the rest, both are in that part, and if there are several in the
         one that is the hardest to solve. Where it has a solution without
-        reactive limits the second stands for it.
+        reactive limits, or in another way, the second stands for it. The
+        star point of a transformer and the open end of a line are no buses:
+        one beside them in that part stands for them, if there is any.
     level : float or None
         With ``init="continuation"``, the share of the scheduled injections
         up to which a solution was found; NaN if none was found without any.
@@ -442,6 +445,8 @@ def _not_converged(
                 f"; the voltage at {name} goes to nothing: loads of a constant current take more there than the network "
                 "can bring"
             )
+        elif not math.isfinite(most):
+            text += f"; look at {name} first, where the mismatch overflows at the start already"
         else:
             text += f"; look at {name} first, where the mismatch stays largest ({most:.3g} p.u.) with every step controlled"
             if start is not None and start[0] != name:

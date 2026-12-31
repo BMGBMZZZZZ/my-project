@@ -399,6 +399,49 @@ def test_a_continuation_begins_in_every_part_where_that_one_can():
     assert 0.0 < error.level < 1.0 and error.buses == (end,)
 
 
+@pytest.mark.parametrize("limits", [False, True, "pandapower"])
+def test_the_bus_to_look_at_is_in_the_part_that_is_not_solved(limits):
+    """100 km of cable that are open at bus 2, which another grid feeds, and a transformer with three windings at a grid. More
+    is missing at the open end and at the star point than at a bus, and these had the labels of bus 2 and of that grid."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, loaded, beyond, other = pp.create_buses(net, 4, 20.0)
+    for at in (grid, other):
+        pp.create_ext_grid(net, at)
+    pp.create_line_from_parameters(net, grid, loaded, 1.0, 0.2, 0.3, 0.0, 1.0)
+    pp.create_line_from_parameters(net, other, beyond, 1.0, 0.2, 0.3, 0.0, 1.0)
+    cable = pp.create_line_from_parameters(net, loaded, beyond, 100.0, 0.2, 0.12, 300.0, 1.0)
+    pp.create_switch(net, beyond, cable, "l", closed=False)
+    pp.create_load(net, loaded, 5.0)
+    error = failure(net, enforce_q_lims=limits, max_iteration=1)
+    assert f"the part of the network with the open end of line[{cable}] is not solved" in str(error) and error.buses == (loaded,)
+    perunit.runpp(net, enforce_q_lims=limits)
+
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, mv, lv, beside = [pp.create_bus(net, vn_kv) for vn_kv in (110.0, 20.0, 10.0, 110.0)]
+    pp.create_ext_grid(net, grid)
+    pp.create_transformer3w_from_parameters(net, grid, mv, lv, 110.0, 20.0, 10.0, 40.0, 25.0, 15.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 0.0, 0.0)
+    pp.create_load(net, mv, 50.0)
+    pp.create_load(net, lv, 30.0)
+    pp.create_line_from_parameters(net, grid, beside, 1.0, 0.1, 0.4, 0.0, 1.0)
+    error = failure(net, enforce_q_lims=limits, max_iteration=1)
+    assert "the part of the network with the star point of trafo3w[0] is not solved" in str(error) and error.buses == (mv,)
+    perunit.runpp(net, enforce_q_lims=limits)
+
+
+@pytest.mark.parametrize("limits", [False, True, "pandapower"])
+def test_a_part_whose_numbers_overflow_at_the_start_is_named(limits):
+    """It was the other one, which more steps solve. How many it took is not to be taken from one that is solved."""
+    needs_steps, too_much = stiff_feeder(30.0), stiff_feeder(0.0)
+    for feeders, at in (((needs_steps, too_much), 1), ((too_much, needs_steps), 0)):
+        net, ends = beside_each_other(*feeders, apart=False)
+        net.load.loc[at, "q_mvar"] = 1.7e308
+        pp.create_load(net, ends[at], 0.0, 1.7e308, const_i_q_percent=100.0)
+        for steps in (2, 10):
+            error = failure(net, enforce_q_lims=limits, max_iteration=steps)
+            assert str(error).endswith(f"; look at bus {ends[at]} first, where the mismatch overflows at the start already")
+            assert (error.buses, error.iterations, error.mismatch_pu) == ((ends[at],), 0, math.inf)
+
+
 @pytest.mark.parametrize("algorithm", ["nr", "nr_damped", "fdxb", "fdbx"])
 def test_the_part_that_an_algorithm_does_not_solve_is_named(algorithm):
     """The bus with the largest load is in a part that is solved, wherever it stands."""

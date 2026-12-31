@@ -384,7 +384,7 @@ fn as_good_as_zero(
     );
     Some(AsGoodAsZero {
         message,
-        bus: compiled.provenance.bus_of_row[row],
+        bus: compiled.bus_beside(row),
         rounding_mva: mva,
     })
 }
@@ -916,8 +916,11 @@ fn run_network<'py>(
             how.by_continuation,
         ) {
             let named = |miss: Miss| {
-                let bus = compiled.provenance.bus_of_row[miss.bus];
-                (compiled.name_of_row(miss.bus), bus, miss.mismatch_pu)
+                let (name, bus) = (
+                    compiled.name_of_row(miss.bus),
+                    compiled.bus_beside(miss.bus),
+                );
+                (name, bus, miss.mismatch_pu)
             };
             let base_mva = compiled.problem.base_mva;
             let limits = compiled.reactive_limits(&net);

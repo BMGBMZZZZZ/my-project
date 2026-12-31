@@ -120,13 +120,14 @@ pub struct LimitedSolution {
     pub voltages: Vec<Complex64>,
     /// The report of the last solve. With several parts that share nothing but
     /// reference rows it has converged if those of all did, and has the most
-    /// steps and the largest mismatch of all.
+    /// steps and the largest mismatch of all, or of those that did not.
     pub report: NewtonReport,
     /// If it did not converge: the parts that are not solved, of a network of
     /// several.
     pub unsolved: Vec<Part>,
     /// Newton steps of all solves together: with several parts that share
-    /// nothing but reference rows, of the one that took the most.
+    /// nothing but reference rows, of the one that took the most, among those
+    /// that are not solved if there are any.
     pub iterations: usize,
     /// How many power flows were solved, or tried, for all parts together.
     pub solves: usize,
@@ -389,10 +390,14 @@ fn part_by_part<L: SparseLu>(
         all.against_setpoint
             .extend(against.map(|row| part.rows[row]));
         let (report, of_part) = (&mut all.report, found.report);
-        report.converged &= of_part.converged;
-        report.iterations = report.iterations.max(of_part.iterations);
-        report.mismatch_pu = report.mismatch_pu.max(of_part.mismatch_pu);
-        all.iterations = all.iterations.max(found.iterations);
+        if report.converged && !of_part.converged {
+            // how far it came is for those to say that are not solved
+            (*report, all.iterations) = (of_part, found.iterations);
+        } else if report.converged == of_part.converged {
+            report.iterations = report.iterations.max(of_part.iterations);
+            report.mismatch_pu = report.mismatch_pu.max(of_part.mismatch_pu);
+            all.iterations = all.iterations.max(found.iterations);
+        }
         if !of_part.converged {
             all.unsolved.push(part);
         }
@@ -3272,11 +3277,28 @@ mod tests {
         for held_rows in [HeldRows::Return, HeldRows::Stay] {
             for from_one_busbar in [true, false] {
                 let its_own = |k: usize| vec![if from_one_busbar { 1 + k } else { 2 * k + 1 }];
+                let came_to = |(problem, limits): &WithLimits| {
+                    solve(problem, limits, held_rows, &Default::default())
+                };
                 let of = |loads| {
-                    let (problem, limits) = together(&taking(loads), from_one_busbar);
-                    let solved = solve(&problem, &limits, held_rows, &Default::default());
+                    let parts = taking(loads);
+                    let solved = came_to(&together(&parts, from_one_busbar));
+                    let (report, steps) = (solved.report, solved.iterations);
+                    // Those of all that are solved, or of the others: the most
+                    // steps of all were given with a part that took fewer.
+                    if held_rows == HeldRows::Return {
+                        let mut each: Vec<_> = parts.iter().map(came_to).collect();
+                        each.retain(|part| part.report.converged == report.converged);
+                        let most = |of: fn(&LimitedSolution) -> f64| {
+                            each.iter().map(of).fold(0.0, f64::max)
+                        };
+                        assert_eq!(steps as f64, most(|part| part.iterations as f64));
+                        let last = report.iterations as f64;
+                        assert_eq!(last, most(|part| part.report.iterations as f64));
+                        assert_eq!(report.mismatch_pu, most(|part| part.report.mismatch_pu));
+                    }
                     let unsolved = solved.unsolved.iter().map(Part::its_own);
-                    (unsolved.collect::<Vec<_>>(), solved.report)
+                    (unsolved.collect::<Vec<_>>(), report)
                 };
                 let (unsolved, report) = of([100.0, 4500.0, 200.0, 4000.0]);
                 assert!(unsolved.is_empty() && report.converged && report.iterations > 4);
