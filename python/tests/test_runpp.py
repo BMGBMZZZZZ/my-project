@@ -1506,6 +1506,79 @@ def test_what_shares_no_more_than_an_external_grid_is_what_it_is_alone(apart):
 
 
 @pytest.mark.parametrize(
+    "sections, vm_pu, lost_mw",
+    [
+        # it was solved to a state in which 1.86 MW are lost, with nothing said of it
+        (
+            [(0.8, 300.0, (800.0, 1.0, 100.0)), (0.2, 200.0, (400.0, 0.98, 50.0)), (0.6, 0.0, (800.0, 1.0, 100.0))],
+            [0.9077, 1.335, 1.4578, 1.7691],
+            1.2537,
+        ),
+        (
+            [(0.8, 300.0, (800.0, 1.0, 50.0)), (0.6, 300.0, (800.0, 0.98, 50.0)), (0.2, 300.0, (600.0, 0.98, 50.0))],
+            [0.9178, 1.3022, 1.5977, 1.6355],
+            1.0347,
+        ),
+        (
+            [(0.6, 400.0, (800.0, 1.05, 50.0)), (0.6, 0.0, (600.0, 0.98, 100.0)), (0.8, 100.0, (600.0, 1.02, 50.0))],
+            [0.9228, 1.304, 1.6957, 1.9329],
+            1.0297,
+        ),
+        # with less than one and a half times the nominal voltage
+        (
+            [(0.4, 400.0, (200.0, 0.98, 200.0)), (0.8, 300.0, (800.0, 1.05, 100.0)), (0.2, 200.0, (400.0, 1.05, 100.0))],
+            [0.9563, 0.875, 1.1815, 1.2095],
+            0.5347,
+        ),
+        (
+            [(0.8, 100.0, (400.0, 1.05, 100.0)), (0.6, 200.0, (800.0, 0.98, 50.0)), (0.2, 400.0, (400.0, 0.98, 200.0))],
+            [0.9288, 1.05, 1.232, 1.2055],
+            0.8295,
+        ),
+    ],
+)
+def test_a_feeder_is_solved_to_the_state_it_comes_to_whatever_else_there_is(sections, vm_pu, lost_mw):
+    """With more fed in at the end of a cable than it is made for the voltage rises there, and machines take in what they can. The
+    states are those that a power flow of its own came to, with loads and machines raised from nothing step by step. What is beside
+    the feeder does not matter: a large network of which its losses are next to nothing, or a bus with a wrong nominal voltage, on
+    its own or behind the same transformer, at which the voltage is 2 p.u. whatever happens elsewhere."""
+
+    def nothing(net):
+        pass
+
+    def a_large_network(net):
+        grid, bus = pp.create_bus(net, 110.0), pp.create_bus(net, 110.0)
+        pp.create_ext_grid(net, grid)
+        pp.create_line_from_parameters(net, grid, bus, 1.0, 0.03, 0.3, 0.0, 1.0)
+        pp.create_load(net, bus, 100.0)
+
+    def a_wrong_nominal_voltage(net):
+        grid, bus = pp.create_bus(net, 10.0), pp.create_bus(net, 0.2)
+        pp.create_ext_grid(net, grid)
+        pp.create_transformer_from_parameters(net, grid, bus, 0.63, 10.0, 0.4, 0.0, 6.0, 0.0, 0.0)
+
+    def one_in_the_same_network(net):
+        bus = pp.create_bus(net, 0.2)
+        pp.create_transformer_from_parameters(net, net.trafo.lv_bus[0], bus, 0.1, 0.4, 0.4, 1.0, 6.0, 0.0, 0.0)
+
+    for beside in (nothing, a_large_network, a_wrong_nominal_voltage, one_in_the_same_network):
+        net = behind_630_kva(sections)
+        beside(net)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            perunit.runpp(net, enforce_q_lims=True)
+        assert net.res_bus.vm_pu.iloc[1:5].tolist() == pytest.approx(vm_pu, abs=1e-4), beside.__name__
+        assert net.res_line.pl_mw.iloc[:3].sum() == pytest.approx(lost_mw, abs=1e-4)
+        assert left_alone_by_its_controllers(net)
+        # which is said of a bus, and nothing else
+        high = net.bus.index[net.res_bus.vm_pu > 1.5]
+        assert len(caught) == (1 if len(high) else 0)
+        for warning in caught:
+            named = f"at bus {high[0]} " if len(high) == 1 else f"at buses {', '.join(map(str, high[:-1]))} and {high[-1]} "
+            assert str(warning.message).startswith(f"{named}the voltage is above one and a half times the nominal one")
+
+
+@pytest.mark.parametrize(
     "transformer, sections, at_a_limit, q_mvar",
     [
         # with both machines at their most there is a state that meets the conditions too, at 0.73 p.u. and with 186 kW of losses

@@ -1185,7 +1185,7 @@ fn iterate(
     let appraise = |voltages: &[Complex64], rows: &[usize]| {
         let there = branches.at(voltages, rows);
         Appraisal {
-            is_normal: there.is_usual,
+            odd_rows: there.odd_rows,
             losses_pu: there.lost_pu,
             fed_in_pu: there.fed_in_pu,
         }

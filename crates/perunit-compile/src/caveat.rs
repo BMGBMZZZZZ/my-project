@@ -18,7 +18,7 @@ use crate::{CompileError, ResultTable};
 /// The voltages, per unit, that no bus of a network in operation is below or
 /// above.
 pub(crate) const LOWEST_PU: f64 = 0.5;
-pub(crate) const HIGHEST_PU: f64 = 1.5;
+const HIGHEST_PU: f64 = 1.5;
 
 /// Something that does not stop a calculation and that its results do not
 /// show. [`fmt::Display`] says it in a sentence that names the elements the
@@ -552,8 +552,8 @@ impl fmt::Display for Caveat {
                 f,
                 "at {at} the voltage is above one and a half times the nominal one, up to \
                  {highest_pu:.3} p.u. Look for a transformer connected the wrong way round, for \
-                 vn_kv of a bus that does not fit the transformers, or for a setpoint that is not \
-                 per unit"
+                 vn_kv of a bus that does not fit the transformers, for a setpoint that is not \
+                 per unit, or for more power fed in at the end of a line than it is made for"
             ),
             Caveat::SetpointOutOfRange { elements, vm_pu } => write!(
                 f,

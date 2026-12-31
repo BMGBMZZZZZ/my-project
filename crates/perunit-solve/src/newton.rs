@@ -162,6 +162,33 @@ impl NewtonError {
     }
 }
 
+impl NewtonError {
+    /// The same about a larger problem of which this one is a part: every bus
+    /// is where `position` says.
+    pub fn at(self, position: impl Fn(usize) -> usize) -> Self {
+        match self {
+            Self::Problem(ProblemError::InvalidStartVoltage { bus }) => {
+                Self::Problem(ProblemError::InvalidStartVoltage { bus: position(bus) })
+            }
+            Self::IsolatedBus { bus } => Self::IsolatedBus { bus: position(bus) },
+            Self::IslandWithoutReference { bus, buses } => Self::IslandWithoutReference {
+                bus: position(bus),
+                buses,
+            },
+            Self::Linear {
+                iteration,
+                bus,
+                source,
+            } => Self::Linear {
+                iteration,
+                bus: bus.map(position),
+                source,
+            },
+            Self::Problem(_) | Self::StructureChanged | Self::Diverged { .. } => self,
+        }
+    }
+}
+
 impl fmt::Display for NewtonError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.message(|bus| format!("bus {bus}")))
@@ -316,6 +343,14 @@ fn check_connectivity(
         }
     }
     Ok(())
+}
+
+/// Whether a problem is well formed and every group of its buses that hang
+/// together has a reference bus, which [`NewtonSolver::new`] asks first too.
+pub fn check(problem: &PfProblem) -> Result<(), NewtonError> {
+    problem.validate()?;
+    let n = problem.n_bus();
+    check_connectivity(problem, &mut vec![0; n], &mut vec![false; n])
 }
 
 impl<L: SparseLu> NewtonSolver<L> {
@@ -1681,6 +1716,30 @@ mod tests {
         // reference voltage and bus 1 at 1 - j0.1 (0.2 - j0.1).
         assert!((voltages[1][2] - Complex64::ONE).norm() < 1e-10);
         assert!((voltages[1][1] - Complex64::new(0.99, -0.02)).norm() < 1e-10);
+    }
+
+    #[test]
+    fn an_error_about_a_part_is_told_of_the_buses_of_the_whole() {
+        let singular = LinearError::Singular { column: Some(5) };
+        let linear = |bus| NewtonError::Linear {
+            iteration: 3,
+            bus,
+            source: singular.clone(),
+        };
+        let start = |bus| NewtonError::Problem(ProblemError::InvalidStartVoltage { bus });
+        let island = |bus| NewtonError::IslandWithoutReference { bus, buses: 2 };
+        let isolated = |bus| NewtonError::IsolatedBus { bus };
+        let unnamed = NewtonError::Diverged { iteration: 4 };
+        for (told, expected) in [
+            (linear(Some(1)), linear(Some(11))),
+            (linear(None), linear(None)),
+            (start(1), start(11)),
+            (island(1), island(11)),
+            (isolated(1), isolated(11)),
+            (unnamed.clone(), unnamed),
+        ] {
+            assert_eq!(told.at(|bus| bus + 10), expected);
+        }
     }
 
     #[test]

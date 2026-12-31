@@ -38,29 +38,16 @@ impl Part {
 /// Not a row of a part, or not in one yet.
 const NONE: usize = usize::MAX;
 
-/// Takes a network apart at its reference rows. The parts in which no machine
-/// has a choice (`has_a_choice`) are one: there is nothing to look for in them
-/// but a power flow.
-pub(crate) fn parts(
-    problem: &PfProblem,
-    limits: &ReactiveLimits<'_>,
-    has_a_choice: impl Fn(usize) -> bool,
-) -> Vec<Part> {
-    let mut with_a_choice = Vec::new();
-    let mut without = Vec::new();
-    for rows in joined(problem) {
-        if rows.iter().any(|&row| has_a_choice(row)) {
-            with_a_choice.push(rows);
-        } else {
-            without.extend(rows);
-        }
-    }
-    if !without.is_empty() {
-        with_a_choice.push(without);
+/// Takes a network apart at its reference rows. None are given for one that
+/// hangs together without them, which is its only part.
+pub(crate) fn parts(problem: &PfProblem, limits: &ReactiveLimits<'_>) -> Vec<Part> {
+    let groups = joined(problem);
+    if groups.len() < 2 {
+        return Vec::new();
     }
     let mut place = vec![NONE; problem.n_bus()];
     let of = |rows| part(problem, limits, rows, &mut place);
-    with_a_choice.into_iter().map(of).collect()
+    groups.into_iter().map(of).collect()
 }
 
 /// The rows that are not reference rows, in groups that hang together without

@@ -2115,7 +2115,7 @@ mod tests {
         let compiled = compile(&net).unwrap();
         let branches = compiled.branches_at_rows();
         let all = branches.at(&v, &[0, 1, 2]);
-        assert!(all.is_usual);
+        assert_eq!(all.odd_rows, [0; 0]);
         let by_hand = 0.25 * current.norm_sqr();
         assert!((all.lost_pu - by_hand).abs() < 1e-12, "{all:?} {by_hand}");
         assert!(by_hand > 1e-3);
@@ -2147,8 +2147,9 @@ mod tests {
                 .map(|(a, b): (&f64, f64)| Complex64::from_polar(1.0, (a + b).to_radians()))
                 .collect();
             let caveats = compiled.caveats_of(&v);
-            // of the rows by themselves the ends of what is named are not usual
-            let at = |rows: &[usize]| compiled.branches_at_rows().at(&v, rows).is_usual;
+            // the rows at which it is odd are the ends of what is named,
+            // whichever of them are asked about
+            let at = |rows: &[usize]| compiled.branches_at_rows().at(&v, rows).odd_rows;
             let is_named = |kind| {
                 caveats.iter().any(|caveat| match caveat {
                     Caveat::PastTheirLimit { elements, .. } => {
@@ -2158,11 +2159,12 @@ mod tests {
                 })
             };
             let [trafo, line] = [Kind::Trafo, Kind::Line].map(is_named);
-            assert_eq!(
-                [at(&[0]), at(&[1]), at(&[2])],
-                [!trafo, !(trafo || line), !line]
-            );
-            assert_eq!(at(&[0, 1, 2]), caveats.is_empty());
+            let is_end = [trafo, trafo || line, line];
+            let ends: Vec<usize> = (0..3).filter(|&row| is_end[row]).collect();
+            assert_eq!(at(&[0, 1, 2]), ends);
+            for row in 0..3 {
+                assert_eq!(at(&[row]) == [row], is_end[row]);
+            }
             caveats
         };
         assert!(said([0.0; 3]).is_empty());
@@ -2218,7 +2220,9 @@ mod tests {
             let v: Vec<Complex64> = vm.iter().map(|&vm| vm.into()).collect();
             let caveats = compiled.caveats_of(&v);
             let all = compiled.branches_at_rows().at(&v, &[0, 1, 2, 3]);
-            assert_eq!(caveats.is_empty(), all.is_usual);
+            // a network goes to a voltage that is too high, if it is fed so
+            let low: Vec<usize> = (0..4).filter(|&row| vm[row] < 0.5).collect();
+            assert_eq!(all.odd_rows, low);
             let mut texts = caveats.iter().map(ToString::to_string);
             let first = texts.next().unwrap_or_default();
             assert_eq!(texts.next(), None);
