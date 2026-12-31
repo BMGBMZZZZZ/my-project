@@ -151,6 +151,18 @@ def runpp(
         grids and slack generators is taken through its levels by itself.
         ``"auto"``, pandapower's default, is taken as ``"dc"``.
 
+        A network in operation comes to one solution as its injections rise.
+        Others lie beyond a limit at which a machine falls out of step or a
+        voltage collapses, and need not look odd: at the end of a cable with
+        much resistance a machine can feed in the same real power at two
+        angles below 90 degrees, both times at its setpoint and within its
+        reactive limits. They are told by the sign of the determinant of the
+        Jacobian, which changes at such a limit. A ``UserWarning`` names the
+        buses, and the solution before the limit if a continuation finds it.
+        ``"continuation"`` itself goes past a limit only where it finds no
+        solution before it. These are limits of the static equations: whether
+        the controls of machines and converters are stable they do not tell.
+
         pandapower starts the magnitudes at 1 p.u. (``"dc"``, ``"flat"``) or
         at the mean of the setpoints (``"auto"``), and its flat start leaves
         out the vector groups and the angle of the external grid. Next to a
@@ -236,13 +248,14 @@ def runpp(
         end of a line with much resistance it does so only up to
         ``X U^2 / R^2``, 92 kvar behind 0.457 + j0.12 ohm at 0.4 kV. Of those
         that are found at which a network is operated (no voltage below half
-        the nominal one, no more than 90 degrees across a branch) the one with
-        the smallest losses is the result. Where there is none, or none that
-        was found, a ``UserWarning`` names the machines that would leave their
-        limits, or the power flow is not solved
-        (:class:`PowerFlowNotConverged`). Feeders that have nothing in common
-        but external grids and slack generators are each solved as if they
-        were alone.
+        the nominal one, no more than 90 degrees across a branch, and not
+        beyond a limit as described at ``init``) the one with the smallest
+        losses is the result. Where there is none, or none that was found, a
+        ``UserWarning`` says what is wrong with the one that is given, with the
+        names of the machines that would leave their limits, or the power flow
+        is not solved (:class:`PowerFlowNotConverged`). Feeders that have
+        nothing in common but external grids and slack generators are each
+        solved as if they were alone.
 
         ``"pandapower"``: as in pandapower a machine stays at the limit it once
         reached. All that exceed a limit are held at once, so with two or more

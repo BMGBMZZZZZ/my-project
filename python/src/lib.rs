@@ -10,8 +10,8 @@ use pyo3::types::{PyDict, PyList};
 
 use perunit::compile::superposition::{SuperpositionOptions, compile_superposition};
 use perunit::compile::{
-    Caveat, CompileError, CompileOptions, Compiled, Decoupling, LoadShares, NoLoadCurrent,
-    RESULT_TABLES, ResultTable, Results, compile_with, dc_results, results,
+    Beyond, Caveat, CompileError, CompileOptions, Compiled, Decoupling, LimitsKept, LoadShares,
+    NoLoadCurrent, RESULT_TABLES, ResultTable, Results, compile_with, dc_results, results,
 };
 use perunit::control::{
     Appraisal, CountedDemand, HeldRows, ReactiveLimits, solve_with_reactive_limits,
@@ -22,7 +22,8 @@ use perunit::model::{
     TrafoCharacteristic, Ward, Xward,
 };
 use perunit::numeric::{BusType, CscMatrix, DecoupledMatrices, FaultKind, PfProblem};
-use perunit::solve::continuation::solve_by_continuation;
+use perunit::solve::beyond::{InDoubt, parts_in_doubt};
+use perunit::solve::continuation::{solve_by_continuation, solve_up_to_a_limit};
 use perunit::solve::dc::{DcError, solve_dc};
 use perunit::solve::decoupled::solve_decoupled;
 use perunit::solve::diagnosis::{Diagnosis, ITERATIONS, Miss, STEPS, diagnose};
@@ -897,6 +898,9 @@ fn run_network<'py>(
         if run.converged {
             compiled.set_held_at_limits(&solved.at_limits);
             caveats.extend(compiled.caveats_of(&solved.voltages));
+            if solved.in_doubt {
+                caveats.extend(not_operated_at(&compiled, &solved, &how));
+            }
             let flows = results(&net, &compiled, &solved.voltages);
             if let Some(faults) = &faults {
                 match faults.solve(&net, &compiled, &solved.voltages, &flows) {
@@ -1052,6 +1056,11 @@ struct Solved {
     level: f64,
     /// The rows whose machines ended at a reactive limit.
     at_limits: Vec<usize>,
+    /// Whether it may be a solution that the network is not operated at.
+    in_doubt: bool,
+    /// The power flow that it is one of, if that is not the one compiled: the
+    /// one with these rows held there.
+    held: Option<PfProblem>,
 }
 
 /// What Python is told about a run.
@@ -1133,7 +1142,7 @@ fn damped(compiled: &Compiled, options: &NewtonOptions) -> Result<Solved, RunErr
 fn step_controlled(problem: &PfProblem, options: &NewtonOptions) -> Iterated {
     let mut solver: NewtonSolver = NewtonSolver::new(problem)?;
     let report = solver.solve_damped(problem, options)?;
-    Ok((solver.voltages().to_vec(), report))
+    Ok(Ended::of(&solver, problem, report))
 }
 
 /// A continuation in the load level, for every part of the network by itself.
@@ -1146,11 +1155,7 @@ fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved,
     dc_start(compiled, 1.0)?;
     let mut levels = Vec::new();
     let mut found = each_part(compiled, |part| {
-        let from_nothing = PfProblem {
-            v_start: part.of_rows(&unloaded),
-            ..part.problem.clone()
-        };
-        match solve_by_continuation::<DefaultLu>(&from_nothing, options) {
+        match solve_by_continuation::<DefaultLu>(&part.starting_from(&unloaded), options) {
             Ok(reached) if !reached.level.is_nan() => {
                 if !reached.reached() {
                     levels.push(reached.level);
@@ -1160,13 +1165,17 @@ fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved,
                     iterations: reached.iterations,
                     mismatch_pu: reached.mismatch_pu,
                 };
-                return Ok((reached.voltages, report));
+                return Ok(Ended {
+                    voltages: reached.voltages,
+                    report,
+                    in_doubt: reached.is_beyond,
+                });
             }
             Ok(_) | Err(NewtonError::Diverged { .. }) => {}
             Err(err) => return Err(err),
         }
         let direct = step_controlled(&part.problem, options);
-        if !matches!(&direct, Ok((_, report)) if report.converged) {
+        if !matches!(&direct, Ok(ended) if ended.report.converged) {
             levels.push(f64::NAN);
         }
         direct
@@ -1188,6 +1197,55 @@ fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved,
     })
 }
 
+/// What there is to say of the parts of the network that are at a solution
+/// which it is not operated at: whether there is another one, as a continuation
+/// finds it.
+fn not_operated_at(compiled: &Compiled, solved: &Solved, how: &How) -> Vec<Caveat> {
+    let problem = solved.held.as_ref().unwrap_or(&compiled.problem);
+    let in_doubt = parts_in_doubt::<DefaultLu>(problem, &solved.voltages);
+    if in_doubt.is_empty() {
+        return Vec::new();
+    }
+    // the two starts of `continued`; without the angles any is as good
+    let mut started = compiled.clone();
+    let mut start = |level| {
+        let _ = dc_start(&mut started, level);
+        started.problem.v_start.clone()
+    };
+    let (unloaded, usual) = (start(0.0), start(1.0));
+    let instead = |InDoubt { part, is_beyond }| {
+        let from_nothing = part.starting_from(&unloaded);
+        let mut beyond = Beyond {
+            rows: part.rows.clone(),
+            level: f64::NAN,
+            voltages: from_nothing.v_start.clone(),
+        };
+        if is_beyond && how.held_rows.is_some() {
+            return Some(beyond);
+        }
+        let is_sound = |ended: &Ended| {
+            let there = parts_in_doubt::<DefaultLu>(&part.problem, &ended.voltages);
+            ended.report.converged && !there.iter().any(|found| found.is_beyond)
+        };
+        let reached = solve_up_to_a_limit::<DefaultLu>(&from_nothing, &how.options);
+        if let Some(reached) = reached.ok().filter(|reached| !reached.level.is_nan()) {
+            (beyond.level, beyond.voltages) = (reached.level, reached.voltages);
+        } else if let Ok(ended) = step_controlled(&part.starting_from(&usual), &how.options)
+            && is_sound(&ended)
+        {
+            (beyond.level, beyond.voltages) = (1.0, ended.voltages);
+        }
+        // if it is not beyond a limit only another solution speaks against it
+        (is_beyond || beyond.level >= 1.0).then_some(beyond)
+    };
+    let beyond: Vec<Beyond> = in_doubt.into_iter().filter_map(instead).collect();
+    let limits = how.held_rows.map(|held_rows| match held_rows {
+        HeldRows::Return => LimitsKept::BySearch,
+        HeldRows::Stay => LimitsKept::ForGood,
+    });
+    compiled.caveats_not_operated_at(&solved.voltages, &beyond, limits)
+}
+
 /// How many steps the part of the network takes that takes the most, if the
 /// way that solves the one that was found solves them all.
 fn steps_of_all(
@@ -1207,14 +1265,37 @@ fn steps_of_all(
     report.converged.then_some(report.iterations)
 }
 
-/// The voltages that an iteration ended at, and what it came to.
-type Iterated = Result<(Vec<Complex64>, NewtonReport), NewtonError>;
+/// Where an iteration ended.
+struct Ended {
+    voltages: Vec<Complex64>,
+    /// What it came to.
+    report: NewtonReport,
+    /// [`Solved::in_doubt`].
+    in_doubt: bool,
+}
+
+type Iterated = Result<Ended, NewtonError>;
+
+impl Ended {
+    fn of(solver: &NewtonSolver, problem: &PfProblem, report: NewtonReport) -> Self {
+        Self {
+            voltages: solver.voltages().to_vec(),
+            report,
+            in_doubt: report.converged && solver.is_in_doubt(problem),
+        }
+    }
+}
 
 fn each_part(
     compiled: &Compiled,
-    solve: impl FnMut(&Part) -> Iterated,
+    mut solve: impl FnMut(&Part) -> Iterated,
 ) -> Result<Solved, RunError> {
-    let found = solve_each_part(&compiled.problem, solve);
+    let mut in_doubt = false;
+    let found = solve_each_part(&compiled.problem, |part| {
+        let ended = solve(part)?;
+        in_doubt |= ended.in_doubt;
+        Ok((ended.voltages, ended.report))
+    });
     let found = found.map_err(|err| newton_failed(compiled, &err))?;
     Ok(Solved {
         voltages: found.voltages,
@@ -1222,6 +1303,8 @@ fn each_part(
         unsolved: found.unsolved,
         level: 1.0,
         at_limits: Vec::new(),
+        in_doubt,
+        held: None,
     })
 }
 
@@ -1256,12 +1339,14 @@ fn at_once(
 /// converge, like one that ran out of steps.
 fn stopped(compiled: &Compiled, outcome: Iterated) -> Result<Solved, RunError> {
     match outcome {
-        Ok((voltages, report)) => Ok(Solved {
-            voltages,
-            report,
+        Ok(ended) => Ok(Solved {
+            voltages: ended.voltages,
+            report: ended.report,
             unsolved: Vec::new(),
             level: 1.0,
             at_limits: Vec::new(),
+            in_doubt: ended.in_doubt,
+            held: None,
         }),
         Err(NewtonError::Diverged { iteration }) => Ok(Solved {
             voltages: compiled.problem.v_start.clone(),
@@ -1273,6 +1358,8 @@ fn stopped(compiled: &Compiled, outcome: Iterated) -> Result<Solved, RunError> {
             unsolved: Vec::new(),
             level: 1.0,
             at_limits: Vec::new(),
+            in_doubt: false,
+            held: None,
         }),
         Err(err) => Err(newton_failed(compiled, &err)),
     }
@@ -1297,14 +1384,19 @@ fn iterate(
             });
             let matrices = of_part.as_ref().unwrap_or(&matrices);
             let solved = solve_decoupled::<DefaultLu>(problem, matrices, options)?;
-            Ok((solved.voltages, solved.report))
+            Ok(Ended {
+                voltages: solved.voltages,
+                report: solved.report,
+                // it has no Jacobian to tell
+                in_doubt: true,
+            })
         });
     }
     let Some(held_rows) = how.held_rows else {
         return at_once(compiled, |problem, _| {
             let mut solver: NewtonSolver = NewtonSolver::new(problem)?;
             let report = solver.solve(problem, options)?;
-            Ok((solver.voltages().to_vec(), report))
+            Ok(Ended::of(&solver, problem, report))
         });
     };
     let counted: Vec<Option<CountedDemand>> = compiled
@@ -1317,7 +1409,7 @@ fn iterate(
         counted: &counted,
         magnitudes: Some(&compiled.magnitude_problem()),
     };
-    let (mut at_limits, mut unsolved) = (Vec::new(), Vec::new());
+    let (mut at_limits, mut unsolved, mut held) = (Vec::new(), Vec::new(), None);
     let branches = compiled.branches_at_rows();
     let appraise = |voltages: &[Complex64], rows: &[usize]| {
         let there = branches.at(voltages, rows);
@@ -1336,6 +1428,7 @@ fn iterate(
     );
     let outcome = outcome.map(|solved| {
         at_limits = solved.limited.iter().map(|limited| limited.row).collect();
+        held = (solved.in_doubt).then(|| solved.of_problem(&compiled.problem));
         if !solved.against_setpoint.is_empty() {
             let bus_of_row = &compiled.provenance.bus_of_row;
             let rows = solved.against_setpoint.iter();
@@ -1346,11 +1439,16 @@ fn iterate(
         unsolved = solved.unsolved;
         let mut report = solved.report;
         report.iterations = solved.iterations;
-        (solved.voltages, report)
+        Ended {
+            voltages: solved.voltages,
+            report,
+            in_doubt: solved.in_doubt,
+        }
     });
     Ok(Solved {
         at_limits,
         unsolved,
+        held,
         ..stopped(compiled, outcome)?
     })
 }

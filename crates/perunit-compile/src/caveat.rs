@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 use perunit_model::{ElementRef, Kind, Network, Table};
-use perunit_numeric::{Complex64, FaultStudy, UnbalancedStudy};
+use perunit_numeric::{BusType, Complex64, FaultStudy, UnbalancedStudy};
 
 use crate::breaking::Opening;
 use crate::elements::{Branch, Note, line_or_transformer};
@@ -126,6 +126,15 @@ pub enum Caveat {
         at: Places,
         /// The highest voltage.
         highest_pu: f64,
+    },
+    /// Parts of the network at a solution that it is not operated at: beyond a
+    /// limit that lies between them and the network without injections.
+    NotOperatedAt {
+        /// The bus of each part at which this solution is furthest from what
+        /// it is compared with, beginning with the furthest of all.
+        buses: Vec<i64>,
+        /// What there is in its place.
+        instead: Instead,
     },
     /// What sets a voltage below half the nominal one or above one and a half
     /// times of it, for a DC power flow, which does not have the voltages to
@@ -336,6 +345,48 @@ impl fmt::Display for Places {
         }
         write!(f, "{}", Listed(&self.inside))
     }
+}
+
+/// What there is in place of a solution that a network is not operated at.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Instead {
+    /// Another one.
+    Another {
+        /// The voltage at the first of the buses, per unit.
+        here: Complex64,
+        /// What it is in the other solution.
+        there: Complex64,
+    },
+    /// None that was found.
+    None {
+        /// The least share to which the injections of one of the parts can
+        /// rise together, if there is a solution for any.
+        level: Option<f64>,
+    },
+    /// The power flow keeps machines within reactive limits, and what can take
+    /// its place has to do so too.
+    WithinLimits(LimitsKept),
+}
+
+/// How a power flow keeps machines within their reactive limits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LimitsKept {
+    /// It searches for a state that no voltage controller would leave.
+    BySearch,
+    /// A machine that has reached a limit stays there, as in pandapower.
+    ForGood,
+}
+
+/// A part of the network that is at a solution which it is not operated at.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Beyond {
+    /// The rows of the part.
+    pub rows: Vec<usize>,
+    /// The share of its injections that there is another solution for: 1 for
+    /// all of them, NaN if none is known.
+    pub level: f64,
+    /// The voltages of the rows in that one, or without injections, per unit.
+    pub voltages: Vec<Complex64>,
 }
 
 /// Some of a list, and how many more there are.
@@ -554,6 +605,40 @@ impl fmt::Display for Caveat {
                  {highest_pu:.3} p.u. Look for a transformer connected the wrong way round, for \
                  vn_kv of a bus that does not fit the transformers, for a setpoint that is not \
                  per unit, or for more power fed in at the end of a line than it is made for"
+            ),
+            Caveat::NotOperatedAt { buses: at, instead } => write!(
+                f,
+                "at {} the solution is not one that the network is operated at: a machine is past \
+                 the angle at which it falls out of step, or a voltage below the one at which it \
+                 collapses. {}",
+                buses(at),
+                match instead {
+                    Instead::Another { here, there } => {
+                        let of = |v: &Complex64| {
+                            let degrees = v.arg().to_degrees();
+                            format!("{:.4} p.u. at {degrees:.1} degrees", v.norm())
+                        };
+                        format!(
+                            "There is another one, which init=\"continuation\" finds, with {} at \
+                             bus {} instead of {}",
+                            of(there),
+                            at[0],
+                            of(here)
+                        )
+                    }
+                    Instead::None { level: Some(level) } => format!(
+                        "No other one was found: the injections there can rise together to {:.0} % \
+                         of what they are",
+                        (100.0 * level).floor()
+                    ),
+                    Instead::None { level: None } => "No other one was found".to_owned(),
+                    Instead::WithinLimits(LimitsKept::BySearch) => {
+                        "No other one was found within the reactive limits".to_owned()
+                    }
+                    Instead::WithinLimits(LimitsKept::ForGood) => {
+                        "enforce_q_lims=True looks for another one".to_owned()
+                    }
+                }
             ),
             Caveat::SetpointOutOfRange { elements, vm_pu } => write!(
                 f,
@@ -973,7 +1058,59 @@ impl crate::Compiled {
         past.into_iter().chain(low).chain(high).collect()
     }
 
-    /// The same for the angles, in radians, that solve the
+    /// What there is to say of parts of the network that are at a solution which
+    /// it is not operated at, or may be: nothing of one whose other solution is
+    /// the same. `limits` if the power flow keeps any.
+    pub fn caveats_not_operated_at(
+        &self,
+        voltages: &[Complex64],
+        parts: &[Beyond],
+        limits: Option<LimitsKept>,
+    ) -> Vec<Caveat> {
+        // two solutions that are closer than this are one
+        const APART_PU: f64 = 1e-6;
+        let is_bus = |row: usize| row < self.problem.n_bus() - self.provenance.internal_rows;
+        let mut least = f64::INFINITY;
+        let (mut others, mut none) = (Vec::new(), Vec::new());
+        for part in parts {
+            let there = part.rows.iter().copied().zip(part.voltages.iter().copied());
+            let furthest = there
+                .filter(|&(row, _)| is_bus(row) && self.problem.bus_types[row] != BusType::Ref)
+                .map(|(row, there)| ((voltages[row] - there).norm(), row, there))
+                .max_by(|a, b| a.0.total_cmp(&b.0));
+            match furthest {
+                Some((apart, ..)) if part.level >= 1.0 && apart <= APART_PU => {}
+                Some(furthest) if part.level >= 1.0 && limits.is_none() => others.push(furthest),
+                Some(furthest) => {
+                    least = least.min(part.level);
+                    none.push(furthest);
+                }
+                None => {}
+            }
+        }
+        let mut caveats = Vec::new();
+        for (mut found, is_another) in [(others, true), (none, false)] {
+            found.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+            let Some(&(_, row, there)) = found.first() else {
+                continue;
+            };
+            let here = voltages[row];
+            let level = least.is_finite().then_some(least);
+            caveats.push(Caveat::NotOperatedAt {
+                buses: (found.iter())
+                    .map(|&(_, row, _)| self.provenance.bus_of_row[row])
+                    .collect(),
+                instead: match limits {
+                    _ if is_another => Instead::Another { here, there },
+                    Some(kept) => Instead::WithinLimits(kept),
+                    None => Instead::None { level },
+                },
+            });
+        }
+        caveats
+    }
+
+    /// What there is to say of the angles, in radians, that solve the
     /// [`dc_problem`](Self::dc_problem). It is linear and has a solution for
     /// any power, also for more than a reactance lets through; and it takes
     /// the magnitudes of the voltages from the setpoints, whatever these are.
@@ -1782,6 +1919,40 @@ mod tests {
                 full(&[0, 6], 0.3),
                 undefined(&[2], &["ith_ka"]),
             ]
+        );
+    }
+
+    #[test]
+    fn a_solution_that_a_network_is_not_operated_at_comes_with_what_there_is_instead() {
+        let told = |instead| {
+            let buses = vec![4, 7];
+            let text = Caveat::NotOperatedAt { buses, instead }.to_string();
+            let (what, instead) = text.split_once(" collapses. ").unwrap();
+            assert!(what.starts_with("at buses 4 and 7 the solution is not one that"));
+            instead.to_owned()
+        };
+        let at = |degrees: f64| Complex64::from_polar(1.0, degrees.to_radians());
+        let (here, there) = (at(-63.24), at(58.8));
+        assert_eq!(
+            told(Instead::Another { here, there }),
+            "There is another one, which init=\"continuation\" finds, with 1.0000 p.u. at 58.8 \
+             degrees at bus 4 instead of 1.0000 p.u. at -63.2 degrees"
+        );
+        // no more than what was reached
+        let level = Some(0.857);
+        assert_eq!(
+            told(Instead::None { level }),
+            "No other one was found: the injections there can rise together to 85 % of what they are"
+        );
+        let level = None;
+        assert_eq!(told(Instead::None { level }), "No other one was found");
+        assert_eq!(
+            told(Instead::WithinLimits(LimitsKept::BySearch)),
+            "No other one was found within the reactive limits"
+        );
+        assert_eq!(
+            told(Instead::WithinLimits(LimitsKept::ForGood)),
+            "enforce_q_lims=True looks for another one"
         );
     }
 

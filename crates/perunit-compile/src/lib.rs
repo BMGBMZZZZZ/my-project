@@ -57,7 +57,7 @@ mod topology;
 mod units;
 mod without_load;
 
-pub use caveat::{Caveat, Places, StatesOfFault, WithoutValue};
+pub use caveat::{Beyond, Caveat, Instead, LimitsKept, Places, StatesOfFault, WithoutValue};
 pub use dc_results::dc_results;
 pub use elements::Branch;
 pub use error::CompileError;
