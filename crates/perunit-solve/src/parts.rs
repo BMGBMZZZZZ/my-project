@@ -127,3 +127,70 @@ fn between<T: Copy + AddAssign>(
     }
     CscMatrix::from_triplets(rows.len(), rows.len(), &entries)
 }
+
+#[cfg(test)]
+mod tests {
+    use perunit_numeric::Complex64;
+
+    use super::*;
+
+    /// Six rows, the first and the last with a given voltage, and branches of
+    /// which no two are alike, nor their two directions.
+    fn network(branches: &[(usize, usize)]) -> PfProblem {
+        let mut entries = Vec::new();
+        for (k, &(from, to)) in branches.iter().enumerate() {
+            let y = |a: f64| Complex64::new(a + k as f64, -10.0 - a);
+            let rows = [(from, from), (from, to), (to, from), (to, to)];
+            entries.extend((1..).zip(rows).map(|(a, (r, c))| (r, c, y(f64::from(a)))));
+        }
+        let of_a_row = |row: u8| Complex64::from_polar(1.0 + 0.1 * f64::from(row), 0.2);
+        let (of_rows, free) = ((0..6).map(of_a_row).collect::<Vec<_>>(), BusType::Pq);
+        PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(6, 6, &entries),
+            bus_types: vec![BusType::Ref, BusType::Pv, free, free, free, BusType::Ref],
+            s_sched: of_rows.iter().map(|s| -s).collect(),
+            v_start: of_rows,
+            i_sched: Vec::new(),
+        }
+    }
+
+    fn currents(problem: &PfProblem, voltages: &[Complex64]) -> Vec<Complex64> {
+        let mut out = vec![Complex64::ZERO; voltages.len()];
+        problem.ybus.mul_vec_into(voltages, &mut out);
+        out
+    }
+
+    #[test]
+    fn a_network_falls_apart_at_its_reference_rows() {
+        // 1 - 0 - 2 - 3 - 5 - 4, and the two that are given are joined as well
+        let whole = network(&[(0, 1), (0, 2), (2, 3), (3, 5), (5, 4), (0, 5)]);
+        let parts = parts(&whole);
+        let rows: Vec<_> = parts.iter().map(|part| part.rows.clone()).collect();
+        assert_eq!(rows, [vec![0, 1], vec![0, 2, 3, 5], vec![4, 5]]);
+        let its_own: Vec<_> = parts.iter().map(Part::its_own).collect();
+        assert_eq!(its_own, [vec![1], vec![2, 3], vec![4]]);
+        for part in &parts {
+            // what its own rows draw at some voltages is what they draw in all
+            let (of_all, of_part) = (
+                currents(&whole, &whole.v_start),
+                currents(&part.problem, &part.of_rows(&whole.v_start)),
+            );
+            for row in part.its_own() {
+                let at = part.rows.binary_search(&row).unwrap();
+                assert!((of_part[at] - of_all[row]).norm() < 1e-12);
+            }
+            assert_eq!(part.problem.bus_types, part.of_rows(&whole.bus_types));
+            assert_eq!(part.problem.s_sched, part.of_rows(&whole.s_sched));
+            assert_eq!(part.problem.v_start, part.of_rows(&whole.v_start));
+            assert!(part.problem.i_sched.is_empty());
+            assert_eq!(part.of_matrix(&whole.ybus), part.problem.ybus);
+        }
+    }
+
+    #[test]
+    fn a_network_that_hangs_together_is_not_taken_apart() {
+        let whole = network(&[(0, 1), (1, 2), (2, 3), (3, 5), (5, 4), (4, 1)]);
+        assert!(parts(&whole).is_empty());
+    }
+}
