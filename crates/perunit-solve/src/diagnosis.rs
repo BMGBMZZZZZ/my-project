@@ -11,11 +11,12 @@
 //! about. `python/tests/test_failures.py` counts how often either is a bus
 //! of the element with the error.
 //!
-//! Where a network falls apart at its reference buses ([`parts`]) it is
-//! mostly one part that is not solved, and the others have nothing to do with
-//! it. They stop where the step that all have in common leaves them, though,
-//! and the largest mismatch at the start is at the largest load of all. So
-//! both are looked for in the part that is not solved by itself either.
+//! Where a network falls apart at its reference buses
+//! ([`parts`](crate::parts)) it is mostly one part that is not solved, and the
+//! others have nothing to do with it. They stop where the step that all have in
+//! common leaves them, though, and the largest mismatch at the start is at the
+//! largest load of all. So both are looked for in the part that is not solved,
+//! by itself.
 
 use std::cmp::Ordering;
 
@@ -24,11 +25,11 @@ use perunit_numeric::{Complex64, PfProblem};
 use crate::continuation::{Unloaded, solve_by_continuation};
 use crate::linear::SparseLu;
 use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
-use crate::parts::{Part, parts};
+use crate::parts::Part;
 
 /// The steps the iteration with step control is given, unless the options
 /// allow more.
-const STEPS: usize = 40;
+pub const STEPS: usize = 40;
 
 /// The iterations a continuation is given at every level.
 pub const ITERATIONS: usize = 10;
@@ -78,65 +79,39 @@ pub struct Diagnosis {
 /// finds no solution a continuation in the load level is tried, with
 /// [`ITERATIONS`] a level, unless it `was_continued` to begin with.
 ///
-/// If neither finds one it is a part of the network that is told of, if the
-/// network has several and one of them is not solved by itself: the hardest
-/// one, which is one that neither solves if there is any. No others than the
-/// `unsolved` ones are looked at if these are known already; what is told is
-/// what the two ways make of that part then, solved or not.
+/// Of a network of several parts those that are not solved are to be given as
+/// `unsolved`. Each of them is looked at by itself, and it is the hardest one
+/// that is told of, which is one that neither way solves if there is any.
+/// Without any the problem is looked at as a whole.
 ///
-/// `None` if the problem cannot be started on at all.
+/// `None` if there is nothing that can be started on.
 pub fn diagnose<L: SparseLu>(
     problem: &PfProblem,
     unsolved: &[Part],
     options: &NewtonOptions,
     was_continued: bool,
 ) -> Option<Diagnosis> {
-    let by_itself = |part: &Part| {
-        let found = with_step_control::<L>(&part.problem, options)?.0;
-        Some(found.or_continued::<L>(&part.problem, options))
+    let by_itself = |problem: &PfProblem| {
+        let found = with_step_control::<L>(problem, options)?;
+        Some(match was_continued {
+            true => found,
+            false => found.or_continued::<L>(problem, options),
+        })
     };
-    if !unsolved.is_empty() {
-        let found = (unsolved.iter()).filter_map(|part| Some((part, by_itself(part)?)));
-        let (part, hardest) = found.max_by(|(_, a), (_, b)| a.hardness_against(b))?;
-        return Some(hardest.within(problem, part));
+    if unsolved.is_empty() {
+        return by_itself(problem);
     }
-    let (mut whole, solver) = with_step_control::<L>(problem, options)?;
-    if whole.solved_in.is_some() {
-        return Some(whole);
-    }
-    let parts = parts(problem);
-    let is_left = |&row: &usize| {
-        solver.angle_unknown(row).is_some() && solver.missing(row) > options.tolerance_pu
-    };
-    let left = parts.iter().filter(|part| part.rows.iter().any(is_left));
-    let stuck = left
-        .filter_map(|part| Some((part, by_itself(part)?)))
-        .filter(|(_, found)| found.solved_in.is_none())
-        .max_by(|(_, a), (_, b)| a.hardness_against(b))
-        .map(|(part, found)| found.within(problem, part));
-    match stuck {
-        Some(stuck) if !stuck.by_continuation => return Some(stuck),
-        // what is recommended has to solve all of them together
-        _ if !was_continued => whole = whole.or_continued::<L>(problem, options),
-        _ => {}
-    }
-    Some(match stuck {
-        Some(stuck) => Diagnosis {
-            stuck_at: stuck.stuck_at,
-            at_start: stuck.at_start,
-            out_of_reach: stuck.out_of_reach,
-            ..whole
-        },
-        None => whole,
-    })
+    let found = (unsolved.iter()).filter_map(|part| Some((part, by_itself(&part.problem)?)));
+    let (part, hardest) = found.max_by(|(_, a), (_, b)| a.hardness_against(b))?;
+    Some(hardest.within(problem, part))
 }
 
-/// What an iteration with step control makes of a problem, and the solver as
-/// it left it. `None` if the problem cannot be started on.
+/// What an iteration with step control makes of a problem. `None` if the
+/// problem cannot be started on.
 fn with_step_control<L: SparseLu>(
     problem: &PfProblem,
     options: &NewtonOptions,
-) -> Option<(Diagnosis, NewtonSolver<L>)> {
+) -> Option<Diagnosis> {
     let mut solver: NewtonSolver<L> = NewtonSolver::new(problem).ok()?;
     let none = NewtonOptions {
         max_iterations: 0,
@@ -162,7 +137,7 @@ fn with_step_control<L: SparseLu>(
         .filter(went_to_nothing)
         .and_then(|miss| take_all::<L>(problem, miss.bus))
         .unwrap_or(false);
-    let found = Diagnosis {
+    Some(Diagnosis {
         rows: (0..problem.n_bus()).collect(),
         solved_in,
         by_continuation: false,
@@ -170,8 +145,7 @@ fn with_step_control<L: SparseLu>(
         stuck_at,
         at_start,
         out_of_reach,
-    };
-    Some((found, solver))
+    })
 }
 
 impl Diagnosis {
@@ -257,6 +231,7 @@ fn largest<L: SparseLu>(solver: &NewtonSolver<L>) -> Option<Miss> {
 mod tests {
     use super::*;
     use crate::linear::DefaultLu;
+    use crate::parts::parts;
     use perunit_numeric::{BusType, Complex64, CscMatrix};
 
     /// A reference bus and `loads.len()` buses behind it in a row, with a
@@ -304,8 +279,9 @@ mod tests {
         all
     }
 
+    /// What is told if none of its parts were solved.
     fn of(problem: &PfProblem) -> Diagnosis {
-        diagnose::<DefaultLu>(problem, &[], &NewtonOptions::default(), false).unwrap()
+        of_those(problem, &parts(problem))
     }
 
     fn of_those(problem: &PfProblem, unsolved: &[Part]) -> Diagnosis {
@@ -361,10 +337,11 @@ mod tests {
             assert_eq!(found.at_start.unwrap().bus, row);
             assert!(found.voltages[row].norm() < 0.8);
         }
-        // without it there is a solution, of all the others together
-        let found = of(&from_one_busbar(&[feeders[0].clone(), feeders[2].clone()]));
-        assert!(found.solved_in.is_some());
-        assert_eq!(found.rows, [0, 1, 2]);
+        // and if it is not known which it is, all of them are looked at in one
+        // iteration, which ends where the weakest of them gets no further
+        let found = of_those(&whole, &[]);
+        assert_eq!((found.solved_in, found.by_continuation), (None, false));
+        assert_eq!(found.rows, [0, 1, 2, 3, 4]);
     }
 
     #[test]
@@ -425,13 +402,12 @@ mod tests {
         let both = from_one_busbar(&[chain(&[strong], &[11.9]), long_cable()]);
         let found = of(&both);
         assert_eq!((found.solved_in, found.by_continuation), (None, true));
-        assert_eq!(found.rows, [0, 1, 2]);
+        assert_eq!(found.rows, [2]);
         assert!((found.voltages[2].norm() - 1.0438).abs() < 1e-4);
-        assert!((found.voltages[1].norm() - 0.6).abs() < 0.1);
         let at = |found: &Diagnosis| [found.stuck_at, found.at_start].map(|miss| miss.unwrap().bus);
         assert_eq!(at(&found), [2, 2]);
-        // if a continuation of both was what failed it is not recommended
-        let found = diagnose::<DefaultLu>(&both, &[], &options, true).unwrap();
+        // if a continuation of both was what failed it is not told
+        let found = diagnose::<DefaultLu>(&both, &parts(&both), &options, true).unwrap();
         assert!(!found.by_continuation);
         assert_eq!(at(&found), [2, 2]);
     }

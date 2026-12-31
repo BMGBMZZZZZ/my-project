@@ -747,7 +747,7 @@ impl<L: SparseLu> NewtonSolver<L> {
 
 /// The larger of two numbers, and a NaN if either is one, which `f64::max`
 /// passes over.
-fn larger(a: f64, b: f64) -> f64 {
+pub(crate) fn larger(a: f64, b: f64) -> f64 {
     if a.is_nan() || b.is_nan() {
         f64::NAN
     } else {

@@ -141,8 +141,9 @@ def runpp(
         slower, and it arrives where a direct solve does not. If it does not
         arrive, the error says up to what share of the injections a solution
         was found; that is where this path ends, not a proof that no
-        solution lies beyond it. ``"auto"``, pandapower's default, is taken
-        as ``"dc"``.
+        solution lies beyond it. What has nothing in common but external
+        grids and slack generators is taken through its levels by itself.
+        ``"auto"``, pandapower's default, is taken as ``"dc"``.
 
         pandapower starts the magnitudes at 1 p.u. (``"dc"``, ``"flat"``) or
         at the mean of the setpoints (``"auto"``), and its flat start leaves
@@ -197,13 +198,14 @@ def runpp(
         control: a step that does not bring the mismatch down is halved
         until it does, which helps from a poor start or near the limit of
         the network and changes nothing where every step of ``"nr"`` brings
-        it down. ``"fdxb"`` and ``"fdbx"``: the fast-decoupled method in its
-        two variants, which factorizes two constant matrices once and takes
-        more, cheaper steps; ``"fdxb"`` is the usual one, ``"fdbx"`` suits
-        networks with much resistance. All stop at the same tolerance, and
-        where they end at the same solution they give the same result; the
-        fast-decoupled ones hold the mismatch divided by the voltage
-        magnitude against it, as pandapower's do.
+        it down. What has nothing in common but external grids and slack
+        generators takes its steps by itself. ``"fdxb"`` and ``"fdbx"``: the
+        fast-decoupled method in its two variants, which factorizes two
+        constant matrices once and takes more, cheaper steps; ``"fdxb"`` is
+        the usual one, ``"fdbx"`` suits networks with much resistance. All
+        stop at the same tolerance, and where they end at the same solution
+        they give the same result; the fast-decoupled ones hold the mismatch
+        divided by the voltage magnitude against it, as pandapower's do.
     enforce_q_lims
         Whether reactive limits (``min_q_mvar``, ``max_q_mvar``) are kept.
         Generators and the ends of DC lines: a bus whose machines would have to
@@ -398,10 +400,11 @@ def _not_converged(
     elif math.isinf(mismatch):
         text = f"the power flow diverged: after {iterations} {steps} the mismatch is not a finite number"
     elif algorithm == "nr_damped" and iterations < max_iteration:
-        text = f"the power flow did not converge: after {iterations} Newton steps no part of the next one brings the mismatch down; {left}"
+        text = f"the power flow did not converge: after {iterations} Newton steps no fraction of the next one brings the mismatch down; {left}"
     else:
         text = f"the power flow did not converge within {max_iteration} {steps}; {left}"
     stuck, start = out["stuck_at"], out["at_start"]
+    begin = 'init="flat", ' if init == "flat" else ""
     buses: tuple[int, ...] = ()
     with_limits = f" and {without_limits}" if limited else ""
     ends_elsewhere = (
@@ -421,14 +424,16 @@ def _not_converged(
         elif limited:
             more_steps = "more steps and " if out["solved_in"] > max_iteration else ""
             text += f"with {more_steps}{without_limits} it has a solution"
+        elif out["is_no_way_for_all"]:
+            text += "with step control it has a solution"
         elif reactive_limits == "return":
             # which controls its steps when it has to
-            text += f"with more steps it is solved: max_iteration={steps}"
+            text += f"with more steps it is solved: {begin}max_iteration={steps}"
         elif reactive_limits == "stay":
             # which does not go with step control, but the other way with limits does
-            text += f"with step control it is solved: enforce_q_lims=True, max_iteration={steps}"
+            text += f"with step control it is solved: {begin}enforce_q_lims=True, max_iteration={steps}"
         else:
-            text += f'with step control it is solved: algorithm="nr_damped", max_iteration={steps}'
+            text += f'with step control it is solved: {begin}algorithm="nr_damped", max_iteration={steps}'
     elif stuck is not None and not out["rounding_is_all"]:
         name, bus, most = stuck
         buses = (bus,)
@@ -442,16 +447,21 @@ def _not_converged(
             if start is not None and start[0] != name:
                 buses += (start[1],) if start[1] != bus else ()
                 text += f", and at {start[0]}, where it is largest at the start"
+            if limited and reactive_limits == "stay" and not out["by_continuation"]:
+                text += (
+                    "; enforce_q_lims=True may find a solution all the same, since it does not need one with every "
+                    "voltage held to begin with"
+                )
         if out["by_continuation"]:
             text += f"; with the injections raised step by step{with_limits} it "
             if out["at_another_state"]:
                 text += ends_elsewhere
-            elif limited:
+            elif limited or out["is_no_way_for_all"]:
                 text += "has a solution"
             elif reactive_limits == "off":
                 text += 'is solved: init="continuation", algorithm="nr", max_iteration=10'
             else:
-                text += "is solved: enforce_q_lims=True, max_iteration=10"
+                text += f"is solved: {begin}enforce_q_lims=True, max_iteration=10"
     if out["as_good_as_zero"] is not None:
         why, bus = out["as_good_as_zero"]
         text += f"; {'besides, ' if buses else ''}{why}, or raise tolerance_mva above that"

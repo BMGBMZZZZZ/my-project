@@ -6,7 +6,9 @@
 
 use std::ops::AddAssign;
 
-use perunit_numeric::{BusType, CscMatrix, PfProblem};
+use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem};
+
+use crate::newton::{NewtonError, NewtonReport, larger};
 
 /// Some rows of a network that share nothing with the others but reference
 /// rows, as a problem of its own.
@@ -50,6 +52,92 @@ pub fn parts(problem: &PfProblem) -> Vec<Part> {
         return Vec::new();
     }
     groups.into_iter().map(|rows| part(problem, rows)).collect()
+}
+
+/// What became of a network of which every part was solved by itself.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EachPart {
+    /// The voltages, per unit: those that every part ended at, or began with
+    /// if its numbers overflowed.
+    pub voltages: Vec<Complex64>,
+    /// It has converged if every part has, and has the most steps and the
+    /// largest mismatch of them all. Otherwise it has those of the parts that
+    /// have not.
+    pub report: NewtonReport,
+    /// The parts that are not solved, of a network that has several.
+    pub unsolved: Vec<Part>,
+}
+
+/// Solves every part of a network by itself: `solve` returns the voltages of
+/// one and what its iteration came to. A network that hangs together is its
+/// only part.
+///
+/// Parts do not act on each other, but in one iteration for all of them they
+/// can: step control takes the same share of every step for all, which is
+/// what the part with the greatest trouble allows, and stops all of them
+/// where that one gets no further.
+///
+/// # Errors
+///
+/// What `solve` reports of a part, said of the network. A part whose numbers
+/// overflowed is not solved, which is no error.
+pub fn solve_each_part(
+    problem: &PfProblem,
+    mut solve: impl FnMut(&Part) -> Result<(Vec<Complex64>, NewtonReport), NewtonError>,
+) -> Result<EachPart, NewtonError> {
+    let mut each = parts(problem);
+    let has_several = !each.is_empty();
+    if !has_several {
+        each.push(Part {
+            rows: (0..problem.n_bus()).collect(),
+            problem: problem.clone(),
+        });
+    }
+    let mut voltages = problem.v_start.clone();
+    let of_none = |converged| NewtonReport {
+        converged,
+        iterations: 0,
+        mismatch_pu: 0.0,
+    };
+    let (mut solved, mut not_solved) = (of_none(true), of_none(false));
+    let mut unsolved = Vec::new();
+    for part in each {
+        let report = match solve(&part) {
+            Ok((found, report)) => {
+                for (&row, v) in part.rows.iter().zip(found) {
+                    voltages[row] = v;
+                }
+                report
+            }
+            Err(NewtonError::Diverged { iteration }) => NewtonReport {
+                converged: false,
+                iterations: iteration,
+                mismatch_pu: f64::INFINITY,
+            },
+            Err(err) => return Err(err.at(|row| part.rows[row])),
+        };
+        let all = match report.converged {
+            true => &mut solved,
+            false => &mut not_solved,
+        };
+        all.iterations = all.iterations.max(report.iterations);
+        all.mismatch_pu = larger(all.mismatch_pu, report.mismatch_pu);
+        if !report.converged {
+            unsolved.push(part);
+        }
+    }
+    let report = match unsolved.is_empty() {
+        true => solved,
+        false => not_solved,
+    };
+    if !has_several {
+        unsolved.clear();
+    }
+    Ok(EachPart {
+        voltages,
+        report,
+        unsolved,
+    })
 }
 
 /// The rows that are not reference rows, in groups that hang together without
@@ -192,5 +280,65 @@ mod tests {
     fn a_network_that_hangs_together_is_not_taken_apart() {
         let whole = network(&[(0, 1), (1, 2), (2, 3), (3, 5), (5, 4), (4, 1)]);
         assert!(parts(&whole).is_empty());
+        // it is its only part then
+        let mut asked = Vec::new();
+        let found = solve_each_part(&whole, |part| {
+            asked.push(part.clone());
+            Ok((vec![Complex64::I; 6], after(7, 0.5)))
+        });
+        let found = found.unwrap();
+        assert_eq!(asked.len(), 1);
+        assert_eq!(asked[0].rows, [0, 1, 2, 3, 4, 5]);
+        assert_eq!(asked[0].problem, whole);
+        assert_eq!(found.voltages, [Complex64::I; 6]);
+        assert_eq!((found.report, found.unsolved), (after(7, 0.5), Vec::new()));
+    }
+
+    /// What an iteration came to that has converged, if so little is left.
+    fn after(iterations: usize, mismatch_pu: f64) -> NewtonReport {
+        NewtonReport {
+            converged: mismatch_pu < 1e-3,
+            iterations,
+            mismatch_pu,
+        }
+    }
+
+    #[test]
+    fn every_part_is_solved_by_itself() {
+        // three of them: 1, 2 and 3, 4
+        let whole = network(&[(0, 1), (0, 2), (2, 3), (3, 5), (5, 4)]);
+        let all_with = |reports: [NewtonReport; 3]| {
+            let mut asked = 0;
+            let found = solve_each_part(&whole, |part| {
+                asked += 1;
+                if reports[asked - 1].mismatch_pu.is_infinite() {
+                    return Err(NewtonError::Diverged { iteration: 3 });
+                }
+                let v = Complex64::new(asked as f64, 0.0);
+                Ok((vec![v; part.rows.len()], reports[asked - 1]))
+            });
+            found.unwrap()
+        };
+        let found = all_with([after(4, 1e-9), after(2, 1e-4), after(3, 0.0)]);
+        // the reference rows 0 and 5 belong to two of them, and are given
+        let of_rows = [1, 2, 2, 3].map(|part| Complex64::new(f64::from(part), 0.0));
+        assert_eq!(found.voltages[1..5], of_rows);
+        assert_eq!((found.report, found.unsolved), (after(4, 1e-4), Vec::new()));
+        // what is said is said of those that are not solved
+        let found = all_with([after(9, 0.0), after(2, 0.1), after(5, 0.3)]);
+        assert_eq!(found.report, after(5, 0.3));
+        assert_eq!(found.unsolved, parts(&whole)[1..]);
+        // with the voltages of the start where there are none
+        let overflow = after(3, f64::INFINITY);
+        let found = all_with([after(9, 0.0), overflow, after(2, 0.3)]);
+        assert_eq!(found.report, overflow);
+        assert_eq!(found.voltages[2..4], whole.v_start[2..4]);
+        assert_eq!(found.voltages[4], of_rows[3]);
+        // an error is one of the network, at a row of the network
+        let failed = solve_each_part(&whole, |part| match part.its_own()[..] {
+            [2, 3] => Err(NewtonError::IsolatedBus { bus: 1 }),
+            _ => Ok((part.problem.v_start.clone(), after(1, 0.0))),
+        });
+        assert_eq!(failed, Err(NewtonError::IsolatedBus { bus: 2 }));
     }
 }

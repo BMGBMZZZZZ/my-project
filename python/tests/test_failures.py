@@ -100,7 +100,7 @@ def test_steps_are_counted_as_they_were_taken():
     for allowed in (10, 200):
         error = failure(overloaded, algorithm="nr_damped", max_iteration=allowed)
         assert error.iterations < 10
-        assert f"after {error.iterations} Newton steps no part of the next one brings the mismatch down" in str(error)
+        assert f"after {error.iterations} Newton steps no fraction of the next one brings the mismatch down" in str(error)
     assert "within 2 Newton steps" in str(failure(overloaded, algorithm="nr_damped", max_iteration=2))
     # a run whose numbers overflow did not converge either
     for algorithm in ("fdxb", "fdbx"):
@@ -317,6 +317,116 @@ def test_what_only_raising_the_injections_solves_is_solved_with_reactive_limits_
     net.line.loc[0, "from_bus"] = near
     error = str(failure(net, enforce_q_lims="pandapower"))
     assert "; with the injections raised step by step and the limits of the generators left out it has a solution" in error
+
+
+def cable_with_little_load(net, km):
+    """2 kW of a constant current behind 20-kV cable of its own grid. Behind 276 km it takes step control to solve, behind
+    400 km a continuation. Returns the bus at the end."""
+    grid, end = pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, end, km, 0.125, 0.11, 300.0, 1.0)
+    pp.create_load(net, end, 0.002, 0.0004, const_i_p_percent=100.0, const_i_q_percent=100.0)
+    return end
+
+
+def loaded_transformer(net):
+    """90 MW behind a transformer of 40 MVA, on a grid of its own, which Newton's method solves in a few steps."""
+    grid, end = pp.create_bus(net, 110.0), pp.create_bus(net, 20.0)
+    pp.create_ext_grid(net, grid)
+    pp.create_transformer_from_parameters(net, grid, end, 40.0, 110.0, 20.0, 0.4, 10.0, 20.0, 0.1)
+    pp.create_load(net, end, 90.0)
+    return end
+
+
+@pytest.mark.parametrize("cable_first", [False, True])
+def test_networks_beside_each_other_do_not_share_the_steps_of_step_control(cable_first):
+    """Together they got no further with it, though each of them does alone, and the transformer was named besides."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    if cable_first:
+        end, other = cable_with_little_load(net, 276.0), loaded_transformer(net)
+    else:
+        other, end = loaded_transformer(net), cable_with_little_load(net, 276.0)
+    alone = [pp.create_empty_network(sn_mva=1.0) for _ in range(2)]
+    ends = cable_with_little_load(alone[0], 276.0), loaded_transformer(alone[1])
+    for one in alone:
+        perunit.runpp(one, algorithm="nr_damped", max_iteration=40)
+    for init, begin in (("dc", ""), ("flat", 'init="flat", ')):
+        error = failure(net, init=init)
+        said = re.search(rf"; the part of the network with bus {end} is not solved: with step control it is solved: {begin}(.*)$", str(error))
+        assert error.buses == (end,) and said[1] == 'algorithm="nr_damped", max_iteration=10'
+        perunit.runpp(net, init=init, algorithm="nr_damped", max_iteration=10)
+        for at, one, its in ((end, alone[0], ends[0]), (other, alone[1], ends[1])):
+            assert net.res_bus.vm_pu[at] == pytest.approx(one.res_bus.vm_pu[its], abs=1e-9)
+
+
+def test_a_solution_beside_the_part_that_is_not_solved_is_not_held_against_it():
+    """What feeds in at the end of a line with 100 degrees across it is solved by itself. A continuation solves the cable, at
+    voltages at which a network is operated, and it was said to end at others."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    end = cable_with_little_load(net, 400.0)
+    grid, far = pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, far, 1.0, 10.0, 1.0, 0.0, 1.0)
+    z, turned = complex(10.0, 1.0), complex(math.cos(math.radians(100.0)), math.sin(math.radians(100.0)))
+    pp.create_gen(net, far, (400.0 * turned * ((turned - 1) / z).conjugate()).real)
+    error = failure(net)
+    way = 'with the injections raised step by step it is solved: init="continuation", algorithm="nr", max_iteration=10'
+    assert error.buses == (end,) and f"look at bus {end} first" in str(error) and str(error).endswith(f"; {way}")
+    with pytest.warns(UserWarning, match=r"^line\[1\]: the voltages at the two ends are more than 90 degrees apart"):
+        perunit.runpp(net, init="continuation", algorithm="nr", max_iteration=10)
+    assert net.res_bus.va_degree[far] == pytest.approx(100.0) and net.res_bus.vm_pu[end] == pytest.approx(1.0438, abs=1e-4)
+
+
+def test_a_continuation_begins_in_every_part_where_that_one_can():
+    """80 MW that a shunt of 100 MW needs beside what a line brings: without them it has no solution, so there is nothing to
+    raise the injections from. The cable beside it needs just that."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, held = pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, held, 25.0, 0.0, 0.4, 0.0, 1.0)
+    pp.create_shunt(net, held, p_mw=100.0, q_mvar=0.0)
+    pp.create_gen(net, held, 80.0)
+    end = cable_with_little_load(net, 400.0)
+    perunit.runpp(net, init="continuation")
+    assert net.res_ext_grid.p_mw[0] == pytest.approx(20.0, abs=1e-6)
+    assert net.res_bus.vm_pu[end] == pytest.approx(1.0438, abs=1e-4)
+    # one that is solved up to some level, and one at none
+    net.gen["p_mw"] = 0.0
+    error = failure(net, init="continuation")
+    assert math.isnan(error.level) and error.buses == (held,)
+    net.gen["p_mw"], net.load["p_mw"] = 80.0, 200.0
+    error = failure(net, init="continuation")
+    assert 0.0 < error.level < 1.0 and error.buses == (end,)
+
+
+@pytest.mark.parametrize("algorithm", ["nr", "nr_damped", "fdxb", "fdbx"])
+def test_the_part_that_an_algorithm_does_not_solve_is_named(algorithm):
+    """The bus with the largest load is in a part that is solved, wherever it stands."""
+    for order in (1, -1):
+        loads = [30.0, 40.0, 35.0][::order]
+        feeders = [stiff_feeder(p_mw, r=2.0 if p_mw == 35.0 else 0.5) for p_mw in loads]
+        # 5.385 ohm bring 27.1 MW, `U^2 / (2 (|z| + r))`, and 5.025 ohm 36.2, or 40.4 with 5 Mvar fed in at the end
+        net, ends = beside_each_other(*feeders, apart=False)
+        net.load.loc[loads.index(40.0), "q_mvar"] = -5.0
+        error = failure(net, algorithm=algorithm, max_iteration=100)
+        assert error.buses == (ends[loads.index(35.0)],), loads
+        net.load.loc[loads.index(35.0), "p_mw"] = 25.0
+        perunit.runpp(net, algorithm=algorithm, max_iteration=100)
+
+
+def test_pandapowers_way_refers_to_the_other_one_where_a_voltage_cannot_be_held():
+    """1.1 p.u. at the end of 0.3 + j0.05 ohm at 0.4 kV takes 49 kW fed in there, `(U2^2 r - U1 U2 |z|) / |z|^2`, whatever the
+    reactive power, and there is a load of 39.7 kW. With the 30 kvar that there are it is supplied at 0.927 p.u."""
+    net, ends = beside_each_other((0.4, 1.0, (0.3, 0.05), 0.0397, (1.1, 0.03)), stiff_feeder(1.0), apart=True)
+    hint = "; enforce_q_lims=True may find a solution all the same"
+    error = failure(net, enforce_q_lims="pandapower")
+    assert error.buses == (ends[0],) and hint in str(error)
+    assert hint not in str(failure(net))
+    perunit.runpp(net, enforce_q_lims=True)
+    v = net.res_bus.vm_pu[ends[0]]
+    # by hand: |U2|^2 + z* s, with what the machine and the load make of it, is as large as U1 U2
+    assert abs(v * v + complex(0.3, -0.05) / 0.16 * complex(0.0397, -0.03)) == pytest.approx(v, abs=1e-6)
+    assert v == pytest.approx(0.9271, abs=1e-4)
 
 
 def test_step_control_is_recommended_whether_limits_are_enforced_or_not_if_there_are_none():
