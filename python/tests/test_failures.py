@@ -377,6 +377,15 @@ def test_a_solution_beside_the_part_that_is_not_solved_is_not_held_against_it():
     assert net.res_bus.va_degree[far] == pytest.approx(100.0) and net.res_bus.vm_pu[end] == pytest.approx(1.0438, abs=1e-4)
 
 
+def test_what_every_part_solves_by_itself_is_the_solution_whatever_the_tolerance():
+    """10 MVA are more than is missing at the end of the cable to begin with. It left that for 1e38 while the other one was
+    iterated, and the network was refused."""
+    net, (end,) = beside_each_other(stiff_feeder(34.0), apart=True)
+    far = cable_with_little_load(net, 446.0)
+    perunit.runpp(net, algorithm="fdbx", tolerance_mva=10.0)
+    assert net.res_bus.vm_pu[[far, end]].to_numpy() == pytest.approx([1.0, 0.858], abs=1e-3)
+
+
 def test_a_continuation_begins_in_every_part_where_that_one_can():
     """80 MW that a shunt of 100 MW needs beside what a line brings: without them it has no solution, so there is nothing to
     raise the injections from. The cable beside it needs just that."""
@@ -397,6 +406,42 @@ def test_a_continuation_begins_in_every_part_where_that_one_can():
     net.gen["p_mw"], net.load["p_mw"] = 80.0, 200.0
     error = failure(net, init="continuation")
     assert 0.0 < error.level < 1.0 and error.buses == (end,)
+    # of both it is the one at none, however much is missing at the other
+    net.gen["p_mw"] = 0.0
+    error = failure(net, init="continuation")
+    assert math.isnan(error.level) and error.buses == (held,)
+
+
+def test_of_a_continuation_it_is_the_part_that_it_solves_the_smallest_share_of():
+    """The share was that of this one, and the bus that of the one where the most is missing."""
+    # 36.2 MW at the end of 1 km, and 1.81 at the end of 20
+    near, far = stiff_feeder(60.0), (20.0, 20.0, (0.5, 5.0), 3.6, None)
+    for feeders, at in (((near, far), 1), ((far, near), 0)):
+        net, ends = beside_each_other(*feeders, apart=False)
+        error = failure(net, init="continuation")
+        assert error.buses == (ends[at],) and error.level == pytest.approx(1.81 / 3.6, abs=1e-3)
+        net.load.loc[at, "p_mw"] = 1.8
+        error = failure(net, init="continuation")
+        assert error.buses == (ends[1 - at],) and error.level == pytest.approx(36.2 / 60.0, abs=1e-3)
+
+
+def test_another_way_than_a_continuation_is_recommended_without_it():
+    """100 MW go to a load of 82.57 MW over 0.6 + j1 ohm at 20 kV, and what is left over is lost there. Of half of both only a
+    quarter as much is lost, and what is left over then is more than the 2.7 MW that the line of 150 ohm to the grid takes."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, load, generator = pp.create_buses(net, 3, 20.0)
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, load, 1.0, 0.0, 150.0, 0.0, 1.0)
+    pp.create_line_from_parameters(net, load, generator, 1.0, 0.6, 1.0, 0.0, 1.0)
+    pp.create_gen(net, load, 0.0)
+    pp.create_gen(net, generator, 100.0)
+    pp.create_load(net, load, 82.57)
+    error = failure(net, init="continuation")
+    assert 0.0 < error.level < 0.5
+    # the continuation would be the same one again
+    assert str(error).endswith('; with step control it is solved: init="dc", algorithm="nr_damped", max_iteration=10')
+    perunit.runpp(net, init="dc", algorithm="nr_damped", max_iteration=10)
+    assert net.res_line.p_from_mw[1] + net.res_line.p_to_mw[1] == pytest.approx(100.0 - 82.57, abs=2.7)
 
 
 @pytest.mark.parametrize("limits", [False, True, "pandapower"])
@@ -440,6 +485,21 @@ def test_a_part_whose_numbers_overflow_at_the_start_is_named(limits):
             error = failure(net, enforce_q_lims=limits, max_iteration=steps)
             assert str(error).endswith(f"; look at bus {ends[at]} first, where the mismatch overflows at the start already")
             assert (error.buses, error.iterations, error.mismatch_pu) == ((ends[at],), 0, math.inf)
+
+
+@pytest.mark.parametrize("p_mw, q_mvar", [(1.7e308, 0.0), (0.0, 1.7e308)])
+def test_a_load_beyond_all_measure_is_named_and_not_the_one_behind_it(p_mw, q_mvar):
+    """What overflows is the first step, or the angles to begin with. The other one was named, or none, or the start."""
+    net, (end,) = beside_each_other(stiff_feeder(p_mw), apart=True)
+    net.load["q_mvar"] = q_mvar
+    behind = pp.create_bus(net, 20.0)
+    pp.create_line_from_parameters(net, end, behind, 1.0, 0.5, 2.0, 0.0, 1.0)
+    pp.create_load(net, behind, 1.0)
+    ways = [{"algorithm": algorithm} for algorithm in ("nr", "nr_damped", "fdxb", "fdbx")]
+    ways += [{"enforce_q_lims": True}, {"enforce_q_lims": "pandapower"}, {"init": "flat"}, {"init": "continuation"}]
+    for options in ways:
+        error = failure(net, **options)
+        assert error.buses == (end,) and "at the start" not in str(error), options
 
 
 @pytest.mark.parametrize("algorithm", ["nr", "nr_damped", "fdxb", "fdbx"])

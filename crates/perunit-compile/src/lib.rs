@@ -523,14 +523,18 @@ impl Compiled {
         })
     }
 
-    /// Replaces the angles of the start vector, keeping its magnitudes.
+    /// Replaces the angles of the start vector, keeping its magnitudes. A
+    /// voltage stays what it is where the angle overflowed, which it does with
+    /// loads beyond all measure: there is something to begin with, and to be
+    /// told of, all the same.
     ///
     /// # Panics
     ///
     /// Panics if `angles` does not have one entry per bus.
     pub fn set_start_angles(&mut self, angles: &[f64]) {
         assert_eq!(angles.len(), self.problem.n_bus(), "one angle per bus");
-        for (v, &angle) in self.problem.v_start.iter_mut().zip(angles) {
+        let with_angles = self.problem.v_start.iter_mut().zip(angles);
+        for (v, &angle) in with_angles.filter(|(_, angle)| angle.is_finite()) {
             *v = Complex64::from_polar(v.norm(), angle);
         }
     }

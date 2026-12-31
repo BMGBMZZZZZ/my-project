@@ -583,10 +583,12 @@ impl<L: SparseLu> NewtonSolver<L> {
                 scale *= 0.5;
                 if scale < 1.0 / 1024.0 {
                     // No way down along this step: back to where it started,
-                    // which is as good as it gets.
+                    // which is as good as it gets. (Nothing of a step whose
+                    // numbers overflowed would be no number.)
                     s.va.copy_from_slice(&va);
                     s.vm.copy_from_slice(&vm);
-                    s.apply_step(0.0);
+                    s.step.fill(0.0);
+                    s.apply_step(1.0);
                     mismatch = s.evaluate(problem);
                     s.history.push(mismatch);
                     // the step that was taken back does not count
@@ -1548,6 +1550,22 @@ mod tests {
             .solve(&problem, &NewtonOptions::default())
             .unwrap_err();
         assert_eq!(err, NewtonError::Diverged { iteration: 1 });
+    }
+
+    #[test]
+    fn step_control_goes_back_from_a_step_that_overflows() {
+        // the mismatch at the start is a number, but its square is none, nor
+        // is the step
+        let problem = lossless_feeder(10.0, Complex64::new(0.0, 1.7e308), Complex64::ONE);
+        let mut solver = NewtonSolver::<Lu>::new(&problem).unwrap();
+        let report = solver.solve_damped(&problem, &NewtonOptions::default());
+        let as_at_the_start = NewtonReport {
+            converged: false,
+            iterations: 0,
+            mismatch_pu: 1.7e308,
+        };
+        assert_eq!(report.unwrap(), as_at_the_start);
+        assert_eq!(solver.voltages(), [Complex64::ONE; 2]);
     }
 
     #[test]

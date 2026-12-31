@@ -47,6 +47,8 @@ class PowerFlowNotConverged(SolverError):
     level : float or None
         With ``init="continuation"``, the share of the scheduled injections
         up to which a solution was found; NaN if none was found without any.
+        Of several parts it is that of the part with the smallest share, and
+        ``buses`` are in that one.
     """
 
     def __init__(
@@ -407,7 +409,8 @@ def _not_converged(
     else:
         text = f"the power flow did not converge within {max_iteration} {steps}; {left}"
     stuck, start = out["stuck_at"], out["at_start"]
-    begin = 'init="flat", ' if init == "flat" else ""
+    # another way than a continuation does not begin with one
+    begin = {"flat": 'init="flat", ', "continuation": 'init="dc", '}.get(init, "")
     buses: tuple[int, ...] = ()
     with_limits = f" and {without_limits}" if limited else ""
     ends_elsewhere = (

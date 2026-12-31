@@ -1045,7 +1045,8 @@ struct How {
 struct Solved {
     voltages: Vec<Complex64>,
     report: NewtonReport,
-    /// The parts of the network that are not solved, if they are known.
+    /// The parts of the network that are not solved, if they are known; of a
+    /// continuation those that it solved least of.
     unsolved: Vec<Part>,
     /// Share of the scheduled injections that was solved.
     level: f64,
@@ -1143,16 +1144,16 @@ fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved,
     dc_start(compiled, 0.0)?;
     let unloaded = compiled.problem.v_start.clone();
     dc_start(compiled, 1.0)?;
-    let mut lowest = 1.0;
-    let found = each_part(compiled, |part| {
+    let mut levels = Vec::new();
+    let mut found = each_part(compiled, |part| {
         let from_nothing = PfProblem {
             v_start: part.of_rows(&unloaded),
             ..part.problem.clone()
         };
         match solve_by_continuation::<DefaultLu>(&from_nothing, options) {
             Ok(reached) if !reached.level.is_nan() => {
-                if reached.level < lowest {
-                    lowest = reached.level;
+                if !reached.reached() {
+                    levels.push(reached.level);
                 }
                 let report = NewtonReport {
                     converged: reached.reached(),
@@ -1166,10 +1167,21 @@ fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved,
         }
         let direct = step_controlled(&part.problem, options);
         if !matches!(&direct, Ok((_, report)) if report.converged) {
-            lowest = f64::NAN;
+            levels.push(f64::NAN);
         }
         direct
     })?;
+    // It came as far as with the part that it solved least of, and of that one
+    // is to be told. A part without any level is behind all others.
+    let is_behind = |a: &f64, b: &f64| a.is_nan().cmp(&b.is_nan()).then(b.total_cmp(a));
+    let Some(lowest) = levels.iter().copied().max_by(is_behind) else {
+        return Ok(found);
+    };
+    let mut levels = levels.iter();
+    let is_lowest = |level: &f64| is_behind(level, &lowest).is_eq();
+    found
+        .unsolved
+        .retain(|_| levels.next().is_some_and(is_lowest));
     Ok(Solved {
         level: lowest,
         ..found
@@ -1215,21 +1227,29 @@ fn each_part(
 
 /// The same iteration for all parts of the network, which do not act on each
 /// other in it. Which of them it does not solve is only asked if it has not
-/// converged.
+/// converged. If it solves every one by itself that is the solution: with a
+/// large tolerance one that is within it at the start can leave it while the
+/// others go on.
 fn at_once(
     compiled: &Compiled,
     iterate: impl Fn(&PfProblem, Option<&Part>) -> Iterated,
 ) -> Result<Solved, RunError> {
-    let mut found = stopped(compiled, iterate(&compiled.problem, None))?;
-    if !found.report.converged {
-        let is_solved = |part: &Part| {
-            let alone = iterate(&part.problem, Some(part));
-            alone.is_ok_and(|(_, report)| report.converged)
-        };
-        found.unsolved = parts(&compiled.problem);
-        found.unsolved.retain(|part| !is_solved(part));
+    let found = stopped(compiled, iterate(&compiled.problem, None))?;
+    if found.report.converged || parts(&compiled.problem).is_empty() {
+        return Ok(found);
     }
-    Ok(found)
+    let alone = each_part(compiled, |part| {
+        // whatever stops one, it is not solved
+        let outcome = iterate(&part.problem, Some(part));
+        outcome.map_err(|_| NewtonError::Diverged { iteration: 0 })
+    })?;
+    Ok(match alone.report.converged {
+        true => alone,
+        false => Solved {
+            unsolved: alone.unsolved,
+            ..found
+        },
+    })
 }
 
 /// What an iteration came to. One whose mismatch overflowed did not
