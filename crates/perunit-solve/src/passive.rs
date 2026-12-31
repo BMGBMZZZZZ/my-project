@@ -98,35 +98,74 @@ impl<L: SparseLu> Factorized<L> {
     /// Where nothing returns a current the voltages that go without one are all
     /// there is to find. They are those that a source holds behind an
     /// admittance at one row, as large as those that are there: it has nothing
-    /// to deliver, and with it the matrix is one like any other.
+    /// to deliver, and with it the matrix is one like any other. That takes a
+    /// row that has one of these voltages. At one that has next to none beside
+    /// the others the matrix is as good as singular still, but it shows where
+    /// they are.
     pub(crate) fn of_a_sequence(
         network: &SequenceMatrix,
         base_mva: f64,
     ) -> Result<Self, FaultError> {
+        /// The share of the largest voltage of a part that is enough.
+        const ENOUGH: f64 = 0.1;
         if !network.none_returns.contains(&true) {
             return Self::with_a_way_to_earth(network, base_mva);
         }
         let part = parts(&network.y);
-        let mut held = vec![Complex64::ZERO; part.len()];
-        for (row, col, y) in network.y.entries() {
-            if row == col && part[row] == row && network.none_returns[row] {
-                held[row] += y.norm();
+        // at the first row of every part to begin with, which stands for it
+        let is_first = |row: usize| part[row] == row && network.none_returns[row];
+        let mut at: Vec<bool> = (0..part.len()).map(is_first).collect();
+        let (mut new, mut v) = Self::held(network, base_mva, &at)?;
+        let mut largest: Vec<usize> = (0..part.len()).collect();
+        for (row, &part) in part.iter().enumerate() {
+            if v[row].norm() > v[largest[part]].norm() {
+                largest[part] = row;
             }
         }
-        let sources = held.iter().enumerate().map(|(row, &y)| (row, row, y));
-        let entries: Vec<_> = network.y.entries().chain(sources).collect();
-        let to_earth = network.to_earth.iter().zip(&held).map(|(y, held)| y + held);
-        let with_sources = SequenceMatrix {
-            y: CscMatrix::from_triplets(held.len(), held.len(), &entries),
-            to_earth: to_earth.collect(),
-            ..network.clone()
-        };
-        let mut new = Self::with_a_way_to_earth(&with_sources, base_mva)?;
-        let mut v = held;
-        new.solve_in_place(&mut v).map_err(FaultError::Singular)?;
+        let has_next_to_none =
+            |&row: &usize| is_first(row) && v[row].norm() < ENOUGH * v[largest[row]].norm();
+        let elsewhere: Vec<usize> = (0..part.len()).filter(has_next_to_none).collect();
+        if !elsewhere.is_empty() {
+            for row in elsewhere {
+                (at[row], at[largest[row]]) = (false, true);
+            }
+            (new, v) = Self::held(network, base_mva, &at)?;
+        }
         let here = network.none_returns.clone();
         new.open = Some(Open { here, part, v });
         Ok(new)
+    }
+
+    /// The network with a source of one behind an admittance `at` some rows,
+    /// and the voltages that these make.
+    fn held(
+        network: &SequenceMatrix,
+        base_mva: f64,
+        at: &[bool],
+    ) -> Result<(Self, Vec<Complex64>), FaultError> {
+        let n = at.len();
+        let mut sources = vec![Complex64::ZERO; n];
+        for (row, col, y) in network.y.entries() {
+            if row == col && at[row] {
+                sources[row] += y.norm();
+            }
+        }
+        let with_them = sources.iter().enumerate().map(|(row, &y)| (row, row, y));
+        let entries: Vec<_> = network.y.entries().chain(with_them).collect();
+        let to_earth = network
+            .to_earth
+            .iter()
+            .zip(&sources)
+            .map(|(y, own)| y + own);
+        let with_them = SequenceMatrix {
+            y: CscMatrix::from_triplets(n, n, &entries),
+            to_earth: to_earth.collect(),
+            ..network.clone()
+        };
+        let mut new = Self::with_a_way_to_earth(&with_them, base_mva)?;
+        let mut v = sources;
+        new.solve_in_place(&mut v).map_err(FaultError::Singular)?;
+        Ok((new, v))
     }
 
     /// The matrix of a sequence in which something goes to earth from every row.
@@ -733,24 +772,40 @@ pub(crate) mod tests {
         assert!(spoilt.column(4).is_ok());
         // With this ratio the voltages that go without a current are none at 0
         // and 1. A fault needs one there, and it can only be had with others
-        // that nothing limits.
-        for (off, is_there) in [(0.0, false), (1e-12, false), (1e-3, true)] {
-            let mut found = Factorized::<DefaultLu>::of_a_sequence(
-                &network(-y / beside * (1.0 + off), 1.0),
-                1.0,
-            )
-            .unwrap();
-            for row in [0, 1] {
-                match found.column(row) {
-                    Ok(column) => assert!(is_there && column[row].norm() > 0.999e20),
-                    Err(err) => {
-                        assert!(!is_there && err == FaultError::Unlimited { row }, "{err}");
+        // that nothing limits. Elsewhere it is one like any other, and so are
+        // those in a network beside this one.
+        let beside_the_usual = |first: SequenceMatrix, joint: f64| {
+            let usual = network(ratio, joint);
+            let there = usual.y.entries().map(|(row, col, y)| (row + 5, col + 5, y));
+            let entries: Vec<_> = first.y.entries().chain(there).collect();
+            SequenceMatrix {
+                y: CscMatrix::from_triplets(10, 10, &entries),
+                row: (0..10).map(Some).collect(),
+                to_earth: [first.to_earth, usual.to_earth].concat(),
+                unsure: vec![0.0; 10],
+                none_returns: [first.none_returns, usual.none_returns].concat(),
+            }
+        };
+        for joint in [1.0, 1e6, 1e10] {
+            for (off, is_there) in [(0.0, false), (1e-12, false), (1e-3, true)] {
+                let odd = network(-y / beside * (1.0 + off), joint);
+                let both = beside_the_usual(odd, joint);
+                let mut found = Factorized::<DefaultLu>::of_a_sequence(&both, 1.0).unwrap();
+                for row in [0, 1] {
+                    match found.column(row) {
+                        Ok(column) => assert!(is_there && column[row].norm() > 0.999e20),
+                        Err(err) => {
+                            assert!(!is_there && err == FaultError::Unlimited { row }, "{err}");
+                        }
                     }
                 }
+                let column = found.column(2).unwrap();
+                assert!(column[0].norm() / 1e20 < 1.1 * off + 1e-12, "{}", column[0]);
+                assert!((column[3] / 1e20 - Complex64::ONE).norm() < 1e-12);
+                let column = found.column(8).unwrap();
+                assert!((column[5] / 1e20 - lifted).norm() < 1e-12, "{}", column[5]);
+                assert!((column[7] / 1e20 - Complex64::ONE).norm() < 1e-12);
             }
-            let column = found.column(2).unwrap();
-            assert!(column[0].norm() / 1e20 < 1.1 * off + 1e-12, "{}", column[0]);
-            assert!((column[3] / 1e20 - Complex64::ONE).norm() < 1e-12);
         }
     }
 }

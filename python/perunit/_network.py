@@ -1275,8 +1275,10 @@ def calc_sc(
         not multiply to one, the positive-sequence and line voltages are NaN;
         the two others are not, since the fault alone makes them. Where
         nothing joins the network of a fault with earth to earth, no
-        capacitance either, no current flows there and the fault itself holds
-        the neutral: it puts a line at the voltage of the earth.
+        capacitance either, no current flows to earth and the fault itself
+        holds the neutral: it puts a line at the voltage of the earth. An
+        impedance element whose zero-sequence values in its two directions
+        differ can make a current circulate there all the same.
     pandapower_options
         ``check_connectivity`` and ``inverse_y``, which change nothing here,
         and ``return_all_currents``, ``use_pre_fault_voltage`` if they are

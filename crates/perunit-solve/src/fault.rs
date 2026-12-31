@@ -47,7 +47,8 @@ pub enum FaultError {
         row: usize,
     },
     /// The impedances a fault sees cancel, as an inductance and a
-    /// capacitance in resonance do, or the voltages that go with it.
+    /// capacitance in resonance do. Or nothing returns its current, and those
+    /// in a loop beside it cancel where it needs a voltage.
     Unlimited {
         /// The row of the fault.
         row: usize,
@@ -82,7 +83,8 @@ impl FaultError {
             ),
             FaultError::Unlimited { row } => format!(
                 "nothing limits the currents of a fault at {}: the impedances it sees cancel, as an \
-                 inductance and a capacitance in resonance do",
+                 inductance and a capacitance in resonance do, or a line and an impedance element \
+                 with opposite signs in its two directions",
                 name(*row)
             ),
         }

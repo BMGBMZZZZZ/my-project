@@ -584,12 +584,14 @@ def test_a_fault_where_no_displacement_reaches_is_limited_by_nothing():
     """With this ratio the line and the element beside it leave the near end without a voltage, whatever there is at the far
     one. A fault to earth needs one there. It had 1e15 p.u. at the far end, or was refused, as rounding would have it."""
     net = a_line_and_an_impedance(-complex(1.2, 4.0) / complex(3.0, 9.0))
+    line(net, 3, pp.create_bus(net, 20.0), 1e-6)
     for run in (solved, fault_state):
         for fault in ("1ph", "2ph-g"):
             with pytest.raises(perunit.SolverError, match=r"nothing limits the currents of a fault at bus 1\b.*cancel"):
                 run(net, 1, fault)
+    # elsewhere it is one like any other, also beside a microohm, which was "as good as zero"
     solved(net, 2, "1ph")
-    assert net.res_bus_v_sc.vm_0_pu.to_numpy() == pytest.approx([0.0, 0.0, 1.1, 1.1], abs=1e-9)
+    assert net.res_bus_v_sc.vm_0_pu.to_numpy() == pytest.approx([0.0, 0.0, 1.1, 1.1, 1.1], abs=1e-9)
 
 
 def test_what_circulates_is_as_little_known_as_the_voltage_that_drives_it():
