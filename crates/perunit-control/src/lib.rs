@@ -143,16 +143,6 @@ pub struct LimitedSolution {
 /// by more than the solution is uncertain by ([`Solves::changes_much`]).
 const BEYOND_SETPOINT_PU: f64 = 1e-7;
 
-/// Near the most that lines can carry a power flow has two solutions that both
-/// look like a network in operation, and the one with the larger losses is
-/// none. So a solution with a voltage below the first of these, per unit, and
-/// by more than the second below the lowest of the state it comes from, is
-/// compared with the one from the other start, if there is one. Where a state
-/// is hard to find all solutions are: with machines that support the voltage
-/// the two can both be close to the nominal one.
-const LOW_PU: f64 = 0.9;
-const FALLS_PU: f64 = 0.01;
-
 /// The share of the real power fed in that a network in operation does not
 /// lose in its branches.
 const MUCH_LOST: f64 = 0.1;
@@ -233,13 +223,13 @@ const WITHOUT_PROGRESS: usize = 30;
 /// every start.
 ///
 /// Near the most that lines can carry a power flow has two solutions, and a
-/// network is operated at the one with the smaller losses. So where a solution
-/// has low voltages, and everywhere from the second beginning on, the one from
-/// another start is compared with it, and the solver controls its steps
-/// ([`NewtonSolver::solve_damped`]). A solution at which no network is operated
-/// ([`Appraisal::is_normal`]) is gone past like one that some controller would
-/// leave. That does not count rows at which the voltages are odd before
-/// anything is taken from the network: there it is the data that make them so.
+/// network is operated at the one with the smaller losses. So from the second
+/// beginning on each solution is compared with the one from another start, and
+/// the solver controls its steps ([`NewtonSolver::solve_damped`]). A solution
+/// at which no network is operated ([`Appraisal::is_normal`]) is gone past like
+/// one that some controller would leave. That does not count rows at which the
+/// voltages are odd before anything is taken from the network: there it is the
+/// data that make them so.
 ///
 /// More than one state can meet the conditions. Along lines with much more
 /// resistance than reactance the voltage at the end rises with the reactive
@@ -951,10 +941,7 @@ impl<'a> Solves<'a> {
                 starts.swap(0, 1);
             }
         }
-        let lowest = |v: &[Complex64]| v.iter().map(|v| v.norm()).fold(f64::INFINITY, f64::min);
-        let not_low = from.map_or(LOW_PU, |from| LOW_PU.min(lowest(from) - FALLS_PU));
-        let is_enough =
-            |found: &Solution| found.appraisal.is_normal() && lowest(&found.voltages) >= not_low;
+        let is_enough = |found: &Solution| found.appraisal.is_normal();
         let mut found: Option<Solution> = None;
         while (self.is_hard || !found.as_ref().is_some_and(is_enough))
             && let Some(start) = starts.pop()
