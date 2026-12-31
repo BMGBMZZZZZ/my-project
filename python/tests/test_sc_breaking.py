@@ -50,7 +50,8 @@ def generator(sn_mva=12.0, xdss_pu=0.16, rdss_ohm=0.06, vn_kv=10.5, **values):
 
 def motor(pn_mech_mw=2.0, lrc_pu=5.5, vn_kv=10.0, pole_pairs=None, **values):
     def create(net, bus):
-        data = dict(vn_kv=vn_kv, efficiency_n_percent=96.0, cos_phi_n=0.88, lrc_pu=lrc_pu, rx=0.12, **values)
+        data = dict(vn_kv=vn_kv, efficiency_n_percent=96.0, cos_phi_n=0.88, lrc_pu=lrc_pu, rx=0.12)
+        data.update(values)
         index = pp.create_motor(net, bus, pn_mech_mw, 0.88, **data)
         if pole_pairs is not None:
             net.motor.loc[index, "pole_pairs"] = pole_pairs
@@ -221,6 +222,37 @@ def test_the_impedance_of_the_fault_is_a_way_that_all_sources_have_in_common():
             got = table(case, tmin_s=0.05, r_fault_ohm=z.real, x_fault_ohm=z.imag)
             assert got.ib_ka[0] == pytest.approx(want["ib"]["auto"], rel=1e-9)
             assert got.idc_ka[0] == pytest.approx(want["idc"]["auto"], abs=SOLVED * SQRT2 * want["ikss"])
+
+
+def test_neither_sum_is_more_than_the_initial_current():
+    """The magnitudes of currents of unlike angles add to more than the current of the fault if little has decayed. And
+    where a line of much resistance leads to a machine, the formula for common ways turns what it takes away so far that
+    it adds to the current of the fault. By hand; ``ib_ka`` is ``ikss_ka`` then."""
+    # a feeder of 100 MVA with R/X = 1 and a generator of 12 MVA at one busbar, after 0.02 s
+    net = bus_with(feeder(100.0, rx=1.0), generator())
+    k_g = 10.0 / 10.5 * 1.1 / (1.0 + 0.16 * 0.6)
+    of_grid, of_generator = (1.1 * 10.0 / SQRT3 / z for z in (split(1.1, 1.0), k_g * complex(0.06, 0.16 * 10.5**2 / 12.0)))
+    ikss = abs(of_grid + of_generator)
+    added = abs(of_grid) + mu(abs(of_generator) / (12.0 / (SQRT3 * 10.5)), 0.02) * abs(of_generator)
+    assert (ikss, added) == pytest.approx((9.5956, 9.7651), abs=5e-5)
+    for topology in ("auto", "radial"):
+        assert table(net, tmin_s=0.02, topology=topology).ib_ka[0] == pytest.approx(ikss, rel=1e-12)
+    assert table(net, tmin_s=0.02, topology="meshed").ib_ka[0] < 0.96 * ikss
+    # a feeder of 1.2 MVA and two motors of 100 kW, one pair of poles each, behind 340 m of 0.64 + j0.08 ohm/km, after 0.1 s
+    net = bus_with(feeder(1.2, rx=0.15), vn_kv=0.4)
+    far, power, u = pp.create_bus(net, 0.4), 0.1 / (0.95 * 0.85), 1.1 * 0.4 / SQRT3
+    line(net, 0, far, 0.34, 0.64, 0.08)
+    for _ in range(2):
+        motor(0.1, 6.0, vn_kv=0.4, efficiency_n_percent=95.0, cos_phi_n=0.85, rx=0.42)(net, far)
+    z = split(0.4**2 / (6.0 * power), 0.42)
+    of_motor = u / (z / 2.0 + 0.34 * complex(0.64, 0.08)) / 2.0
+    whole = u / split(1.1 * 0.4**2 / 1.2, 0.15) + 2.0 * of_motor
+    keeps = mu(abs(of_motor) / (power / (SQRT3 * 0.4)), 0.1) * q(0.1, 0.1)
+    formula = whole - 2.0 * (1j * z.imag * of_motor / u) * (1.0 - keeps) * of_motor
+    assert (abs(whole), abs(formula)) == pytest.approx((2.3462, 2.3992), abs=5e-5)
+    for topology in ("auto", "meshed"):
+        assert table(net, topology=topology).ib_ka[0] == pytest.approx(abs(whole), rel=1e-12)
+    assert table(net, topology="radial").ib_ka[0] < 0.9 * abs(whole)
 
 
 def test_sources_in_another_part_of_the_network_have_no_say():

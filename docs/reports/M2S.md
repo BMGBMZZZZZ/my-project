@@ -470,10 +470,17 @@ between the busbar and the fault do not change the sum.
 
 Neither is on the safe side of the other: in 400 random stations the second lies
 between 16 % below the first and 20 % above, since it adds phasors and the first
-magnitudes. The first can be more than the initial current for that reason, if
-little has decayed; `ib_ka` is `ikss_ka` then. (A feeder of 100 MVA with `R/X` = 1
-beside a generator of 40 MVA behind 8 km of line: 7.377 kA, where the magnitudes
-add to 7.769.) Unlike transformers in parallel leave no single ratio between a
+magnitudes. Both can come to more than the initial current, and **`ib_ka` is
+`ikss_ka` then, whichever of the two it is**: the first for the reason just
+named, if little has decayed (174 of the 2,480 faults in these stations after
+0.1 s, by up to 7.7 %; a feeder of 100 MVA with `R/X` = 1 beside a generator of
+12 MVA at one busbar of 10 kV, after 0.02 s: 9.596 kA, where the magnitudes add
+to 9.765), the second where a line of much resistance leads to a machine, since
+`j X"_j` turns what it takes away until it adds to the current of the fault (one
+of the 2,480; by up to 2.3 % in 500 random networks of 0.4 kV with motors at the
+end of long cables: 2.346 kA, for which the formula gives 2.399, with a feeder of
+1.2 MVA and two motors of 100 kW behind 340 m of 0.64 + j0.08 ohm/km). Unlike
+transformers in parallel leave no single ratio between a
 source behind them and the fault. The first sum then takes that of one of the
 ways, and corrects the shares of all such sources together so that they and the
 others make up the initial current. Which way it is depends on the order of the

@@ -1009,9 +1009,10 @@ def calc_sc(
     asynchronous machine by ``mu q``, where ``q`` goes by its rated active
     power per pair of poles. A machine that feeds in twice its rated current
     or less keeps it, and so do network feeders, converters and doubly-fed
-    generators. How that adds up at the fault goes by ``topology``. The d.c.
-    component ``idc_ka`` is the instantaneous value at the same moment, for
-    a fault that begins at the worst one (clause 10); converters have none.
+    generators. How that adds up at the fault goes by ``topology``; where it
+    comes to more than ``ikss_ka``, that is written. The d.c. component
+    ``idc_ka`` is the instantaneous value at the same moment, for a fault
+    that begins at the worst one (clause 10); converters have none.
     It is solved for in the network of resistances and inductances, in which
     every loop has a time constant of its own, and not estimated from one
     ``R/X`` as in the standard (which ``topology="meshed"`` does). A negative

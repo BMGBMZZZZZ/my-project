@@ -46,7 +46,8 @@ impl Breaking {
 }
 
 /// How the sources reach a fault, which decides how what is left of their
-/// currents adds up there.
+/// currents adds up there. Where that comes to more than the initial current,
+/// it is the initial current that is left.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Ways {
     /// As the network has it: [`Common`](Ways::Common) if some part of the
@@ -258,8 +259,10 @@ impl<'a> Opening<'a> {
         } else {
             sum_of_what_is_left(first, &shares)
         };
-        // The magnitudes of the shares can add to more than the current
-        // itself, which nothing makes grow. `min` would hide a NaN.
+        // Either sum can come to more than the current itself: magnitudes of
+        // unlike angles add to more, and behind a line of much resistance
+        // the other formula adds what it is to take away. `min` would hide a
+        // NaN.
         let share = left / first.norm();
         Left {
             symmetrical: if share > 1.0 { 1.0 } else { share },
