@@ -779,7 +779,8 @@ def two_unlike_transformers(steps, joint_ohm=None):
 def test_a_current_circulates_in_transformers_of_unlike_ratio_in_the_negative_sequence_too(steps, fault):
     """Nothing in the island goes to earth, but with a voltage a current
     flows around two transformers whose ratios are not the same: they are a
-    way back. By hand with two buses, per unit of 1 MVA."""
+    way back. That the current hangs on this alone is said. By hand with two
+    buses, per unit of 1 MVA."""
     net = two_unlike_transformers(steps)
     y, x1 = 100.0 / complex(1.0, math.sqrt(15.0)), 0.05j
     two = sum(y * np.array([[1 / r**2, -1 / r], [-1 / r, 1]]) for r in (1.0, 1.0 + 0.025 * steps))
@@ -789,9 +790,12 @@ def test_a_current_circulates_in_transformers_of_unlike_ratio_in_the_negative_se
     v1, v2, v0 = before - z1[:, 1] * i, z2[:, 1] * i * (-1 if fault == "1ph" else 1), -z0 * i if fault == "1ph" else 0
     turn = np.exp(2j * np.pi / 3)
     lines = [abs(v0 + v1[1] + v2[1]), abs(v0 + turn**2 * v1[1] + turn * v2[1]), abs(v0 + turn * v1[1] + turn**2 * v2[1])]
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
         perunit.calc_fault(net, 1, fault=fault, branch_results=True, tolerance_mva=1e-12)
+    said = [str(w.message) for w in caught]
+    assert len(said) == 1 and said[0].startswith("at bus 1 no machine, no external grid and no converter"), said
+    assert "only circulates in transformers whose ratios are not the same" in said[0]
     factor = 3.0 if fault == "1ph" else math.sqrt(3.0)
     assert net.res_bus_fault.ikss_ka[1] == pytest.approx(factor * abs(i) / (math.sqrt(3.0) * 0.4), rel=1e-9)
     found = net.res_bus_v_fault

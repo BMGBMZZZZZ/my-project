@@ -135,9 +135,10 @@ in `perunit-solve`), and one far from the fault does not reach its limit.
   negative-sequence current.** If no converter does (`x2_pu` not given),
   loads carry it, and voltages and currents depend on the load of that
   moment. Without a load it can circulate in transformers of unlike ratio in
-  parallel, as that of the zero sequence can. Without these either, two lines
-  joined draw no current, and one to earth none even with an earthed neutral.
-  perunit warns in the first and the last case.
+  parallel, as that of the zero sequence can, and voltages and currents depend
+  on by how much the ratios differ. Without these either, two lines joined draw
+  no current, and one to earth none even with an earthed neutral. perunit warns
+  in all of these cases (in the second since 2026-12-31).
 - What it does not have: the time before the controls have settled, a peak,
   the current-dependent action of phase-locked loops, transformers that
   saturate, single-phase converters; extended wards and DC lines are refused.

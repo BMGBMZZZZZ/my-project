@@ -1245,6 +1245,10 @@ impl Superposition<'_> {
                 Caveat::NegativeSequenceThroughLoads,
             );
             add(
+                concerned(true, NegativeWay::Windings),
+                Caveat::NegativeSequenceThroughWindings,
+            );
+            add(
                 concerned(true, NegativeWay::Nowhere),
                 Caveat::NoNegativeSequence,
             );
