@@ -410,8 +410,8 @@ impl Compiled {
 
     /// The bus to look at for a row of the problem: its own, or for a row that
     /// is not a bus one that its element joins it to. That is one whose voltage
-    /// the network makes, if there is any: another end can be at an external
-    /// grid, or beyond an open switch, in another part of the network.
+    /// the network makes, if there is any, or else that of an external grid;
+    /// never one beyond an open switch, which is in another part of the network.
     pub fn bus_beside(&self, row: usize) -> i64 {
         let label_of = |row: usize| self.provenance.bus_of_row[row];
         let buses = self.problem.n_bus() - self.provenance.internal_rows;
@@ -419,14 +419,15 @@ impl Compiled {
             return label_of(row);
         }
         let ends = self.branches.iter().map(|branch| (branch.from, branch.to));
-        let mut others = ends.filter_map(|(from, to)| match row {
+        let others = ends.filter_map(|(from, to)| match row {
             _ if row == from => Some(to),
             _ if row == to => Some(from),
             _ => None,
         });
-        let is_made =
-            |&other: &usize| other < buses && self.problem.bus_types[other] != BusType::Ref;
-        label_of(others.find(is_made).unwrap_or(row))
+        // the first of those that come first in this order
+        let is_given = |other: &usize| self.problem.bus_types[*other] == BusType::Ref;
+        let beside = others.filter(|&other| other < buses).min_by_key(is_given);
+        label_of(beside.unwrap_or(row))
     }
 
     /// The two matrices of a fast-decoupled power flow.
@@ -1774,8 +1775,8 @@ mod tests {
         assert_eq!(compiled.problem.n_bus(), 2);
         assert_eq!(compiled.provenance.internal_rows, 1);
         assert_eq!(compiled.provenance.bus_of_row, [0, 1]);
-        // the grid at its other end has its voltage anyway
-        assert_eq!(compiled.bus_beside(1), 1);
+        // not the bus that it is open at, which has no voltage
+        assert_eq!(compiled.bus_beside(1), 0);
         assert_eq!(compiled.provenance.row_of_bus(1), None);
         assert_eq!(compiled.branches.len(), 1);
         assert!(

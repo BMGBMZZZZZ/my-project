@@ -43,7 +43,8 @@ class PowerFlowNotConverged(SolverError):
         one that is the hardest to solve. Where it has a solution without
         reactive limits, or in another way, the second stands for it. The
         star point of a transformer and the open end of a line are no buses:
-        one beside them in that part stands for them, if there is any.
+        one beside them stands for them, that of an external grid if there is
+        no other.
     level : float or None
         With ``init="continuation"``, the share of the scheduled injections
         up to which a solution was found; NaN if none was found without any.

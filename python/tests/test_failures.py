@@ -377,6 +377,31 @@ def test_a_solution_beside_the_part_that_is_not_solved_is_not_held_against_it():
     assert net.res_bus.va_degree[far] == pytest.approx(100.0) and net.res_bus.vm_pu[end] == pytest.approx(1.0438, abs=1e-4)
 
 
+def test_of_what_is_only_open_ends_at_a_grid_it_is_the_bus_of_that_grid():
+    """100 km of cable that are open at bus 1, and the winding of a transformer that is alone at the grid. Named was the bus
+    beyond the open switch, which another grid feeds."""
+    cable = pp.create_empty_network(sn_mva=1.0)
+    grid, beyond, other = pp.create_buses(cable, 3, 20.0)
+    line = pp.create_line_from_parameters(cable, grid, beyond, 100.0, 0.2, 0.12, 300.0, 1.0)
+    pp.create_switch(cable, beyond, line, "l", closed=False)
+    transformer = pp.create_empty_network(sn_mva=1.0)
+    beyond_hv, at_grid, lv, _ = [pp.create_bus(transformer, vn_kv) for vn_kv in (110.0, 20.0, 10.0, 110.0)]
+    pp.create_transformer3w_from_parameters(
+        transformer, beyond_hv, at_grid, lv, 110.0, 20.0, 10.0, 40.0, 25.0, 15.0, 10.0, 10.0, 10.0, 0.3, 0.3, 0.3, 40.0, 30.0
+    )
+    for bus in (beyond_hv, lv):
+        pp.create_switch(transformer, bus, 0, "t3", closed=False)
+    for net, at, name in ((cable, grid, f"open end of line[{line}]"), (transformer, at_grid, "star point of trafo3w[0]")):
+        far = net.bus.index[-1]
+        pp.create_ext_grid(net, at)
+        pp.create_ext_grid(net, far)
+        pp.create_line_from_parameters(net, far, 1 - at, 1.0, 0.2, 0.3, 0.0, 1.0)
+        pp.create_load(net, 1 - at, 0.1)
+        error = failure(net, max_iteration=1)
+        assert f"the part of the network with the {name} is not solved" in str(error) and error.buses == (at,)
+        perunit.runpp(net)
+
+
 def test_what_every_part_solves_by_itself_is_the_solution_whatever_the_tolerance():
     """10 MVA are more than is missing at the end of the cable to begin with. It left that for 1e38 while the other one was
     iterated, and the network was refused."""
