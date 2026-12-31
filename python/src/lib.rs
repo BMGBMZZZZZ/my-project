@@ -911,7 +911,7 @@ fn run_network<'py>(
             run.tables = Some(flows);
         } else if let Some(found) = diagnose::<DefaultLu>(
             &compiled.problem,
-            solved.unsolved.as_ref(),
+            &solved.unsolved,
             &options,
             how.by_continuation,
         ) {
@@ -921,8 +921,11 @@ fn run_network<'py>(
             };
             let base_mva = compiled.problem.base_mva;
             let limits = compiled.reactive_limits(&net);
-            run.has_limits =
-                how.held_rows.is_some() && found.rows.iter().any(|&row| limits[row].is_some());
+            let is_limited = |&row: &usize| {
+                compiled.problem.bus_types[row] == BusType::Pv && limits[row].is_some()
+            };
+            run.has_limits = how.held_rows.is_some() && found.rows.iter().any(is_limited);
+            run.limits_static = compiled.limits_static_generators(&net, &found.rows);
             run.is_a_part = found.rows.len() < compiled.problem.n_bus();
             run.solved_in = found.solved_in;
             let there = compiled.branches_at_rows();
@@ -954,6 +957,7 @@ fn run_network<'py>(
     out.set_item("level", run.level)?;
     out.set_item("failure", run.failure)?;
     out.set_item("has_limits", run.has_limits)?;
+    out.set_item("limits_static", run.limits_static)?;
     out.set_item("is_a_part", run.is_a_part)?;
     out.set_item("solved_in", run.solved_in)?;
     out.set_item("at_another_state", run.at_another_state)?;
@@ -1030,8 +1034,8 @@ struct How {
 struct Solved {
     voltages: Vec<Complex64>,
     report: NewtonReport,
-    /// The part of the network that is not solved, if it is known.
-    unsolved: Option<Part>,
+    /// The parts of the network that are not solved, if they are known.
+    unsolved: Vec<Part>,
     /// Share of the scheduled injections that was solved.
     level: f64,
     /// The rows whose machines ended at a reactive limit.
@@ -1052,8 +1056,10 @@ struct Run {
     /// For a run that did not converge, whether what follows is said of a part
     /// of the network that shares nothing but reference buses with the rest.
     is_a_part: bool,
-    /// Whether it was to keep reactive limits, and there are any.
+    /// Whether it was to keep reactive limits of machines that hold a voltage
+    /// there, and whether those of static generators change what they feed in.
     has_limits: bool,
+    limits_static: bool,
     /// What an iteration with step control makes of it with every voltage
     /// held: the steps to a solution, and where the mismatch is largest: name,
     /// label of the bus, mismatch. And whether the voltage goes to nothing
@@ -1132,7 +1138,7 @@ fn stopped(
         Ok((voltages, report)) => Ok(Solved {
             voltages,
             report,
-            unsolved: None,
+            unsolved: Vec::new(),
             level: 1.0,
             at_limits: Vec::new(),
         }),
@@ -1143,7 +1149,7 @@ fn stopped(
                 iterations: iteration,
                 mismatch_pu: f64::INFINITY,
             },
-            unsolved: None,
+            unsolved: Vec::new(),
             level: 1.0,
             at_limits: Vec::new(),
         }),
@@ -1168,7 +1174,7 @@ fn iterate(
                 iterations: reached.iterations,
                 mismatch_pu: reached.mismatch_pu,
             },
-            unsolved: None,
+            unsolved: Vec::new(),
             voltages: reached.voltages,
             at_limits: Vec::new(),
         });
@@ -1202,7 +1208,7 @@ fn iterate(
         counted: &counted,
         magnitudes: Some(&compiled.magnitude_problem()),
     };
-    let (mut at_limits, mut unsolved) = (Vec::new(), None);
+    let (mut at_limits, mut unsolved) = (Vec::new(), Vec::new());
     let branches = compiled.branches_at_rows();
     let appraise = |voltages: &[Complex64], rows: &[usize]| {
         let there = branches.at(voltages, rows);

@@ -17,6 +17,8 @@
 //! and the largest mismatch at the start is at the largest load of all. So
 //! both are looked for in the part that is not solved by itself either.
 
+use std::cmp::Ordering;
+
 use perunit_numeric::{Complex64, PfProblem};
 
 use crate::continuation::{Unloaded, solve_by_continuation};
@@ -45,7 +47,7 @@ pub struct Miss {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Diagnosis {
     /// The rows of which this is said, in ascending order: all, or those of
-    /// the one part that is not solved.
+    /// the one part that is told of, without the reference rows it hangs on.
     pub rows: Vec<usize>,
     /// How many steps an iteration with step control took to a solution;
     /// `None` if it found none.
@@ -77,14 +79,15 @@ pub struct Diagnosis {
 /// [`ITERATIONS`] a level, unless it `was_continued` to begin with.
 ///
 /// If neither finds one it is a part of the network that is told of, if the
-/// network has several and one of them is not solved by itself: the one with
-/// the largest mismatch. It is the only one looked at if it is known already
-/// which is the `unsolved` one.
+/// network has several and one of them is not solved by itself: the hardest
+/// one, which is one that neither solves if there is any. No others than the
+/// `unsolved` ones are looked at if these are known already; what is told is
+/// what the two ways make of that part then, solved or not.
 ///
 /// `None` if the problem cannot be started on at all.
 pub fn diagnose<L: SparseLu>(
     problem: &PfProblem,
-    unsolved: Option<&Part>,
+    unsolved: &[Part],
     options: &NewtonOptions,
     was_continued: bool,
 ) -> Option<Diagnosis> {
@@ -92,8 +95,10 @@ pub fn diagnose<L: SparseLu>(
         let found = with_step_control::<L>(&part.problem, options)?.0;
         Some(found.or_continued::<L>(&part.problem, options))
     };
-    if let Some(part) = unsolved {
-        return Some(by_itself(part)?.within(problem, part));
+    if !unsolved.is_empty() {
+        let found = (unsolved.iter()).filter_map(|part| Some((part, by_itself(part)?)));
+        let (part, hardest) = found.max_by(|(_, a), (_, b)| a.hardness_against(b))?;
+        return Some(hardest.within(problem, part));
     }
     let (mut whole, solver) = with_step_control::<L>(problem, options)?;
     if whole.solved_in.is_some() {
@@ -107,10 +112,7 @@ pub fn diagnose<L: SparseLu>(
     let stuck = left
         .filter_map(|part| Some((part, by_itself(part)?)))
         .filter(|(_, found)| found.solved_in.is_none())
-        .max_by(|(_, a), (_, b)| {
-            let by_mismatch = a.left_pu().total_cmp(&b.left_pu());
-            b.by_continuation.cmp(&a.by_continuation).then(by_mismatch)
-        })
+        .max_by(|(_, a), (_, b)| a.hardness_against(b))
         .map(|(part, found)| found.within(problem, part));
     match stuck {
         Some(stuck) if !stuck.by_continuation => return Some(stuck),
@@ -190,9 +192,23 @@ impl Diagnosis {
         self
     }
 
-    /// The mismatch that step control was left with, per unit.
-    fn left_pu(&self) -> f64 {
-        self.stuck_at.map_or(0.0, |miss| miss.mismatch_pu)
+    /// Whether it was harder to solve than another one: what nothing solves is
+    /// the hardest, then comes what only a continuation does, and then what
+    /// takes step control more steps. The mismatch that it was left with tells
+    /// one from the other of those that it does not solve.
+    fn hardness_against(&self, other: &Self) -> Ordering {
+        let of = |found: &Self| {
+            let by_steps = found.solved_in.is_some();
+            (
+                !by_steps,
+                !by_steps && !found.by_continuation,
+                found.solved_in,
+            )
+        };
+        let left_pu = |found: &Self| found.stuck_at.map_or(0.0, |miss| miss.mismatch_pu);
+        of(self)
+            .cmp(&of(other))
+            .then(left_pu(self).total_cmp(&left_pu(other)))
     }
 
     /// What was found out about a part, said of the network it is one of.
@@ -206,7 +222,7 @@ impl Diagnosis {
             ..miss
         };
         Self {
-            rows: part.rows.clone(),
+            rows: part.its_own(),
             voltages,
             stuck_at: self.stuck_at.map(there),
             at_start: self.at_start.map(there),
@@ -289,7 +305,11 @@ mod tests {
     }
 
     fn of(problem: &PfProblem) -> Diagnosis {
-        diagnose::<DefaultLu>(problem, None, &NewtonOptions::default(), false).unwrap()
+        diagnose::<DefaultLu>(problem, &[], &NewtonOptions::default(), false).unwrap()
+    }
+
+    fn of_those(problem: &PfProblem, unsolved: &[Part]) -> Diagnosis {
+        diagnose::<DefaultLu>(problem, unsolved, &NewtonOptions::default(), false).unwrap()
     }
 
     #[test]
@@ -318,7 +338,8 @@ mod tests {
         let whole = from_one_busbar(&feeders);
         let found = of(&whole);
         assert_eq!((found.solved_in, found.by_continuation), (None, false));
-        assert_eq!(found.rows, [0, 2, 3]);
+        // without the reference row, at which the others are too
+        assert_eq!(found.rows, [2, 3]);
         assert_eq!(found.stuck_at.unwrap().bus, 3);
         // which is not where the largest load of all is
         assert_eq!(found.at_start.unwrap().bus, 3);
@@ -331,14 +352,12 @@ mod tests {
         assert_eq!(found.voltages[2..4], alone.voltages[1..]);
         assert_eq!([found.voltages[1], found.voltages[4]], [Complex64::ONE; 2]);
         // if it is known to be another one it is that one
-        let options = NewtonOptions::default();
-        let [first, _, last] = &parts(&whole)[..] else {
-            panic!("there are three");
-        };
-        for (part, row) in [(first, 1), (last, 4)] {
-            let found = diagnose::<DefaultLu>(&whole, Some(part), &options, false).unwrap();
+        let all = parts(&whole);
+        assert_eq!(all.len(), 3);
+        for (part, row) in [(0, 1), (2, 4)] {
+            let found = of_those(&whole, &all[part..=part]);
             assert!(found.solved_in.is_some());
-            assert_eq!(found.rows, [0, row]);
+            assert_eq!(found.rows, [row]);
             assert_eq!(found.at_start.unwrap().bus, row);
             assert!(found.voltages[row].norm() < 0.8);
         }
@@ -356,7 +375,7 @@ mod tests {
         for feeders in [[&cable, &overloaded], [&overloaded, &cable]] {
             let found = of(&from_one_busbar(&feeders.map(Clone::clone)));
             let row = if *feeders[0] == cable { 2 } else { 1 };
-            assert_eq!(found.rows, [0, row]);
+            assert_eq!(found.rows, [row]);
             assert_eq!(found.stuck_at.unwrap().bus, row);
             assert_eq!((found.solved_in, found.by_continuation), (None, false));
         }
@@ -364,6 +383,38 @@ mod tests {
         for (loads, row) in [([1.3, 1.4], 2), ([1.4, 1.3], 1)] {
             let found = of(&from_one_busbar(&loads.map(|load| chain(&[weak], &[load]))));
             assert_eq!(found.stuck_at.unwrap().bus, row);
+        }
+    }
+
+    #[test]
+    fn of_parts_known_not_to_be_solved_it_is_the_hardest() {
+        // the last one is solved in the fewest steps
+        let (weak, strong) = (Complex64::new(0.1, 0.3), Complex64::new(0.01, 0.03));
+        let feeders = [
+            chain(&[weak], &[1.2014]),
+            long_cable(),
+            chain(&[weak], &[1.2]),
+            chain(&[strong], &[6.0]),
+        ];
+        for backwards in [false, true] {
+            let mut feeders = feeders.clone();
+            let mut rows = [1, 2, 3, 4];
+            if backwards {
+                feeders.reverse();
+                rows.reverse();
+            }
+            let whole = from_one_busbar(&feeders);
+            let mut unsolved = parts(&whole);
+            let mut steps = Vec::new();
+            for row in rows {
+                let found = of_those(&whole, &unsolved);
+                assert_eq!(found.rows, [row]);
+                assert_eq!(found.by_continuation, row == rows[1]);
+                steps.push(found.solved_in);
+                unsolved.retain(|part| !part.rows.contains(&row));
+            }
+            assert_eq!(steps[..2], [None; 2]);
+            assert!(steps[3].is_some() && steps[2] > steps[3]);
         }
     }
 
@@ -380,7 +431,7 @@ mod tests {
         let at = |found: &Diagnosis| [found.stuck_at, found.at_start].map(|miss| miss.unwrap().bus);
         assert_eq!(at(&found), [2, 2]);
         // if a continuation of both was what failed it is not recommended
-        let found = diagnose::<DefaultLu>(&both, None, &options, true).unwrap();
+        let found = diagnose::<DefaultLu>(&both, &[], &options, true).unwrap();
         assert!(!found.by_continuation);
         assert_eq!(at(&found), [2, 2]);
     }
@@ -440,7 +491,7 @@ mod tests {
         assert_eq!(found.stuck_at.unwrap().bus, 1);
         // which is not tried again where it has been
         let options = NewtonOptions::default();
-        let found = diagnose::<DefaultLu>(&problem, None, &options, true).unwrap();
+        let found = diagnose::<DefaultLu>(&problem, &[], &options, true).unwrap();
         assert!(!found.by_continuation && found.voltages[1].norm() < 1e-6);
     }
 
@@ -449,7 +500,7 @@ mod tests {
         let mut problem = chain(&[Complex64::new(0.01, 0.03)], &[0.5]);
         problem.v_start[1] = Complex64::new(f64::NAN, 0.0);
         assert_eq!(
-            diagnose::<DefaultLu>(&problem, None, &NewtonOptions::default(), false),
+            diagnose::<DefaultLu>(&problem, &[], &NewtonOptions::default(), false),
             None
         );
     }

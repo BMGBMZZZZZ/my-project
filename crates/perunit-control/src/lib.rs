@@ -115,13 +115,16 @@ pub enum HeldRows {
 /// A power flow with reactive limits.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LimitedSolution {
-    /// The voltages, per unit. Those of the last solve if it did not converge.
+    /// The voltages, per unit. Those of the last solve if it did not converge,
+    /// or those of the start if its numbers overflowed.
     pub voltages: Vec<Complex64>,
-    /// The report of the last solve.
+    /// The report of the last solve. With several parts that share nothing but
+    /// reference rows it has converged if those of all did, and has the most
+    /// steps and the largest mismatch of all.
     pub report: NewtonReport,
-    /// If that did not converge: the part that is not solved, of a network of
-    /// several parts that share nothing but reference rows.
-    pub unsolved: Option<Part>,
+    /// If it did not converge: the parts that are not solved, of a network of
+    /// several.
+    pub unsolved: Vec<Part>,
     /// Newton steps of all solves together: with several parts that share
     /// nothing but reference rows, of the one that took the most.
     pub iterations: usize,
@@ -294,28 +297,43 @@ pub fn solve_with_reactive_limits<L: SparseLu>(
         limits.counted.is_empty() || limits.counted.len() == n,
         "no entries or one per row"
     );
-    if held_rows == HeldRows::Stay {
-        let mut solves = Solves::new(problem, limits, options, appraise);
-        let state = solves.until_none_exceeds::<L>()?;
-        return Ok(solves.end_with(state));
-    }
     newton::check(problem)?;
-    let parts = parts(problem);
-    if parts.len() > 1 {
-        return part_by_part::<L>(parts, &problem.v_start, limits, options, appraise);
+    let together = || Solves::new(problem, limits, options, appraise).end::<L>(held_rows);
+    let by_parts = || {
+        let parts = parts(problem);
+        (parts.len() > 1).then(|| {
+            part_by_part::<L>(
+                parts,
+                &problem.v_start,
+                limits,
+                held_rows,
+                options,
+                appraise,
+            )
+        })
+    };
+    match held_rows {
+        HeldRows::Return => by_parts().unwrap_or_else(together),
+        // pandapower solves the network as a whole
+        HeldRows::Stay => {
+            let mut found = together()?;
+            if !found.report.converged
+                && let Some(Ok(each)) = by_parts()
+            {
+                found.unsolved = each.unsolved;
+            }
+            Ok(found)
+        }
     }
-    let mut solves = Solves::new(problem, limits, options, appraise);
-    let state = solves.until_none_is_astray::<L>()?;
-    Ok(solves.end_with(state))
 }
 
 /// What the parts of a network come to, each by itself. If the power flow of
-/// one of them is not solved that of the network is not, and it is the one
-/// reported.
+/// one of them is not solved that of the network is not.
 fn part_by_part<L: SparseLu>(
     parts: Vec<Part>,
     v_start: &[Complex64],
     limits: &ReactiveLimits<'_>,
+    held_rows: HeldRows,
     options: &NewtonOptions,
     appraise: Appraise<'_>,
 ) -> Result<LimitedSolution, NewtonError> {
@@ -326,7 +344,7 @@ fn part_by_part<L: SparseLu>(
             iterations: 0,
             mismatch_pu: 0.0,
         },
-        unsolved: None,
+        unsolved: Vec::new(),
         iterations: 0,
         solves: 0,
         limited: Vec::new(),
@@ -356,20 +374,12 @@ fn part_by_part<L: SparseLu>(
             counted: &part.of_rows(limits.counted),
             magnitudes: magnitudes.as_ref(),
         };
-        let mut solves = Solves::new(&part.problem, &limits, options, &of_part);
-        let state = solves.until_none_is_astray::<L>();
-        let state = state.map_err(|err| err.at(|row| part.rows[row]))?;
-        let found = solves.end_with(state);
+        let found = Solves::new(&part.problem, &limits, options, &of_part).end::<L>(held_rows);
+        let found = found.map_err(|err| err.at(|row| part.rows[row]))?;
         for (&row, v) in part.rows.iter().zip(found.voltages) {
             all.voltages[row] = v;
         }
         all.solves += found.solves;
-        if !found.report.converged {
-            all.report = found.report;
-            all.iterations = found.iterations;
-            all.unsolved = Some(part);
-            break;
-        }
         let held = found.limited.into_iter();
         all.limited.extend(held.map(|limited| Limited {
             row: part.rows[limited.row],
@@ -379,9 +389,13 @@ fn part_by_part<L: SparseLu>(
         all.against_setpoint
             .extend(against.map(|row| part.rows[row]));
         let (report, of_part) = (&mut all.report, found.report);
+        report.converged &= of_part.converged;
         report.iterations = report.iterations.max(of_part.iterations);
         report.mismatch_pu = report.mismatch_pu.max(of_part.mismatch_pu);
         all.iterations = all.iterations.max(found.iterations);
+        if !of_part.converged {
+            all.unsolved.push(part);
+        }
     }
     all.limited.sort_unstable_by_key(|limited| limited.row);
     Ok(all)
@@ -653,11 +667,36 @@ impl<'a> Solves<'a> {
         }
     }
 
+    /// What the power flow comes to. One whose numbers overflowed did not
+    /// converge.
+    fn end<L: SparseLu>(mut self, held_rows: HeldRows) -> Result<LimitedSolution, NewtonError> {
+        let state = match held_rows {
+            HeldRows::Return => self.until_none_is_astray::<L>(),
+            HeldRows::Stay => self.until_none_exceeds::<L>(),
+        };
+        match state {
+            Err(NewtonError::Diverged { iteration }) => Ok(LimitedSolution {
+                voltages: self.problem.v_start.clone(),
+                report: NewtonReport {
+                    converged: false,
+                    iterations: iteration,
+                    mismatch_pu: f64::INFINITY,
+                },
+                unsolved: Vec::new(),
+                iterations: self.iterations + iteration,
+                solves: self.count,
+                limited: Vec::new(),
+                against_setpoint: Vec::new(),
+            }),
+            state => Ok(self.end_with(state?)),
+        }
+    }
+
     /// What there is to tell of a search that ended with this state.
     fn end_with(&self, state: State) -> LimitedSolution {
         LimitedSolution {
             report: state.solution.report,
-            unsolved: None,
+            unsolved: Vec::new(),
             iterations: self.iterations,
             solves: self.count,
             limited: self.limited(&state.does),
@@ -3222,6 +3261,40 @@ mod tests {
             }
         }
         assert_eq!(kinds, [3, 1, 5]);
+    }
+
+    #[test]
+    fn all_parts_that_are_not_solved_are_given() {
+        // 4525 MW, `1 / (2 (|z| + r))`, are the most that a neighbour can take.
+        // It was the first of them that was given, and in pandapower's way
+        // none, nor where the numbers overflowed.
+        let taking = |loads: [f64; 4]| loads.map(|load_mw| neighbour(1.0, load_mw));
+        for held_rows in [HeldRows::Return, HeldRows::Stay] {
+            for from_one_busbar in [true, false] {
+                let its_own = |k: usize| vec![if from_one_busbar { 1 + k } else { 2 * k + 1 }];
+                let of = |loads| {
+                    let (problem, limits) = together(&taking(loads), from_one_busbar);
+                    let solved = solve(&problem, &limits, held_rows, &Default::default());
+                    let unsolved = solved.unsolved.iter().map(Part::its_own);
+                    (unsolved.collect::<Vec<_>>(), solved.report)
+                };
+                let (unsolved, report) = of([100.0, 4500.0, 200.0, 4000.0]);
+                assert!(unsolved.is_empty() && report.converged && report.iterations > 4);
+                let (unsolved, report) = of([100.0, 5000.0, 200.0, 6000.0]);
+                assert_eq!(unsolved, [its_own(1), its_own(3)]);
+                assert!(!report.converged && report.mismatch_pu > 1.0);
+                let (unsolved, report) = of([100.0, 200.0, 1e200, 300.0]);
+                assert_eq!(unsolved, [its_own(2)]);
+                assert!(!report.converged && report.mismatch_pu > 1e100);
+                // which it does not where the steps are controlled
+                let overflows = report.mismatch_pu == f64::INFINITY;
+                assert_eq!(overflows, held_rows == HeldRows::Stay);
+            }
+            // one that does not fall apart has no parts to give
+            let (problem, limits) = neighbour(1.0, 5000.0);
+            let solved = solve(&problem, &limits, held_rows, &Default::default());
+            assert!(!solved.report.converged && solved.unsolved.is_empty());
+        }
     }
 
     #[test]

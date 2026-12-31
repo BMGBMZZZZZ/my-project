@@ -38,7 +38,8 @@ class PowerFlowNotConverged(SolverError):
         the element with the error; the bus with the largest mismatch after
         the last step is mostly not. If it is only a part of the network that
         is not solved, one that shares nothing but buses of external grids
-        with the rest, both are in that part. Where it has a solution without
+        with the rest, both are in that part, and if there are several in the
+        one that is the hardest to solve. Where it has a solution without
         reactive limits the second stands for it.
     level : float or None
         With ``init="continuation"``, the share of the scheduled injections
@@ -378,6 +379,11 @@ def _not_converged(
 ) -> PowerFlowNotConverged:
     """What a run that did not converge tells: how far it came, and where to look."""
     limited = out["has_limits"]
+    without_limits = (
+        "the limits of the generators that hold a voltage left out, but not those of static generators,"
+        if out["limits_static"]
+        else "the limits of the generators left out"
+    )
     steps = "fast-decoupled iterations" if algorithm.startswith("fd") else "Newton steps"
     iterations, mismatch, level = out["iterations"], out["mismatch_pu"], out["level"]
     left = f"largest mismatch {mismatch:.3g} p.u."
@@ -397,7 +403,7 @@ def _not_converged(
         text = f"the power flow did not converge within {max_iteration} {steps}; {left}"
     stuck, start = out["stuck_at"], out["at_start"]
     buses: tuple[int, ...] = ()
-    with_limits = " and the limits of the generators left out" if limited else ""
+    with_limits = f" and {without_limits}" if limited else ""
     ends_elsewhere = (
         "ends at a solution at which no network is operated: a voltage below half the nominal one, or more than 90 "
         "degrees between the ends of a branch"
@@ -413,11 +419,14 @@ def _not_converged(
         if out["at_another_state"]:
             text += f"with step control{with_limits} it {ends_elsewhere}"
         elif limited:
-            more_steps = " and more steps" if out["solved_in"] > max_iteration else ""
-            text += f"with the limits of the generators left out{more_steps} it has a solution"
+            more_steps = "more steps and " if out["solved_in"] > max_iteration else ""
+            text += f"with {more_steps}{without_limits} it has a solution"
         elif reactive_limits == "return":
             # which controls its steps when it has to
             text += f"with more steps it is solved: max_iteration={steps}"
+        elif reactive_limits == "stay":
+            # which does not go with step control, but the other way with limits does
+            text += f"with step control it is solved: enforce_q_lims=True, max_iteration={steps}"
         else:
             text += f'with step control it is solved: algorithm="nr_damped", max_iteration={steps}'
     elif stuck is not None and not out["rounding_is_all"]:
@@ -437,8 +446,12 @@ def _not_converged(
             text += f"; with the injections raised step by step{with_limits} it "
             if out["at_another_state"]:
                 text += ends_elsewhere
+            elif limited:
+                text += "has a solution"
+            elif reactive_limits == "off":
+                text += 'is solved: init="continuation", algorithm="nr", max_iteration=10'
             else:
-                text += "has a solution" if limited else 'is solved: init="continuation", algorithm="nr", max_iteration=10'
+                text += "is solved: enforce_q_lims=True, max_iteration=10"
     if out["as_good_as_zero"] is not None:
         why, bus = out["as_good_as_zero"]
         text += f"; {'besides, ' if buses else ''}{why}, or raise tolerance_mva above that"

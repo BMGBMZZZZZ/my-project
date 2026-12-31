@@ -360,6 +360,23 @@ impl Compiled {
         limits
     }
 
+    /// Whether a static generator at one of these rows, which are in ascending
+    /// order, feeds in another reactive power than its `q_mvar`, because
+    /// limits are enforced ([`CompileOptions::enforce_q_limits`]). `net` has
+    /// to be the network this was compiled from.
+    pub fn limits_static_generators(&self, net: &Network, rows: &[usize]) -> bool {
+        let t = &net.sgens;
+        let is_there = |bus: i64| {
+            let row = self.provenance.row_of_bus(bus);
+            row.is_some_and(|row| rows.binary_search(&row).is_ok())
+        };
+        (0..t.len()).any(|i| {
+            let element = ElementRef::new(Kind::Sgen, t.index[i]);
+            let fed_in = elements::sgen_q(net, i, self.enforce_q_limits, element);
+            t.in_service[i] && is_there(t.bus[i]) && fed_in.is_ok_and(|q| q != t.q_mvar[i])
+        })
+    }
+
     /// For every row where pandapower's reading of voltage-dependent loads
     /// ([`LoadShares::PerBus`]) applies, the reactive demand that reading
     /// counts against the machines there, per unit: a part that does not
