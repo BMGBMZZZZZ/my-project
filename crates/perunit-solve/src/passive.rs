@@ -23,7 +23,7 @@
 
 use perunit_numeric::{Complex64, CscMatrix, LARGEST_ROUNDING, SequenceMatrix};
 
-use crate::fault::{ComplexLu, FaultError};
+use crate::fault::{ComplexLu, FaultError, is_nothing_beside};
 use crate::linear::{LinearError, SparseLu};
 
 /// The matrix of a network factorized, and where rounding spoils it.
@@ -233,8 +233,7 @@ impl<L: SparseLu> Factorized<L> {
         out: &mut [Complex64],
     ) -> Result<(), FaultError> {
         if let Some(open) = self.open.as_ref().filter(|open| open.here[row]) {
-            open.column_into(row, out);
-            return Ok(());
+            return open.column_into(row, out);
         }
         out.fill(Complex64::ZERO);
         out[row] = Complex64::ONE;
@@ -299,13 +298,26 @@ impl Open {
 
     /// Writes into `out` the voltages that a current of one raises that is fed
     /// in at `row`.
-    fn column_into(&self, row: usize, out: &mut [Complex64]) {
+    ///
+    /// # Errors
+    ///
+    /// The voltages that go without a current are none at this row, of all.
+    /// Whatever they are, a fault does not get the voltage there that it needs.
+    fn column_into(&self, row: usize, out: &mut [Complex64]) -> Result<(), FaultError> {
         let one = Self::IMPEDANCE / self.v[row];
+        let mut largest: f64 = 0.0;
         for ((out, v), &part) in out.iter_mut().zip(&self.v).zip(&self.part) {
             *out = match part == self.part[row] {
                 true => v * one,
                 false => Complex64::ZERO,
             };
+            if part == self.part[row] {
+                largest = largest.max(v.norm());
+            }
+        }
+        match is_nothing_beside(self.v[row], largest) {
+            true => Err(FaultError::Unlimited { row }),
+            false => Ok(()),
         }
     }
 }
@@ -666,7 +678,7 @@ pub(crate) mod tests {
         // leaves no current: y (v1 - v2) + z (v1 - ratio v2) = 0.
         let (y, beside) = (Complex64::new(0.3, -1.1), Complex64::new(0.5, -2.0));
         let ratio = Complex64::from_polar(1.05, 0.1);
-        let network = |joint: f64| {
+        let network = |ratio: Complex64, joint: f64| {
             let joint = Complex64::new(0.0, -joint);
             let mut entries = vec![(4, 4, Complex64::new(0.0, -2.0))];
             let mut to_earth = vec![Complex64::ZERO; 5];
@@ -689,7 +701,8 @@ pub(crate) mod tests {
         };
         let lifted = (y + beside * ratio) / (y + beside);
         for joint in [1.0, 1e6, 1e10, 1e13] {
-            let mut found = Factorized::<DefaultLu>::of_a_sequence(&network(joint), 1.0).unwrap();
+            let mut found =
+                Factorized::<DefaultLu>::of_a_sequence(&network(ratio, joint), 1.0).unwrap();
             for (row, at_one) in [
                 (0, lifted),
                 (1, lifted),
@@ -711,11 +724,33 @@ pub(crate) mod tests {
             assert!(own[..4].iter().all(|&z| z == Complex64::ZERO));
         }
         // beside this one rounding decides
-        let mut spoilt = Factorized::<DefaultLu>::of_a_sequence(&network(1e16), 1.0).unwrap();
+        let mut spoilt =
+            Factorized::<DefaultLu>::of_a_sequence(&network(ratio, 1e16), 1.0).unwrap();
         assert!(matches!(
             spoilt.column(0),
             Err(FaultError::AsGoodAsZero { .. })
         ));
         assert!(spoilt.column(4).is_ok());
+        // With this ratio the voltages that go without a current are none at 0
+        // and 1. A fault needs one there, and it can only be had with others
+        // that nothing limits.
+        for (off, is_there) in [(0.0, false), (1e-12, false), (1e-3, true)] {
+            let mut found = Factorized::<DefaultLu>::of_a_sequence(
+                &network(-y / beside * (1.0 + off), 1.0),
+                1.0,
+            )
+            .unwrap();
+            for row in [0, 1] {
+                match found.column(row) {
+                    Ok(column) => assert!(is_there && column[row].norm() > 0.999e20),
+                    Err(err) => {
+                        assert!(!is_there && err == FaultError::Unlimited { row }, "{err}");
+                    }
+                }
+            }
+            let column = found.column(2).unwrap();
+            assert!(column[0].norm() / 1e20 < 1.1 * off + 1e-12, "{}", column[0]);
+            assert!((column[3] / 1e20 - Complex64::ONE).norm() < 1e-12);
+        }
     }
 }

@@ -147,8 +147,9 @@ How the zero sequence is modelled:
   earthed neutral an element of 1.2 + j4 ohm that makes 5 % more of the voltage
   at one end than at the other, and 3 + j9 ohm of line beside it, have 0.139 kA
   going around for a line-to-earth fault at the lower end, and the neutral
-  displaced by 1.138 p.u. at the other instead of 1.10. (Until 2026-12-31 there
-  was no current, and 1.10 p.u. at both.)
+  displaced by 1.138 p.u. at the other instead of 1.10. With a ratio for which no
+  displacement reaches a bus nothing limits what a fault to earth there brings
+  about, and it is refused.
 - **Vector groups are not in the matrices.** The angle by which each row's
   positive sequence is turned is kept beside them and applied when the
   currents and voltages of the three lines are written; the negative

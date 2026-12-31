@@ -47,7 +47,7 @@ pub enum FaultError {
         row: usize,
     },
     /// The impedances a fault sees cancel, as an inductance and a
-    /// capacitance in resonance do.
+    /// capacitance in resonance do, or the voltages that go with it.
     Unlimited {
         /// The row of the fault.
         row: usize,
@@ -81,7 +81,7 @@ impl FaultError {
                 name(*row)
             ),
             FaultError::Unlimited { row } => format!(
-                "nothing limits the current of a fault at {}: the impedances it sees cancel, as an \
+                "nothing limits the currents of a fault at {}: the impedances it sees cancel, as an \
                  inductance and a capacitance in resonance do",
                 name(*row)
             ),
@@ -108,11 +108,18 @@ impl std::error::Error for FaultError {
 /// cancel. What is left of them then is rounding, or less than any data are
 /// good for.
 pub(crate) fn inverse_sum<const N: usize>(terms: [Complex64; N]) -> Option<Complex64> {
-    /// The share of the terms' size up to which their sum is nothing.
-    const NOTHING: f64 = 1e-9;
     let sum: Complex64 = terms.iter().sum();
     let size: f64 = terms.iter().map(|term| term.norm()).sum();
-    (sum.norm() > NOTHING * size).then(|| sum.inv())
+    (!is_nothing_beside(sum, size)).then(|| sum.inv())
+}
+
+/// Whether so little is left of what is of this size that it is rounding, or
+/// no more than any data are good for.
+pub(crate) fn is_nothing_beside(left: Complex64, size: f64) -> bool {
+    /// The share up to which it is.
+    const NOTHING: f64 = 1e-9;
+    // a NaN is as well
+    left.norm().partial_cmp(&(NOTHING * size)) != Some(std::cmp::Ordering::Greater)
 }
 
 /// A complex matrix factorized as the real matrix `[[G, -B], [B, G]]`.
