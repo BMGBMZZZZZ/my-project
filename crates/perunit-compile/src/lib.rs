@@ -45,6 +45,7 @@ mod lookup;
 mod loops;
 pub mod models;
 mod one_loop;
+mod operated;
 mod results;
 pub mod scalar;
 pub mod sequence;
@@ -60,6 +61,7 @@ pub use caveat::{Caveat, Places, StatesOfFault, WithoutValue};
 pub use dc_results::dc_results;
 pub use elements::Branch;
 pub use error::CompileError;
+pub use operated::{BranchesAtRows, Operated};
 pub use results::{RESULT_TABLES, ResultTable, Results, results};
 
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -369,18 +371,6 @@ impl Compiled {
             .iter()
             .map(|at_row| at_row.map(|(rated, to_earth)| (rated.im, to_earth.im)))
             .collect()
-    }
-
-    /// The real power that all lines, transformers and series impedances take
-    /// at these voltages, per unit. Of two solutions of a power flow the one
-    /// a network is operated at is the one with less.
-    pub fn losses(&self, voltages: &[Complex64]) -> f64 {
-        let taken = |branch: &Branch| {
-            let [from, to] = branch.currents(voltages);
-            let at = |row: usize, current: Complex64| (voltages[row] * current.conj()).re;
-            at(branch.from, from) + at(branch.to, to)
-        };
-        self.branches.iter().map(taken).sum()
     }
 
     /// Tells at which rows the machines are held at a reactive limit, for
@@ -2122,10 +2112,26 @@ mod tests {
         let v = [(1.02, 10.0), (1.0, 7.0), (0.9, 4.0f64)]
             .map(|(vm, degrees)| Complex64::from_polar(vm, degrees.to_radians()));
         let current = (v[1] - v[2]) / Complex64::new(0.25, 1.0);
-        let losses = compile(&net).unwrap().losses(&v);
+        let compiled = compile(&net).unwrap();
+        let branches = compiled.branches_at_rows();
+        let all = branches.at(&v, &[0, 1, 2]);
+        assert!(all.is_usual);
         let by_hand = 0.25 * current.norm_sqr();
-        assert!((losses - by_hand).abs() < 1e-12, "{losses} {by_hand}");
+        assert!((all.lost_pu - by_hand).abs() < 1e-12, "{all:?} {by_hand}");
         assert!(by_hand > 1e-3);
+        // all of it comes from bus 0, over the 0.48i p.u. of the transformer:
+        // more than the line takes on, so that at bus 1 some is taken out
+        let brought = 1.02 * 3f64.to_radians().sin() / 0.48;
+        assert!(brought > (v[1] * current.conj()).re);
+        assert!((all.fed_in_pu - brought).abs() < 1e-12, "{all:?}");
+        // what is beside bus 1 is all of it too, and beside bus 0 there is
+        // the transformer
+        let beside_1 = branches.at(&v, &[1]);
+        assert!((beside_1.lost_pu - by_hand).abs() < 1e-12);
+        assert!((beside_1.fed_in_pu - brought).abs() < 1e-12);
+        let beside_0 = branches.at(&v, &[0]);
+        assert!(beside_0.lost_pu.abs() < 1e-12);
+        assert!((beside_0.fed_in_pu - brought).abs() < 1e-12);
     }
 
     #[test]
@@ -2140,7 +2146,24 @@ mod tests {
                 .zip(angles)
                 .map(|(a, b): (&f64, f64)| Complex64::from_polar(1.0, (a + b).to_radians()))
                 .collect();
-            compiled.caveats_of(&v)
+            let caveats = compiled.caveats_of(&v);
+            // of the rows by themselves the ends of what is named are not usual
+            let at = |rows: &[usize]| compiled.branches_at_rows().at(&v, rows).is_usual;
+            let is_named = |kind| {
+                caveats.iter().any(|caveat| match caveat {
+                    Caveat::PastTheirLimit { elements, .. } => {
+                        elements.iter().any(|e| e.kind == kind)
+                    }
+                    _ => false,
+                })
+            };
+            let [trafo, line] = [Kind::Trafo, Kind::Line].map(is_named);
+            assert_eq!(
+                [at(&[0]), at(&[1]), at(&[2])],
+                [!trafo, !(trafo || line), !line]
+            );
+            assert_eq!(at(&[0, 1, 2]), caveats.is_empty());
+            caveats
         };
         assert!(said([0.0; 3]).is_empty());
         // what the vector group turns does not count
@@ -2194,6 +2217,8 @@ mod tests {
         let said = |vm: [f64; 4]| {
             let v: Vec<Complex64> = vm.iter().map(|&vm| vm.into()).collect();
             let caveats = compiled.caveats_of(&v);
+            let all = compiled.branches_at_rows().at(&v, &[0, 1, 2, 3]);
+            assert_eq!(caveats.is_empty(), all.is_usual);
             let mut texts = caveats.iter().map(ToString::to_string);
             let first = texts.next().unwrap_or_default();
             assert_eq!(texts.next(), None);

@@ -15,6 +15,11 @@ use crate::short_circuit::{Currents, Factors, Feed, PeakMethod, ShortCircuit};
 use crate::topology::UnionFind;
 use crate::{CompileError, ResultTable};
 
+/// The voltages, per unit, that no bus of a network in operation is below or
+/// above.
+pub(crate) const LOWEST_PU: f64 = 0.5;
+pub(crate) const HIGHEST_PU: f64 = 1.5;
+
 /// Something that does not stop a calculation and that its results do not
 /// show. [`fmt::Display`] says it in a sentence that names the elements the
 /// way a pandapower user would.
@@ -929,8 +934,7 @@ impl crate::Compiled {
         let mut degrees = 0.0f64;
         let mut past: Vec<ElementRef> = (self.branches.iter())
             .filter(|branch| {
-                let turned = Complex64::from_polar(1.0, -branch.shift);
-                let across = voltages[branch.from] * voltages[branch.to].conj() * turned;
+                let across = branch.turned_across(voltages);
                 if across.re < 0.0 {
                     degrees = degrees.max(across.arg().abs().to_degrees());
                 }
@@ -944,12 +948,12 @@ impl crate::Compiled {
             elements: past,
             degrees,
         });
-        let low = self.where_it_is(voltages, |vm| vm < 0.5);
+        let low = self.where_it_is(voltages, |vm| vm < LOWEST_PU);
         let low = low.map(|(at, vm)| Caveat::LowVoltage {
             at,
             lowest_pu: vm.into_iter().fold(f64::INFINITY, f64::min),
         });
-        let high = self.where_it_is(voltages, |vm| vm > 1.5);
+        let high = self.where_it_is(voltages, |vm| vm > HIGHEST_PU);
         let high = high.map(|(at, vm)| Caveat::HighVoltage {
             at,
             highest_pu: vm.into_iter().fold(0.0, f64::max),
@@ -986,7 +990,7 @@ impl crate::Compiled {
         let mut elements: Vec<ElementRef> = Vec::new();
         for (row, v) in self.problem.v_start.iter().enumerate() {
             let vm = v.norm();
-            if (0.5..=1.5).contains(&vm) {
+            if (LOWEST_PU..=HIGHEST_PU).contains(&vm) {
                 continue;
             }
             if vm.ln().abs() > far.ln().abs() {

@@ -1405,6 +1405,25 @@ def test_a_limit_that_nobody_means(nobody_means_it):
     assert net.res_bus.vm_pu[near] > 1.0 and by_hand.res_gen.q_mvar[1] == pytest.approx(0.03506, abs=1e-5)
 
 
+def behind_630_kva(*feeders, apart=False):
+    """Feeders of 0.4 kV, each behind a transformer of its own, from one busbar of an external grid or, `apart`, from one each. For
+    every section of a feeder the length in km, the load in kW with a quarter as many kvar, and a machine: its power in kW, its
+    setpoint, and its reactive power in kvar, either way."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    for number, sections in enumerate(feeders):
+        if number == 0 or apart:
+            grid = pp.create_bus(net, 10.0)
+            pp.create_ext_grid(net, grid)
+        bus = pp.create_bus(net, 0.4, zone=number)
+        pp.create_transformer_from_parameters(net, grid, bus, 0.63, 10.0, 0.4, 0.0, 6.0, 0.0, 0.0)
+        for km, load_kw, (kw, setpoint, kvar) in sections:
+            before, bus = bus, pp.create_bus(net, 0.4, zone=number)
+            pp.create_line_from_parameters(net, before, bus, km, 0.2, 0.08, 0.0, 1.0)
+            pp.create_load(net, bus, load_kw / 1e3, load_kw / 4e3)
+            pp.create_gen(net, bus, kw / 1e3, setpoint, min_q_mvar=-kvar / 1e3, max_q_mvar=kvar / 1e3)
+    return net
+
+
 @pytest.mark.parametrize(
     "sections, at_their_most, vm_pu",
     [
@@ -1419,17 +1438,7 @@ def test_a_limit_that_nobody_means(nobody_means_it):
     ],
 )
 def test_machines_at_the_end_of_a_long_cable_give_their_most(sections, at_their_most, vm_pu):
-    """0.4 kV behind 630 kVA: for every section the length in km, the load in kW with a quarter as many kvar, and a machine: its
-    power in kW, its setpoint, and its reactive power in kvar, either way."""
-    net = pp.create_empty_network(sn_mva=1.0)
-    grid, bus = (pp.create_bus(net, vn_kv) for vn_kv in (10.0, 0.4))
-    pp.create_ext_grid(net, grid)
-    pp.create_transformer_from_parameters(net, grid, bus, 0.63, 10.0, 0.4, 0.0, 6.0, 0.0, 0.0)
-    for km, load_kw, (kw, setpoint, kvar) in sections:
-        before, bus = bus, pp.create_bus(net, 0.4)
-        pp.create_line_from_parameters(net, before, bus, km, 0.2, 0.08, 0.0, 1.0)
-        pp.create_load(net, bus, load_kw / 1e3, load_kw / 4e3)
-        pp.create_gen(net, bus, kw / 1e3, setpoint, min_q_mvar=-kvar / 1e3, max_q_mvar=kvar / 1e3)
+    net = behind_630_kva(sections)
     by_hand = copy.deepcopy(net)
     by_hand.gen = by_hand.gen.drop(at_their_most)
     for gen in net.gen.loc[at_their_most].itertuples():
@@ -1442,6 +1451,58 @@ def test_machines_at_the_end_of_a_long_cable_give_their_most(sections, at_their_
     assert net.res_gen.vm_pu.tolist() == pytest.approx(vm_pu, abs=1e-5)
     assert net.res_gen.q_mvar[at_their_most].tolist() == pytest.approx(net.gen.max_q_mvar[at_their_most].tolist(), abs=1e-7)
     assert left_alone_by_its_controllers(net)
+
+
+@pytest.mark.parametrize("apart", [False, True])
+def test_what_shares_no_more_than_an_external_grid_is_what_it_is_alone(apart):
+    """The voltage of the external grid is given, so what is behind it on one side does not act on the other. By itself the second
+    feeder had its state, and beside the first one it ended at 0.65 p.u. with two machines at a limit that they would leave.
+    For every feeder: its sections, the voltages at its machines, and those that are at a limit, with Mvar."""
+    first = (
+        [(0.4, 400.0, (800.0, 1.0, 100.0)), (0.2, 400.0, (200.0, 1.02, 300.0)), (0.1, 300.0, (800.0, 1.02, 300.0))],
+        [1.0018, 1.02, 1.0591],
+        {0: -0.1, 2: -0.3},
+    )
+    second = (
+        [(0.3, 0.0, (0.0, 1.0, 400.0)), (0.4, 0.0, (800.0, 1.0, 100.0)), (0.3, 200.0, (600.0, 1.0, 300.0))],
+        [1.0, 1.3006, 1.3645],
+        {1: -0.1, 2: -0.3},
+    )
+    # has no state that suits both machines: if the first one feeds in less, as its voltage asks for, not all of the power gets to
+    # the loads
+    without = ([(0.5, 350.0, (400.0, 1.02, 600.0)), (0.2, 150.0, (0.0, 1.02, 600.0))], [1.0514, 1.02], {0: 0.6})
+
+    def solve(net):
+        with warnings.catch_warnings(record=True) as said:
+            warnings.simplefilter("always")
+            perunit.runpp(net, enforce_q_lims=True)
+        return [str(warning.message) for warning in said]
+
+    for feeders in ([first, second], [first, second, without], [without, first, second]):
+        net = behind_630_kva(*(sections for sections, _, _ in feeders), apart=apart)
+        said = solve(net)
+        assert net.res_gen.vm_pu.tolist() == pytest.approx([vm for _, vm_pu, _ in feeders for vm in vm_pu], abs=1e-4)
+        by_hand = copy.deepcopy(net)
+        at_odds = []
+        for number, (sections, _, at_a_limit) in enumerate(feeders):
+            buses = net.bus.index[net.bus.zone == number]
+            alone = behind_630_kva(sections)
+            solve(alone)
+            of_alone = alone.res_bus[(alone.bus.zone == 0).to_numpy()]
+            assert net.res_bus.loc[buses].to_numpy() == pytest.approx(of_alone.to_numpy(), abs=1e-6)
+            machines = net.gen[net.gen.bus.isin(buses)]
+            for at, mvar in at_a_limit.items():
+                gen = machines.iloc[at]
+                pp.create_sgen(by_hand, gen.bus, gen.p_mw, mvar)
+                by_hand.gen = by_hand.gen.drop(gen.name)
+            if feeders[number] is without:
+                at_odds.append(machines.bus.iloc[0])
+        # it is what pandapower has with the same machines at a limit
+        pp.runpp(by_hand, init="results")
+        assert net.res_bus.vm_pu.tolist() == pytest.approx(by_hand.res_bus.vm_pu.tolist(), abs=1e-7)
+        assert len(said) == len(at_odds) and left_alone_by_its_controllers(net) == (not at_odds)
+        for text, bus in zip(said, at_odds):
+            assert text.startswith(f"at bus {bus} the machines are held at a reactive limit although the voltage is on the side")
 
 
 @pytest.mark.parametrize(

@@ -73,6 +73,14 @@ impl Branch {
         [ff * from + ft * to, tf * from + tt * to]
     }
 
+    /// The voltage at its first end as seen from the second one, whatever its
+    /// vector group turns: with a negative real part they are more than a
+    /// quarter of a turn apart.
+    pub(crate) fn turned_across(&self, voltages: &[Complex64]) -> Complex64 {
+        let turned = Complex64::from_polar(1.0, -self.shift);
+        voltages[self.from] * voltages[self.to].conj() * turned
+    }
+
     /// It in the negative sequence. What consists of impedances that are the
     /// same in both sequences and of transformers has the transposed two-port
     /// there: an ideal transformer turns the other way, and joining such parts

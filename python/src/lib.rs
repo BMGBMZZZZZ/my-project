@@ -1181,10 +1181,14 @@ fn iterate(
         magnitudes: Some(&compiled.magnitude_problem()),
     };
     let mut at_limits = Vec::new();
-    let appraise = |voltages: &[Complex64]| Appraisal {
-        // what the caveats of a result name is what no network is operated at
-        is_normal: compiled.caveats_of(voltages).is_empty(),
-        losses_pu: compiled.losses(voltages),
+    let branches = compiled.branches_at_rows();
+    let appraise = |voltages: &[Complex64], rows: &[usize]| {
+        let there = branches.at(voltages, rows);
+        Appraisal {
+            is_normal: there.is_usual,
+            losses_pu: there.lost_pu,
+            fed_in_pu: there.fed_in_pu,
+        }
     };
     let outcome =
         solve_with_reactive_limits::<DefaultLu>(problem, &limits, held_rows, options, &appraise);
