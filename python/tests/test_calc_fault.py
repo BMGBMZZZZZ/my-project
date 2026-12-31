@@ -827,6 +827,62 @@ def test_what_circulates_is_named_beside_what_goes_through_a_load_or_the_cores(b
     assert 0.0 < currents[1] < 0.05 * currents[0]
 
 
+def fault_beside_an_impedance_of_two_directions(fault, earthed=False, load_mw=0.0):
+    """A fault behind a line and beside it an impedance element with 0.05 p.u. in one direction and 0.06 in the other, on a
+    converter that has no negative sequence. Returns the network and what was said."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, 0)
+    perunit.create_converter(net, 0, "ext_grid", control="grid_forming", sn_mva=5.0, k=1.5, x1_pu=0.1)
+    line = dict(r0_ohm_per_km=0.4, x0_ohm_per_km=0.9, c0_nf_per_km=0.0)
+    pp.create_line_from_parameters(net, 0, 1, 1.0, 0.2, 0.3, 0.0, 1.0, **line)
+    pp.create_impedance(net, 0, 1, 0.01, 0.05, 5.0, rtf_pu=0.01, xtf_pu=0.06, rft0_pu=0.02, xft0_pu=0.1)
+    if earthed:
+        perunit.create_earthing(net, 0, x0_ohm=8.0)
+    if load_mw:
+        pp.create_load(net, 1, load_mw)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        perunit.calc_fault(net, 1, fault=fault, branch_results=True, tolerance_mva=1e-12)
+    return net, [str(warning.message) for warning in caught]
+
+
+@pytest.mark.parametrize("fault, earthed", [("2ph", False), ("2ph-g", False), ("1ph", True), ("2ph-g", True)])
+def test_what_circulates_in_an_impedance_of_two_directions_is_no_way_back(fault, earthed):
+    """With a voltage of the negative sequence a current flows around the line and the impedance, and all that goes in at one
+    end comes out at the other. That was taken for the way back of the fault, in transformers of which there is none. By hand,
+    the two directions having changed places in the negative sequence, per unit of 5 MVA."""
+    net, said = fault_beside_an_impedance_of_two_directions(fault, earthed)
+    assert len(said) == 1 and said[0].startswith("at bus 1 nothing carries the negative-sequence current of the fault"), said
+    if not (fault == "2ph-g" and earthed):
+        assert net.res_bus_fault.ikss_ka[1] == 0.0
+    # the fault sets the voltage: to earth against that of the positive sequence, with two lines joined to the same
+    v1, v2 = (net.res_bus_v_fault[f"vm_{sequence}_pu"].to_numpy() for sequence in (1, 2))
+    assert v2[1] == pytest.approx(v1[1], rel=1e-9) and 0.1 < v2[1] < 1.0 + 1e-9
+    y, there, back = 80.0 / complex(0.2, 0.3), 1 / complex(0.01, 0.05), 1 / complex(0.01, 0.06)
+    ratio = (y + back) / (y + there)
+    assert v2[0] / v2[1] == pytest.approx(abs(ratio), rel=1e-9)
+    around = abs(y * (ratio - 1.0)) * v2[1] * 5.0 / (math.sqrt(3.0) * 20.0)
+    assert net.res_line_fault.ikss_2_from_ka[0] == pytest.approx(around, rel=1e-9) and around > 0.05
+
+
+def test_what_circulates_in_an_impedance_of_two_directions_does_not_divide_a_voltage_to_earth():
+    """Nothing says what of it the negative and what the zero sequence has. All of it was the zero sequence's, and nothing said."""
+    net, said = fault_beside_an_impedance_of_two_directions("1ph")
+    assert len(said) == 1 and said[0].startswith("at bus 1 neither the negative- nor the zero-sequence current of the fault"), said
+    v = net.res_bus_v_fault
+    assert v.vm_1_pu.tolist() == pytest.approx([1.0, 1.0], abs=1e-9)
+    assert v[["vm_0_pu", "vm_2_pu", "vm_b_pu", "vm_c_pu"]].isna().all(axis=None) and net.res_bus_fault.ikss_ka[1] == 0.0
+
+
+@pytest.mark.parametrize("fault", ["2ph", "2ph-g"])
+def test_beside_an_impedance_of_two_directions_it_is_the_load_that_is_named(fault):
+    net, said = fault_beside_an_impedance_of_two_directions(fault, load_mw=1.0)
+    assert len(said) == 1 and "only loads, capacitances and the cores of transformers" in said[0], said
+    # 20 kV over the 400 ohm of the load, and next to nothing in the way
+    assert net.res_bus_fault.ikss_ka[1] == pytest.approx(0.05, rel=0.01)
+
+
 def test_without_a_way_back_a_fault_sets_the_negative_sequence_behind_like_transformers():
     """With the same ratios nothing circulates, and the voltages are those of the ratios."""
     net = two_unlike_transformers(0)

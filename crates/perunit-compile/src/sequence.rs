@@ -618,6 +618,12 @@ pub(crate) struct WaysBack {
     /// ratios of the transformers do not multiply to one. No voltage goes
     /// without a current there, and that returns through the windings.
     pub(crate) around_a_loop: Vec<bool>,
+    /// For every row whether that is so of the ratios of the voltages only. A
+    /// current circulates there with a voltage, but whatever goes into a
+    /// branch comes out of it, and nothing returns: that is how an impedance
+    /// element is in the negative sequence whose values in its two directions
+    /// differ.
+    pub(crate) only_around: Vec<bool>,
     /// The voltage of every row as a multiple of the one that stands for its
     /// part, if no current flows.
     pub(crate) ratio: Vec<Complex64>,
@@ -626,30 +632,65 @@ pub(crate) struct WaysBack {
 impl WaysBack {
     /// Through `branches` between `n` rows.
     pub(crate) fn through(n: usize, branches: &[Branch]) -> Self {
-        let (mut angles, mut sizes) = (Joined::new(n), Joined::new(n));
+        let (mut voltages, mut currents) = (Ratios::new(n), Ratios::new(n));
         let mut ways = Vec::with_capacity(branches.len());
         for branch in branches {
-            let (path, ratio) = way_to_earth(branch);
-            let (angle, size) = (ratio.arg(), ratio.norm().ln());
+            let (path, of_voltages, of_currents) = way_to_earth(branch);
             let (from, to) = (branch.from, branch.to);
-            let turned = without_turns(angles.join(from, to, angle) - angle);
-            let stretched = sizes.join(from, to, size) - size;
-            ways.push((from, path, turned.hypot(stretched) > 1e-6));
+            let unlike = [
+                voltages.join(from, to, of_voltages),
+                currents.join(from, to, of_currents),
+            ];
+            ways.push((from, path, unlike));
         }
-        // both have joined the same rows in the same order
-        let part: Vec<usize> = (0..n).map(|row| angles.find(row).0).collect();
-        let (mut path, mut around_a_loop) = (vec![ZeroPath::Open; n], vec![false; n]);
-        for (row, way, closed) in ways {
+        let part: Vec<usize> = (0..n).map(|row| voltages.find(row).0).collect();
+        let (mut path, mut unlike) = (vec![ZeroPath::Open; n], vec![[false; 2]; n]);
+        for (row, way, [of_voltages, of_currents]) in ways {
             path[part[row]] = way.max(path[part[row]]);
-            around_a_loop[part[row]] |= closed;
+            unlike[part[row]][0] |= of_voltages;
+            unlike[part[row]][1] |= of_currents;
         }
-        let ratio = |row: usize| Complex64::from_polar(sizes.find(row).1.exp(), angles.find(row).1);
+        let loops = |wanted: [bool; 2]| part.iter().map(|&part| unlike[part] == wanted).collect();
         Self {
             path: part.iter().map(|&part| path[part]).collect(),
-            around_a_loop: part.iter().map(|&part| around_a_loop[part]).collect(),
-            ratio: (0..n).map(ratio).collect(),
+            around_a_loop: loops([true, true]),
+            only_around: loops([true, false]),
+            ratio: (0..n).map(|row| voltages.find(row).1).collect(),
             part,
         }
+    }
+}
+
+/// Rows of the problem that branches join, and the ratios of what there is at
+/// one to what there is at another.
+struct Ratios {
+    angles: Joined,
+    sizes: Joined,
+}
+
+impl Ratios {
+    fn new(n: usize) -> Self {
+        Self {
+            angles: Joined::new(n),
+            sizes: Joined::new(n),
+        }
+    }
+
+    /// Joins the row `from` to the row `to`, with this ratio between them.
+    /// Whether they have been joined already, and with another one.
+    fn join(&mut self, from: usize, to: usize, ratio: Complex64) -> bool {
+        let (angle, size) = (ratio.arg(), ratio.norm().ln());
+        let turned = without_turns(self.angles.join(from, to, angle) - angle);
+        let stretched = self.sizes.join(from, to, size) - size;
+        turned.hypot(stretched) > 1e-6
+    }
+
+    /// The row that stands for all that are joined to `row`, and the ratio of
+    /// `row` to it.
+    fn find(&mut self, row: usize) -> (usize, Complex64) {
+        // both have joined the same rows in the same order
+        let ((at, angle), (_, size)) = (self.angles.find(row), self.sizes.find(row));
+        (at, Complex64::from_polar(size.exp(), angle))
     }
 }
 
@@ -1168,10 +1209,11 @@ fn shared_neutrals(
     out
 }
 
-/// How the current of a sequence gets to earth through a branch alone; and
-/// the ratio of the voltage at its from-side to the one at its to-side at
-/// which nothing passes from one to the other.
-fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
+/// How the current of a sequence gets to earth through a branch alone; the
+/// ratio of the voltage at its from-side to the one at its to-side at which
+/// nothing passes from one to the other; and that of the current that comes
+/// out of its to-side to the one that goes into its from-side.
+fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64, Complex64) {
     /// The share of what passes from one end to the other up to which what is
     /// left of an ideal transformer is rounding, and the same for an impedance
     /// element whose legs, with the digits of a table, stand for the ratio.
@@ -1185,23 +1227,23 @@ fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
             Some([Complex64::ZERO, Complex64::ZERO]) => ZeroPath::Open,
             _ => ZeroPath::Capacitive,
         };
-        return (path, ONE);
+        return (path, ONE, ONE);
     }
     // An impedance and an ideal transformer, and nothing to earth: with one
     // ratio of the voltages nothing flows into either end.
     let through = ft * tf;
     if (ff * tt - through).norm() <= ROUNDING * through.norm() {
-        return (ZeroPath::Open, -ft / ff);
+        return (ZeroPath::Open, -ft / ff, -tf / ff);
     }
     let tap = branch.tap();
     if branch.element.kind == Kind::Trafo {
         // through its core at least
-        return (ZeroPath::Earthed, tap);
+        return (ZeroPath::Earthed, tap, tap.conj());
     }
     let (series, legs) = branch.series_and_earth();
     let nothing = |k: usize| legs[k].norm() <= FEW_DIGITS * series[k].norm();
     if tap != ONE && nothing(0) && nothing(1) {
-        return (ZeroPath::Open, tap);
+        return (ZeroPath::Open, tap, tap.conj());
     }
     let capacitive = |leg: Complex64| leg.im >= 0.0 && leg.re.abs() <= leg.im;
     let path = if legs.into_iter().all(capacitive) {
@@ -1209,7 +1251,7 @@ fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
     } else {
         ZeroPath::Earthed
     };
-    (path, tap)
+    (path, tap, tap.conj())
 }
 
 /// What the vector groups make of the angles in a network.

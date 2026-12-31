@@ -126,6 +126,9 @@ pub struct Superposition<'a> {
     /// The negative-sequence voltage of every row as a multiple of the one
     /// that stands for its part, if no current flows.
     negative_ratio: Vec<Complex64>,
+    /// For every row whether one flows nevertheless, around a loop of its
+    /// part, which does not return any: [`WaysBack::only_around`].
+    only_around: Vec<bool>,
     zero_path: Vec<ZeroPath>,
     zero_part: Vec<usize>,
     zero_ratio: Vec<Complex64>,
@@ -675,7 +678,9 @@ pub fn compile_superposition<'a>(
         let with_sources = with_one(&ways.part, of_machines().chain(of_sources));
         sequence_matrix(
             (0..n).map(|row| {
-                passive[row] != NegativeWay::Nowhere || with_sources.contains(&ways.part[row])
+                passive[row] != NegativeWay::Nowhere
+                    || ways.only_around[row]
+                    || with_sources.contains(&ways.part[row])
             }),
             &negative_branches,
             of_machines().chain(loads.iter().copied()),
@@ -735,6 +740,7 @@ pub fn compile_superposition<'a>(
         part: ways.part,
         passive,
         negative_ratio: ways.ratio,
+        only_around: ways.only_around,
         zero_path: zero.path,
         zero_part: zero.part,
         zero_ratio: zero.ratio,
@@ -1087,8 +1093,12 @@ impl Superposition<'_> {
         let at = fault.row;
         let mut v = fault.v.clone();
         let zero = without_zero(fault.kind) || self.zero_path[at] != ZeroPath::Open;
+        // What only circulates takes the voltage that the fault sets, which is
+        // nothing to a fault to earth without a way there.
+        let is_set = zero || fault.kind != FaultKind::LineToEarth;
         let negative = fault.kind == FaultKind::ThreePhase
-            || self.negative_way(at, Some(fault)) != NegativeWay::Nowhere;
+            || self.negative_way(at, Some(fault)) != NegativeWay::Nowhere
+            || self.only_around[at] && is_set;
         if zero && negative {
             return v;
         }
