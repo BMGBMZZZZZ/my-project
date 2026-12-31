@@ -189,10 +189,15 @@ const WITHOUT_PROGRESS: usize = 30;
 /// that some of them may be able to do without; where that has no solution,
 /// they hold their voltage instead. Then with all machines at their highest
 /// reactive power, which is what a network near the most its lines can carry
-/// needs, and with all at their lowest. A limit can be a number that nobody
-/// means: in many tables 9999 Mvar stand for none. One that the branches at
-/// the row cannot carry at voltages at which a network is operated is not
-/// taken for a limit here, only where a machine is found beyond it.
+/// needs, and with all at their lowest. At last all of them follow their
+/// voltage: they feed in the more the further it is below the setpoint, and
+/// take in the more the further it is above. That leads to states in which
+/// one machine holds its voltage only because the next one takes in its most.
+///
+/// A limit can be a number that nobody means: in many tables 9999 Mvar stand
+/// for none. One that the branches at the row cannot carry at voltages at
+/// which a network is operated is not taken for a limit here, only where a
+/// machine is found beyond it.
 ///
 /// If no beginning leads to anything that can stand for a result, the
 /// injections are raised step by step in each of them
@@ -232,7 +237,9 @@ const WITHOUT_PROGRESS: usize = 30;
 /// for the same machines at a limit, where another one holds its voltage. So
 /// if voltages fall, or more than that tenth is lost, what a continuation in
 /// the load level comes to ([`solve_by_continuation`]) is compared with the
-/// solution, and the one with the smaller losses goes on.
+/// solution, and the one with the smaller losses goes on. With that one a
+/// machine can be beyond a limit where the other one meets the conditions. So
+/// the other one is kept, and is the result if no better state is found.
 ///
 /// If no state is found that meets the conditions at every row and is normal,
 /// the result is one in which no row is beyond a limit: one that is normal if
@@ -293,6 +300,11 @@ enum Does {
     /// They feed in what is nearest to nothing in their range: something to
     /// begin with, where no solution is found with all voltages held.
     Least,
+    /// They feed in the more the further their voltage is below the setpoint,
+    /// and take in the more the further it is above ([`Solves::droop`]):
+    /// something to begin with too. What they come to feed in tells which of
+    /// them can hold their voltage, and which end at one limit or the other.
+    Droop,
 }
 
 /// Voltages that solve a power flow.
@@ -314,6 +326,12 @@ impl Solution {
             (is_normal, -losses_pu)
         };
         of(self) > of(other)
+    }
+
+    /// Whether it is another solution than this one, with the smaller losses.
+    fn loses_less_than(&self, other: &Self) -> bool {
+        let [less, more] = [self, other].map(|solution| solution.appraisal.losses_pu);
+        more - less > 1e-6 * more.abs()
     }
 }
 
@@ -368,7 +386,8 @@ impl State {
     /// Whether every row holds its voltage or is held at a limit, and none
     /// is beyond one.
     fn within_limits(&self) -> bool {
-        !self.does.contains(&Does::Least)
+        let is_to_begin_with = |does: &Does| matches!(does, Does::Least | Does::Droop);
+        !self.does.iter().any(is_to_begin_with)
             && self.astray.iter().all(|astray| astray.would == Does::Hold)
     }
 
@@ -400,6 +419,11 @@ struct Solves<'a> {
     /// What a continuation came to, where one was made, by what the machines
     /// do ([`Solves::continued`]).
     continued: HashMap<Vec<Does>, Option<Solution>>,
+    /// The best state that was gone past although no controller would leave
+    /// it: there is another solution for what its machines do, with smaller
+    /// losses, but with that one a machine can be beyond a limit. So it is a
+    /// result if nothing better is found.
+    aside: Option<State>,
     /// For every row the sum of the magnitudes of its admittances.
     admittances: Vec<f64>,
 }
@@ -427,6 +451,7 @@ impl<'a> Solves<'a> {
             is_hard: false,
             were_at_limit: vec![false; problem.n_bus()],
             continued: HashMap::new(),
+            aside: None,
             admittances,
         }
     }
@@ -455,14 +480,32 @@ impl<'a> Solves<'a> {
     }
 
     /// What the machines of a row feed in per unit, unless they hold their
-    /// voltage.
+    /// voltage or follow it.
     fn fed_in(&self, row: usize, does: Does) -> Option<f64> {
         let (low, high) = self.range(row)?;
         match does {
-            Does::Hold => None,
+            Does::Hold | Does::Droop => None,
             Does::Lowest => Some(low),
             Does::Highest => Some(high),
             Does::Least => Some(high.min(low.max(0.0))),
+        }
+    }
+
+    /// With a droop: how much less the machines of a row feed in if the
+    /// voltage there is higher, per unit of both. It is all that their limits
+    /// let them at 5 % beside the setpoint, but no more than what the branches
+    /// there take for it, and that where the limits are out of reach.
+    fn droop(&self, row: usize) -> f64 {
+        const ALL_AT_PU: f64 = 0.05;
+        let (low, high) = self.range(row).unwrap_or_default();
+        let limits = [low, high].into_iter();
+        let limits = limits.filter(|&q_pu| self.is_in_reach(row, q_pu));
+        let largest = limits.map(f64::abs).fold(0.0, f64::max);
+        let stiffness = self.admittances[row];
+        if largest > 0.0 {
+            stiffness.min(largest / ALL_AT_PU)
+        } else {
+            stiffness
         }
     }
 
@@ -513,7 +556,13 @@ impl<'a> Solves<'a> {
     fn until_none_is_astray<L: SparseLu>(&mut self) -> Result<State, NewtonError> {
         let mut seen = HashSet::new();
         let mut beginnings: Vec<(Does, Vec<Does>)> = Vec::new();
-        for all in [Does::Hold, Does::Least, Does::Highest, Does::Lowest] {
+        for all in [
+            Does::Hold,
+            Does::Least,
+            Does::Highest,
+            Does::Lowest,
+            Does::Droop,
+        ] {
             let does = self.all_do(all);
             if beginnings.iter().all(|(_, other)| *other != does) {
                 beginnings.push((all, does));
@@ -525,7 +574,7 @@ impl<'a> Solves<'a> {
         let mut best: Option<State> = None;
         for (at, (is_raised, (all, does))) in from_a_start.chain(by_raising).enumerate() {
             // that takes many solves
-            if is_raised && best.is_some() {
+            if is_raised && (best.is_some() || self.aside.is_some()) {
                 break;
             }
             if at > 0 {
@@ -543,18 +592,20 @@ impl<'a> Solves<'a> {
             // With all machines at a limit that many of them would leave there
             // is nearly always a solution. It is a way to look for a state
             // that none would leave, and no result.
-            let counts = matches!(all, Does::Hold | Does::Least);
-            match self.search::<L>(first, &mut seen) {
-                Some(found) if self.suits::<L>(&found) && found.falling.is_empty() => {
-                    return Ok(found);
-                }
-                found => {
-                    let found = found.filter(|found| counts || found.astray.is_empty());
-                    best = better(best, found);
-                }
+            let counts = !matches!(all, Does::Highest | Does::Lowest);
+            let found = self.search::<L>(first, &mut seen);
+            let is_beyond_doubt = found
+                .as_ref()
+                .is_some_and(|found| found.falling.is_empty() && self.suits::<L>(found));
+            best = better(
+                best,
+                found.filter(|found| counts || found.astray.is_empty()),
+            );
+            if is_beyond_doubt {
+                break;
             }
         }
-        if let Some(best) = best {
+        if let Some(best) = better(best, self.aside.take()) {
             return Ok(best);
         }
         let mut last = self.until_none_exceeds::<L>()?;
@@ -648,7 +699,8 @@ impl<'a> Solves<'a> {
                 let is_in_doubt = !state.falling.is_empty()
                     || self.any_at_a_limit(&state.does) && self.loses_much(&state.solution);
                 if is_in_doubt && let Some(better) = self.continued::<L>(state) {
-                    *state = better;
+                    let before = std::mem::replace(state, better);
+                    self.put_aside(before);
                     continue;
                 }
                 if state.falling.is_empty() {
@@ -684,6 +736,15 @@ impl<'a> Solves<'a> {
             seen.remove(does);
         }
         found
+    }
+
+    /// Keeps a state that the search goes past, if no controller would leave
+    /// it and a network is operated at it.
+    fn put_aside(&mut self, state: State) {
+        let is_normal = state.solution.appraisal.is_normal;
+        if is_normal && state.astray.is_empty() && state.within_limits() {
+            self.aside = better(self.aside.take(), Some(state));
+        }
     }
 
     /// A state in which some of the rows that are astray in `state`, or at
@@ -727,11 +788,23 @@ impl<'a> Solves<'a> {
     fn all_do_as(&mut self, does: &[Does]) {
         self.current.bus_types.clone_from(&self.problem.bus_types);
         self.current.s_sched.clone_from(&self.problem.s_sched);
+        self.current.i_sched.clone_from(&self.problem.i_sched);
         for (row, &does) in does.iter().enumerate() {
             if let Some(q_pu) = self.fed_in(row, does) {
                 self.hold(row, q_pu);
+            } else if does == Does::Droop {
+                self.follow(row);
             }
         }
+    }
+
+    /// Has the machines of a row give up their voltage and follow it.
+    fn follow(&mut self, row: usize) {
+        let droop = self.droop(row);
+        self.hold(row, droop * self.problem.v_start[row].norm());
+        let per_volt = &mut self.current.i_sched;
+        per_volt.resize(self.problem.n_bus(), Complex64::ZERO);
+        per_volt[row].im -= droop;
     }
 
     /// The solution with the machines doing this, if one is found: from the
@@ -757,16 +830,38 @@ impl<'a> Solves<'a> {
         while (self.is_hard || !found.as_ref().is_some_and(is_enough))
             && let Some(start) = starts.pop()
         {
-            found = better_solution(found, self.solution::<L>(start));
+            let another = self.solution::<L>(start);
+            found = self.better_of::<L>(&does, found, another);
         }
         if self.is_hard
             && let Some(start) =
                 (found.as_ref()).and_then(|found| self.with_the_least::<L>(&does, &found.voltages))
         {
-            found = better_solution(found, self.solution::<L>(start));
+            let another = self.solution::<L>(start);
+            found = self.better_of::<L>(&does, found, another);
         }
         let solution = found?;
         Some(self.state_with::<L>(does, solution))
+    }
+
+    /// The better one of two solutions with the machines doing this, if there
+    /// are any. If the other one suits every controller it is put aside.
+    fn better_of<L: SparseLu>(
+        &mut self,
+        does: &[Does],
+        a: Option<Solution>,
+        b: Option<Solution>,
+    ) -> Option<Solution> {
+        let (a, b) = match (a, b) {
+            (Some(a), Some(b)) => (a, b),
+            (a, b) => return a.or(b),
+        };
+        let (better, other) = if b.is_better_than(&a) { (b, a) } else { (a, b) };
+        if better.loses_less_than(&other) {
+            let other = self.state_with::<L>(does.to_vec(), other);
+            self.put_aside(other);
+        }
+        Some(better)
     }
 
     /// The machines doing this at that solution.
@@ -806,10 +901,8 @@ impl<'a> Solves<'a> {
     /// to for the same machines, if that has the smaller losses.
     fn continued<L: SparseLu>(&mut self, state: &State) -> Option<State> {
         let solution = self.raised::<L>(&state.does)?;
-        let losses = |solution: &Solution| solution.appraisal.losses_pu;
-        let less = losses(&state.solution) - losses(&solution);
-        let is_another = less > 1e-6 * losses(&state.solution).abs();
-        (is_another && solution.is_better_than(&state.solution))
+        let before = &state.solution;
+        (solution.loses_less_than(before) && solution.is_better_than(before))
             .then(|| self.state_with::<L>(state.does.clone(), solution))
     }
 
@@ -1104,15 +1197,25 @@ impl<'a> Solves<'a> {
                 continue;
             };
             let above = voltages[row].norm() - self.problem.v_start[row].norm();
-            let (would, by_pu) = match does {
+            // the limit that the voltage would have them go to, but for one
+            // that nobody means
+            let limit = match above {
+                above if above > 0.0 && self.is_in_reach(row, low) => Does::Lowest,
+                above if above < 0.0 && self.is_in_reach(row, high) => Does::Highest,
+                _ => Does::Hold,
+            };
+            // those that do something to begin with do not stay with it
+            let at_least = above.abs().max(2.0 * BEYOND_SETPOINT_PU);
+            let (would, or_else, by_pu) = match does {
                 Does::Hold => continue,
-                Does::Highest => (Does::Hold, above),
-                Does::Lowest => (Does::Hold, -above),
-                Does::Least if above > 0.0 && self.is_in_reach(row, low) => (Does::Lowest, above),
-                Does::Least if above < 0.0 && self.is_in_reach(row, high) => {
-                    (Does::Highest, -above)
-                }
-                Does::Least => (Does::Hold, above.abs().max(2.0 * BEYOND_SETPOINT_PU)),
+                Does::Highest => (Does::Hold, Does::Hold, above),
+                Does::Lowest => (Does::Hold, Does::Hold, -above),
+                Does::Least => (limit, Does::Hold, at_least),
+                Does::Droop => match -above * self.droop(row) {
+                    q_pu if q_pu > high => (Does::Highest, Does::Hold, at_least),
+                    q_pu if q_pu < low => (Does::Lowest, Does::Hold, at_least),
+                    _ => (Does::Hold, limit, at_least),
+                },
             };
             let is_astray = by_pu > BEYOND_SETPOINT_PU
                 || by_pu * self.admittance_at(row) > missing && {
@@ -1121,24 +1224,16 @@ impl<'a> Solves<'a> {
                     self.changes_much::<L>(row, by_pu, missing.max(rounding))
                 };
             if is_astray {
-                // a limit can be a number that nobody means
-                let at_least = does == Does::Least;
                 astray.push(Astray {
-                    or_else: if at_least { Does::Hold } else { would },
-                    ..Astray::new(row, would, by_pu)
+                    row,
+                    would,
+                    or_else,
+                    by_pu,
                 });
             }
         }
         astray.sort_by(|a, b| b.by_pu.total_cmp(&a.by_pu));
         astray
-    }
-}
-
-/// The better one of two solutions, if there are any.
-fn better_solution(a: Option<Solution>, b: Option<Solution>) -> Option<Solution> {
-    match (a, b) {
-        (Some(a), Some(b)) => Some(if b.is_better_than(&a) { b } else { a }),
-        (a, b) => a.or(b),
     }
 }
 
@@ -2751,6 +2846,37 @@ mod tests {
     }
 
     #[test]
+    fn one_machine_holds_its_voltage_and_the_next_one_takes_in_its_most() {
+        // 0.4 kV, 4.5 km from a grid at 1.05 p.u.: there is no solution with
+        // the voltage of both held, nor with neither, both at their highest or
+        // both at their lowest reactive power. (It did not converge.)
+        let load = Complex64::new(0.0528, 0.035);
+        let (mut problem, limits) = radial(
+            (0.4, 100.0, Complex64::new(0.0, 0.06)),
+            &[
+                (
+                    cable(4.46, 0.642, 0.083),
+                    Complex64::ZERO,
+                    Some(([0.0528, 1.05], (-0.11, 0.136))),
+                ),
+                (
+                    cable(0.345, 0.32, 0.082),
+                    load,
+                    Some(([0.0055, 0.98], (-0.0306, 0.075))),
+                ),
+            ],
+        );
+        problem.v_start[0].re = 1.05;
+        let losses = |v: &Vec<Complex64>| appraisal(&problem, v).losses_pu;
+        let states = all_solutions(&problem, &limits);
+        let least = states.iter().map(losses).fold(f64::INFINITY, f64::min);
+        assert!((least - 0.005).abs() < 1e-3, "{least}");
+        let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+        assert!((losses(&solved.voltages) - least).abs() < 1e-9);
+        assert_state((problem, limits), &[1.05, 1.05, 1.05, 1.0054], &[]);
+    }
+
+    #[test]
     fn what_all_combinations_find_on_a_weak_feeder_is_found() {
         let (mut some, mut most) = (0, 0);
         for seed in 0..400 {
@@ -2783,8 +2909,8 @@ mod tests {
             some += 1;
             most = most.max(solved.solves);
         }
-        // the most where a state stays in doubt, from all four beginnings
-        assert!(some > 300 && most < 160, "{some} {most}");
+        // the most where a state stays in doubt, from all five beginnings
+        assert!(some > 300 && most < 200, "{some} {most}");
     }
 
     #[test]
