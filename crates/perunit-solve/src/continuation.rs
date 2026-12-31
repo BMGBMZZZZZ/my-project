@@ -110,12 +110,27 @@ impl<L: SparseLu> Unloaded<L> {
     }
 }
 
+/// The voltages of a network with nothing in it but its reference buses:
+/// without injections, and without anything that holds a voltage elsewhere.
+pub(crate) fn without_machines<L: SparseLu>(problem: &PfProblem) -> Option<Vec<Complex64>> {
+    let mut passive = problem.clone();
+    for bus_type in &mut passive.bus_types {
+        if *bus_type == BusType::Pv {
+            *bus_type = BusType::Pq;
+        }
+    }
+    Unloaded::<L>::new(&passive)?.voltages()
+}
+
 /// The levels of one continuation.
 struct Levels<'a, L: SparseLu> {
     problem: &'a PfProblem,
     options: &'a NewtonOptions,
     solver: NewtonSolver<L>,
     reached: Continuation,
+    /// What the magnitudes that are held rise from, if they do so with the
+    /// injections.
+    rising_from: Option<Vec<Complex64>>,
     /// Whether a solution beyond a limit counts.
     goes_past_limits: bool,
     /// Whether there was one.
@@ -132,7 +147,7 @@ impl<L: SparseLu> Levels<'_, L> {
         let report = self.solver.solve_damped(&trial, self.options)?;
         let is_beyond = report.converged && {
             let turned = self.solver.turned(&trial).unwrap_or_default();
-            !self.usual.without::<L>(turned, &trial).is_empty()
+            !self.usual.without::<L>(turned, self.problem).is_empty()
         };
         self.met_a_limit |= is_beyond;
         let is_solved = report.converged && (self.goes_past_limits || !is_beyond);
@@ -157,6 +172,53 @@ impl<L: SparseLu> Levels<'_, L> {
             other => other,
         }
     }
+
+    /// Goes on from the level reached, if there is one, as far as it gets.
+    fn rise(&mut self) -> Result<(), NewtonError> {
+        let mut step = 0.25;
+        while self.reached.level < 1.0 && step >= 1.0 / 1024.0 {
+            let level = (self.reached.level + step).min(1.0);
+            let mut start = self.reached.voltages.clone();
+            if let Some(from) = &self.rising_from {
+                let rows = start.iter_mut().zip(from).zip(&self.problem.v_start);
+                for (((v, from), to), bus_type) in rows.zip(&self.problem.bus_types) {
+                    if *bus_type == BusType::Pv {
+                        let held = (1.0 - level) * from.norm() + level * to.norm();
+                        *v = Complex64::from_polar(held, v.arg());
+                    }
+                }
+            }
+            step = match self.get_to(level, &start)? {
+                true => (2.0 * step).min(1.0),
+                false => 0.5 * step,
+            };
+        }
+        Ok(())
+    }
+
+    /// The whole way with magnitudes that rise with the injections, from those
+    /// that the buses have without machines: there no current flows but into
+    /// shunts, so that it is always solved. Whether it arrives; if it does not
+    /// no level is reached.
+    fn rises_with_the_voltages(&mut self) -> Result<bool, NewtonError> {
+        // beside a resonance there is nothing to begin with
+        let is_usual = |v: &Complex64| (0.5..=1.5).contains(&v.norm());
+        let from = without_machines::<L>(self.problem);
+        let Some(from) = from.filter(|from| from.iter().all(is_usual)) else {
+            return Ok(false);
+        };
+        if self.get_to(0.0, &from)? {
+            self.rising_from = Some(from);
+            self.rise()?;
+            self.rising_from = None;
+        }
+        if !self.reached.reached() {
+            self.reached.level = f64::NAN;
+            self.reached.voltages.clone_from(&self.problem.v_start);
+            self.reached.is_beyond = false;
+        }
+        Ok(self.reached.reached())
+    }
 }
 
 /// Solves `problem` by raising its scheduled injections from nothing to
@@ -166,8 +228,10 @@ impl<L: SparseLu> Levels<'_, L> {
 /// If the network without injections is not solved from the start of the
 /// problem, it is from the voltages of a linear network. It can be without a
 /// solution where the problem has one: behind much resistance some voltages
-/// can be held only with the real power that a machine feeds in. Then the
-/// first level is a sixteenth or a quarter, from the start of the problem.
+/// can be held only with the real power that a machine feeds in. Then these
+/// rise with the injections, from what they are without machines. If that does
+/// not arrive the first level is a sixteenth or a quarter, from the start of
+/// the problem and with the voltages as they are to be.
 ///
 /// The step in the level starts at a quarter, is halved after a level that
 /// could not be solved and doubled after one that could; below `1/1024` the
@@ -234,6 +298,7 @@ fn raise<L: SparseLu>(
             mismatch_pu: f64::NAN,
             is_beyond: false,
         },
+        rising_from: None,
         goes_past_limits,
         met_a_limit: false,
         usual: Usual::default(),
@@ -244,19 +309,16 @@ fn raise<L: SparseLu>(
     {
         first = levels.solve(0.0, &start);
     }
+    if !matches!(first, Ok(true)) && levels.rises_with_the_voltages()? {
+        first = Ok(true);
+    }
     for level in [0.0625, 0.25] {
         if !matches!(first, Ok(true)) && levels.get_to(level, &problem.v_start)? {
             first = Ok(true);
         }
     }
-    let mut step = if first? { 0.25 } else { 0.0 };
-    while levels.reached.level < 1.0 && step >= 1.0 / 1024.0 {
-        let level = (levels.reached.level + step).min(1.0);
-        let start = levels.reached.voltages.clone();
-        step = match levels.get_to(level, &start)? {
-            true => (2.0 * step).min(1.0),
-            false => 0.5 * step,
-        };
+    if first? {
+        levels.rise()?;
     }
     Ok((levels.reached, levels.met_a_limit))
 }

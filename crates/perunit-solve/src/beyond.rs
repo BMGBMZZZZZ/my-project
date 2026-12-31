@@ -22,7 +22,7 @@
 
 use perunit_numeric::{BusType, Complex64, PfProblem};
 
-use crate::continuation::{Unloaded, at_level};
+use crate::continuation::{Unloaded, at_level, without_machines};
 use crate::linear::SparseLu;
 use crate::newton::NewtonSolver;
 use crate::parts::{Part, parts};
@@ -131,14 +131,8 @@ fn turned_without_injections<L: SparseLu>(problem: &PfProblem) -> Option<Vec<usi
 /// start are: every machine holds its magnitude at the angle that its bus
 /// has with nothing but the reference buses.
 fn without_injections<L: SparseLu>(problem: &PfProblem) -> Option<Vec<Complex64>> {
+    let alone = without_machines::<L>(problem)?;
     let mut held = problem.clone();
-    for bus_type in &mut held.bus_types {
-        if *bus_type == BusType::Pv {
-            *bus_type = BusType::Pq;
-        }
-    }
-    let alone = Unloaded::<L>::new(&held)?.voltages()?;
-    held.bus_types.clone_from(&problem.bus_types);
     for (row, bus_type) in problem.bus_types.iter().enumerate() {
         if *bus_type == BusType::Pv {
             held.v_start[row] =
@@ -416,6 +410,34 @@ mod tests {
     }
 
     #[test]
+    fn voltages_that_only_real_power_holds_are_reached_before_any_limit() {
+        // Without a current neither machine has its voltage, and reactive
+        // power alone does not bring it there. Two solutions come into being on
+        // the way for either, and at the start of the problem each machine is
+        // nearer to the wrong one.
+        let y = [(7.64, 0.598), (2.027, 0.159)].map(|(r, x)| Complex64::new(r, x).inv());
+        let (v, p) = ([1.004, 1.019], [0.0881, 0.0233]);
+        let mut problem = behind(&[(0, y[0]), (1, y[1])], &p);
+        for (start, v) in problem.v_start[1..].iter_mut().zip(v) {
+            *start = Complex64::from(v);
+        }
+        for at in 0..2 {
+            let from = if at == 0 { 1.0 } else { v[0] };
+            assert!(across_from(from, y[at], v[at], 0.0, 1.0).is_nan());
+        }
+        let options = NewtonOptions::default();
+        for solve in [
+            solve_by_continuation::<FaerLu>,
+            solve_up_to_a_limit::<FaerLu>,
+        ] {
+            let reached = solve(&problem, &options).unwrap();
+            assert!(reached.reached() && !reached.is_beyond, "{reached:?}");
+            let expected = in_a_row_at(v, y, p, [1.0, 1.0]);
+            assert!(are_the_same(&reached.voltages, &expected), "{reached:?}");
+        }
+    }
+
+    #[test]
     fn behind_more_capacitors_than_reactance_nothing_is_said() {
         // there a machine that feeds in lags at the solution that it comes to
         // from nothing, where the determinant is negative as it is without load
@@ -438,6 +460,21 @@ mod tests {
             let (found, _) = ends_at(&problem, &of(sign));
             assert_ne!(doubt(&problem, &found), Some(true));
         }
+    }
+
+    #[test]
+    fn where_nothing_is_known_without_injections_nothing_is_said() {
+        // a line in resonance with the capacitors at its end: without a load
+        // there are no voltages
+        let y = Complex64::new(0.0, -10.0);
+        let with_capacitors = |b: f64| {
+            let mut problem = network(&[(0, y)], BusType::Pq, &[Complex64::from(-1.0)]);
+            let at = problem.ybus.position(1, 1).unwrap();
+            problem.ybus.values_mut()[at].im += b;
+            Usual::default().without::<FaerLu>(vec![0], &problem)
+        };
+        assert_eq!(with_capacitors(1.0), [0]);
+        assert_eq!(with_capacitors(10.0), []);
     }
 
     #[test]
