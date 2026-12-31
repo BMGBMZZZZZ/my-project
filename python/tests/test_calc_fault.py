@@ -867,12 +867,83 @@ def test_what_circulates_in_an_impedance_of_two_directions_is_no_way_back(fault,
 
 
 def test_what_circulates_in_an_impedance_of_two_directions_does_not_divide_a_voltage_to_earth():
-    """Nothing says what of it the negative and what the zero sequence has. All of it was the zero sequence's, and nothing said."""
+    """Nothing says what of it the negative and what the zero sequence has. All of it was the zero sequence's, and nothing said.
+    The current that circulates goes with that voltage: it was 0."""
     net, said = fault_beside_an_impedance_of_two_directions("1ph")
     assert len(said) == 1 and said[0].startswith("at bus 1 neither the negative- nor the zero-sequence current of the fault"), said
     v = net.res_bus_v_fault
     assert v.vm_1_pu.tolist() == pytest.approx([1.0, 1.0], abs=1e-9)
     assert v[["vm_0_pu", "vm_2_pu", "vm_b_pu", "vm_c_pu"]].isna().all(axis=None) and net.res_bus_fault.ikss_ka[1] == 0.0
+    # a line behind the two, and a transformer with three windings in place of the first one
+    pp.create_buses(net, 2, 20.0)
+    pp.create_line_from_parameters(net, 1, 2, 1.0, 0.2, 0.3, 0.0, 1.0, r0_ohm_per_km=0.4, x0_ohm_per_km=0.9, c0_nf_per_km=0.0)
+    around = ["ikss_ka", "ikss_a_from_ka", "ikss_2_from_ka", "ikss_2_to_ka", "ikss_2_from_degree"]
+    with pytest.warns(UserWarning, match="nothing determines the voltages of the two other lines"):
+        perunit.calc_fault(net, 1, fault="1ph", branch_results=True)
+    assert net.res_line_fault.loc[0, around].isna().all() and net.res_line_fault.loc[0, "ikss_1_from_ka"] == 0.0
+    assert (net.res_line_fault.loc[1, around] == 0.0).all()
+    pp.create_transformer3w_from_parameters(net, 0, 1, 3, 20.0, 20.0, 20.0, 5.0, 5.0, 5.0, 6.0, 6.0, 6.0, 0.6, 0.6, 0.6, 0.0, 0.0, vector_group="Yyy")
+    net.trafo3w.loc[0, ["vk0_hv_percent", "vk0_mv_percent", "vk0_lv_percent", "vkr0_hv_percent", "vkr0_mv_percent", "vkr0_lv_percent"]] = 3 * [6.0] + 3 * [0.6]
+    net.line.loc[0, "in_service"] = False
+    with pytest.warns(UserWarning, match="nothing determines the voltages of the two other lines"):
+        perunit.calc_fault(net, 1, fault="1ph", branch_results=True)
+    there = net.res_trafo3w_fault.loc[0]
+    assert there[["ikss_ka", "ikss_2_hv_ka", "ikss_2_mv_ka"]].isna().all() and there.ikss_2_lv_ka == 0.0
+    # with two lines joined the voltage is known, and with it that current
+    with pytest.warns(UserWarning, match="nothing carries the negative-sequence current of the fault"):
+        perunit.calc_fault(net, 1, fault="2ph", branch_results=True)
+    there = net.res_trafo3w_fault.loc[0]
+    assert there.ikss_ka == pytest.approx(there.ikss_2_hv_ka) and there.ikss_2_hv_ka > 0.05 and there.ikss_2_lv_ka == 0.0
+
+
+@pytest.mark.parametrize("beside", [False, True])
+@pytest.mark.parametrize("fault", ["1ph", "2ph"])
+def test_two_loops_that_are_unlike_in_two_ways_return_nothing_together(fault, beside):
+    """Around the line and the impedance of the last test the ratios of the voltages do not multiply to one, those of the
+    currents do. Around two transformers, one of them 5 % off, and an impedance whose two directions differ by as much, it is
+    the other way round. The loops have nothing but a bus in common, or there is a branch as well, beside a line. No current
+    comes back from either, but it was said to circulate in transformers whose ratios are not the same."""
+    net, _ = fault_beside_an_impedance_of_two_directions("2ph")
+    c, d = pp.create_bus(net, 10.0), pp.create_bus(net, 20.0)
+    for hv, vn_kv in ((1, 20.0), (d, 21.0)):
+        pp.create_transformer_from_parameters(
+            net, hv, c, 5.0, vn_kv, 10.0, 0.6, 6.0, 0.0, 0.0, shift_degree=0.0, vector_group="Yy",
+            vk0_percent=6.0, vkr0_percent=0.6, mag0_percent=100.0, mag0_rx=0.0, si0_hv_partial=0.5,
+        )  # fmt: skip
+    pp.create_impedance(net, 1, d, 0.01, 0.05, 5.0, rtf_pu=0.01 * 1.05, xtf_pu=0.05 * 1.05, rft0_pu=0.02, xft0_pu=0.1)
+    if beside:
+        # from the first loop into the second one: now they are one
+        pp.create_line_from_parameters(net, 0, d, 1.0, 0.2, 0.3, 0.0, 1.0, r0_ohm_per_km=0.4, x0_ohm_per_km=0.9, c0_nf_per_km=0.0)
+        perunit.create_earthing(net, 0, x0_ohm=8.0)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        perunit.calc_fault(net, c, fault=fault, branch_results=True, tolerance_mva=1e-12)
+    said = [str(warning.message) for warning in caught]
+    current, circulates = net.res_bus_fault.ikss_ka[c], net.res_line_fault.ikss_2_from_ka[0]
+    if beside and fault == "1ph":
+        # which is as good as any other way back: there is none for the zero sequence, and nothing to say
+        assert said == [] and current == 0.0 and net.res_bus_v_fault.vm_2_pu[c] == 0.0
+    elif beside:
+        assert len(said) == 1 and "only circulates in transformers whose ratios are not the same" in said[0], said
+        # by hand, per unit of 5 MVA, with the two directions of the impedances in each other's place in the negative sequence
+        ys = 80.0 / complex(0.2, 0.3), 1 / complex(0.01, 0.05), 1 / complex(0.01, 0.06), 100 / complex(0.6, math.sqrt(35.64))
+        two = np.zeros((2, 4, 4), complex)
+        for a, b, ft, tf, off in ((0, 1, ys[0], ys[0], 1.0), (0, 3, ys[0], ys[0], 1.0), (0, 1, ys[1], ys[2], 1.0),
+                                  (1, 3, ys[1], ys[1] / 1.05, 1.0), (1, 2, ys[3], ys[3], 1.0), (3, 2, ys[3], ys[3], 1.05)):  # fmt: skip
+            for y, (there, back) in zip(two, ((ft, tf), (tf, ft))):
+                y[[a, a, b, b], [a, b, a, b]] += [ft / off**2, -there / off, -back / off, tf]
+        # one per unit at the converter before the fault, and 0.1 behind it
+        before = np.linalg.solve(two[0, 1:, 1:], -two[0, 1:, 0])[c - 1]
+        two[0, 0, 0] += 1 / 0.1j
+        z1, z2 = np.linalg.inv(two)
+        by_hand = math.sqrt(3.0) * abs(before / (z1[c, c] + z2[c, c]))
+        assert current == pytest.approx(by_hand * 5.0 / (math.sqrt(3.0) * 10.0), rel=1e-6) and current > 0.001
+    elif fault == "2ph":
+        assert len(said) == 1 and said[0].startswith(f"at bus {c} nothing carries the negative-sequence current of the fault"), said
+        assert current == 0.0 and circulates > 0.05
+    else:
+        assert len(said) == 1 and said[0].startswith(f"at bus {c} neither the negative- nor the zero-sequence current"), said
+        assert current == 0.0 and math.isnan(circulates) and (net.res_trafo_fault.ikss_2_hv_ka == 0.0).all()
 
 
 @pytest.mark.parametrize("fault", ["2ph", "2ph-g"])

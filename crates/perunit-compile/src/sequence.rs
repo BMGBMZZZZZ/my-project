@@ -618,11 +618,11 @@ pub(crate) struct WaysBack {
     /// ratios of the transformers do not multiply to one. No voltage goes
     /// without a current there, and that returns through the windings.
     pub(crate) around_a_loop: Vec<bool>,
-    /// For every row whether that is so of the ratios of the voltages only. A
-    /// current circulates there with a voltage, but whatever goes into a
-    /// branch comes out of it, and nothing returns: that is how an impedance
-    /// element is in the negative sequence whose values in its two directions
-    /// differ.
+    /// For every branch whether a current circulates in it that does not
+    /// return any. It is in a loop around which the ratios of the voltages do
+    /// not multiply to one, but those of the currents do: whatever goes into a
+    /// branch comes out of it. That is how an impedance element is in the
+    /// negative sequence whose values in its two directions differ.
     pub(crate) only_around: Vec<bool>,
     /// The voltage of every row as a multiple of the one that stands for its
     /// part, if no current flows.
@@ -634,31 +634,104 @@ impl WaysBack {
     pub(crate) fn through(n: usize, branches: &[Branch]) -> Self {
         let (mut voltages, mut currents) = (Ratios::new(n), Ratios::new(n));
         let mut ways = Vec::with_capacity(branches.len());
+        // whether each branch closes a loop of unlike ratios
+        let mut unlike = Vec::with_capacity(branches.len());
         for branch in branches {
             let (path, of_voltages, of_currents) = way_to_earth(branch);
             let (from, to) = (branch.from, branch.to);
-            let unlike = [
+            ways.push(path);
+            unlike.push([
                 voltages.join(from, to, of_voltages),
                 currents.join(from, to, of_currents),
-            ];
-            ways.push((from, path, unlike));
+            ]);
         }
         let part: Vec<usize> = (0..n).map(|row| voltages.find(row).0).collect();
-        let (mut path, mut unlike) = (vec![ZeroPath::Open; n], vec![[false; 2]; n]);
-        for (row, way, [of_voltages, of_currents]) in ways {
-            path[part[row]] = way.max(path[part[row]]);
-            unlike[part[row]][0] |= of_voltages;
-            unlike[part[row]][1] |= of_currents;
+        let mut path = vec![ZeroPath::Open; n];
+        for (branch, way) in branches.iter().zip(ways) {
+            let at = part[branch.from];
+            path[at] = way.max(path[at]);
         }
-        let loops = |wanted: [bool; 2]| part.iter().map(|&part| unlike[part] == wanted).collect();
+
+        // It takes both kinds, but not in one loop: two loops that have a
+        // branch in common make a third one, which has what either has. Two
+        // that have no more than a row in common do not.
+        let mut around_a_loop = vec![false; n];
+        let mut only_around = vec![false; branches.len()];
+        if unlike.iter().any(|&[of_voltages, _]| of_voltages) {
+            let loops = joined_loops(n, branches);
+            let mut of_loops = vec![[false; 2]; branches.len()];
+            for (&at, unlike) in loops.iter().zip(unlike) {
+                of_loops[at] = std::array::from_fn(|k| of_loops[at][k] || unlike[k]);
+            }
+            for (&at, branch) in loops.iter().zip(branches) {
+                around_a_loop[part[branch.from]] |= of_loops[at] == [true; 2];
+            }
+            for (k, (&at, branch)) in loops.iter().zip(branches).enumerate() {
+                only_around[k] = of_loops[at][0] && !around_a_loop[part[branch.from]];
+            }
+        }
         Self {
             path: part.iter().map(|&part| path[part]).collect(),
-            around_a_loop: loops([true, true]),
-            only_around: loops([true, false]),
+            around_a_loop: part.iter().map(|&part| around_a_loop[part]).collect(),
+            only_around,
             ratio: (0..n).map(|row| voltages.find(row).1).collect(),
             part,
         }
     }
+}
+
+/// For each of the `branches` between `n` rows one that stands for all that
+/// are in a loop with it, or in one that has a branch in common with such a
+/// loop, and so on. For a branch that is in no loop that is itself.
+fn joined_loops(n: usize, branches: &[Branch]) -> Vec<usize> {
+    let mut at_row = vec![Vec::new(); n];
+    for (k, branch) in branches.iter().enumerate() {
+        at_row[branch.from].push(k);
+        at_row[branch.to].push(k);
+    }
+    // a tree through every part: the row before each row, the branch from it,
+    // and how many there are before that
+    let mut before: Vec<Option<(usize, usize)>> = vec![None; n];
+    let mut depth = vec![usize::MAX; n];
+    let mut rows = Vec::with_capacity(n);
+    for first in 0..n {
+        if depth[first] != usize::MAX {
+            continue;
+        }
+        depth[first] = 0;
+        let mut next = rows.len();
+        rows.push(first);
+        while let Some(&row) = rows.get(next) {
+            for &k in &at_row[row] {
+                let other = if branches[k].from == row {
+                    branches[k].to
+                } else {
+                    branches[k].from
+                };
+                if depth[other] == usize::MAX {
+                    depth[other] = depth[row] + 1;
+                    before[other] = Some((row, k));
+                    rows.push(other);
+                }
+            }
+            next += 1;
+        }
+    }
+    // every other branch closes a loop with those on the ways to where the two
+    // from its ends meet
+    let mut joined = Joined::new(branches.len());
+    for (k, branch) in branches.iter().enumerate() {
+        let (mut a, mut b) = (branch.from, branch.to);
+        while a != b {
+            let deeper = if depth[a] > depth[b] { &mut a } else { &mut b };
+            let Some((row, on_the_way)) = before[*deeper] else {
+                break;
+            };
+            joined.join(k, on_the_way, 0.0);
+            *deeper = row;
+        }
+    }
+    (0..branches.len()).map(|k| joined.find(k).0).collect()
 }
 
 /// Rows of the problem that branches join, and the ratios of what there is at
@@ -2593,6 +2666,125 @@ mod tests {
             Err(CompileError::BadValue { element, column: "side", .. })
                 if element == ElementRef::new(Kind::Earthing, 0)
         ));
+    }
+
+    /// Voltages of which none but its own currents know: `None` if there are
+    /// none but zero, by elimination with the largest pivots.
+    fn without_injections(n: usize, branches: &[Branch]) -> Option<Vec<Complex64>> {
+        let mut y = vec![vec![Complex64::ZERO; n]; n];
+        for branch in branches {
+            let (f, t) = (branch.from, branch.to);
+            for (at, value) in [(f, f), (f, t), (t, f), (t, t)].into_iter().zip(branch.y) {
+                y[at.0][at.1] += value;
+            }
+        }
+        let mut columns: Vec<usize> = (0..n).collect();
+        let mut largest = 0.0;
+        for k in 0..n {
+            let places = (k..n).flat_map(|row| (k..n).map(move |column| (row, column)));
+            let size = |&(row, column): &(usize, usize)| y[row][columns[column]].norm();
+            let pivot = places.max_by(|a, b| size(a).total_cmp(&size(b))).unwrap();
+            largest = f64::max(largest, size(&pivot));
+            if size(&pivot) < 1e-9 * largest {
+                // the last voltage is one, and the others go with it
+                let mut v = vec![Complex64::ZERO; n];
+                v[columns[k]] = Complex64::ONE;
+                for row in (0..k).rev() {
+                    let others =
+                        (row + 1..n).map(|other| y[row][columns[other]] * v[columns[other]]);
+                    let sum: Complex64 = others.sum();
+                    v[columns[row]] = -sum / y[row][columns[row]];
+                }
+                return Some(v);
+            }
+            y.swap(k, pivot.0);
+            columns.swap(k, pivot.1);
+            for row in k + 1..n {
+                let factor = y[row][columns[k]] / y[k][columns[k]];
+                for column in k..n {
+                    let above = y[k][columns[column]];
+                    y[row][columns[column]] -= factor * above;
+                }
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn what_loops_return_is_what_their_admittances_make_of_them() {
+        // Impedances behind ideal transformers, whose ratios are those of the
+        // rows but for some, of the voltages or of the currents. A voltage goes
+        // without a current from outside if the determinant is zero.
+        let mut state = 7_u64;
+        let mut draw = |n: usize| {
+            state = state.wrapping_mul(6_364_136_223_846_793_005);
+            state = state.wrapping_add(1_442_695_040_888_963_407);
+            (state >> 33) as usize % n
+        };
+        let mut seen = [0; 4];
+        for _ in 0..4000 {
+            let n = 2 + draw(6);
+            let mut ratio = || Complex64::from_polar(1.0 + 0.1 * draw(5) as f64, draw(4) as f64);
+            let of_rows: Vec<[Complex64; 2]> = (0..n).map(|_| [ratio(), ratio()]).collect();
+            let count = n - 1 + draw(5);
+            let mut branches = Vec::new();
+            while branches.len() < count {
+                // the first ones join all rows
+                let k = branches.len();
+                let (from, to) = match k + 1 < n {
+                    true => (draw(k + 1), k + 1),
+                    false => (draw(n), draw(n)),
+                };
+                if from == to {
+                    continue;
+                }
+                let [of_voltages, of_currents] = [0, 1].map(|s| {
+                    let unlike = [1.0, 1.0, 1.0, 1.0, 1.25, 0.8][draw(6)];
+                    of_rows[from][s] / of_rows[to][s] * unlike
+                });
+                let y = Complex64::new(1.0 + draw(50) as f64, -2.0 - draw(90) as f64);
+                branches.push(Branch {
+                    element: ElementRef::new(Kind::Impedance, k as i64),
+                    from,
+                    to,
+                    y: [
+                        y,
+                        -y * of_voltages,
+                        -y * of_currents,
+                        y * of_voltages * of_currents,
+                    ],
+                    x: 0.0,
+                    ratio: 1.0,
+                    shift: 0.0,
+                    tap_shift: 0.0,
+                    windings: [1.0; 2],
+                    to_earth: None,
+                });
+            }
+            let ways = WaysBack::through(n, &branches);
+            assert_eq!(ways.path, vec![ZeroPath::Open; n]);
+            let Some(v) = without_injections(n, &branches) else {
+                assert_eq!(ways.around_a_loop, vec![true; n], "{branches:?}");
+                assert_eq!(ways.only_around, vec![false; count]);
+                seen[0] += 1;
+                continue;
+            };
+            assert_eq!(ways.around_a_loop, vec![false; n], "{branches:?}");
+            let largest = v.iter().map(|v| v.norm()).fold(0.0, f64::max);
+            let flows = |branch: &Branch| {
+                let current = branch.currents(&v)[0];
+                current.norm() > 1e-9 * largest * branch.y[0].norm()
+            };
+            let circulates: Vec<bool> = branches.iter().map(flows).collect();
+            assert_eq!(ways.only_around, circulates, "{branches:?}");
+            // in none, in all or in some of them
+            seen[1 + match circulates.iter().filter(|&&flows| flows).count() {
+                0 => 0,
+                all if all == count => 1,
+                _ => 2,
+            }] += 1;
+        }
+        assert!(seen.iter().all(|&seen| seen > 200), "{seen:?}");
     }
 
     #[test]

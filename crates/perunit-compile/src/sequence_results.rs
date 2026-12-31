@@ -74,8 +74,12 @@ pub(crate) fn three_ends(
     let mut values = vec![0.0];
     for (side, part) in parts.iter().enumerate() {
         let at = if side == 0 { 1 } else { 13 };
-        let end = part.map_or(vec![f64::NAN; 12], |k| two_ends(k)[at..at + 12].to_vec());
-        values[0] = end[..3].iter().copied().fold(values[0], f64::max);
+        let Some(k) = *part else {
+            values.extend([f64::NAN; 12]);
+            continue;
+        };
+        let end = &two_ends(k)[at..at + 12];
+        values[0] = end[..3].iter().copied().fold(values[0], larger);
         values.extend(end);
     }
     values

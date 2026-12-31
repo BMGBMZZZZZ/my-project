@@ -1510,7 +1510,9 @@ def calc_fault(
         Where nothing lets the zero- or the negative-sequence current flow, the
         fault sets the voltage of that sequence: lines that it joins have
         one. A line-to-earth fault without a way for either sets the sum of
-        the two only, and the voltages of the lines are NaN.
+        the two only, and the voltages of the lines are NaN, as is a current
+        that circulates between a line and an impedance element beside it
+        whose values in its two directions differ.
     power_flow
         Options of :func:`runpp`, except
         ``voltage_dependent_loads="pandapower"``.
