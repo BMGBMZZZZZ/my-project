@@ -10,9 +10,10 @@
 //! the batch layer and the API layer. It hands the solve layer nothing but
 //! numeric problems.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use perunit_numeric::{BusType, Complex64, DcProblem, PfProblem};
+use perunit_solve::continuation::solve_by_continuation;
 use perunit_solve::dc::solve_dc;
 use perunit_solve::linear::SparseLu;
 use perunit_solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
@@ -186,15 +187,18 @@ const WITHOUT_PROGRESS: usize = 30;
 /// The search begins with all voltages held. If they cannot be, or if nothing
 /// is found from there, it begins with none held, and machines go to a limit
 /// that some of them may be able to do without; where that has no solution,
-/// they hold their voltage instead, for a limit can be a number that nobody
-/// means. Then with all machines at their highest reactive power, which is
-/// what a network near the most its lines can carry needs, and with all at
-/// their lowest.
+/// they hold their voltage instead. Then with all machines at their highest
+/// reactive power, which is what a network near the most its lines can carry
+/// needs, and with all at their lowest. A limit can be a number that nobody
+/// means: in many tables 9999 Mvar stand for none. One that the branches at
+/// the row cannot carry at voltages at which a network is operated is not
+/// taken for a limit here, only where a machine is found beyond it.
 ///
-/// Near that most a power flow has two solutions, and a network is operated
-/// at the one with the smaller losses. So where a solution has low voltages,
-/// and everywhere from the second beginning on, the one from another start is
-/// compared with it. A solution at which no network is operated
+/// Near the most that lines can carry a power flow has two solutions, and a
+/// network is operated at the one with the smaller losses. So where a solution
+/// has low voltages, and everywhere from the second beginning on, the one from
+/// another start is compared with it, and the solver controls its steps
+/// ([`NewtonSolver::solve_damped`]). A solution at which no network is operated
 /// ([`Appraisal::is_normal`]) is gone past like one that some controller would
 /// leave, unless the voltages are as odd before anything is taken from the
 /// network: then it is the data that make them so.
@@ -216,6 +220,12 @@ const WITHOUT_PROGRESS: usize = 30;
 /// all machines have to rise so; of more than 300 machines that is asked of
 /// the 300 furthest from their setpoints. A power flow whose voltages can all
 /// be held within the limits is its own result, whatever they do.
+///
+/// Two solutions with little and with much reactive power there can also be
+/// for the same machines at a limit, where another one holds its voltage. So
+/// if voltages fall, or more than that tenth is lost, what a continuation in
+/// the load level comes to ([`solve_by_continuation`]) is compared with the
+/// solution, and the one with the smaller losses goes on.
 ///
 /// If no state is found that meets the conditions at every row and is normal,
 /// the result is one in which no row is beyond a limit: one that is normal if
@@ -249,18 +259,7 @@ pub fn solve_with_reactive_limits<L: SparseLu>(
         limits.counted.is_empty() || limits.counted.len() == n,
         "no entries or one per row"
     );
-    let mut solves = Solves {
-        problem,
-        limits,
-        options,
-        appraise,
-        current: problem.clone(),
-        spread: limits.magnitudes.cloned(),
-        iterations: 0,
-        count: 0,
-        is_hard: false,
-        were_at_limit: vec![false; n],
-    };
+    let mut solves = Solves::new(problem, limits, options, appraise);
     let state = match held_rows {
         HeldRows::Stay => solves.until_none_exceeds::<L>()?,
         HeldRows::Return => solves.until_none_is_astray::<L>()?,
@@ -290,7 +289,7 @@ enum Does {
 }
 
 /// Voltages that solve a power flow.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Solution {
     voltages: Vec<Complex64>,
     report: NewtonReport,
@@ -391,13 +390,48 @@ struct Solves<'a> {
     is_hard: bool,
     /// The rows whose machines were at a limit since the search began.
     were_at_limit: Vec<bool>,
+    /// What a continuation came to, where one was made, by what the machines
+    /// do ([`Solves::continued`]).
+    continued: HashMap<Vec<Does>, Option<Solution>>,
+    /// For every row the sum of the magnitudes of its admittances.
+    admittances: Vec<f64>,
 }
 
-impl Solves<'_> {
+impl<'a> Solves<'a> {
+    fn new(
+        problem: &'a PfProblem,
+        limits: &'a ReactiveLimits<'a>,
+        options: &'a NewtonOptions,
+        appraise: Appraise<'a>,
+    ) -> Self {
+        let mut admittances = vec![0.0; problem.n_bus()];
+        for (&row, y) in problem.ybus.row_idx().iter().zip(problem.ybus.values()) {
+            admittances[row] += y.norm();
+        }
+        Self {
+            problem,
+            limits,
+            options,
+            appraise,
+            current: problem.clone(),
+            spread: limits.magnitudes.cloned(),
+            iterations: 0,
+            count: 0,
+            is_hard: false,
+            were_at_limit: vec![false; problem.n_bus()],
+            continued: HashMap::new(),
+            admittances,
+        }
+    }
+
     fn solve<L: SparseLu>(&mut self) -> Result<(Vec<Complex64>, NewtonReport), NewtonError> {
         self.count += 1;
         let mut solver: NewtonSolver<L> = NewtonSolver::new(&self.current)?;
-        let report = solver.solve(&self.current, self.options)?;
+        let report = if self.is_hard {
+            solver.solve_damped(&self.current, self.options)?
+        } else {
+            solver.solve(&self.current, self.options)?
+        };
         self.iterations += report.iterations;
         Ok((solver.voltages().to_vec(), report))
     }
@@ -491,7 +525,9 @@ impl Solves<'_> {
             // that none would leave, and no result.
             let counts = matches!(all, Does::Hold | Does::Least);
             match self.search::<L>(first, &mut seen) {
-                Some(found) if self.suits::<L>(&found) => return Ok(found),
+                Some(found) if self.suits::<L>(&found) && found.falling.is_empty() => {
+                    return Ok(found);
+                }
                 found => {
                     let found = found.filter(|found| counts || found.astray.is_empty());
                     best = better(best, found);
@@ -540,14 +576,25 @@ impl Solves<'_> {
         !(self.appraise)(&v).is_normal
     }
 
+    /// Whether the branches at a row can carry what is left of this reactive
+    /// power of its machines, at voltages at which a network is operated. If
+    /// not, there is no such state with the machines at it.
+    fn is_in_reach(&self, row: usize, q_pu: f64) -> bool {
+        /// Above the highest voltage of [`Appraisal::is_normal`].
+        const HIGHEST_PU: f64 = 1.5;
+        let per_volt = (self.problem.i_sched.get(row)).map_or(0.0, |per_volt| per_volt.im.abs());
+        let left = (self.problem.s_sched[row].im + q_pu).abs();
+        left <= HIGHEST_PU * (HIGHEST_PU * self.admittances[row] + per_volt)
+    }
+
     /// Every machine with limits does the same.
     fn all_do(&self, does: Does) -> Vec<Does> {
         let does_it = |row| match self.range(row) {
             // nothing to hold a voltage with
             Some((low, high)) if low >= high => Does::Highest,
             // no limit to be at
-            Some((_, high)) if does == Does::Highest && high.is_infinite() => Does::Hold,
-            Some((low, _)) if does == Does::Lowest && low.is_infinite() => Does::Hold,
+            Some((_, high)) if does == Does::Highest && !self.is_in_reach(row, high) => Does::Hold,
+            Some((low, _)) if does == Does::Lowest && !self.is_in_reach(row, low) => Does::Hold,
             Some(_) => does,
             None => Does::Hold,
         };
@@ -578,6 +625,12 @@ impl Solves<'_> {
             };
             if self.suits::<L>(state) {
                 state.falling = self.falling::<L>(state);
+                let is_in_doubt = !state.falling.is_empty()
+                    || self.any_at_a_limit(&state.does) && self.loses_much(&state.solution);
+                if is_in_doubt && let Some(better) = self.continued::<L>(state) {
+                    *state = better;
+                    continue;
+                }
                 if state.falling.is_empty() {
                     break way.pop();
                 }
@@ -724,6 +777,41 @@ impl Solves<'_> {
         Some(self.carried_on::<L>(&found?.voltages))
     }
 
+    /// The state with the solution that a continuation in the load level leads
+    /// to for the same machines, if that has the smaller losses. It is made
+    /// once for what they do.
+    fn continued<L: SparseLu>(&mut self, state: &State) -> Option<State> {
+        self.all_do_as(&state.does);
+        if !self.continued.contains_key(&state.does) {
+            self.current.v_start = self.start_of_its_own::<L>();
+            let reached = solve_by_continuation::<L>(&self.current, self.options).ok();
+            let reached = reached.and_then(|reached| {
+                self.count += reached.solves;
+                self.iterations += reached.iterations;
+                reached.reached().then(|| Solution {
+                    appraisal: (self.appraise)(&reached.voltages),
+                    report: NewtonReport {
+                        converged: true,
+                        iterations: reached.iterations,
+                        mismatch_pu: reached.mismatch_pu,
+                    },
+                    voltages: reached.voltages,
+                })
+            });
+            self.continued.insert(state.does.clone(), reached);
+        }
+        let solution = self.continued[&state.does].clone()?;
+        let losses = |solution: &Solution| solution.appraisal.losses_pu;
+        let less = losses(&state.solution) - losses(&solution);
+        let is_another = less > 1e-6 * losses(&state.solution).abs();
+        (is_another && solution.is_better_than(&state.solution)).then(|| State {
+            astray: self.astray::<L>(&state.does, &solution),
+            does: state.does.clone(),
+            solution,
+            falling: Vec::new(),
+        })
+    }
+
     /// By how much the powers at these voltages miss what is scheduled now,
     /// all rows together.
     fn mismatch(&self, voltages: &[Complex64]) -> f64 {
@@ -767,14 +855,14 @@ impl Solves<'_> {
     /// state. And if none is or was at a limit this is the power flow without
     /// limits, and its result is the one.
     fn falling<L: SparseLu>(&mut self, state: &State) -> Vec<Astray> {
-        let has_a_choice = |row: &usize| self.range(*row).is_some_and(|(low, high)| low < high);
-        let mut rows: Vec<usize> = (0..state.does.len()).filter(has_a_choice).collect();
-        let at_a_limit = |row: &usize| state.does[*row] != Does::Hold || self.were_at_limit[*row];
-        if !rows.iter().any(at_a_limit) {
+        if !self.any_at_a_limit(&state.does) {
             return Vec::new();
         }
+        let mut rows: Vec<usize> = (0..state.does.len())
+            .filter(|&row| self.has_a_choice(row))
+            .collect();
         if !self.loses_much(&state.solution) {
-            rows.retain(at_a_limit);
+            rows.retain(|&row| self.is_or_was_at_a_limit(row, &state.does));
         }
         if rows.len() > MOST_SLOPES {
             let setpoint = |row: usize| self.problem.v_start[row].norm();
@@ -797,6 +885,24 @@ impl Solves<'_> {
             ..Astray::new(rows[k], Does::Hold, 0.0)
         };
         order.into_iter().map(with_less).collect()
+    }
+
+    /// Whether the machines of a row can feed in more or less.
+    fn has_a_choice(&self, row: usize) -> bool {
+        self.range(row).is_some_and(|(low, high)| low < high)
+    }
+
+    /// Whether the machines of a row are at a limit, or were since the search
+    /// began.
+    fn is_or_was_at_a_limit(&self, row: usize, does: &[Does]) -> bool {
+        does[row] != Does::Hold || self.were_at_limit[row]
+    }
+
+    /// Whether that is so anywhere for machines that can do something else.
+    /// If not, this is the power flow without limits.
+    fn any_at_a_limit(&self, does: &[Does]) -> bool {
+        let mut rows = 0..does.len();
+        rows.any(|row| self.has_a_choice(row) && self.is_or_was_at_a_limit(row, does))
     }
 
     /// Whether more of the real power is lost than in a network in operation.
@@ -976,8 +1082,10 @@ impl Solves<'_> {
                 Does::Hold => continue,
                 Does::Highest => (Does::Hold, above),
                 Does::Lowest => (Does::Hold, -above),
-                Does::Least if above > 0.0 && low.is_finite() => (Does::Lowest, above),
-                Does::Least if above < 0.0 && high.is_finite() => (Does::Highest, -above),
+                Does::Least if above > 0.0 && self.is_in_reach(row, low) => (Does::Lowest, above),
+                Does::Least if above < 0.0 && self.is_in_reach(row, high) => {
+                    (Does::Highest, -above)
+                }
                 Does::Least => (Does::Hold, above.abs().max(2.0 * BEYOND_SETPOINT_PU)),
             };
             let is_astray = by_pu > BEYOND_SETPOINT_PU
@@ -1062,6 +1170,9 @@ mod tests {
     use super::*;
     use perunit_numeric::CscMatrix;
     use perunit_solve::linear::DefaultLu;
+
+    /// A power flow, and the limits of the machines at its rows.
+    type WithLimits = (PfProblem, Vec<Option<(f64, f64)>>);
 
     /// A reference bus, a load bus and a generator bus in a row.
     fn chain(load: Complex64) -> PfProblem {
@@ -1291,7 +1402,7 @@ mod tests {
     /// A medium-voltage network of 6 to 11 buses at a strong or weak source:
     /// a tree of cables, sometimes a ring, loads, and two to four machines
     /// that hold a voltage within symmetric reactive limits. On 10 MVA.
-    fn microgrid(seed: u64) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+    fn microgrid(seed: u64) -> WithLimits {
         let mut draw = Draw(seed);
         let n = 6 + draw.below(6);
         let mut entries = Vec::new();
@@ -1445,7 +1556,7 @@ mod tests {
     /// 20 kV feeder of 0.16 + 0.12j ohm/km with a machine at the end of
     /// every section: km from the one before, MW, setpoint in p.u. and the
     /// largest reactive power in Mvar. On 1 MVA.
-    fn feeder(machines: &[[f64; 4]]) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+    fn feeder(machines: &[[f64; 4]]) -> WithLimits {
         let n = machines.len() + 2;
         let mut entries = Vec::new();
         let mut branch = |f: usize, t: usize, z: Complex64| {
@@ -1511,7 +1622,7 @@ mod tests {
                 most = most.max(solved.solves);
             }
         }
-        assert!(solves < 225 * 7 && most <= 20, "{solves}, at most {most}");
+        assert!(solves < 225 * 7 && most <= 25, "{solves}, at most {most}");
     }
 
     #[test]
@@ -1562,7 +1673,7 @@ mod tests {
     /// with a machine on each that holds 1.02 p.u. within 280 Mvar; the grid
     /// behind 60 km of line, and a plant behind 15 km that would hold
     /// 1.07 p.u. and feeds in at most 70 Mvar.
-    fn two_busbars(base_mva: f64, coupler_ohm: f64) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+    fn two_busbars(base_mva: f64, coupler_ohm: f64) -> WithLimits {
         let ohm = base_mva / 380.0 / 380.0;
         let mut entries = Vec::new();
         let mut branch = |f: usize, t: usize, z_ohm: Complex64, charging_mvar: f64| {
@@ -1754,18 +1865,7 @@ mod tests {
             magnitudes: None,
         };
         let appraise = |v: &[Complex64]| appraisal(&problem, v);
-        let mut solves = Solves {
-            problem: &problem,
-            limits: &limits,
-            options: &options,
-            appraise: &appraise,
-            current: problem.clone(),
-            spread: None,
-            iterations: 0,
-            count: 0,
-            is_hard: false,
-            were_at_limit: vec![false; 2],
-        };
+        let mut solves = Solves::new(&problem, &limits, &options, &appraise);
         for (does, would) in [
             (Does::Hold, None),
             (Does::Lowest, None),
@@ -1810,18 +1910,7 @@ mod tests {
                 magnitudes,
             };
             let appraise = |v: &[Complex64]| appraisal(&problem, v);
-            let mut solves = Solves {
-                problem: &problem,
-                limits: &limits,
-                options: &options,
-                appraise: &appraise,
-                current: problem.clone(),
-                spread: magnitudes.cloned(),
-                iterations: 0,
-                count: 0,
-                is_hard: false,
-                were_at_limit: vec![false; 4],
-            };
+            let mut solves = Solves::new(&problem, &limits, &options, &appraise);
             solves.hold(2, 1.0);
             let mut voltages = problem.v_start.clone();
             voltages[2] += above_pu;
@@ -1932,10 +2021,7 @@ mod tests {
 
     /// A feeder behind a transformer of `kv` at its lower voltage, `mva`, and
     /// `z` per unit of that. On 1 MVA.
-    fn radial(
-        (kv, mva, z): (f64, f64, Complex64),
-        stretches: &[Stretch],
-    ) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+    fn radial((kv, mva, z): (f64, f64, Complex64), stretches: &[Stretch]) -> WithLimits {
         let n = stretches.len() + 2;
         let mut entries = Vec::new();
         let mut branch = |f: usize, t: usize, z: Complex64| {
@@ -1970,11 +2056,7 @@ mod tests {
 
     /// Solves a feeder, and checks that no controller would leave the state,
     /// the voltages, and which machines are at their highest.
-    fn assert_state(
-        (problem, limits): (PfProblem, Vec<Option<(f64, f64)>>),
-        voltages: &[f64],
-        at_highest: &[usize],
-    ) {
+    fn assert_state((problem, limits): WithLimits, voltages: &[f64], at_highest: &[usize]) {
         let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
         assert!(solved.report.converged);
         let found: Vec<f64> = solved.voltages.iter().map(|v| v.norm()).collect();
@@ -1994,7 +2076,7 @@ mod tests {
     type Section = (f64, f64, Option<[f64; 3]>);
 
     /// A feeder of 0.4 kV behind 630 kVA with 6 %, of 0.2 + j0.08 ohm per km.
-    fn low_feeder(sections: &[Section]) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+    fn low_feeder(sections: &[Section]) -> WithLimits {
         let stretch = |&(km, load_kw, machine): &Section| -> Stretch {
             let machine = machine.map(|[kw, setpoint, kvar]| {
                 let most = kvar / 1e3;
@@ -2134,9 +2216,7 @@ mod tests {
     }
 
     /// Networks beside each other, with nothing between them.
-    fn beside_each_other(
-        parts: &[(PfProblem, Vec<Option<(f64, f64)>>)],
-    ) -> (PfProblem, Vec<Option<(f64, f64)>>) {
+    fn beside_each_other(parts: &[WithLimits]) -> WithLimits {
         let n = parts.iter().map(|(part, _)| part.n_bus()).sum();
         let mut entries = Vec::new();
         let mut before = 0;
@@ -2290,6 +2370,136 @@ mod tests {
     }
 
     #[test]
+    fn a_limit_beyond_what_the_branches_can_carry_is_none() {
+        // One machine of each feeder has the limits of 9999 that stand for
+        // none in many tables. At them the search began and went astray: at
+        // more than twice the losses for the first two, at 176 instead of
+        // 3.7 MW for the fifth, and at no result for the others, for which
+        // "not converged" was said, or that a machine is held at a limit with
+        // the voltage on its wrong side. The states were confirmed with
+        // another program, with the reactive powers given.
+        let load = Complex64::new;
+        let nobody_means = (-9999.0, 9999.0);
+        let low = (0.4, 0.63, Complex64::new(0.011, 0.058_983_05));
+        assert_state(
+            radial(
+                low,
+                &[
+                    (
+                        cable(0.445, 0.64, 0.08),
+                        load(0.0, 0.0),
+                        Some(([0.157, 1.02], (0.0, 0.1377))),
+                    ),
+                    (
+                        cable(0.463, 0.2, 0.08),
+                        load(0.0, 0.0),
+                        Some(([0.1683, 1.0], nobody_means)),
+                    ),
+                ],
+            ),
+            &[1.0, 0.9608, 1.02, 1.0],
+            &[],
+        );
+        assert_state(
+            radial(
+                low,
+                &[
+                    (
+                        cable(0.387, 0.64, 0.08),
+                        load(0.0203, 0.0051),
+                        Some(([0.1424, 1.0], nobody_means)),
+                    ),
+                    (cable(0.235, 0.32, 0.08), load(0.0, 0.0), None),
+                    (
+                        cable(0.376, 0.32, 0.08),
+                        load(0.0, 0.0),
+                        Some(([0.1628, 1.02], (-0.0499, 0.0499))),
+                    ),
+                ],
+            ),
+            &[1.0, 0.9545, 1.0, 1.0582, 1.1545],
+            &[],
+        );
+        assert_state(
+            radial(
+                low,
+                &[
+                    (
+                        cable(0.2065, 0.2, 0.08),
+                        load(0.1199, 0.03),
+                        Some(([0.0, 1.02], nobody_means)),
+                    ),
+                    (
+                        cable(0.2622, 0.64, 0.08),
+                        load(0.1639, 0.041),
+                        Some(([0.0, 1.0], (-0.0247, 0.0247))),
+                    ),
+                ],
+            ),
+            &[1.0, 1.051, 1.02, 0.8033],
+            &[3],
+        );
+        assert_state(
+            radial(
+                low,
+                &[
+                    (
+                        cable(0.1248, 0.32, 0.08),
+                        load(0.0, 0.0),
+                        Some(([0.0, 1.05], nobody_means)),
+                    ),
+                    (
+                        cable(0.3045, 0.64, 0.08),
+                        load(0.1574, 0.063),
+                        Some(([0.0, 1.02], (0.0, 0.1554))),
+                    ),
+                ],
+            ),
+            &[1.0, 1.0721, 1.05, 0.8201],
+            &[3],
+        );
+        let medium = (20.0, 40.0, Complex64::new(0.004, 0.129_938_4));
+        assert_state(
+            radial(
+                medium,
+                &[
+                    (
+                        cable(9.884, 0.2, 0.11),
+                        load(2.0903, 0.5226),
+                        Some(([0.0, 1.02], nobody_means)),
+                    ),
+                    (
+                        cable(18.218, 0.64, 0.11),
+                        load(6.6464, 1.6616),
+                        Some(([0.0, 1.02], (0.0, 2.3635))),
+                    ),
+                ],
+            ),
+            &[1.0, 1.0397, 1.02, 0.7708],
+            &[3],
+        );
+        assert_state(
+            radial(
+                medium,
+                &[
+                    (
+                        cable(10.876, 0.32, 0.11),
+                        load(4.403, 0.4403),
+                        Some(([9.5768, 1.02], nobody_means)),
+                    ),
+                    (
+                        cable(8.526, 0.64, 0.11),
+                        load(10.768, 4.3072),
+                        Some(([0.0, 1.02], (-10.4092, 10.4092))),
+                    ),
+                ],
+            ),
+            &[1.0, 1.0529, 1.02, 0.8575],
+            &[3],
+        );
+    }
+
+    #[test]
     fn the_voltage_at_the_end_of_a_line_rises_with_reactive_power_up_to_a_point() {
         // Nothing but reactive power Q at the end of r + jx, behind 1 p.u.:
         // |V|^2 = (1 + 2Qx + s) / 2 with s^2 = 1 + 4Qx - 4Q^2 r^2, and that
@@ -2325,18 +2535,7 @@ mod tests {
                 magnitudes: None,
             };
             let appraise = |v: &[Complex64]| appraisal(&problem, v);
-            let mut solves = Solves {
-                problem: &problem,
-                limits: &limits,
-                options: &options,
-                appraise: &appraise,
-                current: problem.clone(),
-                spread: None,
-                iterations: 0,
-                count: 0,
-                is_hard: false,
-                were_at_limit: vec![false; 2],
-            };
+            let mut solves = Solves::new(&problem, &limits, &options, &appraise);
             let does = vec![Does::Hold, Does::Highest];
             let state = solves.state::<DefaultLu>(does, None).unwrap();
             let voltage = state.solution.voltages[1].norm();
@@ -2513,7 +2712,8 @@ mod tests {
             some += 1;
             most = most.max(solved.solves);
         }
-        assert!(some > 300 && most < 60, "{some} {most}");
+        // the most where a state stays in doubt, from all four beginnings
+        assert!(some > 300 && most < 160, "{some} {most}");
     }
 
     #[test]

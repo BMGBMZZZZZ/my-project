@@ -1,5 +1,6 @@
 """perunit.runpp on live pandapower networks, against pandapower.runpp."""
 
+import cmath
 import copy
 import functools
 import itertools
@@ -1498,6 +1499,42 @@ def test_reactive_power_that_lowers_the_voltage_is_not_fed_in(transformer, secti
         perunit.runpp(net, enforce_q_lims=True)
     assert net.res_bus.vm_pu.tolist() == pytest.approx(by_hand.res_bus.vm_pu.tolist(), abs=1e-7)
     assert net.res_gen.q_mvar.tolist() == pytest.approx([at_a_limit[0], q_mvar], abs=5e-5)
+    assert left_alone_by_its_controllers(net)
+
+
+@pytest.mark.parametrize("init", ["dc", "flat"])
+@pytest.mark.parametrize("widest", [0.5, 5.0, 9999.0])
+def test_a_machine_that_nothing_limits_feeds_in_the_least_that_holds_its_voltage(widest, init):
+    """Two inverters on a cable of 0.4 kV. The first one holds its voltage while it takes in 0.25 Mvar, and while it feeds in
+    0.48 Mvar, with 0.33 and 0.52 MW lost in the cable. By hand with the voltage at the end from the one before it."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, near, far = (pp.create_bus(net, 0.4) for _ in range(3))
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, near, 0.6, 0.64, 0.083, 0.0, 1.0)
+    pp.create_line_from_parameters(net, near, far, 0.16, 0.64, 0.083, 0.0, 1.0)
+    pp.create_load(net, far, 0.04, 0.012)
+    pp.create_gen(net, near, 0.2, 1.02, min_q_mvar=-widest, max_q_mvar=widest)
+    pp.create_gen(net, far, 0.06, 1.02, min_q_mvar=-0.05, max_q_mvar=0.05)
+
+    z, u = complex(0.64, 0.083), 0.4 * 1.02
+    s = 0.06 - 0.04 + 1j * (-0.05 - 0.012)  # the second one takes in its most, for the voltage is above its setpoint
+    v = u + 0j
+    for _ in range(100):
+        v = u + 0.16 * z * (s / v).conjugate()
+    p = 0.2 + s.real - 0.16 * z.real * abs(s / v) ** 2  # what goes to the grid from the bus of the first one
+    # |i|^2 = |y|^2 (u^2 + 0.4^2 - 0.8 u cos(angle)), and p = |y| (u^2 cos(zeta) - 0.4 u cos(angle + zeta))
+    size, zeta = abs(0.6 * z), cmath.phase(z)
+    angles = [turn * math.acos((u * u * math.cos(zeta) - p * size) / (0.4 * u)) - zeta for turn in (1, -1)]
+    losses = [0.6 * z.real * abs((cmath.rect(u, angle) - 0.4) / (0.6 * z)) ** 2 + 0.16 * z.real * abs(s / v) ** 2 for angle in angles]
+    assert losses == pytest.approx([0.3344, 0.5212], abs=1e-4)
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        perunit.runpp(net, enforce_q_lims=True, init=init, tolerance_mva=1e-10)
+    assert net.res_line.pl_mw.sum() == pytest.approx(losses[0], rel=1e-8)
+    assert net.res_bus.vm_pu.tolist() == pytest.approx([1.0, 1.02, abs(v) / 0.4], rel=1e-9)
+    assert net.res_bus.va_degree[near] == pytest.approx(math.degrees(angles[0]), rel=1e-8)
+    assert net.res_gen.q_mvar.tolist() == pytest.approx([-0.2484, -0.05], abs=1e-4)
     assert left_alone_by_its_controllers(net)
 
 
