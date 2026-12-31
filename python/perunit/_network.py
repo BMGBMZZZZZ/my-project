@@ -316,7 +316,7 @@ def _solve(
             _warn(out["caveats"], above=1)
             if out["failure"] is not None:
                 raise SolverError(out["failure"])
-            raise _not_converged(out, init, algorithm, max_iteration, bool(enforce_q_lims))
+            raise _not_converged(out, init, algorithm, max_iteration)
         _write(net, out["tables"])
         _blank_results_of_other_tables(net)
         net["converged"] = True
@@ -364,10 +364,9 @@ def _solver_options(
     return init, algorithm, float(tolerance_mva), max_iteration, reactive_limits
 
 
-def _not_converged(
-    out: dict[str, Any], init: str, algorithm: str, max_iteration: int, limited: bool
-) -> PowerFlowNotConverged:
+def _not_converged(out: dict[str, Any], init: str, algorithm: str, max_iteration: int) -> PowerFlowNotConverged:
     """What a run that did not converge tells: how far it came, and where to look."""
+    limited = out["has_limits"]
     steps = "fast-decoupled iterations" if algorithm.startswith("fd") else "Newton steps"
     iterations, mismatch, level = out["iterations"], out["mismatch_pu"], out["level"]
     left = f"largest mismatch {mismatch:.3g} p.u."

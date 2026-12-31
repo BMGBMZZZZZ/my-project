@@ -910,6 +910,8 @@ fn run_network<'py>(
                 (compiled.name_of_row(miss.bus), bus, miss.mismatch_pu)
             };
             let base_mva = compiled.problem.base_mva;
+            run.has_limits = how.held_rows.is_some()
+                && compiled.reactive_limits(&net).iter().any(Option::is_some);
             run.solved_in = found.solved_in;
             run.at_another_state = !compiled.caveats_of(&found.voltages).is_empty();
             run.by_continuation = found.by_continuation;
@@ -937,6 +939,7 @@ fn run_network<'py>(
     out.set_item("mismatch_pu", run.mismatch_pu)?;
     out.set_item("level", run.level)?;
     out.set_item("failure", run.failure)?;
+    out.set_item("has_limits", run.has_limits)?;
     out.set_item("solved_in", run.solved_in)?;
     out.set_item("at_another_state", run.at_another_state)?;
     out.set_item("by_continuation", run.by_continuation)?;
@@ -1029,6 +1032,8 @@ struct Run {
     caveats: Vec<Caveat>,
     /// Why the solver had to stop, if it had to.
     failure: Option<String>,
+    /// Whether it was to keep reactive limits, and there are any.
+    has_limits: bool,
     /// For a run that did not converge, what an iteration with step control
     /// makes of the network with every voltage held: the steps to a
     /// solution, and where the mismatch is largest: name, label of the bus,

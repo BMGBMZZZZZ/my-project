@@ -129,6 +129,47 @@ def test_what_step_control_solves_is_said():
         assert "with the limits of the generators left out it has a solution" in str(error) and error.buses == ()
 
 
+@pytest.mark.parametrize("largest_mvar", [None, 5.0, 2.0])
+def test_what_only_raising_the_injections_solves_is_solved_with_reactive_limits_too(largest_mvar):
+    """2 kW of a constant current behind 400 km of cable: Newton's method takes its voltage to nothing from every start, with
+    step control too. A generator has another feeder for itself, where 2.42 Mvar hold its voltage."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, end = pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, grid)
+    cable = dict(r_ohm_per_km=0.125, x_ohm_per_km=0.11, max_i_ka=0.3)
+    pp.create_line_from_parameters(net, grid, end, 400.0, c_nf_per_km=300.0, **cable)
+    pp.create_load(net, end, 0.002, 0.0004, const_i_p_percent=100.0, const_i_q_percent=100.0)
+    if largest_mvar is not None:
+        near = pp.create_bus(net, 20.0)
+        pp.create_line_from_parameters(net, grid, near, 5.0, c_nf_per_km=300.0, **cable)
+        pp.create_gen(net, near, 1.0, vm_pu=1.005, min_q_mvar=-largest_mvar, max_q_mvar=largest_mvar)
+    # by hand, the current in phase with the voltage: U2 (y + yc) = y U1 - I
+    z, yc = complex(0.125, 0.11), 1j * math.pi * 50.0 * 300e-9 * 400.0 * 400.0
+    v = 1 / (1 + z * yc)
+    for _ in range(200):
+        v = (1 - z * complex(0.002, -0.0004) * v / abs(v)) / (1 + z * yc)
+    perunit.runpp(net, enforce_q_lims=True)
+    assert net.res_bus.vm_pu[end] == pytest.approx(abs(v), abs=1e-9) and abs(v) == pytest.approx(1.0438, abs=1e-4)
+    if largest_mvar == 5.0:
+        assert net.res_gen.q_mvar[0] == pytest.approx(2.425, abs=1e-3) and net.res_gen.vm_pu[0] == 1.005
+    if largest_mvar == 2.0:
+        assert net.res_gen.q_mvar[0] == pytest.approx(2.0, abs=1e-8) and 1.0 < net.res_gen.vm_pu[0] < 1.005
+
+    # pandapower's way does not look for it, and the limits are the reason only where there are any
+    error = str(failure(net, enforce_q_lims="pandapower"))
+    if largest_mvar is None:
+        assert 'with the injections raised step by step it is solved: init="continuation"' in error
+    else:
+        assert "with the injections raised step by step and the limits of the generators left out it has a solution" in error
+
+
+def test_step_control_is_recommended_whether_limits_are_enforced_or_not_if_there_are_none():
+    net = pn.case118()
+    net.gen[["min_q_mvar", "max_q_mvar"]] = np.nan
+    for limits in (False, "pandapower"):
+        assert 'with step control it is solved: algorithm="nr_damped", max_iteration=10' in str(failure(net, max_iteration=1, enforce_q_lims=limits))
+
+
 def test_a_way_to_a_state_at_which_no_network_is_operated_is_not_recommended():
     # a bus of 1 kV behind a transformer to 0.4 kV
     net = pp.create_empty_network(sn_mva=1.0)
@@ -138,9 +179,13 @@ def test_a_way_to_a_state_at_which_no_network_is_operated_is_not_recommended():
     pp.create_transformer(net, 0, 1, "0.4 MVA 20/0.4 kV")
     pp.create_load(net, 1, 0.1)
     pp.create_gen(net, 0, 0.0, min_q_mvar=-1.0, max_q_mvar=1.0)
-    for limits, said in ((False, "; with step control it ends"), (True, "; with step control and the limits of the generators left out it ends")):
+    left_out = "; with step control and the limits of the generators left out it ends"
+    for limits, said in ((False, "; with step control it ends"), ("pandapower", left_out)):
         error = failure(net, max_iteration=1, enforce_q_lims=limits)
         assert f"{said} at a solution at which no network is operated" in str(error) and "nr_damped" not in str(error)
+    # the search for the state of the machines goes on to that solution, and says what it is
+    with pytest.warns(UserWarning, match="at bus 1 the voltage is below half the nominal one"):
+        perunit.runpp(net, max_iteration=1, enforce_q_lims=True)
 
 
 def test_a_network_that_is_not_solved_without_injections_has_no_level():

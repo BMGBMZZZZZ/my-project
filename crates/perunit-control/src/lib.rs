@@ -194,6 +194,13 @@ const WITHOUT_PROGRESS: usize = 30;
 /// the row cannot carry at voltages at which a network is operated is not
 /// taken for a limit here, only where a machine is found beyond it.
 ///
+/// If no beginning leads to anything that can stand for a result, the
+/// injections are raised step by step in each of them
+/// ([`solve_by_continuation`]), and the search goes on from there. That takes
+/// many solves, so it is the last that is tried. It arrives where a load of
+/// constant current behind a long cable takes its voltage to nothing from
+/// every start.
+///
 /// Near the most that lines can carry a power flow has two solutions, and a
 /// network is operated at the one with the smaller losses. So where a solution
 /// has low voltages, and everywhere from the second beginning on, the one from
@@ -505,19 +512,32 @@ impl<'a> Solves<'a> {
 
     fn until_none_is_astray<L: SparseLu>(&mut self) -> Result<State, NewtonError> {
         let mut seen = HashSet::new();
-        let mut beginnings = Vec::new();
-        // the best that can stand for a result
-        let mut best: Option<State> = None;
+        let mut beginnings: Vec<(Does, Vec<Does>)> = Vec::new();
         for all in [Does::Hold, Does::Least, Does::Highest, Does::Lowest] {
             let does = self.all_do(all);
-            if beginnings.contains(&does) {
-                continue;
+            if beginnings.iter().all(|(_, other)| *other != does) {
+                beginnings.push((all, does));
             }
-            if !beginnings.is_empty() {
+        }
+        let from_a_start = beginnings.iter().map(|beginning| (false, beginning));
+        let by_raising = beginnings.iter().map(|beginning| (true, beginning));
+        // the best that can stand for a result
+        let mut best: Option<State> = None;
+        for (at, (is_raised, (all, does))) in from_a_start.chain(by_raising).enumerate() {
+            // that takes many solves
+            if is_raised && best.is_some() {
+                break;
+            }
+            if at > 0 {
                 self.compare_starts(&mut seen);
             }
-            beginnings.push(does.clone());
-            let Some(first) = self.state::<L>(does, None) else {
+            let first = if is_raised {
+                let solution = self.raised::<L>(does);
+                solution.map(|solution| self.state_with::<L>(does.clone(), solution))
+            } else {
+                self.state::<L>(does.clone(), None)
+            };
+            let Some(first) = first else {
                 continue;
             };
             // With all machines at a limit that many of them would leave there
@@ -746,12 +766,17 @@ impl<'a> Solves<'a> {
             found = better_solution(found, self.solution::<L>(start));
         }
         let solution = found?;
-        Some(State {
+        Some(self.state_with::<L>(does, solution))
+    }
+
+    /// The machines doing this at that solution.
+    fn state_with<L: SparseLu>(&mut self, does: Vec<Does>, solution: Solution) -> State {
+        State {
             astray: self.astray::<L>(&does, &solution),
             does,
             solution,
             falling: Vec::new(),
-        })
+        }
     }
 
     /// If machines that hold their voltage are beyond a limit at `voltages`:
@@ -778,11 +803,21 @@ impl<'a> Solves<'a> {
     }
 
     /// The state with the solution that a continuation in the load level leads
-    /// to for the same machines, if that has the smaller losses. It is made
-    /// once for what they do.
+    /// to for the same machines, if that has the smaller losses.
     fn continued<L: SparseLu>(&mut self, state: &State) -> Option<State> {
-        self.all_do_as(&state.does);
-        if !self.continued.contains_key(&state.does) {
+        let solution = self.raised::<L>(&state.does)?;
+        let losses = |solution: &Solution| solution.appraisal.losses_pu;
+        let less = losses(&state.solution) - losses(&solution);
+        let is_another = less > 1e-6 * losses(&state.solution).abs();
+        (is_another && solution.is_better_than(&state.solution))
+            .then(|| self.state_with::<L>(state.does.clone(), solution))
+    }
+
+    /// The solution that a continuation in the load level leads to with the
+    /// machines doing this. It is made once for what they do.
+    fn raised<L: SparseLu>(&mut self, does: &[Does]) -> Option<Solution> {
+        self.all_do_as(does);
+        if !self.continued.contains_key(does) {
             self.current.v_start = self.start_of_its_own::<L>();
             let reached = solve_by_continuation::<L>(&self.current, self.options).ok();
             let reached = reached.and_then(|reached| {
@@ -798,18 +833,9 @@ impl<'a> Solves<'a> {
                     voltages: reached.voltages,
                 })
             });
-            self.continued.insert(state.does.clone(), reached);
+            self.continued.insert(does.to_vec(), reached);
         }
-        let solution = self.continued[&state.does].clone()?;
-        let losses = |solution: &Solution| solution.appraisal.losses_pu;
-        let less = losses(&state.solution) - losses(&solution);
-        let is_another = less > 1e-6 * losses(&state.solution).abs();
-        (is_another && solution.is_better_than(&state.solution)).then(|| State {
-            astray: self.astray::<L>(&state.does, &solution),
-            does: state.does.clone(),
-            solution,
-            falling: Vec::new(),
-        })
+        self.continued[does].clone()
     }
 
     /// By how much the powers at these voltages miss what is scheduled now,
@@ -1962,6 +1988,51 @@ mod tests {
         };
         assert!((voltage_with(None) - 0.2).abs() < 1e-7);
         assert!((voltage_with(Some((-1.0, 1.0))) - 0.8).abs() < 1e-7);
+    }
+
+    #[test]
+    fn what_no_start_leads_to_is_found_by_raising_the_injections() {
+        // 400 km of cable at 20 kV on 1 MVA, at its end 2 kW of a constant
+        // current; from every start its voltage goes to nothing. On another
+        // feeder a machine that needs 2.5 Mvar for its setpoint.
+        let (z, half) = (Complex64::new(0.125, 0.11), Complex64::new(0.0, 7.539_822));
+        let short = Complex64::new(1.5625e-3, 1.375e-3);
+        let entries = [
+            (0, 0, z.inv() + half + short.inv()),
+            (1, 1, z.inv() + half),
+            (0, 1, -z.inv()),
+            (1, 0, -z.inv()),
+            (2, 2, short.inv()),
+            (0, 2, -short.inv()),
+            (2, 0, -short.inv()),
+        ];
+        let at = |v: f64| Complex64::new(v, 0.0);
+        let problem = PfProblem {
+            base_mva: 1.0,
+            ybus: CscMatrix::from_triplets(3, 3, &entries),
+            bus_types: vec![BusType::Ref, BusType::Pq, BusType::Pv],
+            s_sched: vec![Complex64::ZERO, Complex64::ZERO, at(1.0)],
+            v_start: vec![at(1.0), at(1.0), at(1.005)],
+            i_sched: vec![
+                Complex64::ZERO,
+                Complex64::new(-0.002, -0.0004),
+                Complex64::ZERO,
+            ],
+        };
+        // with 1 MW and 2 Mvar from the machine
+        let mut limited = Complex64::ONE;
+        for _ in 0..50 {
+            limited = Complex64::ONE + short * (Complex64::new(1.0, 2.0) / limited).conj();
+        }
+        for (most, is_limited) in [(f64::INFINITY, false), (5.0, false), (2.0, true)] {
+            let limits = [None, None, Some((-most, most))];
+            let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+            assert!(solved.report.converged && solved.against_setpoint.is_empty());
+            assert!((solved.voltages[1].norm() - 1.0438).abs() < 1e-4);
+            assert_eq!(solved.limited.len(), usize::from(is_limited));
+            let expected = if is_limited { limited.norm() } else { 1.005 };
+            assert!((solved.voltages[2].norm() - expected).abs() < 1e-9);
+        }
     }
 
     #[test]
