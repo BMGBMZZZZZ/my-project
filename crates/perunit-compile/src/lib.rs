@@ -2235,8 +2235,8 @@ mod tests {
         );
     }
 
-    #[test]
-    fn a_star_point_is_named_where_no_bus_beside_it_is() {
+    /// Three buses at the windings of one transformer.
+    fn with_three_windings() -> Network {
         let mut net = feeder();
         net.trafos = Trafo::default();
         net.trafo3ws = filled(Trafo3w {
@@ -2260,7 +2260,66 @@ mod tests {
             i0_percent: vec![0.0],
             ..Trafo3w::default()
         });
-        let compiled = compile(&net).unwrap();
+        net
+    }
+
+    #[test]
+    fn of_each_part_at_another_solution_the_bus_furthest_from_it_is_named() {
+        let compiled = compile(&with_three_windings()).unwrap();
+        let bus_types = &compiled.problem.bus_types;
+        assert!(bus_types.len() == 4 && bus_types[0] == BusType::Ref);
+        let here = [Complex64::ONE; 4];
+        let there = |apart: f64| Complex64::from(1.0 - apart);
+        let part = |level, rows: &[(usize, f64)]| Beyond {
+            rows: rows.iter().map(|(row, _)| *row).collect(),
+            level,
+            voltages: rows.iter().map(|(_, apart)| there(*apart)).collect(),
+        };
+        let said = |parts: &[Beyond], limits| {
+            let caveats = compiled.caveats_not_operated_at(&here, parts, limits);
+            let of = |caveat| match caveat {
+                Caveat::NotOperatedAt { buses, instead } => (buses, instead),
+                other => panic!("{other}"),
+            };
+            caveats.into_iter().map(of).collect::<Vec<_>>()
+        };
+        let another = |apart| Instead::Another {
+            here: Complex64::ONE,
+            there: there(apart),
+        };
+        let none = |level| Instead::None { level };
+
+        // neither the reference bus nor the star point
+        let all = part(1.0, &[(0, 0.9), (1, 0.1), (2, 0.2), (3, 0.8)]);
+        assert_eq!(said(&[all], None), [(vec![2], another(0.2))]);
+        // the same solution, but for the tolerance
+        assert_eq!(said(&[part(1.0, &[(1, 1e-3), (2, 2e-3)])], None), []);
+
+        let two = |first, second| [part(first, &[(1, 0.1)]), part(second, &[(2, 0.2)])];
+        assert_eq!(said(&two(1.0, 1.0), None), [(vec![2, 1], another(0.2))]);
+        assert_eq!(said(&two(0.8, 0.5), None), [(vec![2, 1], none(Some(0.5)))]);
+        assert_eq!(said(&two(0.5, 0.8), None), [(vec![2, 1], none(Some(0.5)))]);
+        // what is known of one is not said of the other
+        for (first, second) in [(1.0, 0.5), (0.5, f64::NAN), (1.0, f64::NAN)] {
+            let instead = |level: f64, apart| match level {
+                1.0 => another(apart),
+                level => none((!level.is_nan()).then_some(level)),
+            };
+            let expected = [
+                (vec![1], instead(first, 0.1)),
+                (vec![2], instead(second, 0.2)),
+            ];
+            assert_eq!(said(&two(first, second), None), expected);
+            // with limits there is nothing to tell apart
+            let kept = LimitsKept::BySearch;
+            let expected = [(vec![2, 1], Instead::WithinLimits(kept))];
+            assert_eq!(said(&two(first, second), Some(kept)), expected);
+        }
+    }
+
+    #[test]
+    fn a_star_point_is_named_where_no_bus_beside_it_is() {
+        let compiled = compile(&with_three_windings()).unwrap();
         assert_eq!(compiled.problem.n_bus(), 4);
         // buses and star point, per unit; what is said of them
         let said = |vm: [f64; 4]| {

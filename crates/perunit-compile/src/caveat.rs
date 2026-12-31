@@ -1067,44 +1067,54 @@ impl crate::Compiled {
         parts: &[Beyond],
         limits: Option<LimitsKept>,
     ) -> Vec<Caveat> {
-        // two solutions that are closer than this are one
-        const APART_PU: f64 = 1e-6;
+        // Two solutions that are closer than this are one: two ways to it end so
+        // far apart if the tolerance is much on the base of a small network, and
+        // what is written of the voltages would hardly show a difference.
+        const APART_PU: f64 = 3e-3;
         let is_bus = |row: usize| row < self.problem.n_bus() - self.provenance.internal_rows;
+        // those with another solution, those with one for a share of the
+        // injections, and those with none that is known
+        let (mut others, mut shares, mut none) = (Vec::new(), Vec::new(), Vec::new());
         let mut least = f64::INFINITY;
-        let (mut others, mut none) = (Vec::new(), Vec::new());
         for part in parts {
             let there = part.rows.iter().copied().zip(part.voltages.iter().copied());
             let furthest = there
                 .filter(|&(row, _)| is_bus(row) && self.problem.bus_types[row] != BusType::Ref)
                 .map(|(row, there)| ((voltages[row] - there).norm(), row, there))
                 .max_by(|a, b| a.0.total_cmp(&b.0));
-            match furthest {
-                Some((apart, ..)) if part.level >= 1.0 && apart <= APART_PU => {}
-                Some(furthest) if part.level >= 1.0 && limits.is_none() => others.push(furthest),
-                Some(furthest) => {
-                    least = least.min(part.level);
-                    none.push(furthest);
-                }
-                None => {}
+            let Some(furthest) = furthest else {
+                continue;
+            };
+            if part.level >= 1.0 && furthest.0 <= APART_PU {
+                continue;
+            }
+            if part.level.is_nan() || limits.is_some() {
+                none.push(furthest);
+            } else if part.level >= 1.0 {
+                others.push(furthest);
+            } else {
+                least = least.min(part.level);
+                shares.push(furthest);
             }
         }
+        let instead_of_none = limits.map_or(Instead::None { level: None }, Instead::WithinLimits);
+        let instead_of_shares = Instead::None { level: Some(least) };
         let mut caveats = Vec::new();
-        for (mut found, is_another) in [(others, true), (none, false)] {
+        for (mut found, instead) in [
+            (others, None),
+            (shares, Some(instead_of_shares)),
+            (none, Some(instead_of_none)),
+        ] {
             found.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
             let Some(&(_, row, there)) = found.first() else {
                 continue;
             };
             let here = voltages[row];
-            let level = least.is_finite().then_some(least);
             caveats.push(Caveat::NotOperatedAt {
                 buses: (found.iter())
                     .map(|&(_, row, _)| self.provenance.bus_of_row[row])
                     .collect(),
-                instead: match limits {
-                    _ if is_another => Instead::Another { here, there },
-                    Some(kept) => Instead::WithinLimits(kept),
-                    None => Instead::None { level },
-                },
+                instead: instead.unwrap_or(Instead::Another { here, there }),
             });
         }
         caveats
