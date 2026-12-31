@@ -33,6 +33,9 @@ use perunit_numeric::Complex64;
 
 use crate::CompileError;
 
+/// The columns that make up `Z0 + 3 ZN`, in words.
+pub(crate) const IMPEDANCES: &str = "r0_ohm, x0_ohm, rn_ohm and xn_ohm";
+
 /// A connection to earth that is in effect.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct EarthPath {
@@ -271,7 +274,10 @@ pub fn read(net: &Network) -> Result<Earthings, CompileError> {
             continue;
         }
         if z0_ohm + zn_ohm * 3.0 == Complex64::ZERO {
-            unusable(CompileError::ZeroImpedance { element });
+            unusable(CompileError::NoZeroSequenceImpedance {
+                element,
+                columns: IMPEDANCES,
+            });
             continue;
         }
         if let Some(generator) = generator
@@ -663,7 +669,7 @@ mod tests {
         ) = (0.0, 0.0, 0.0);
         assert!(matches!(
             earth_paths(&net),
-            Err(CompileError::ZeroImpedance { element })
+            Err(CompileError::NoZeroSequenceImpedance { element, .. })
                 if element == ElementRef::new(Kind::Earthing, 11)
         ));
     }

@@ -48,6 +48,14 @@ pub enum CompileError {
         /// The line or transformer.
         element: ElementRef,
     },
+    /// What there is between an element and earth, or between its ends, is
+    /// nothing at all in the zero sequence.
+    NoZeroSequenceImpedance {
+        /// The element.
+        element: ElementRef,
+        /// The columns that come to nothing, in words.
+        columns: &'static str,
+    },
     /// The admittance of a branch is not a finite number: its impedance is
     /// as good as zero, or a value is too large to calculate with.
     NotFinite {
@@ -173,6 +181,12 @@ impl fmt::Display for CompileError {
             ),
             CompileError::ZeroImpedance { element } => {
                 write!(f, "{element} has no series impedance")
+            }
+            CompileError::NoZeroSequenceImpedance { element, columns } => {
+                write!(
+                    f,
+                    "{element} has no impedance in the zero sequence: check {columns}"
+                )
             }
             CompileError::ZeroReactance { element, method } => {
                 write!(

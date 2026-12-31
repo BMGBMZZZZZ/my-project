@@ -1137,7 +1137,9 @@ pub(crate) fn zero_network(
                 y,
             });
         } else {
-            unknown.push((vec![row], CompileError::ZeroImpedance { element }));
+            let columns = earthing::IMPEDANCES;
+            let err = CompileError::NoZeroSequenceImpedance { element, columns };
+            unknown.push((vec![row], err));
         }
     }
     for row in table.unusable {
@@ -1466,7 +1468,8 @@ fn zero_line(
     let section = models::line(&parameters, &setting);
     let y = section.y.map(Cx::value);
     if section.z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
-        return Err(CompileError::ZeroImpedance { element });
+        let columns = "r0_ohm_per_km and x0_ohm_per_km";
+        return Err(CompileError::NoZeroSequenceImpedance { element, columns });
     }
     Ok(Branch {
         y,
@@ -1507,7 +1510,8 @@ fn zero_impedance(net: &Network, i: usize, branch: &Branch) -> Result<Branch, Co
     let section = models::impedance(&parameters, net.sn_mva);
     let y = section.y.map(Cx::value);
     if section.z.value() == Complex64::ZERO || !y.iter().all(|&y| usable(y)) {
-        return Err(CompileError::ZeroImpedance { element });
+        let columns = "rft0_pu, xft0_pu, rtf0_pu and xtf0_pu";
+        return Err(CompileError::NoZeroSequenceImpedance { element, columns });
     }
     // it can stand for two earthed stars
     let (ratio, shift) = transformer_of(y).unwrap_or((1.0, 0.0));
@@ -1673,7 +1677,9 @@ fn zero_trafo3w(
         ZeroWinding::ToEarth(y) => !usable(y.value()),
     };
     if model.iter().any(bad) {
-        return Err((at, CompileError::ZeroImpedance { element }));
+        let columns = "vk0_hv_percent, vk0_mv_percent and vk0_lv_percent";
+        let err = CompileError::NoZeroSequenceImpedance { element, columns };
+        return Err((at, err));
     }
     Ok(model)
 }
@@ -1721,7 +1727,8 @@ fn zero_feeder(
     if usable(y) {
         Ok(Some(y))
     } else {
-        Err(CompileError::ZeroImpedance { element })
+        let columns = columns[0];
+        Err(CompileError::NoZeroSequenceImpedance { element, columns })
     }
 }
 
@@ -1884,7 +1891,8 @@ fn zero_trafo(
     if y.iter().all(|&y| usable(y)) {
         Ok(y)
     } else {
-        Err(CompileError::ZeroImpedance { element })
+        let columns = "vk0_percent, si0_hv_partial, rn_ohm and xn_ohm";
+        Err(CompileError::NoZeroSequenceImpedance { element, columns })
     }
 }
 
@@ -2544,6 +2552,86 @@ mod tests {
         net.trafo3ws.vector_group = vec![Some("YNdzn".into())];
         net.trafo3ws.shift_lv_degree = vec![30.0];
         assert_eq!(named(&net, to_earth(&[3])), Some("trafo3w[0]".to_owned()));
+    }
+
+    #[test]
+    fn where_the_zero_sequence_has_no_impedance_the_columns_are_named() {
+        // The transformer in ZNy was said to have no series impedance, and has
+        // 12 %.
+        let options = ShortCircuitOptions::default();
+        let said = |change: &dyn Fn(&mut Network)| {
+            let mut net = with_three_windings();
+            net.earthings = filled(Earthing {
+                index: vec![4],
+                element_type: vec![Some("bus".into())],
+                element: vec![3],
+                x0_ohm: vec![10.0],
+                ..Earthing::default()
+            });
+            change(&mut net);
+            let error = compile_sequence(&net, &options).err()?.to_string();
+            let what = " has no impedance in the zero sequence: check ";
+            let (element, columns) = error.split_once(what).expect(&error);
+            Some([element, columns].map(str::to_owned))
+        };
+        assert_eq!(said(&|_| {}), None);
+        let expect = |change: &dyn Fn(&mut Network), element: &str, columns: &str| {
+            let expected = [element, columns].map(str::to_owned);
+            assert_eq!(said(change), Some(expected));
+        };
+        expect(
+            &|net| {
+                net.lines.r0_ohm_per_km[0] = 0.0;
+                net.lines.x0_ohm_per_km[0] = 0.0;
+            },
+            "line[7]",
+            "r0_ohm_per_km and x0_ohm_per_km",
+        );
+        let of_a_transformer = "vk0_percent, si0_hv_partial, rn_ohm and xn_ohm";
+        let zigzag = |net: &mut Network| {
+            net.trafos.vector_group = vec![Some("ZNy5".into())];
+            net.trafos.mag0_percent = vec![100.0];
+            net.trafos.mag0_rx = vec![0.0];
+            net.trafos.si0_hv_partial = vec![0.0];
+            net.trafos.rn_ohm = vec![0.0];
+        };
+        expect(&zigzag, "trafo[0]", of_a_transformer);
+        assert_eq!(
+            said(&|net| {
+                zigzag(net);
+                net.trafos.xn_ohm = vec![1.0];
+            }),
+            None
+        );
+        expect(
+            &|net| net.ext_grids.x0x_max[0] = 0.0,
+            "ext_grid[0]",
+            "x0x_max",
+        );
+        expect(
+            &|net| {
+                net.impedances = filled(Impedance {
+                    index: vec![2],
+                    from_bus: vec![1],
+                    to_bus: vec![2],
+                    rft_pu: vec![0.0],
+                    xft_pu: vec![0.1],
+                    rtf_pu: vec![0.0],
+                    xtf_pu: vec![0.1],
+                    rft0_pu: vec![0.0],
+                    xft0_pu: vec![0.0],
+                    sn_mva: vec![40.0],
+                    ..Impedance::default()
+                });
+            },
+            "impedance[2]",
+            "rft0_pu, xft0_pu, rtf0_pu and xtf0_pu",
+        );
+        expect(
+            &|net| net.earthings.x0_ohm[0] = 0.0,
+            "earthing[4]",
+            "r0_ohm, x0_ohm, rn_ohm and xn_ohm",
+        );
     }
 
     /// [`feeder`] with a three-winding transformer in YNdyn beside its
