@@ -11,6 +11,7 @@
 //! numeric problems.
 
 use std::cell::RefCell;
+use std::cmp::{Ordering, Reverse};
 use std::collections::{HashMap, HashSet};
 
 use perunit_numeric::{BusType, Complex64, DcProblem, PfProblem};
@@ -131,6 +132,9 @@ pub struct LimitedSolution {
     pub iterations: usize,
     /// How many power flows were solved, or tried, for all parts together.
     pub solves: usize,
+    /// Whether it may be a solution that the network is not operated at
+    /// ([`NewtonSolver::is_in_doubt`]).
+    pub in_doubt: bool,
     /// The rows held at a limit in the end.
     pub limited: Vec<Limited>,
     /// Those among them whose voltage is on the wrong side of the setpoint
@@ -139,6 +143,19 @@ pub struct LimitedSolution {
     /// which they hold their voltage; not looked for with
     /// [`HeldRows::Stay`].
     pub against_setpoint: Vec<usize>,
+}
+
+impl LimitedSolution {
+    /// The power flow that this is a solution of, with the rows that are held at
+    /// a limit feeding that in and leaving their voltage to the others.
+    pub fn of_problem(&self, problem: &PfProblem) -> PfProblem {
+        let mut held = problem.clone();
+        for limited in &self.limited {
+            held.bus_types[limited.row] = BusType::Pq;
+            held.s_sched[limited.row].im += limited.q_pu;
+        }
+        held
+    }
 }
 
 /// By how much a voltage has to be beyond its setpoint, per unit, for a row
@@ -233,7 +250,9 @@ const WITHOUT_PROGRESS: usize = 30;
 /// at which no network is operated ([`Appraisal::is_normal`]) is gone past like
 /// one that some controller would leave. That does not count rows at which the
 /// voltages are odd before anything is taken from the network: there it is the
-/// data that make them so.
+/// data that make them so. A solution [beyond](perunit_solve::beyond) a limit
+/// of the network itself, at which a machine falls out of step or a voltage
+/// collapses, is gone past too.
 ///
 /// More than one state can meet the conditions. Along lines with much more
 /// resistance than reactance the voltage at the end rises with the reactive
@@ -263,14 +282,24 @@ const WITHOUT_PROGRESS: usize = 30;
 /// machine can be beyond a limit where the other one meets the conditions. So
 /// the other one is kept, and is the result if no better state is found.
 ///
+/// Losses do not always tell. At the end of a line a machine can feed in the
+/// same real power at two angles, with the same voltage and other losses, and
+/// where two of them are past the top of their power-angle curves these can be
+/// the smaller ones. So a solution beyond a limit of the network is compared
+/// with the continuation too, and one with a machine past the top of its own
+/// curve ([`NewtonSolver::past_the_top`]). If the continuation comes to another
+/// one before any limit of the network, that one goes on, whatever its losses
+/// are.
+///
 /// If no state is found that meets the conditions at every row and is normal,
 /// the result is the best that the search came past in which no row is beyond a
-/// limit: a normal one if there was any, and of those the one in which the
-/// voltages that are on the wrong side of their setpoint are so by the least,
-/// all together. Their rows are named in `against_setpoint`. What it came to
-/// from all machines at one end of their range does not count: there is nearly
-/// always such a solution, and it says nothing. If there was none the power
-/// flow is not solved.
+/// reactive limit: a normal one if there was any, or else one before any limit
+/// of the network, or else one beyond it, of which `in_doubt` tells. Of several
+/// it is the one in which the voltages that are on the wrong side of their
+/// setpoint are so by the least, all together. Their rows are named in
+/// `against_setpoint`. What it came to from all machines at one end of their
+/// range does not count: there is nearly always such a solution, and it says
+/// nothing. If there was none the power flow is not solved.
 ///
 /// `problem` itself is not changed: its schedule stays the one without
 /// limits, so that what the machines feed in can be read from the voltages
@@ -348,6 +377,7 @@ fn part_by_part<L: SparseLu>(
         unsolved: Vec::new(),
         iterations: 0,
         solves: 0,
+        in_doubt: false,
         limited: Vec::new(),
         against_setpoint: Vec::new(),
     };
@@ -381,6 +411,7 @@ fn part_by_part<L: SparseLu>(
             all.voltages[row] = v;
         }
         all.solves += found.solves;
+        all.in_doubt |= found.in_doubt;
         let held = found.limited.into_iter();
         all.limited.extend(held.map(|limited| Limited {
             row: part.rows[limited.row],
@@ -431,16 +462,38 @@ struct Solution {
     voltages: Vec<Complex64>,
     report: NewtonReport,
     appraisal: Appraisal,
+    /// Whether it is [beyond](perunit_solve::beyond) a limit of the network
+    /// with the machines doing what they do.
+    is_beyond: bool,
+    /// Whether a machine that holds its voltage is past the top of its own
+    /// power-angle curve ([`NewtonSolver::past_the_top`]), and it is not known
+    /// yet where a continuation leads to ([`Solves::continued`]).
+    is_past_a_top: bool,
 }
 
 impl Solution {
+    /// Whether a network is operated at it, as far as can be told from it alone.
+    fn is_normal(&self) -> bool {
+        self.appraisal.is_normal() && !self.is_beyond
+    }
+
+    /// What counts before the losses: whether a network is operated at it, and
+    /// if not, whether it comes to it at least before any limit.
+    fn standing(&self) -> (bool, bool) {
+        (self.is_normal(), !self.is_beyond)
+    }
+
     /// Whether a network is operated at it rather than at the other one.
     fn is_better_than(&self, other: &Self) -> bool {
-        let of = |solution: &Self| {
-            let appraisal = &solution.appraisal;
-            (appraisal.is_normal(), -appraisal.losses_pu)
-        };
+        let of = |solution: &Self| (solution.standing(), -solution.appraisal.losses_pu);
         of(self) > of(other)
+    }
+
+    /// Whether it is another solution than this one.
+    fn is_not(&self, other: &Self) -> bool {
+        const APART_PU: f64 = 1e-6;
+        let mut pairs = self.voltages.iter().zip(&other.voltages);
+        pairs.any(|(a, b)| (a - b).norm() > APART_PU)
     }
 
     /// Whether it is another solution than this one, with the smaller losses.
@@ -514,7 +567,7 @@ impl State {
     /// Whether this is what is looked for: no controller would leave it, and
     /// a network is operated at its voltages, or would be but for its data.
     fn suits(&self) -> bool {
-        self.astray.is_empty() && self.solution.appraisal.is_normal()
+        self.astray.is_empty() && self.solution.is_normal()
     }
 
     /// By how much the rows are astray, all together.
@@ -589,7 +642,7 @@ impl<'a> Solves<'a> {
         }
     }
 
-    fn solve<L: SparseLu>(&mut self) -> Result<(Vec<Complex64>, NewtonReport), NewtonError> {
+    fn solve<L: SparseLu>(&mut self) -> Result<(NewtonSolver<L>, NewtonReport), NewtonError> {
         self.count += 1;
         let mut solver: NewtonSolver<L> = NewtonSolver::new(&self.current)?;
         let report = if self.is_hard {
@@ -598,7 +651,18 @@ impl<'a> Solves<'a> {
             solver.solve(&self.current, self.options)?
         };
         self.iterations += report.iterations;
-        Ok((solver.voltages().to_vec(), report))
+        Ok((solver, report))
+    }
+
+    /// What such a solve ended at.
+    fn ended<L: SparseLu>(&mut self, solver: &NewtonSolver<L>, report: NewtonReport) -> Solution {
+        Solution {
+            appraisal: self.appraisal::<L>(solver.voltages()),
+            voltages: solver.voltages().to_vec(),
+            report,
+            is_beyond: solver.is_beyond_a_limit(&self.current),
+            is_past_a_top: !solver.past_the_top().is_empty(),
+        }
     }
 
     /// The [`Appraisal`] of voltages. Rows at which they are odd before
@@ -690,6 +754,7 @@ impl<'a> Solves<'a> {
                 unsolved: Vec::new(),
                 iterations: self.iterations + iteration,
                 solves: self.count,
+                in_doubt: false,
                 limited: Vec::new(),
                 against_setpoint: Vec::new(),
             }),
@@ -704,6 +769,7 @@ impl<'a> Solves<'a> {
             unsolved: Vec::new(),
             iterations: self.iterations,
             solves: self.count,
+            in_doubt: state.solution.is_beyond || state.solution.is_past_a_top,
             limited: self.limited(&state.does),
             against_setpoint: state.astray.iter().map(|astray| astray.row).collect(),
             voltages: state.solution.voltages,
@@ -730,17 +796,12 @@ impl<'a> Solves<'a> {
         self.current.clone_from(self.problem);
         let mut does = vec![Does::Hold; self.problem.n_bus()];
         loop {
-            let (voltages, report) = self.solve::<L>()?;
-            let exceeding = self.exceeding(&does, &voltages);
+            let (solver, report) = self.solve::<L>()?;
+            let exceeding = self.exceeding(&does, solver.voltages());
             if exceeding.is_empty() {
-                let solution = Solution {
-                    appraisal: self.appraisal::<L>(&voltages),
-                    voltages,
-                    report,
-                };
                 return Ok(State {
                     does,
-                    solution,
+                    solution: self.ended(&solver, report),
                     astray: Vec::new(),
                     falling: Vec::new(),
                 });
@@ -750,7 +811,7 @@ impl<'a> Solves<'a> {
                 let q_pu = self.fed_in(row, limit).expect("it has limits");
                 self.hold(row, q_pu);
             }
-            self.current.v_start = voltages;
+            self.current.v_start = solver.voltages().to_vec();
         }
     }
 
@@ -775,7 +836,7 @@ impl<'a> Solves<'a> {
         let mut best: Option<State> = None;
         for (at, (is_raised, (all, does))) in from_a_start.chain(by_raising).enumerate() {
             // that takes many solves
-            let is_normal = |state: &State| state.solution.appraisal.is_normal();
+            let is_normal = |state: &State| state.solution.is_normal();
             if is_raised && (best.iter().chain(&self.aside)).any(is_normal) {
                 break;
             }
@@ -874,15 +935,19 @@ impl<'a> Solves<'a> {
             let Some(state) = way.last_mut() else {
                 break best;
             };
+            let mut is_in_doubt = state.astray.is_empty()
+                && (state.solution.is_beyond || state.solution.is_past_a_top);
             if state.suits() {
                 state.falling = self.falling::<L>(state);
-                let is_in_doubt = !state.falling.is_empty()
+                is_in_doubt |= !state.falling.is_empty()
                     || self.any_at_a_limit(&state.does) && state.solution.loses_much();
-                if is_in_doubt && let Some(better) = self.continued::<L>(state) {
-                    let before = std::mem::replace(state, better);
-                    self.put_aside(before);
-                    continue;
-                }
+            }
+            if is_in_doubt && let Some(better) = self.continued::<L>(state) {
+                let before = std::mem::replace(state, better);
+                self.put_aside(before);
+                continue;
+            }
+            if state.suits() {
                 if state.falling.is_empty() {
                     break way.pop();
                 }
@@ -893,7 +958,7 @@ impl<'a> Solves<'a> {
                     seen.insert(state.does.clone());
                 }
             }
-            if !state.solution.appraisal.is_normal() {
+            if !state.solution.is_normal() {
                 odd.push(state.does.clone());
             }
             let left = state.astray.len().max(state.falling.len());
@@ -919,9 +984,11 @@ impl<'a> Solves<'a> {
     }
 
     /// Keeps a state that the search goes past, if no controller would leave
-    /// it and a network is operated at it.
+    /// it and a network is operated at it. One beyond a limit is kept too, in
+    /// case there is no other.
     fn put_aside(&mut self, state: State) {
-        if state.suits() && state.within_limits() {
+        let may_stand = state.suits() || state.astray.is_empty() && state.solution.is_beyond;
+        if may_stand && state.within_limits() {
             self.aside = better(self.aside.take(), Some(state));
         }
     }
@@ -1001,7 +1068,7 @@ impl<'a> Solves<'a> {
                 starts.swap(0, 1);
             }
         }
-        let is_enough = |found: &Solution| found.appraisal.is_normal();
+        let is_enough = |found: &Solution| found.is_normal();
         let mut found: Option<Solution> = None;
         while (self.is_hard || !found.as_ref().is_some_and(is_enough))
             && let Some(start) = starts.pop()
@@ -1033,7 +1100,7 @@ impl<'a> Solves<'a> {
             (a, b) => return a.or(b),
         };
         let (better, other) = if b.is_better_than(&a) { (b, a) } else { (a, b) };
-        if better.loses_less_than(&other) {
+        if other.is_not(&better) {
             let other = self.state_with::<L>(does.to_vec(), other);
             self.put_aside(other);
         }
@@ -1074,12 +1141,23 @@ impl<'a> Solves<'a> {
     }
 
     /// The state with the solution that a continuation in the load level leads
-    /// to for the same machines, if that has the smaller losses.
-    fn continued<L: SparseLu>(&mut self, state: &State) -> Option<State> {
+    /// to for the same machines, if that is another one and the network is
+    /// rather operated at it.
+    ///
+    /// If a machine is past the top of its curve in this one, and that is
+    /// another one, this one is taken for one beyond two limits of the network.
+    /// It can be the one with the smaller losses: along lines with much
+    /// resistance the angle can be the smaller one past the top.
+    fn continued<L: SparseLu>(&mut self, state: &mut State) -> Option<State> {
+        let is_past_a_top = std::mem::take(&mut state.solution.is_past_a_top);
         let solution = self.raised::<L>(&state.does)?;
-        let before = &state.solution;
-        (solution.loses_less_than(before) && solution.is_better_than(before))
-            .then(|| self.state_with::<L>(state.does.clone(), solution))
+        let before = &mut state.solution;
+        before.is_beyond |= is_past_a_top && !solution.is_beyond && solution.is_not(before);
+        let is_rather = match solution.standing().cmp(&before.standing()) {
+            Ordering::Equal => solution.loses_less_than(before),
+            standing => standing == Ordering::Greater,
+        };
+        is_rather.then(|| self.state_with::<L>(state.does.clone(), solution))
     }
 
     /// The solution that a continuation in the load level leads to with the
@@ -1100,6 +1178,9 @@ impl<'a> Solves<'a> {
                         mismatch_pu: reached.mismatch_pu,
                     },
                     voltages: reached.voltages,
+                    is_beyond: reached.is_beyond,
+                    // it is what such a machine is compared with
+                    is_past_a_top: false,
                 })
             });
             self.continued.insert(does.to_vec(), reached);
@@ -1130,12 +1211,8 @@ impl<'a> Solves<'a> {
 
     fn solution<L: SparseLu>(&mut self, start: Vec<Complex64>) -> Option<Solution> {
         self.current.v_start = start;
-        let (voltages, report) = self.solve::<L>().ok()?;
-        report.converged.then(|| Solution {
-            appraisal: self.appraisal::<L>(&voltages),
-            voltages,
-            report,
-        })
+        let (solver, report) = self.solve::<L>().ok()?;
+        report.converged.then(|| self.ended(&solver, report))
     }
 
     /// Empty if the voltages at the machines that are at a limit in this
@@ -1404,15 +1481,16 @@ impl<'a> Solves<'a> {
 }
 
 /// The one of two states that can better stand for a result, if either can:
-/// one at which a network is operated, then the one less astray, and of two
-/// that are not the one with the smaller losses.
+/// first by [what counts before the losses](Solution::standing), then the one
+/// less astray, and of two that are not the one with the smaller losses.
 fn better(a: Option<State>, b: Option<State>) -> Option<State> {
     let [a, b] = [a, b].map(|state| state.filter(State::within_limits));
     match (a, b) {
         (Some(a), Some(b)) => {
             let rank = |state: &State| {
-                let appraisal = &state.solution.appraisal;
-                (!appraisal.is_normal(), state.off_by(), appraisal.losses_pu)
+                let solution = &state.solution;
+                let losses_pu = solution.appraisal.losses_pu;
+                (Reverse(solution.standing()), state.off_by(), losses_pu)
             };
             Some(if rank(&b) < rank(&a) { b } else { a })
         }
@@ -2233,6 +2311,8 @@ mod tests {
                     iterations: 1,
                     mismatch_pu: 0.0,
                 },
+                is_beyond: false,
+                is_past_a_top: false,
             };
             let does = [Does::Hold, Does::Hold, Does::Highest, Does::Hold];
             let astray = solves.astray::<DefaultLu>(&does, &solution);
@@ -2572,6 +2652,113 @@ mod tests {
             &[1.0, 1.0073, 0.9552, 0.9426, 1.0186, 1.02],
             &[2],
         );
+    }
+
+    /// The voltages at which a machine at the end of `z`, which leads there from
+    /// 1 p.u., feeds in `p` and holds `setpoint`, all per unit: the one before
+    /// the top of its power-angle curve and the one past it. `None` if `z` cannot
+    /// carry that.
+    fn at_the_end_of(z: Complex64, setpoint: f64, p: f64) -> Option<[Complex64; 2]> {
+        // p = (setpoint^2 r - setpoint |z| cos(angle + arg z)) / |z|^2
+        let cos = (setpoint * setpoint * z.re - p * z.norm_sqr()) / (setpoint * z.norm());
+        let at = |angle| Complex64::from_polar(setpoint, angle - z.arg());
+        (cos.abs() < 1.0).then(|| [at(cos.acos()), at(-cos.acos())])
+    }
+
+    /// The voltages that the plain power flow ends at.
+    fn plain(problem: &PfProblem) -> Option<Vec<Complex64>> {
+        let mut solver: NewtonSolver<DefaultLu> = NewtonSolver::new(problem).unwrap();
+        let report = solver.solve(problem, &Default::default()).ok()?;
+        report.converged.then(|| solver.voltages().to_vec())
+    }
+
+    #[test]
+    fn a_machine_that_no_limit_binds_is_before_the_top_of_its_curve() {
+        // Along so much resistance Newton's method goes past the top from the
+        // usual start for one in five of these. Both angles can be below 90
+        // degrees then, and the reactive power is within the limits at both.
+        let low = (0.4, 0.63, Complex64::new(0.0, 0.06));
+        let (mut some, mut past) = (0, 0);
+        for km in [0.2, 0.3, 0.45, 0.7, 1.0, 1.5] {
+            for setpoint in [0.95, 1.0, 1.05] {
+                for mw in [-0.05, 0.0, 0.05, 0.1, 0.2, 0.3, 0.45] {
+                    let of_cable = Complex64::new(0.642, 0.083);
+                    let z = low.2 / low.1 + of_cable * km / (low.0 * low.0);
+                    let Some([before, after]) = at_the_end_of(z, setpoint, mw) else {
+                        continue;
+                    };
+                    let machine = Some(([mw, setpoint], (-1.0, 1.0)));
+                    let stretch = ((km, of_cable), Complex64::ZERO, machine);
+                    let (problem, limits) = radial(low, &[stretch]);
+                    let went_past = |v: Vec<Complex64>| (v[2] - after).norm() < 1e-6;
+                    past += usize::from(plain(&problem).is_some_and(went_past));
+                    let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+                    assert!(solved.report.converged && solved.limited.is_empty());
+                    let found = solved.voltages[2];
+                    assert!(
+                        (found - before).norm() < 1e-6,
+                        "{km} km, {setpoint} p.u., {mw} MW: {found} instead of {before}"
+                    );
+                    some += 1;
+                }
+            }
+        }
+        assert!(some > 90 && past > 15, "{some} {past}");
+    }
+
+    #[test]
+    fn two_machines_in_a_row_are_before_the_top_of_theirs() {
+        // What the second one feeds in goes past the first one. If both are
+        // past the top the determinant of the Jacobian has its usual sign.
+        let (mut some, mut past) = (0, [0; 2]);
+        for z in [Complex64::new(1.0, 0.125), Complex64::new(0.7, 0.7)] {
+            for power in 0..18 * 18 {
+                let p = [power / 18, power % 18].map(|k| 0.12 * f64::from(k) - 0.3);
+                let at = |sides: [usize; 2]| {
+                    let across = at_the_end_of(z, 1.0, p[1])?[sides[1]];
+                    // from 1 p.u. at the first one into the second line
+                    let into = ((1.0 - across) / z).conj().re;
+                    let first = at_the_end_of(z, 1.0, p[0] - into)?[sides[0]];
+                    Some([first, first * across])
+                };
+                let Some(before) = at([0, 0]) else {
+                    continue;
+                };
+                let y = z.inv();
+                let entries = [
+                    (0, 0, y),
+                    (0, 1, -y),
+                    (1, 0, -y),
+                    (1, 1, y + y),
+                    (1, 2, -y),
+                    (2, 1, -y),
+                    (2, 2, y),
+                ];
+                let problem = PfProblem {
+                    base_mva: 1.0,
+                    ybus: CscMatrix::from_triplets(3, 3, &entries),
+                    bus_types: vec![BusType::Ref, BusType::Pv, BusType::Pv],
+                    s_sched: vec![Complex64::ZERO, p[0].into(), p[1].into()],
+                    v_start: vec![Complex64::ONE; 3],
+                    i_sched: Vec::new(),
+                };
+                let is = |v: &[Complex64], at: &[Complex64; 2]| {
+                    (v[1] - at[0]).norm() < 1e-6 && (v[2] - at[1]).norm() < 1e-6
+                };
+                if let Some(v) = plain(&problem) {
+                    let one = [[0, 1], [1, 0]].into_iter().filter_map(at);
+                    past[0] += usize::from(one.into_iter().any(|at| is(&v, &at)));
+                    past[1] += usize::from(at([1, 1]).is_some_and(|at| is(&v, &at)));
+                }
+                let limits = [None, Some((-9.0, 9.0)), Some((-9.0, 9.0))];
+                let solved = solve(&problem, &limits, HeldRows::Return, &Default::default());
+                assert!(solved.report.converged && solved.limited.is_empty());
+                let v = &solved.voltages;
+                assert!(is(v, &before), "{z} {p:?}: {v:?} {before:?}");
+                some += 1;
+            }
+        }
+        assert!(some > 100 && past[0] > 10 && past[1] > 3, "{some} {past:?}");
     }
 
     /// Networks beside each other: with nothing between them, or with the
