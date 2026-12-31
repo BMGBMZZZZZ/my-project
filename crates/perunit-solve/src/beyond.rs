@@ -52,7 +52,7 @@ pub struct InDoubt {
 pub fn parts_in_doubt<L: SparseLu>(problem: &PfProblem, voltages: &[Complex64]) -> Vec<InDoubt> {
     let at_solution = |solver: &mut NewtonSolver<L>| {
         solver.jacobian_at(problem, voltages).ok()?;
-        let past_the_top = solver.past_the_top();
+        let past_the_top = solver.past_the_top(problem);
         solver.linearize(problem).ok()?;
         Some((past_the_top, solver.turned(problem).unwrap_or_default()))
     };
@@ -150,6 +150,8 @@ fn without_injections<L: SparseLu>(problem: &PfProblem) -> Option<Vec<Complex64>
 
 #[cfg(all(test, feature = "faer"))]
 mod tests {
+    use std::f64::consts::PI;
+
     use perunit_numeric::CscMatrix;
 
     use super::*;
@@ -182,27 +184,48 @@ mod tests {
     /// Machines that feed in such powers, behind lines of one admittance.
     fn machines(y: Complex64, from: &[usize], p: &[f64]) -> PfProblem {
         let branches: Vec<_> = from.iter().map(|&from| (from, y)).collect();
+        behind(&branches, p)
+    }
+
+    /// Machines that feed in such powers at the ends of such branches.
+    fn behind(branches: &[(usize, Complex64)], p: &[f64]) -> PfProblem {
         let s: Vec<_> = p.iter().map(|&p| Complex64::from(p)).collect();
-        network(&branches, BusType::Pv, &s)
+        network(branches, BusType::Pv, &s)
     }
 
     /// By how much a machine at 1 p.u. leads the far end of its line, at 1 p.u.
-    /// too, if it feeds `p` into it. With `y = |y| exp(-j zeta)` that power is
-    /// `|y| (cos(zeta) - cos(angle + zeta))`, and there are two such angles.
+    /// too, if it feeds `p` into it.
     fn across(y: Complex64, p: f64, sign: f64) -> f64 {
-        let zeta = -y.arg();
-        sign * (zeta.cos() - p / y.norm()).acos() - zeta
+        across_from(1.0, y, 1.0, p, sign)
     }
 
-    /// What two machines in a row come to if either has one of its two angles.
-    fn in_a_row(y: Complex64, p: [f64; 2], signs: [f64; 2]) -> Vec<Complex64> {
-        let second = across(y, p[1], signs[1]);
+    /// The same if the far end is at `far`, and the machine at `v`. With
+    /// `y = |y| exp(-j zeta)` that power is
+    /// `|y| (v^2 cos(zeta) - v far cos(angle + zeta))`, and there are two such
+    /// angles.
+    fn across_from(far: f64, y: Complex64, v: f64, p: f64, sign: f64) -> f64 {
         let zeta = -y.arg();
-        let into_the_second = y.norm() * (zeta.cos() - (zeta - second).cos());
-        let first = across(y, p[0] - into_the_second, signs[0]);
-        [0.0, first, first + second]
-            .map(|angle| Complex64::from_polar(1.0, angle))
-            .to_vec()
+        let cos = (v * v * zeta.cos() - p / y.norm()) / (v * far);
+        sign * cos.acos() - zeta
+    }
+
+    /// What two machines in a row come to, behind lines of these admittances, if
+    /// either has one of its two angles.
+    fn in_a_row(y: [Complex64; 2], p: [f64; 2], signs: [f64; 2]) -> Vec<Complex64> {
+        in_a_row_at([1.0, 1.0], y, p, signs)
+    }
+
+    /// The same if they hold these voltages.
+    fn in_a_row_at(v: [f64; 2], y: [Complex64; 2], p: [f64; 2], signs: [f64; 2]) -> Vec<Complex64> {
+        let second = across_from(v[0], y[1], v[1], p[1], signs[1]);
+        let zeta = -y[1].arg();
+        let out = v[0] * v[0] * zeta.cos() - v[0] * v[1] * (zeta - second).cos();
+        let first = across_from(1.0, y[0], v[0], p[0] - y[1].norm() * out, signs[0]);
+        vec![
+            Complex64::ONE,
+            Complex64::from_polar(v[0], first),
+            Complex64::from_polar(v[1], first + second),
+        ]
     }
 
     fn are_the_same(a: &[Complex64], b: &[Complex64]) -> bool {
@@ -273,17 +296,39 @@ mod tests {
 
     #[test]
     fn two_machines_in_a_row_that_are_both_beyond_have_the_usual_sign() {
-        // the determinant is the product of the slopes of the two lines
+        // the determinant is the product of the slopes of the two lines; behind
+        // the stronger first one each pivot has the sign of one of them
         let y = Complex64::new(0.5, 0.0625).inv();
-        let p = [1.0, 0.6];
-        let problem = machines(y, &[0, 1], &p);
-        for (signs, said) in [
-            ([1.0, 1.0], None),
-            ([1.0, -1.0], Some(true)),
-            ([-1.0, 1.0], Some(true)),
-            ([-1.0, -1.0], Some(false)),
-        ] {
-            assert_eq!(said_of(&problem, &in_a_row(y, p, signs)), said, "{signs:?}");
+        for (y, p) in [([y, y], [1.0, 0.6]), ([4.0 * y, y], [6.0, 0.6])] {
+            let problem = behind(&[(0, y[0]), (1, y[1])], &p);
+            for (signs, said) in [
+                ([1.0, 1.0], None),
+                ([1.0, -1.0], Some(true)),
+                ([-1.0, 1.0], Some(true)),
+                ([-1.0, -1.0], Some(false)),
+            ] {
+                let solution = in_a_row(y, p, signs);
+                assert_eq!(said_of(&problem, &solution), said, "{y:?} {signs:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_leg_of_a_transformer_with_a_negative_reactance_is_no_reason_to_look() {
+        // 220/110/10 kV: a reference bus, the star, a machine at the leg of
+        // the middle voltage and nothing at the third one. All that counts is
+        // the 14 % between the reference bus and the machine.
+        let [high, middle, low] = [0.16, -0.02, 0.30].map(|x| Complex64::new(0.0, x).inv());
+        let p = 4.0;
+        let powers = [0.0, p, 0.0].map(Complex64::from);
+        let mut problem = network(&[(0, high), (1, middle), (1, low)], BusType::Pq, &powers);
+        problem.bus_types[2] = BusType::Pv;
+        let angle = (0.14f64 * p).asin();
+        for (angle, said) in [(angle, None), (PI - angle, Some(true))] {
+            let machine = Complex64::from_polar(1.0, angle);
+            let star = 1.0 + (machine - 1.0) * (0.16 / 0.14);
+            let solution = [Complex64::ONE, star, machine, star];
+            assert_eq!(said_of(&problem, &solution), said, "{angle}");
         }
     }
 
@@ -296,7 +341,7 @@ mod tests {
         let problem = machines(y, &[0, 0, 2, 0], &p);
         let single = |p, sign| Complex64::from_polar(1.0, across(y, p, sign));
         let solution = |first, row: [f64; 2], last| {
-            let row = in_a_row(y, [p[1], p[2]], row);
+            let row = in_a_row([y; 2], [p[1], p[2]], row);
             [
                 Complex64::ONE,
                 single(p[0], first),
@@ -340,7 +385,10 @@ mod tests {
         ] {
             let reached = solve(&problem, &options).unwrap();
             assert!(reached.reached() && !reached.is_beyond);
-            assert!(are_the_same(&reached.voltages, &in_a_row(y, p, [1.0, 1.0])));
+            assert!(are_the_same(
+                &reached.voltages,
+                &in_a_row([y; 2], p, [1.0, 1.0])
+            ));
         }
 
         // here there is a gap on the way: at some levels short of 1 the first
@@ -351,11 +399,14 @@ mod tests {
         let problem = machines(y, &[0, 1], &p);
         let past = solve_by_continuation::<FaerLu>(&problem, &options).unwrap();
         assert!(past.reached() && past.is_beyond);
-        assert!(are_the_same(&past.voltages, &in_a_row(y, p, [-1.0, 1.0])));
+        assert!(are_the_same(
+            &past.voltages,
+            &in_a_row([y; 2], p, [-1.0, 1.0])
+        ));
         let before = solve_up_to_a_limit::<FaerLu>(&problem, &options).unwrap();
         assert!(!before.reached() && !before.is_beyond && before.solves < past.solves);
         let is_there = |level: f64| {
-            let angle = in_a_row(y, p.map(|p| level * p), [1.0, 1.0])[1].arg();
+            let angle = in_a_row([y; 2], p.map(|p| level * p), [1.0, 1.0])[1].arg();
             !angle.is_nan()
         };
         let limit = (0..=10_000).map(|k| f64::from(k) / 1e4);

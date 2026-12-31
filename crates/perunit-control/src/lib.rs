@@ -661,7 +661,7 @@ impl<'a> Solves<'a> {
             voltages: solver.voltages().to_vec(),
             report,
             is_beyond: solver.is_beyond_a_limit(&self.current),
-            is_past_a_top: !solver.past_the_top().is_empty(),
+            is_past_a_top: !solver.past_the_top(&self.current).is_empty(),
         }
     }
 

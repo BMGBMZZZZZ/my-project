@@ -715,17 +715,24 @@ impl<L: SparseLu> NewtonSolver<L> {
     /// angle goes ahead and nothing else changes: machines that are past the
     /// top of their own power-angle curve, in ascending order. That is of the
     /// last Jacobian too, and there are none without one.
-    pub fn past_the_top(&self) -> Vec<usize> {
+    ///
+    /// Next to a bus with a capacitive reactance to it, as one leg of a
+    /// transformer with three windings often has, it is the other way round:
+    /// there the power falls from the beginning, and rises past the top.
+    pub fn past_the_top(&self, problem: &PfProblem) -> Vec<usize> {
         let s = &self.inner;
         if s.linearization == Linearization::Stale {
             return Vec::new();
         }
-        let falls = |&bus: &usize| {
-            let own = (self.angle_unknown(bus)).and_then(|k| s.jacobian.position(k, k));
-            own.is_some_and(|at| s.jacobian.values()[at] < 0.0)
+        let is_past = |&bus: &usize| {
+            let unknown = self.angle_unknown(bus)?;
+            let slope = s.jacobian.values()[s.jacobian.position(unknown, unknown)?];
+            // what it begins with is `-b v^2`
+            let b = problem.ybus.values()[problem.ybus.position(bus, bus)?].im;
+            Some(slope * b > 0.0)
         };
         let machines = (0..s.v.len()).filter(|&bus| s.bus_types[bus] == BusType::Pv);
-        machines.filter(falls).collect()
+        machines.filter(|bus| is_past(bus) == Some(true)).collect()
     }
 
     /// Whether what a solve ended at is worth a closer look, for it may be a
@@ -734,7 +741,7 @@ impl<L: SparseLu> NewtonSolver<L> {
     /// to tell, from the last Jacobian and its factors.
     pub fn is_in_doubt(&self, problem: &PfProblem) -> bool {
         let is_turned = || self.turned(problem).is_some_and(|parts| !parts.is_empty());
-        !self.past_the_top().is_empty() || is_turned()
+        !self.past_the_top(problem).is_empty() || is_turned()
     }
 
     /// Whether what a solve ended at is [beyond](crate::beyond) a limit of the
