@@ -1146,39 +1146,20 @@ fn step_controlled(problem: &PfProblem, options: &NewtonOptions) -> Iterated {
 }
 
 /// A continuation in the load level, for every part of the network by itself.
-/// It begins without injections, which is not always the easier network (large
-/// shunts, say). Then the direct way, with step control, from the usual start,
-/// which is the start of the problem afterwards.
+/// What it begins with last, the usual start, is the one of the problem
+/// afterwards.
 fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved, RunError> {
     dc_start(compiled, 0.0)?;
     let unloaded = compiled.problem.v_start.clone();
     dc_start(compiled, 1.0)?;
     let mut levels = Vec::new();
     let mut found = each_part(compiled, |part| {
-        match solve_by_continuation::<DefaultLu>(&part.starting_from(&unloaded), options) {
-            Ok(reached) if !reached.level.is_nan() => {
-                if !reached.reached() {
-                    levels.push(reached.level);
-                }
-                let report = NewtonReport {
-                    converged: reached.reached(),
-                    iterations: reached.iterations,
-                    mismatch_pu: reached.mismatch_pu,
-                };
-                return Ok(Ended {
-                    voltages: reached.voltages,
-                    report,
-                    in_doubt: reached.is_beyond,
-                });
-            }
-            Ok(_) | Err(NewtonError::Diverged { .. }) => {}
-            Err(err) => return Err(err),
+        let outcome = raised(part, &unloaded, options);
+        let level = outcome.as_ref().map_or(f64::NAN, |&(level, _)| level);
+        if level.is_nan() || level < 1.0 {
+            levels.push(level);
         }
-        let direct = step_controlled(&part.problem, options);
-        if !matches!(&direct, Ok(ended) if ended.report.converged) {
-            levels.push(f64::NAN);
-        }
-        direct
+        outcome.map(|(_, ended)| ended)
     })?;
     // It came as far as with the part that it solved least of, and of that one
     // is to be told. A part without any level is behind all others.
@@ -1197,6 +1178,56 @@ fn continued(compiled: &mut Compiled, options: &NewtonOptions) -> Result<Solved,
     })
 }
 
+/// What a continuation comes to with one part of the network, and with which
+/// share of its injections. It begins without any, which is not always the
+/// easier network (large shunts, say). So if it solves nothing the direct way is
+/// taken, with step control from the start of the part, and if it ends beyond a
+/// limit of the network that is tried too.
+fn raised(
+    part: &Part,
+    unloaded: &[Complex64],
+    options: &NewtonOptions,
+) -> Result<(f64, Ended), NewtonError> {
+    let directly = || step_controlled(&part.problem, options);
+    let reached = match solve_by_continuation::<DefaultLu>(&part.starting_from(unloaded), options) {
+        Ok(reached) if !reached.level.is_nan() => reached,
+        Ok(_) | Err(NewtonError::Diverged { .. }) => {
+            let ended = directly()?;
+            let level = if ended.report.converged {
+                1.0
+            } else {
+                f64::NAN
+            };
+            return Ok((level, ended));
+        }
+        Err(err) => return Err(err),
+    };
+    if reached.is_beyond
+        && let Ok(ended) = directly()
+        && ended.report.converged
+        && !is_beyond_a_limit(&part.problem, &ended.voltages)
+    {
+        return Ok((1.0, ended));
+    }
+    let report = NewtonReport {
+        converged: reached.reached(),
+        iterations: reached.iterations,
+        mismatch_pu: reached.mismatch_pu,
+    };
+    let ended = Ended {
+        voltages: reached.voltages,
+        report,
+        in_doubt: reached.is_beyond,
+    };
+    Ok((reached.level, ended))
+}
+
+/// Whether a solution of a problem is beyond a limit of its network.
+fn is_beyond_a_limit(problem: &PfProblem, voltages: &[Complex64]) -> bool {
+    let in_doubt = parts_in_doubt::<DefaultLu>(problem, voltages);
+    in_doubt.iter().any(|found| found.is_beyond)
+}
+
 /// What there is to say of the parts of the network that are at a solution
 /// which it is not operated at: whether there is another one, as a continuation
 /// finds it.
@@ -1206,6 +1237,24 @@ fn not_operated_at(compiled: &Compiled, solved: &Solved, how: &How) -> Vec<Cavea
     if in_doubt.is_empty() {
         return Vec::new();
     }
+    // What is good enough for a large tolerance can be on the other side of a
+    // limit, and is not what another way comes to.
+    let options = NewtonOptions {
+        tolerance_pu: how.options.tolerance_pu.min(1e-8),
+        max_iterations: how.options.max_iterations.max(STEPS),
+    };
+    let mut voltages = solved.voltages.clone();
+    for InDoubt { part, .. } in &in_doubt {
+        let ended = step_controlled(&part.starting_from(&solved.voltages), &options);
+        if let Ok(ended) = ended.as_ref()
+            && ended.report.converged
+        {
+            for (&row, &v) in part.rows.iter().zip(&ended.voltages) {
+                voltages[row] = v;
+            }
+        }
+    }
+
     // the two starts of `continued`; without the angles any is as good
     let mut started = compiled.clone();
     let mut start = |level| {
@@ -1213,37 +1262,45 @@ fn not_operated_at(compiled: &Compiled, solved: &Solved, how: &How) -> Vec<Cavea
         started.problem.v_start.clone()
     };
     let (unloaded, usual) = (start(0.0), start(1.0));
-    let instead = |InDoubt { part, is_beyond }| {
-        let from_nothing = part.starting_from(&unloaded);
+    let instead = |found: InDoubt| {
+        let from_nothing = found.part.starting_from(&unloaded);
         let mut beyond = Beyond {
-            rows: part.rows.clone(),
+            rows: found.part.rows.clone(),
             level: f64::NAN,
             voltages: from_nothing.v_start.clone(),
         };
-        if is_beyond && how.held_rows.is_some() {
+        if found.is_beyond && how.held_rows.is_some() {
             return Some(beyond);
         }
-        let is_sound = |ended: &Ended| {
-            let there = parts_in_doubt::<DefaultLu>(&part.problem, &ended.voltages);
-            ended.report.converged && !there.iter().any(|found| found.is_beyond)
+        let part = Part {
+            problem: found.part.starting_from(&usual),
+            ..found.part
         };
-        let reached = solve_up_to_a_limit::<DefaultLu>(&from_nothing, &how.options);
-        if let Some(reached) = reached.ok().filter(|reached| !reached.level.is_nan()) {
-            (beyond.level, beyond.voltages) = (reached.level, reached.voltages);
-        } else if let Ok(ended) = step_controlled(&part.starting_from(&usual), &how.options)
+        let is_sound = |ended: &Ended| match found.is_beyond {
+            true => !is_beyond_a_limit(&part.problem, &ended.voltages),
+            // of two that are in doubt neither speaks against the other
+            false => !ended.in_doubt,
+        };
+        if let Ok((level, ended)) = raised(&part, &unloaded, &options)
+            && level >= 1.0
             && is_sound(&ended)
         {
-            (beyond.level, beyond.voltages) = (1.0, ended.voltages);
+            (beyond.level, beyond.voltages) = (level, ended.voltages);
+        } else if let Ok(reached) = solve_up_to_a_limit::<DefaultLu>(&from_nothing, &options)
+            && reached.level < 1.0
+        {
+            (beyond.level, beyond.voltages) = (reached.level, reached.voltages);
         }
         // if it is not beyond a limit only another solution speaks against it
-        (is_beyond || beyond.level >= 1.0).then_some(beyond)
+        (found.is_beyond || beyond.level >= 1.0).then_some(beyond)
     };
+    let in_doubt = parts_in_doubt::<DefaultLu>(problem, &voltages);
     let beyond: Vec<Beyond> = in_doubt.into_iter().filter_map(instead).collect();
     let limits = how.held_rows.map(|held_rows| match held_rows {
         HeldRows::Return => LimitsKept::BySearch,
         HeldRows::Stay => LimitsKept::ForGood,
     });
-    compiled.caveats_not_operated_at(&solved.voltages, &beyond, limits)
+    compiled.caveats_not_operated_at(&voltages, &beyond, limits)
 }
 
 /// How many steps the part of the network takes that takes the most, if the
