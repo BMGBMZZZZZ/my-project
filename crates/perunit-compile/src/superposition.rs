@@ -152,6 +152,8 @@ enum NegativeWay {
     Windings,
     /// Loads, capacitances and the cores of transformers.
     Loads,
+    /// These, and transformers in which it circulates.
+    LoadsAndWindings,
     /// A machine, an external grid or a converter with an impedance to it.
     Source,
 }
@@ -658,12 +660,12 @@ pub fn compile_superposition<'a>(
     let with_loads = with_one(&ways.part, loads.iter().copied());
     let passive: Vec<NegativeWay> = (0..n)
         .map(|row| {
-            if ways.path[row] != ZeroPath::Open || with_loads.contains(&ways.part[row]) {
-                NegativeWay::Loads
-            } else if ways.around_a_loop[row] {
-                NegativeWay::Windings
-            } else {
-                NegativeWay::Nowhere
+            let through = ways.path[row] != ZeroPath::Open || with_loads.contains(&ways.part[row]);
+            match (through, ways.around_a_loop[row]) {
+                (true, true) => NegativeWay::LoadsAndWindings,
+                (true, false) => NegativeWay::Loads,
+                (false, true) => NegativeWay::Windings,
+                (false, false) => NegativeWay::Nowhere,
             }
         })
         .collect();
@@ -1243,6 +1245,10 @@ impl Superposition<'_> {
             add(
                 concerned(true, NegativeWay::Loads),
                 Caveat::NegativeSequenceThroughLoads,
+            );
+            add(
+                concerned(true, NegativeWay::LoadsAndWindings),
+                Caveat::NegativeSequenceThroughLoadsAndWindings,
             );
             add(
                 concerned(true, NegativeWay::Windings),

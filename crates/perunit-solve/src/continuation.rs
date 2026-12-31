@@ -6,7 +6,9 @@
 //! the start of the next level. Where a direct solve fails for want of a
 //! good start this arrives; where the network has no solution at full load
 //! it tells how far it has one. And of two solutions it leads to the one that
-//! the network comes to when it is loaded, that with the smaller losses.
+//! the network comes to when all injections rise together. That is nearly
+//! always the one with the smaller losses. In low-voltage networks that lose
+//! most of their real power it need not be.
 
 use perunit_numeric::{BusType, Complex64, CscMatrix, PfProblem};
 

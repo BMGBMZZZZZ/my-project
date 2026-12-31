@@ -1170,7 +1170,7 @@ fn shared_neutrals(
 
 /// How the current of a sequence gets to earth through a branch alone; and
 /// the ratio of the voltage at its from-side to the one at its to-side at
-/// which nothing flows in it, if it is no way to earth.
+/// which nothing passes from one to the other.
 fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
     /// The share of what passes from one end to the other up to which what is
     /// left of an ideal transformer is rounding, and the same for an impedance
@@ -1193,11 +1193,11 @@ fn way_to_earth(branch: &Branch) -> (ZeroPath, Complex64) {
     if (ff * tt - through).norm() <= ROUNDING * through.norm() {
         return (ZeroPath::Open, -ft / ff);
     }
+    let tap = branch.tap();
     if branch.element.kind == Kind::Trafo {
         // through its core at least
-        return (ZeroPath::Earthed, ONE);
+        return (ZeroPath::Earthed, tap);
     }
-    let tap = branch.tap();
     let (series, legs) = branch.series_and_earth();
     let nothing = |k: usize| legs[k].norm() <= FEW_DIGITS * series[k].norm();
     if tap != ONE && nothing(0) && nothing(1) {

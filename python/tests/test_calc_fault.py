@@ -757,7 +757,7 @@ def test_warnings_of_what_a_result_rests_on():
     assert any(text.startswith("at bus 3 ") and text.endswith("in place of dcline[0], which calc_fault does not model") for text in said), said
 
 
-def two_unlike_transformers(steps, joint_ohm=None):
+def two_unlike_transformers(steps):
     """An island at 20 kV on a grid-forming converter of 2 MVA that carries no negative-sequence current,
     and two transformers of 1 MVA in parallel to 0.4 kV, one of them ``steps`` of 2.5 % off."""
     net = pp.create_empty_network(sn_mva=1.0)
@@ -802,6 +802,29 @@ def test_a_current_circulates_in_transformers_of_unlike_ratio_in_the_negative_se
     assert found.vm_1_pu.tolist() == pytest.approx(np.abs(v1), rel=1e-9)
     assert found.vm_2_pu.tolist() == pytest.approx(np.abs(v2), rel=1e-9)
     assert found.loc[1, ["vm_a_pu", "vm_b_pu", "vm_c_pu"]].tolist() == pytest.approx(lines, rel=1e-9, abs=1e-9)
+
+
+@pytest.mark.parametrize("beside", ["a load", "the cores"])
+def test_what_circulates_is_named_beside_what_goes_through_a_load_or_the_cores(beside):
+    """A load of 1 kW, or a no-load current of 0.1 %, was named as all that carries the negative sequence, also beside
+    transformers of unlike ratio, in which nearly all of it circulates."""
+    currents, said = [], []
+    for steps in (4, 0):
+        net = two_unlike_transformers(steps)
+        if beside == "a load":
+            pp.create_load(net, 1, 0.001)
+        else:
+            net.trafo["i0_percent"] = 0.1
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            perunit.calc_fault(net, 1, fault="1ph")
+        currents.append(net.res_bus_fault.ikss_ka[1])
+        said += [str(w.message) for w in caught]
+    assert len(said) == 2 and all(text.startswith("at bus 1 no machine, no external grid and no converter") for text in said), said
+    assert "through loads, capacitances and the cores of transformers, and circulates in transformers whose ratios are" in said[0]
+    assert "only loads, capacitances and the cores of transformers" in said[1]
+    # with like ratios there is next to nothing left of it
+    assert 0.0 < currents[1] < 0.05 * currents[0]
 
 
 def test_without_a_way_back_a_fault_sets_the_negative_sequence_behind_like_transformers():

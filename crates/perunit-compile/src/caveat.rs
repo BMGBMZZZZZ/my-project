@@ -229,6 +229,9 @@ pub enum Caveat {
     /// Buses where only loads, capacitances and the cores of transformers
     /// return the negative-sequence current of an unbalanced fault.
     NegativeSequenceThroughLoads(Vec<i64>),
+    /// Buses where these return it and it circulates in transformers whose
+    /// ratios are not the same.
+    NegativeSequenceThroughLoadsAndWindings(Vec<i64>),
     /// Buses where the negative-sequence current of an unbalanced fault has no
     /// way back but around transformers whose ratios are not the same.
     NegativeSequenceThroughWindings(Vec<i64>),
@@ -740,6 +743,15 @@ impl fmt::Display for Caveat {
                  carries the negative-sequence current of the fault, only loads, capacitances and \
                  the cores of transformers: the currents and voltages of the lines depend on what \
                  these are at that moment",
+                buses(at)
+            ),
+            Caveat::NegativeSequenceThroughLoadsAndWindings(at) => write!(
+                f,
+                "at {} no machine, no external grid and no converter that runs and has x2_pu \
+                 carries the negative-sequence current of the fault: it goes through loads, \
+                 capacitances and the cores of transformers, and circulates in transformers whose \
+                 ratios are not the same. The currents and voltages of the lines depend on what \
+                 those are at that moment, and on by how much the ratios differ",
                 buses(at)
             ),
             Caveat::NegativeSequenceThroughWindings(at) => write!(
