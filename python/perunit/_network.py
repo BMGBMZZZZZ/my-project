@@ -222,19 +222,25 @@ def runpp(
         holding it, as a voltage controller does. In the result every bus
         with limits is at its setpoint within the limits, or at the highest
         reactive power with the voltage not above the setpoint, or at the
-        lowest with the voltage not below. If there are several solutions
-        with that, one with voltages at which a network is operated is taken
-        if it is found, and one in which more reactive power gives more
-        voltage: at the end of a line with much resistance it does so only up
-        to ``X U^2 / R^2``, 92 kvar behind 0.457 + j0.12 ohm at 0.4 kV. Where
-        there is none, or none that was found, a ``UserWarning`` names the
-        buses. ``"pandapower"``: as in
-        pandapower a machine stays at the limit it once reached. All that
-        exceed a limit are held at once, so with two or more machines that
-        regulate different voltages next to each other the result can have
-        one that takes in reactive power at a voltage below its setpoint;
-        use it to compare results with pandapower's. The two agree where no
-        machine has to be let go again.
+        lowest with the voltage not below. Several states can be like that,
+        since more reactive power does not always give more voltage: at the
+        end of a line with much resistance it does so only up to
+        ``X U^2 / R^2``, 92 kvar behind 0.457 + j0.12 ohm at 0.4 kV. Of those
+        that are found at which a network is operated (no voltage below half
+        the nominal one, no more than 90 degrees across a branch) the one with
+        the smallest losses is the result. Where there is none, or none that
+        was found, a ``UserWarning`` names the machines that would leave their
+        limits, or the power flow is not solved
+        (:class:`PowerFlowNotConverged`). Feeders that have nothing in common
+        but external grids and slack generators are each solved as if they
+        were alone.
+
+        ``"pandapower"``: as in pandapower a machine stays at the limit it once
+        reached. All that exceed a limit are held at once, so with two or more
+        machines that regulate different voltages next to each other the result
+        can have one that takes in reactive power at a voltage below its
+        setpoint; use it to compare results with pandapower's. The two agree
+        where no machine has to be let go again.
     pandapower_options
         The other options of ``pandapower.runpp``. One whose value says what
         perunit does anyway is taken (``calculate_voltage_angles=True``,

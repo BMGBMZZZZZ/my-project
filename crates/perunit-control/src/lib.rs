@@ -237,17 +237,19 @@ const WITHOUT_PROGRESS: usize = 30;
 /// take more than the reactive power gives. So a machine that would hold its
 /// voltage with little reactive power can be found at its highest with the
 /// voltage far below the setpoint, and one that holds it can do so with much
-/// more than it needs. Such a state is a result only if no other is found: the
-/// voltages at the machines at a limit, and at those that were at one on the
-/// way, have to rise with their reactive power, whatever the others among
-/// them do. For that it is enough that the symmetric part of the matrix of
-/// the slopes, of all these voltages against all these reactive powers, is
-/// positive definite. If it is not, the search goes on with those at which the
-/// voltage falls: they hold it, or begin again with the least that they can
-/// feed in. Where more than a tenth of the real power is lost the voltages at
-/// all machines have to rise so; of more than 300 machines that is asked of
-/// the 300 furthest from their setpoints. A power flow whose voltages can all
-/// be held within the limits is its own result, whatever they do.
+/// more than it needs. The search ends only at a state that is beyond doubt:
+/// the voltages at the machines at a limit, and at those that were at one on
+/// the way, rise with their reactive power, whatever the others among them do.
+/// For that it is enough that the symmetric part of the matrix of the slopes,
+/// of all these voltages against all these reactive powers, is positive
+/// definite. If it is not, the search goes on with those at which the voltage
+/// falls: they hold it, or begin again with the least that they can feed in.
+/// Where more than a tenth of the real power is lost the voltages at all
+/// machines have to rise so; of more than 300 machines that is asked of the
+/// 300 furthest from their setpoints. Of all states that were found in the end
+/// the result is the one with the smallest losses, be it in doubt or not. A
+/// power flow whose voltages can all be held within the limits is its own
+/// result, whatever they do, if a network is operated at it.
 ///
 /// Two solutions with little and with much reactive power there can also be
 /// for the same machines at a limit, where another one holds its voltage. So
