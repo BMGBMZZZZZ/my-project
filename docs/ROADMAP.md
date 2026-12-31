@@ -29,8 +29,12 @@ more of what the repairs had made of it, among them one that compared it with
 solutions of its own. The default options of a power flow gave no wrong number
 in 2 900 random AC and 900 random DC runs. Outside of those networks they did:
 in a DC run with phase shifts that differ by a full turn (difference 20 of the
-M2 report) and in networks saved by older versions of pandapower. What was
-wrong or missing, and is corrected:
+M2 report), in networks saved by older versions of pandapower and, found on
+2026-12-31, where a machine that holds its voltage feeds in at the end of a
+long cable: the iteration can end at another solution of the equations, at
+which the machine would be out of step. pandapower's does the same. A
+[warning](reports/M2.md#warnings-that-pandapower-does-not-give) names it now,
+and the solution that is right. What was wrong or missing, and is corrected:
 
 | Part | Corrected |
 |---|---|
