@@ -558,7 +558,7 @@ the feeder is not.
 
 | Column | From |
 |---|---|
-| `ib_ka` | what the source has left, `mu` or `mu q` times its initial current |
+| `ib_ka` | what the source has left: `mu` or `mu q` times the current that the voltage at the fault drives through it, and what converters drive through it as it was |
 | `idc_ka` | its share of the d.c. component as solved for, whatever `topology` says |
 | `ip_ka` | the highest peak within ten periods, for the worst moment for the fault to begin, given to one loop: `kappa = 1.02 + 0.98 exp(-3 r)` for the `r = R/X` of the resistance and the inductance whose current has the same |
 | `ith_ka` | the heat of the d.c. component within `tk_s`, given to one loop in the same way: `m` of the standard for the `r` whose d.c. component makes as much |
@@ -578,6 +578,18 @@ be over within a millisecond. A source alone has the standard's formulas by this
 peak or a heat that no loop has, because the d.c. component is above the alternating
 current for long, is its own factor, and `kappa` and `m` are above 2. Neither
 `topology` nor `kappa_method` has a say in it; they are about the fault.
+
+**With converters in the network** a part of the current of a source is
+theirs. They keep it up, so it does not decay, and `mu` goes by the other
+part, as in the breaking current of the fault itself. Mostly they hold the
+voltage at the source and make its current smaller, and `ib_ka` is less than
+`mu q` times `ikss_ka` then. A motor of 2 MW (two pairs of poles, `cos phi`
+0.88, efficiency 0.96, 5.5 times its rated current) beside a feeder of 50 MVA
+and converters of 20 MVA with `k` = 1.2, at 10 kV, feeds a fault behind 0.6 km
+of line (0.1 + j0.3 ohm/km) with 0.716 kA, and has 0.102 kA left after 0.25 s,
+not `mu q` = 0.179 of it, 0.128 kA. Without the converters it is 0.746 and
+0.132 kA. For the breaker of such a source the larger of `ib_ka` and `ikss_ka`
+is on the safe side.
 
 **A negative resistance or reactance**, which the equivalent of a network can have,
 need not matter: what lies in a loop with it can make up for it, as in the star that

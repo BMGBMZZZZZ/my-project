@@ -187,6 +187,28 @@ def test_converters_keep_their_current():
     assert table(with_one, "res_sgen_sc", bus=0, branch_results=True).ib_ka[0] == pytest.approx(converter, rel=1e-12)
 
 
+@pytest.mark.parametrize("tmin_s", DELAYS)
+def test_what_converters_drive_through_a_motor_does_not_decay(tmin_s):
+    """A motor beside a feeder of 50 MVA and converters of 20 MVA at one busbar of 10 kV, a fault behind 0.6 km of line.
+
+    All impedances have ``R/X`` = 0.1, so that all currents have one angle. The voltage at the fault drives 0.7478 kA
+    through the motor, 5.471 times its rated current, and the converters 0.0295 kA the other way: 0.7183 kA. After
+    0.25 s mu q = 0.17616 of the first is left and all of the second: 0.1022 kA, and not the 0.1284 kA that would be
+    left of 0.7183 kA in a network without converters.
+    """
+    net = bus_with(feeder(50.0), motor(pole_pairs=2, rx=0.1), lambda net, bus: pp.create_sgen(net, bus, 1.0, sn_mva=20.0, k=1.2))
+    line(net, 0, pp.create_bus(net, 10.0), km=0.6, r=0.03, x=0.3)
+    rated_mva = 2.0 / (0.96 * 0.88)
+    z_feeder, z_motor, z_line = 1.1 * 100.0 / 50.0, 100.0 / (5.5 * rated_mva), 0.6 * math.hypot(0.03, 0.3)
+    behind = 1.0 / (1.0 / z_feeder + 1.0 / z_motor)
+    by_the_voltage = 11.0 / SQRT3 / (behind + z_line) * behind / z_motor
+    by_converters = 1.2 * 20.0 / (SQRT3 * 10.0) / (1.0 / behind + 1.0 / z_line) / z_motor
+    left = mu(by_the_voltage / (rated_mva / (SQRT3 * 10.0)), tmin_s) * q(1.0, tmin_s)
+    got = table(net, "res_motor_sc", tmin_s, bus=1, branch_results=True, ith=False)
+    assert got.ikss_ka[0] == pytest.approx(by_the_voltage - by_converters, rel=1e-9)
+    assert got.ib_ka[0] == pytest.approx(left * by_the_voltage - by_converters, rel=1e-9)
+
+
 # --- one fault, several sources ---------------------------------------------------
 
 

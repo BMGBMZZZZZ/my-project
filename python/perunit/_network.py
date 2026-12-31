@@ -1182,11 +1182,12 @@ def calc_sc(
         it. Behind a loop around which these ratios do not multiply to one, as
         behind unlike transformers in parallel, they are NaN; pandapower
         leaves them out as soon as one transformer is off its nominal
-        ratio. For faults at several buses pandapower writes, per branch
-        and per column, the largest value over all faults (for the lowest
-        currents the smallest ``ikss`` that flows, but the largest ``ip`` and
-        ``ith``), which mixes faults in one row; perunit does not: run it per
-        fault.
+        ratio. In a part of the network that no branch joins to the fault
+        they are ``c`` if all its ratios are nominal, and NaN if not. For
+        faults at several buses pandapower writes, per branch and per column,
+        the largest value over all faults (for the lowest currents the
+        smallest ``ikss`` that flows, but the largest ``ip`` and ``ith``),
+        which mixes faults in one row; perunit does not: run it per fault.
 
         What every source feeds in during that fault, in
         ``res_ext_grid_sc``, ``res_gen_sc``, ``res_motor_sc`` and
@@ -1200,7 +1201,9 @@ def calc_sc(
         factor. What converters feed in has no d.c. component: where they
         turn the current of a source or a line round, its peak is that of
         the higher half-wave, and where they make it smaller, its thermal
-        current has the heat of the whole d.c. component all the same.
+        current has the heat of the whole d.c. component all the same. It
+        does not decay either, so that ``ib_ka`` of a machine whose current
+        they make smaller is mostly less than ``mu q`` times its ``ikss_ka``.
         (``ib_ka`` and ``idc_ka`` of lines and transformers are not
         written.)
         The angles are against the voltage at the fault before it; the
