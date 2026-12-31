@@ -218,8 +218,10 @@ impl<L: SparseLu> Factorized<L> {
         let b = x.to_vec();
         self.lu.solve_in_place(x)?;
         let size = |x: &[Complex64]| x.iter().map(|x| x.norm()).fold(0.0, f64::max);
-        let mut last = 1.0;
-        while last > 1e-13 {
+        // Every step is about as many times smaller than the one before, so
+        // that the last one that counts is known without another solve.
+        let (mut last, mut next) = (1.0, 1.0);
+        while next > 1e-13 {
             let mut step = exact.left(&b, x);
             self.lu.solve_in_place(&mut step)?;
             let share = size(&step) / size(x);
@@ -231,7 +233,7 @@ impl<L: SparseLu> Factorized<L> {
             for (x, step) in x.iter_mut().zip(step) {
                 *x += step;
             }
-            last = share;
+            (last, next) = (share, share * share / last);
         }
         Ok(())
     }
