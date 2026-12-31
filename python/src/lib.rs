@@ -30,6 +30,7 @@ use perunit::solve::fault::FaultError;
 use perunit::solve::limited::{LimitedFaultSolver, LimitedOptions};
 use perunit::solve::linear::DefaultLu;
 use perunit::solve::newton::{NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
+use perunit::solve::parts::Part;
 use perunit::solve::round_off;
 
 pyo3::create_exception!(
@@ -351,11 +352,15 @@ impl From<RunError> for PyErr {
 }
 
 /// If a power flow at about these `voltages` drowns in the rounding of what
-/// goes through an impedance: what there is to say of it, and the bus it is
-/// at. No voltages can be told from a solution then
-/// ([`round_off`](perunit::solve::round_off)), nor can a start be found if it
-/// is small enough.
-fn as_good_as_zero(compiled: &Compiled, voltages: &[Complex64]) -> Option<AsGoodAsZero> {
+/// goes through an impedance at one of these `rows`, or at any without them:
+/// what there is to say of it, and the bus it is at. No voltages can be told
+/// from a solution then ([`round_off`](perunit::solve::round_off)), nor can a
+/// start be found if it is small enough.
+fn as_good_as_zero(
+    compiled: &Compiled,
+    voltages: &[Complex64],
+    rows: Option<&[usize]>,
+) -> Option<AsGoodAsZero> {
     let problem = &compiled.problem;
     // an iteration that fails can end at any voltages
     let usual = |v: &Complex64| match v.norm() {
@@ -365,7 +370,9 @@ fn as_good_as_zero(compiled: &Compiled, voltages: &[Complex64]) -> Option<AsGood
     let voltages: Vec<Complex64> = voltages.iter().map(usual).collect();
     let rounding = round_off::of_powers(&problem.ybus, &voltages);
     let rounding = rounding.into_iter().map(|pu| pu * problem.base_mva);
-    let (row, mva) = rounding.enumerate().max_by(|a, b| a.1.total_cmp(&b.1))?;
+    let is_asked = |row: &usize| rows.is_none_or(|rows| rows.binary_search(row).is_ok());
+    let there = rounding.enumerate().filter(|(row, _)| is_asked(row));
+    let (row, mva) = there.max_by(|a, b| a.1.total_cmp(&b.1))?;
     let element = compiled
         .stiffest_branch_at(row)
         .filter(|_| mva > round_off::LARGEST_MVA)?;
@@ -406,7 +413,7 @@ fn in_mva(mva: f64) -> String {
 fn start_failed(compiled: &Compiled, err: &DcError) -> RunError {
     let message = err.message(|row| compiled.name_of_row(row));
     let voltages = &compiled.problem.v_start;
-    RunError::Solver(match (err, as_good_as_zero(compiled, voltages)) {
+    RunError::Solver(match (err, as_good_as_zero(compiled, voltages, None)) {
         (DcError::Singular { .. }, Some(why)) => why.message,
         _ => format!("the DC start failed: {message}"),
     })
@@ -419,7 +426,7 @@ fn newton_failed(compiled: &Compiled, err: &NewtonError) -> RunError {
         | NewtonError::IsolatedBus { .. }
         | NewtonError::IslandWithoutReference { .. } => RunError::Network(message),
         NewtonError::Linear { .. } => {
-            let found = as_good_as_zero(compiled, &compiled.problem.v_start);
+            let found = as_good_as_zero(compiled, &compiled.problem.v_start, None);
             RunError::Solver(found.map_or(message, |why| why.message))
         }
         _ => RunError::Solver(message),
@@ -902,22 +909,29 @@ fn run_network<'py>(
                 }
             }
             run.tables = Some(flows);
-        } else if let Some(found) =
-            diagnose::<DefaultLu>(&compiled.problem, &options, how.by_continuation)
-        {
+        } else if let Some(found) = diagnose::<DefaultLu>(
+            &compiled.problem,
+            solved.unsolved.as_ref(),
+            &options,
+            how.by_continuation,
+        ) {
             let named = |miss: Miss| {
                 let bus = compiled.provenance.bus_of_row[miss.bus];
                 (compiled.name_of_row(miss.bus), bus, miss.mismatch_pu)
             };
             let base_mva = compiled.problem.base_mva;
-            run.has_limits = how.held_rows.is_some()
-                && compiled.reactive_limits(&net).iter().any(Option::is_some);
+            let limits = compiled.reactive_limits(&net);
+            run.has_limits =
+                how.held_rows.is_some() && found.rows.iter().any(|&row| limits[row].is_some());
+            run.is_a_part = found.rows.len() < compiled.problem.n_bus();
             run.solved_in = found.solved_in;
-            run.at_another_state = !compiled.caveats_of(&found.voltages).is_empty();
+            let there = compiled.branches_at_rows();
+            let there = there.at(&found.voltages, &found.rows);
+            run.at_another_state = !there.odd_rows.is_empty();
             run.by_continuation = found.by_continuation;
             if found.solved_in.is_none() && !found.by_continuation {
                 // with a tolerance above it rounding does not stop an iteration
-                let why = as_good_as_zero(&compiled, &found.voltages)
+                let why = as_good_as_zero(&compiled, &found.voltages, Some(&found.rows))
                     .filter(|why| why.rounding_mva > options.tolerance_pu * base_mva);
                 let left = found.stuck_at.map_or(0.0, |miss| miss.mismatch_pu);
                 run.rounding_is_all = why
@@ -940,6 +954,7 @@ fn run_network<'py>(
     out.set_item("level", run.level)?;
     out.set_item("failure", run.failure)?;
     out.set_item("has_limits", run.has_limits)?;
+    out.set_item("is_a_part", run.is_a_part)?;
     out.set_item("solved_in", run.solved_in)?;
     out.set_item("at_another_state", run.at_another_state)?;
     out.set_item("by_continuation", run.by_continuation)?;
@@ -1015,6 +1030,8 @@ struct How {
 struct Solved {
     voltages: Vec<Complex64>,
     report: NewtonReport,
+    /// The part of the network that is not solved, if it is known.
+    unsolved: Option<Part>,
     /// Share of the scheduled injections that was solved.
     level: f64,
     /// The rows whose machines ended at a reactive limit.
@@ -1032,13 +1049,15 @@ struct Run {
     caveats: Vec<Caveat>,
     /// Why the solver had to stop, if it had to.
     failure: Option<String>,
+    /// For a run that did not converge, whether what follows is said of a part
+    /// of the network that shares nothing but reference buses with the rest.
+    is_a_part: bool,
     /// Whether it was to keep reactive limits, and there are any.
     has_limits: bool,
-    /// For a run that did not converge, what an iteration with step control
-    /// makes of the network with every voltage held: the steps to a
-    /// solution, and where the mismatch is largest: name, label of the bus,
-    /// mismatch. And whether the voltage goes to nothing there under loads of
-    /// a constant current that can take all of it.
+    /// What an iteration with step control makes of it with every voltage
+    /// held: the steps to a solution, and where the mismatch is largest: name,
+    /// label of the bus, mismatch. And whether the voltage goes to nothing
+    /// there under loads of a constant current that can take all of it.
     solved_in: Option<usize>,
     stuck_at: Option<(String, i64, f64)>,
     at_start: Option<(String, i64, f64)>,
@@ -1113,6 +1132,7 @@ fn stopped(
         Ok((voltages, report)) => Ok(Solved {
             voltages,
             report,
+            unsolved: None,
             level: 1.0,
             at_limits: Vec::new(),
         }),
@@ -1123,6 +1143,7 @@ fn stopped(
                 iterations: iteration,
                 mismatch_pu: f64::INFINITY,
             },
+            unsolved: None,
             level: 1.0,
             at_limits: Vec::new(),
         }),
@@ -1147,6 +1168,7 @@ fn iterate(
                 iterations: reached.iterations,
                 mismatch_pu: reached.mismatch_pu,
             },
+            unsolved: None,
             voltages: reached.voltages,
             at_limits: Vec::new(),
         });
@@ -1180,7 +1202,7 @@ fn iterate(
         counted: &counted,
         magnitudes: Some(&compiled.magnitude_problem()),
     };
-    let mut at_limits = Vec::new();
+    let (mut at_limits, mut unsolved) = (Vec::new(), None);
     let branches = compiled.branches_at_rows();
     let appraise = |voltages: &[Complex64], rows: &[usize]| {
         let there = branches.at(voltages, rows);
@@ -1201,12 +1223,14 @@ fn iterate(
                 rows.map(|&row| bus_of_row[row]).collect(),
             ));
         }
+        unsolved = solved.unsolved;
         let mut report = solved.report;
         report.iterations = solved.iterations;
         (solved.voltages, report)
     });
     Ok(Solved {
         at_limits,
+        unsolved,
         ..stopped(compiled, outcome)?
     })
 }

@@ -129,6 +129,70 @@ def test_what_step_control_solves_is_said():
         assert "with the limits of the generators left out it has a solution" in str(error) and error.buses == ()
 
 
+def beside_each_other(*feeders, apart):
+    """Lines with a load and maybe a generator at the end of each: from one busbar, or each from a grid of its own.
+    Returns the network and the buses at the ends."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    ends = []
+    for vn_kv, km, (r, x), p_mw, generator in feeders:
+        if apart or not ends:
+            grid = pp.create_bus(net, vn_kv)
+            pp.create_ext_grid(net, grid)
+        end = pp.create_bus(net, vn_kv)
+        pp.create_line_from_parameters(net, grid, end, km, r, x, 0.0, 1.0)
+        pp.create_load(net, end, p_mw)
+        if generator is not None:
+            vm_pu, most_mvar = generator
+            pp.create_gen(net, end, 0.0, vm_pu=vm_pu, min_q_mvar=-most_mvar, max_q_mvar=most_mvar)
+        ends.append(end)
+    return net, ends
+
+
+@pytest.mark.parametrize("apart", [False, True])
+def test_of_several_feeders_the_one_that_is_not_solved_is_named(apart):
+    """Beside it was the bus with the largest mismatch at the start, which was that with the largest load."""
+    # 20 kV * 20 kV / (2 (|z| + r)) are 13.42 MW at the end of 30 km, and 80.5 at the end of 5
+    r_and_x = (0.125, 0.35)
+    for loads, unsolved in (((13.4, 13.5, 13.4), 1), ((13.44, 13.4), 0), ((8.0, 13.3, 13.4, 14.0), 3)):
+        feeders = [(20.0, 30.0, r_and_x, p_mw, None) for p_mw in loads]
+        net, ends = beside_each_other(*feeders, (20.0, 5.0, r_and_x, 70.0, None), apart=apart)
+        for options in ({}, {"enforce_q_lims": True}, {"algorithm": "nr_damped"}, {"init": "continuation"}):
+            error = failure(net, **options)
+            assert error.buses == (ends[unsolved],), options
+            assert f"look at bus {ends[unsolved]} first" in str(error)
+        net.load.loc[unsolved, "p_mw"] = 13.0
+        perunit.runpp(net, algorithm="nr_damped", max_iteration=40)
+
+
+@pytest.mark.parametrize("apart", [False, True])
+def test_limits_that_leave_one_part_of_a_network_without_a_solution_are_said_to(apart):
+    """A feeder that is solved with its generator at a limit has no solution with the voltage held, and so the network has
+    none with all limits left out. It is the other one that they leave without."""
+    weak = (0.4, 1.0, (0.642, 0.083), 0.02, (1.05, 0.03))
+    alone, _ = beside_each_other(weak, apart=apart)
+    failure(alone)
+    perunit.runpp(alone, enforce_q_lims=True)
+    assert alone.res_bus.vm_pu.tolist() == pytest.approx([1.0, 0.9195], abs=1e-4)
+    assert alone.res_gen.q_mvar[0] == pytest.approx(0.03, abs=1e-6)
+    # 16 MW with 1 Mvar of support, where 14.1 is the most; with all that holds the voltage it is solved
+    long = (20.0, 30.0, (0.125, 0.35), 16.0, (1.0, 1.0))
+    # with 40 of them 0.24 ohm at 0.4 kV
+    if not apart:
+        long = (0.4, 1.0, (0.09, 0.25), 0.27, (1.0, 0.01))
+    alone, _ = beside_each_other(long, apart=apart)
+    error = failure(alone, enforce_q_lims=True)
+    assert "; with the limits of the generators left out it has a solution" in str(error) and error.buses == ()
+    for feeders, at in (((weak, long), 1), ((long, weak), 0), ((weak, long, weak), 1)):
+        net, ends = beside_each_other(*feeders, apart=apart)
+        error = failure(net, enforce_q_lims=True)
+        said = f"; the part of the network with bus {ends[at]} is not solved: with the limits of the generators left out it has a solution"
+        assert said in str(error) and error.buses == (ends[at],)
+        # the limits of a part that is solved are not the reason
+        net.gen = net.gen.drop(at)
+        error = failure(net, enforce_q_lims=True)
+        assert "limits" not in str(error) and error.buses == (ends[at],)
+
+
 @pytest.mark.parametrize("largest_mvar", [None, 5.0, 2.0])
 def test_what_only_raising_the_injections_solves_is_solved_with_reactive_limits_too(largest_mvar):
     """2 kW of a constant current behind 400 km of cable: Newton's method takes its voltage to nothing from every start, with
@@ -165,9 +229,32 @@ def test_what_only_raising_the_injections_solves_is_solved_with_reactive_limits_
 
 def test_step_control_is_recommended_whether_limits_are_enforced_or_not_if_there_are_none():
     net = pn.case118()
+    # with limits it cannot be told which of the two it is
+    for limits in (True, "pandapower"):
+        error = str(failure(net, max_iteration=1, enforce_q_lims=limits))
+        assert "; with the limits of the generators left out and more steps it has a solution" in error
+        perunit.runpp(net, max_iteration=10, enforce_q_lims=limits)
     net.gen[["min_q_mvar", "max_q_mvar"]] = np.nan
     for limits in (False, "pandapower"):
         assert 'with step control it is solved: algorithm="nr_damped", max_iteration=10' in str(failure(net, max_iteration=1, enforce_q_lims=limits))
+    # the search for the state of the machines controls the steps by itself
+    assert "; with more steps it is solved: max_iteration=10" in str(failure(net, max_iteration=1, enforce_q_lims=True))
+    perunit.runpp(net, max_iteration=10, enforce_q_lims=True)
+
+
+def test_of_two_reasons_in_two_parts_of_a_network_one_is_told():
+    """An impedance as good as zero says nothing of a load that is too large for a line elsewhere."""
+    net = with_a_joint(1e-9, 110.0)
+    grid, end = pp.create_buses(net, 2, 20.0)
+    pp.create_ext_grid(net, grid)
+    pp.create_line_from_parameters(net, grid, end, 30.0, 0.125, 0.35, 0.0, 1.0)
+    load = pp.create_load(net, end, 20.0)
+    error = failure(net)
+    assert error.buses == (end,) and f"look at bus {end} first" in str(error) and "as good as zero" not in str(error)
+    net.load.loc[load, "p_mw"] = 10.0
+    for limits in (False, True):
+        error = failure(net, enforce_q_lims=limits)
+        assert set(error.buses) <= {20, 30} and "the impedance of line[2] is as good as zero" in str(error)
 
 
 def test_a_way_to_a_state_at_which_no_network_is_operated_is_not_recommended():

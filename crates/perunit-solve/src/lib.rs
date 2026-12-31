@@ -10,7 +10,8 @@
 //! * [`decoupled`] is the fast-decoupled method, [`continuation`] reaches a
 //!   solution by raising the load, [`dc`] is the DC power flow.
 //! * [`round_off`] says what double precision leaves of a mismatch, and
-//!   [`diagnosis`] where to look when a power flow is not solved.
+//!   [`diagnosis`] where to look when a power flow is not solved. [`parts`]
+//!   takes a network apart that is several ones behind its reference buses.
 //! * [`fault`] solves short circuits, three-phase and unbalanced;
 //!   [`limited`] faults from an operating point, with sources whose current
 //!   is limited.
@@ -66,6 +67,7 @@ pub mod fault;
 pub mod limited;
 pub mod linear;
 pub mod newton;
+pub mod parts;
 mod passive;
 pub mod round_off;
 mod slope;

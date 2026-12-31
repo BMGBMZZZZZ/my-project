@@ -6,48 +6,50 @@
 
 use std::ops::AddAssign;
 
-use perunit_numeric::{BusType, CscMatrix, DcProblem, PfProblem};
-
-use crate::{CountedDemand, ReactiveLimits};
+use perunit_numeric::{BusType, CscMatrix, PfProblem};
 
 /// Some rows of a network that share nothing with the others but reference
 /// rows, as a problem of its own.
-#[derive(Debug)]
-pub(crate) struct Part {
-    /// Which rows of the network its rows are, the reference rows it hangs on
-    /// among them.
-    pub(crate) rows: Vec<usize>,
-    /// The same without the reference rows, which other parts can hang on too.
-    pub(crate) its_own: Vec<usize>,
-    pub(crate) problem: PfProblem,
-    ranges: Vec<Option<(f64, f64)>>,
-    counted: Vec<Option<CountedDemand>>,
-    magnitudes: Option<DcProblem>,
+#[derive(Debug, Clone, PartialEq)]
+pub struct Part {
+    /// Which rows of the network its rows are, in ascending order: its own,
+    /// and the reference rows it hangs on, which other parts can hang on too.
+    pub rows: Vec<usize>,
+    /// The power flow of these rows.
+    pub problem: PfProblem,
 }
 
 impl Part {
-    pub(crate) fn limits(&self) -> ReactiveLimits<'_> {
-        ReactiveLimits {
-            ranges: &self.ranges,
-            counted: &self.counted,
-            magnitudes: self.magnitudes.as_ref(),
-        }
+    /// Its rows without the reference rows.
+    pub fn its_own(&self) -> Vec<usize> {
+        let types = self.problem.bus_types.iter();
+        let rows = self.rows.iter().zip(types);
+        rows.filter(|&(_, bus_type)| *bus_type != BusType::Ref)
+            .map(|(&row, _)| row)
+            .collect()
+    }
+
+    /// What there is for its rows of something that has an entry for every
+    /// row of the network, or none.
+    pub fn of_rows<T: Copy>(&self, whole: &[T]) -> Vec<T> {
+        of_rows(whole, &self.rows)
+    }
+
+    /// A matrix of the network as far as its rows go, like the admittance
+    /// matrix of [`problem`](Self::problem).
+    pub fn of_matrix<T: Copy + AddAssign>(&self, whole: &CscMatrix<T>) -> CscMatrix<T> {
+        between(whole, &self.rows, &self.problem.bus_types)
     }
 }
 
-/// Not a row of a part, or not in one yet.
-const NONE: usize = usize::MAX;
-
 /// Takes a network apart at its reference rows. None are given for one that
 /// hangs together without them, which is its only part.
-pub(crate) fn parts(problem: &PfProblem, limits: &ReactiveLimits<'_>) -> Vec<Part> {
+pub fn parts(problem: &PfProblem) -> Vec<Part> {
     let groups = joined(problem);
     if groups.len() < 2 {
         return Vec::new();
     }
-    let mut place = vec![NONE; problem.n_bus()];
-    let of = |rows| part(problem, limits, rows, &mut place);
-    groups.into_iter().map(of).collect()
+    groups.into_iter().map(|rows| part(problem, rows)).collect()
 }
 
 /// The rows that are not reference rows, in groups that hang together without
@@ -75,51 +77,24 @@ fn joined(problem: &PfProblem) -> Vec<Vec<usize>> {
 }
 
 /// The part that consists of these rows and the reference rows beside them.
-/// `place` is for this function to work with.
-fn part(
-    problem: &PfProblem,
-    limits: &ReactiveLimits<'_>,
-    mut rows: Vec<usize>,
-    place: &mut [usize],
-) -> Part {
+fn part(problem: &PfProblem, mut rows: Vec<usize>) -> Part {
     let ybus = &problem.ybus;
-    let is_given = |row: usize| problem.bus_types[row] == BusType::Ref;
+    let is_given = |row: &usize| problem.bus_types[*row] == BusType::Ref;
     let beside = |&row: &usize| ybus.col_range(row).map(|p| ybus.row_idx()[p]);
-    let given: Vec<usize> = (rows.iter().flat_map(beside))
-        .filter(|&row| is_given(row))
-        .collect();
-    rows.sort_unstable();
-    let its_own = rows.clone();
+    let given: Vec<usize> = rows.iter().flat_map(beside).filter(is_given).collect();
     rows.extend(given);
     rows.sort_unstable();
     rows.dedup();
-    for (at, &row) in rows.iter().enumerate() {
-        place[row] = at;
-    }
-    let magnitudes = limits.magnitudes.map(|whole| DcProblem {
-        b: between(&whole.b, &rows, place, is_given),
-        p: of_rows(&whole.p, &rows),
-        reference: of_rows(&whole.reference, &rows),
-    });
+    let bus_types = of_rows(&problem.bus_types, &rows);
     let problem = PfProblem {
         base_mva: problem.base_mva,
-        ybus: between(ybus, &rows, place, is_given),
-        bus_types: of_rows(&problem.bus_types, &rows),
+        ybus: between(ybus, &rows, &bus_types),
         s_sched: of_rows(&problem.s_sched, &rows),
         v_start: of_rows(&problem.v_start, &rows),
         i_sched: of_rows(&problem.i_sched, &rows),
+        bus_types,
     };
-    for &row in &rows {
-        place[row] = NONE;
-    }
-    Part {
-        problem,
-        ranges: of_rows(limits.ranges, &rows),
-        counted: of_rows(limits.counted, &rows),
-        magnitudes,
-        its_own,
-        rows,
-    }
+    Part { rows, problem }
 }
 
 /// What is there for these rows, or nothing if it is for none.
@@ -134,17 +109,19 @@ fn of_rows<T: Copy>(whole: &[T], rows: &[usize]) -> Vec<T> {
 fn between<T: Copy + AddAssign>(
     matrix: &CscMatrix<T>,
     rows: &[usize],
-    place: &[usize],
-    is_given: impl Fn(usize) -> bool,
+    bus_types: &[BusType],
 ) -> CscMatrix<T> {
+    let place = |row: usize| rows.binary_search(&row).expect("what is beside is there");
+    let is_given = |at: usize| bus_types[at] == BusType::Ref;
     let mut entries = Vec::new();
-    for &row in rows.iter().filter(|&&row| !is_given(row)) {
+    for (at, &row) in rows.iter().enumerate().filter(|&(at, _)| !is_given(at)) {
         for p in matrix.col_range(row) {
-            let other = matrix.row_idx()[p];
-            entries.push((place[other], place[row], matrix.values()[p]));
+            let beside = matrix.row_idx()[p];
+            let other = place(beside);
+            entries.push((other, at, matrix.values()[p]));
             // the column of a reference row can have entries for all parts
-            if let Some(p) = matrix.position(row, other).filter(|_| is_given(other)) {
-                entries.push((place[row], place[other], matrix.values()[p]));
+            if let Some(p) = matrix.position(row, beside).filter(|_| is_given(other)) {
+                entries.push((at, other, matrix.values()[p]));
             }
         }
     }

@@ -10,12 +10,19 @@
 //! transformer connected the wrong way round, which the start does not know
 //! about. `python/tests/test_failures.py` counts how often either is a bus
 //! of the element with the error.
+//!
+//! Where a network falls apart at its reference buses ([`parts`]) it is
+//! mostly one part that is not solved, and the others have nothing to do with
+//! it. They stop where the step that all have in common leaves them, though,
+//! and the largest mismatch at the start is at the largest load of all. So
+//! both are looked for in the part that is not solved by itself either.
 
 use perunit_numeric::{Complex64, PfProblem};
 
 use crate::continuation::{Unloaded, solve_by_continuation};
 use crate::linear::SparseLu;
 use crate::newton::{NewtonError, NewtonOptions, NewtonSolver};
+use crate::parts::{Part, parts};
 
 /// The steps the iteration with step control is given, unless the options
 /// allow more.
@@ -27,7 +34,7 @@ pub const ITERATIONS: usize = 10;
 /// A bus and the mismatch there.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Miss {
-    /// Position of the bus.
+    /// Position of the bus in the problem.
     pub bus: usize,
     /// The larger of its active and reactive mismatch, per unit, as in
     /// [`NewtonReport::mismatch_pu`](crate::newton::NewtonReport::mismatch_pu).
@@ -37,6 +44,9 @@ pub struct Miss {
 /// What other ways of solving a problem make of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Diagnosis {
+    /// The rows of which this is said, in ascending order: all, or those of
+    /// the one part that is not solved.
+    pub rows: Vec<usize>,
     /// How many steps an iteration with step control took to a solution;
     /// `None` if it found none.
     pub solved_in: Option<usize>,
@@ -44,7 +54,8 @@ pub struct Diagnosis {
     /// does not.
     pub by_continuation: bool,
     /// The voltages of the solution that either found, or those where step
-    /// control stopped, per unit.
+    /// control stopped, per unit. At the other rows they are those of the
+    /// start.
     pub voltages: Vec<Complex64>,
     /// The bus with the largest mismatch where step control stopped.
     pub stuck_at: Option<Miss>,
@@ -65,12 +76,65 @@ pub struct Diagnosis {
 /// finds no solution a continuation in the load level is tried, with
 /// [`ITERATIONS`] a level, unless it `was_continued` to begin with.
 ///
+/// If neither finds one it is a part of the network that is told of, if the
+/// network has several and one of them is not solved by itself: the one with
+/// the largest mismatch. It is the only one looked at if it is known already
+/// which is the `unsolved` one.
+///
 /// `None` if the problem cannot be started on at all.
 pub fn diagnose<L: SparseLu>(
     problem: &PfProblem,
+    unsolved: Option<&Part>,
     options: &NewtonOptions,
     was_continued: bool,
 ) -> Option<Diagnosis> {
+    let by_itself = |part: &Part| {
+        let found = with_step_control::<L>(&part.problem, options)?.0;
+        Some(found.or_continued::<L>(&part.problem, options))
+    };
+    if let Some(part) = unsolved {
+        return Some(by_itself(part)?.within(problem, part));
+    }
+    let (mut whole, solver) = with_step_control::<L>(problem, options)?;
+    if whole.solved_in.is_some() {
+        return Some(whole);
+    }
+    let parts = parts(problem);
+    let is_left = |&row: &usize| {
+        solver.angle_unknown(row).is_some() && solver.missing(row) > options.tolerance_pu
+    };
+    let left = parts.iter().filter(|part| part.rows.iter().any(is_left));
+    let stuck = left
+        .filter_map(|part| Some((part, by_itself(part)?)))
+        .filter(|(_, found)| found.solved_in.is_none())
+        .max_by(|(_, a), (_, b)| {
+            let by_mismatch = a.left_pu().total_cmp(&b.left_pu());
+            b.by_continuation.cmp(&a.by_continuation).then(by_mismatch)
+        })
+        .map(|(part, found)| found.within(problem, part));
+    match stuck {
+        Some(stuck) if !stuck.by_continuation => return Some(stuck),
+        // what is recommended has to solve all of them together
+        _ if !was_continued => whole = whole.or_continued::<L>(problem, options),
+        _ => {}
+    }
+    Some(match stuck {
+        Some(stuck) => Diagnosis {
+            stuck_at: stuck.stuck_at,
+            at_start: stuck.at_start,
+            out_of_reach: stuck.out_of_reach,
+            ..whole
+        },
+        None => whole,
+    })
+}
+
+/// What an iteration with step control makes of a problem, and the solver as
+/// it left it. `None` if the problem cannot be started on.
+fn with_step_control<L: SparseLu>(
+    problem: &PfProblem,
+    options: &NewtonOptions,
+) -> Option<(Diagnosis, NewtonSolver<L>)> {
     let mut solver: NewtonSolver<L> = NewtonSolver::new(problem).ok()?;
     let none = NewtonOptions {
         max_iterations: 0,
@@ -87,37 +151,68 @@ pub fn diagnose<L: SparseLu>(
         Err(NewtonError::Linear { .. }) => None,
         Err(_) => return None,
     };
+    let voltages = solver.voltages().to_vec();
     let stuck_at = largest(&solver);
-    let mut out = Diagnosis {
-        solved_in,
-        by_continuation: false,
-        voltages: solver.voltages().to_vec(),
-        stuck_at,
-        at_start,
-        out_of_reach: false,
-    };
-    if solved_in.is_some() {
-        return Some(out);
-    }
     // What a constant current takes goes down with the voltage, to nothing if
     // the network cannot bring it.
-    if let Some(Miss { bus, .. }) = stuck_at
-        && out.voltages[bus].norm() < 1e-6
-    {
-        out.out_of_reach = take_all::<L>(problem, bus).unwrap_or(false);
-    }
-    let levels = NewtonOptions {
-        max_iterations: ITERATIONS,
-        ..*options
+    let went_to_nothing = |miss: &Miss| solved_in.is_none() && voltages[miss.bus].norm() < 1e-6;
+    let out_of_reach = stuck_at
+        .filter(went_to_nothing)
+        .and_then(|miss| take_all::<L>(problem, miss.bus))
+        .unwrap_or(false);
+    let found = Diagnosis {
+        rows: (0..problem.n_bus()).collect(),
+        solved_in,
+        by_continuation: false,
+        voltages,
+        stuck_at,
+        at_start,
+        out_of_reach,
     };
-    if !was_continued
-        && let Ok(found) = solve_by_continuation::<L>(problem, &levels)
-        && found.reached()
-    {
-        out.by_continuation = true;
-        out.voltages = found.voltages;
+    Some((found, solver))
+}
+
+impl Diagnosis {
+    /// With the outcome of a continuation in the load level, if step control
+    /// found no solution.
+    fn or_continued<L: SparseLu>(mut self, problem: &PfProblem, options: &NewtonOptions) -> Self {
+        let levels = NewtonOptions {
+            max_iterations: ITERATIONS,
+            ..*options
+        };
+        if self.solved_in.is_none()
+            && let Ok(found) = solve_by_continuation::<L>(problem, &levels)
+            && found.reached()
+        {
+            self.by_continuation = true;
+            self.voltages = found.voltages;
+        }
+        self
     }
-    Some(out)
+
+    /// The mismatch that step control was left with, per unit.
+    fn left_pu(&self) -> f64 {
+        self.stuck_at.map_or(0.0, |miss| miss.mismatch_pu)
+    }
+
+    /// What was found out about a part, said of the network it is one of.
+    fn within(self, problem: &PfProblem, part: &Part) -> Self {
+        let mut voltages = problem.v_start.clone();
+        for (&row, v) in part.rows.iter().zip(self.voltages) {
+            voltages[row] = v;
+        }
+        let there = |miss: Miss| Miss {
+            bus: part.rows[miss.bus],
+            ..miss
+        };
+        Self {
+            rows: part.rows.clone(),
+            voltages,
+            stuck_at: self.stuck_at.map(there),
+            at_start: self.at_start.map(there),
+            ..self
+        }
+    }
 }
 
 /// Whether the loads of a constant current can take all of the voltage at a
@@ -170,24 +265,130 @@ mod tests {
         }
     }
 
+    /// Chains from the same reference bus. The rows of the first come first.
+    fn from_one_busbar(chains: &[PfProblem]) -> PfProblem {
+        let mut all = chain(&[], &[]);
+        all.i_sched = vec![Complex64::ZERO];
+        let mut entries = Vec::new();
+        for chain in chains {
+            let before = all.bus_types.len() - 1;
+            let row = |row: usize| if row == 0 { 0 } else { before + row };
+            let of_chain = chain.ybus.entries();
+            entries.extend(of_chain.map(|(at, col, y)| (row(at), row(col), y)));
+            for k in 1..chain.n_bus() {
+                all.bus_types.push(chain.bus_types[k]);
+                all.s_sched.push(chain.s_sched[k]);
+                all.v_start.push(chain.v_start[k]);
+                let current = chain.i_sched.get(k);
+                all.i_sched.push(current.copied().unwrap_or_default());
+            }
+        }
+        let n = all.bus_types.len();
+        all.ybus = CscMatrix::from_triplets(n, n, &entries);
+        all
+    }
+
+    fn of(problem: &PfProblem) -> Diagnosis {
+        diagnose::<DefaultLu>(problem, None, &NewtonOptions::default(), false).unwrap()
+    }
+
     #[test]
     fn a_load_a_thousand_times_too_large_is_found() {
         let z = [Complex64::new(0.01, 0.03); 6];
         for wrong in 0..6 {
             let mut loads = [0.05; 6];
             loads[wrong] *= 1000.0;
-            let found = diagnose::<DefaultLu>(&chain(&z, &loads), &NewtonOptions::default(), false);
-            let found = found.unwrap();
+            let found = of(&chain(&z, &loads));
             assert_eq!(found.solved_in, None);
             assert_eq!(found.stuck_at.unwrap().bus, wrong + 1);
+            assert_eq!(found.rows, [0, 1, 2, 3, 4, 5, 6]);
         }
+    }
+
+    #[test]
+    fn it_is_the_part_that_is_not_solved_that_is_told_of() {
+        // a load of 1 / (2 (|z| + r)) is the most: 1.2013 for the weak line,
+        // and 12.013 for the strong one
+        let (weak, strong) = (Complex64::new(0.1, 0.3), Complex64::new(0.01, 0.03));
+        let feeders = [
+            chain(&[strong], &[11.9]),
+            chain(&[weak, weak], &[0.0, 0.602]),
+            chain(&[weak], &[1.2]),
+        ];
+        let whole = from_one_busbar(&feeders);
+        let found = of(&whole);
+        assert_eq!((found.solved_in, found.by_continuation), (None, false));
+        assert_eq!(found.rows, [0, 2, 3]);
+        assert_eq!(found.stuck_at.unwrap().bus, 3);
+        // which is not where the largest load of all is
+        assert_eq!(found.at_start.unwrap().bus, 3);
+        // the same as alone, and nothing is said of the others
+        let alone = of(&feeders[1]);
+        assert_eq!(
+            found.stuck_at.unwrap().mismatch_pu,
+            alone.stuck_at.unwrap().mismatch_pu
+        );
+        assert_eq!(found.voltages[2..4], alone.voltages[1..]);
+        assert_eq!([found.voltages[1], found.voltages[4]], [Complex64::ONE; 2]);
+        // if it is known to be another one it is that one
+        let options = NewtonOptions::default();
+        let [first, _, last] = &parts(&whole)[..] else {
+            panic!("there are three");
+        };
+        for (part, row) in [(first, 1), (last, 4)] {
+            let found = diagnose::<DefaultLu>(&whole, Some(part), &options, false).unwrap();
+            assert!(found.solved_in.is_some());
+            assert_eq!(found.rows, [0, row]);
+            assert_eq!(found.at_start.unwrap().bus, row);
+            assert!(found.voltages[row].norm() < 0.8);
+        }
+        // without it there is a solution, of all the others together
+        let found = of(&from_one_busbar(&[feeders[0].clone(), feeders[2].clone()]));
+        assert!(found.solved_in.is_some());
+        assert_eq!(found.rows, [0, 1, 2]);
+    }
+
+    #[test]
+    fn of_two_parts_that_are_not_solved_it_is_the_one_that_nothing_solves() {
+        // which is left with less than the cable that a continuation solves
+        let weak = Complex64::new(0.1, 0.3);
+        let (cable, overloaded) = (long_cable(), chain(&[weak], &[1.2014]));
+        for feeders in [[&cable, &overloaded], [&overloaded, &cable]] {
+            let found = of(&from_one_busbar(&feeders.map(Clone::clone)));
+            let row = if *feeders[0] == cable { 2 } else { 1 };
+            assert_eq!(found.rows, [0, row]);
+            assert_eq!(found.stuck_at.unwrap().bus, row);
+            assert_eq!((found.solved_in, found.by_continuation), (None, false));
+        }
+        // if nothing solves either, the one that is left with more
+        for (loads, row) in [([1.3, 1.4], 2), ([1.4, 1.3], 1)] {
+            let found = of(&from_one_busbar(&loads.map(|load| chain(&[weak], &[load]))));
+            assert_eq!(found.stuck_at.unwrap().bus, row);
+        }
+    }
+
+    #[test]
+    fn a_way_that_is_recommended_solves_the_whole_network() {
+        let (strong, options) = (Complex64::new(0.01, 0.03), NewtonOptions::default());
+        // at the start the most is missing at the load of 11.9
+        let both = from_one_busbar(&[chain(&[strong], &[11.9]), long_cable()]);
+        let found = of(&both);
+        assert_eq!((found.solved_in, found.by_continuation), (None, true));
+        assert_eq!(found.rows, [0, 1, 2]);
+        assert!((found.voltages[2].norm() - 1.0438).abs() < 1e-4);
+        assert!((found.voltages[1].norm() - 0.6).abs() < 0.1);
+        let at = |found: &Diagnosis| [found.stuck_at, found.at_start].map(|miss| miss.unwrap().bus);
+        assert_eq!(at(&found), [2, 2]);
+        // if a continuation of both was what failed it is not recommended
+        let found = diagnose::<DefaultLu>(&both, None, &options, true).unwrap();
+        assert!(!found.by_continuation);
+        assert_eq!(at(&found), [2, 2]);
     }
 
     #[test]
     fn what_step_control_solves_is_solved() {
         let z = [Complex64::new(0.01, 0.03); 6];
-        let found = diagnose::<DefaultLu>(&chain(&z, &[0.05; 6]), &NewtonOptions::default(), false);
-        let found = found.unwrap();
+        let found = of(&chain(&z, &[0.05; 6]));
         assert!(found.solved_in.is_some_and(|steps| steps < 6));
         assert!(found.stuck_at.unwrap().mismatch_pu < 1e-8);
         // nothing flows at the start, so the mismatch there is the load
@@ -202,7 +403,7 @@ mod tests {
             let mut problem = chain(&vec![Complex64::new(0.25, 0.0); loads.len()], loads);
             problem.i_sched = std::mem::take(&mut problem.s_sched);
             problem.s_sched = vec![Complex64::ZERO; loads.len() + 1];
-            let found = diagnose::<DefaultLu>(&problem, &NewtonOptions::default(), false).unwrap();
+            let found = of(&problem);
             (found.solved_in.is_some(), found.out_of_reach)
         };
         for (loads, enough) in [
@@ -218,23 +419,28 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_continuation_finds_what_step_control_does_not() {
-        // 400 km of cable at 20 kV on 1 MVA, and 2 kW of a constant current
+    /// 400 km of cable at 20 kV on 1 MVA, and 2 kW of a constant current.
+    fn long_cable() -> PfProblem {
         let (z, half) = (Complex64::new(0.125, 0.11), Complex64::new(0.0, 7.539_822));
         let mut problem = chain(&[z], &[0.0]);
         let own = z.inv() + half;
         let entries = [(0, 0, own), (1, 1, own), (0, 1, -z.inv()), (1, 0, -z.inv())];
         problem.ybus = CscMatrix::from_triplets(2, 2, &entries);
         problem.i_sched = vec![Complex64::ZERO, Complex64::new(-0.002, -0.0004)];
-        let options = NewtonOptions::default();
-        let found = diagnose::<DefaultLu>(&problem, &options, false).unwrap();
+        problem
+    }
+
+    #[test]
+    fn a_continuation_finds_what_step_control_does_not() {
+        let problem = long_cable();
+        let found = of(&problem);
         assert_eq!((found.solved_in, found.out_of_reach), (None, false));
         assert!(found.by_continuation);
         assert!((found.voltages[1].norm() - 1.0438).abs() < 1e-4);
         assert_eq!(found.stuck_at.unwrap().bus, 1);
         // which is not tried again where it has been
-        let found = diagnose::<DefaultLu>(&problem, &options, true).unwrap();
+        let options = NewtonOptions::default();
+        let found = diagnose::<DefaultLu>(&problem, None, &options, true).unwrap();
         assert!(!found.by_continuation && found.voltages[1].norm() < 1e-6);
     }
 
@@ -243,7 +449,7 @@ mod tests {
         let mut problem = chain(&[Complex64::new(0.01, 0.03)], &[0.5]);
         problem.v_start[1] = Complex64::new(f64::NAN, 0.0);
         assert_eq!(
-            diagnose::<DefaultLu>(&problem, &NewtonOptions::default(), false),
+            diagnose::<DefaultLu>(&problem, None, &NewtonOptions::default(), false),
             None
         );
     }

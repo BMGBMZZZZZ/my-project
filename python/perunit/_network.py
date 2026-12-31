@@ -36,7 +36,10 @@ class PowerFlowNotConverged(SolverError):
         largest when every step is controlled, and where it is largest at the
         start. For one gross error in the data one of them is mostly a bus of
         the element with the error; the bus with the largest mismatch after
-        the last step is mostly not.
+        the last step is mostly not. If it is only a part of the network that
+        is not solved, one that shares nothing but buses of external grids
+        with the rest, both are in that part. Where it has a solution without
+        reactive limits the second stands for it.
     level : float or None
         With ``init="continuation"``, the share of the scheduled injections
         up to which a solution was found; NaN if none was found without any.
@@ -316,7 +319,7 @@ def _solve(
             _warn(out["caveats"], above=1)
             if out["failure"] is not None:
                 raise SolverError(out["failure"])
-            raise _not_converged(out, init, algorithm, max_iteration)
+            raise _not_converged(out, init, algorithm, max_iteration, reactive_limits)
         _write(net, out["tables"])
         _blank_results_of_other_tables(net)
         net["converged"] = True
@@ -364,7 +367,9 @@ def _solver_options(
     return init, algorithm, float(tolerance_mva), max_iteration, reactive_limits
 
 
-def _not_converged(out: dict[str, Any], init: str, algorithm: str, max_iteration: int) -> PowerFlowNotConverged:
+def _not_converged(
+    out: dict[str, Any], init: str, algorithm: str, max_iteration: int, reactive_limits: str
+) -> PowerFlowNotConverged:
     """What a run that did not converge tells: how far it came, and where to look."""
     limited = out["has_limits"]
     steps = "fast-decoupled iterations" if algorithm.startswith("fd") else "Newton steps"
@@ -388,17 +393,27 @@ def _not_converged(out: dict[str, Any], init: str, algorithm: str, max_iteration
     buses: tuple[int, ...] = ()
     with_limits = " and the limits of the generators left out" if limited else ""
     ends_elsewhere = (
-        "ends at a solution at which no network is operated: a voltage below half the nominal one or above one and a "
-        "half times of it, or more than 90 degrees between the ends of a branch"
+        "ends at a solution at which no network is operated: a voltage below half the nominal one, or more than 90 "
+        "degrees between the ends of a branch"
     )
     if out["solved_in"] is not None:
         # in another way than the one asked for, which is what matters then
+        text += "; "
+        if out["is_a_part"]:
+            name, bus, _ = start
+            buses = (bus,)
+            text += f"the part of the network with {name} is not solved: "
+        steps = max(out["solved_in"], 10)
         if out["at_another_state"]:
-            text += f"; with step control{with_limits} it {ends_elsewhere}"
+            text += f"with step control{with_limits} it {ends_elsewhere}"
         elif limited:
-            text += "; with the limits of the generators left out it has a solution"
+            more_steps = " and more steps" if out["solved_in"] > max_iteration else ""
+            text += f"with the limits of the generators left out{more_steps} it has a solution"
+        elif reactive_limits == "return":
+            # which controls its steps when it has to
+            text += f"with more steps it is solved: max_iteration={steps}"
         else:
-            text += f'; with step control it is solved: algorithm="nr_damped", max_iteration={max(out["solved_in"], 10)}'
+            text += f'with step control it is solved: algorithm="nr_damped", max_iteration={steps}'
     elif stuck is not None and not out["rounding_is_all"]:
         name, bus, most = stuck
         buses = (bus,)

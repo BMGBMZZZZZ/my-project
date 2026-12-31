@@ -18,11 +18,8 @@ use perunit_solve::continuation::solve_by_continuation;
 use perunit_solve::dc::solve_dc;
 use perunit_solve::linear::SparseLu;
 use perunit_solve::newton::{self, NewtonError, NewtonOptions, NewtonReport, NewtonSolver};
+use perunit_solve::parts::{Part, parts};
 use perunit_solve::round_off;
-
-mod parts;
-
-use parts::{Part, parts};
 
 /// The reactive power counted as taken at a row when its machines are held
 /// against their limits, where that is not what the problem schedules there:
@@ -122,6 +119,9 @@ pub struct LimitedSolution {
     pub voltages: Vec<Complex64>,
     /// The report of the last solve.
     pub report: NewtonReport,
+    /// If that did not converge: the part that is not solved, of a network of
+    /// several parts that share nothing but reference rows.
+    pub unsolved: Option<Part>,
     /// Newton steps of all solves together: with several parts that share
     /// nothing but reference rows, of the one that took the most.
     pub iterations: usize,
@@ -298,9 +298,9 @@ pub fn solve_with_reactive_limits<L: SparseLu>(
         return Ok(solves.end_with(state));
     }
     newton::check(problem)?;
-    let parts = parts(problem, limits);
+    let parts = parts(problem);
     if parts.len() > 1 {
-        return part_by_part::<L>(&parts, &problem.v_start, options, appraise);
+        return part_by_part::<L>(parts, &problem.v_start, limits, options, appraise);
     }
     let mut solves = Solves::new(problem, limits, options, appraise);
     let state = solves.until_none_is_astray::<L>()?;
@@ -311,8 +311,9 @@ pub fn solve_with_reactive_limits<L: SparseLu>(
 /// one of them is not solved that of the network is not, and it is the one
 /// reported.
 fn part_by_part<L: SparseLu>(
-    parts: &[Part],
+    parts: Vec<Part>,
     v_start: &[Complex64],
+    limits: &ReactiveLimits<'_>,
     options: &NewtonOptions,
     appraise: Appraise<'_>,
 ) -> Result<LimitedSolution, NewtonError> {
@@ -323,6 +324,7 @@ fn part_by_part<L: SparseLu>(
             iterations: 0,
             mismatch_pu: 0.0,
         },
+        unsolved: None,
         iterations: 0,
         solves: 0,
         limited: Vec::new(),
@@ -330,18 +332,28 @@ fn part_by_part<L: SparseLu>(
     };
     let whole = RefCell::new(v_start.to_vec());
     for part in parts {
+        let its_own = part.its_own();
         let of_part = |v: &[Complex64], _: &[usize]| {
             let mut whole = whole.borrow_mut();
             for (&row, &v) in part.rows.iter().zip(v) {
                 whole[row] = v;
             }
-            let mut there = appraise(&whole, &part.its_own);
+            let mut there = appraise(&whole, &its_own);
             for row in &mut there.odd_rows {
                 *row = (part.rows.binary_search(row)).expect("it is asked about its own rows");
             }
             there
         };
-        let limits = part.limits();
+        let magnitudes = limits.magnitudes.map(|whole| DcProblem {
+            b: part.of_matrix(&whole.b),
+            p: part.of_rows(&whole.p),
+            reference: part.of_rows(&whole.reference),
+        });
+        let limits = ReactiveLimits {
+            ranges: &part.of_rows(limits.ranges),
+            counted: &part.of_rows(limits.counted),
+            magnitudes: magnitudes.as_ref(),
+        };
         let mut solves = Solves::new(&part.problem, &limits, options, &of_part);
         let state = solves.until_none_is_astray::<L>();
         let state = state.map_err(|err| err.at(|row| part.rows[row]))?;
@@ -353,6 +365,7 @@ fn part_by_part<L: SparseLu>(
         if !found.report.converged {
             all.report = found.report;
             all.iterations = found.iterations;
+            all.unsolved = Some(part);
             break;
         }
         let held = found.limited.into_iter();
@@ -642,6 +655,7 @@ impl<'a> Solves<'a> {
     fn end_with(&self, state: State) -> LimitedSolution {
         LimitedSolution {
             report: state.solution.report,
+            unsolved: None,
             iterations: self.iterations,
             solves: self.count,
             limited: self.limited(&state.does),
