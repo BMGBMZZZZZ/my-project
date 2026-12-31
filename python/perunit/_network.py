@@ -974,8 +974,10 @@ def calc_sc(
     For either case: a part of the network that only converters or motors
     supply has no source the method can calculate with, and its results are
     NaN, which is not zero; ``topology="radial"`` gives a peak factor below
-    that of method C; the impedance at a bus has a negative part, for which
-    there is no peak factor and what needs one is NaN; the d.c. component is
+    that of method C; a negative resistance or reactance makes a part of the
+    d.c. component of a fault grow, whose ``idc_ka`` is NaN then, as are
+    ``ip_ka`` and ``ith_ka`` of the sources that it reaches, and of the fault
+    itself where the ``R/X`` they go by is negative; the d.c. component is
     so large when a breaker opens that the current has no zero, that of the
     fault or that of a source by itself; a line joins
     two nominal voltages; the buses of a transformer look exchanged; the
@@ -998,7 +1000,9 @@ def calc_sc(
     a fault that begins at the worst one (clause 10); converters have none.
     It is solved for in the network of resistances and inductances, in which
     every loop has a time constant of its own, and not estimated from one
-    ``R/X`` as in the standard (which ``topology="meshed"`` does).
+    ``R/X`` as in the standard (which ``topology="meshed"`` does). A negative
+    reactance is a negative inductance there and not a series capacitor,
+    behind which a current swings instead.
     ``idc_ka / (sqrt(2) * ib_ka)`` is the share of it that the rating of a
     circuit breaker is about. For an unbalanced fault the standard neglects
     the decay: ``ib_ka`` is ``ikss_ka``, and the d.c. component decays as

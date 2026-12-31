@@ -476,7 +476,8 @@ beside a generator of 40 MVA behind 8 km of line: 7.377 kA, where the magnitudes
 add to 7.769.) Unlike transformers in parallel leave no single ratio between a
 source behind them and the fault. The first sum then takes that of one of the
 ways, and corrects the shares of all such sources together so that they and the
-others make up the initial current.
+others make up the initial current. Which way it is depends on the order of the
+rows, and `ib_ka` with it: 9.900 to 9.921 kA in a test.
 
 **The d.c. component** is solved for, whichever of the two sums `ib_ka` is. In a
 network of resistances and inductances it is a sum of exponentials, one for every
@@ -536,7 +537,9 @@ IEC/IEEE 62271-37-013.
 9.2), so that `ib_ka` is `ikss_ka`. The d.c. component is that of the largest
 current of a line, and decays as that of the three-phase fault, as the peak
 factor is that of the three-phase fault; with an earth path of much resistance
-it is over sooner.
+it is over sooner. None of this knows the zero sequence, nor a negative
+resistance there, which the equivalent of a network can have and with which it
+would [grow](#the-current-of-a-single-source).
 
 ### The current of a single source
 
@@ -785,6 +788,14 @@ No number changes.
   `Ith`, which is then too high rather than too low.
 - **Method B with `topology="auto"`**, which needs a search of all paths
   from a bus to the sources.
+- **Series capacitors.** A negative reactance is a negative inductance at every
+  other frequency than that of the network, as in the equivalent of a network. A
+  capacitor on the way to a fault leaves no d.c. component but a current that
+  swings at a frequency of its own. Where it takes away 30 to 70 % of the
+  reactance of 100 km of line at 110 kV, `ip_ka` is 2 to 5 % too low and `ith_ka`
+  for 0.1 s 1 to 3 %, and 1.2 to 2.2 kA still swing after 0.05 s where `idc_ka` is
+  0.13 to 0.01 (integrated in time, 2026-12-31). `ikss_ka` is right as long as
+  nothing bypasses the capacitor.
 - **`res_switch_sc`**: the current through a closed switch between buses is
   not written.
 
