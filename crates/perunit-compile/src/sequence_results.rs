@@ -786,8 +786,9 @@ impl SequenceNetworks {
             let mut values = vec![largest];
             values.extend(twelve);
             let [i0, i1, i2] = a;
-            let decaying = end(row, i0, i1, i2).1;
-            values.extend(course.values(currents, |times| lines(times).1, decaying));
+            let (decaying, _) = end(row, i0, i1, i2);
+            let phases = [0, 1, 2].map(|phase| [twelve[phase], decaying[phase]]);
+            values.extend(course.values(currents, |times| lines(times).1, &phases));
             sources.set(kind, position, &values);
         }
 

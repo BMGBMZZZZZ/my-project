@@ -14,7 +14,7 @@ use crate::breaking::{Left, Opening};
 use crate::decay::{share_of_a_source, with_a_way_of_its_own};
 use crate::loops::Loops;
 use crate::one_loop::OneLoop;
-use crate::short_circuit::{Currents, Factors, Feed, ShortCircuit};
+use crate::short_circuit::{Currents, Factors, Feed, ShortCircuit, larger};
 
 /// What a three-phase fault sees of a network.
 #[derive(Debug, Clone, Copy)]
@@ -62,22 +62,31 @@ pub(crate) struct Course {
 
 impl Course {
     /// The values of [`Currents::columns`] for a source. `with(x)` is its
-    /// current in kA if the part that has a d.c. component counts `x` times;
-    /// `decaying` is that part alone. What current sources add to it has none.
+    /// current in kA if the part that has a d.c. component counts `x` times,
+    /// the largest of the phases; what current sources add to it has none. For
+    /// every phase that is not like another `phases` has all of the current and
+    /// that part alone: the largest of either need not be in the same one.
     pub(crate) fn values(
         &self,
         currents: &Currents,
         with: impl Fn(f64) -> f64,
-        decaying: f64,
+        phases: &[[f64; 2]],
     ) -> Vec<f64> {
+        let largest = |value: &dyn Fn([f64; 2]) -> f64| {
+            let values = phases.iter().map(|&phase| value(phase));
+            values.fold(0.0, larger)
+        };
         let mut values = Vec::new();
         if currents.peak {
             values.push(self.factors.peak_of(&with));
         }
         if let Some(m) = self.factors.m {
-            values.push(with(1.0).hypot(m.sqrt() * decaying));
+            values.push(largest(&|[whole, decaying]| {
+                whole.hypot(m.sqrt() * decaying)
+            }));
         }
         if let Some(Left { symmetrical, dc }) = self.left {
+            let decaying = largest(&|[_, decaying]| decaying);
             values.extend([with(symmetrical), 2.0_f64.sqrt() * dc * decaying]);
         }
         values

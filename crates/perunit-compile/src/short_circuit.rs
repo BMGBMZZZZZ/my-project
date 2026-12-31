@@ -1596,7 +1596,8 @@ impl ShortCircuit {
         for ((kind, position), row, [i1, i2], course) in through_impedance.chain(given) {
             let with = |times: f64| (i1 * times + i2).norm() * ka(row);
             let mut values = vec![with(1.0), degrees(i1 + i2)];
-            values.extend(course.values(currents, with, i1.norm() * ka(row)));
+            let phase = [with(1.0), i1.norm() * ka(row)];
+            values.extend(course.values(currents, with, &[phase]));
             sources.set(kind, position, &values);
         }
         BranchResults {

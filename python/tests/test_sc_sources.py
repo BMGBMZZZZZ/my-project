@@ -37,6 +37,13 @@ def phasor(row, *names):
     return row[f"{name}_ka"] * np.exp(1j * np.deg2rad(row[f"{name}_degree"]))
 
 
+def in_phases(sequences):
+    """The currents of the three phases from those of the zero, positive and negative sequence."""
+    i0, i1, i2 = sequences
+    turn = np.exp(2j * np.pi / 3.0)
+    return np.array([i0 + turn ** (2 * k) * i1 + turn**k * i2 for k in range(3)])
+
+
 def station():
     """10 kV: a feeder, a generator, a motor and an asynchronous generator at bus 0, a cable to bus 1 with a converter
     there; and the impedances of the sources in ohm, the correction factor of the generator included."""
@@ -142,9 +149,7 @@ def test_a_large_converter_beside_machines_by_hand(bus, fault, angle):
         return -i1 * z[bus, bus] / (z[bus, bus] + z0), i1, -i1 * z0 / (z[bus, bus] + z0)
 
     def largest(sequences):
-        turn = np.exp(2j * np.pi / 3.0)
-        i0, i1, i2 = sequences
-        return max(abs(i0 + turn ** (2 * k) * i1 + turn**k * i2) for k in range(1 if fault == "3ph" else 3))
+        return np.abs(in_phases(sequences)).max()
 
     options = dict(ip=True, ith=True, tk_s=0.3, ib=True, tmin_s=0.1, branch_results=True)
     without = copy.deepcopy(net)
@@ -164,7 +169,8 @@ def test_a_large_converter_beside_machines_by_hand(bus, fault, angle):
         assert row.ikss_ka == pytest.approx(largest(driven + returned), rel=1e-9), source
         factor, m = of_loops[source]
         assert row.ip_ka == pytest.approx(SQRT2 * largest(factor * driven + returned), rel=3e-4), source
-        assert row.ith_ka == pytest.approx(math.hypot(largest(driven + returned), math.sqrt(m) * largest(driven)), rel=1e-3), source
+        with_heat = [math.hypot(abs(whole), math.sqrt(m) * abs(part)) for whole, part in zip(in_phases(driven + returned), in_phases(driven))]
+        assert row.ith_ka == pytest.approx(max(with_heat), rel=1e-3), source
         keeps = 1.0
         if fault == "3ph" and source in rated:
             multiple = largest(driven) / rated[source]
@@ -204,6 +210,40 @@ def test_a_converter_on_the_way_can_turn_the_current_of_a_feeder_round(mva, km, 
         assert row.ip_ka == pytest.approx(peak, rel=1e-9)
         assert row.ip_ka >= SQRT2 * row.ikss_ka
         assert row.ith_ka == pytest.approx(thermal, rel=1e-9)
+
+
+@pytest.mark.parametrize("mva", [20.0, 50.0])
+@pytest.mark.parametrize("fault", ["2ph", "1ph", "2ph-g"])
+def test_the_thermal_current_of_a_feeder_is_that_of_one_phase(fault, mva):
+    """Behind converters the phase with the largest alternating current need not be the one with the d.c. component."""
+    net = pp.create_empty_network(sn_mva=1.0)
+    grid, on_the_way, far = (pp.create_bus(net, 20.0) for _ in range(3))
+    pp.create_ext_grid(net, grid, s_sc_max_mva=300.0, rx_max=0.1, x0x_max=1.0, r0x0_max=0.1)
+    pp.create_sgen(net, on_the_way, 0.0, sn_mva=mva, k=1.2)
+    net.sgen["current_angle_degree"] = -80.0
+    line = {"r_ohm_per_km": 0.06, "x_ohm_per_km": 0.35, "c_nf_per_km": 0.0, "max_i_ka": 1.0}
+    line |= {"r0_ohm_per_km": 0.06, "x0_ohm_per_km": 0.35, "c0_nf_per_km": 0.0}
+    pp.create_line_from_parameters(net, grid, on_the_way, 3.0, **line)
+    pp.create_line_from_parameters(net, on_the_way, far, 25.0, **line)
+    # the same impedance in all three sequences
+    before, behind = split(1.1 * 20.0**2 / 300.0, 0.1) + 3.0 * (0.06 + 0.35j), 25.0 * (0.06 + 0.35j)
+    z = before + behind
+    converters = 1.2 * mva / (SQRT3 * 20.0) * np.exp(-1j * np.deg2rad(80.0))
+
+    def fault_current(voltage):
+        """In the zero, positive and negative sequence."""
+        parts = {"2ph": (0.0, 1.0 / 2.0, -1.0 / 2.0), "1ph": (1.0 / 3.0,) * 3, "2ph-g": (-1.0 / 3.0, 2.0 / 3.0, -1.0 / 3.0)}[fault]
+        return voltage / z * np.array(parts)
+
+    driven = in_phases(fault_current(1.1 * 20.0 / SQRT3))
+    whole = in_phases(fault_current(1.1 * 20.0 / SQRT3 + before * converters) - converters * np.array([0.0, 1.0, 0.0]))
+    m = heat(kappa(z.real / z.imag), 50.0, 0.1)
+    by_phase = [math.hypot(abs(all_of_it), math.sqrt(m) * abs(part)) for all_of_it, part in zip(whole, driven)]
+    assert math.hypot(np.abs(whole).max(), math.sqrt(m) * np.abs(driven).max()) > 1.02 * max(by_phase)
+    perunit.calc_sc(net, fault=fault, bus=far, ith=True, tk_s=0.1, branch_results=True)
+    row = net.res_ext_grid_sc.loc[0]
+    assert row.ikss_ka == pytest.approx(np.abs(whole).max(), rel=1e-9)
+    assert row.ith_ka == pytest.approx(max(by_phase), rel=1e-9)
 
 
 def test_no_peak_is_below_that_of_the_alternating_current():

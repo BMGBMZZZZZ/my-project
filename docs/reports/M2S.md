@@ -377,7 +377,13 @@ numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
     `sqrt(|I1 + I2|^2 + m |I1|^2)`: 0.432 instead of 0.337 kA for 0.1 s in the
     example before this, 1.641 instead of 1.608 kA with converters of 20 MVA and
     the fault behind 10 km. Where the converters add to the current of a line the
-    standard's formula stays: it is on the safe side then.
+    standard's formula stays: it is on the safe side then, and above that of the
+    source behind the line, which has the heat of its own d.c. component. In an
+    unbalanced fault this is so in every phase, and the largest of the three is
+    written. (For the sources it was the largest alternating current of any phase
+    with the largest d.c. component of any until 2026-12-31. A feeder of 300 MVA at
+    20 kV beside converters of 20 MVA, an earth fault behind 28 km of line: 0.861
+    instead of 0.769 kA for 0.1 s.)
 
 Refused by name where pandapower computes something or fails obscurely: a
 DC line in service (pandapower stops with an internal error); a
