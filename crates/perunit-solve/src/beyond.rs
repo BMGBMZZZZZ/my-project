@@ -18,7 +18,9 @@
 //! in common there is that each is past the top of its own power-angle curve.
 //! A machine can be so at a solution that nothing is wrong with, too, so that
 //! it is no more than a reason to look: whether a
-//! [continuation](crate::continuation) comes to another solution.
+//! [continuation](crate::continuation) comes to another solution. And of three
+//! or more machines each can be before the top of its own curve there, if
+//! rarely. Such a solution is not told of.
 
 use perunit_numeric::{BusType, Complex64, PfProblem};
 
