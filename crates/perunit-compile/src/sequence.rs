@@ -90,7 +90,7 @@ pub struct SequenceNetworks {
     /// positive one.
     pub y2: CscMatrix<Complex64>,
     /// The admittance matrix of the zero sequence. It has the rows from which
-    /// its current has a way back.
+    /// its current has a way back, and those of [`zero_loops`](Self::zero_loops).
     pub zero: SequenceMatrix,
     /// For every row of the problem, how zero-sequence current returns.
     pub zero_path: Vec<ZeroPath>,
@@ -102,6 +102,11 @@ pub struct SequenceNetworks {
     /// row that stands for its part, where nothing joins the part to earth
     /// ([`ZeroPath::Open`]) and no zero-sequence current flows in it.
     pub zero_ratio: Vec<Complex64>,
+    /// For every row whether one flows in its part all the same, though
+    /// nothing joins that to earth: around a line and an impedance element
+    /// that makes something else of a voltage and nothing of a current. A
+    /// fault draws none, and the voltages are those of the matrix.
+    pub zero_loops: Vec<bool>,
     /// For every row the angle in radians by which the vector groups turn
     /// its positive-sequence voltages and currents, against the first row
     /// of the part of the network it is in. The negative sequence is turned
@@ -405,6 +410,7 @@ fn around(
         zero_path: zero.path,
         zero_part: zero.part,
         zero_ratio: zero.ratio,
+        zero_loops: zero.loops,
         shift,
         zero_branches: zero.branches,
         zero_of: zero.of,
@@ -453,8 +459,12 @@ pub(crate) struct ZeroNetwork {
     pub(crate) part: Vec<usize>,
     /// See [`SequenceNetworks::zero_ratio`].
     pub(crate) ratio: Vec<Complex64>,
+    /// See [`SequenceNetworks::zero_loops`].
+    pub(crate) loops: Vec<bool>,
     /// Its branches between rows of the problem.
     pub(crate) branches: Vec<Branch>,
+    /// For each of these whether it is in one of those loops.
+    pub(crate) only_around: Vec<bool>,
     /// For every branch of the positive sequence its position in
     /// `branches`, if it is there.
     pub(crate) of: Vec<Option<usize>>,
@@ -468,23 +478,26 @@ pub(crate) struct ZeroNetwork {
     pub(crate) neutral_only: Vec<ElementRef>,
 }
 
-/// The admittance matrix of a sequence, of the rows that are `there`: from its
-/// branches and its connections to earth.
+/// The admittance matrix of a sequence, from its branches and its connections
+/// to earth: of the rows from which something `returns` a current, and of those
+/// `with_loops`, in whose part of the network one circulates without that.
 pub(crate) fn sequence_matrix(
-    there: impl IntoIterator<Item = bool>,
+    returns: impl IntoIterator<Item = bool>,
+    with_loops: &[bool],
     branches: &[Branch],
     earth: impl IntoIterator<Item = (usize, Complex64)>,
 ) -> SequenceMatrix {
-    let mut to_earth = Vec::new();
-    let row: Vec<Option<usize>> = (there.into_iter())
-        .map(|there| {
-            there.then(|| {
-                to_earth.push(Complex64::ZERO);
-                to_earth.len() - 1
+    let mut none_returns = Vec::new();
+    let row: Vec<Option<usize>> = (returns.into_iter().zip(with_loops))
+        .map(|(returns, &with_loop)| {
+            (returns || with_loop).then(|| {
+                none_returns.push(!returns);
+                none_returns.len() - 1
             })
         })
         .collect();
-    let m = to_earth.len();
+    let m = none_returns.len();
+    let mut to_earth = vec![Complex64::ZERO; m];
     // a diagonal entry for every row
     let mut entries: Vec<_> = (0..m).map(|row| (row, row, Complex64::ZERO)).collect();
     let mut unsure = vec![0.0; m];
@@ -516,6 +529,7 @@ pub(crate) fn sequence_matrix(
         row,
         to_earth,
         unsure,
+        none_returns,
     }
 }
 
@@ -624,6 +638,9 @@ pub(crate) struct WaysBack {
     /// branch comes out of it. That is how an impedance element is in the
     /// negative sequence whose values in its two directions differ.
     pub(crate) only_around: Vec<bool>,
+    /// For every row whether there is such a branch in its part. Then the
+    /// [`ratio`](Self::ratio) is that along one way of several.
+    pub(crate) with_loops: Vec<bool>,
     /// The voltage of every row as a multiple of the one that stands for its
     /// part, if no current flows.
     pub(crate) ratio: Vec<Complex64>,
@@ -655,7 +672,7 @@ impl WaysBack {
         // It takes both kinds, but not in one loop: two loops that have a
         // branch in common make a third one, which has what either has. Two
         // that have no more than a row in common do not.
-        let mut around_a_loop = vec![false; n];
+        let (mut around_a_loop, mut with_loops) = (vec![false; n], vec![false; n]);
         let mut only_around = vec![false; branches.len()];
         if unlike.iter().any(|&[of_voltages, _]| of_voltages) {
             let loops = joined_loops(n, branches);
@@ -667,13 +684,16 @@ impl WaysBack {
                 around_a_loop[part[branch.from]] |= of_loops[at] == [true; 2];
             }
             for (k, (&at, branch)) in loops.iter().zip(branches).enumerate() {
-                only_around[k] = of_loops[at][0] && !around_a_loop[part[branch.from]];
+                let part = part[branch.from];
+                only_around[k] = of_loops[at][0] && !around_a_loop[part];
+                with_loops[part] |= only_around[k];
             }
         }
         Self {
             path: part.iter().map(|&part| path[part]).collect(),
             around_a_loop: part.iter().map(|&part| around_a_loop[part]).collect(),
             only_around,
+            with_loops: part.iter().map(|&part| with_loops[part]).collect(),
             ratio: (0..n).map(|row| voltages.find(row).1).collect(),
             part,
         }
@@ -888,11 +908,13 @@ pub(crate) fn zero_network(
     let n = base.vn_kv.len();
     if !faults.with_earth {
         return Ok(ZeroNetwork {
-            matrix: sequence_matrix(vec![false; n], &[], []),
+            matrix: sequence_matrix(vec![false; n], &vec![false; n], &[], []),
             path: vec![ZeroPath::Open; n],
             part: (0..n).collect(),
             ratio: vec![Complex64::ONE; n],
+            loops: vec![false; n],
             branches: Vec::new(),
+            only_around: Vec::new(),
             of: vec![None; base.branches.len()],
             earth: Vec::new(),
             without_core: Vec::new(),
@@ -1178,15 +1200,21 @@ pub(crate) fn zero_network(
     let zero_path: Vec<ZeroPath> = (0..n).map(path).collect();
     let matrix = sequence_matrix(
         zero_path.iter().map(|&path| path != ZeroPath::Open),
+        &ways.with_loops,
         &zero_branches,
         earth.iter().map(|shunt| (shunt.row, shunt.y)),
     );
+    let loops = (zero_path.iter().zip(&ways.with_loops))
+        .map(|(&path, &with_loops)| with_loops && path == ZeroPath::Open)
+        .collect();
     Ok(ZeroNetwork {
         matrix,
         path: zero_path,
         part: ways.part,
         ratio: ways.ratio,
+        loops,
         branches: zero_branches,
+        only_around: ways.only_around,
         of,
         earth,
         without_core: without_core
@@ -2851,6 +2879,9 @@ mod tests {
             }
             let ways = WaysBack::through(n, &branches);
             assert_eq!(ways.path, vec![ZeroPath::Open; n]);
+            // all rows are joined
+            let any = ways.only_around.contains(&true);
+            assert_eq!(ways.with_loops, vec![any; n]);
             let Some(v) = without_injections(n, &branches) else {
                 assert_eq!(ways.around_a_loop, vec![true; n], "{branches:?}");
                 assert_eq!(ways.only_around, vec![false; count]);

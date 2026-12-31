@@ -129,11 +129,15 @@ pub struct Superposition<'a> {
     /// For every branch whether one flows in it nevertheless, around a loop
     /// that does not return any: [`WaysBack::only_around`].
     only_around: Vec<bool>,
-    /// The parts of the network with such a loop.
-    with_loops: HashSet<usize>,
+    /// For every row whether there is such a loop in its part.
+    with_loops: Vec<bool>,
     zero_path: Vec<ZeroPath>,
     zero_part: Vec<usize>,
     zero_ratio: Vec<Complex64>,
+    /// The same as `only_around` for each of `zero_branches`, and as
+    /// `with_loops` for the rows that nothing joins to earth.
+    zero_only_around: Vec<bool>,
+    zero_loops: Vec<bool>,
     zero_branches: Vec<Branch>,
     /// For every branch its position in `zero_branches`, if it is there.
     zero_of: Vec<Option<usize>>,
@@ -151,8 +155,8 @@ pub struct Superposition<'a> {
 /// What nothing determines.
 const UNKNOWN: Complex64 = Complex64::new(f64::NAN, f64::NAN);
 
-/// Whether a current circulates in the negative sequence around a loop that
-/// does not return any: [`WaysBack::only_around`].
+/// Whether a current circulates in the negative or in the zero sequence around
+/// a loop that does not return any: [`WaysBack::only_around`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Circulates {
     /// There is no such loop, or something does return it.
@@ -679,10 +683,6 @@ pub fn compile_superposition<'a>(
         .collect();
     let ways = WaysBack::through(n, &negative_branches);
     let with_loads = with_one(&ways.part, loads.iter().copied());
-    let around = negative_branches.iter().zip(&ways.only_around);
-    let with_loops: HashSet<usize> = around
-        .filter_map(|(branch, &only_around)| only_around.then_some(ways.part[branch.from]))
-        .collect();
     let passive: Vec<NegativeWay> = (0..n)
         .map(|row| {
             let through = ways.path[row] != ZeroPath::Open || with_loads.contains(&ways.part[row]);
@@ -700,15 +700,14 @@ pub fn compile_superposition<'a>(
         let with_sources = with_one(&ways.part, of_machines().chain(of_sources));
         sequence_matrix(
             (0..n).map(|row| {
-                passive[row] != NegativeWay::Nowhere
-                    || with_loops.contains(&ways.part[row])
-                    || with_sources.contains(&ways.part[row])
+                passive[row] != NegativeWay::Nowhere || with_sources.contains(&ways.part[row])
             }),
+            &ways.with_loops,
             &negative_branches,
             of_machines().chain(loads.iter().copied()),
         )
     } else {
-        sequence_matrix(vec![false; n], &[], [])
+        sequence_matrix(vec![false; n], &vec![false; n], &[], [])
     };
 
     let trafo3w_parts: Vec<_> = compiled
@@ -763,10 +762,12 @@ pub fn compile_superposition<'a>(
         passive,
         negative_ratio: ways.ratio,
         only_around: ways.only_around,
-        with_loops,
+        with_loops: ways.with_loops,
         zero_path: zero.path,
         zero_part: zero.part,
         zero_ratio: zero.ratio,
+        zero_only_around: zero.only_around,
+        zero_loops: zero.loops,
         zero_branches: zero.branches,
         zero_of: zero.of,
         earth: zero.earth,
@@ -867,11 +868,14 @@ impl Superposition<'_> {
             };
             let base = self.base_ka(fault.row);
             let mut values = if fault.converged {
-                let i = if self.can_draw(fault) {
+                let mut i = if self.can_draw(fault) {
                     fault.i
                 } else {
                     [Complex64::ZERO; 3]
                 };
+                if !self.returned(fault)[0] {
+                    i[0] = Complex64::ZERO;
+                }
                 let lines = phases(i).map(|i| i.norm() * base);
                 let earth = 3.0 * i[0].norm() * base;
                 vec![kind.largest(lines), lines[0], lines[1], lines[2], earth]
@@ -1031,11 +1035,16 @@ impl Superposition<'_> {
     ) {
         let [v0, v1, v2] = &fault.v;
         let stars = earthed_stars(&self.earth);
-        let circulates = self.circulates(fault);
+        let [zero_circulates, negative_circulates] = self.circulates(fault);
         let is_unknown = |k: usize, branch: &Branch| {
-            circulates == Circulates::Unknown
+            negative_circulates == Circulates::Unknown
                 && self.only_around[k]
                 && self.part[branch.from] == self.part[fault.row]
+        };
+        let is_unknown_in_zero = |zero: usize, branch: &Branch| {
+            zero_circulates == Circulates::Unknown
+                && self.zero_only_around[zero]
+                && self.zero_part[branch.from] == self.zero_part[fault.row]
         };
         // the columns of the branch at position `k`
         let two_ends = |k: usize| {
@@ -1051,6 +1060,7 @@ impl Superposition<'_> {
                 through(&branch.negative_sequence().y, v2)
             };
             let i0 = match self.zero_of[k] {
+                Some(zero) if is_unknown_in_zero(zero, branch) => [UNKNOWN; 2],
                 Some(zero) => through(&self.zero_branches[zero].y, v0),
                 None if branch.element.kind == Kind::Trafo => {
                     let stars = stars.get(&branch.element.index).copied();
@@ -1116,20 +1126,21 @@ impl Superposition<'_> {
         }
     }
 
-    /// Whether the voltage of the negative sequence makes a current circulate
-    /// that does not return any.
-    fn circulates(&self, fault: &LimitedFault) -> Circulates {
-        let at = fault.row;
-        if fault.kind == FaultKind::ThreePhase
-            || !self.with_loops.contains(&self.part[at])
-            || self.negative_way(at, Some(fault)) != NegativeWay::Nowhere
-        {
-            Circulates::No
-        } else if fault.kind == FaultKind::LineToEarth && self.zero_path[at] == ZeroPath::Open {
-            Circulates::Unknown
-        } else {
-            Circulates::Known
+    /// Whether the voltages of the zero and of the negative sequence make a
+    /// current circulate that does not return any.
+    fn circulates(&self, fault: &LimitedFault) -> [Circulates; 2] {
+        if fault.kind == FaultKind::ThreePhase {
+            return [Circulates::No; 2];
         }
+        let returned = self.returned(fault);
+        let with_loops = [&self.zero_loops, &self.with_loops].map(|with| with[fault.row]);
+        // of two voltages that nothing holds it sets the sum only
+        let only_the_sum = fault.kind == FaultKind::LineToEarth && returned == [false; 2];
+        std::array::from_fn(|s| match with_loops[s] && !returned[s] {
+            false => Circulates::No,
+            true if only_the_sum => Circulates::Unknown,
+            true => Circulates::Known,
+        })
     }
 
     /// The voltages during a fault at every row, in the zero, the positive
@@ -1140,11 +1151,14 @@ impl Superposition<'_> {
     fn sequence_voltages(&self, fault: &LimitedFault) -> [Vec<Complex64>; 3] {
         let at = fault.row;
         let mut v = fault.v.clone();
-        let zero = without_zero(fault.kind) || self.zero_path[at] != ZeroPath::Open;
-        let circulates = self.circulates(fault);
-        let negative = fault.kind == FaultKind::ThreePhase
-            || self.negative_way(at, Some(fault)) != NegativeWay::Nowhere
-            || circulates == Circulates::Known;
+        let without = [
+            without_zero(fault.kind),
+            fault.kind == FaultKind::ThreePhase,
+        ];
+        let (returned, circulates) = (self.returned(fault), self.circulates(fault));
+        let [zero, negative] = std::array::from_fn(|s| {
+            without[s] || returned[s] || circulates[s] == Circulates::Known
+        });
         if zero && negative {
             return v;
         }
@@ -1364,10 +1378,17 @@ impl Superposition<'_> {
         self.problem.held[row] || self.running(row, fault).next().is_some()
     }
 
-    /// Whether there is a way back for the current of a fault.
-    fn can_draw(&self, fault: &LimitedFault) -> bool {
+    /// Whether something returns the zero-sequence and the negative-sequence
+    /// current of a fault, if it has any.
+    fn returned(&self, fault: &LimitedFault) -> [bool; 2] {
         let zero = self.zero_path[fault.row] != ZeroPath::Open;
         let negative = self.negative_way(fault.row, Some(fault)) != NegativeWay::Nowhere;
+        [zero, negative]
+    }
+
+    /// Whether there is a way back for the current of a fault.
+    fn can_draw(&self, fault: &LimitedFault) -> bool {
+        let [zero, negative] = self.returned(fault);
         match fault.kind {
             FaultKind::ThreePhase => true,
             FaultKind::LineToLine => negative,

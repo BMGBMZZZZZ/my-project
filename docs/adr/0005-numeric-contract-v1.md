@@ -194,7 +194,12 @@ must not depend on the solve layer (ADR-0001).
   back, and for every row of the problem its row in it. Amendment 4 has this
   for the zero sequence; in an island without machines it is needed for the
   negative one too. No equivalent source, no voltage factor: superposition
-  needs the state before the fault, `before`, and nothing else.
+  needs the state before the fault, `before`, and nothing else. (Since
+  2026-12-31 both matrices also have the rows of a part in which a current
+  circulates without any returning, [K4](../reports/K4.md). They are singular
+  there, and `none_returns` says so row by row. A solver gives the voltages that
+  go without a current from outside, times an impedance beside which every other
+  one is nothing: a fault draws none, and sets how high they are.)
 - **The limited sources are not in the matrices**, not even with the
   impedance they have below their limit. The solver adds it, since it is part
   of the same law as the limit. A law is an enumeration of two

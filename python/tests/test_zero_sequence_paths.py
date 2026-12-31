@@ -488,6 +488,114 @@ def test_in_a_network_that_nothing_earths_the_fault_holds_the_neutral(fault, r_f
                 assert v == pytest.approx(np.array(lines) * before * before_kv, rel=1e-3, abs=1e-9)
 
 
+def a_line_and_an_impedance(of_voltages, of_currents=1.0):
+    """20 kV that nothing earths, over a line and an impedance element beside it, of 3 + j9 and of 1.2 + j4 ohm in the zero
+    sequence, and another line behind them. No current goes through the element where the voltage at its near end is
+    ``of_voltages`` times that at the far one; otherwise what comes out there is ``of_currents`` times what goes in."""
+    net = pp.create_empty_network(sn_mva=100.0)
+    b = [pp.create_bus(net, kv) for kv in (110.0, 20.0, 20.0, 20.0)]
+    feeder(net, b[0], 3000.0, rx=0.1, x0x=3.0, r0x0=0.1)
+    transformer(net, b[0], b[1], "YNd", 330.0, sn_mva=40.0, vk=10.0)
+    line(net, b[1], b[2], 7.5)
+    net.line[["r0_ohm_per_km", "x0_ohm_per_km"]] = 0.4, 1.2
+    y = 1 / complex(0.03, 0.1)
+    there, back = of_voltages * y, of_currents * y
+    legs = y - there, of_voltages * of_currents * y - back
+    pp.create_impedance(net, b[1], b[2], 0.01, 0.05, 10.0)
+    for end, through in (("ft", there), ("tf", back)):
+        net.impedance[[f"r{end}0_pu", f"x{end}0_pu"]] = (1 / through).real, (1 / through).imag
+    for side, leg in zip("ft", legs):
+        net.impedance[[f"g{side}0_pu", f"b{side}0_pu"]] = leg.real, leg.imag
+    line(net, b[2], b[3], 5.0)
+    return net
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+@pytest.mark.parametrize("ratio", [1.05, 0.9 * np.exp(0.1j)])
+@pytest.mark.parametrize("bus", [1, 2, 3])
+def test_a_current_circulates_where_the_neutral_is_displaced_by_more_in_one_branch_than_beside_it(bus, ratio, fault):
+    """What goes into the impedance element comes out of it, so nothing returns the current of the fault. The voltage that
+    the fault sets drives one around it and the line all the same. Both were calculated as if there were none."""
+    net = a_line_and_an_impedance(ratio)
+    for run, end, before in ((solved, "sc", 1.1), (fault_state, "fault", None)):
+        result = run(net, bus, fault)
+        assert (result.ikss_e_ka, result.zero_path) == (0.0, 0) and (result.ikss_ka == 0.0) == (fault == "1ph")
+        if end == "sc":
+            assert (result.rk0_ohm, result.xk0_ohm) == (math.inf, math.inf)
+        # by hand: around the two in ohm, and by how much the near end is further off than the far one
+        z, beside = complex(3.0, 9.0), complex(1.2, 4.0)
+        near = 1.0 + (ratio - 1.0) * z / (z + beside)
+        volts, lines = net[f"res_bus_v_{end}"], net[f"res_line_{end}"]
+        v0 = volts.vm_0_pu * np.exp(1j * np.radians(volts.va_0_degree))
+        # with two lines joined to earth the three sequences have one voltage there, half of what there was
+        before = before or net.res_bus.vm_pu[bus]
+        assert abs(v0[bus]) == pytest.approx(before * (1.0 if fault == "1ph" else 0.5), rel=2e-9)
+        assert v0[bus] == pytest.approx(-before if (fault, end) == ("1ph", "sc") else v0[bus], rel=1e-9)
+        assert v0[1] / v0[3] == pytest.approx(near, rel=1e-9) and v0[2] == pytest.approx(v0[3], rel=1e-9) and v0[0] == 0.0
+        around = 3.0 * v0[3] * (ratio - 1.0) / (z + beside) * 20.0 / ROOT3
+        assert phasor(lines.loc[0], "from") == pytest.approx(around, rel=1e-8) and abs(around) > 0.03
+        assert phasor(lines.loc[0], "to") == pytest.approx(-around, rel=1e-8)
+        assert (lines.loc[1, ["ikss_e_from_ka", "ikss_e_to_ka"]] == 0.0).all()
+
+
+@pytest.mark.parametrize("fault", ["1ph", "2ph-g"])
+def test_what_circulates_there_is_what_does_beside_a_reactor_that_takes_next_to_nothing(fault):
+    """100 megohms to earth leave a tenth of a milliampere for the fault, and a network that is like any other. With
+    converters, whose current raises the voltage that the fault sets, and faults at several buses at once."""
+    networks = [a_line_and_an_impedance(1.05), a_line_and_an_impedance(1.05)]
+    perunit.create_earthing(networks[1], 3, x0_ohm=1e8)
+    for net in networks:
+        pp.create_sgen(net, 3, 4.0, 1.0, sn_mva=5.0, k=1.2, current_source=True, rx=0.1, generator_type="current_source")
+        perunit.create_converter(net, 0, control="grid_following", k=1.2, k_factor=2.0)
+        pp.create_load(net, 2, 3.0, 1.0)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            perunit.calc_sc(net, [2, 3], fault=fault, ip=True, ith=True, ib=True, tmin_s=0.1)
+    ours, expected = (net.res_bus_sc for net in networks)
+    if fault == "1ph":
+        assert (ours[[name for name in ours if name.endswith("_ka")]] == 0.0).all(axis=None)
+    same = [name for name in ours if name[:3] not in ("rk0", "xk0", "zer") and name != "ikss_e_ka"]
+    assert ours[same].to_numpy() == pytest.approx(expected[same].to_numpy(), rel=1e-6, abs=1e-6)
+    for run, end in ((solved, "sc"), (fault_state, "fault")):
+        for net in networks:
+            run(net, 3, fault, **({"ip": True, "ith": True} if end == "sc" else {}))
+        for table in (f"res_bus_v_{end}", f"res_line_{end}", f"res_trafo_{end}", f"res_ext_grid_{end}", f"res_sgen_{end}"):
+            ours, expected = (net[table] for net in networks)
+            size = [name for name in ours if "degree" not in name]
+            assert ours[size].notna().all(axis=None), table
+            assert ours[size].to_numpy() == pytest.approx(expected[size].to_numpy(), rel=1e-6, abs=1e-6), table
+        assert net[f"res_line_{end}"].ikss_e_from_ka[0] > 0.05
+
+
+def test_a_joint_of_next_to_no_impedance_changes_nothing_of_what_circulates():
+    """No earthed neutral, and the matrix of the zero sequence is singular: beside a microohm rounding is all it has to earth."""
+    net = a_line_and_an_impedance(1.05)
+    behind = pp.create_bus(net, 20.0)
+    line(net, 3, behind, 1e-6)
+    for run, end in ((solved, "sc"), (fault_state, "fault")):
+        around = []
+        for bus in (3, behind):
+            run(net, bus, "1ph")
+            around.append([net[f"res_line_{end}"].ikss_e_from_ka[0], *net[f"res_bus_v_{end}"].vm_0_pu])
+        assert around[0] == pytest.approx(around[1], rel=1e-12) and around[0][0] > 0.12
+
+
+def test_what_circulates_is_as_little_known_as_the_voltage_that_drives_it():
+    """Behind a converter without a negative sequence a line-to-earth fault sets the sum of two voltages. The current was
+    given as 0."""
+    net = a_line_and_an_impedance(1.05)
+    net.trafo["vector_group"], net.trafo["shift_degree"] = "Yd", 330.0
+    perunit.create_converter(net, 0, "ext_grid", control="grid_forming", sn_mva=20.0, k=1.5, x1_pu=0.1)
+    assert fault_state(net, 3, "1ph").ikss_ka == 0.0
+    assert net.res_bus_v_fault.loc[1:, ["vm_0_pu", "vm_2_pu"]].isna().all(axis=None)
+    around = ["ikss_ka", "ikss_a_from_ka", "ikss_e_from_ka", "ikss_e_to_ka", "ikss_e_from_degree"]
+    assert net.res_line_fault.loc[0, around].isna().all() and net.res_line_fault.ikss_2_from_ka[0] == 0.0
+    assert (net.res_line_fault.loc[1, around] == 0.0).all() and net.res_trafo_fault.ikss_ka[0] == 0.0
+    # with a second line joined to the first one both are known
+    assert fault_state(net, 3, "2ph-g").ikss_ka == 0.0
+    assert net.res_line_fault.ikss_e_from_ka[0] > 0.05 and net.res_bus_v_fault.notna().all(axis=None)
+
+
 BAD_ROWS = {
     "x0_ohm": (math.nan, "x0_ohm"),
     "rn_ohm": (-1.0, "rn_ohm"),

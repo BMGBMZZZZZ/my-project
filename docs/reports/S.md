@@ -139,6 +139,16 @@ How the zero sequence is modelled:
   not leave both, and the rest goes through the neutrals. Two of 110/35 kV and
   40 MVA, one of them at 115.5/35 kV, make 26 A of it for a line-to-earth
   fault at 35 kV (until 2026-12-30 none, for three windings).
+- **A current can circulate where none returns.** An impedance element whose
+  zero-sequence values in its two directions differ can make something else of a
+  voltage and nothing of a current. Beside a line it returns nothing, and `3 I0`
+  goes around the two all the same, driven by the displaced neutral. That part
+  of the network is in the matrix, which is singular then. At 20 kV without an
+  earthed neutral an element of 1.2 + j4 ohm that makes 5 % more of the voltage
+  at one end than at the other, and 3 + j9 ohm of line beside it, have 0.139 kA
+  going around for a line-to-earth fault at the lower end, and the neutral
+  displaced by 1.138 p.u. at the other instead of 1.10. (Until 2026-12-31 there
+  was no current, and 1.10 p.u. at both.)
 - **Vector groups are not in the matrices.** The angle by which each row's
   positive sequence is turned is kept beside them and applied when the
   currents and voltages of the three lines are written; the negative

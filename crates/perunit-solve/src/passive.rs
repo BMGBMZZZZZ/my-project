@@ -36,6 +36,8 @@ pub(crate) struct Factorized<L> {
     spoilt: Vec<Option<usize>>,
     /// What to improve the solutions with.
     exact: Option<Exact>,
+    /// The parts of the network that nothing joins to earth, if there are any.
+    open: Option<Open>,
 }
 
 impl<L: SparseLu> Factorized<L> {
@@ -79,6 +81,7 @@ impl<L: SparseLu> Factorized<L> {
             lu: lu.map_err(FaultError::Singular)?,
             spoilt: Vec::new(),
             exact: None,
+            open: None,
         };
         if any {
             let change = new.raised_by(&shunts)?;
@@ -90,16 +93,49 @@ impl<L: SparseLu> Factorized<L> {
         Ok(new)
     }
 
-    /// The matrix of a sequence in which little may go to earth.
+    /// The matrix of a sequence in which little may go to earth, or nothing.
+    ///
+    /// Where nothing returns a current the voltages that go without one are all
+    /// there is to find. They are those that a source holds behind an
+    /// admittance at one row, as large as those that are there: it has nothing
+    /// to deliver, and with it the matrix is one like any other.
+    pub(crate) fn of_a_sequence(
+        network: &SequenceMatrix,
+        base_mva: f64,
+    ) -> Result<Self, FaultError> {
+        if !network.none_returns.contains(&true) {
+            return Self::with_a_way_to_earth(network, base_mva);
+        }
+        let part = parts(&network.y);
+        let mut held = vec![Complex64::ZERO; part.len()];
+        for (row, col, y) in network.y.entries() {
+            if row == col && part[row] == row && network.none_returns[row] {
+                held[row] += y.norm();
+            }
+        }
+        let sources = held.iter().enumerate().map(|(row, &y)| (row, row, y));
+        let entries: Vec<_> = network.y.entries().chain(sources).collect();
+        let to_earth = network.to_earth.iter().zip(&held).map(|(y, held)| y + held);
+        let with_sources = SequenceMatrix {
+            y: CscMatrix::from_triplets(held.len(), held.len(), &entries),
+            to_earth: to_earth.collect(),
+            ..network.clone()
+        };
+        let mut new = Self::with_a_way_to_earth(&with_sources, base_mva)?;
+        let mut v = held;
+        new.solve_in_place(&mut v).map_err(FaultError::Singular)?;
+        let here = network.none_returns.clone();
+        new.open = Some(Open { here, part, v });
+        Ok(new)
+    }
+
+    /// The matrix of a sequence in which something goes to earth from every row.
     ///
     /// Rounding is all that a fault sees of a network that a coil compensates
     /// exactly: its matrix is singular or as good as that. What it leaves for
     /// the fault is nothing beside what the coil and the lines carry, and is
     /// taken as it comes where rounding is less than a thousandth of these.
-    pub(crate) fn of_a_sequence(
-        network: &SequenceMatrix,
-        base_mva: f64,
-    ) -> Result<Self, FaultError> {
+    fn with_a_way_to_earth(network: &SequenceMatrix, base_mva: f64) -> Result<Self, FaultError> {
         /// The share that rounding may have without more ado.
         const NOTHING: f64 = 1e-9;
         /// The share up to which every solution can be improved, by a digit
@@ -123,6 +159,7 @@ impl<L: SparseLu> Factorized<L> {
             lu: lu.map_err(FaultError::Singular)?,
             spoilt: Vec::new(),
             exact: None,
+            open: None,
         };
         let change = new.raised_by(&shunts)?;
         if change.iter().all(|&share| share <= NOTHING) {
@@ -195,6 +232,10 @@ impl<L: SparseLu> Factorized<L> {
         row: usize,
         out: &mut [Complex64],
     ) -> Result<(), FaultError> {
+        if let Some(open) = self.open.as_ref().filter(|open| open.here[row]) {
+            open.column_into(row, out);
+            return Ok(());
+        }
         out.fill(Complex64::ZERO);
         out[row] = Complex64::ONE;
         self.solve_in_place(out).map_err(FaultError::Singular)
@@ -236,6 +277,36 @@ impl<L: SparseLu> Factorized<L> {
             (last, next) = (share, share * share / last);
         }
         Ok(())
+    }
+}
+
+/// The parts of a network that nothing joins to earth.
+#[derive(Debug)]
+struct Open {
+    /// Which rows are in one.
+    here: Vec<bool>,
+    /// For every row the one that stands for its part.
+    part: Vec<usize>,
+    /// The voltages that go without a current from outside, to one factor for
+    /// each part.
+    v: Vec<Complex64>,
+}
+
+impl Open {
+    /// What a fault sees there, per unit. It is infinite; beside this every
+    /// other impedance is nothing, and what it draws is none.
+    const IMPEDANCE: f64 = 1e20;
+
+    /// Writes into `out` the voltages that a current of one raises that is fed
+    /// in at `row`.
+    fn column_into(&self, row: usize, out: &mut [Complex64]) {
+        let one = Self::IMPEDANCE / self.v[row];
+        for ((out, v), &part) in out.iter_mut().zip(&self.v).zip(&self.part) {
+            *out = match part == self.part[row] {
+                true => v * one,
+                false => Complex64::ZERO,
+            };
+        }
     }
 }
 
@@ -413,11 +484,13 @@ pub(crate) mod tests {
             to_earth[row] += y;
         }
         let unsure = vec![0.0; y.nrows()];
+        let none_returns = vec![false; y.nrows()];
         SequenceMatrix {
             y,
             row,
             to_earth,
             unsure,
+            none_returns,
         }
     }
 
@@ -451,6 +524,7 @@ pub(crate) mod tests {
                 row: (0..n).map(Some).collect(),
                 to_earth: self.to_earth.clone(),
                 unsure: vec![0.0; n],
+                none_returns: vec![false; n],
             }
         }
 
@@ -561,6 +635,7 @@ pub(crate) mod tests {
                 row: vec![Some(0), Some(1)],
                 to_earth: vec![own + transfer, y + transfer + there],
                 unsure: vec![unsure * f64::EPSILON * between; 2],
+                none_returns: vec![false; 2],
             }
         };
         let column = |between: f64, unsure: f64| {
@@ -580,5 +655,67 @@ pub(crate) mod tests {
         ));
         // which only he knows who made the matrix
         assert!((column(1e11, 0.0).unwrap()[0].im / -expected - 1.0).abs() > 1e-3);
+    }
+
+    #[test]
+    fn where_nothing_returns_a_current_its_voltages_go_without_one() {
+        // Rows 1 and 2 are joined by an impedance and by another one that has
+        // `ratio` times the voltage at 2 on its side of 1; rows 0 and 3 hang on
+        // them, 3 by next to no impedance. Row 4 is another network, with a way
+        // to earth. What goes in comes out, and 1 is lifted by as much as
+        // leaves no current: y (v1 - v2) + z (v1 - ratio v2) = 0.
+        let (y, beside) = (Complex64::new(0.3, -1.1), Complex64::new(0.5, -2.0));
+        let ratio = Complex64::from_polar(1.05, 0.1);
+        let network = |joint: f64| {
+            let joint = Complex64::new(0.0, -joint);
+            let mut entries = vec![(4, 4, Complex64::new(0.0, -2.0))];
+            let mut to_earth = vec![Complex64::ZERO; 5];
+            to_earth[4] = entries[0].2;
+            for (a, b, y) in [(0, 1, y), (1, 2, y), (2, 3, joint)] {
+                entries.extend([(a, a, y), (b, b, y), (a, b, -y), (b, a, -y)]);
+            }
+            let transfer = -beside * ratio;
+            entries.extend([(1, 1, beside), (1, 2, transfer), (2, 1, -beside)]);
+            entries.push((2, 2, -transfer));
+            to_earth[1] = beside + transfer;
+            to_earth[2] = -beside - transfer;
+            SequenceMatrix {
+                y: CscMatrix::from_triplets(5, 5, &entries),
+                row: (0..5).map(Some).collect(),
+                to_earth,
+                unsure: vec![0.0; 5],
+                none_returns: vec![true, true, true, true, false],
+            }
+        };
+        let lifted = (y + beside * ratio) / (y + beside);
+        for joint in [1.0, 1e6, 1e10, 1e13] {
+            let mut found = Factorized::<DefaultLu>::of_a_sequence(&network(joint), 1.0).unwrap();
+            for (row, at_one) in [
+                (0, lifted),
+                (1, lifted),
+                (2, Complex64::ONE),
+                (3, Complex64::ONE),
+            ] {
+                let column = found.column(row).unwrap();
+                assert_eq!(column[4], Complex64::ZERO);
+                for (z, v) in column
+                    .iter()
+                    .zip([lifted, lifted, Complex64::ONE, Complex64::ONE])
+                {
+                    assert!((z / 1e20 - v / at_one).norm() < 1e-12, "{joint}: {z}");
+                }
+            }
+            // the other network is what it was
+            let own = found.column(4).unwrap();
+            assert!((own[4] - Complex64::new(0.0, 0.5)).norm() < 1e-15);
+            assert!(own[..4].iter().all(|&z| z == Complex64::ZERO));
+        }
+        // beside this one rounding decides
+        let mut spoilt = Factorized::<DefaultLu>::of_a_sequence(&network(1e16), 1.0).unwrap();
+        assert!(matches!(
+            spoilt.column(0),
+            Err(FaultError::AsGoodAsZero { .. })
+        ));
+        assert!(spoilt.column(4).is_ok());
     }
 }

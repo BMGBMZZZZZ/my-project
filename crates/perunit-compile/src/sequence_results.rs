@@ -321,6 +321,18 @@ impl SequenceNetworks {
             .factors_at(Seen::from(fault), currents, net.f_hz)
     }
 
+    /// What the equivalent voltage source drives into a fault. A current that
+    /// nothing returns is none, also where the matrix has the row of the fault
+    /// for what circulates without it: see [`zero_loops`](Self::zero_loops).
+    fn drawn(&self, fault: &UnbalancedFault) -> [Complex64; 3] {
+        let none = Complex64::ZERO;
+        match (self.zero_path[fault.row], fault.kind) {
+            (ZeroPath::Open, FaultKind::LineToEarth) => [none; 3],
+            (ZeroPath::Open, FaultKind::LineToLineToEarth) => [none, fault.i[1], fault.i[2]],
+            _ => fault.i,
+        }
+    }
+
     /// `res_bus_sc` of unbalanced faults of one kind at `buses`.
     ///
     /// With pandapower's names: `ikss_ka`, the current of the faulted line
@@ -380,7 +392,8 @@ impl SequenceNetworks {
             let base_ka = sn / (sqrt3 * vn);
             let base_z = vn * vn / sn;
             let added = study.sources.magnitudes[row] / self.positive.problem.voltage_factor[row];
-            let first = phases(fault.i).map(|i| i.norm() * base_ka);
+            let into_fault = self.drawn(fault);
+            let first = phases(into_fault).map(|i| i.norm() * base_ka);
             let lines = first.map(|i| i * (1.0 + added));
             let ikss = kind.largest(lines);
             let Factors { peak: factor, m } = self.factors(net, fault);
@@ -389,8 +402,10 @@ impl SequenceNetworks {
                 FaultKind::ThreePhase => values.push(ikss * vn * sqrt3),
                 FaultKind::LineToLine => values.push(ikss * vn / sqrt3),
                 FaultKind::LineToEarth | FaultKind::LineToLineToEarth => match fault.z0 {
-                    Some(z0) => values.extend([z0.re * base_z, z0.im * base_z]),
-                    None => values.extend([f64::INFINITY; 2]),
+                    Some(z0) if self.zero_path[row] != ZeroPath::Open => {
+                        values.extend([z0.re * base_z, z0.im * base_z]);
+                    }
+                    _ => values.extend([f64::INFINITY; 2]),
                 },
             }
             if currents.peak {
@@ -406,7 +421,7 @@ impl SequenceNetworks {
             }
             values.extend([z.re * base_z, z.im * base_z]);
             values.extend(lines);
-            values.push(3.0 * fault.i[0].norm() * base_ka * (1.0 + added));
+            values.push(3.0 * into_fault[0].norm() * base_ka * (1.0 + added));
             if !without_zero(kind) {
                 values.push(match self.zero_path[row] {
                     ZeroPath::Open => 0.0,
@@ -713,8 +728,11 @@ impl SequenceNetworks {
         // fault in the positive sequence, and what the fault changes.
         let before = self.positive.voltages_without_load(fault.row);
         // the displacement of a neutral that floats, per unit of what is 1 at
-        // the row that stands for its part
-        let floats = !without_zero(fault.kind) && self.zero_path[fault.row] == ZeroPath::Open;
+        // the row that stands for its part; with a current that circulates it
+        // is that of the matrix
+        let floats = !without_zero(fault.kind)
+            && self.zero_path[fault.row] == ZeroPath::Open
+            && !self.zero_loops[fault.row];
         let displaced = if floats {
             let at = fault.row;
             let i1 = fault.i[1] * (added + 1.0);

@@ -1,9 +1,15 @@
 use crate::{Complex64, CscMatrix, FaultKind};
 
 /// The admittance matrix of the negative or the zero sequence: of the rows
-/// from which its current has a way back to earth, and of no others. Where
-/// a row has none the impedance seen from it is infinite, and the matrix is
+/// from which its current has a way back to earth. Where a row has none the
+/// impedance seen from it is infinite, and it is not in the matrix, which is
 /// not made regular with small numbers.
+///
+/// But a current can circulate that does not return any, around a line and an
+/// impedance element whose two directions differ. The rows of such a part of
+/// the network are in the matrix, which is singular there: voltages in one
+/// proportion go without a current from outside, and drive the one around. How
+/// large they are is for the fault to say.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SequenceMatrix {
     /// The matrix, per unit, `m x m`.
@@ -20,6 +26,9 @@ pub struct SequenceMatrix {
     /// the voltages in its ratio it is made up for by the other end, and that
     /// is so to 1e-16 of its admittance only.
     pub unsure: Vec<f64>,
+    /// For every row of the matrix whether nothing returns a current from it,
+    /// and it is there for what circulates in its part of the network.
+    pub none_returns: Vec<bool>,
 }
 
 impl SequenceMatrix {
@@ -34,6 +43,7 @@ impl SequenceMatrix {
             && self.row.iter().flatten().all(once)
             && !taken.contains(&false)
             && [self.to_earth.len(), self.unsure.len()] == [m; 2]
+            && self.none_returns.len() == m
     }
 
     /// Whether every number in it is finite.
@@ -214,7 +224,8 @@ pub struct LimitedFault {
     /// positive and the negative sequence, per unit. Where the current of a
     /// sequence has no way back it is not the network that determines its
     /// voltage but the fault alone, by what it joins, and the entry is zero
-    /// without meaning it.
+    /// without meaning it, unless the matrix has the row for what circulates
+    /// there ([`SequenceMatrix`]).
     pub v: [Vec<Complex64>; 3],
     /// Every source, in the order of the problem.
     pub sources: Vec<SourceState>,

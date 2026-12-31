@@ -202,7 +202,9 @@ pub struct UnbalancedFault {
     pub z: [Complex64; 2],
     /// The zero-sequence impedance at the row with that of the fault, per
     /// unit; `None` if zero-sequence current has no way back from the row, or
-    /// the fault does not reach earth.
+    /// the fault does not reach earth. If it has none and the matrix has the
+    /// row nevertheless ([`SequenceMatrix::none_returns`]) it is a number that
+    /// stands for infinity, 1e20.
     pub z0: Option<Complex64>,
     /// The currents into the fault in the zero, the positive and the
     /// negative sequence that the equivalent voltage source drives, per

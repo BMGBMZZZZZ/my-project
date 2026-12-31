@@ -93,7 +93,8 @@ Where the zero sequence differs from pandapower's, on purpose:
   perunit names the element and the column; a generator without a row in
   `earthing` has an isolated neutral.
 - **A part of the network without any path to earth has no rows** in the
-  zero-sequence matrix. pandapower keeps it connected through branches of
+  zero-sequence matrix, but for one in which a current circulates all the same
+  ([S](reports/S.md)). pandapower keeps it connected through branches of
   1e20 p.u.
 - **The neutral impedance of a YNyn transformer** is at the high-voltage
   neutral. pandapower adds it to the short-circuit impedance and splits
