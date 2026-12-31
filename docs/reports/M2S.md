@@ -340,11 +340,15 @@ numbers are those of a unit of 100 MVA behind a 110 kV feeder of 5000 MVA,
     the network, is calculated. The message names a bus at it. A closed switch
     without `z_ohm`, which joins its buses, is what is meant.
 
-    What the d.c. component does is asked of the network at frequencies at
-    which a reactance is smaller. With `ip`, `ith` or `ib` a connection without
-    any resistance is therefore refused earlier: here below 1e-9 ohm for `ith`
-    of the sources at one second, 1e-8 ohm at ten. With a resistance of a tenth
-    of its reactance the limit stays where it is.
+    What the d.c. component does is asked of the network at other frequencies.
+    At low ones, for what is left of it late, a reactance is smaller, and a
+    connection without any resistance is refused earlier: here below 1e-9 ohm
+    for `ith` of the sources at one second, 1e-8 ohm at ten. At high ones, for a
+    peak soon after the fault, everything but a resistance is larger. So with
+    `branch_results` and `ip` or `ith` one without any reactance is refused
+    below 2e-8 ohm, for any duration, and a hundred of them in a row below 2e-6
+    ohm each. With a resistance of a tenth of its reactance the limit stays
+    where it is.
 
     The zero sequence of a network whose neutral is isolated or compensated
     sees thousands of ohms, and connections of 1e-6 ohm, which are in use,
