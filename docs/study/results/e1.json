@@ -1,6 +1,6 @@
 {
  "config": {
-  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
+  "sha256": "23eb08d3dc228065db6a84bdee612ea284bbb2beb6d0c3d41752217c44817c3b",
   "values": {
    "binding_order": [
     "interlock",
@@ -109,7 +109,7 @@
     "when_grid_available": "grid_connected_mode_where_one_passes",
     "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。reuse 一节（R1–R5，结果再利用）只读 E3–E5 的结果，不影响 E1–E6 的取值和结果。",
    "droop": {
     "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
     "curtailment": {
@@ -209,6 +209,52 @@
     "judged": true,
     "tolerance_mvar": 0.01,
     "value": 0.95
+   },
+   "reuse": {
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 18 节",
+    "r1": {
+     "load_current": "largest_loading_of_the_kind_times_own_rated_current",
+     "objects": "switch_and_its_element",
+     "objects_note": "数据里没有间隔定义，以“每个开关所连的支路或馈线元件”为对象，不划分间隔",
+     "scopes": [
+      "all_passing",
+      "cover_modes"
+     ]
+    },
+    "r2": {
+     "levers": "sensitivity.cases",
+     "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的假设扰动（sensitivity.cases），不另拟",
+     "top": 10
+    },
+    "r3": {
+     "delay": "not_considered",
+     "delay_note": "变流器限流倍数只持续 0.2 s（converter_short_circuit.duration_s），本预筛不考虑保护延时",
+     "end_of_zone": "own_bus",
+     "end_of_zone_note": "2026-12-09 确认：末端一律取对象所在母线。对线路和主变偏乐观（近端电流大于末端）",
+     "enters_the_matrix": false,
+     "ik_min": "voltage_sources_only",
+     "ik_min_note": "沿用 E3 的 Ik min 口径（short_circuit.min）：只计电压源，变流器 Σk·In 另列、不计入比值；没有电压源结果的工况标“无数据”，不估算",
+     "min_ratio": 1.5,
+     "min_ratio_note": "保护范围末端的最小短路电流 ÷ 最大负荷电流的门槛，低于即标“过流保护不成立”。1.5 为项目负责人 2026-12-09 给定的预筛默认值，不是保护定值，也不是灵敏系数的规程值"
+    },
+    "r4": {
+     "legal_state": "no_interlock_rule_and_at_most_one_pcc_closed",
+     "legal_state_note": "中间状态按 interlocks 一节的闭锁规则判（无事故、全部设备在运），并且至多合一台 PCC 开关；接地变联锁（并网全退、离网每岛一台）在中间状态只记录不判，框架 7.4 已接受并网转离网瞬间 35 kV 短时无接地源",
+     "operating_states": "section_state",
+     "switches": "ties_pcc_and_earthing_transformers"
+    },
+    "r5": {
+     "enters_the_ranking": false,
+     "events": [
+      "NONE"
+     ],
+     "grid_connected_availability": "BOTH",
+     "grid_connected_availability_note": "并网断面的外网状态取 BOTH：断面的并网点都是矿区侧，四套拓扑里 BOTH 与 MINE_ONLY 的判据表给出同一个方式",
+     "mode": "criteria_table_first",
+     "years": "by_group_not_added"
+    },
+    "resolution": "stored_extremes_per_voltage_level",
+    "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值"
    },
    "scenario": {
     "grid_connected_states": [
@@ -665,27 +711,27 @@
   "T1": {
    "max_abs_difference": {
     "res_bus": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10,
-     "va_degree": 4.295230837669806e-12,
-     "vm_pu": 2.349231920106831e-13
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10,
+     "va_degree": 4.615863247181551e-12,
+     "vm_pu": 2.4436008771999695e-13
     },
     "res_ext_grid": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10
     },
     "res_gen": {
-     "p_mw": 2.5068835896036035e-11,
-     "q_mvar": 7.149836278586008e-11,
+     "p_mw": 1.8609114249557024e-11,
+     "q_mvar": 7.562839243746566e-11,
      "vm_pu": 0.0
     },
     "res_line": {
-     "i_ka": 1.2011225347663412e-12,
-     "loading_percent": 2.1642065917149012e-10,
-     "p_from_mw": 2.984279490192421e-11,
-     "p_to_mw": 2.915534480507631e-11,
-     "q_from_mvar": 7.105427357601002e-11,
-     "q_to_mvar": 6.963579712859769e-11
+     "i_ka": 1.0854095400247843e-12,
+     "loading_percent": 1.9556978259060998e-10,
+     "p_from_mw": 2.8475000135586015e-11,
+     "p_to_mw": 2.843236757144041e-11,
+     "q_from_mvar": 6.3868910160636e-11,
+     "q_to_mvar": 6.37871977460236e-11
     },
     "res_load": {
      "p_mw": 0.0,
@@ -704,18 +750,18 @@
      "q_mvar": 0.0
     },
     "res_trafo": {
-     "loading_percent": 2.7973356964139384e-10,
-     "p_hv_mw": 2.4726012903819594e-11,
-     "p_lv_mw": 2.5068835896036035e-11,
-     "q_hv_mvar": 6.697931098642584e-11,
-     "q_lv_mvar": 7.149836278586008e-11
+     "loading_percent": 2.2117774278740399e-10,
+     "p_hv_mw": 1.7820411812863313e-11,
+     "p_lv_mw": 1.8609114249557024e-11,
+     "q_hv_mvar": 6.566125421159086e-11,
+     "q_lv_mvar": 7.562839243746566e-11
     }
    },
-   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dva_degree": 4.295230837669806e-12,
-   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dvm_pu": 2.349231920106831e-13,
-   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "max_abs_dva_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.615863247181551e-12,
+   "max_abs_dvm_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.4436008771999695e-13,
+   "max_abs_dvm_pu_vs_published": 2.462474668618597e-13,
    "passed": true,
    "published_bus_values_compared": 1238,
    "sections_compared": 54
@@ -723,27 +769,27 @@
   "T2": {
    "max_abs_difference": {
     "res_bus": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10,
-     "va_degree": 4.295230837669806e-12,
-     "vm_pu": 2.349231920106831e-13
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10,
+     "va_degree": 4.615863247181551e-12,
+     "vm_pu": 2.4436008771999695e-13
     },
     "res_ext_grid": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10
     },
     "res_gen": {
-     "p_mw": 2.5068835896036035e-11,
-     "q_mvar": 7.149836278586008e-11,
+     "p_mw": 1.8609114249557024e-11,
+     "q_mvar": 7.562839243746566e-11,
      "vm_pu": 0.0
     },
     "res_line": {
-     "i_ka": 1.2011225347663412e-12,
-     "loading_percent": 2.1642065917149012e-10,
-     "p_from_mw": 2.984279490192421e-11,
-     "p_to_mw": 2.915534480507631e-11,
-     "q_from_mvar": 7.105427357601002e-11,
-     "q_to_mvar": 6.963579712859769e-11
+     "i_ka": 1.0854095400247843e-12,
+     "loading_percent": 1.9556978259060998e-10,
+     "p_from_mw": 2.8475000135586015e-11,
+     "p_to_mw": 2.843236757144041e-11,
+     "q_from_mvar": 6.3868910160636e-11,
+     "q_to_mvar": 6.37871977460236e-11
     },
     "res_load": {
      "p_mw": 0.0,
@@ -762,18 +808,18 @@
      "q_mvar": 0.0
     },
     "res_trafo": {
-     "loading_percent": 2.7973356964139384e-10,
-     "p_hv_mw": 2.4726012903819594e-11,
-     "p_lv_mw": 2.5068835896036035e-11,
-     "q_hv_mvar": 6.697931098642584e-11,
-     "q_lv_mvar": 7.149836278586008e-11
+     "loading_percent": 2.2117774278740399e-10,
+     "p_hv_mw": 1.7820411812863313e-11,
+     "p_lv_mw": 1.8609114249557024e-11,
+     "q_hv_mvar": 6.566125421159086e-11,
+     "q_lv_mvar": 7.562839243746566e-11
     }
    },
-   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dva_degree": 4.295230837669806e-12,
-   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dvm_pu": 2.349231920106831e-13,
-   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "max_abs_dva_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.615863247181551e-12,
+   "max_abs_dvm_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.4436008771999695e-13,
+   "max_abs_dvm_pu_vs_published": 2.462474668618597e-13,
    "passed": true,
    "published_bus_values_compared": 1238,
    "sections_compared": 54
@@ -781,27 +827,27 @@
   "T3": {
    "max_abs_difference": {
     "res_bus": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10,
-     "va_degree": 4.295230837669806e-12,
-     "vm_pu": 2.349231920106831e-13
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10,
+     "va_degree": 4.615863247181551e-12,
+     "vm_pu": 2.4436008771999695e-13
     },
     "res_ext_grid": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10
     },
     "res_gen": {
-     "p_mw": 2.5068835896036035e-11,
-     "q_mvar": 7.149836278586008e-11,
+     "p_mw": 1.8609114249557024e-11,
+     "q_mvar": 7.562839243746566e-11,
      "vm_pu": 0.0
     },
     "res_line": {
-     "i_ka": 1.2011225347663412e-12,
-     "loading_percent": 2.1642065917149012e-10,
-     "p_from_mw": 2.984279490192421e-11,
-     "p_to_mw": 2.915534480507631e-11,
-     "q_from_mvar": 7.105427357601002e-11,
-     "q_to_mvar": 6.963579712859769e-11
+     "i_ka": 1.0854095400247843e-12,
+     "loading_percent": 1.9556978259060998e-10,
+     "p_from_mw": 2.8475000135586015e-11,
+     "p_to_mw": 2.843236757144041e-11,
+     "q_from_mvar": 6.3868910160636e-11,
+     "q_to_mvar": 6.37871977460236e-11
     },
     "res_load": {
      "p_mw": 0.0,
@@ -820,18 +866,18 @@
      "q_mvar": 0.0
     },
     "res_trafo": {
-     "loading_percent": 2.7973356964139384e-10,
-     "p_hv_mw": 2.4726012903819594e-11,
-     "p_lv_mw": 2.5068835896036035e-11,
-     "q_hv_mvar": 6.697931098642584e-11,
-     "q_lv_mvar": 7.149836278586008e-11
+     "loading_percent": 2.2117774278740399e-10,
+     "p_hv_mw": 1.7820411812863313e-11,
+     "p_lv_mw": 1.8609114249557024e-11,
+     "q_hv_mvar": 6.566125421159086e-11,
+     "q_lv_mvar": 7.562839243746566e-11
     }
    },
-   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dva_degree": 4.295230837669806e-12,
-   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dvm_pu": 2.349231920106831e-13,
-   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "max_abs_dva_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.615863247181551e-12,
+   "max_abs_dvm_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.4436008771999695e-13,
+   "max_abs_dvm_pu_vs_published": 2.462474668618597e-13,
    "passed": true,
    "published_bus_values_compared": 1238,
    "sections_compared": 54
@@ -839,27 +885,27 @@
   "T4": {
    "max_abs_difference": {
     "res_bus": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10,
-     "va_degree": 4.295230837669806e-12,
-     "vm_pu": 2.349231920106831e-13
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10,
+     "va_degree": 4.615863247181551e-12,
+     "vm_pu": 2.4436008771999695e-13
     },
     "res_ext_grid": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10
     },
     "res_gen": {
-     "p_mw": 2.5068835896036035e-11,
-     "q_mvar": 7.149836278586008e-11,
+     "p_mw": 1.8609114249557024e-11,
+     "q_mvar": 7.562839243746566e-11,
      "vm_pu": 0.0
     },
     "res_line": {
-     "i_ka": 1.2011225347663412e-12,
-     "loading_percent": 2.1642065917149012e-10,
-     "p_from_mw": 2.984279490192421e-11,
-     "p_to_mw": 2.915534480507631e-11,
-     "q_from_mvar": 7.105427357601002e-11,
-     "q_to_mvar": 6.963579712859769e-11
+     "i_ka": 1.0854095400247843e-12,
+     "loading_percent": 1.9556978259060998e-10,
+     "p_from_mw": 2.8475000135586015e-11,
+     "p_to_mw": 2.843236757144041e-11,
+     "q_from_mvar": 6.3868910160636e-11,
+     "q_to_mvar": 6.37871977460236e-11
     },
     "res_load": {
      "p_mw": 0.0,
@@ -878,18 +924,18 @@
      "q_mvar": 0.0
     },
     "res_trafo": {
-     "loading_percent": 2.7973356964139384e-10,
-     "p_hv_mw": 2.4726012903819594e-11,
-     "p_lv_mw": 2.5068835896036035e-11,
-     "q_hv_mvar": 6.697931098642584e-11,
-     "q_lv_mvar": 7.149836278586008e-11
+     "loading_percent": 2.2117774278740399e-10,
+     "p_hv_mw": 1.7820411812863313e-11,
+     "p_lv_mw": 1.8609114249557024e-11,
+     "q_hv_mvar": 6.566125421159086e-11,
+     "q_lv_mvar": 7.562839243746566e-11
     }
    },
-   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dva_degree": 4.295230837669806e-12,
-   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dvm_pu": 2.349231920106831e-13,
-   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "max_abs_dva_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.615863247181551e-12,
+   "max_abs_dvm_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.4436008771999695e-13,
+   "max_abs_dvm_pu_vs_published": 2.462474668618597e-13,
    "passed": true,
    "published_bus_values_compared": 1238,
    "sections_compared": 54
@@ -897,27 +943,27 @@
   "mother": {
    "max_abs_difference": {
     "res_bus": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10,
-     "va_degree": 4.295230837669806e-12,
-     "vm_pu": 2.349231920106831e-13
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10,
+     "va_degree": 4.615863247181551e-12,
+     "vm_pu": 2.4436008771999695e-13
     },
     "res_ext_grid": {
-     "p_mw": 6.110667527536862e-11,
-     "q_mvar": 1.4432899320127035e-10
+     "p_mw": 5.826450433232822e-11,
+     "q_mvar": 1.0729195309977513e-10
     },
     "res_gen": {
-     "p_mw": 2.5068835896036035e-11,
-     "q_mvar": 7.149836278586008e-11,
+     "p_mw": 1.8609114249557024e-11,
+     "q_mvar": 7.562839243746566e-11,
      "vm_pu": 0.0
     },
     "res_line": {
-     "i_ka": 1.2011225347663412e-12,
-     "loading_percent": 2.1642065917149012e-10,
-     "p_from_mw": 2.984279490192421e-11,
-     "p_to_mw": 2.915534480507631e-11,
-     "q_from_mvar": 7.105427357601002e-11,
-     "q_to_mvar": 6.963579712859769e-11
+     "i_ka": 1.0854095400247843e-12,
+     "loading_percent": 1.9556978259060998e-10,
+     "p_from_mw": 2.8475000135586015e-11,
+     "p_to_mw": 2.843236757144041e-11,
+     "q_from_mvar": 6.3868910160636e-11,
+     "q_to_mvar": 6.37871977460236e-11
     },
     "res_load": {
      "p_mw": 0.0,
@@ -936,18 +982,18 @@
      "q_mvar": 0.0
     },
     "res_trafo": {
-     "loading_percent": 2.7973356964139384e-10,
-     "p_hv_mw": 2.4726012903819594e-11,
-     "p_lv_mw": 2.5068835896036035e-11,
-     "q_hv_mvar": 6.697931098642584e-11,
-     "q_lv_mvar": 7.149836278586008e-11
+     "loading_percent": 2.2117774278740399e-10,
+     "p_hv_mw": 1.7820411812863313e-11,
+     "p_lv_mw": 1.8609114249557024e-11,
+     "q_hv_mvar": 6.566125421159086e-11,
+     "q_lv_mvar": 7.562839243746566e-11
     }
    },
-   "max_abs_dva_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dva_degree": 4.295230837669806e-12,
-   "max_abs_dvm_at": "S4-B-END_INSIDE/BUS_LOAD_10_I",
-   "max_abs_dvm_pu": 2.349231920106831e-13,
-   "max_abs_dvm_pu_vs_published": 2.4713564528155985e-13,
+   "max_abs_dva_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dva_degree": 4.615863247181551e-12,
+   "max_abs_dvm_at": "S4-B-START/BUS_LOAD_10_I",
+   "max_abs_dvm_pu": 2.4436008771999695e-13,
+   "max_abs_dvm_pu_vs_published": 2.462474668618597e-13,
    "passed": true,
    "published_bus_values_compared": 1238,
    "sections_compared": 54

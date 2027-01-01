@@ -1,6 +1,6 @@
 {
  "config": {
-  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
+  "sha256": "23eb08d3dc228065db6a84bdee612ea284bbb2beb6d0c3d41752217c44817c3b",
   "values": {
    "binding_order": [
     "interlock",
@@ -109,7 +109,7 @@
     "when_grid_available": "grid_connected_mode_where_one_passes",
     "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。reuse 一节（R1–R5，结果再利用）只读 E3–E5 的结果，不影响 E1–E6 的取值和结果。",
    "droop": {
     "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
     "curtailment": {
@@ -209,6 +209,52 @@
     "judged": true,
     "tolerance_mvar": 0.01,
     "value": 0.95
+   },
+   "reuse": {
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 18 节",
+    "r1": {
+     "load_current": "largest_loading_of_the_kind_times_own_rated_current",
+     "objects": "switch_and_its_element",
+     "objects_note": "数据里没有间隔定义，以“每个开关所连的支路或馈线元件”为对象，不划分间隔",
+     "scopes": [
+      "all_passing",
+      "cover_modes"
+     ]
+    },
+    "r2": {
+     "levers": "sensitivity.cases",
+     "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的假设扰动（sensitivity.cases），不另拟",
+     "top": 10
+    },
+    "r3": {
+     "delay": "not_considered",
+     "delay_note": "变流器限流倍数只持续 0.2 s（converter_short_circuit.duration_s），本预筛不考虑保护延时",
+     "end_of_zone": "own_bus",
+     "end_of_zone_note": "2026-12-09 确认：末端一律取对象所在母线。对线路和主变偏乐观（近端电流大于末端）",
+     "enters_the_matrix": false,
+     "ik_min": "voltage_sources_only",
+     "ik_min_note": "沿用 E3 的 Ik min 口径（short_circuit.min）：只计电压源，变流器 Σk·In 另列、不计入比值；没有电压源结果的工况标“无数据”，不估算",
+     "min_ratio": 1.5,
+     "min_ratio_note": "保护范围末端的最小短路电流 ÷ 最大负荷电流的门槛，低于即标“过流保护不成立”。1.5 为项目负责人 2026-12-09 给定的预筛默认值，不是保护定值，也不是灵敏系数的规程值"
+    },
+    "r4": {
+     "legal_state": "no_interlock_rule_and_at_most_one_pcc_closed",
+     "legal_state_note": "中间状态按 interlocks 一节的闭锁规则判（无事故、全部设备在运），并且至多合一台 PCC 开关；接地变联锁（并网全退、离网每岛一台）在中间状态只记录不判，框架 7.4 已接受并网转离网瞬间 35 kV 短时无接地源",
+     "operating_states": "section_state",
+     "switches": "ties_pcc_and_earthing_transformers"
+    },
+    "r5": {
+     "enters_the_ranking": false,
+     "events": [
+      "NONE"
+     ],
+     "grid_connected_availability": "BOTH",
+     "grid_connected_availability_note": "并网断面的外网状态取 BOTH：断面的并网点都是矿区侧，四套拓扑里 BOTH 与 MINE_ONLY 的判据表给出同一个方式",
+     "mode": "criteria_table_first",
+     "years": "by_group_not_added"
+    },
+    "resolution": "stored_extremes_per_voltage_level",
+    "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值"
    },
    "scenario": {
     "grid_connected_states": [
@@ -747,7 +793,7 @@
     "cells_with_control": 6048,
     "cells_with_grid_bess_reactive_power": 1388,
     "cells_with_taps_moved": 1552,
-    "largest_grid_bess_reactive_power_mvar": 4.7816487260441995,
+    "largest_grid_bess_reactive_power_mvar": 4.781648726049804,
     "notes": {
      "no storage converter for reactive power": 8,
      "tap changer between two positions": 88,
@@ -825,9 +871,9 @@
      "cases_without_voltage_source": 0,
      "highest_capacitive_current_10kv_a": "no data",
      "highest_capacitive_current_35kv_a": 49.075181315194335,
-     "lowest_ik_min_sources_10kv_ka": 12.827149005192245,
+     "lowest_ik_min_sources_10kv_ka": 12.827149005192249,
      "lowest_ik_min_sources_10kv_ka_at": "T1-M02 OUT_LINE_STATION_I",
-     "lowest_ik_min_sources_35kv_ka": 9.464614584476188,
+     "lowest_ik_min_sources_35kv_ka": 9.46461458447623,
      "lowest_ik_min_sources_35kv_ka_at": "T1-M01 OUT_LINE_STATION_I",
      "lowest_scr_min": 3.2682050685979855,
      "lowest_scr_min_at": "T1-M02 OUT_LINE_STATION_I"
@@ -837,11 +883,11 @@
      "cases_without_voltage_source": 0,
      "highest_capacitive_current_10kv_a": "no data",
      "highest_capacitive_current_35kv_a": 49.075181315194335,
-     "lowest_ik_min_sources_10kv_ka": 4.992483364309816,
-     "lowest_ik_min_sources_10kv_ka_at": "T1-M03 NONE",
-     "lowest_ik_min_sources_35kv_ka": 1.85946722077566,
+     "lowest_ik_min_sources_10kv_ka": 4.85776465798356,
+     "lowest_ik_min_sources_10kv_ka_at": "T1-M03 OUT_LINE_STATION_I",
+     "lowest_ik_min_sources_35kv_ka": 1.7946178125959793,
      "lowest_ik_min_sources_35kv_ka_at": "T1-M03 OUT_LINE_STATION_I",
-     "lowest_scr_min": 0.5683025447558061,
+     "lowest_scr_min": 0.5480073792989313,
      "lowest_scr_min_at": "T1-M03 OUT_LINE_STATION_I"
     },
     "record_only": true
@@ -872,7 +918,7 @@
     "cells_grid_connected_with_solution": 2352,
     "judged": true,
     "largest_shortfall_mvar": 2.4393644583156826,
-    "lowest_power_factor": 3.817705082995732e-06,
+    "lowest_power_factor": 3.817693600748586e-06,
     "target": 0.95
    },
    "scenario_coverage": 1.0,
@@ -885,8 +931,8 @@
     "failing": 6,
     "failing_peak_current": 0,
     "highest_converter_bound_ka": 4.521147479414075,
-    "highest_ik_max_10kv_ka": 33.78722031130402,
-    "highest_ik_max_35kv_ka": 21.968338727098445,
+    "highest_ik_max_10kv_ka": 33.78800845524039,
+    "highest_ik_max_35kv_ka": 21.96887568125816,
     "not_allowed": 16,
     "with_converter_fed_buses": 4
    }
@@ -963,7 +1009,7 @@
     "cells_with_control": 11760,
     "cells_with_grid_bess_reactive_power": 2628,
     "cells_with_taps_moved": 2544,
-    "largest_grid_bess_reactive_power_mvar": 4.781800591174964,
+    "largest_grid_bess_reactive_power_mvar": 4.781800591205682,
     "notes": {
      "tap changer between two positions": 164,
      "the control loops did not come to rest": 88
@@ -1050,11 +1096,11 @@
      "cases_without_voltage_source": 0,
      "highest_capacitive_current_10kv_a": "no data",
      "highest_capacitive_current_35kv_a": 49.075181315194335,
-     "lowest_ik_min_sources_10kv_ka": 4.992483364309501,
+     "lowest_ik_min_sources_10kv_ka": 4.857764657983161,
      "lowest_ik_min_sources_10kv_ka_at": "T2-M03 NONE",
-     "lowest_ik_min_sources_35kv_ka": 1.8594672207753689,
+     "lowest_ik_min_sources_35kv_ka": 1.7946178125957661,
      "lowest_ik_min_sources_35kv_ka_at": "T2-M03 NONE",
-     "lowest_scr_min": 0.5683025447557154,
+     "lowest_scr_min": 0.5480073792988723,
      "lowest_scr_min_at": "T2-M03 NONE"
     },
     "record_only": true
@@ -1085,7 +1131,7 @@
     "cells_grid_connected_with_solution": 4368,
     "judged": true,
     "largest_shortfall_mvar": null,
-    "lowest_power_factor": 3.817705082995732e-06,
+    "lowest_power_factor": 3.817693600748586e-06,
     "target": 0.95
    },
    "scenario_coverage": 1.0,
@@ -1098,8 +1144,8 @@
     "failing": 8,
     "failing_peak_current": 0,
     "highest_converter_bound_ka": 4.521147479414075,
-    "highest_ik_max_10kv_ka": 33.78722031130403,
-    "highest_ik_max_35kv_ka": 21.968338727098608,
+    "highest_ik_max_10kv_ka": 33.78800845524039,
+    "highest_ik_max_35kv_ka": 21.96887568125816,
     "not_allowed": 36,
     "with_converter_fed_buses": 12
    }
@@ -1176,7 +1222,7 @@
     "cells_with_control": 11676,
     "cells_with_grid_bess_reactive_power": 2718,
     "cells_with_taps_moved": 3768,
-    "largest_grid_bess_reactive_power_mvar": 4.819859487682083,
+    "largest_grid_bess_reactive_power_mvar": 4.819859487677879,
     "notes": {
      "no storage converter for reactive power": 8,
      "tap changer between two positions": 286,
@@ -1266,11 +1312,11 @@
      "cases_without_voltage_source": 0,
      "highest_capacitive_current_10kv_a": "no data",
      "highest_capacitive_current_35kv_a": 49.075181315194335,
-     "lowest_ik_min_sources_10kv_ka": 4.911535451432251,
+     "lowest_ik_min_sources_10kv_ka": 4.781100143363766,
      "lowest_ik_min_sources_10kv_ka_at": "T3-M03 NONE",
-     "lowest_ik_min_sources_35kv_ka": 1.859467220775511,
-     "lowest_ik_min_sources_35kv_ka_at": "T3-M06 OUT_LINE_STATION_I",
-     "lowest_scr_min": 0.5620930697521025,
+     "lowest_ik_min_sources_35kv_ka": 1.7946178125959753,
+     "lowest_ik_min_sources_35kv_ka_at": "T3-M03 OUT_LINE_STATION_I",
+     "lowest_scr_min": 0.5422327285786431,
      "lowest_scr_min_at": "T3-M03 OUT_TR_MAIN_II"
     },
     "record_only": true
@@ -1301,7 +1347,7 @@
     "cells_grid_connected_with_solution": 4452,
     "judged": true,
     "largest_shortfall_mvar": 2.4393644583156826,
-    "lowest_power_factor": 3.817705082995732e-06,
+    "lowest_power_factor": 3.817693600748586e-06,
     "target": 0.95
    },
    "scenario_coverage": 1.0,
@@ -1314,8 +1360,8 @@
     "failing": 6,
     "failing_peak_current": 0,
     "highest_converter_bound_ka": null,
-    "highest_ik_max_10kv_ka": 33.78722031130402,
-    "highest_ik_max_35kv_ka": 21.968338727098445,
+    "highest_ik_max_10kv_ka": 33.78800845524039,
+    "highest_ik_max_35kv_ka": 21.96887568125816,
     "not_allowed": 36,
     "with_converter_fed_buses": 0
    }
@@ -1393,7 +1439,7 @@
     "cells_with_control": 21420,
     "cells_with_grid_bess_reactive_power": 4174,
     "cells_with_taps_moved": 6088,
-    "largest_grid_bess_reactive_power_mvar": 4.819859487682083,
+    "largest_grid_bess_reactive_power_mvar": 4.819859487677879,
     "notes": {
      "tap changer between two positions": 516,
      "the control loops did not come to rest": 208
@@ -1473,7 +1519,7 @@
      "highest_capacitive_current_35kv_a": 49.075181315194335,
      "lowest_ik_min_sources_10kv_ka": 12.555419963587065,
      "lowest_ik_min_sources_10kv_ka_at": "T4-M13 NONE",
-     "lowest_ik_min_sources_35kv_ka": 2.1114639075910215,
+     "lowest_ik_min_sources_35kv_ka": 2.111463907591025,
      "lowest_ik_min_sources_35kv_ka_at": "T4-M05 NONE",
      "lowest_scr_min": 1.2956678831120598,
      "lowest_scr_min_at": "T4-M05 NONE"
@@ -1483,11 +1529,11 @@
      "cases_without_voltage_source": 0,
      "highest_capacitive_current_10kv_a": "no data",
      "highest_capacitive_current_35kv_a": 49.075181315194335,
-     "lowest_ik_min_sources_10kv_ka": 4.911535451432251,
+     "lowest_ik_min_sources_10kv_ka": 4.781100143363766,
      "lowest_ik_min_sources_10kv_ka_at": "T4-M15 NONE",
-     "lowest_ik_min_sources_35kv_ka": 1.8594672207753689,
+     "lowest_ik_min_sources_35kv_ka": 1.7946178125957661,
      "lowest_ik_min_sources_35kv_ka_at": "T4-M09 NONE",
-     "lowest_scr_min": 0.5620930697521025,
+     "lowest_scr_min": 0.5422327285786431,
      "lowest_scr_min_at": "T4-M15 OUT_TR_MAIN_II"
     },
     "record_only": true
@@ -1518,7 +1564,7 @@
     "cells_grid_connected_with_solution": 6804,
     "judged": true,
     "largest_shortfall_mvar": null,
-    "lowest_power_factor": 3.817705082995732e-06,
+    "lowest_power_factor": 3.817693600748586e-06,
     "target": 0.95
    },
    "scenario_coverage": 1.0,
@@ -1531,8 +1577,8 @@
     "failing": 8,
     "failing_peak_current": 0,
     "highest_converter_bound_ka": 2.2605737397070373,
-    "highest_ik_max_10kv_ka": 33.78722031130403,
-    "highest_ik_max_35kv_ka": 21.968338727098608,
+    "highest_ik_max_10kv_ka": 33.78800845524039,
+    "highest_ik_max_35kv_ka": 21.96887568125816,
     "not_allowed": 96,
     "with_converter_fed_buses": 24
    }

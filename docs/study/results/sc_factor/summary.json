@@ -3,10 +3,10 @@
   "factor_0.700": {
    "factor": 0.7,
    "matrix_sha256": {
-    "T1/matrix.csv": "6fc66985ffe6686664dded70f520639a79c250da3d0429f916d131f12f603114",
-    "T2/matrix.csv": "7be73cd85f402f55b63980cdcde731f4d8e333353ad2377d4999f7ab4f671b28",
-    "T3/matrix.csv": "30aa54905a3026952fb66efd4352e912d74fe3300ec429266b021c23b35793e4",
-    "T4/matrix.csv": "ae117dc9bee2f99d414733b994706404fd1bd2e0c5e719ed725ab234b38105ab"
+    "T1/matrix.csv": "cbdbf67b983e775b18c5eb8a5f828ff2d36d40afc2cb71c37d86bec95a90ddf0",
+    "T2/matrix.csv": "7e7d78092f3f675060b61eb91fb257c06f8c9e1deb288155abcd13761aa5fc34",
+    "T3/matrix.csv": "85b3379df3238a5f67fe925cc72c752a7ccf6db38e95e9d03f3afa9fb1df0c36",
+    "T4/matrix.csv": "0e6ecca41c4bbac1f039b27a1ce4b8ed4352d1638faeaf5c35531df0de084be4"
    },
    "order": "T4 > T3 > T2 > T1",
    "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
@@ -14,7 +14,7 @@
     {
      "coverage_bus_fault": 1.0,
      "coverage_other": 1.0,
-     "margin": 0.020722723484848483,
+     "margin": 0.020720791666666665,
      "mode_count": 4,
      "rank": 1,
      "retained_source_capacity": 0.9,
@@ -27,7 +27,7 @@
     {
      "coverage_bus_fault": 1.0,
      "coverage_other": 1.0,
-     "margin": 0.02213707683982684,
+     "margin": 0.022135145021645024,
      "mode_count": 4,
      "rank": 2,
      "retained_source_capacity": 0.8249353527890654,
@@ -40,7 +40,7 @@
     {
      "coverage_bus_fault": 1.0,
      "coverage_other": 1.0,
-     "margin": 0.02437887878787879,
+     "margin": 0.02437694696969697,
      "mode_count": 4,
      "rank": 3,
      "retained_source_capacity": 0.9,
@@ -53,7 +53,7 @@
     {
      "coverage_bus_fault": 1.0,
      "coverage_other": 1.0,
-     "margin": 0.025793232142857142,
+     "margin": 0.025791300324675324,
      "mode_count": 4,
      "rank": 4,
      "retained_source_capacity": 0.8249353527890654,
@@ -115,7 +115,7 @@
       }
      },
      "coverage_other": 1.0,
-     "margin": 0.025793232142857142,
+     "margin": 0.025791300324675324,
      "mode_count": 4,
      "modes": [
       "T1-M01",
@@ -131,8 +131,8 @@
       "failing": 3,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 3.164803235589852,
-      "highest_ik_max_10kv_ka": 31.796608048492843,
-      "highest_ik_max_35kv_ka": 20.61215556952162,
+      "highest_ik_max_10kv_ka": 31.797159749248603,
+      "highest_ik_max_35kv_ka": 20.612531437433947,
       "not_allowed": 16,
       "with_converter_fed_buses": 4
      },
@@ -190,7 +190,7 @@
       }
      },
      "coverage_other": 1.0,
-     "margin": 0.02437887878787879,
+     "margin": 0.02437694696969697,
      "mode_count": 4,
      "modes": [
       "T2-M07",
@@ -206,8 +206,8 @@
       "failing": 4,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 3.164803235589852,
-      "highest_ik_max_10kv_ka": 31.796608048492892,
-      "highest_ik_max_35kv_ka": 20.612155569521793,
+      "highest_ik_max_10kv_ka": 31.797159749248603,
+      "highest_ik_max_35kv_ka": 20.612531437433947,
       "not_allowed": 36,
       "with_converter_fed_buses": 12
      },
@@ -265,7 +265,7 @@
       }
      },
      "coverage_other": 1.0,
-     "margin": 0.02213707683982684,
+     "margin": 0.022135145021645024,
      "mode_count": 4,
      "modes": [
       "T3-M07",
@@ -281,8 +281,8 @@
       "failing": 3,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": null,
-      "highest_ik_max_10kv_ka": 31.796608048492843,
-      "highest_ik_max_35kv_ka": 20.61215556952162,
+      "highest_ik_max_10kv_ka": 31.797159749248603,
+      "highest_ik_max_35kv_ka": 20.612531437433947,
       "not_allowed": 36,
       "with_converter_fed_buses": 0
      },
@@ -340,7 +340,7 @@
       }
      },
      "coverage_other": 1.0,
-     "margin": 0.020722723484848483,
+     "margin": 0.020720791666666665,
      "mode_count": 4,
      "modes": [
       "T4-M19",
@@ -356,8 +356,8 @@
       "failing": 4,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 1.582401617794926,
-      "highest_ik_max_10kv_ka": 31.796608048492892,
-      "highest_ik_max_35kv_ka": 20.612155569521793,
+      "highest_ik_max_10kv_ka": 31.797159749248603,
+      "highest_ik_max_35kv_ka": 20.612531437433947,
       "not_allowed": 96,
       "with_converter_fed_buses": 24
      },
@@ -370,10 +370,10 @@
   "factor_0.800": {
    "factor": 0.8,
    "matrix_sha256": {
-    "T1/matrix.csv": "ae6975828a135a4cefae7025adbe9a3694b4fb32642b59e94223f326baa73bdc",
-    "T2/matrix.csv": "364e4640353a2e3379bfbae9a926a9f5f76197a197e449ce783d9ca369067831",
-    "T3/matrix.csv": "883501ed6ba03e92dfef76103ba23e504b8355771fcdfe093ca9ee7921418b49",
-    "T4/matrix.csv": "2bc74a764269bf4854ac46fc7bf31adf9844fd9f8313db6ab9f5c266ff6dd285"
+    "T1/matrix.csv": "9ca2cbf0989ba21d80e815871f3ce3bd0187421af34818ebe09736d49c260ca2",
+    "T2/matrix.csv": "6fed7f215df0c080a851373b9c722af12602704340d6b5b5acec8972371fc574",
+    "T3/matrix.csv": "0e594a3b3da55a1e00c2f1966c173cdf29bbbdfbff2827ee632f1e2877b2ea1e",
+    "T4/matrix.csv": "a71e4da3c370303b212ac6c774bf4838479fee8558f79cc5488e740da7473b35"
    },
    "order": "T4 > T3 > T2 > T1",
    "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
@@ -499,8 +499,8 @@
       "failing": 4,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 3.61691798353126,
-      "highest_ik_max_10kv_ka": 32.460145469429904,
-      "highest_ik_max_35kv_ka": 21.06421662204723,
+      "highest_ik_max_10kv_ka": 32.4607759845792,
+      "highest_ik_max_35kv_ka": 21.064646185375352,
       "not_allowed": 16,
       "with_converter_fed_buses": 4
      },
@@ -575,8 +575,8 @@
       "failing": 6,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 3.61691798353126,
-      "highest_ik_max_10kv_ka": 32.46014546942994,
-      "highest_ik_max_35kv_ka": 21.0642166220474,
+      "highest_ik_max_10kv_ka": 32.4607759845792,
+      "highest_ik_max_35kv_ka": 21.064646185375352,
       "not_allowed": 36,
       "with_converter_fed_buses": 12
      },
@@ -651,8 +651,8 @@
       "failing": 4,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": null,
-      "highest_ik_max_10kv_ka": 32.460145469429904,
-      "highest_ik_max_35kv_ka": 21.06421662204723,
+      "highest_ik_max_10kv_ka": 32.4607759845792,
+      "highest_ik_max_35kv_ka": 21.064646185375352,
       "not_allowed": 36,
       "with_converter_fed_buses": 0
      },
@@ -727,8 +727,8 @@
       "failing": 6,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 1.80845899176563,
-      "highest_ik_max_10kv_ka": 32.46014546942994,
-      "highest_ik_max_35kv_ka": 21.0642166220474,
+      "highest_ik_max_10kv_ka": 32.4607759845792,
+      "highest_ik_max_35kv_ka": 21.064646185375352,
       "not_allowed": 96,
       "with_converter_fed_buses": 24
      },
@@ -741,10 +741,10 @@
   "factor_0.900": {
    "factor": 0.9,
    "matrix_sha256": {
-    "T1/matrix.csv": "0a9807c29cc286972ab25943ade5f19df5a66b401b8a81211b5670ad2115eedb",
-    "T2/matrix.csv": "1e877fd54df866e39cee9e7d798e3e433207a740142cefca9db97824a021a962",
-    "T3/matrix.csv": "3120cc9d997819c2aa5d6364d61be0c48ab4385966418609e4f3396bb6149bb6",
-    "T4/matrix.csv": "e9a2bd81b320cc0870f10b3ba9284b40b2db54b6547bf50e1de0e0064d2b0f83"
+    "T1/matrix.csv": "964d0c17cf490f540fc5c18fead9911c609d16fba2334b327dae70c1d16005af",
+    "T2/matrix.csv": "3d39655785d46570a6584d1dd1c9136d3c8ad3c80a34151aabe7adc0c71b3451",
+    "T3/matrix.csv": "3f77af449a1085d8160becf73c3745dc726f2435f6cf9c920692f5aa1578a47c",
+    "T4/matrix.csv": "2f548372bb7868ac45f995b8d5d031dac23458010c34eb056b06d2223b7d88ce"
    },
    "order": "T4 > T3 > T2 > T1",
    "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
@@ -870,8 +870,8 @@
       "failing": 6,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 4.069032731472667,
-      "highest_ik_max_10kv_ka": 33.123682890366965,
-      "highest_ik_max_35kv_ka": 21.516277674572837,
+      "highest_ik_max_10kv_ka": 33.124392219909794,
+      "highest_ik_max_35kv_ka": 21.516760933316757,
       "not_allowed": 16,
       "with_converter_fed_buses": 4
      },
@@ -946,8 +946,8 @@
       "failing": 8,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 4.069032731472667,
-      "highest_ik_max_10kv_ka": 33.12368289036699,
-      "highest_ik_max_35kv_ka": 21.516277674573008,
+      "highest_ik_max_10kv_ka": 33.124392219909794,
+      "highest_ik_max_35kv_ka": 21.516760933316757,
       "not_allowed": 36,
       "with_converter_fed_buses": 12
      },
@@ -1022,8 +1022,8 @@
       "failing": 6,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": null,
-      "highest_ik_max_10kv_ka": 33.123682890366965,
-      "highest_ik_max_35kv_ka": 21.516277674572837,
+      "highest_ik_max_10kv_ka": 33.124392219909794,
+      "highest_ik_max_35kv_ka": 21.516760933316757,
       "not_allowed": 36,
       "with_converter_fed_buses": 0
      },
@@ -1098,8 +1098,8 @@
       "failing": 8,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 2.0345163657363337,
-      "highest_ik_max_10kv_ka": 33.12368289036699,
-      "highest_ik_max_35kv_ka": 21.516277674573008,
+      "highest_ik_max_10kv_ka": 33.124392219909794,
+      "highest_ik_max_35kv_ka": 21.516760933316757,
       "not_allowed": 96,
       "with_converter_fed_buses": 24
      },
@@ -1112,10 +1112,10 @@
   "factor_1.000": {
    "factor": 1.0,
    "matrix_sha256": {
-    "T1/matrix.csv": "c19799dbedcd2ffeb9a71873afe5a1385fa38f01adf25352ab09341a80a66d74",
-    "T2/matrix.csv": "ff0da86b85c85876bf15b84652db4bfd5d6e8b69c418d4e38c0753c1cf5c81c3",
-    "T3/matrix.csv": "48cd3748a53e2b38b79893bd66cb725a29f92b47fb9d10cc350b04b55a1b0e17",
-    "T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706"
+    "T1/matrix.csv": "5ceb642e4433a9ac11e578249064aead522a72c0828461a84af96a7d5e4e1bd9",
+    "T2/matrix.csv": "3a5922723b19e47b0ca75478e146069b63f9707c6a89a9f212d7372afffc7393",
+    "T3/matrix.csv": "f1c8b40e1cdee96a8e6fab440aa10c6334d7b51868da1f42998d4ec6c8a8bfbd",
+    "T4/matrix.csv": "0376c3313c6d9205fe8fb3deb02670afb073070b44c7c58c8b6761d9df031c31"
    },
    "order": "T4 > T3 > T2 > T1",
    "order_and_levels": "T4 >[不间断供电负荷比例] T3 >[不间断供电负荷比例] T2 >[不间断供电负荷比例] T1",
@@ -1241,8 +1241,8 @@
       "failing": 6,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 4.521147479414075,
-      "highest_ik_max_10kv_ka": 33.78722031130402,
-      "highest_ik_max_35kv_ka": 21.968338727098445,
+      "highest_ik_max_10kv_ka": 33.78800845524039,
+      "highest_ik_max_35kv_ka": 21.96887568125816,
       "not_allowed": 16,
       "with_converter_fed_buses": 4
      },
@@ -1317,8 +1317,8 @@
       "failing": 8,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 4.521147479414075,
-      "highest_ik_max_10kv_ka": 33.78722031130403,
-      "highest_ik_max_35kv_ka": 21.968338727098608,
+      "highest_ik_max_10kv_ka": 33.78800845524039,
+      "highest_ik_max_35kv_ka": 21.96887568125816,
       "not_allowed": 36,
       "with_converter_fed_buses": 12
      },
@@ -1393,8 +1393,8 @@
       "failing": 6,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": null,
-      "highest_ik_max_10kv_ka": 33.78722031130402,
-      "highest_ik_max_35kv_ka": 21.968338727098445,
+      "highest_ik_max_10kv_ka": 33.78800845524039,
+      "highest_ik_max_35kv_ka": 21.96887568125816,
       "not_allowed": 36,
       "with_converter_fed_buses": 0
      },
@@ -1469,8 +1469,8 @@
       "failing": 8,
       "failing_peak_current": 0,
       "highest_converter_bound_ka": 2.2605737397070373,
-      "highest_ik_max_10kv_ka": 33.78722031130403,
-      "highest_ik_max_35kv_ka": 21.968338727098608,
+      "highest_ik_max_10kv_ka": 33.78800845524039,
+      "highest_ik_max_35kv_ka": 21.96887568125816,
       "not_allowed": 96,
       "with_converter_fed_buses": 24
      },
@@ -1482,7 +1482,7 @@
   }
  },
  "config": {
-  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
+  "sha256": "23eb08d3dc228065db6a84bdee612ea284bbb2beb6d0c3d41752217c44817c3b",
   "values": {
    "binding_order": [
     "interlock",
@@ -1591,7 +1591,7 @@
     "when_grid_available": "grid_connected_mode_where_one_passes",
     "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。reuse 一节（R1–R5，结果再利用）只读 E3–E5 的结果，不影响 E1–E6 的取值和结果。",
    "droop": {
     "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
     "curtailment": {
@@ -1691,6 +1691,52 @@
     "judged": true,
     "tolerance_mvar": 0.01,
     "value": 0.95
+   },
+   "reuse": {
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 18 节",
+    "r1": {
+     "load_current": "largest_loading_of_the_kind_times_own_rated_current",
+     "objects": "switch_and_its_element",
+     "objects_note": "数据里没有间隔定义，以“每个开关所连的支路或馈线元件”为对象，不划分间隔",
+     "scopes": [
+      "all_passing",
+      "cover_modes"
+     ]
+    },
+    "r2": {
+     "levers": "sensitivity.cases",
+     "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的假设扰动（sensitivity.cases），不另拟",
+     "top": 10
+    },
+    "r3": {
+     "delay": "not_considered",
+     "delay_note": "变流器限流倍数只持续 0.2 s（converter_short_circuit.duration_s），本预筛不考虑保护延时",
+     "end_of_zone": "own_bus",
+     "end_of_zone_note": "2026-12-09 确认：末端一律取对象所在母线。对线路和主变偏乐观（近端电流大于末端）",
+     "enters_the_matrix": false,
+     "ik_min": "voltage_sources_only",
+     "ik_min_note": "沿用 E3 的 Ik min 口径（short_circuit.min）：只计电压源，变流器 Σk·In 另列、不计入比值；没有电压源结果的工况标“无数据”，不估算",
+     "min_ratio": 1.5,
+     "min_ratio_note": "保护范围末端的最小短路电流 ÷ 最大负荷电流的门槛，低于即标“过流保护不成立”。1.5 为项目负责人 2026-12-09 给定的预筛默认值，不是保护定值，也不是灵敏系数的规程值"
+    },
+    "r4": {
+     "legal_state": "no_interlock_rule_and_at_most_one_pcc_closed",
+     "legal_state_note": "中间状态按 interlocks 一节的闭锁规则判（无事故、全部设备在运），并且至多合一台 PCC 开关；接地变联锁（并网全退、离网每岛一台）在中间状态只记录不判，框架 7.4 已接受并网转离网瞬间 35 kV 短时无接地源",
+     "operating_states": "section_state",
+     "switches": "ties_pcc_and_earthing_transformers"
+    },
+    "r5": {
+     "enters_the_ranking": false,
+     "events": [
+      "NONE"
+     ],
+     "grid_connected_availability": "BOTH",
+     "grid_connected_availability_note": "并网断面的外网状态取 BOTH：断面的并网点都是矿区侧，四套拓扑里 BOTH 与 MINE_ONLY 的判据表给出同一个方式",
+     "mode": "criteria_table_first",
+     "years": "by_group_not_added"
+    },
+    "resolution": "stored_extremes_per_voltage_level",
+    "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值"
    },
    "scenario": {
     "grid_connected_states": [
@@ -2156,14 +2202,14 @@
   },
   "e3": {
    "files": {
-    "T1/cells.csv": "8084d953279550f6f9e02460a38c518fbb89e059241d8fa6ccf11e1ea5f77cee",
-    "T1/matrix.csv": "c19799dbedcd2ffeb9a71873afe5a1385fa38f01adf25352ab09341a80a66d74",
-    "T2/cells.csv": "b39299d9c6954b7486aca199427885b74684a56e5fb7f10cab5231da6c554caf",
-    "T2/matrix.csv": "ff0da86b85c85876bf15b84652db4bfd5d6e8b69c418d4e38c0753c1cf5c81c3",
-    "T3/cells.csv": "3fad6fe24577434bf2fa0acb2d6a52f2ea8fbd230ccf7cc1a78db3228e74aa48",
-    "T3/matrix.csv": "48cd3748a53e2b38b79893bd66cb725a29f92b47fb9d10cc350b04b55a1b0e17",
-    "T4/cells.csv": "74b580211362399c622a6dd7233b2aea53bf92cf1577f62b6bfc7f79449c136f",
-    "T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706"
+    "T1/cells.csv": "8e6a867a65178656657ad2cb77ac845a751407bc39472e8cce3226fa3df3bc79",
+    "T1/matrix.csv": "5ceb642e4433a9ac11e578249064aead522a72c0828461a84af96a7d5e4e1bd9",
+    "T2/cells.csv": "a715ff11bfef9d6aa863e75835ba758690fe734f3f07f7b56af9b4e0cca59102",
+    "T2/matrix.csv": "3a5922723b19e47b0ca75478e146069b63f9707c6a89a9f212d7372afffc7393",
+    "T3/cells.csv": "dd5abbb47006eb73dc85a01f53bc6eb4009cab16dbc58fc2adaf9629f1357a6e",
+    "T3/matrix.csv": "f1c8b40e1cdee96a8e6fab440aa10c6334d7b51868da1f42998d4ec6c8a8bfbd",
+    "T4/cells.csv": "fa2145e4ced938a1512a694260af17d1790ac2236cb92b33a50a98ea72a2b585",
+    "T4/matrix.csv": "0376c3313c6d9205fe8fb3deb02670afb073070b44c7c58c8b6761d9df031c31"
    }
   },
   "sections": {
