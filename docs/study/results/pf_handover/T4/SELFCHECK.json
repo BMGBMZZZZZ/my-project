@@ -1,5 +1,5 @@
 {
- "manifest_sha256": "7d6add4a2d9bc8ec4272535333e34f821a7c2dc1dbd451ebba3d1e66b158f7c6",
+ "manifest_sha256": "1e1028ff0c64130d567384f798ae5429e46754887fc898c15c6795de139ae82e",
  "passed": true,
  "checks": [
   {
@@ -9,11 +9,11 @@
    "findings": [],
    "stats": {
     "adopted_cells": 1848,
-    "reference_cells": 11,
+    "reference_cells": 12,
     "max_abs_dev": {
      "vm_pu": 4.9525268330796735e-09,
      "flow": 4.9626917686396155e-08,
-     "margin": 4.949100018691865e-10
+     "margin": 4.950104770529151e-10
     }
    }
   },
@@ -23,11 +23,11 @@
    "passed": true,
    "findings": [],
    "stats": {
-    "cells": 11,
+    "cells": 12,
     "max_abs_dev": {
-     "vm_pu": 3.1522669363681644e-07,
-     "va_degree": 1.5500804053658612e-06,
-     "flow": 9.619997176302242e-05
+     "vm_pu": 3.173250073817968e-07,
+     "va_degree": 1.6016853550127053e-06,
+     "flow": 9.70554240282695e-05
     },
     "solver": "pandapower 3.5.6"
    }
@@ -38,7 +38,7 @@
    "passed": true,
    "findings": [],
    "stats": {
-    "max_abs_island_residual_mw": 7.767622049405768e-06
+    "max_abs_island_residual_mw": 7.806684685578104e-06
    }
   },
   {
@@ -47,7 +47,7 @@
    "passed": true,
    "findings": [],
    "stats": {
-    "reference_cells": 11,
+    "reference_cells": 12,
     "post_action_rows": 257,
     "formal_events": 11,
     "supplementary_events": 16

@@ -68,25 +68,22 @@
   },
   "formal_results": {
    "files": {
-    "docs/study/results/e3/T4/ik_max.csv": "3bbae7467ad325ddaa5a6c84887832476cb80d842a2efa04f4f975b5d9e7dce0",
-    "docs/study/results/e3/T4/ik_min.csv": "c2c6b6aa3805d78abbf3b5406d79715cda19df330a6c79ab9d47d9631926e7e0",
-    "docs/study/results/e3/T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706",
+    "docs/study/results/e3/T4/ik_max.csv": "35722c85d353380c74622885d25cf183373df1d048c6670e3a0cd95e1d5cfe85",
+    "docs/study/results/e3/T4/ik_min.csv": "baa9fed194465cab5e651f3d7ebe558093ae548896cb34f94984dbda4a1f440b",
+    "docs/study/results/e3/T4/matrix.csv": "0376c3313c6d9205fe8fb3deb02670afb073070b44c7c58c8b6761d9df031c31",
     "docs/study/results/e4/T4/cover.csv": "a82ae43a6b4d3d7b2108c0ed037662d1a1813a666887fa447eeaf2ca5f81c50c",
     "docs/study/results/e4/T4/criteria_table.csv": "fd471f215dcee88bb67e2ddc7b4cca9c85fc18ca9a153668c2fa1f172a200dcc",
-    "docs/study/results/e4/T4/motor_start.csv": "53b5771d5edd484e4829f2e27a30a3a4fbee394915109888f9f3cfc129643de1"
+    "docs/study/results/e4/T4/motor_start.csv": "f004a03bf39f1f4a4a680ec6819d01c4bc4817d030e8b6433a0df56523285aeb"
    }
   },
   "study_layer": {
-   "repository_commit": "0e9a419050ec06e830a80795a0ef864c9fc98154",
-   "modified": [
-    "python/perunit_study/__main__.py",
-    "python/perunit_study/pf/"
-   ],
+   "repository_commit": "f32b342ef77ded6eb6700371f7b2e2ee52dd2d8a",
+   "modified": [],
    "framework": {
     "path": "docs/study/FRAMEWORK.md",
     "version": "v1.8",
-    "sha256": "1da9d6f23276a21281a6a192ffe6cec56beebc005d98a709fca7a224de7079d3",
-    "commit": "6cb20a22120696f240f69816c9fe3cae7d434226"
+    "sha256": "a25afa356b6e0e324f53465428cab788d70de6a27105bd4006dad07885020655",
+    "commit": "c0ba1e22ec5e297802684286585bafd85ef5bbe2"
    },
    "criteria": {
     "path": "python/perunit_study/config/criteria.json",
@@ -140,8 +137,10 @@
      "event_class:元件N-1"
     ],
     "S001|NONE|NONE@T4-M21": [
-     "criterion:short_circuit",
      "criterion:peak_current"
+    ],
+    "S001|NONE|OUT_LINE_STATION_I@T4-M21": [
+     "criterion:short_circuit"
     ],
     "S002|BOTH|BUSFAULT_BUS_NEW_35_I@T4-M19": [
      "criterion:line_loading"
@@ -776,7 +775,7 @@
    "nullable": {}
   },
   "reference/adopted_margins.csv": {
-   "sha256": "be449472b05193cb7b8eea2c490e3f34ee6f444844abaf3371f9fd9820a28630",
+   "sha256": "4f0f3479960521ffa9def7666d777f46d3fe6f48644c28f05c52afb02ac40036",
    "rows": 1848,
    "columns": [
     "cell_id",
@@ -802,8 +801,8 @@
    }
   },
   "reference/branch.csv": {
-   "sha256": "f41f8014f7db1a078b73474e68a7c4b12e39fef94330d3dc365aba795fb7cade",
-   "rows": 220,
+   "sha256": "591f57c09464b5c633eae8ec41151eacc7ecb8cbdc743e97bc2a91587ad736cf",
+   "rows": 240,
    "columns": [
     "cell_id",
     "branch_id",
@@ -843,8 +842,8 @@
    }
   },
   "reference/bus.csv": {
-   "sha256": "02575baea67573736ede192ff40739ca2e14095d9e1d6102d6a644e6887404ab",
-   "rows": 264,
+   "sha256": "66e25081b7f43260280bec2e541ef602e454df7f6eb9ec3c835c35b29dad0149",
+   "rows": 288,
    "columns": [
     "cell_id",
     "bus_id",
@@ -865,8 +864,8 @@
    }
   },
   "reference/cells.csv": {
-   "sha256": "b0d7f8057c937eed1565dd84fa9a139105029b8c89d16657ed71edde8cb3f5cb",
-   "rows": 11,
+   "sha256": "76f25b248acc7b7ac5ffdcc043d558c3cb0470a8f7c4976c2d200ef94bf2362d",
+   "rows": 12,
    "columns": [
     "cell_id",
     "section",
@@ -941,8 +940,8 @@
    }
   },
   "reference/load.csv": {
-   "sha256": "7cff42827a4fb42d6b04e3f5213624801f65177fa821e8991bba96efb78e7c62",
-   "rows": 66,
+   "sha256": "4a88b09bdb0a7f5039b91e45377002f7be0975d4b0ea6828fe29292c2e97221e",
+   "rows": 72,
    "columns": [
     "cell_id",
     "load_id",
@@ -958,7 +957,7 @@
    "nullable": {}
   },
   "reference/sc_max.csv": {
-   "sha256": "ea57fce64be6360185efb96ba22fe764b393046f5be0b45b93888e49634b4e20",
+   "sha256": "3303567da3ad220dfe7bfe7d80f1588a4f89efba45343317613e29e58efd579a",
    "rows": 572,
    "columns": [
     "mode_id",
@@ -990,7 +989,7 @@
    }
   },
   "reference/sc_min.csv": {
-   "sha256": "8fcd47a98bff47ed11d91602791cde7814b1a3df2c64b85b27cecc0f7a62ba4b",
+   "sha256": "70aa27db4ca2a0e9c0b1025af36cd4d786c31d7d07b7706a7c0ed07362c7799a",
    "rows": 572,
    "columns": [
     "mode_id",
@@ -1016,8 +1015,8 @@
    }
   },
   "reference/shunt.csv": {
-   "sha256": "2b8a1879b83249cc34cd0bc2fe255ec6e8f2299aa4442b4ffd819ed328e01401",
-   "rows": 44,
+   "sha256": "dc97b183f65005d97237fea657bf0dc1fe71de46f5144945373d27adcfec0961",
+   "rows": 48,
    "columns": [
     "cell_id",
     "cap_id",
@@ -1030,8 +1029,8 @@
    "nullable": {}
   },
   "reference/source.csv": {
-   "sha256": "a0a3e30faed2ba308d356e7227b5e7e9489dc4685fd2f73d20e722707bd7e8e0",
-   "rows": 132,
+   "sha256": "cae7167d713bfe940ba32ea4c5712b9fb8281648940c39ddb56b996a3608dc60",
+   "rows": 144,
    "columns": [
     "cell_id",
     "source_id",
@@ -1049,8 +1048,8 @@
    "nullable": {}
   },
   "reference/state.csv": {
-   "sha256": "d576567dde3222514c82eb2b923eb4ee2d638acda6ac859e323844f63c871311",
-   "rows": 11,
+   "sha256": "295c35ee42c116796c63e44ba966b47a97e049c5987478f8206b431c8e45b4ef",
+   "rows": 12,
    "columns": [
     "cell_id",
     "SW_TIE_NEW_35",
