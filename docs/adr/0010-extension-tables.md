@@ -1,7 +1,7 @@
 # ADR-0010: Tables of perunit's own, beside pandapower's
 
-- Status: Accepted; amended 2026-12-29 (see below, to be confirmed by the
-  project lead)
+- Status: Accepted; amended 2026-12-29 (see below, confirmed
+  2027-01-01)
 - Date: 2026-12-18
 - Deciders: project lead
 
@@ -135,7 +135,7 @@ phase at its bus, and nothing else
 
 ## Amendment 1 (2026-12-29): neutrals of three-winding transformers
 
-Status: applied in the code, to be confirmed by the project lead.
+Status: Accepted; confirmed by the project lead on 2027-01-01 as implemented.
 
 pandapower's `trafo3w` has the zero-sequence short-circuit voltages and a
 `vector_group`, and no `xn_ohm` or `rn_ohm`: a neutral that the group brings

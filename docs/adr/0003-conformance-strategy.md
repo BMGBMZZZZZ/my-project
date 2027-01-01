@@ -1,6 +1,6 @@
 # ADR-0003: Conformance against pandapower at three levels
 
-- Status: Accepted
+- Status: Accepted; amended 2026-12-29 (see below, confirmed 2027-01-01)
 - Date: 2026-11-29
 - Deciders: core developer
 
@@ -95,7 +95,7 @@ Rules:
 
 ## Amendment (2026-12-29)
 
-Status: applied in the code, to be confirmed by the project lead.
+Status: Accepted; confirmed by the project lead on 2027-01-01 as implemented.
 
 The third consequence above asked for a default that matches pandapower
 wherever perunit can differ from it. Two decisions of the project lead went
