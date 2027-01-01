@@ -1,5 +1,5 @@
 {
- "manifest_sha256": "1e1028ff0c64130d567384f798ae5429e46754887fc898c15c6795de139ae82e",
+ "manifest_sha256": "29a8723e8a198d9c511b346e04e0f9dcde02ed73dc591dbf9d0a34c70310eaa6",
  "passed": true,
  "checks": [
   {
@@ -9,7 +9,7 @@
    "findings": [],
    "stats": {
     "adopted_cells": 1848,
-    "reference_cells": 12,
+    "reference_cells": 11,
     "max_abs_dev": {
      "vm_pu": 4.9525268330796735e-09,
      "flow": 4.9626917686396155e-08,
@@ -23,7 +23,7 @@
    "passed": true,
    "findings": [],
    "stats": {
-    "cells": 12,
+    "cells": 11,
     "max_abs_dev": {
      "vm_pu": 3.173250073817968e-07,
      "va_degree": 1.6016853550127053e-06,
@@ -47,7 +47,7 @@
    "passed": true,
    "findings": [],
    "stats": {
-    "reference_cells": 12,
+    "reference_cells": 11,
     "post_action_rows": 257,
     "formal_events": 11,
     "supplementary_events": 16
