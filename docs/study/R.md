@@ -1,11 +1,11 @@
 # R 报告：结果再利用（R1–R5）
 
 > 中间成果，Markdown。数字全部取自 [results/r/](results/r/)，由 `python -m perunit_study r` 在 E3、E4、E5 的结果上生成。
-> 依据：框架正文 v1.8（提交 `6cb20a2`）；配置版本 1.8（提交 `43513a6`，快照 SHA-256 `30166c6c2c67…`）；cases `7777b9c`；typical-operation-section `538d1bd`。取值登记见 [ASSUMPTIONS.md](ASSUMPTIONS.md) 第 18 节。
+> 依据：框架正文 v1.8（提交 `c0ba1e2`）；配置版本 1.8（提交 `43513a6`，快照 SHA-256 `30166c6c2c67…`）；cases `7777b9c`；typical-operation-section `538d1bd`。取值登记见 [ASSUMPTIONS.md](ASSUMPTIONS.md) 第 18 节。
 > **R 段只读已有结果：不解潮流、不算短路，不改判据、阈值和排序规则。存活矩阵（E3）、排序和判据表（E4）没有改动。** 框架正文没有 R 段的文字，口径由项目负责人 2026-12-09 给定或确认。
 > **本版更新（2026-12-09）**：R 段原先在配置 1.6-R 的结果上做；并入配置 1.8 时，在 1.8 的 E3、E4、E5 结果上重跑了一遍，程序和 `reuse` 一节的取值没有改。变化的来源是 1.7 的下垂分摊、限光伏、电容器容差（矩阵变了），和 1.8 的“有外网优先并网”（方式集从 3 个方式变成 5 个）。与上一版不同的地方在各节用“本版”标出。
 
-> **2026-12-29 更正说明**：本报告引用的离网最小 Ik″（35 kV 1.86 kA，10 kV 4.99、4.91、10.38 kA）取自修正前的 E3 结果，偏大 2.8%～5.8%；重算值是 1.79、4.86、4.78、9.81 kA。R3 的标记不变。见 [README](README.md#输出)。
+> **2027-01-01 重新发布**：E3、E4、E5 用修正后的内核重算，R 段随之重跑。变的只有离网最小 Ik″ 和由它算的 R3 比值（原值 35 kV 1.86 kA，10 kV 4.99、4.91 kA，最低比值 3.46，在最小短路电流里多乘了发电机修正系数 K_G），以及数值并列的几处出处格子。R2、R4、R5 和全部标记不变。见 [README](README.md#输出)。
 
 ## 1 结论
 
@@ -15,13 +15,13 @@
 | R1 最严苛的对象 | 10 kV 各对象：最大 Ik″ 30.47 kA，为额定 31.5 kA 的 96.7%（T2、T4，新能源站 35 kV Ⅰ段母线故障后）。其中 T2、T4 的两台主变低压侧在事故后自身负荷电流到额定的 101.6%～101.7%（事故后按 130% 判，通过）。**本版：这个 30.47 kA 的工况进了 T2、T4 的最少方式集**（10 kV 母联合位的并网方式 T2-M10、T4-M22） |
 | R2 首要失效原因 | 四套拓扑都是**闭锁**（并网时分列运行，SPLIT_WHEN_GRID_CONNECTED），占不通过格子的 72%～92%；其次是 10 kV 短路电流超 31.5 kA（BUS_LOAD_10_I）。**本版：电源容量不再出现**（离网按下垂分摊、限光伏之后，原先卡在电源容量的格子通过了） |
 | R2 杠杆（复用 E5 的 13 项） | 额定短路电流 40 kA、外网只按 711.2 MVA 各挽回 504 / 672 / 504 / 672 格（T1–T4），但覆盖率、暴露时长、排序都不变：这些格子所在的场景本来就有别的方式覆盖 |
-| R3 过流保护不成立的对象数 | 并网 **0**，离网 **0**（四套拓扑，门槛 1.5）。最低比值并网 3.93、离网 3.46。**只有线路和主变共 14 个对象算得出比值**，其余对象没有负荷电流数据 |
+| R3 过流保护不成立的对象数 | 并网 **0**，离网 **0**（四套拓扑，门槛 1.5）。最低比值并网 3.93、离网 3.34。**只有线路和主变共 14 个对象算得出比值**，其余对象没有负荷电流数据 |
 | R4 无合法切换路径的方式对 | **0 / 10**（T4：M19、M21、M20、M22、M23）。每对方式的最短序列长度等于相差的开关数。本版方式集 5 个方式，上一版 3 个 |
 | R5 年损耗电量 | 四套拓扑相同：Y0001 **1197.9 MWh**，Y0010 **1147.4 MWh**（与上一版相同）。无事故时四套拓扑的基准方式是同一张电气网络，网损不区分拓扑 |
 
 需要你知道的局限：
 
-1. R3 的“成立”很弱。比值用的是电压源的最小短路电流对**负荷电流**，没有考虑保护定值要躲过什么、也没有考虑延时。框架正文第 13 条已经写明离网 35 kV 的 Ik min 只有 1.86 kA、过流原理不够，这个判断不因本预筛而改变。
+1. R3 的“成立”很弱。比值用的是电压源的最小短路电流对**负荷电流**，没有考虑保护定值要躲过什么、也没有考虑延时。框架正文第 13 条已经写明离网 35 kV 的 Ik min 只有 1.79 kA、过流原理不够，这个判断不因本预筛而改变。
 2. R3 末端按你的选择取所在母线，对线路和主变偏乐观。
 3. R5 的并网潮流里外网是理想电压源，损耗不含上级电网；离网断面权重为 0，不进年值。
 4. **本版新出现（2026-12-09 答复：忽略，保持现状）**：R 段的“最少方式集”范围和 R4 的合法性判断没有跟配置 1.8 的两条口径对齐，程序没有改。
@@ -54,28 +54,28 @@ Ik 单位 kA，电压单位 p.u.；括号位置是出处。
 
 | 拓扑 | 范围 | kV | 通过格子数 | 最大 Ik″ | 最小 Ik″（并网） | 最小 Ik″（离网） | 最低电压 | 最高电压 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | 全部通过 | 35 | 5536 | 21.97 `S001｜BOTH｜NONE@T1-M01` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M01` | 1.86 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
-| T1 | 全部通过 | 10 | 5536 | 29.79 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M06` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M02` | 4.99 `S001｜BOTH｜NONE@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
-| T1 | 最少方式集 | 35 | 3688 | 21.97 `S001｜BOTH｜NONE@T1-M01` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M01` | 1.86 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
-| T1 | 最少方式集 | 10 | 3688 | 28.80 `S001｜BOTH｜NONE@T1-M03` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M02` | 4.99 `S001｜BOTH｜NONE@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
-| T2 | 全部通过 | 35 | 11088 | 21.97 `S001｜BOTH｜NONE@T2-M01` | 8.92 `S001｜BOTH｜NONE@T2-M02` | 1.86 `S001｜BOTH｜NONE@T2-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M04` |
-| T2 | 全部通过 | 10 | 11088 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T2-M04` | 12.83 `S001｜BOTH｜NONE@T2-M02` | 4.99 `S001｜BOTH｜NONE@T2-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M04` |
-| T2 | 最少方式集 | 35 | 3864 | 21.97 `S001｜BOTH｜NONE@T2-M07` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T2-M07` | 1.86 `S001｜BOTH｜OUT_LINE_STATION_I@T2-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M10` |
-| T2 | 最少方式集 | 10 | 3864 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T2-M10` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T2-M08` | 4.99 `S001｜BOTH｜NONE@T2-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M10` |
-| T3 | 全部通过 | 35 | 11164 | 21.97 `S001｜BOTH｜NONE@T3-M07` | 2.20 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M05` | 1.86 `S001｜BOTH｜NONE@T3-M03` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T3-M06` | 1.0137 `S001｜BOTH｜OUT_LINE_STATION_II@T3-M04` |
-| T3 | 全部通过 | 10 | 11164 | 29.79 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M06` | 12.56 `S001｜BOTH｜NONE@T3-M01` | 4.91 `S001｜BOTH｜NONE@T3-M03` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T3-M06` | 1.0137 `S001｜BOTH｜OUT_LINE_STATION_II@T3-M04` |
-| T3 | 最少方式集 | 35 | 3940 | 21.97 `S001｜BOTH｜NONE@T3-M07` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M07` | 1.86 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T3-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T3-M10` |
-| T3 | 最少方式集 | 10 | 3940 | 28.80 `S001｜BOTH｜NONE@T3-M09` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M08` | 4.99 `S001｜BOTH｜NONE@T3-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T3-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T3-M10` |
-| T4 | 全部通过 | 35 | 20686 | 21.97 `S001｜BOTH｜NONE@T4-M07` | 2.11 `S003｜BOTH｜NONE@T4-M05` | 1.86 `S001｜BOTH｜NONE@T4-M03` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T4-M18` | 1.0159 `S015｜BOTH｜NONE@T4-M04` |
-| T4 | 全部通过 | 10 | 20686 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M10` | 12.56 `S001｜BOTH｜NONE@T4-M13` | 4.91 `S001｜BOTH｜NONE@T4-M15` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T4-M18` | 1.0159 `S015｜BOTH｜NONE@T4-M04` |
-| T4 | 最少方式集 | 35 | 4116 | 21.97 `S001｜BOTH｜NONE@T4-M19` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T4-M19` | 1.86 `S001｜BOTH｜OUT_LINE_STATION_I@T4-M21` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T4-M22` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T4-M22` |
-| T4 | 最少方式集 | 10 | 4116 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M22` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T4-M20` | 4.99 `S001｜BOTH｜NONE@T4-M21` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T4-M22` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T4-M22` |
+| T1 | 全部通过 | 35 | 5536 | 21.97 `S001｜BOTH｜NONE@T1-M01` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M01` | 1.79 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
+| T1 | 全部通过 | 10 | 5536 | 29.79 `S001｜BOTH｜NONE@T1-M06` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M02` | 4.86 `S001｜BOTH｜NONE@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
+| T1 | 最少方式集 | 35 | 3688 | 21.97 `S001｜BOTH｜NONE@T1-M01` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M01` | 1.79 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
+| T1 | 最少方式集 | 10 | 3688 | 28.80 `S001｜BOTH｜NONE@T1-M03` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T1-M02` | 4.86 `S001｜BOTH｜NONE@T1-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T1-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T1-M04` |
+| T2 | 全部通过 | 35 | 11088 | 21.97 `S001｜BOTH｜NONE@T2-M01` | 8.92 `S001｜BOTH｜NONE@T2-M02` | 1.79 `S001｜BOTH｜NONE@T2-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M04` |
+| T2 | 全部通过 | 10 | 11088 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T2-M04` | 12.83 `S001｜BOTH｜NONE@T2-M02` | 4.86 `S001｜BOTH｜NONE@T2-M03` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M04` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M04` |
+| T2 | 最少方式集 | 35 | 3864 | 21.97 `S001｜BOTH｜NONE@T2-M07` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T2-M07` | 1.79 `S001｜BOTH｜OUT_LINE_STATION_I@T2-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M10` |
+| T2 | 最少方式集 | 10 | 3864 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T2-M10` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T2-M08` | 4.86 `S001｜BOTH｜NONE@T2-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T2-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T2-M10` |
+| T3 | 全部通过 | 35 | 11164 | 21.97 `S001｜BOTH｜NONE@T3-M07` | 2.20 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M05` | 1.79 `S001｜BOTH｜NONE@T3-M03` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T3-M06` | 1.0137 `S001｜BOTH｜OUT_LINE_STATION_II@T3-M04` |
+| T3 | 全部通过 | 10 | 11164 | 29.79 `S001｜BOTH｜NONE@T3-M12` | 12.56 `S001｜BOTH｜NONE@T3-M01` | 4.78 `S001｜BOTH｜NONE@T3-M03` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T3-M06` | 1.0137 `S001｜BOTH｜OUT_LINE_STATION_II@T3-M04` |
+| T3 | 最少方式集 | 35 | 3940 | 21.97 `S001｜BOTH｜NONE@T3-M07` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M07` | 1.79 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T3-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T3-M10` |
+| T3 | 最少方式集 | 10 | 3940 | 28.80 `S001｜BOTH｜NONE@T3-M09` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T3-M08` | 4.86 `S001｜BOTH｜NONE@T3-M09` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T3-M10` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T3-M10` |
+| T4 | 全部通过 | 35 | 20686 | 21.97 `S001｜BOTH｜NONE@T4-M07` | 2.11 `S003｜BOTH｜NONE@T4-M05` | 1.79 `S001｜BOTH｜NONE@T4-M03` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T4-M18` | 1.0159 `S015｜BOTH｜NONE@T4-M04` |
+| T4 | 全部通过 | 10 | 20686 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M10` | 12.56 `S001｜BOTH｜NONE@T4-M13` | 4.78 `S001｜BOTH｜NONE@T4-M15` | 0.9669 `S006｜BOTH｜OUT_LINE_STATION_I@T4-M18` | 1.0159 `S015｜BOTH｜NONE@T4-M04` |
+| T4 | 最少方式集 | 35 | 4116 | 21.97 `S001｜BOTH｜NONE@T4-M19` | 9.46 `S001｜BOTH｜OUT_LINE_STATION_I@T4-M19` | 1.79 `S001｜BOTH｜OUT_LINE_STATION_I@T4-M21` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T4-M22` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T4-M22` |
+| T4 | 最少方式集 | 10 | 4116 | 30.47 `S001｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M22` | 12.83 `S001｜BOTH｜OUT_LINE_STATION_I@T4-M20` | 4.86 `S001｜BOTH｜NONE@T4-M21` | 0.9867 `S012｜BOTH｜OUT_TR_MAIN_I@T4-M22` | 1.0137 `S001｜BOTH｜OUT_TR_MAIN_I@T4-M22` |
 
 读法：
 
 - 最少方式集把并网 35 kV 的最小 Ik″ 从 2.1～2.2 kA（T3、T4 全部通过格子）抬到 9.46 kA。低值出在 35 kV 母联分开、有一段 35 kV 母线只经主变和 10 kV 母联与外网相连的并网方式（如 T4-M05），这些方式不在最少方式集里。
-- 离网 35 kV 的最小 Ik″ 在两档范围里都是 1.86 kA，最少方式集改善不了。
-- **本版**：离网 10 kV 的最小 Ik″ 四套拓扑的最少方式集都是 4.99 kA。方式集里的离网方式现在是 10 kV 分列的 M03（T1）、M09（T2、T3）、M21（T4）；上一版 T1、T3、T4 用的是 10 kV 母联合位的离网方式，为 10.38 kA。
+- 离网 35 kV 的最小 Ik″ 在两档范围里都是 1.79 kA，最少方式集改善不了。
+- **本版**：离网 10 kV 的最小 Ik″ 四套拓扑的最少方式集都是 4.86 kA。方式集里的离网方式现在是 10 kV 分列的 M03（T1）、M09（T2、T3）、M21（T4）；上一版 T1、T3、T4 用的是 10 kV 母联合位的离网方式，为 9.81 kA（按修正后的内核）。
 - **本版**：最少方式集的 10 kV 最大 Ik″，T2、T4 为 30.47 kA（10 kV 母联合位的并网方式，新能源站 35 kV Ⅰ段母线故障后），T1、T3 为 28.80 kA；上一版四套都是 29.79 kA。
 - **本版**：最少方式集的电压范围四套拓扑都是 0.9867～1.0137 p.u.。T1、T2 与全部通过格子相同；T3、T4 全部通过格子的最低值 0.9669 p.u.（T3-M06、T4-M18）和 T4 的最高值 1.0159 p.u.（T4-M04）出在方式集以外的方式。
 
@@ -86,13 +86,13 @@ Ik 单位 kA，电压单位 p.u.；括号位置是出处。
 | 对象 | 范围 | 额定电流 | 负荷电流上界 | 作为最严设备时的自身值 | 出处 |
 | --- | --- | --- | --- | --- | --- |
 | SW_LINE_PV_A | 全部通过 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜NONE@T4-M03` |
-| SW_LINE_PV_B | 全部通过 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜OUT_LINE_STATION_I@T4-M19` |
+| SW_LINE_PV_B | 全部通过 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜BUSFAULT_BUS_NEW_35_II@T4-M07` |
 | SW_LINE_PV_C | 全部通过 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜NONE@T4-M06` |
-| SW_LINE_PV_D | 全部通过 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜OUT_TR_MAIN_I@T4-M22` |
+| SW_LINE_PV_D | 全部通过 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜OUT_TR_MAIN_I@T4-M10` |
 | SW_LINE_BESS_A | 全部通过 | 0.555 | 0.426 | 0.365 | `S007｜BOTH｜OUT_LINE_STATION_I@T4-M03` |
-| SW_LINE_BESS_B | 全部通过 | 0.555 | 0.426 | 0.004 | `S004｜BOTH｜NONE@T4-M24` |
+| SW_LINE_BESS_B | 全部通过 | 0.555 | 0.426 | 0.004 | `S004｜BOTH｜NONE@T4-M12` |
 | SW_LINE_BESS_C | 全部通过 | 0.555 | 0.426 | 0.365 | `S007｜BOTH｜OUT_LINE_STATION_II@T4-M03` |
-| SW_LINE_BESS_D | 全部通过 | 0.555 | 0.426 | 0.004 | `S004｜BOTH｜OUT_LINE_STATION_I@T4-M12` |
+| SW_LINE_BESS_D | 全部通过 | 0.555 | 0.426 | 0.004 | `S004｜BOTH｜OUT_LINE_STATION_I@T4-M06` |
 | SW_LINE_STATION_I | 全部通过 | 0.700 | 0.538 | 0.419 | `S001｜BOTH｜OUT_LINE_STATION_II@T4-M18` |
 | SW_LINE_STATION_II | 全部通过 | 0.700 | 0.538 | 0.419 | `S001｜BOTH｜OUT_LINE_STATION_I@T4-M18` |
 | SW_TR_MAIN_I_HV | 全部通过 | 0.412 | 0.419 | 0.419 | `S001｜BOTH｜OUT_LINE_STATION_II@T4-M18` |
@@ -100,9 +100,9 @@ Ik 单位 kA，电压单位 p.u.；括号位置是出处。
 | SW_TR_MAIN_II_HV | 全部通过 | 0.412 | 0.419 | 0.419 | `S001｜BOTH｜OUT_LINE_STATION_I@T4-M18` |
 | SW_TR_MAIN_II_LV | 全部通过 | 1.443 | 1.468 | 1.468 | `S001｜BOTH｜OUT_LINE_STATION_I@T4-M18` |
 | SW_LINE_PV_A | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜NONE@T4-M19` |
-| SW_LINE_PV_B | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜OUT_LINE_STATION_I@T4-M19` |
-| SW_LINE_PV_C | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M19` |
-| SW_LINE_PV_D | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜OUT_TR_MAIN_I@T4-M22` |
+| SW_LINE_PV_B | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜BUSFAULT_BUS_NEW_35_II@T4-M19` |
+| SW_LINE_PV_C | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M21` |
+| SW_LINE_PV_D | 最少方式集 | 0.555 | 0.426 | 0.426 | `S002｜BOTH｜BUSFAULT_BUS_NEW_35_I@T4-M19` |
 | SW_LINE_BESS_A | 最少方式集 | 0.555 | 0.426 | 0.097 | `S001｜BOTH｜BUSFAULT_BUS_LOAD_10_I@T4-M20` |
 | SW_LINE_BESS_B | 最少方式集 | 0.555 | 0.426 | — | — |
 | SW_LINE_BESS_C | 最少方式集 | 0.555 | 0.426 | — | — |
@@ -246,15 +246,15 @@ Ik 单位 kA，电压单位 p.u.；括号位置是出处。
 | 拓扑 | 外网状态 | 算得出比值的对象数 | 过流保护不成立的对象数 | 最低比值 | 标“无数据”的行数 | 部分事故没有电压源结果的行数 |
 | --- | --- | --- | --- | --- | --- | --- |
 | T1 | 并网 | 14 | 0 | 9.40 | 0 | 0 |
-| T1 | 离网 | 14 | 0 | 3.46 | 0 | 32 |
+| T1 | 离网 | 14 | 0 | 3.34 | 0 | 32 |
 | T2 | 并网 | 14 | 0 | 9.29 | 0 | 0 |
-| T2 | 离网 | 14 | 0 | 3.46 | 0 | 68 |
+| T2 | 离网 | 14 | 0 | 3.34 | 0 | 68 |
 | T3 | 并网 | 14 | 0 | 4.09 | 0 | 0 |
-| T3 | 离网 | 14 | 0 | 3.46 | 0 | 68 |
+| T3 | 离网 | 14 | 0 | 3.34 | 0 | 68 |
 | T4 | 并网 | 14 | 0 | 3.93 | 0 | 0 |
-| T4 | 离网 | 14 | 0 | 3.46 | 0 | 0 |
+| T4 | 离网 | 14 | 0 | 3.34 | 0 | 0 |
 
-- 最低比值离网 3.46：站间线路，35 kV，1.86 kA 对 0.54 kA（四套拓扑相同）。离网 10 kV 最低 3.55：T3-M03、T4-M15 的主变 10 kV 侧，4.91 kA 对 1.38 kA。**本版**：上一版离网最低是这一项的 3.44（负荷电流 1.43 kA）；离网按下垂分摊后主变的最大负载率降低，最低值换成了站间线路。
+- 最低比值离网 3.34：站间线路，35 kV，1.79 kA 对 0.54 kA（四套拓扑相同）。离网 10 kV 最低 3.46：T3-M03、T4-M15 的主变 10 kV 侧，4.78 kA 对 1.38 kA。**本版**：配置 1.6-R 的那一版离网最低是这一项（按修正前的内核 3.44，负荷电流 1.43 kA）；离网按下垂分摊后主变的最大负载率降低，最低值换成了站间线路。
 - 最低比值并网 3.93：T4-M05 的站间线路，2.11 kA 对 0.54 kA。
 - 最后一列不为 0 的行：该方式在某些事故下 35 kV 退出运行（负荷站单独成岛）或没有电压源，这些事故没有 Ik min，比值取的是其余事故里的最小值。
 - 负荷、电动机、电容器、柴发、接地变、母联、PCC 共 15～17 个对象没有负荷电流数据，标“无负荷电流数据”，不计入上表的对象数。
@@ -339,7 +339,7 @@ Ik 单位 kA，电压单位 p.u.；括号位置是出处。
 | `r5_annual_losses.csv`、`r5_sections.csv` | R5：按拓扑和年组的年损耗电量；逐断面明细 |
 | `summary.json` | 汇总；输入文件的 SHA-256（E3 的 `cells.csv`、`matrix.csv`、`ik_max.csv`、`ik_min.csv`，E4 的 `cover.csv`、`criteria_table.csv`，E5 的 `sensitivity.csv` 和各变体矩阵）；配置全文快照；依据文件的版本号与提交号 |
 
-E3 的 `cells.csv` 和 E5 的变体矩阵不入库。本次用的是在 cases `7777b9c`、typical-operation-section `538d1bd` 上、从提交 `6cb20a2` 跑出的那一份 E3、E4、E5（即入库的配置 1.8 结果）。那一份的配置快照不含后来并入的 `reuse` 一节和版本说明里的一句话，其余取值相同。
+E3 的 `cells.csv` 和 E5 的变体矩阵不入库。本次用的是在 cases `7777b9c`、typical-operation-section `538d1bd` 上、用修正后的内核（代码提交 `95cbee0`）跑出的那一份 E3、E4、E5，即 2027-01-01 重新发布的结果；配置快照与现行配置 1.8 相同。
 
 ## 8 没有做的
 
