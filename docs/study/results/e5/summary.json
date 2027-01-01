@@ -76,7 +76,7 @@
      "T1-M05"
     ],
     "motor_start": {
-     "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+     "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
      "modes_needing_transient_review": 0,
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
@@ -102,7 +102,7 @@
      "T2-M11"
     ],
     "motor_start": {
-     "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+     "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
      "modes_needing_transient_review": 0,
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
@@ -128,7 +128,7 @@
      "T3-M11"
     ],
     "motor_start": {
-     "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+     "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
      "modes_needing_transient_review": 0,
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
@@ -154,7 +154,7 @@
      "T4-M23"
     ],
     "motor_start": {
-     "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+     "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
      "modes_needing_transient_review": 0,
      "scenarios": 12,
      "scenarios_with_a_passing_cover_mode": 12
@@ -170,19 +170,19 @@
  },
  "basis": {
   "criteria": {
-   "commit": "269ba8a6187332a5959e77114bd5bb9be9f4cc87",
+   "commit": "43513a69dd28db550b9ff71f95c2681e7383046a",
    "path": "python/perunit_study/config/criteria.json",
-   "sha256": "e00c6125c32c214f26c6fdbd4b713711b431857c1af2dceb3ca053b60af500b5",
+   "sha256": "30166c6c2c676af82bb17777218505a4dad72e6f75a722ac4ccf04ce08e4d915",
    "version": "1.8"
   },
   "framework": {
-   "commit": "6cb20a22120696f240f69816c9fe3cae7d434226",
+   "commit": "c0ba1e22ec5e297802684286585bafd85ef5bbe2",
    "path": "docs/study/FRAMEWORK.md",
-   "sha256": "1da9d6f23276a21281a6a192ffe6cec56beebc005d98a709fca7a224de7079d3",
+   "sha256": "a25afa356b6e0e324f53465428cab788d70de6a27105bd4006dad07885020655",
    "version": "v1.8"
   },
   "modified": [],
-  "repository_commit": "6cb20a22120696f240f69816c9fe3cae7d434226"
+  "repository_commit": "6b2ab588e23910dba6855be0ec4bb5de5ec368af"
  },
  "cases": {
   "bess_current_multiple": {
@@ -296,7 +296,7 @@
         "T1-M05"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -322,7 +322,7 @@
         "T2-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -348,7 +348,7 @@
         "T3-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -374,7 +374,7 @@
         "T4-M23"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -450,7 +450,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 0.9615384615384616,
-       "margin": 0.01718898172757475,
+       "margin": 0.017187725913621263,
        "mode_count": 5,
        "rank": 2,
        "retained_source_capacity": 0.8249353527890654,
@@ -463,7 +463,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 0.9615384615384616,
-       "margin": 0.02145565780730897,
+       "margin": 0.021455099667774084,
        "mode_count": 5,
        "rank": 3,
        "retained_source_capacity": 0.9,
@@ -476,7 +476,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 0.8846153846153846,
-       "margin": 0.0234249587688734,
+       "margin": 0.023424373403019744,
        "mode_count": 5,
        "rank": 4,
        "retained_source_capacity": 0.8157214239884899,
@@ -492,7 +492,7 @@
        "coverage": 0.9318181818181818,
        "coverage_bus_fault": 1.0,
        "coverage_other": 0.8846153846153846,
-       "margin": 0.0234249587688734,
+       "margin": 0.023424373403019744,
        "mode_count": 5,
        "modes": [
         "T1-M01",
@@ -502,7 +502,7 @@
         "T1-M05"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -518,7 +518,7 @@
        "coverage": 0.9772727272727273,
        "coverage_bus_fault": 1.0,
        "coverage_other": 0.9615384615384616,
-       "margin": 0.02145565780730897,
+       "margin": 0.021455099667774084,
        "mode_count": 5,
        "modes": [
         "T2-M07",
@@ -528,7 +528,7 @@
         "T2-M11"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9408997439832052,
+        "lowest_voltage_pu_in_cover_modes": 0.9408997439832029,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -544,7 +544,7 @@
        "coverage": 0.9772727272727273,
        "coverage_bus_fault": 1.0,
        "coverage_other": 0.9615384615384616,
-       "margin": 0.01718898172757475,
+       "margin": 0.017187725913621263,
        "mode_count": 5,
        "modes": [
         "T3-M07",
@@ -580,7 +580,7 @@
         "T4-M23"
        ],
        "motor_start": {
-        "lowest_voltage_pu_in_cover_modes": 0.9409156406430704,
+        "lowest_voltage_pu_in_cover_modes": 0.9409156406430705,
         "modes_needing_transient_review": 0,
         "scenarios": 12,
         "scenarios_with_a_passing_cover_mode": 12
@@ -1023,7 +1023,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02189971212121212,
+       "margin": 0.021899692640692643,
        "mode_count": 5,
        "rank": 1,
        "retained_source_capacity": 0.9,
@@ -1049,7 +1049,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02531620833333333,
+       "margin": 0.025316188852813854,
        "mode_count": 5,
        "rank": 3,
        "retained_source_capacity": 0.9,
@@ -1098,7 +1098,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02531620833333333,
+       "margin": 0.025316188852813854,
        "mode_count": 5,
        "modes": [
         "T2-M07",
@@ -1138,7 +1138,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02189971212121212,
+       "margin": 0.021899692640692643,
        "mode_count": 5,
        "modes": [
         "T4-M19",
@@ -1203,7 +1203,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.020971996753246753,
+       "margin": 0.02096914935064935,
        "mode_count": 3,
        "rank": 1,
        "retained_source_capacity": 0.9,
@@ -1216,7 +1216,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02185442316017316,
+       "margin": 0.021851575757575757,
        "mode_count": 3,
        "rank": 2,
        "retained_source_capacity": 0.8249353527890654,
@@ -1229,7 +1229,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.024641901515151513,
+       "margin": 0.024639054112554112,
        "mode_count": 3,
        "rank": 3,
        "retained_source_capacity": 0.9,
@@ -1242,7 +1242,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02552432792207792,
+       "margin": 0.02552148051948052,
        "mode_count": 3,
        "rank": 4,
        "retained_source_capacity": 0.8249353527890654,
@@ -1258,7 +1258,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02552432792207792,
+       "margin": 0.02552148051948052,
        "mode_count": 3,
        "modes": [
         "T1-M04",
@@ -1276,7 +1276,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.024641901515151513,
+       "margin": 0.024639054112554112,
        "mode_count": 3,
        "modes": [
         "T2-M10",
@@ -1294,7 +1294,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02185442316017316,
+       "margin": 0.021851575757575757,
        "mode_count": 3,
        "modes": [
         "T3-M10",
@@ -1312,7 +1312,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.020971996753246753,
+       "margin": 0.02096914935064935,
        "mode_count": 3,
        "modes": [
         "T4-M22",
@@ -3140,7 +3140,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.020092146645021645,
+       "margin": 0.020091180735930733,
        "mode_count": 5,
        "rank": 1,
        "retained_source_capacity": 0.9,
@@ -3153,7 +3153,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.021828966450216453,
+       "margin": 0.021828955086580087,
        "mode_count": 5,
        "rank": 2,
        "retained_source_capacity": 0.8249353527890654,
@@ -3166,7 +3166,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.023749070346320345,
+       "margin": 0.023748108225108228,
        "mode_count": 5,
        "rank": 3,
        "retained_source_capacity": 0.9,
@@ -3179,7 +3179,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02548589015151515,
+       "margin": 0.025485882575757575,
        "mode_count": 5,
        "rank": 4,
        "retained_source_capacity": 0.8249353527890654,
@@ -3195,7 +3195,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.02548589015151515,
+       "margin": 0.025485882575757575,
        "mode_count": 5,
        "modes": [
         "T1-M01",
@@ -3215,7 +3215,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.023749070346320345,
+       "margin": 0.023748108225108228,
        "mode_count": 5,
        "modes": [
         "T2-M07",
@@ -3235,7 +3235,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.021828966450216453,
+       "margin": 0.021828955086580087,
        "mode_count": 5,
        "modes": [
         "T3-M07",
@@ -3255,7 +3255,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.020092146645021645,
+       "margin": 0.020091180735930733,
        "mode_count": 5,
        "modes": [
         "T4-M19",
@@ -3512,7 +3512,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.022004781385281384,
+       "margin": 0.022003811688311687,
        "mode_count": 3,
        "rank": 1,
        "retained_source_capacity": 0.9,
@@ -3525,7 +3525,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.022887207792207792,
+       "margin": 0.022886238095238095,
        "mode_count": 3,
        "rank": 2,
        "retained_source_capacity": 0.8249353527890654,
@@ -3538,7 +3538,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.025674686147186147,
+       "margin": 0.02567371645021645,
        "mode_count": 3,
        "rank": 3,
        "retained_source_capacity": 0.9,
@@ -3551,7 +3551,7 @@
       {
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.026557112554112552,
+       "margin": 0.026556142857142858,
        "mode_count": 3,
        "rank": 4,
        "retained_source_capacity": 0.8249353527890654,
@@ -3567,7 +3567,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.026557112554112552,
+       "margin": 0.026556142857142858,
        "mode_count": 3,
        "modes": [
         "T1-M04",
@@ -3585,7 +3585,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.025674686147186147,
+       "margin": 0.02567371645021645,
        "mode_count": 3,
        "modes": [
         "T2-M10",
@@ -3603,7 +3603,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.022887207792207792,
+       "margin": 0.022886238095238095,
        "mode_count": 3,
        "modes": [
         "T3-M10",
@@ -3621,7 +3621,7 @@
        "coverage": 1.0,
        "coverage_bus_fault": 1.0,
        "coverage_other": 1.0,
-       "margin": 0.022004781385281384,
+       "margin": 0.022003811688311687,
        "mode_count": 3,
        "modes": [
         "T4-M22",
@@ -4162,7 +4162,7 @@
   }
  },
  "config": {
-  "sha256": "c9be8610ca87f3ffc15c6709ec33bcb172e47d3906bb1bedd0b9f9f6312f9b49",
+  "sha256": "23eb08d3dc228065db6a84bdee612ea284bbb2beb6d0c3d41752217c44817c3b",
   "values": {
    "binding_order": [
     "interlock",
@@ -4271,7 +4271,7 @@
     "when_grid_available": "grid_connected_mode_where_one_passes",
     "when_grid_available_note": "框架 v1.8 第 8.1 节，2026-12-09 确认：有外网的场景只要有并网方式通过，就必须由并网方式覆盖，离网方式在该场景不计；只有并网方式都不通过时才用离网方式。在此前提下方式数最少。any_passing_mode 为 v1.7 及以前的做法"
    },
-   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。",
+   "description": "研究层配置：判据阈值、求解规则、控制规则、联锁与假设值。扩展自 cases/projects/tr4/topology-study/criteria.example.json v1.6，键按框架正文 v1.6 第 12 节；每一项在 docs/study/ASSUMPTIONS.md 登记。 1.6-E6 在 1.6 之上只增加 droop、voltage_stability 两节和 sensitivity.cases（E5、E6）；E1–E4 的判据、规则和结果不受影响。 1.8 在 1.7 之上只增加 cover.when_grid_available（框架 v1.8 第 8.1 节）：存活矩阵不变，方式集、两个指标和判据表改变。reuse 一节（R1–R5，结果再利用）只读 E3–E5 的结果，不影响 E1–E6 的取值和结果。",
    "droop": {
     "basis": "框架正文 6.1、9.4（E6）；取值 2026-12-08 项目负责人确认。只用于离网电气岛：岛内不设平衡节点，频率为未知量，各构网电源按有功—频率下垂分摊；只做有功—频率下垂，电压与无功仍按 solve、controls 的规则。2026-12-09 项目负责人确认正式矩阵（E3）切到下垂做法；E2 无控制基线与静态电压稳定裕度仍按每岛一台平衡节点。enabled = false 时全部结果与没有本节时相同",
     "curtailment": {
@@ -4371,6 +4371,52 @@
     "judged": true,
     "tolerance_mvar": 0.01,
     "value": 0.95
+   },
+   "reuse": {
+    "basis": "R 段（结果再利用，R1–R5）：只读 E3、E4、E5 已写出的结果，不解潮流、不算短路，不改判据、阈值和排序规则。框架正文没有 R 段的文字，以下口径为 2026-12-09 项目负责人给定或确认，登记在 ASSUMPTIONS.md 第 18 节",
+    "r1": {
+     "load_current": "largest_loading_of_the_kind_times_own_rated_current",
+     "objects": "switch_and_its_element",
+     "objects_note": "数据里没有间隔定义，以“每个开关所连的支路或馈线元件”为对象，不划分间隔",
+     "scopes": [
+      "all_passing",
+      "cover_modes"
+     ]
+    },
+    "r2": {
+     "levers": "sensitivity.cases",
+     "levers_note": "2026-12-09 确认：配置里没有单独的设计改动清单，复用 E5 的假设扰动（sensitivity.cases），不另拟",
+     "top": 10
+    },
+    "r3": {
+     "delay": "not_considered",
+     "delay_note": "变流器限流倍数只持续 0.2 s（converter_short_circuit.duration_s），本预筛不考虑保护延时",
+     "end_of_zone": "own_bus",
+     "end_of_zone_note": "2026-12-09 确认：末端一律取对象所在母线。对线路和主变偏乐观（近端电流大于末端）",
+     "enters_the_matrix": false,
+     "ik_min": "voltage_sources_only",
+     "ik_min_note": "沿用 E3 的 Ik min 口径（short_circuit.min）：只计电压源，变流器 Σk·In 另列、不计入比值；没有电压源结果的工况标“无数据”，不估算",
+     "min_ratio": 1.5,
+     "min_ratio_note": "保护范围末端的最小短路电流 ÷ 最大负荷电流的门槛，低于即标“过流保护不成立”。1.5 为项目负责人 2026-12-09 给定的预筛默认值，不是保护定值，也不是灵敏系数的规程值"
+    },
+    "r4": {
+     "legal_state": "no_interlock_rule_and_at_most_one_pcc_closed",
+     "legal_state_note": "中间状态按 interlocks 一节的闭锁规则判（无事故、全部设备在运），并且至多合一台 PCC 开关；接地变联锁（并网全退、离网每岛一台）在中间状态只记录不判，框架 7.4 已接受并网转离网瞬间 35 kV 短时无接地源",
+     "operating_states": "section_state",
+     "switches": "ties_pcc_and_earthing_transformers"
+    },
+    "r5": {
+     "enters_the_ranking": false,
+     "events": [
+      "NONE"
+     ],
+     "grid_connected_availability": "BOTH",
+     "grid_connected_availability_note": "并网断面的外网状态取 BOTH：断面的并网点都是矿区侧，四套拓扑里 BOTH 与 MINE_ONLY 的判据表给出同一个方式",
+     "mode": "criteria_table_first",
+     "years": "by_group_not_added"
+    },
+    "resolution": "stored_extremes_per_voltage_level",
+    "resolution_note": "2026-12-09 确认只用已存的最严值：cells.csv 每格只留全网最低/最高电压、同类设备最大负载率及其设备名，ik_max.csv、ik_min.csv 每个“事故 × 方式”只留各电压等级的最严母线。R1、R3 给每个对象的是它所在电压等级的极值（对该对象偏安全的界），不是逐对象的值"
    },
    "scenario": {
     "grid_connected_states": [
@@ -4829,14 +4875,14 @@
   },
   "e3": {
    "files": {
-    "T1/cells.csv": "8084d953279550f6f9e02460a38c518fbb89e059241d8fa6ccf11e1ea5f77cee",
-    "T1/matrix.csv": "c19799dbedcd2ffeb9a71873afe5a1385fa38f01adf25352ab09341a80a66d74",
-    "T2/cells.csv": "b39299d9c6954b7486aca199427885b74684a56e5fb7f10cab5231da6c554caf",
-    "T2/matrix.csv": "ff0da86b85c85876bf15b84652db4bfd5d6e8b69c418d4e38c0753c1cf5c81c3",
-    "T3/cells.csv": "3fad6fe24577434bf2fa0acb2d6a52f2ea8fbd230ccf7cc1a78db3228e74aa48",
-    "T3/matrix.csv": "48cd3748a53e2b38b79893bd66cb725a29f92b47fb9d10cc350b04b55a1b0e17",
-    "T4/cells.csv": "74b580211362399c622a6dd7233b2aea53bf92cf1577f62b6bfc7f79449c136f",
-    "T4/matrix.csv": "082122588c725405e1c9ce3f9937593d80fccb6871439c2fc35178592a085706"
+    "T1/cells.csv": "8e6a867a65178656657ad2cb77ac845a751407bc39472e8cce3226fa3df3bc79",
+    "T1/matrix.csv": "5ceb642e4433a9ac11e578249064aead522a72c0828461a84af96a7d5e4e1bd9",
+    "T2/cells.csv": "a715ff11bfef9d6aa863e75835ba758690fe734f3f07f7b56af9b4e0cca59102",
+    "T2/matrix.csv": "3a5922723b19e47b0ca75478e146069b63f9707c6a89a9f212d7372afffc7393",
+    "T3/cells.csv": "dd5abbb47006eb73dc85a01f53bc6eb4009cab16dbc58fc2adaf9629f1357a6e",
+    "T3/matrix.csv": "f1c8b40e1cdee96a8e6fab440aa10c6334d7b51868da1f42998d4ec6c8a8bfbd",
+    "T4/cells.csv": "fa2145e4ced938a1512a694260af17d1790ac2236cb92b33a50a98ea72a2b585",
+    "T4/matrix.csv": "0376c3313c6d9205fe8fb3deb02670afb073070b44c7c58c8b6761d9df031c31"
    }
   },
   "sections": {
