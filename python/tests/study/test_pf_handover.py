@@ -140,3 +140,6 @@ def test_selection_rerun_on_the_written_margins(texts, inp):
     picked = handover.select(inp, handover.stored_matrix(inp), adopted)
     written = {r["cell_id"]: r["selected_by"] for r in fx.rows(texts["reference/cells.csv"])}
     assert {k.id: ";".join(w) for k, w in picked} == written
+    # cells that tie are not told apart by the last bits of their margins
+    nudged = {cid: (text, {k: v * (1 - i % 2 * 1e-14) for k, v in m.items()}, rest) for i, (cid, (text, m, rest)) in enumerate(reversed(adopted.items()))}
+    assert {k.id: ";".join(w) for k, w in handover.select(inp, handover.stored_matrix(inp), nudged)} == written

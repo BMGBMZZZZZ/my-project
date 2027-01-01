@@ -17,7 +17,7 @@ from .. import config as config_module
 from .. import e2, provenance
 from ..kernel import Kernel
 from . import hourly, reference, tables
-from .common import NOT_RUN_IN_PF, TOPOLOGY, Inputs, csv_text, json_text, read_rows
+from .common import NOT_RUN_IN_PF, TOPOLOGY, Inputs, csv_text, fmt, json_text, read_rows
 from .reference import CellKey
 
 SCHEMA = "tr4-pf-handover/1"
@@ -96,9 +96,10 @@ def select(inp: Inputs, matrix: Mapping[str, Mapping[str, str]], adopted: Mappin
         if not found:
             raise ValueError(f"{mode_id}: no passing cell without contingency in {availability}, and no passing adopted cell")
         take(keys[min(found)[1]], f"mode:{mode_id}(no_passing_cell_without_contingency)")
-    # 2. each criterion with a margin: the passing adopted cell with the smallest margin of that criterion
+    # 2. each criterion with a margin: the passing adopted cell with the smallest margin of that criterion. Margins are
+    # compared as they are written: cells with the same current tie, and the last bits are not to pick one of them.
     for crit in MARGIN_CRITERIA:
-        found = [(m[crit], cid) for cid, (_, m, _) in passing.items() if m.get(crit) is not None]
+        found = [(float(fmt(m[crit])), cid) for cid, (_, m, _) in passing.items() if m.get(crit) is not None]
         if found:
             take(keys[min(found)[1]], f"criterion:{crit}")
     # 3. each event class: a passing adopted cell, the one with the smallest margin
